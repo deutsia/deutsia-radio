@@ -86,6 +86,7 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 class RadioService : Service() {
     private var player: ExoPlayer? = null
@@ -227,10 +228,24 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var recordingMediaStoreUri: Uri? = null  // For Android 10+ MediaStore recordings
 
     @Volatile private var isLiveStream: Boolean = false
-    @Volatile private var pendingRecordingStreamUrl: String? = null
-    @Volatile private var pendingRecordingProxyHost: String? = null
-    @Volatile private var pendingRecordingProxyPort: Int = 0
-    @Volatile private var pendingRecordingProxyType: ProxyType = ProxyType.NONE
+
+    /** A stream to record together with the proxy settings it must be reached through. */
+    private class RecordingSource(val url: String, val proxyType: ProxyType, val proxy: ProxySettings)
+
+    // What is being recorded. Playback can already be on another station, so its
+    // proxy must not be used here, nor the other way round.
+    @Volatile private var recordingSource: RecordingSource? = null
+    private val pendingRecordingSource = AtomicReference<RecordingSource?>()
+    // Separate from playRequests: both requests are sent for the same tap.
+    private val recordingSwitches = RequestGuard()
+
+    /** Continue with the stream waiting in [pendingRecordingSource]. Returns its URL. */
+    private fun takePendingRecordingSource(): String? {
+        val next = pendingRecordingSource.getAndSet(null) ?: return null
+        recordingSource = next
+        return next.url
+    }
+
     private val switchStreamRequested = AtomicBoolean(false)
 
     private var sleepTimerRunnable: Runnable? = null
@@ -581,17 +596,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val newHlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
             val newCodecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
+            val requestId = recordingSwitches.begin()
             serviceScope.launch(Dispatchers.IO) {
                 val resolution = resolveStreamUrlBlocking(
                     newStreamUrl, newProxyType, newProxy, newHlsHint, newCodecHint
                 )
                 val resolvedUrl = resolution?.url ?: newStreamUrl
-                val effectiveHlsHint = newHlsHint || (resolution?.hlsDetected == true)
                 handler.post {
-                    switchRecordingStream(
-                        resolvedUrl, newProxyType, newProxy, newStationName,
-                        effectiveHlsHint, newCodecHint
-                    )
+                    if (recordingSwitches.finish(requestId)) {
+                        switchRecordingStream(resolvedUrl, newProxyType, newProxy, newStationName)
+                    }
                 }
             }
         }
@@ -714,6 +728,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
         android.util.Log.d("RadioService", "Recording will use custom dir: $useCustomDir, MediaStore: $useMediaStore, format: $format, mimeType: $mimeType")
 
+        recordingSource = RecordingSource(streamUrl, currentProxyType, currentStationProxy())
+        pendingRecordingSource.set(null)
+        switchStreamRequested.set(false)
         isRecordingActive.set(true)
         isRecording = true
 
@@ -1042,11 +1059,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         httpClientProvider = { buildRecordingHttpClient() },
                         isActive = isRecordingActive,
                         switchRequested = switchStreamRequested,
-                        newStreamUrlProvider = {
-                            val url = pendingRecordingStreamUrl
-                            pendingRecordingStreamUrl = null
-                            url
-                        },
+                        newStreamUrlProvider = { takePendingRecordingSource() },
                         activeCallSetter = { c -> recordingCall = c },
                     )
                     val result = hlsRecorder.record(finalStreamUrl, hlsOutput) { bytes ->
@@ -1070,11 +1083,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         httpClientProvider = { buildRecordingHttpClient() },
                         isActive = isRecordingActive,
                         switchRequested = switchStreamRequested,
-                        newStreamUrlProvider = {
-                            val url = pendingRecordingStreamUrl
-                            pendingRecordingStreamUrl = null
-                            url
-                        },
+                        newStreamUrlProvider = { takePendingRecordingSource() },
                         activeCallSetter = { c -> recordingCall = c },
                     )
                     val result = dashRecorder.record(finalStreamUrl, dashOutput) { bytes ->
@@ -1115,9 +1124,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
                             if (bytesRead == -1) {
                                 if (switchStreamRequested.compareAndSet(true, false)) {
-                                    val newStreamUrl = pendingRecordingStreamUrl
+                                    val newStreamUrl = takePendingRecordingSource()
                                     if (newStreamUrl != null) {
-                                        android.util.Log.d("RadioService", "Switching recording to new stream: $newStreamUrl")
+                                        android.util.Log.d("RadioService", "Switching recording to the new stream")
 
                                         try {
                                             outputStream.flush()
@@ -1137,7 +1146,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                             handler.post {
                                                 broadcastRecordingError(getString(R.string.recording_error_proxy_blocked))
                                             }
-                                            pendingRecordingStreamUrl = null
                                             break@outerLoop
                                         }
                                         val newRequest = Request.Builder()
@@ -1157,7 +1165,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                                 currentResponse = newResponse
                                                 currentInputStream = newResponse.body!!.byteStream()
                                                 android.util.Log.d("RadioService", "Recording switched to new stream successfully")
-                                                pendingRecordingStreamUrl = null
                                                 continue@outerLoop
                                             } else {
                                                 android.util.Log.e("RadioService", "Failed to connect to new stream: ${newResponse.code}")
@@ -1167,7 +1174,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                             android.util.Log.e("RadioService", "Error switching to new stream: ${e.message}")
                                         }
 
-                                        pendingRecordingStreamUrl = null
                                     }
                                 }
 
@@ -1330,15 +1336,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /**
      * Build an OkHttp client for recording traffic, on the route [StreamRouter]
-     * picks for the current station.
+     * picks for [recordingSource], which need not be the station being played.
      *
      * Returns null when the route is blocked. Callers MUST treat null as a hard
      * abort: this also runs for every HLS/DASH segment and reconnect, so any
      * fallback here would leak.
      */
     private fun buildRecordingHttpClient(): OkHttpClient? {
+        val source = recordingSource ?: return null
         val route = StreamRouteInputs.decide(
-            this, currentProxyType, currentStationProxy(), currentStreamUrl ?: return null
+            this, source.proxyType, source.proxy, source.url
         )
         if (route is StreamRoute.Blocked) {
             android.util.Log.e("RadioService", "Recording refused: ${route.reason}")
@@ -1540,35 +1547,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         newStreamUrl: String,
         newProxyType: ProxyType,
         newProxy: ProxySettings,
-        newStationName: String,
-        newHlsHint: Boolean = false,
-        newCodecHint: String = ""
+        newStationName: String
     ) {
         if (!isRecording) {
             android.util.Log.d("RadioService", "switchRecordingStream called but not recording")
             return
         }
 
-        android.util.Log.d("RadioService", "Switching recording stream to: $newStreamUrl (station: $newStationName)")
+        android.util.Log.d("RadioService", "Switching recording to station: $newStationName")
 
-        currentStreamUrl = newStreamUrl
-        currentProxyHost = newProxy.host
-        currentProxyPort = newProxy.port
-        currentProxyType = newProxyType
-        currentCustomProxyProtocol = newProxy.protocol
-        currentProxyUsername = newProxy.username
-        currentProxyPassword = newProxy.password
-        currentProxyAuthType = newProxy.authType
-        currentProxyConnectionTimeout = newProxy.connectionTimeoutSeconds
-        currentStationName = newStationName
-        currentHlsHint = newHlsHint
-        currentCodecHint = newCodecHint
-
-        pendingRecordingStreamUrl = newStreamUrl
-        pendingRecordingProxyHost = newProxy.host
-        pendingRecordingProxyPort = newProxy.port
-        pendingRecordingProxyType = newProxyType
-
+        // The current* fields belong to playback and are left alone.
+        pendingRecordingSource.set(RecordingSource(newStreamUrl, newProxyType, newProxy))
         switchStreamRequested.set(true)
         recordingCall?.cancel()
     }
@@ -1580,6 +1569,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
 
         android.util.Log.d("RadioService", "Stopping recording...")
+        recordingSwitches.cancel()
 
         val currentCall = recordingCall
         val currentThread = recordingThread
