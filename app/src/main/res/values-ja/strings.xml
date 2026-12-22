@@ -614,7 +614,7 @@
     
 
     
-    <string name="empty_state_title">ステーションが見つかりません</string>
+    <string name="empty_state_title">保存されたステーションはありません</string>
     <string name="empty_state_message">最初のステーションを追加してください。\n下のボタンをクリックしてください。</string>
     <string name="empty_state_add_button">新しいステーションを追加</string>
 

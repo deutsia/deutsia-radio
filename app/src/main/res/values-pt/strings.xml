@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">Nenhuma estação encontrada</string>
+    <string name="empty_state_title">Nenhuma estação salva</string>
     <string name="empty_state_message">Comece adicionando sua primeira estação.\nClique no botão abaixo.</string>
     <string name="empty_state_add_button">Adicionar nova estação</string>
 

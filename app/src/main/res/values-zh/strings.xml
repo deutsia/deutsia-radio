@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">未找到电台</string>
+    <string name="empty_state_title">没有已保存的电台</string>
     <string name="empty_state_message">添加您的第一个电台开始收听。\n点击下方按钮。</string>
     <string name="empty_state_add_button">添加新电台</string>
 

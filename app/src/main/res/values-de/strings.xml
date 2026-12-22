@@ -634,7 +634,7 @@
     
 
     
-    <string name="empty_state_title">Keine Sender gefunden</string>
+    <string name="empty_state_title">Keine gespeicherten Sender</string>
     <string name="empty_state_message">Beginne mit dem Hinzufügen deines ersten Senders.\nKlicke auf die Schaltfläche unten.</string>
     <string name="empty_state_add_button">Neuen Sender hinzufügen</string>
 

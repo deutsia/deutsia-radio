@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">İstasyon Bulunamadı</string>
+    <string name="empty_state_title">Kayıtlı İstasyon Yok</string>
     <string name="empty_state_message">İlk istasyonunuzu ekleyerek başlayın.\nAşağıdaki düğmeye tıklayın.</string>
     <string name="empty_state_add_button">Yeni İstasyon Ekle</string>
 

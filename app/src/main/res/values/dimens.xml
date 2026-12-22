@@ -2,5 +2,8 @@
 <resources>
     <dimen name="chip_margin">8dp</dimen>
     <dimen name="miniplayer_spacing">96dp</dimen>
+    <!-- The add button and its margin, so that the last row is not under it -->
+    <dimen name="library_fab_margin">24dp</dimen>
+    <dimen name="library_fab_spacing">88dp</dimen>
     <dimen name="browse_base_padding">16dp</dimen>
 </resources>

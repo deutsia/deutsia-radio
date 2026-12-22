@@ -9,6 +9,8 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import android.view.ActionMode
 import android.view.LayoutInflater
@@ -54,6 +56,9 @@ import kotlinx.coroutines.withContext
 class LibraryFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyStateContainer: View
+    private lateinit var emptyStateTitle: TextView
+    private lateinit var emptyStateMessage: TextView
+    private lateinit var emptyStateAddButton: MaterialButton
     private lateinit var fabAddRadio: FloatingActionButton
     private lateinit var sortButton: MaterialButton
     private lateinit var genreFilterButton: MaterialButton
@@ -284,6 +289,9 @@ class LibraryFragment : Fragment() {
 
         recyclerView = view.findViewById(R.id.libraryRecyclerView)
         emptyStateContainer = view.findViewById(R.id.emptyStateContainer)
+        emptyStateTitle = view.findViewById(R.id.emptyStateTitle)
+        emptyStateMessage = view.findViewById(R.id.emptyStateMessage)
+        emptyStateAddButton = view.findViewById(R.id.emptyStateAddButton)
         fabAddRadio = view.findViewById(R.id.fabAddRadio)
         sortButton = view.findViewById(R.id.sortButton)
         genreFilterButton = view.findViewById(R.id.genreFilterButton)
@@ -331,13 +339,13 @@ class LibraryFragment : Fragment() {
             showGenreFilterDialog()
         }
 
-        view.findViewById<MaterialButton>(R.id.emptyStateAddButton).setOnClickListener {
+        emptyStateAddButton.setOnClickListener {
             showAddRadioDialog()
         }
 
         // Observe miniplayer visibility to adjust FAB margin dynamically
         viewModel.isMiniPlayerVisible.observe(viewLifecycleOwner) { isVisible ->
-            adjustFabMarginForMiniPlayer(isVisible)
+            makeRoomForMiniPlayer(isVisible)
         }
 
         return view
@@ -423,6 +431,11 @@ class LibraryFragment : Fragment() {
         if (filteredStations.isEmpty()) {
             recyclerView.visibility = View.GONE
             emptyStateContainer.visibility = View.VISIBLE
+            // With a filter there may be stations, they only do not match it
+            val isFiltered = currentSearchQuery.isNotEmpty() || currentGenreFilter != null
+            emptyStateTitle.setText(if (isFiltered) R.string.browse_no_results else R.string.empty_state_title)
+            emptyStateMessage.setText(if (isFiltered) R.string.browse_no_results_hint else R.string.empty_state_message)
+            emptyStateAddButton.visibility = if (isFiltered) View.GONE else View.VISIBLE
         } else {
             recyclerView.visibility = View.VISIBLE
             emptyStateContainer.visibility = View.GONE
@@ -1114,26 +1127,15 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    /**
-     * Adjusts the FAB bottom margin based on miniplayer visibility.
-     * When miniplayer is visible, adds extra margin to prevent overlap.
-     */
-    private fun adjustFabMarginForMiniPlayer(isMiniPlayerVisible: Boolean) {
-        val layoutParams = fabAddRadio.layoutParams as ViewGroup.MarginLayoutParams
-        val density = resources.displayMetrics.density
-
-        // Base margin: 24dp
-        // Miniplayer height with margins: ~100dp
-        val baseMargin = (24 * density).toInt()
-        val miniPlayerHeight = (100 * density).toInt()
-
-        layoutParams.bottomMargin = if (isMiniPlayerVisible) {
-            baseMargin + miniPlayerHeight  // 124dp total when miniplayer is visible
-        } else {
-            baseMargin  // 24dp when miniplayer is hidden
+    /** Keep the add button and the last row above the mini player. */
+    private fun makeRoomForMiniPlayer(isMiniPlayerVisible: Boolean) {
+        val miniPlayer = if (isMiniPlayerVisible) resources.getDimensionPixelSize(R.dimen.miniplayer_spacing) else 0
+        fabAddRadio.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+            bottomMargin = resources.getDimensionPixelSize(R.dimen.library_fab_margin) + miniPlayer
         }
-
-        fabAddRadio.layoutParams = layoutParams
+        val padding = resources.getDimensionPixelSize(R.dimen.library_fab_spacing) + miniPlayer
+        recyclerView.updatePadding(bottom = padding)
+        emptyStateContainer.updatePadding(bottom = padding)
     }
 
     /**

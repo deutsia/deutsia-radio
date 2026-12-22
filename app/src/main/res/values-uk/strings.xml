@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">Станцій не знайдено</string>
+    <string name="empty_state_title">Немає збережених станцій</string>
     <string name="empty_state_message">Почніть з додавання першої станції.\nНатисніть кнопку нижче.</string>
     <string name="empty_state_add_button">Додати нову станцію</string>
 

@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">ایستگاهی یافت نشد</string>
+    <string name="empty_state_title">هیچ ایستگاهی ذخیره نشده است</string>
     <string name="empty_state_message">با افزودن اولین ایستگاه خود شروع کنید.\nروی دکمه زیر کلیک کنید.</string>
     <string name="empty_state_add_button">افزودن ایستگاه جدید</string>
 

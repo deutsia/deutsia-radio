@@ -614,7 +614,7 @@
     
 
     
-    <string name="empty_state_title">방송국을 찾을 수 없음</string>
+    <string name="empty_state_title">저장된 방송국 없음</string>
     <string name="empty_state_message">첫 번째 방송국을 추가하여 시작하세요.\n아래 버튼을 클릭하세요.</string>
     <string name="empty_state_add_button">새 방송국 추가</string>
 

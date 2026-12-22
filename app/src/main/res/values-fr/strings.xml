@@ -614,7 +614,7 @@
     
 
     
-    <string name="empty_state_title">Aucune station trouvée</string>
+    <string name="empty_state_title">Aucune station enregistrée</string>
     <string name="empty_state_message">Commencez par ajouter votre première station.\nCliquez sur le bouton ci-dessous.</string>
     <string name="empty_state_add_button">Ajouter une nouvelle station</string>
 

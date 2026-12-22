@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">Không tìm thấy đài nào</string>
+    <string name="empty_state_title">Chưa có đài nào được lưu</string>
     <string name="empty_state_message">Bắt đầu bằng cách thêm đài đầu tiên.\nNhấp vào nút bên dưới.</string>
     <string name="empty_state_add_button">Thêm đài mới</string>
 

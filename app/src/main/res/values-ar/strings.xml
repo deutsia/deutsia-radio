@@ -614,7 +614,7 @@
     
 
     
-    <string name="empty_state_title">لم يتم العثور على محطات</string>
+    <string name="empty_state_title">لا توجد محطات محفوظة</string>
     <string name="empty_state_message">ابدأ بإضافة محطتك الأولى.\nانقر على الزر أدناه.</string>
     <string name="empty_state_add_button">إضافة محطة جديدة</string>
 

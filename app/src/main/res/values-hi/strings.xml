@@ -614,7 +614,7 @@
     
 
     
-    <string name="empty_state_title">कोई स्टेशन नहीं मिला</string>
+    <string name="empty_state_title">कोई सहेजा गया स्टेशन नहीं</string>
     <string name="empty_state_message">अपना पहला स्टेशन जोड़कर शुरू करें।\nनीचे दिए गए बटन पर क्लिक करें।</string>
     <string name="empty_state_add_button">नया स्टेशन जोड़ें</string>
 

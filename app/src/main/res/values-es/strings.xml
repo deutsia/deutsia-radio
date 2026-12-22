@@ -619,7 +619,7 @@
     
 
     
-    <string name="empty_state_title">No se encontraron estaciones</string>
+    <string name="empty_state_title">No hay estaciones guardadas</string>
     <string name="empty_state_message">Sintoniza añadiendo tu primera estación.\nHaz clic en el botón de abajo.</string>
     <string name="empty_state_add_button">Añadir nueva estación</string>
 

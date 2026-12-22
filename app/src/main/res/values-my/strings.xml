@@ -615,7 +615,7 @@
     
 
     
-    <string name="empty_state_title">ဘူတာရုံ မတွေ့ရှိပါ</string>
+    <string name="empty_state_title">သိမ်းထားသော စတေးရှင်း မရှိပါ</string>
     <string name="empty_state_message">သင်၏ ပထမဆုံး ဘူတာရုံကို ထည့်ပါ။\nအောက်ပါ ခလုတ်ကို နှိပ်ပါ။</string>
     <string name="empty_state_add_button">ဘူတာရုံ အသစ် ထည့်ပါ</string>
 

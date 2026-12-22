@@ -749,7 +749,7 @@
     <string name="notification_playlist_unreadable">Couldn\'t read playlist</string>
 
     <!-- Empty State -->
-    <string name="empty_state_title">No Stations Found</string>
+    <string name="empty_state_title">No Saved Stations</string>
     <string name="empty_state_message">Tune in by adding your first station.\nClick the button below.</string>
     <string name="empty_state_add_button">Add New Station</string>
 
