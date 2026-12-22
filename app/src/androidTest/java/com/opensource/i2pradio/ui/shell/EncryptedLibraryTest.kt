@@ -280,6 +280,23 @@ class EncryptedLibraryTest {
         }
     }
 
+    /** The link pauses the open app, which locks the library, and then asks for a place that is not there yet. */
+    @Test
+    fun aLinkToAnotherPlaceWaitsForTheLogin() {
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        libraryIsShown()
+        for ((place, text) in listOf(MainActivity.TAB_SETTINGS to R.string.tab_settings, MainActivity.TAB_BROWSE to R.string.tab_browse)) {
+            context.startActivity(
+                Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                    .putExtra(MainActivity.EXTRA_SCROLL_TO_TAB, place)
+            )
+            logIn()
+            isAt(text)
+            wait("The place") { onScreen { it.findViewById<ViewPager2>(R.id.viewPager).currentItem } == Tab.entries.first { it.number == place }.ordinal }
+        }
+    }
+
     /** As a tap on a notification does it. The login goes with the link, and must come again. */
     @Test
     fun aLinkDoesNotGetAroundTheLogin() {

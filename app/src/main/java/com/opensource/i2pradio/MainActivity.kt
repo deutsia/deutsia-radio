@@ -232,7 +232,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         }
         closePlayer()
         tab = to
-        viewPager.setCurrentItem(to.ordinal, false)
+        // A link can come before the login. The place is created after it.
+        if (!RadioDatabase.isLocked(this)) viewPager.setCurrentItem(to.ordinal, false)
         shellChanged()
     }
 
@@ -566,12 +567,10 @@ class MainActivity : AppCompatActivity(), PlayerShell {
      * which lays out the new screen at once.
      */
     private fun showPlaces() {
-        if (viewPager.adapter != null) {
-            return supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
-        }
         // Left again before the library was open. The next login shows them.
         if (RadioDatabase.isLocked(this)) return
-        viewPager.adapter = Places(this)
+        if (viewPager.adapter == null) viewPager.adapter = Places(this)
+        else supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
         viewPager.setCurrentItem(tab.ordinal, false)
     }
 

@@ -9,15 +9,21 @@ import android.content.Context
 internal class OpenLibrary(context: Context) {
     private val app = context.applicationContext
 
+    // Opened now: work that is under way when the app is left ends with the library it began with.
     @Volatile
-    private var last: RadioDao? = null
+    private var last: RadioDao? = try {
+        open()
+    } catch (_: IllegalStateException) {
+        null
+    }
 
     /** @throws IllegalStateException if it is locked and never was open for this holder */
     val dao: RadioDao
         get() = try {
-            RadioDatabase.getDatabase(app).radioDao().also { last = it }
+            open().also { last = it }
         } catch (e: IllegalStateException) {
-            // Work that was under way when the app was left ends with the library it began with.
             last ?: throw e
         }
+
+    private fun open() = RadioDatabase.getDatabase(app).radioDao()
 }
