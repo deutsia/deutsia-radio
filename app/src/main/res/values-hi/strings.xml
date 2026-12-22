@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">पासवर्ड बदलें</string>
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
+    <string name="auth_error_password_not_saved">पासवर्ड सहेजा नहीं जा सका</string>
     <string name="auth_error_current_password_wrong">वर्तमान पासवर्ड गलत है</string>
     <string name="auth_password_set">पासवर्ड सफलतापूर्वक सेट किया गया</string>
+    <string name="auth_please_wait">एक क्षण…</string>
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
     <string name="auth_enter_password_to_encrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
     <string name="auth_enter_password_to_decrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">कोई स्ट्रीम नहीं चल रहा है</string>
     <string name="recording_error_cannot_create_directory">डायरेक्टरी नहीं बनाई जा सकती</string>
+    <string name="recording_storage_permission_denied">रिकॉर्डिंग सहेजने के लिए Android को आपकी अनुमति चाहिए। स्टोरेज का एक्सेस दें या सेटिंग्स में कोई फ़ोल्डर चुनें।</string>
     <string name="recording_error_connection_failed">कनेक्शन विफल</string>
     <string name="recording_error_cannot_write_directory">चयनित डायरेक्टरी में नहीं लिखा जा सकता</string>
     <string name="recording_error_cannot_create_file">रिकॉर्डिंग फ़ाइल नहीं बनाई जा सकती</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">सभी फ़िल्टर पहले से लागू हैं</string>
 
     
-    <string name="password_change_rekey_failed">पासवर्ड बदल गया लेकिन डेटाबेस पुन: एन्क्रिप्ट करने में विफल: %s</string>
 
     
     <string name="empty_state_title">कोई स्टेशन नहीं मिला</string>

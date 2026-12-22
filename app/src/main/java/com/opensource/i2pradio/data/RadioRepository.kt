@@ -66,9 +66,7 @@ class RadioRepository(context: Context) {
     // in the given order, so values stay distinct regardless of prior state.
     suspend fun setStationOrder(orderedIds: List<Long>) {
         withContext(Dispatchers.IO) {
-            orderedIds.forEachIndexed { index, id ->
-                radioDao.updateDisplayOrder(id, index)
-            }
+            radioDao.setDisplayOrder(orderedIds)
         }
     }
 
@@ -118,6 +116,13 @@ class RadioRepository(context: Context) {
         }
     }
 
+    /** See [RadioDao.importStations]. */
+    suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
+        return withContext(Dispatchers.IO) {
+            radioDao.importStations(stations, replaceExisting)
+        }
+    }
+
     suspend fun updateStation(station: RadioStation) {
         withContext(Dispatchers.IO) {
             radioDao.updateStation(station)
@@ -133,12 +138,6 @@ class RadioRepository(context: Context) {
     suspend fun deleteStationsByIds(stationIds: List<Long>) {
         withContext(Dispatchers.IO) {
             radioDao.deleteStationsByIds(stationIds)
-        }
-    }
-
-    suspend fun deleteAllStations() {
-        withContext(Dispatchers.IO) {
-            radioDao.deleteAllStations()
         }
     }
 
@@ -168,9 +167,7 @@ class RadioRepository(context: Context) {
             }
 
             // Add preset stations from bundled JSON
-            DefaultStations.getPresetStations(context).forEach { station ->
-                radioDao.insertStation(station)
-            }
+            radioDao.insertStations(DefaultStations.getPresetStations(context))
 
             // Mark as initialized
             PreferencesHelper.setPresetsInitialized(context, true)

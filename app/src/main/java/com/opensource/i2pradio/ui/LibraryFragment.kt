@@ -36,6 +36,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.request.Disposable
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.util.loadSecure
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -132,7 +133,7 @@ class LibraryFragment : Fragment(), Place {
         val ordered = adapter.currentStations()
         allStationsCache = ordered
         val ids = ordered.map { it.id }
-        lifecycleScope.launch {
+        appScope.launch {
             repository.setStationOrder(ids)
         }
     }
@@ -1106,7 +1107,7 @@ class LibraryFragment : Fragment(), Place {
         list[i] = list[j]
         list[j] = tmp
         val orderedIds = list.map { it.id }
-        lifecycleScope.launch {
+        appScope.launch {
             repository.setStationOrder(orderedIds)
             // The CUSTOM LiveData re-emits in the new order and the list animates.
         }
@@ -1513,14 +1514,15 @@ class RadioStationAdapter(
         }
 
         override fun areContentsTheSame(oldItemPosition: Int, newItemPosition: Int): Boolean {
-            val old = oldList[oldItemPosition]
-            val new = newList[newItemPosition]
-            return old.name == new.name &&
-                    old.genre == new.genre &&
-                    old.coverArtUri == new.coverArtUri &&
-                    old.useProxy == new.useProxy &&
-                    old.proxyType == new.proxyType &&
-                    old.isLiked == new.isLiked
+            return isSameRow(oldList[oldItemPosition], newList[newItemPosition])
         }
     }
 }
+
+/**
+ * Whether a row can stay as it is. A tap plays the station the row was drawn with, so
+ * its address, proxy and stream hints count too. The time it was last played and its
+ * position do not: they change all the time and a row does not use them.
+ */
+internal fun isSameRow(old: RadioStation, new: RadioStation): Boolean =
+    old.copy(lastPlayedAt = new.lastPlayedAt, displayOrder = new.displayOrder) == new

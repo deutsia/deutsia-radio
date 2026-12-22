@@ -5,6 +5,7 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.utils.DigestAuthenticator
 import okhttp3.Credentials
 import okhttp3.Dns
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.net.Authenticator
@@ -39,6 +40,19 @@ object StreamHttpClient {
         }
     }
 
+    /**
+     * If the proxy does not answer, Android 7 throws a NullPointerException where
+     * others throw an IOException. OkHttp lets it end the app.
+     */
+    private val SOCKS_FAILURES = Interceptor { chain ->
+        try {
+            chain.proceed(chain.request())
+        } catch (e: NullPointerException) {
+            if (e.stackTrace.none { it.className == "java.net.SocksSocketImpl" }) throw e
+            throw IOException("SOCKS proxy cannot be reached", e)
+        }
+    }
+
     /** @throws IllegalStateException for a blocked route: there is no client for it. */
     fun apply(builder: OkHttpClient.Builder, route: StreamRoute): OkHttpClient.Builder {
         when (route) {
@@ -64,7 +78,10 @@ object StreamHttpClient {
         }
         // Unresolved: this also runs on the main thread, and OkHttp looks the proxy up when it connects.
         builder.proxy(Proxy(javaType, InetSocketAddress.createUnresolved(settings.host, settings.port)))
-        if (javaType == Proxy.Type.SOCKS) builder.dns(SOCKS_DNS)
+        if (javaType == Proxy.Type.SOCKS) {
+            builder.dns(SOCKS_DNS)
+            builder.addInterceptor(SOCKS_FAILURES)
+        }
         if (!settings.hasLogin) return
 
         if (javaType == Proxy.Type.SOCKS) {

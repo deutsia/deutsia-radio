@@ -27,6 +27,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
@@ -40,6 +41,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryRepository
@@ -53,11 +55,16 @@ import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
+import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.PasswordHashUtil
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment(), Place {
@@ -92,6 +99,7 @@ class SettingsFragment : Fragment(), Place {
     private var i2pStationsDescription: TextView? = null
     private var torStationsDescription: TextView? = null
     private lateinit var repository: RadioRepository
+    private var isResettingEncryptionSwitch = false
 
     // Custom Proxy UI elements
     private var enableCustomProxySwitch: MaterialSwitch? = null
@@ -1711,6 +1719,8 @@ class SettingsFragment : Fragment(), Place {
 
                     showImportConfirmationDialog(message, result.stations)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     // Check if Fragment is still attached before showing UI
@@ -1775,109 +1785,67 @@ class SettingsFragment : Fragment(), Place {
     private fun performImport(
         stations: List<com.opensource.i2pradio.data.RadioStation>,
         replaceExisting: Boolean = false
-) {
-        val context = requireContext()
-        lifecycleScope.launch(Dispatchers.IO) {
-            if (replaceExisting) {
-            repository.deleteAllStations()
-        }
-
-            val existingUrls = if (replaceExisting) {
-                emptySet()
-            } else {
-                repository.getAllStationsSync().mapTo(HashSet()) { it.streamUrl }
-            }
-
-            var imported = 0
-            var skipped = 0
-            for (station in stations) {
-                if (station.streamUrl in existingUrls) {
-                skipped++
-                continue
-            }
-            try {
-                repository.insertStation(station)
-                imported++
-            } catch (e: Exception) {
-                skipped++
-            }
-        }
-
-        withContext(Dispatchers.Main) {
-            if (!isAdded) return@withContext
-            if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                val msg = if (skipped > 0) {
-                    getString(R.string.imported_stations_with_skipped, imported, skipped)
+    ) {
+        val app = requireContext().applicationContext
+        // The app's context does not have the language chosen in the app.
+        val texts = resources
+        val library = repository
+        appScope.launch {
+            val message = try {
+                val imported = library.importStations(stations, replaceExisting)
+                val skipped = stations.size - imported
+                if (skipped > 0) {
+                    texts.getString(R.string.imported_stations_with_skipped, imported, skipped)
                 } else {
-                    getString(R.string.imported_stations_success, imported)
+                    texts.getString(R.string.imported_stations_success, imported)
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("SettingsFragment", "Import failed, the library is unchanged", e)
+                texts.getString(R.string.import_error_message, e.message)
             }
+            showToast(app, message)
         }
     }
-}
+
+    /** Also after this screen is gone, so not with its context. */
+    private suspend fun showToast(app: Context, message: String, duration: Int = Toast.LENGTH_SHORT) {
+        if (PreferencesHelper.isToastMessagesDisabled(app)) return
+        withContext(Dispatchers.Main) { Toast.makeText(app, message, duration).show() }
+    }
 
     private fun exportStationsToUri(uri: Uri, format: StationImportExport.FileFormat) {
-        // Capture context early to avoid crashes if Fragment is destroyed during async operation
-        val context = requireContext()
-        lifecycleScope.launch(Dispatchers.IO) {
+        val app = requireContext().applicationContext
+        val texts = resources
+        val library = repository
+        appScope.launch(Dispatchers.IO) {
             try {
-                val stations = repository.getAllStationsSync()
-
+                // An import gives the stations the order they have in the file.
+                val stations = library.getStationsByCustomOrderSync()
                 if (stations.isEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        // Check if Fragment is still attached before showing UI
-                        if (!isAdded) return@withContext
-
-                        if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                            Toast.makeText(
-                                context,
-                                getString(R.string.no_stations_to_export),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    showToast(app, texts.getString(R.string.no_stations_to_export))
                     return@launch
                 }
 
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                val output = app.contentResolver.openOutputStream(uri) ?: throw IOException("No access to the file")
+                output.use { outputStream ->
                     when (format) {
                         StationImportExport.FileFormat.CSV ->
-                            StationImportExport.exportToCsv(context, stations, outputStream)
+                            StationImportExport.exportToCsv(app, stations, outputStream)
                         StationImportExport.FileFormat.JSON ->
-                            StationImportExport.exportToJson(context, stations, outputStream)
+                            StationImportExport.exportToJson(app, stations, outputStream)
                         StationImportExport.FileFormat.M3U ->
-                            StationImportExport.exportToM3u(context, stations, outputStream)
+                            StationImportExport.exportToM3u(app, stations, outputStream)
                         StationImportExport.FileFormat.PLS ->
-                            StationImportExport.exportToPls(context, stations, outputStream)
+                            StationImportExport.exportToPls(app, stations, outputStream)
                     }
                 }
-
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                        Toast.makeText(
-                            context,
-                            getString(R.string.exported_stations_success, stations.size, format.displayName),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+                showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                        Toast.makeText(
-                            context,
-                            getString(R.string.export_error_message, e.message),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+                showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG)
             }
         }
     }
@@ -2595,23 +2563,52 @@ class SettingsFragment : Fragment(), Place {
                         }
                         appLockSwitch?.isChecked = false
                     }
-                    else -> {
-                        BiometricAuthManager.setPassword(requireContext(), password)
-                        PreferencesHelper.setAppLockEnabled(requireContext(), true)
-                        updateAuthenticationUIVisibility()
-                        updateDatabaseEncryptionSwitchState()
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_password_set, Toast.LENGTH_SHORT).show()
-                        }
-                    }
+                    else -> setPassword(password)
                 }
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 appLockSwitch?.isChecked = false
             }
+            .setOnCancelListener {
+                appLockSwitch?.isChecked = false
+            }
             .create()
 
         dialog.show()
+    }
+
+    /** Shown while a password is hashed, which takes seconds on old phones. */
+    private fun showProgress(messageId: Int): AlertDialog =
+        MaterialAlertDialogBuilder(requireContext()).setMessage(messageId).setCancelable(false).show()
+
+    /** A progress dialog is gone already if its screen is. */
+    private fun AlertDialog.close() {
+        if (isAdded) dismiss()
+    }
+
+    private fun setPassword(password: String) {
+        val app = requireContext().applicationContext
+        val texts = resources
+        val progress = showProgress(R.string.auth_please_wait)
+        appScope.launch(Dispatchers.Main) {
+            val stored = withContext(Dispatchers.Default) {
+                try {
+                    BiometricAuthManager.setPassword(app, password)
+                } catch (e: Exception) {
+                    android.util.Log.e("SettingsFragment", "Failed to store the password", e)
+                    false
+                }
+            }
+            // Only now: nobody could open a lock without a password.
+            if (stored) PreferencesHelper.setAppLockEnabled(app, true)
+            progress.close()
+            if (isAdded) {
+                if (!stored) appLockSwitch?.isChecked = false
+                updateAuthenticationUIVisibility()
+                updateDatabaseEncryptionSwitchState()
+            }
+            showToast(app, texts.getString(if (stored) R.string.auth_password_set else R.string.auth_error_password_not_saved))
+        }
     }
 
     /**
@@ -2677,72 +2674,47 @@ class SettingsFragment : Fragment(), Place {
                             Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
                         }
                     }
-                    !BiometricAuthManager.changePassword(requireContext(), currentPassword, newPassword) -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_current_password_wrong, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    else -> {
-                        // Password changed successfully
-                        // If database encryption is enabled, re-key the database with new password
-                        if (com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(requireContext())) {
-                            // Show progress dialog for re-keying
-                            val progressDialog = MaterialAlertDialogBuilder(requireContext())
-                                .setMessage(R.string.auth_rekeying_database)
-                                .setCancelable(false)
-                                .create()
-                            progressDialog.show()
-
-                            lifecycleScope.launch {
-                                try {
-                                    withContext(Dispatchers.IO) {
-                                        // Close database
-                                        com.opensource.i2pradio.data.RadioDatabase.closeDatabase()
-
-                                        // Give database time to fully close
-                                        Thread.sleep(500)
-
-                                        // Re-key database with new password
-                                        com.opensource.i2pradio.utils.DatabaseEncryptionManager.rekeyDatabase(
-                                            requireContext(),
-                                            "radio_database",
-                                            currentPassword,
-                                            newPassword
-                                        )
-                                    }
-
-                                    withContext(Dispatchers.Main) {
-                                        progressDialog.dismiss()
-                                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                            Toast.makeText(requireContext(), R.string.auth_password_changed, Toast.LENGTH_SHORT).show()
-                                        }
-
-                                        // Restart app to apply changes
-                                        restartApp()
-                                    }
-                                } catch (e: Exception) {
-                                    withContext(Dispatchers.Main) {
-                                        progressDialog.dismiss()
-                                        android.util.Log.e("SettingsFragment", "Failed to re-key database", e)
-                                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                            Toast.makeText(requireContext(), getString(R.string.password_change_rekey_failed, e.message), Toast.LENGTH_LONG).show()
-                                        }
-                                    }
-                                }
-                            }
-                        } else {
-                            // No database encryption, just show success message
-                            if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                Toast.makeText(requireContext(), R.string.auth_password_changed, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    }
+                    else -> changePassword(currentPassword, newPassword)
                 }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
 
         dialog.show()
+    }
+
+    private fun changePassword(currentPassword: String, newPassword: String) {
+        val app = requireContext().applicationContext
+        val texts = resources
+        val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(app)
+        val progress = showProgress(if (isEncrypted) R.string.auth_rekeying_database else R.string.auth_please_wait)
+        appScope.launch(Dispatchers.Main) {
+            val error = withContext(Dispatchers.Default) {
+                try {
+                    if (!BiometricAuthManager.verifyPassword(app, currentPassword)) {
+                        R.string.auth_error_current_password_wrong
+                    } else {
+                        val hash = PasswordHashUtil.hashPassword(newPassword)
+                        if (isEncrypted) {
+                            // Stores the hash too: the password and the key must change together
+                            DatabaseEncryptionManager.convertDatabase(
+                                app, RadioDatabase.NAME, currentPassword, newPassword, hash
+                            ) { restartApp(app, texts.getString(R.string.auth_password_changed)) }
+                            null
+                        } else if (BiometricAuthManager.storePasswordHash(app, hash)) {
+                            null
+                        } else {
+                            R.string.auth_error_password_not_saved
+                        }
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SettingsFragment", "Failed to change the password", e)
+                    R.string.auth_error_password_not_saved
+                }
+            }
+            progress.close()
+            showToast(app, texts.getString(error ?: R.string.auth_password_changed))
+        }
     }
 
     /**
@@ -2756,6 +2728,9 @@ class SettingsFragment : Fragment(), Place {
         updateDatabaseEncryptionSwitchState()
 
         databaseEncryptionSwitch?.setOnCheckedChangeListener { switch, isChecked ->
+            // Otherwise a cancelled prompt would open the opposite one
+            if (isResettingEncryptionSwitch) return@setOnCheckedChangeListener
+
             // Prevent toggling during processing
             switch.isEnabled = false
 
@@ -2768,13 +2743,11 @@ class SettingsFragment : Fragment(), Place {
                         .setMessage(R.string.settings_database_encryption_password_required_message)
                         .setPositiveButton(android.R.string.ok) { _, _ ->
                             // Reset switch and re-enable
-                            switch.isChecked = false
-                            switch.isEnabled = true
+                            resetEncryptionSwitch(switch as MaterialSwitch, false)
                         }
                         .setOnCancelListener {
                             // Reset switch and re-enable
-                            switch.isChecked = false
-                            switch.isEnabled = true
+                            resetEncryptionSwitch(switch as MaterialSwitch, false)
                         }
                         .show()
                     return@setOnCheckedChangeListener
@@ -3079,15 +3052,17 @@ class SettingsFragment : Fragment(), Place {
     }
 
     /**
-     * Restart the app to apply database encryption changes
+     * Restart the app to apply database encryption changes. Called off the main thread, which may
+     * be waiting for the database.
      */
-    private fun restartApp() {
-        val intent = requireActivity().packageManager
-            .getLaunchIntentForPackage(requireActivity().packageName)
-        intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+    private fun restartApp(app: Context, message: String) {
+        if (!PreferencesHelper.isToastMessagesDisabled(app)) {
+            Handler(Looper.getMainLooper()).post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+        }
+        val intent = app.packageManager.getLaunchIntentForPackage(app.packageName)
+        intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent?.let { startActivity(it) }
-        requireActivity().finish()
+        intent?.let { app.startActivity(it) }
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
@@ -3121,77 +3096,60 @@ class SettingsFragment : Fragment(), Place {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val password = passwordInput.text.toString()
 
-                // Verify password matches stored password
-                if (!com.opensource.i2pradio.utils.BiometricAuthManager.verifyPassword(requireContext(), password)) {
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(requireContext(), R.string.auth_error_wrong_password, Toast.LENGTH_SHORT).show()
-                    }
-                    switch.isChecked = false
-                    switch.isEnabled = true
-                    return@setPositiveButton
-                }
-
-                // Show progress dialog
-                val progressDialog = MaterialAlertDialogBuilder(requireContext())
-                    .setMessage(R.string.auth_encrypting_database)
-                    .setCancelable(false)
-                    .create()
-                progressDialog.show()
-
-                // Perform encryption on background thread
-                lifecycleScope.launch {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            // Enable database encryption with user password
-                            val passphrase = com.opensource.i2pradio.utils.DatabaseEncryptionManager.enableDatabaseEncryption(requireContext(), password)
-
-                            // Close current database instance
-                            com.opensource.i2pradio.data.RadioDatabase.closeDatabase()
-
-                            // Give database time to fully close and release file handles
-                            Thread.sleep(500)
-
-                            // Encrypt the database file
-                            val dbName = "radio_database"
-                            com.opensource.i2pradio.utils.DatabaseEncryptionManager.encryptDatabase(requireContext(), dbName, passphrase)
-                        }
-
-                        withContext(Dispatchers.Main) {
-                            progressDialog.dismiss()
-                            if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                Toast.makeText(requireContext(), R.string.settings_database_encryption_enabled, Toast.LENGTH_SHORT).show()
-                            }
-
-                            // Restart the app
-                            restartApp()
-                        }
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            progressDialog.dismiss()
-                            android.util.Log.e("SettingsFragment", "Failed to enable database encryption", e)
-                            if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                Toast.makeText(requireContext(), "${getString(R.string.settings_database_encryption_error)}: ${e.message}", Toast.LENGTH_LONG).show()
-                            }
-
-                            // Disable encryption setting
-                            com.opensource.i2pradio.utils.DatabaseEncryptionManager.disableDatabaseEncryption(requireContext())
-                            switch.isChecked = false
-                            switch.isEnabled = true
-                        }
-                    }
-                }
+                setDatabaseEncrypted(true, password, switch)
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
-                switch.isChecked = false
-                switch.isEnabled = true
+                resetEncryptionSwitch(switch, false)
             }
             .setOnCancelListener {
-                switch.isChecked = false
-                switch.isEnabled = true
+                resetEncryptionSwitch(switch, false)
             }
             .create()
 
         dialog.show()
+    }
+
+    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch) {
+        val app = requireContext().applicationContext
+        val texts = resources
+        val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
+        appScope.launch(Dispatchers.Main) {
+            val error = withContext(Dispatchers.Default) {
+                try {
+                    if (BiometricAuthManager.verifyPassword(app, password)) {
+                        DatabaseEncryptionManager.convertDatabase(
+                            app,
+                            RadioDatabase.NAME,
+                            oldPassword = password.takeUnless { encrypt },
+                            newPassword = password.takeIf { encrypt }
+                        ) {
+                            restartApp(app, texts.getString(
+                                if (encrypt) R.string.settings_database_encryption_enabled
+                                else R.string.settings_database_encryption_disabled
+                            ))
+                        }
+                        null
+                    } else {
+                        texts.getString(R.string.auth_error_wrong_password)
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SettingsFragment", "Failed to change the database encryption", e)
+                    "${texts.getString(R.string.settings_database_encryption_error)}: ${e.message}"
+                }
+            }
+            progress.close()
+            if (error != null) {
+                showToast(app, error, Toast.LENGTH_LONG)
+                resetEncryptionSwitch(switch, !encrypt)
+            }
+        }
+    }
+
+    private fun resetEncryptionSwitch(switch: MaterialSwitch, isChecked: Boolean) {
+        isResettingEncryptionSwitch = true
+        switch.isChecked = isChecked
+        isResettingEncryptionSwitch = false
+        switch.isEnabled = true
     }
 
     /**
@@ -3224,70 +3182,13 @@ class SettingsFragment : Fragment(), Place {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val password = passwordInput.text.toString()
 
-                // Verify password matches stored password
-                if (!com.opensource.i2pradio.utils.BiometricAuthManager.verifyPassword(requireContext(), password)) {
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(requireContext(), R.string.auth_error_wrong_password, Toast.LENGTH_SHORT).show()
-                    }
-                    switch.isChecked = true
-                    switch.isEnabled = true
-                    return@setPositiveButton
-                }
-
-                // Show progress dialog
-                val progressDialog = MaterialAlertDialogBuilder(requireContext())
-                    .setMessage(R.string.auth_decrypting_database)
-                    .setCancelable(false)
-                    .create()
-                progressDialog.show()
-
-                // Perform decryption on background thread
-                lifecycleScope.launch {
-                    try {
-                        withContext(Dispatchers.IO) {
-                            // Get current passphrase using password
-                            val passphrase = com.opensource.i2pradio.utils.DatabaseEncryptionManager.getDatabasePassphrase(requireContext(), password)
-                                ?: throw IllegalStateException("No encryption salt found")
-
-                            // Close current database instance
-                            com.opensource.i2pradio.data.RadioDatabase.closeDatabase()
-
-                            // Give database time to fully close and release file handles
-                            Thread.sleep(500)
-
-                            // Decrypt the database file
-                            val dbName = "radio_database"
-                            com.opensource.i2pradio.utils.DatabaseEncryptionManager.decryptDatabase(requireContext(), dbName, passphrase)
-
-                            // Disable database encryption
-                            com.opensource.i2pradio.utils.DatabaseEncryptionManager.disableDatabaseEncryption(requireContext())
-
-                            // Kill process immediately to prevent Room from trying to access
-                            // the decrypted database with the old encryption SupportFactory.
-                            // We can't switch to Main thread first because Room's background
-                            // threads would race and crash.
-                            android.os.Process.killProcess(android.os.Process.myPid())
-                        }
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            progressDialog.dismiss()
-                            android.util.Log.e("SettingsFragment", "Failed to disable database encryption", e)
-                            if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                                Toast.makeText(requireContext(), "${getString(R.string.settings_database_encryption_error)}: ${e.message}", Toast.LENGTH_LONG).show()
-                            }
-                            switch.isChecked = true
-                            switch.isEnabled = true
-                        }
-                    }
-                }
+                setDatabaseEncrypted(false, password, switch)
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
-                switch.isChecked = true
-                switch.isEnabled = true
+                resetEncryptionSwitch(switch, true)
             }
             .setOnCancelListener {
-                switch.isChecked = true
-                switch.isEnabled = true
+                resetEncryptionSwitch(switch, true)
             }
             .create()
 

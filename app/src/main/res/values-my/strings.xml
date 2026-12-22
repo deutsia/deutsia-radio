@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">စကားဝှက် ပြောင်းလဲရန်</string>
     <string name="auth_error_passwords_dont_match">စကားဝှက်များ မတူပါ</string>
     <string name="auth_error_password_too_short">စကားဝှက်သည် အနည်းဆုံး ၄ လုံး ရှိရမည်</string>
+    <string name="auth_error_password_not_saved">စကားဝှက်ကို သိမ်း၍ မရပါ</string>
     <string name="auth_error_current_password_wrong">လက်ရှိ စကားဝှက် မမှန်ပါ</string>
     <string name="auth_password_set">စကားဝှက်ကို သတ်မှတ်ပြီးပါပြီ</string>
+    <string name="auth_please_wait">ခဏစောင့်ပါ…</string>
     <string name="auth_password_changed">စကားဝှက်ကို ပြောင်းလဲပြီးပါပြီ</string>
     <string name="auth_enter_password_to_encrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
     <string name="auth_enter_password_to_decrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">ဖွင့်နေသော စထရင် မရှိပါ</string>
     <string name="recording_error_cannot_create_directory">ဖိုင်တွဲ ဖန်တီး၍ မရပါ</string>
+    <string name="recording_storage_permission_denied">ရိုက်ကူးမှုများကို သိမ်းရန် Android က သင့်ခွင့်ပြုချက် လိုအပ်သည်။ သိုလှောင်ခန်းကို ဝင်သုံးခွင့်ပြုပါ သို့မဟုတ် ဆက်တင်များတွင် ဖိုင်တွဲတစ်ခု ရွေးပါ။</string>
     <string name="recording_error_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
     <string name="recording_error_cannot_write_directory">ရွေးချယ်ထားသော ဖိုင်တွဲသို့ ရေး၍ မရပါ</string>
     <string name="recording_error_cannot_create_file">မှတ်တမ်းတင်ဖိုင် ဖန်တီး၍ မရပါ</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">စစ်ထုတ်မှု အားလုံး အသုံးပြုပြီးပြီ</string>
 
     
-    <string name="password_change_rekey_failed">စကားဝှက် ပြောင်းလဲပြီးပါပြီ သို့သော် ဒေတာဘေ့စ် ပြန်လည်ကုဒ်ဝှက်မှု မအောင်မြင်ပါ: %s</string>
 
     
     <string name="empty_state_title">ဘူတာရုံ မတွေ့ရှိပါ</string>

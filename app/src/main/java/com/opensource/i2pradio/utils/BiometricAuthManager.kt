@@ -137,16 +137,21 @@ object BiometricAuthManager {
      * Set the app password (stores hashed password with salt)
      *
      * FIXED: Now uses PBKDF2 with 600,000 iterations instead of weak SHA-256
+     *
+     * Takes seconds on old phones, so not on the main thread.
+     *
+     * @return whether it is stored. Do not lock anything with it otherwise.
      */
-    fun setPassword(context: Context, password: String) {
+    fun setPassword(context: Context, password: String): Boolean {
         // Use secure PBKDF2 hashing with automatic salt generation
-        val hash = PasswordHashUtil.hashPassword(password)
-
-        val prefs = getEncryptedPreferences(context)
-        prefs.edit()
-            .putString(KEY_PASSWORD_HASH, hash)
-            .apply()
+        return storePasswordHash(context, PasswordHashUtil.hashPassword(password))
     }
+
+    /** @return whether [hash], made by [PasswordHashUtil.hashPassword], is stored */
+    fun storePasswordHash(context: Context, hash: String): Boolean =
+        getEncryptedPreferences(context).edit()
+            .putString(KEY_PASSWORD_HASH, hash)
+            .commit()
 
     /**
      * Verify if the provided password matches the stored hash
@@ -180,14 +185,15 @@ object BiometricAuthManager {
     }
 
     /**
-     * Change the password (requires old password verification)
+     * Change the password (requires old password verification).
+     * If the database is encrypted, use [DatabaseEncryptionManager.convertDatabase] instead:
+     * its key depends on the password.
      */
     fun changePassword(context: Context, oldPassword: String, newPassword: String): Boolean {
         if (!verifyPassword(context, oldPassword)) {
             return false
         }
 
-        setPassword(context, newPassword)
-        return true
+        return setPassword(context, newPassword)
     }
 }

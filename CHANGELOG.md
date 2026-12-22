@@ -55,6 +55,15 @@ All notable changes to deutsia radio will be documented in this file.
 - **Song in the notification**: The notification and the system media controls follow the current song, and no longer show the last song of the station before. While a song is known, the notification shows it with the artist and station #488
 - **Logo in the media controls**: A logo that loads slowly no longer appears for the wrong station or song, and is not loaded again for every song
 - **Mini player over Now Playing**: It stays hidden there when you skip from the notification or headset
+- **Importing stations**: Rotating the screen during "Replace existing stations" could lose most of the library. An import now happens completely or not at all, and an address that is twice in the file is added once
+- **Custom queue**: New and imported stations come last, not first, and an export keeps your order
+- **Edited stations in the library**: A tap on a station uses its new address, proxy port or login at once
+- **Recording on Android 7-9**: The app asks for storage access, which recordings in the default folder need there. They used to fail
+- **App lock on Android 7**: Setting a password no longer crashes the app. On all versions the screen no longer freezes while a password is checked in Settings
+- **Changing the password of an encrypted library**: The library could become unreadable if that failed, for example with full storage, or if the app was closed meanwhile. The password and the library now change together or not at all, also when encryption is switched on or off
+- **Rotating the screen with an encrypted library**: The app asks for the password again instead of crashing, also after a change of theme or language
+- **Encryption prompt**: Cancel closes it, instead of opening another one
+- **Crash on Android 7 without Tor**: The app no longer crashes when a logo or station needs a SOCKS proxy such as Tor that does not answer
 
 ## [1.8.1]
 

@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">Thay đổi mật khẩu</string>
     <string name="auth_error_passwords_dont_match">Mật khẩu không khớp</string>
     <string name="auth_error_password_too_short">Mật khẩu phải có ít nhất 4 ký tự</string>
+    <string name="auth_error_password_not_saved">Không thể lưu mật khẩu</string>
     <string name="auth_error_current_password_wrong">Mật khẩu hiện tại không đúng</string>
     <string name="auth_password_set">Đã đặt mật khẩu thành công</string>
+    <string name="auth_please_wait">Vui lòng chờ…</string>
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
     <string name="auth_enter_password_to_encrypt">Xác minh mật khẩu ứng dụng của bạn</string>
     <string name="auth_enter_password_to_decrypt">Xác minh mật khẩu ứng dụng của bạn</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">Không có luồng đang phát</string>
     <string name="recording_error_cannot_create_directory">Không thể tạo thư mục</string>
+    <string name="recording_storage_permission_denied">Android cần bạn cho phép để lưu bản ghi. Hãy cho phép truy cập bộ nhớ hoặc chọn một thư mục trong Cài đặt.</string>
     <string name="recording_error_connection_failed">Kết nối thất bại</string>
     <string name="recording_error_cannot_write_directory">Không thể ghi vào thư mục đã chọn</string>
     <string name="recording_error_cannot_create_file">Không thể tạo tệp ghi âm</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">Tất cả bộ lọc đã được áp dụng</string>
 
     
-    <string name="password_change_rekey_failed">Đã đổi mật khẩu nhưng không thể mã hóa lại cơ sở dữ liệu: %s</string>
 
     
     <string name="empty_state_title">Không tìm thấy đài nào</string>

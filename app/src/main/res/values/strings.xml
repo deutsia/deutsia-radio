@@ -510,8 +510,10 @@
     <string name="auth_dialog_change">Change Password</string>
     <string name="auth_error_passwords_dont_match">Passwords don\'t match</string>
     <string name="auth_error_password_too_short">Password must be at least 4 characters</string>
+    <string name="auth_error_password_not_saved">The password could not be saved</string>
     <string name="auth_error_current_password_wrong">Current password is incorrect</string>
     <string name="auth_password_set">Password set successfully</string>
+    <string name="auth_please_wait">One moment…</string>
     <string name="auth_password_changed">Password changed successfully</string>
     <string name="auth_enter_password_to_encrypt">Verify Your App Password</string>
     <string name="auth_enter_password_to_decrypt">Verify Your App Password</string>
@@ -617,6 +619,7 @@
     <!-- Recording Error Messages -->
     <string name="recording_error_no_stream">No stream playing</string>
     <string name="recording_error_cannot_create_directory">Cannot create directory</string>
+    <string name="recording_storage_permission_denied">Android needs your permission to save recordings. Allow access to storage, or choose a folder in Settings.</string>
     <string name="recording_error_connection_failed">Connection failed</string>
     <string name="recording_error_cannot_write_directory">Cannot write to selected directory</string>
     <string name="recording_error_cannot_create_file">Cannot create recording file</string>
@@ -677,9 +680,6 @@
     <string name="error_station_auth_required">Station requires authentication</string>
     <string name="notification_unsupported_codec">%1$s streams aren\'t supported</string>
     <string name="notification_playlist_unreadable">Couldn\'t read playlist</string>
-
-    <!-- Database Encryption -->
-    <string name="password_change_rekey_failed">Password changed but failed to re-key database: %s</string>
 
     <!-- Empty State -->
     <string name="empty_state_title">No Stations Found</string>

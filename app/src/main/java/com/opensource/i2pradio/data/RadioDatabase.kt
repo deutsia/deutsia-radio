@@ -7,18 +7,25 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
-import net.sqlcipher.database.SupportFactory
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 
 @Database(entities = [RadioStation::class, BrowseHistory::class], version = 10, exportSchema = false)
 abstract class RadioDatabase : RoomDatabase() {
     abstract fun radioDao(): RadioDao
 
     companion object {
+        const val NAME = "radio_database"
+
         @Volatile
         private var INSTANCE: RadioDatabase? = null
 
         @Volatile
         private var sessionPassword: CharArray? = null  // Stores password during session for encrypted databases (CharArray for security)
+
+        // Held while the database file is replaced. Not the monitor of this object, which
+        // closeDatabase() needs on the main thread. Always take this one first.
+        private val fileLock = ReentrantLock()
 
         // Migration from version 1 to 2: Add proxyType column
         private val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -233,7 +240,11 @@ abstract class RadioDatabase : RoomDatabase() {
             INSTANCE?.let { return it }
 
             // Double-checked locking pattern to prevent race conditions
-            return synchronized(this) {
+            return fileLock.withLock { openDatabase(context) }
+        }
+
+        private fun openDatabase(context: Context): RadioDatabase =
+            synchronized(this) {
                 // Check again inside synchronized block - another thread might have initialized it
                 INSTANCE ?: run {
                     // Get SupportFactory for encryption (null if encryption disabled or no password set)
@@ -260,7 +271,7 @@ abstract class RadioDatabase : RoomDatabase() {
                     val builder = Room.databaseBuilder(
                         context.applicationContext,
                         RadioDatabase::class.java,
-                        "radio_database"
+                        NAME
                     )
                         .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
                         .fallbackToDestructiveMigration()  // Handles both upgrades and downgrades if migration not found
@@ -273,12 +284,21 @@ abstract class RadioDatabase : RoomDatabase() {
                     builder.build()
                 }.also { INSTANCE = it }
             }
+
+        /** Whether the library is encrypted and the user has to log in before it can be opened. */
+        fun isLocked(context: Context): Boolean =
+            INSTANCE == null && sessionPassword == null &&
+                DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+
+        /** Close the database and run [block]. Until it ends, [getDatabase] waits. */
+        fun <T> whileClosed(block: () -> T): T = fileLock.withLock {
+            closeDatabase()
+            // Give database time to fully close and release file handles
+            Thread.sleep(500)
+            block()
         }
 
-        /**
-         * Close and clear the database instance
-         * Call this before enabling/disabling encryption
-         */
+        /** Close and clear the database instance */
         fun closeDatabase() {
             synchronized(this) {
                 try {

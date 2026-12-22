@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">Şifre Değiştir</string>
     <string name="auth_error_passwords_dont_match">Şifreler eşleşmiyor</string>
     <string name="auth_error_password_too_short">Şifre en az 4 karakter olmalıdır</string>
+    <string name="auth_error_password_not_saved">Şifre kaydedilemedi</string>
     <string name="auth_error_current_password_wrong">Mevcut şifre yanlış</string>
     <string name="auth_password_set">Şifre başarıyla ayarlandı</string>
+    <string name="auth_please_wait">Bir dakika…</string>
     <string name="auth_password_changed">Şifre başarıyla değiştirildi</string>
     <string name="auth_enter_password_to_encrypt">Uygulama Şifrenizi Doğrulayın</string>
     <string name="auth_enter_password_to_decrypt">Uygulama Şifrenizi Doğrulayın</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">Oynatılan akış yok</string>
     <string name="recording_error_cannot_create_directory">Dizin oluşturulamıyor</string>
+    <string name="recording_storage_permission_denied">Android\'in kayıtları saklamak için izninize ihtiyacı var. Depolama erişimine izin verin veya Ayarlar\'dan bir klasör seçin.</string>
     <string name="recording_error_connection_failed">Bağlantı başarısız</string>
     <string name="recording_error_cannot_write_directory">Seçilen dizine yazılamıyor</string>
     <string name="recording_error_cannot_create_file">Kayıt dosyası oluşturulamıyor</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">Tüm filtreler zaten uygulanmış</string>
 
     
-    <string name="password_change_rekey_failed">Şifre değiştirildi ancak veritabanı yeniden şifrelenemedi: %s</string>
 
     
     <string name="empty_state_title">İstasyon Bulunamadı</string>

@@ -406,8 +406,10 @@
     <string name="auth_dialog_change">Cambiar contraseña</string>
     <string name="auth_error_passwords_dont_match">Las contraseñas no coinciden</string>
     <string name="auth_error_password_too_short">La contraseña debe tener al menos 4 caracteres</string>
+    <string name="auth_error_password_not_saved">No se pudo guardar la contraseña</string>
     <string name="auth_error_current_password_wrong">La contraseña actual es incorrecta</string>
     <string name="auth_password_set">Contraseña establecida exitosamente</string>
+    <string name="auth_please_wait">Un momento…</string>
     <string name="auth_password_changed">Contraseña cambiada exitosamente</string>
     <string name="auth_enter_password_to_encrypt">Verifica tu contraseña de aplicación</string>
     <string name="auth_enter_password_to_decrypt">Verifica tu contraseña de aplicación</string>
@@ -512,6 +514,7 @@
     
     <string name="recording_error_no_stream">No hay transmisión reproduciéndose</string>
     <string name="recording_error_cannot_create_directory">No se puede crear el directorio</string>
+    <string name="recording_storage_permission_denied">Android necesita tu permiso para guardar grabaciones. Permite el acceso al almacenamiento o elige una carpeta en Ajustes.</string>
     <string name="recording_error_connection_failed">Conexión fallida</string>
     <string name="recording_error_cannot_write_directory">No se puede escribir en el directorio seleccionado</string>
     <string name="recording_error_cannot_create_file">No se puede crear el archivo de grabación</string>
@@ -552,7 +555,6 @@
     <string name="all_filters_applied">Todos los filtros ya están aplicados</string>
 
     
-    <string name="password_change_rekey_failed">Contraseña cambiada pero fallo al renovar clave de base de datos: %s</string>
 
     
     <string name="empty_state_title">No se encontraron estaciones</string>

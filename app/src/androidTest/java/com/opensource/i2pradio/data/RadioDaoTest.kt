@@ -1,0 +1,114 @@
+package com.opensource.i2pradio.data
+
+import android.database.sqlite.SQLiteException
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class RadioDaoTest {
+
+    private lateinit var database: RadioDatabase
+    private lateinit var dao: RadioDao
+
+    @Before
+    fun setUp() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        database = Room.inMemoryDatabaseBuilder(context, RadioDatabase::class.java).build()
+        dao = database.radioDao()
+        runBlocking { dao.insertStations(stations("old", 3)) }
+    }
+
+    @After
+    fun tearDown() = database.close()
+
+    private fun stations(name: String, count: Int) =
+        List(count) { RadioStation(name = "$name $it", streamUrl = "http://$name.example/$it") }
+
+    private suspend fun names() = dao.getStationsByCustomOrderSync().map { it.name }
+
+    private fun refuse(name: String) = database.openHelper.writableDatabase.execSQL(
+        "CREATE TRIGGER refuse BEFORE INSERT ON radio_stations WHEN NEW.name = '$name' " +
+            "BEGIN SELECT RAISE(ABORT, 'refused'); END"
+    )
+
+    @Test
+    fun aFailingReplaceLeavesTheOldLibraryIntact() = runBlocking {
+        val before = dao.getStationsByCustomOrderSync()
+        refuse("new 7")
+        try {
+            dao.importStations(stations("new", 10), replaceExisting = true)
+            fail("The import should have failed")
+        } catch (expected: SQLiteException) {
+        }
+        assertEquals(before, dao.getStationsByCustomOrderSync())
+    }
+
+    @Test
+    fun aCancelledReplaceLeavesOneOfTheTwoLibraries() = runBlocking {
+        val old = names()
+        val new = stations("new", 2000)
+        val job = launch { dao.importStations(new, replaceExisting = true) }
+        delay(30)
+        job.cancelAndJoin()
+        assertTrue(names().let { it == old || it == new.map { s -> s.name } })
+    }
+
+    @Test
+    fun anEmptyListDoesNotReplaceTheLibrary() = runBlocking {
+        try {
+            dao.importStations(emptyList(), replaceExisting = true)
+            fail("The import should have failed")
+        } catch (expected: IllegalArgumentException) {
+        }
+        assertEquals(3, names().size)
+    }
+
+    @Test
+    fun aReplaceKeepsOnlyTheFileInItsOrder() = runBlocking {
+        val file = stations("new", 3).reversed()
+        assertEquals(3, dao.importStations(file + file, replaceExisting = true))
+        assertEquals(listOf("new 2", "new 1", "new 0"), names())
+    }
+
+    @Test
+    fun anImportAddsUnknownStationsAtTheEnd() = runBlocking {
+        assertEquals(1, dao.importStations(stations("old", 3) + stations("new", 1), replaceExisting = false))
+        assertEquals(listOf("old 0", "old 1", "old 2", "new 0"), names())
+    }
+
+    @Test
+    fun aNewStationComesLastAfterReorderingAndDeleting() = runBlocking {
+        val ids = dao.getStationsByCustomOrderSync().map { it.id }
+        dao.setDisplayOrder(ids.reversed())
+        dao.deleteStationById(ids[1])
+        dao.insertStation(stations("new", 1).single())
+        assertEquals(listOf("old 2", "old 0", "new 0"), names())
+    }
+
+    @Test
+    fun aFailingReorderKeepsTheOldOrder() = runBlocking {
+        val ids = dao.getStationsByCustomOrderSync().map { it.id }
+        database.openHelper.writableDatabase.execSQL(
+            "CREATE TRIGGER refuse BEFORE UPDATE ON radio_stations WHEN NEW.id = ${ids[0]} " +
+                "BEGIN SELECT RAISE(ABORT, 'refused'); END"
+        )
+        try {
+            dao.setDisplayOrder(ids.reversed())
+            fail("The change should have failed")
+        } catch (expected: SQLiteException) {
+        }
+        assertEquals(listOf("old 0", "old 1", "old 2"), names())
+    }
+}

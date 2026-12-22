@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">Изменить пароль</string>
     <string name="auth_error_passwords_dont_match">Пароли не совпадают</string>
     <string name="auth_error_password_too_short">Пароль должен содержать не менее 4 символов</string>
+    <string name="auth_error_password_not_saved">Не удалось сохранить пароль</string>
     <string name="auth_error_current_password_wrong">Текущий пароль неверный</string>
     <string name="auth_password_set">Пароль успешно установлен</string>
+    <string name="auth_please_wait">Одну минуту…</string>
     <string name="auth_password_changed">Пароль успешно изменён</string>
     <string name="auth_enter_password_to_encrypt">Подтвердите ваш пароль приложения</string>
     <string name="auth_enter_password_to_decrypt">Подтвердите ваш пароль приложения</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">Нет воспроизводимого потока</string>
     <string name="recording_error_cannot_create_directory">Невозможно создать директорию</string>
+    <string name="recording_storage_permission_denied">Android требует разрешение на сохранение записей. Разрешите доступ к хранилищу или выберите папку в настройках.</string>
     <string name="recording_error_connection_failed">Не удалось подключиться</string>
     <string name="recording_error_cannot_write_directory">Невозможно записать в выбранную директорию</string>
     <string name="recording_error_cannot_create_file">Невозможно создать файл записи</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">Все фильтры уже применены</string>
 
     
-    <string name="password_change_rekey_failed">Пароль изменён, но не удалось перешифровать базу данных: %s</string>
 
     
     <string name="empty_state_title">Станции не найдены</string>

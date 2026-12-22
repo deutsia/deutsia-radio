@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">تغيير كلمة المرور</string>
     <string name="auth_error_passwords_dont_match">كلمات المرور غير متطابقة</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور 4 أحرف على الأقل</string>
+    <string name="auth_error_password_not_saved">تعذّر حفظ كلمة المرور</string>
     <string name="auth_error_current_password_wrong">كلمة المرور الحالية غير صحيحة</string>
     <string name="auth_password_set">تم تعيين كلمة المرور بنجاح</string>
+    <string name="auth_please_wait">لحظة من فضلك…</string>
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
     <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
     <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">لا يوجد بث قيد التشغيل</string>
     <string name="recording_error_cannot_create_directory">لا يمكن إنشاء الدليل</string>
+    <string name="recording_storage_permission_denied">يحتاج Android إلى إذنك لحفظ التسجيلات. اسمح بالوصول إلى التخزين أو اختر مجلدًا في الإعدادات.</string>
     <string name="recording_error_connection_failed">فشل الاتصال</string>
     <string name="recording_error_cannot_write_directory">لا يمكن الكتابة إلى الدليل المحدد</string>
     <string name="recording_error_cannot_create_file">لا يمكن إنشاء ملف التسجيل</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">جميع الفلاتر مطبقة بالفعل</string>
 
     
-    <string name="password_change_rekey_failed">تم تغيير كلمة المرور لكن فشل إعادة تشفير قاعدة البيانات: %s</string>
 
     
     <string name="empty_state_title">لم يتم العثور على محطات</string>

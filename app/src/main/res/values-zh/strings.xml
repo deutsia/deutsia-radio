@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">更改密码</string>
     <string name="auth_error_passwords_dont_match">密码不匹配</string>
     <string name="auth_error_password_too_short">密码必须至少 4 个字符</string>
+    <string name="auth_error_password_not_saved">无法保存密码</string>
     <string name="auth_error_current_password_wrong">当前密码不正确</string>
     <string name="auth_password_set">密码设置成功</string>
+    <string name="auth_please_wait">请稍候…</string>
     <string name="auth_password_changed">密码更改成功</string>
     <string name="auth_enter_password_to_encrypt">验证您的应用密码</string>
     <string name="auth_enter_password_to_decrypt">验证您的应用密码</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">没有正在播放的流</string>
     <string name="recording_error_cannot_create_directory">无法创建目录</string>
+    <string name="recording_storage_permission_denied">Android 需要您的许可才能保存录音。请允许访问存储空间，或在设置中选择文件夹。</string>
     <string name="recording_error_connection_failed">连接失败</string>
     <string name="recording_error_cannot_write_directory">无法写入所选目录</string>
     <string name="recording_error_cannot_create_file">无法创建录音文件</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">所有筛选器已应用</string>
 
     
-    <string name="password_change_rekey_failed">密码已更改，但数据库重新加密失败：%s</string>
 
     
     <string name="empty_state_title">未找到电台</string>

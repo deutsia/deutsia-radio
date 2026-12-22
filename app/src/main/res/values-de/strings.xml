@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">Passwort ändern</string>
     <string name="auth_error_passwords_dont_match">Passwörter stimmen nicht überein</string>
     <string name="auth_error_password_too_short">Passwort muss mindestens 4 Zeichen lang sein</string>
+    <string name="auth_error_password_not_saved">Das Passwort konnte nicht gespeichert werden</string>
     <string name="auth_error_current_password_wrong">Aktuelles Passwort ist falsch</string>
     <string name="auth_password_set">Passwort erfolgreich festgelegt</string>
+    <string name="auth_please_wait">Einen Moment…</string>
     <string name="auth_password_changed">Passwort erfolgreich geändert</string>
     <string name="auth_enter_password_to_encrypt">Bestätigen Sie Ihr App-Passwort</string>
     <string name="auth_enter_password_to_decrypt">Bestätigen Sie Ihr App-Passwort</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">Kein Stream läuft</string>
     <string name="recording_error_cannot_create_directory">Verzeichnis kann nicht erstellt werden</string>
+    <string name="recording_storage_permission_denied">Android benötigt Ihre Erlaubnis, um Aufnahmen zu speichern. Erlauben Sie den Speicherzugriff oder wählen Sie in den Einstellungen einen Ordner.</string>
     <string name="recording_error_connection_failed">Verbindung fehlgeschlagen</string>
     <string name="recording_error_cannot_write_directory">In ausgewähltes Verzeichnis kann nicht geschrieben werden</string>
     <string name="recording_error_cannot_create_file">Aufnahmedatei kann nicht erstellt werden</string>
@@ -567,7 +570,6 @@
     <string name="notification_playlist_unreadable">Playlist konnte nicht gelesen werden</string>
 
     
-    <string name="password_change_rekey_failed">Passwort geändert, aber Datenbank-Neucodierung fehlgeschlagen: %s</string>
 
     
     <string name="empty_state_title">Keine Sender gefunden</string>

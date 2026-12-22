@@ -2,6 +2,7 @@ package com.opensource.i2pradio
 
 import android.app.Application
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -22,6 +23,10 @@ class I2PRadioApplication : Application() {
         // Initialize SQLCipher library early
         // This must be done before any database operations
         DatabaseEncryptionManager.initializeSQLCipher(this)
+
+        // The app may have been killed while the library was being encrypted, decrypted or
+        // given a new password
+        DatabaseEncryptionManager.finishConversion(this, RadioDatabase.NAME)
 
         // Reconcile the Android Auto media library component with the stored
         // opt-in preference on every launch. Off by default — the component

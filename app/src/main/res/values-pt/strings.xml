@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">Alterar senha</string>
     <string name="auth_error_passwords_dont_match">As senhas não coincidem</string>
     <string name="auth_error_password_too_short">A senha deve ter pelo menos 4 caracteres</string>
+    <string name="auth_error_password_not_saved">Não foi possível salvar a senha</string>
     <string name="auth_error_current_password_wrong">A senha atual está incorreta</string>
     <string name="auth_password_set">Senha definida com sucesso</string>
+    <string name="auth_please_wait">Um momento…</string>
     <string name="auth_password_changed">Senha alterada com sucesso</string>
     <string name="auth_enter_password_to_encrypt">Verifique sua senha do aplicativo</string>
     <string name="auth_enter_password_to_decrypt">Verifique sua senha do aplicativo</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">Nenhuma transmissão em reprodução</string>
     <string name="recording_error_cannot_create_directory">Não é possível criar diretório</string>
+    <string name="recording_storage_permission_denied">O Android precisa da sua permissão para salvar gravações. Permita o acesso ao armazenamento ou escolha uma pasta nas Configurações.</string>
     <string name="recording_error_connection_failed">Conexão falhou</string>
     <string name="recording_error_cannot_write_directory">Não é possível gravar no diretório selecionado</string>
     <string name="recording_error_cannot_create_file">Não é possível criar arquivo de gravação</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">Todos os filtros já estão aplicados</string>
 
     
-    <string name="password_change_rekey_failed">Senha alterada mas falha ao re-codificar banco de dados: %s</string>
 
     
     <string name="empty_state_title">Nenhuma estação encontrada</string>

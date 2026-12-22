@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">パスワードを変更</string>
     <string name="auth_error_passwords_dont_match">パスワードが一致しません</string>
     <string name="auth_error_password_too_short">パスワードは少なくとも4文字である必要があります</string>
+    <string name="auth_error_password_not_saved">パスワードを保存できませんでした</string>
     <string name="auth_error_current_password_wrong">現在のパスワードが正しくありません</string>
     <string name="auth_password_set">パスワードを設定しました</string>
+    <string name="auth_please_wait">お待ちください…</string>
     <string name="auth_password_changed">パスワードを変更しました</string>
     <string name="auth_enter_password_to_encrypt">アプリパスワードを確認してください</string>
     <string name="auth_enter_password_to_decrypt">アプリパスワードを確認してください</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">再生中のストリームがありません</string>
     <string name="recording_error_cannot_create_directory">ディレクトリを作成できません</string>
+    <string name="recording_storage_permission_denied">録音を保存するにはAndroidの権限が必要です。ストレージへのアクセスを許可するか、設定でフォルダを選択してください。</string>
     <string name="recording_error_connection_failed">接続に失敗しました</string>
     <string name="recording_error_cannot_write_directory">選択したディレクトリに書き込めません</string>
     <string name="recording_error_cannot_create_file">録音ファイルを作成できません</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">すべてのフィルターがすでに適用されています</string>
 
     
-    <string name="password_change_rekey_failed">パスワードは変更されましたが、データベースの再暗号化に失敗しました: %s</string>
 
     
     <string name="empty_state_title">ステーションが見つかりません</string>

@@ -38,6 +38,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.data.StationSource
+import com.opensource.i2pradio.recording.RecordingStorage
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
@@ -77,6 +78,8 @@ interface PlayerShell {
     fun find()
     fun dismissRadio()
     fun pickRecordingFolder()
+    /** Records if the user allows it. */
+    fun askForStorage()
 }
 
 /** Joins the player to the radio, the library and the settings. The screen itself is [PlayerScreen]. */
@@ -266,9 +269,14 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     private fun record(look: RecordLook) {
         when (look) {
             RecordLook.NOT_NOW -> Unit
-            RecordLook.READY -> viewModel.startRecording()
+            RecordLook.READY -> startRecording()
             RecordLook.RUNNING, RecordLook.WAITING -> stopRecording()
         }
+    }
+
+    private fun startRecording() {
+        if (viewModel.getCurrentStation() != null && RecordingStorage.lacksPermission(activity)) shell.askForStorage()
+        else viewModel.startRecording()
     }
 
     private fun stopRecording() {
@@ -404,7 +412,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                 RecordSheet(
                     playback.recording?.stationName ?: playback.station?.name, look, keep, all, folder,
                     RecordActions(
-                        start = { viewModel.startRecording(); close() },
+                        start = { startRecording(); close() },
                         stop = { stopRecording(); close() },
                         keep = {
                             keep = it

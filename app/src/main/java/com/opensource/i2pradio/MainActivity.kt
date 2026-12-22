@@ -1,5 +1,6 @@
 package com.opensource.i2pradio
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -44,6 +45,7 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.color.DynamicColors
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
@@ -94,6 +96,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     private var radioService by mutableStateOf<RadioService?>(null)
     private var isServiceBound = false
     private var isAuthenticated = false  // Track authentication state
+    private var isLibraryLocked = false  // Whether the library was locked when this screen was created
     private var isFirstLaunch = true  // Track if this is the first launch
 
     // What the shell shows. The strip, the dock and the back button read it.
@@ -293,6 +296,17 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         host.folderChanged()
     }
 
+    override fun askForStorage() = storageAccess.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+
+    // Only on Android 9 and older, see RecordingStorage.lacksPermission
+    private val storageAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) {
+            viewModel.startRecording()
+        } else if (!PreferencesHelper.isToastMessagesDisabled(this)) {
+            Toast.makeText(this, R.string.recording_storage_permission_denied, Toast.LENGTH_LONG).show()
+        }
+    }
+
     private fun shellChanged() {
         back.isEnabled = playerOpen || tab != Tab.LIBRARY
         foldStrip()
@@ -360,8 +374,14 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             // With database encryption, initialization is slow (SQLCipher + key derivation)
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
-                repository = RadioRepository(this@MainActivity)
-                radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
+                try {
+                    repository = RadioRepository(this@MainActivity)
+                    radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
+                } catch (e: IllegalStateException) {
+                    // The user left the app at once, which locked the library. The next login tries again.
+                    android.util.Log.w("MainActivity", "Library not opened: it is locked")
+                    return@launch
+                }
                 repositoriesInitialized = true
                 repository.initializePresetStations(this@MainActivity)
                 // The player may have asked while the library was locked.
@@ -413,13 +433,18 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             DynamicColors.applyToActivityIfAvailable(this)
         }
 
-        super.onCreate(savedInstanceState)
+        // The places need the library. Restoring them now would open it before the user has logged in,
+        // e.g. after a rotation. They are created anew once this screen is shown after the login.
+        // setupShell() still takes the chosen place, the player and the sheets from the saved state.
+        isLibraryLocked = RadioDatabase.isLocked(this)
+        super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         setContentView(R.layout.activity_main)
 
         // Preserve authentication state if we're recreating for UI changes (theme/color/language)
         // This prevents requiring re-authentication when the user changes visual settings
+        // An encrypted library is locked again by now, and only the password opens it.
         if (savedInstanceState != null && preserveAuthOnRecreate) {
-            isAuthenticated = true
+            isAuthenticated = !isLibraryLocked
             isFirstLaunch = false  // Not a true first launch, just a UI recreation
             preserveAuthOnRecreate = false
         }
@@ -457,6 +482,11 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             addAction(BROADCAST_LIKE_STATE_CHANGED)
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(playbackStateReceiver, filter)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        // The places in there were not restored, see onCreate
+        if (!isLibraryLocked) super.onRestoreInstanceState(savedInstanceState)
     }
 
     private fun setupShell(state: Bundle?) {

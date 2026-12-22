@@ -402,8 +402,10 @@
     <string name="auth_dialog_change">비밀번호 변경</string>
     <string name="auth_error_passwords_dont_match">비밀번호가 일치하지 않습니다</string>
     <string name="auth_error_password_too_short">비밀번호는 최소 4자 이상이어야 합니다</string>
+    <string name="auth_error_password_not_saved">비밀번호를 저장할 수 없습니다</string>
     <string name="auth_error_current_password_wrong">현재 비밀번호가 올바르지 않습니다</string>
     <string name="auth_password_set">비밀번호가 성공적으로 설정됨</string>
+    <string name="auth_please_wait">잠시만 기다려 주세요…</string>
     <string name="auth_password_changed">비밀번호가 성공적으로 변경됨</string>
     <string name="auth_enter_password_to_encrypt">앱 비밀번호 확인</string>
     <string name="auth_enter_password_to_decrypt">앱 비밀번호 확인</string>
@@ -508,6 +510,7 @@
     
     <string name="recording_error_no_stream">재생 중인 스트림이 없습니다</string>
     <string name="recording_error_cannot_create_directory">디렉토리를 만들 수 없습니다</string>
+    <string name="recording_storage_permission_denied">녹음을 저장하려면 Android 권한이 필요합니다. 저장공간 접근을 허용하거나 설정에서 폴더를 선택하세요.</string>
     <string name="recording_error_connection_failed">연결 실패</string>
     <string name="recording_error_cannot_write_directory">선택한 디렉토리에 쓸 수 없습니다</string>
     <string name="recording_error_cannot_create_file">녹음 파일을 만들 수 없습니다</string>
@@ -548,7 +551,6 @@
     <string name="all_filters_applied">모든 필터가 이미 적용되었습니다</string>
 
     
-    <string name="password_change_rekey_failed">비밀번호는 변경되었지만 데이터베이스 재암호화에 실패했습니다: %s</string>
 
     
     <string name="empty_state_title">방송국을 찾을 수 없음</string>
