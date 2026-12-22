@@ -129,6 +129,7 @@ class RadioService : Service() {
     private var playJob: Job? = null
     // Same for the media session's metadata: a logo can load for a long time.
     private val metadataUpdates = RequestGuard()
+    private var lastStartId = 0
 
     /** A station was chosen and its playlist is still being looked up. */
     val resolutionInFlight: Boolean get() = playRequests.inFlight
@@ -363,10 +364,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
 
             override fun onStop() {
-                val stopIntent = Intent(this@RadioService, RadioService::class.java).apply {
-                    action = ACTION_STOP
-                }
-                startService(stopIntent)
+                stopPlaybackAndSelf()
             }
 
             override fun onSkipToNext() {
@@ -484,7 +482,28 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         return binder
     }
 
+    /**
+     * Stop everything and end the service. Called directly and never through
+     * startService: Android 8+ refuses that while the app is in the background.
+     * Leaves the sleep timer alone.
+     */
+    private fun stopPlaybackAndSelf() {
+        cancelPendingPlay()
+        stopRecording()
+        currentStreamUrl = null
+        reconnectCycleStartMs = 0L
+        resumeOnFocusGain = false
+        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
+        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
+        deactivateMediaSession()
+        stopStream()
+        stopForeground(true)
+        // With the id, a play request that is already on its way keeps the service.
+        stopSelf(lastStartId)
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    lastStartId = startId
     when (intent?.action) {
         ACTION_PLAY -> {
             val streamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
@@ -547,17 +566,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             skipToStation(-1)
         }
         ACTION_STOP -> {
-            cancelPendingPlay()
-            stopRecording()
-            currentStreamUrl = null
-            reconnectCycleStartMs = 0L
-            resumeOnFocusGain = false
-            updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
-            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-            deactivateMediaSession()
-            stopStream()
-            stopForeground(true)
-            stopSelf()
+            stopPlaybackAndSelf()
         }
         ACTION_START_RECORDING -> {
             val stationName = intent.getStringExtra("station_name") ?: "Unknown Station"
@@ -630,10 +639,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // appears active after the timer has fired (fixes stale-state bug).
             PreferencesHelper.setSleepTimerMinutes(this, 0)
             broadcastSleepTimerState()
-            val stopIntent = Intent(this, RadioService::class.java).apply {
-                action = ACTION_STOP
-            }
-            startService(stopIntent)
+            stopPlaybackAndSelf()
         }
         handler.postDelayed(sleepTimerRunnable!!, minutes * 60 * 1000L)
         android.util.Log.d("RadioService", "Sleep timer set for $minutes minutes")
@@ -2273,10 +2279,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
    private fun pauseOrStopForLive() {
     // Nothing is playing yet while a playlist is looked up, so there is nothing to keep.
     if (isLiveStream || resolutionInFlight) {
-        val stopIntent = Intent(this, RadioService::class.java).apply {
-            action = ACTION_STOP
-        }
-        startService(stopIntent)
+        stopPlaybackAndSelf()
     } else {
         if (!PreferencesHelper.isRecordAcrossStationsEnabled(this)) {
             stopRecording()
@@ -2320,8 +2323,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val n = stations.size
             val nextIndex = ((index + direction) % n + n) % n
             val next = stations[nextIndex]
+            try {
+                startService(buildPlayIntent(next))
+            } catch (e: IllegalStateException) {
+                // Refused in the background, e.g. a skip key after playback was stopped.
+                android.util.Log.w("RadioService", "Skip not possible from the background")
+                return@launch
+            }
             currentStationId = next.id
-            startService(buildPlayIntent(next))
             broadcastCurrentStationChanged(next.id)
         }
     }
