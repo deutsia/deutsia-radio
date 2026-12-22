@@ -33,6 +33,7 @@ class DatabaseConversionTest {
         SQLiteDatabase.openOrCreateDatabase(file.path, "", null, null).run {
             rawExecSQL("CREATE TABLE stations (name TEXT)")
             rawExecSQL("INSERT INTO stations VALUES ('one'), ('two')")
+            version = 7
             close()
         }
         BiometricAuthManager.setPassword(context, OLD)
@@ -66,6 +67,7 @@ class DatabaseConversionTest {
             it.moveToFirst()
             assertEquals(2, it.getInt(0))
         }
+        assertEquals(7, db.version)
         db.close()
         assertEquals(!isEncrypted, file.inputStream().use { String(ByteArray(6).also { b -> it.read(b) }) } == "SQLite")
         assertFalse(copy.exists())

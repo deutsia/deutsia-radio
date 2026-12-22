@@ -45,24 +45,36 @@ class MigrationTest(private val isEncrypted: Boolean) {
 
     @Test
     fun nothingIsLostFrom10To11() {
-        val before = helper.createDatabase(DB, 10).use { db ->
-            repeat(50) { id ->
-                db.execSQL(
-                    "INSERT INTO radio_stations VALUES (?, ?, ?, 'proxy.example', 9050, 1, 'TOR', 'Jazz', ?, 1, 7, 1, 8, ?, " +
-                        "'USER', ?, 9, 10, 128, 'MP3', 1, 'AAC', 'Germany', 'DE', 'http://home.example', 'SOCKS5', " +
-                        "'user', 'secret', 'DIGEST', 0, 77, 1)",
-                    arrayOf<Any?>(id + 1, "Station's ü $id", "http://$id.example", if (id == 0) null else "http://logo", 50 - id, "uuid $id")
-                )
-            }
-            db.execSQL("INSERT INTO browse_history VALUES (1, 'uuid', 5, 'Visited', 'http://v.example', NULL, 'Italy', 'Pop')")
-            content(db)
-        }
+        val before = helper.createDatabase(DB, 10).use(::fill)
         assertEquals(51, before.size)
 
         val after = helper.runMigrationsAndValidate(DB, 11, true, *RadioDatabase.MIGRATIONS)
         assertEquals(before, content(after))
         after.close()
         assertOpensWith(stations = 50)
+    }
+
+    /** Up to 1.8.1 the version was lost when a library was encrypted, until it was opened again. */
+    @Test
+    fun aLibraryWithoutItsVersionIsKept() {
+        helper.createDatabase(DB, 10).use { db ->
+            fill(db)
+            db.version = 0
+        }
+        assertOpensWith(stations = 50)
+    }
+
+    private fun fill(db: SupportSQLiteDatabase): List<List<String?>> {
+        repeat(50) { id ->
+            db.execSQL(
+                "INSERT INTO radio_stations VALUES (?, ?, ?, 'proxy.example', 9050, 1, 'TOR', 'Jazz', ?, 1, 7, 1, 8, ?, " +
+                    "'USER', ?, 9, 10, 128, 'MP3', 1, 'AAC', 'Germany', 'DE', 'http://home.example', 'SOCKS5', " +
+                    "'user', 'secret', 'DIGEST', 0, 77, 1)",
+                arrayOf<Any?>(id + 1, "Station's ü $id", "http://$id.example", if (id == 0) null else "http://logo", 50 - id, "uuid $id")
+            )
+        }
+        db.execSQL("INSERT INTO browse_history VALUES (1, 'uuid', 5, 'Visited', 'http://v.example', NULL, 'Italy', 'Pop')")
+        return content(db)
     }
 
     /** The first public version. Those between 5 and 10 are passed on the way. */
