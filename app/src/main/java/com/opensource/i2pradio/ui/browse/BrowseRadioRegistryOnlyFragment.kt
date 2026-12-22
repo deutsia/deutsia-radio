@@ -106,6 +106,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     // Miniplayer spacing for dynamic bottom padding
     private var miniplayerSpacing = 0
     private var browseBasePadding = 0
+    private var isMiniplayerVisible = false
 
     private enum class StationType { TOR, I2P }
 
@@ -395,6 +396,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private fun renderTorBanner() {
         val stateIsShown = if (isInResultsMode) resultsState.isShown else discoveryState.isShown
         torWarningBanner.showIf(viewModel.showTorWarning.value == true && !stateIsShown)
+        updateBottomPadding()
     }
 
     private fun showCategoryMenu() {
@@ -645,24 +647,30 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
 
         // Observe current station to dynamically adjust bottom padding for miniplayer
         radioViewModel.currentStation.observe(viewLifecycleOwner) { station ->
-            updateBottomPaddingForMiniplayer(station != null)
+            isMiniplayerVisible = station != null
+            updateBottomPadding()
+        }
+        // The height of the banner depends on the language and the font size
+        torWarningBanner.addOnLayoutChangeListener { banner, _, top, _, bottom, _, oldTop, _, oldBottom ->
+            if (bottom - top != oldBottom - oldTop) banner.post { updateBottomPadding() }
         }
     }
 
     /**
-     * Update bottom padding on scrollable containers based on miniplayer visibility.
+     * Update bottom padding on scrollable containers based on miniplayer and Tor banner visibility.
      * When a station is playing, the miniplayer is visible and we need extra padding.
      * When nothing is playing, we still apply a small base padding for visual spacing.
      */
-    private fun updateBottomPaddingForMiniplayer(isMiniplayerVisible: Boolean) {
+    private fun updateBottomPadding() {
         val bottomPadding = if (isMiniplayerVisible) miniplayerSpacing else browseBasePadding
+        val listPadding = bottomPadding + torWarningBanner.bannerSpace(gap = browseBasePadding)
 
         // Update discovery container padding
         discoveryContentContainer.setPadding(
             discoveryContentContainer.paddingLeft,
             discoveryContentContainer.paddingTop,
             discoveryContentContainer.paddingRight,
-            bottomPadding
+            listPadding
         )
 
         // Update results list padding
@@ -670,7 +678,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
             resultsRecyclerView.paddingLeft,
             resultsRecyclerView.paddingTop,
             resultsRecyclerView.paddingRight,
-            bottomPadding
+            listPadding
         )
         resultsStateScroll.setPadding(0, 0, 0, bottomPadding)
         torWarningBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bottomPadding }

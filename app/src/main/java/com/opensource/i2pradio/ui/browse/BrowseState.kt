@@ -126,6 +126,9 @@ internal fun RecyclerView.showCarousel(stations: RecyclerView.Adapter<*>?, loadi
     adapter = next
 }
 
+/** The room a list needs at its end so that this banner, shown over it, does not cover the last row. */
+internal fun View.bannerSpace(gap: Int): Int = if (visibility == View.VISIBLE && height > 0) height + gap else 0
+
 /** The sheet that explains the Tor connection and can start it. */
 internal fun Fragment.showTorSheet() {
     val manager = requireActivity().supportFragmentManager

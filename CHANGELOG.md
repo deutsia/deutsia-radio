@@ -56,7 +56,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Rotating the screen with an encrypted library**: The app asks for the password again instead of crashing, also after a change of theme or language
 - **Encryption prompt**: Cancel closes it, instead of opening another one
 - **Crash on Android 7 without Tor**: The app no longer crashes when a logo or station needs a SOCKS proxy such as Tor that does not answer
-- **Browse tells what is wrong**: When Force Tor waits for Tor it says "Tor Required" with a button to connect, when the directory is down it offers Retry, and "No Stations Found" only appears when that is true. The start page no longer shows gray placeholders forever, and all of it loads by itself once Tor connects
+- **Browse tells what is wrong**: When Force Tor waits for Tor it says "Tor Required" with a button to connect, when a directory is down it offers Retry, also while the other one still has stations, and "No Stations Found" only appears when that is true. The start page no longer shows gray placeholders forever, and all of it loads by itself once Tor connects. The Tor notice no longer covers the end of a list
 - **Back in Browse**: The Back button or gesture returns from the results to the start page of Browse instead of leaving the app
 - **Removing a filter in Browse**: Without its country, genre or language, a list shows all stations instead of an error
 - **Library**: The search field no longer covers the first station with a large font, and the last one can be scrolled above the mini player and the add button. A search without a match no longer claims that you have no stations
