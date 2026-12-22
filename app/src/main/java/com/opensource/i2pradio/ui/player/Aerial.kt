@@ -43,9 +43,12 @@ val ProxyType.sign
         ProxyType.NONE -> RouteSign.DIRECT
     }
 
-/** The sign alone. The word always stands beside it, so it says nothing to TalkBack. */
+/**
+ * The sign alone. The word always stands beside it, so it says nothing to TalkBack.
+ * Only [RouteSign.BLOCKED] needs [cut], the colour behind it.
+ */
 @Composable
-fun RouteSignIcon(sign: RouteSign, size: Dp, color: Color, cut: Color, modifier: Modifier = Modifier) {
+fun RouteSignIcon(sign: RouteSign, size: Dp, color: Color, cut: Color = Color.Unspecified, modifier: Modifier = Modifier) {
     val drawn = drawnSign(sign, size <= 20.dp)
     Canvas(modifier.size(size)) { routeSign(sign, drawn, center, this.size.width / 2, color, cut) }
 }
@@ -96,6 +99,19 @@ private fun DrawScope.routeSign(
     }
 }
 
+/** Where the parts of the raised aerial are, from the top start corner. */
+private class AerialPlace(width: Dp, height: Dp) {
+    val large = height >= 134.dp
+    val radius = if (large) 31.dp else if (height >= 109.dp) 27.dp else 22.dp
+    val foot = height + 6.dp
+    val tipY = radius + if (large) 19.dp else if (height >= 109.dp) 9.dp else 4.dp
+    val tipX = width - if (large) 86.dp else 70.dp
+    val footX = tipX - (foot - tipY) / LEAN
+}
+
+/** Text that ends here is clear of the rod, however far down it goes. */
+fun aerialFoot(width: Dp, height: Dp): Dp = AerialPlace(width, height).footX
+
 enum class AerialState { UP, CONNECTING, STOPPED, BLOCKED }
 
 data class AerialColors(val rod: Color, val hidden: Color, val blocked: Color, val behind: Color)
@@ -136,13 +152,13 @@ fun Aerial(route: ProxyType, state: AerialState, width: Dp, height: Dp, colors: 
             routeSign(RouteSign.BLOCKED, null, tip, 16.8.dp.toPx(), colors.blocked, colors.behind)
             return@Canvas
         }
-        val large = height >= 134.dp
-        val r = (if (large) 31 else if (height >= 109.dp) 27 else 22).dp.toPx()
-        val foot = top + 6.dp.toPx()
-        val tipY = r + (if (large) 19 else if (height >= 109.dp) 9 else 4).dp.toPx()
-        val tipX = size.width - (if (large) 86 else 70).dp.toPx()
-        val footX = tipX - (foot - tipY) / LEAN
-        val thick = (if (large) 16 else 14).dp.toPx()
+        val place = AerialPlace(size.width.toDp(), height)
+        val r = place.radius.toPx()
+        val foot = place.foot.toPx()
+        val tipY = place.tipY.toPx()
+        val tipX = place.tipX.toPx()
+        val footX = place.footX.toPx()
+        val thick = (if (place.large) 16 else 14).dp.toPx()
         fun along(f: Float) = at(footX + (tipX - footX) * f, foot + (tipY - foot) * f)
 
         if (state == AerialState.CONNECTING) {

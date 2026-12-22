@@ -22,6 +22,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -125,6 +126,10 @@ class DialState {
     var preview: Int? by mutableStateOf(null)
         internal set
 
+    /** A finger is on the dial, whether it turns yet or not. */
+    var touched by mutableStateOf(false)
+        internal set
+
     /** Degrees between where the turn began and the handle, for the lit ticks. */
     internal var arc by mutableFloatStateOf(0f)
 
@@ -136,6 +141,7 @@ class DialState {
         preview = null
         arc = 0f
         keeps = false
+        touched = false
     }
 }
 
@@ -186,11 +192,11 @@ fun Dial(
     val centre by rememberUpdatedState(onCentre)
     val release by rememberUpdatedState(onRelease)
 
-    LaunchedEffect(index, stations, state.preview == null) {
-        if (state.preview == null) {
-            val target = handle.value + DialScale.shortest(handle.value, DialScale.place(index, stations))
-            handle.animateTo(target, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
-        }
+    // Counted, because a quick flick can begin and end between two frames, unseen by composition.
+    var turns by remember { mutableIntStateOf(0) }
+    LaunchedEffect(index, stations, turns) {
+        val target = handle.value + DialScale.shortest(handle.value, DialScale.place(index, stations))
+        handle.animateTo(target, spring(dampingRatio = 0.8f, stiffness = Spring.StiffnessMediumLow))
     }
 
     // Infinite only while it is needed: nothing moves on an idle radio.
@@ -251,6 +257,7 @@ fun Dial(
                     val turn = DialTurn(if (turnable) stations else 0, index, sizes, at.x, at.y)
                     val rest = DialScale.place(index, stations)
                     val meant = currentFace.tap
+                    state.touched = true
                     try {
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Main)
@@ -270,7 +277,7 @@ fun Dial(
                             }
                             change.consume()
                             if (turn.turning) {
-                                if (state.preview != null && state.preview != turn.index) {
+                                if (turn.index != (state.preview ?: index)) {
                                     view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                                 }
                                 state.preview = turn.index
@@ -282,6 +289,7 @@ fun Dial(
                         }
                     } finally {
                         state.clear()
+                        if (turn.turning) turns++
                     }
                 }
             }
