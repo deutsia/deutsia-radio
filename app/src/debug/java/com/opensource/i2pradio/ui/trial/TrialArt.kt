@@ -135,8 +135,9 @@ fun TrialPlate(station: TrialStation, size: Dp) {
 
 object TrialIcons {
     val down = stroked("M5 9l7 7 7-7")
-    val right = stroked("M9 5l7 7-7 7")
+    val right = icon("right", mirrored = true) { line("M9 5l7 7-7 7") }
     val heart = filled("M12 21S2.5 15.5 2.5 8.9A5.3 5.3 0 0 1 12 5.5a5.3 5.3 0 0 1 9.5 3.4C21.5 15.5 12 21 12 21z")
+    val heartEmpty = stroked("M12 20.2S3.5 15 3.5 9A4.4 4.4 0 0 1 12 6.8 4.4 4.4 0 0 1 20.5 9C20.5 15 12 20.2 12 20.2z")
     val more = filled(dot(12f, 5f, 1.9f) + dot(12f, 12f, 1.9f) + dot(12f, 19f, 1.9f))
     val record = filled(dot(12f, 12f, 7.5f))
     val recordOff = stroked(dot(12f, 12f, 6.5f))
@@ -154,8 +155,8 @@ object TrialIcons {
     private fun filled(d: String) = icon("filled") { fill(d) }
     private fun stroked(d: String) = icon("stroked") { line(d) }
 
-    private fun icon(name: String, block: ImageVector.Builder.() -> Unit) =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f).apply(block).build()
+    private fun icon(name: String, mirrored: Boolean = false, block: ImageVector.Builder.() -> Unit) =
+        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = mirrored).apply(block).build()
 
     private fun ImageVector.Builder.fill(d: String) = addPath(addPathNodes(d), fill = SolidColor(Color.Black))
     private fun ImageVector.Builder.line(d: String) = addPath(

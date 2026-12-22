@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.ui.player.DialRelease
@@ -52,6 +53,14 @@ class TrialPlayer(count: Int = 38, index: Int = 1, phase: TrialPhase = TrialPhas
     }
 
     val station get() = stations[index]
+
+    /** Every invented station starts as liked. */
+    private val unliked = mutableStateSetOf<String>()
+    val liked get() = station.name !in unliked
+
+    fun like(yes: Boolean) {
+        if (yes) unliked -= station.name else unliked += station.name
+    }
 
     fun neighbour(by: Int, of: Int = index) = stations[(of + by).mod(stations.size)]
 

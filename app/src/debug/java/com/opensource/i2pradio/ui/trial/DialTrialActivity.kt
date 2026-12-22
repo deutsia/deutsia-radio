@@ -7,12 +7,13 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.delay
 
 /**
@@ -23,6 +24,13 @@ import kotlinx.coroutines.delay
  *   --ez dark true --ez hint false --ez hold true (hold: stay connecting, keep the question)
  */
 class DialTrialActivity : ComponentActivity() {
+    /** The counts are what the trial is for, so they outlive a new font size or window. */
+    class Kept : ViewModel() {
+        var player: TrialPlayer? = null
+    }
+
+    private val kept by viewModels<Kept>()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val count = intent.getIntExtra("count", 38)
@@ -32,12 +40,12 @@ class DialTrialActivity : ComponentActivity() {
         val start = intent.getIntExtra("station", 2) - 1
         val hold = intent.getBooleanExtra("hold", false)
         val prefs = getSharedPreferences("dial_trial", Context.MODE_PRIVATE)
+        val player = kept.player ?: TrialPlayer(count, start, phase).also { kept.player = it }
         setContent {
             var dark by rememberSaveable { mutableStateOf(intent.getBooleanExtra("dark", false)) }
             var hint by rememberSaveable {
                 mutableStateOf(intent.getBooleanExtra("hint", true) && !prefs.getBoolean(TURNED, false))
             }
-            val player = remember { TrialPlayer(count, start, phase) }
             LaunchedEffect(dark) {
                 val none = android.graphics.Color.TRANSPARENT
                 val style = if (dark) SystemBarStyle.dark(none) else SystemBarStyle.light(none, none)
@@ -50,13 +58,6 @@ class DialTrialActivity : ComponentActivity() {
                         player.connected()
                     }
                 }
-                LaunchedEffect(player.pending) {
-                    if (player.pending != null) {
-                        // Otherwise the centre would no longer stop what is still playing.
-                        delay(QUESTION_MS)
-                        player.dropPending()
-                    }
-                }
             }
             BackHandler(player.pending != null) { player.dropPending() }
             TrialScreen(
@@ -66,13 +67,13 @@ class DialTrialActivity : ComponentActivity() {
                     prefs.edit().putBoolean(TURNED, true).apply()
                 },
                 onDark = { dark = !dark },
-                onClose = ::finish
+                onClose = ::finish,
+                limited = !hold
             )
         }
     }
 
-    companion object {
-        const val QUESTION_MS = 10_000L
-        private const val TURNED = "turned"
+    private companion object {
+        const val TURNED = "turned"
     }
 }

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
@@ -38,6 +39,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,14 +48,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -82,9 +87,13 @@ import com.opensource.i2pradio.ui.player.DialState
 import com.opensource.i2pradio.ui.player.DialWords
 import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.player.RouteSignIcon
+import com.opensource.i2pradio.ui.player.aerialFoot
 import com.opensource.i2pradio.ui.player.isLessProtectedThan
 import com.opensource.i2pradio.ui.player.rememberDialState
 import com.opensource.i2pradio.ui.player.sign
+import kotlinx.coroutines.delay
+
+const val QUESTION_MS = 10_000L
 
 /** Sizes by screen, as in the layout function of the mockups (player.py). */
 private class Sizes(val width: Dp, height: Dp, val z: Float) {
@@ -93,9 +102,11 @@ private class Sizes(val width: Dp, height: Dp, val z: Float) {
     val low = height < 720.dp
     val large = z > 1.1f
 
-    /** From here the dial row is pinned and the rest scrolls. */
-    val huge = z >= 1.6f
-    val header = (if (tall) 140.dp else if (low) 92.dp else 116.dp) + if (large) 90.dp * (z - 1) else 0.dp
+    /** From here the strip replaces the aerial, the dial row is pinned and the rest scrolls. */
+    val huge = z >= if (low) 1.25f else 1.4f
+
+    /** The height of the aerial. The header is taller if its words need it. */
+    val header = if (tall) 140.dp else if (low) 92.dp else 116.dp
     val pad = if (narrow) 16.dp else 20.dp
     val art = if (tall) 124.dp else if (low || large) 64.dp else 96.dp
     val dial = when {
@@ -119,8 +130,11 @@ fun TrialScreen(
     hint: Boolean,
     onTurned: () -> Unit,
     onDark: () -> Unit,
-    onClose: () -> Unit
+    onClose: () -> Unit,
+    limited: Boolean = true
 ) {
+    val state = rememberDialState()
+    if (limited) QuestionLimit(player, state)
     val c = remember(dark) { TrialColors(dark) }
     val style = TextStyle(
         fontFamily = geologica,
@@ -140,59 +154,86 @@ fun TrialScreen(
                     .padding(bottom = maxOf(bars, if (sizes.tall) 26.dp else 20.dp))
             ) {
                 Header(player, c, sizes, onClose)
-                Radio(player, c, sizes, hint, onTurned, onDark, Modifier.weight(1f))
+                Radio(player, state, c, sizes, hint, onTurned, onDark, Modifier.weight(1f))
             }
         }
     }
 }
 
+/** A question ends by itself, or the centre would never again stop what is still playing. */
+@Composable
+private fun QuestionLimit(player: TrialPlayer, state: DialState) {
+    val accessibility = LocalAccessibilityManager.current
+    LaunchedEffect(player.pending, state.touched) {
+        // Never under a finger: the dial would jump back and the turn would die.
+        if (player.pending == null || state.touched) return@LaunchedEffect
+        // Some people need longer, and tell the system so.
+        delay(accessibility?.calculateRecommendedTimeoutMillis(QUESTION_MS, containsText = true, containsControls = true) ?: QUESTION_MS)
+        if (!state.touched) player.dropPending()
+    }
+}
+
+/** What the route is doing now. Only a playing station may claim "through". */
+private fun routeWords(player: TrialPlayer): Pair<Int, Int?> {
+    val route = player.station.route
+    return when (player.phase) {
+        TrialPhase.PLAYING -> route.through to route.detail
+        TrialPhase.CONNECTING -> R.string.trial_connecting to R.string.trial_connecting_detail
+        TrialPhase.STOPPED -> route.willUse to R.string.trial_nothing_connected
+        TrialPhase.BLOCKED -> R.string.trial_tor_required to R.string.trial_nothing_sent
+        TrialPhase.I2P_DOWN -> R.string.trial_needs_i2p to R.string.trial_nothing_sent
+        TrialPhase.NOTHING -> R.string.trial_own_routes to null
+    }
+}
+
+private val TrialPlayer.hidesNow
+    get() = phase == TrialPhase.PLAYING && (station.route == ProxyType.TOR || station.route == ProxyType.I2P)
+
 @Composable
 private fun Header(player: TrialPlayer, c: TrialColors, s: Sizes, onClose: () -> Unit) {
     val phase = player.phase
     if (s.huge || phase == TrialPhase.BLOCKED || phase == TrialPhase.NOTHING) {
-        Strip(player, c)
+        Strip(player, c, onClose.takeIf { s.huge })
         if (s.huge) return Spacer(Modifier.height(12.dp))
         Box(Modifier.fillMaxWidth().height(52.dp)) {
             if (phase == TrialPhase.BLOCKED) RouteAerial(player, c, s, 52.dp)
-            Close(c, onClose, Modifier.padding(start = if (s.narrow) 4.dp else 8.dp))
+            Close(c.ink, onClose, Modifier.padding(start = if (s.narrow) 4.dp else 8.dp))
         }
         return
     }
     val route = player.station.route
-    val hides = route == ProxyType.TOR || route == ProxyType.I2P
-    val (first, second) = when (phase) {
-        TrialPhase.CONNECTING -> R.string.trial_connecting to R.string.trial_connecting_detail
-        TrialPhase.STOPPED -> route.willUse to R.string.trial_nothing_connected
-        TrialPhase.I2P_DOWN -> R.string.trial_needs_i2p to R.string.trial_nothing_sent
-        else -> route.through to route.detail
-    }
-    Box(Modifier.fillMaxWidth().height(s.header)) {
-        RouteAerial(player, c, s, s.header)
-        Close(c, onClose, Modifier.padding(start = if (s.narrow) 4.dp else 8.dp).offset(y = if (s.low) 0.dp else 2.dp))
+    val (first, second) = routeWords(player)
+    val start = (if (s.narrow) 18.dp else 22.dp) + if (s.low) 34.dp else 0.dp
+    val width = if (s.tall) 184.dp else 156.dp
+    Box(Modifier.fillMaxWidth().heightIn(min = s.header)) {
+        // It stands on the radio, also when the words make the header taller.
+        Box(Modifier.matchParentSize()) {
+            RouteAerial(player, c, s, s.header, Modifier.align(Alignment.BottomStart).height(s.header))
+        }
+        Close(c.ink, onClose, Modifier.padding(start = if (s.narrow) 4.dp else 8.dp).offset(y = if (s.low) 0.dp else 2.dp))
         Column(
             Modifier
-                .padding(
-                    start = (if (s.narrow) 18.dp else 22.dp) + if (s.low) 34.dp else 0.dp,
-                    top = if (s.tall) 52.dp else if (s.low) 10.dp else 42.dp
-                )
-                .width(if (s.tall) 184.dp else 156.dp)
+                .padding(start = start, top = if (s.tall) 52.dp else if (s.low) 10.dp else 42.dp, bottom = if (s.large) 10.dp else 0.dp)
+                .width(width).testTag("header")
         ) {
             Text(
                 stringResource(first), fontSize = if (s.tall) 26.sp else 23.sp, lineHeight = 1.1.em,
                 fontWeight = FontWeight.SemiBold, letterSpacing = (-0.03).em,
-                color = if (hides && phase == TrialPhase.PLAYING) c.hidden else c.ink
+                color = if (player.hidesNow) c.hidden else c.ink
             )
-            Text(
+            if (second != null) Text(
                 stringResource(second), fontSize = if (s.tall) 14.sp else 13.5.sp, lineHeight = 1.28.em,
                 color = if (route == ProxyType.NONE && phase == TrialPhase.PLAYING) c.ink else c.ink2,
+                // More lines reach further down, where the rod is.
                 modifier = Modifier.padding(top = 3.dp)
+                    .width(if (s.large) minOf(width, aerialFoot(s.width, s.header) - start) else width)
             )
         }
     }
 }
 
 @Composable
-private fun RouteAerial(player: TrialPlayer, c: TrialColors, s: Sizes, height: Dp) = Aerial(
+private fun RouteAerial(player: TrialPlayer, c: TrialColors, s: Sizes, height: Dp, modifier: Modifier = Modifier) = Aerial(
     player.station.route,
     when (player.phase) {
         TrialPhase.PLAYING -> AerialState.UP
@@ -200,59 +241,76 @@ private fun RouteAerial(player: TrialPlayer, c: TrialColors, s: Sizes, height: D
         TrialPhase.BLOCKED -> AerialState.BLOCKED
         else -> AerialState.STOPPED
     },
-    s.width, height, AerialColors(c.ink, c.hidden, c.badText, c.page)
+    s.width, height, AerialColors(c.ink, c.hidden, c.badText, c.page), modifier
 )
 
 @Composable
-private fun Close(c: TrialColors, onClose: () -> Unit, modifier: Modifier) =
-    IconButton(TrialIcons.down, stringResource(R.string.trial_close), c.ink, modifier, onClick = onClose)
+private fun Close(tint: Color, onClose: () -> Unit, modifier: Modifier) =
+    IconButton(TrialIcons.down, stringResource(R.string.trial_close), tint, modifier, onClick = onClose)
 
+/** With large text it is the whole header, so it also holds the way back and the fix that the dial has no room for. */
 @Composable
-private fun Strip(player: TrialPlayer, c: TrialColors) {
-    val shape = RoundedCornerShape(18.dp)
-    val base = Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(shape)
-    if (player.phase == TrialPhase.BLOCKED) {
-        Row(base.background(c.bad).heightIn(min = 60.dp).height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.fillMaxHeight().width(50.dp).background(Color.White), Alignment.Center) {
-                RouteSignIcon(RouteSign.BLOCKED, 30.dp, c.bad, Color.White)
-            }
-            Column(Modifier.weight(1f).padding(start = 13.dp, top = 8.dp, bottom = 8.dp)) {
-                Text(stringResource(R.string.trial_tor_required), color = Color.White, fontSize = 15.sp, lineHeight = 1.25.em, fontWeight = FontWeight.SemiBold)
-                Text(stringResource(R.string.trial_nothing_sent), color = Color.White, fontSize = 13.5.sp)
-            }
-            Text(
-                stringResource(R.string.trial_start_tor), color = c.knob, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.padding(8.dp).clip(CircleShape).background(Color.White)
-                    .clickable { player.centre() }.padding(horizontal = 16.dp, vertical = 14.dp)
-            )
-        }
-        return
-    }
-    val none = player.phase == TrialPhase.NOTHING
+private fun Strip(player: TrialPlayer, c: TrialColors, onClose: (() -> Unit)?) {
+    val phase = player.phase
     val route = player.station.route
+    val (first, second) = routeWords(player)
+    val blocked = phase == TrialPhase.BLOCKED
+    val ink = if (blocked) Color.White else c.ink
+    val fix = when {
+        blocked -> R.string.trial_start_tor
+        phase == TrialPhase.I2P_DOWN && onClose != null -> R.string.trial_try_again
+        else -> null
+    }
+    val button = @Composable { modifier: Modifier ->
+        if (fix != null) Text(
+            stringResource(fix), color = if (blocked) c.knob else c.page, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            textAlign = TextAlign.Center,
+            modifier = modifier.clip(CircleShape).background(if (blocked) Color.White else c.ink)
+                .clickable(role = Role.Button) { player.centre() }.padding(horizontal = 16.dp, vertical = 14.dp)
+        )
+    }
     Row(
-        base.background(c.panel).padding(horizontal = 16.dp, vertical = 7.dp).heightIn(min = 34.dp),
-        Arrangement.spacedBy(13.dp), Alignment.CenterVertically
+        Modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(RoundedCornerShape(18.dp))
+            .background(if (blocked) c.bad else c.panel).heightIn(min = if (blocked) 60.dp else 48.dp).height(IntrinsicSize.Min)
+            .testTag("strip"),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        RouteSignIcon(if (none) RouteSign.OWN else route.sign, 26.dp, if (none || route == ProxyType.NONE || route == ProxyType.CUSTOM) c.ink else c.hidden, c.panel)
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(if (none) R.string.trial_own_routes else route.through), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-            if (!none) Text(stringResource(route.detail), fontSize = 13.5.sp, lineHeight = 1.25.em)
+        if (blocked) Box(Modifier.fillMaxHeight().width(50.dp).background(Color.White), Alignment.Center) {
+            RouteSignIcon(RouteSign.BLOCKED, 30.dp, c.bad, Color.White)
+        } else RouteSignIcon(
+            when (phase) {
+                TrialPhase.NOTHING -> RouteSign.OWN
+                TrialPhase.CONNECTING -> RouteSign.CONNECTING
+                else -> route.sign
+            },
+            26.dp, if (player.hidesNow) c.hidden else c.ink, modifier = Modifier.padding(start = 16.dp).size(26.dp)
+        )
+        Column(Modifier.weight(1f).padding(start = 13.dp, top = 8.dp, bottom = 8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(first), color = ink, fontSize = 15.sp, lineHeight = 1.25.em, fontWeight = FontWeight.SemiBold)
+                    if (second != null) Text(stringResource(second), color = ink, fontSize = 13.5.sp, lineHeight = 1.25.em)
+                }
+                if (onClose != null) Close(ink, onClose, Modifier.padding(horizontal = 4.dp))
+                else if (!blocked) Icon(TrialIcons.right, null, Modifier.padding(horizontal = 16.dp).size(19.dp))
+            }
+            // Beside large words the button would leave them no room.
+            if (onClose != null) button(Modifier.padding(top = 8.dp, end = 13.dp).fillMaxWidth())
         }
-        Icon(TrialIcons.right, null, Modifier.size(19.dp))
+        if (onClose == null) button(Modifier.padding(8.dp))
     }
 }
 
 @Composable
 private fun Radio(
-    player: TrialPlayer, c: TrialColors, s: Sizes, hint: Boolean,
+    player: TrialPlayer, state: DialState, c: TrialColors, s: Sizes, hint: Boolean,
     onTurned: () -> Unit, onDark: () -> Unit, modifier: Modifier
 ) {
-    val state = rememberDialState()
     val phase = player.phase
     val cabinet = cabinets[player.station.cabinet]
     val onAir = phase == TrialPhase.PLAYING
-    val body by animateColorAsState(if (onAir) cabinet.deep else c.off, tween(300), label = "body")
+    // Read only while drawing, or the whole radio would be composed again in every frame of the fade.
+    val body = animateColorAsState(if (onAir) cabinet.deep else c.off, tween(300), label = "body")
     val on2 = if (onAir) c.on.copy(alpha = 0.8f).compositeOver(cabinet.deep) else c.offOn2
     val edge = when (phase) {
         TrialPhase.CONNECTING -> cabinet.bright
@@ -266,14 +324,15 @@ private fun Radio(
 
     CompositionLocalProvider(LocalContentColor provides c.on) {
         Column(
-            modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(shape).background(body)
+            modifier.padding(horizontal = 12.dp).fillMaxWidth().clip(shape).drawBehind { drawRect(body.value) }
                 .then(if (edge != null) Modifier.border(4.dp, edge, shape) else Modifier)
+                .testTag("radio")
                 .padding(s.pad)
         ) {
             if (s.huge) {
                 val shown = state.preview ?: player.pending
                 if (shown != null) {
-                    Box(Modifier.weight(1f), Alignment.CenterStart) { Tuning(player, shown, on2, body) }
+                    Box(Modifier.weight(1f), Alignment.CenterStart) { Tuning(player, shown, on2) }
                     Facts(player, state, on2, hint, s)
                 } else Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                     Station(player, c, on2, s, true, onDark, Modifier)
@@ -282,7 +341,8 @@ private fun Radio(
                     Text(said.title, color = c.on, fontSize = 26.sp, lineHeight = 1.05.em, fontWeight = FontWeight.SemiBold)
                     if (said.detail.isNotEmpty()) Text(said.detail, color = on2, fontSize = 15.5.sp, modifier = Modifier.padding(vertical = 8.dp))
                     Facts(player, state, on2, hint, s)
-                    Bars(player, c, on2, s, true, Modifier.fillMaxWidth())
+                    if (phase == TrialPhase.NOTHING) Find(player, c)
+                    else Bars(player, c, on2, s, true, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(12.dp))
                 }
                 Row(
@@ -299,7 +359,7 @@ private fun Radio(
             Station(player, c, on2, s, !waits, onDark, dim)
             Box(Modifier.weight(1f).fillMaxWidth(), Alignment.CenterStart) {
                 val shown = state.preview ?: player.pending
-                if (shown != null) Tuning(player, shown, on2, body)
+                if (shown != null) Tuning(player, shown, on2)
                 else said(player).let { Title(it.title, it.detail, c.on, on2, s) }
             }
             Facts(player, state, on2, hint, s)
@@ -310,12 +370,7 @@ private fun Radio(
             }
             Spacer(Modifier.height(if (s.tall) 16.dp else 12.dp))
             if (phase == TrialPhase.NOTHING) {
-                Text(
-                    stringResource(R.string.trial_find), color = c.knob, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.dial)
-                        .clickable { player.show(TrialPhase.PLAYING) }.padding(vertical = 18.dp)
-                )
+                Find(player, c)
             } else LtrRow {
                 Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
                     Skip(player, -1, on2, !waits, dim.weight(1f).heightIn(min = s.neighbours), false)
@@ -325,6 +380,14 @@ private fun Radio(
         }
     }
 }
+
+@Composable
+private fun Find(player: TrialPlayer, c: TrialColors) = Text(
+    stringResource(R.string.trial_find), color = c.knob, fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
+    textAlign = TextAlign.Center,
+    modifier = Modifier.fillMaxWidth().clip(CircleShape).background(c.dial)
+        .clickable(role = Role.Button) { player.show(TrialPhase.PLAYING) }.padding(vertical = 18.dp)
+)
 
 /** Previous stays on the left in every language, like the way the dial turns. */
 @Composable
@@ -413,7 +476,13 @@ private fun Station(player: TrialPlayer, c: TrialColors, on2: Color, s: Sizes, e
     }
     val buttons = @Composable { mod: Modifier ->
         Row(mod) {
-            IconButton(TrialIcons.heart, stringResource(R.string.trial_liked), LocalContentColor.current, enabled = enabled) {}
+            val liked = stringResource(R.string.trial_liked)
+            Box(
+                Modifier.size(48.dp).clip(CircleShape)
+                    .toggleable(player.liked, enabled, Role.Checkbox) { player.like(it) }
+                    .semantics { contentDescription = liked },
+                Alignment.Center
+            ) { Icon(if (player.liked) TrialIcons.heart else TrialIcons.heartEmpty, null, Modifier.size(26.dp)) }
             More(player, enabled, onDark)
         }
     }
@@ -518,7 +587,7 @@ private fun Facts(player: TrialPlayer, state: DialState, on2: Color, hint: Boole
 
 /** The preview, in the text area only. The route is never cut; the neighbours go first when the area is low. */
 @Composable
-private fun Tuning(player: TrialPlayer, shown: Int, on2: Color, body: Color) = BoxWithConstraints(Modifier.testTag("tuning")) {
+private fun Tuning(player: TrialPlayer, shown: Int, on2: Color) = BoxWithConstraints(Modifier.testTag("tuning")) {
     val station = player.stations[shown]
     val on = LocalContentColor.current
     val line = with(LocalDensity.current) { 17.sp.toDp() } * 1.4f
@@ -533,7 +602,7 @@ private fun Tuning(player: TrialPlayer, shown: Int, on2: Color, body: Color) = B
             Fitted(station.name, 40, minOf(86.dp, if (neighbours) left - line * 2 else left), on, "preview", 2)
         }
         Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            RouteSignIcon(station.route.sign, 17.dp, on, body)
+            RouteSignIcon(station.route.sign, 17.dp, on)
             Text(stringResource(station.route.willUse), fontSize = 15.sp, lineHeight = 1.3.em, fontWeight = FontWeight.Medium, modifier = Modifier.testTag("route"))
         }
         neighbour(1)
@@ -593,7 +662,7 @@ private fun Bar(text: Int, icon: ImageVector, tint: Color, c: TrialColors, on2: 
     Row(
         Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(CircleShape)
             .then(if (possible) Modifier.background(c.dial) else Modifier.border(1.5.dp, on2.copy(alpha = 0.55f), CircleShape))
-            .clickable(enabled = enabled && possible) {}
+            .clickable(enabled = enabled && possible, role = Role.Button) {}
             .padding(horizontal = if (s.large) 12.dp else if (s.narrow) 13.dp else 16.dp, vertical = 6.dp),
         Arrangement.spacedBy(if (s.narrow) 8.dp else 10.dp), Alignment.CenterVertically
     ) {
@@ -608,7 +677,7 @@ private fun Skip(player: TrialPlayer, by: Int, on2: Color, enabled: Boolean, mod
     val icon = if (by < 0) TrialIcons.previous else TrialIcons.next
     Row(
         modifier.clip(if (round) CircleShape else RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.11f))
-            .clickable(enabled = enabled) { player.skip(by) }
+            .clickable(enabled = enabled, role = Role.Button) { player.skip(by) }
             .semantics { contentDescription = said }
             .testTag(if (by < 0) "previous" else "next")
             .padding(horizontal = if (round) 0.dp else 8.dp),
@@ -629,7 +698,7 @@ private fun IconButton(
     icon: ImageVector, label: String, tint: Color, modifier: Modifier = Modifier,
     width: Dp = 48.dp, enabled: Boolean = true, onClick: () -> Unit
 ) = Box(
-    modifier.size(width, 48.dp).clip(CircleShape).clickable(enabled = enabled, onClick = onClick)
+    modifier.size(width, 48.dp).clip(CircleShape).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
         .semantics { contentDescription = label },
     Alignment.Center
 ) { Icon(icon, null, Modifier.size(26.dp), tint) }
