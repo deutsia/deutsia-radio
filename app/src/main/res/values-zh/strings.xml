@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">跨电台录制</string>
     <string name="settings_record_across_stations_description">切换电台时保持录制</string>
     <string name="settings_record_all_stations">录制所有电台</string>
-    <string name="settings_record_all_stations_description">在同一文件中切换到新电台的流</string>
+    <string name="settings_record_all_stations_description">继续录制新电台的流。其他格式会保存到新文件。</string>
 
     
     <string name="settings_station_management">电台管理</string>

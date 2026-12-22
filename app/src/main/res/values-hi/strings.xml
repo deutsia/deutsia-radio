@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">स्टेशनों में रिकॉर्ड करें</string>
     <string name="settings_record_across_stations_description">स्टेशन बदलते समय रिकॉर्डिंग जारी रखें</string>
     <string name="settings_record_all_stations">सभी स्टेशन रिकॉर्ड करें</string>
-    <string name="settings_record_all_stations_description">एक ही फ़ाइल में नए स्टेशन की स्ट्रीम पर स्विच करें</string>
+    <string name="settings_record_all_stations_description">नए स्टेशन की स्ट्रीम के साथ जारी रखें। अन्य फ़ॉर्मैट नई फ़ाइल में सहेजे जाते हैं।</string>
 
     
     <string name="settings_station_management">स्टेशन प्रबंधन</string>

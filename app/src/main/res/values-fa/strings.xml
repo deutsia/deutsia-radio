@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">ضبط در بین ایستگاه‌ها</string>
     <string name="settings_record_across_stations_description">ادامه ضبط هنگام تغییر ایستگاه</string>
     <string name="settings_record_all_stations">ضبط همه ایستگاه‌ها</string>
-    <string name="settings_record_all_stations_description">تغییر به جریان ایستگاه جدید در همان فایل</string>
+    <string name="settings_record_all_stations_description">ادامه با جریان ایستگاه جدید. قالب‌های دیگر در فایل جدیدی ذخیره می‌شوند.</string>
 
     
     <string name="settings_station_management">مدیریت ایستگاه</string>

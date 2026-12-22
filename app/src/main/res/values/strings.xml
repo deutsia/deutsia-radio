@@ -311,7 +311,7 @@
     <string name="settings_record_across_stations">Record Across Stations</string>
     <string name="settings_record_across_stations_description">Keep recording when switching stations</string>
     <string name="settings_record_all_stations">Record All Stations</string>
-    <string name="settings_record_all_stations_description">Switch to new station\'s stream in same file</string>
+    <string name="settings_record_all_stations_description">Continue with the new station\'s stream. Other formats get a new file.</string>
     <string name="settings_auto_reconnect">Auto-reconnect</string>
     <string name="settings_auto_reconnect_description">Keep retrying a dropped stream and resume when the connection returns</string>
     <string name="settings_auto_reconnect_off">Off</string>

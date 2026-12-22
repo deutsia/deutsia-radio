@@ -263,7 +263,7 @@
     <string name="settings_record_across_stations">Grabar entre estaciones</string>
     <string name="settings_record_across_stations_description">Continuar grabación al cambiar de estación</string>
     <string name="settings_record_all_stations">Grabar todas las estaciones</string>
-    <string name="settings_record_all_stations_description">Cambiar a la transmisión de la nueva estación en el mismo archivo</string>
+    <string name="settings_record_all_stations_description">Continuar con la transmisión de la nueva estación. Otros formatos se guardan en un archivo nuevo.</string>
 
     
     <string name="settings_station_management">Gestión de estaciones</string>

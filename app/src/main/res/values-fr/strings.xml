@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">Enregistrer entre les stations</string>
     <string name="settings_record_across_stations_description">Continuer l\'enregistrement lors du changement de station</string>
     <string name="settings_record_all_stations">Enregistrer toutes les stations</string>
-    <string name="settings_record_all_stations_description">Basculer vers le flux de la nouvelle station dans le même fichier</string>
+    <string name="settings_record_all_stations_description">Continuer avec le flux de la nouvelle station. Les autres formats sont enregistrés dans un nouveau fichier.</string>
 
     
     <string name="settings_station_management">Gestion des stations</string>

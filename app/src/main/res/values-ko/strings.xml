@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">방송국 간 녹음</string>
     <string name="settings_record_across_stations_description">방송국을 전환할 때 녹음 계속</string>
     <string name="settings_record_all_stations">모든 방송국 녹음</string>
-    <string name="settings_record_all_stations_description">동일한 파일에서 새 방송국의 스트림으로 전환</string>
+    <string name="settings_record_all_stations_description">새 방송국의 스트림으로 계속 녹음합니다. 형식이 다르면 새 파일에 저장됩니다.</string>
 
     
     <string name="settings_station_management">방송국 관리</string>

@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">Über Sender hinweg aufnehmen</string>
     <string name="settings_record_across_stations_description">Aufnahme beim Senderwechsel fortsetzen</string>
     <string name="settings_record_all_stations">Alle Sender aufnehmen</string>
-    <string name="settings_record_all_stations_description">Zum Stream des neuen Senders in derselben Datei wechseln</string>
+    <string name="settings_record_all_stations_description">Mit dem Stream des neuen Senders fortfahren. Andere Formate erhalten eine neue Datei.</string>
 
     
     <string name="settings_station_management">Senderverwaltung</string>

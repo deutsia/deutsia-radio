@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">İstasyonlar Arası Kayıt</string>
     <string name="settings_record_across_stations_description">İstasyon değiştirirken kaydı sürdür</string>
     <string name="settings_record_all_stations">Tüm İstasyonları Kaydet</string>
-    <string name="settings_record_all_stations_description">Aynı dosyada yeni istasyonun yayınına geç</string>
+    <string name="settings_record_all_stations_description">Yeni istasyonun yayınıyla devam et. Diğer biçimler yeni bir dosyaya kaydedilir.</string>
 
     
     <string name="settings_station_management">İstasyon Yönetimi</string>

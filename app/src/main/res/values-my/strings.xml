@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">စတေးရှင်းများကို ဖြတ်၍ ရိုက်ကူးရန်</string>
     <string name="settings_record_across_stations_description">စတေးရှင်းပြောင်းသောအခါ ရိုက်ကူးမှုကို ဆက်လုပ်ပါ</string>
     <string name="settings_record_all_stations">စတေးရှင်းအားလုံးကို ရိုက်ကူးရန်</string>
-    <string name="settings_record_all_stations_description">ဖိုင်တူတွင် စတေးရှင်းအသစ်၏ ထုတ်လွှင့်မှုသို့ ပြောင်းပါ</string>
+    <string name="settings_record_all_stations_description">စတေးရှင်းအသစ်၏ ထုတ်လွှင့်မှုဖြင့် ဆက်လက်ရိုက်ကူးပါ။ အခြားဖော်မတ်များကို ဖိုင်အသစ်တွင် သိမ်းဆည်းသည်။</string>
 
     
     <string name="settings_station_management">စတေးရှင်း စီမံခန့်ခွဲမှု</string>

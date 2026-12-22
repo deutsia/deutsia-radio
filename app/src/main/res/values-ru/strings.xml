@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">Записывать при переключении станций</string>
     <string name="settings_record_across_stations_description">Продолжать запись при переключении станций</string>
     <string name="settings_record_all_stations">Записывать все станции</string>
-    <string name="settings_record_all_stations_description">Переключаться на поток новой станции в том же файле</string>
+    <string name="settings_record_all_stations_description">Продолжать запись с потоком новой станции. Другие форматы сохраняются в новый файл.</string>
 
     
     <string name="settings_station_management">Управление станциями</string>

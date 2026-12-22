@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">Registra tra le stazioni</string>
     <string name="settings_record_across_stations_description">Continua la registrazione quando cambi stazione</string>
     <string name="settings_record_all_stations">Registra tutte le stazioni</string>
-    <string name="settings_record_all_stations_description">Passa allo stream della nuova stazione nello stesso file</string>
+    <string name="settings_record_all_stations_description">Continua con lo stream della nuova stazione. Gli altri formati vengono salvati in un nuovo file.</string>
 
     
     <string name="settings_station_management">Gestione stazioni</string>

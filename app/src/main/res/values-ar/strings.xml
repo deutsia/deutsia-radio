@@ -259,7 +259,7 @@
     <string name="settings_record_across_stations">التسجيل عبر المحطات</string>
     <string name="settings_record_across_stations_description">الاستمرار في التسجيل عند تبديل المحطات</string>
     <string name="settings_record_all_stations">تسجيل جميع المحطات</string>
-    <string name="settings_record_all_stations_description">التبديل إلى بث المحطة الجديدة في نفس الملف</string>
+    <string name="settings_record_all_stations_description">المتابعة مع بث المحطة الجديدة. تُحفظ الصيغ الأخرى في ملف جديد.</string>
 
     
     <string name="settings_station_management">إدارة المحطات</string>
