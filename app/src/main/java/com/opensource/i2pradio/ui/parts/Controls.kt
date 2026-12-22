@@ -23,6 +23,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -245,31 +246,39 @@ private fun LineWords(title: String, detail: String?, modifier: Modifier) = Colu
 fun RadioField(
     label: String, value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier,
     error: String? = null, keyboard: KeyboardOptions = KeyboardOptions.Default,
-    visual: VisualTransformation = VisualTransformation.None, singleLine: Boolean = true
+    visual: VisualTransformation = VisualTransformation.None, singleLine: Boolean = true,
+    actions: KeyboardActions = KeyboardActions.Default,
+    /** Without a word of its own: a modifier for the text itself, such as one that asks for the focus. */
+    field: Modifier = Modifier,
+    /** At the end of the field, such as a button that opens a list. */
+    trailing: (@Composable () -> Unit)? = null
 ) {
     val c = RadioTheme.colors
     val touches = remember { MutableInteractionSource() }
     val focused by touches.collectIsFocusedAsState()
     Column(modifier) {
-        BasicTextField(
-            value, onChange,
-            // The label below becomes part of the field. As its description it could be read instead of the text.
-            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
-                if (error != null) error(error)
-            },
-            textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
-            keyboardOptions = keyboard, visualTransformation = visual, singleLine = singleLine,
-            interactionSource = touches, cursorBrush = SolidColor(c.ink)
-        ) { text ->
-            val edge = if (error != null) c.badText else if (focused) c.ink else null
-            Column(
-                Modifier.fillMaxWidth().clip(RadioShapes.field).background(c.panel)
-                    .then(if (edge != null) Modifier.border(2.dp, edge, RadioShapes.field) else Modifier)
-                    .heightIn(min = 58.dp).padding(horizontal = 16.dp, vertical = 9.dp)
-            ) {
-                RadioText(label, style = RadioType.small, color = c.ink2)
-                text()
+        Box(contentAlignment = Alignment.CenterEnd) {
+            BasicTextField(
+                value, onChange,
+                // The label below becomes part of the field. As its description it could be read instead of the text.
+                field.fillMaxWidth().semantics(mergeDescendants = true) {
+                    if (error != null) error(error)
+                },
+                textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
+                keyboardOptions = keyboard, keyboardActions = actions, visualTransformation = visual, singleLine = singleLine,
+                interactionSource = touches, cursorBrush = SolidColor(c.ink)
+            ) { text ->
+                val edge = if (error != null) c.badText else if (focused) c.ink else null
+                Column(
+                    Modifier.fillMaxWidth().clip(RadioShapes.field).background(c.panel)
+                        .then(if (edge != null) Modifier.border(2.dp, edge, RadioShapes.field) else Modifier)
+                        .heightIn(min = 58.dp).padding(start = 16.dp, end = if (trailing == null) 16.dp else 52.dp, top = 9.dp, bottom = 9.dp)
+                ) {
+                    RadioText(label, style = RadioType.small, color = c.ink2)
+                    text()
+                }
             }
+            if (trailing != null) Box(Modifier.padding(end = 4.dp)) { trailing() }
         }
         if (error != null) RadioText(error, Modifier.padding(start = 16.dp, top = 4.dp), RadioType.meta, c.badText)
     }

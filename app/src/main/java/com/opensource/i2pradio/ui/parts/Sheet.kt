@@ -39,6 +39,7 @@ import com.opensource.i2pradio.ui.theme.RadioType
 @Composable
 fun RadioSheet(
     title: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null,
+    detail: String? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = RadioTheme.colors
@@ -51,7 +52,10 @@ fun RadioSheet(
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
             Row(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                 leading?.invoke()
-                RadioText(title, Modifier.weight(1f).semantics { heading() }, RadioType.heading)
+                Column(Modifier.weight(1f)) {
+                    RadioText(title, Modifier.semantics { heading() }, RadioType.heading)
+                    if (detail != null) RadioText(detail, Modifier.padding(top = 3.dp), RadioType.meta, c.ink2)
+                }
             }
             content()
         }

@@ -19,8 +19,10 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -79,7 +81,10 @@ enum class RowNow(@param:StringRes val word: Int?) {
  * only the action: "Like" on a station that is not liked.
  */
 @Immutable
-data class RowAction(val label: String, val icon: ImageVector?, val filled: Boolean = false, val onClick: () -> Unit)
+data class RowAction(
+    val label: String, val icon: ImageVector?, val filled: Boolean = false, val strong: Boolean = false,
+    val enabled: Boolean = true, val onClick: () -> Unit
+)
 
 /**
  * Whether somebody on the way can read or change the stream: http to an ordinary address. Inside
@@ -104,11 +109,15 @@ fun aboutStation(station: RadioStation): String =
  */
 @Composable
 fun StationRow(
-    station: RadioStation, way: Way, onClick: () -> Unit, modifier: Modifier = Modifier,
+    station: RadioStation, way: Way, onClick: (() -> Unit)?, modifier: Modifier = Modifier,
     now: RowNow = RowNow.OTHER, about: String = aboutStation(station),
     /** Not null while several are being selected. */
     ticked: Boolean? = null,
-    onLongClick: (() -> Unit)? = null, actions: List<RowAction> = emptyList()
+    onLongClick: (() -> Unit)? = null, actions: List<RowAction> = emptyList(),
+    /** Before the plate, such as the handle that moves the row. */
+    lead: (@Composable () -> Unit)? = null,
+    /** While it is moved it lies on a ground of its own. */
+    lifted: Boolean = false
 ) {
     val c = RadioTheme.colors
     val onAir = if (now == RowNow.OTHER) null else c.onAir(remember(station, now) { LogoColors.of(station) })
@@ -117,20 +126,21 @@ fun StationRow(
         station.name, now.word?.let { radioString(it) }, radioString(way.word),
         if (open) radioString(R.string.row_unencrypted) else null, about.ifEmpty { null }
     ).joinToString(radioString(R.string.list_separator))
-    val fill = if (ticked == true) c.panel else onAir?.row ?: Color.Transparent
+    val fill = if (ticked == true || lifted) c.panel else onAir?.row ?: Color.Transparent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // TalkBack gets one stop for the row, with the buttons at its end as actions.
     Box(modifier.clearAndSetSemantics {
         contentDescription = said
-        role = if (ticked == null) Role.Button else Role.Checkbox
+        if (ticked != null) role = Role.Checkbox else if (onClick != null) role = Role.Button
         if (ticked != null) selected = ticked
-        onClick { onClick(); true }
+        if (onClick != null) onClick { onClick(); true }
         if (onLongClick != null) onLongClick { onLongClick(); true }
-        customActions = actions.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
+        customActions = actions.filter { it.enabled }.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
     }) {
         Row(
-            Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RadioShapes.playingRow).background(fill)
+            Modifier.padding(horizontal = 8.dp).fillMaxWidth().shadow(if (lifted) 10.dp else 0.dp, RadioShapes.playingRow)
+                .clip(RadioShapes.playingRow).background(fill)
                 .drawBehind {
                     if (onAir != null && ticked != true) drawRoundRect(
                         onAir.accent,
@@ -138,10 +148,11 @@ fun StationRow(
                         Size(4.dp.toPx(), size.height - 34.dp.toPx()), CornerRadius(2.dp.toPx())
                     )
                 }
-                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-                .heightIn(min = 68.dp).padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+                .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick) else Modifier)
+                .heightIn(min = 68.dp).padding(start = if (lead == null) 12.dp else 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            lead?.invoke()
             if (ticked == true) Box(Modifier.size(52.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
                 Glyph(RadioIcons.check, 26.dp, c.page)
             } else StationArt(station, 52.dp)
@@ -149,18 +160,22 @@ fun StationRow(
                 RadioText(foreign(station.name), style = RadioType.rowName, maxLines = 2)
                 SecondLine(now, onAir?.accent ?: c.ink, way, open, about)
             }
-            actions.forEach { if (it.icon != null) TrailingButton(it.icon, it.filled, it.onClick) }
+            actions.forEach { if (it.icon != null) TrailingButton(it.icon, it) }
         }
     }
 }
 
 @Composable
-private fun TrailingButton(icon: ImageVector, filled: Boolean, onClick: () -> Unit) {
+private fun TrailingButton(icon: ImageVector, action: RowAction) {
     val c = RadioTheme.colors
-    Box(Modifier.size(48.dp).clip(RadioShapes.round).clickable(onClick = onClick), Alignment.Center) {
-        if (filled) Box(Modifier.size(34.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
+    Box(
+        Modifier.size(48.dp).alpha(if (action.enabled) 1f else 0.38f).clip(RadioShapes.round)
+            .clickable(enabled = action.enabled, onClick = action.onClick),
+        Alignment.Center
+    ) {
+        if (action.filled) Box(Modifier.size(34.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
             Glyph(icon, 19.dp, c.page)
-        } else Glyph(icon, 21.dp, c.ink2)
+        } else Glyph(icon, 21.dp, if (action.strong) c.ink else c.ink2)
     }
 }
 
