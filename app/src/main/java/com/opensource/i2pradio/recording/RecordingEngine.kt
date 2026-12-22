@@ -25,19 +25,21 @@ class RecordingEngine(context: Context) {
      * The callbacks come from the recording thread.
      *
      * @param retrySettings asked again at each failure
+     * @param store where the files go
      * @param onFirstByte the first file exists now
      * @param onEnded called once, when all files are finished
      */
     fun start(
         session: RecordingSession,
         retrySettings: () -> RetrySettings = ::userRetrySettings,
+        store: RecordingStore = RecordingStorage(context),
         onFirstByte: () -> Unit = {},
         onEnded: (RecordingResult) -> Unit
     ) {
         val recorder = StreamRecorder(
             session = session,
             connection = RecordingConnection(session, ::decideRoute, BandwidthTrackingInterceptor(context)),
-            output = RecordingOutput(fileName(session.stationName), RecordingStorage(context), onFirstByte = onFirstByte),
+            output = RecordingOutput(fileName(session.stationName), store, onFirstByte = onFirstByte),
             retry = RecordingRetry(retrySettings, SystemClock::elapsedRealtime),
             resolve = { resolve(session, it) }
         )

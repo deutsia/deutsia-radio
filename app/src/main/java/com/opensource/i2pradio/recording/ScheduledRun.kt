@@ -1,0 +1,314 @@
+package com.opensource.i2pradio.recording
+
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.SettingsSource
+import com.opensource.i2pradio.net.StreamRoute
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
+
+/** What a scheduled recording does at the moment. */
+enum class RunPhase {
+    CONNECTING,
+    RECORDING,
+    /** Tor or the required proxy is missing. Nothing is sent. */
+    WAITING_FOR_ROUTE,
+    /** The station does not answer. */
+    WAITING_FOR_STATION,
+    /** The file can't be written. */
+    WAITING_FOR_STORAGE
+}
+
+/**
+ * How a scheduled recording is doing, for the screens.
+ * @property network How it connects, or has to connect while it waits: [ProxyType.NONE] is
+ *   directly, so the station sees the address of the user. Null for the moment in which that
+ *   is worked out.
+ */
+data class RunStatus(val phase: RunPhase, val network: ProxyType? = null)
+
+/**
+ * Records one window of a schedule: tries until it ends, whatever goes wrong. A route that
+ * is blocked is only waited for. Everything but the recording itself runs on the thread of
+ * the caller, which must be a single one.
+ */
+internal class ScheduledRun(
+    window: RecordingWindow,
+    private val stationName: String,
+    source: RecordingSource,
+    /** The same recording, if it was cut off with the app. */
+    private val earlier: ScheduleRun? = null,
+    /** Why it begins late, if it does. */
+    lateReason: RunReason? = null,
+    private val tools: Tools
+) {
+    interface Tools {
+        /** Wall clock, for the window. */
+        fun now(): Long
+        /** Goes on evenly, for lengths. */
+        fun elapsed(): Long
+        suspend fun decideRoute(source: RecordingSource): StreamRoute
+        /** Returns when the files are finished. [onAudio] is called on any thread. */
+        suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult
+        fun startTor()
+        fun onChange()
+        /** Called with the first audio and then now and then, for the case that the app is cut off. */
+        fun onProgress(recordedMillis: Long)
+    }
+
+    var window = window
+        private set
+    var phase = RunPhase.CONNECTING
+        private set(value) {
+            if (field == value) return
+            field = value
+            tools.onChange()
+        }
+
+    private var source = source
+    private var session: RecordingSession? = null
+    /** The network [session] was sent to. Null if it has just been told to find its way anew. */
+    var network: ProxyType? = null
+        private set(value) {
+            if (field == value) return
+            field = value
+            tools.onChange()
+        }
+    private val coverage = Coverage(tools::elapsed, earlier?.recordedMillis ?: 0)
+    private val files = earlier?.files.orEmpty().toMutableList()
+    /** What went wrong last, for the case that something is missing in the end. */
+    private var problem = lateReason
+    private var ending: RunReason? = null
+    private var isEnded = false
+    private var torAskedAt: Long? = null
+    /** Audio only counts from here on. */
+    private var lostAt = tools.elapsed()
+
+    /** Something happened that a wait should not sleep through. */
+    private val news = Channel<Unit>(Channel.CONFLATED)
+    private val timerNews = Channel<Unit>(Channel.CONFLATED)
+
+    val recordedMillis: Long get() = coverage.millis
+
+    /** End it before the window does. [run] returns when the files are finished. */
+    fun end(reason: RunReason?) {
+        if (isEnded) return
+        isEnded = true
+        ending = reason
+        session?.stop()
+        news.trySend(Unit)
+        timerNews.trySend(Unit)
+    }
+
+    /** The schedule or the station was edited. */
+    fun change(window: RecordingWindow, source: RecordingSource) {
+        if (window != this.window) {
+            this.window = window
+            timerNews.trySend(Unit)
+            tools.onChange()
+        }
+        if (source == this.source) return
+        val reconnects = !source.station.connectsLike(this.source.station)
+        this.source = source
+        if (reconnects) {
+            session?.switchTo(source)
+            // The old audio says nothing about the new route.
+            lostAt = tools.elapsed()
+            phase = RunPhase.CONNECTING
+            network = null
+            news.trySend(Unit)
+            look()
+        }
+    }
+
+    suspend fun run(): ScheduleRun = coroutineScope {
+        val watch = launch { watch() }
+        recordUntilEnd()
+        watch.cancel()
+        result()
+    }
+
+    private suspend fun recordUntilEnd() {
+        var failures = 0
+        while (!isEnded) {
+            val source = source
+            val route = tools.decideRoute(source)
+            if (tools.now() >= window.endMillis) end(null)
+            // Edited or ended while that was decided.
+            if (isEnded || source !== this.source) continue
+            wakeTorFor(route)
+            if (route is StreamRoute.Blocked) {
+                lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                sleep(LOOK_MILLIS)
+                continue
+            }
+            if (phase == RunPhase.WAITING_FOR_ROUTE) phase = RunPhase.CONNECTING
+            val heardBefore = coverage.lastAudio
+            network = networkOf(route)
+            val session = RecordingSession(RecordingSession.newId(), stationName, source).also { session = it }
+            val result = tools.record(session, coverage::audio)
+            this.session = null
+            files += result.files.map { it.path }
+            if (isEnded) return
+            val hadAudio = coverage.lastAudio != heardBefore
+            failures = if (hadAudio) 0 else failures + 1
+            val error = result.error
+            when {
+                // It was a file, and that is complete.
+                error == null -> return end(RunReason.STREAM_ENDED)
+                error.messageId == R.string.recording_error_proxy_blocked -> {
+                    lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                    sleep(LOOK_MILLIS)
+                }
+                // Once it has audio, a session gives up for no other reason.
+                hadAudio || error.messageId in STORAGE_ERRORS -> {
+                    lost(RunReason.CANNOT_SAVE, RunPhase.WAITING_FOR_STORAGE)
+                    sleep(STORAGE_WAIT_MILLIS)
+                }
+                else -> {
+                    lost(RunReason.NO_CONNECTION, RunPhase.WAITING_FOR_STATION)
+                    sleep((FIRST_WAIT_MILLIS shl (failures - 1).coerceIn(0, 4)).coerceAtMost(MAX_WAIT_MILLIS))
+                }
+            }
+        }
+    }
+
+    /** Something outside has changed, maybe a rule for the route. */
+    fun look() {
+        timerNews.trySend(Unit)
+    }
+
+    /** Ends the recording on time, and sees when the stream falls silent or needs another route. */
+    private suspend fun watch() {
+        var reportedAt: Long? = null
+        while (!isEnded) {
+            val left = window.endMillis - tools.now()
+            if (left <= 0) return end(null)
+            withTimeoutOrNull(minOf(left, LOOK_MILLIS)) { timerNews.receive() }
+            if (isEnded) return
+            val route = tools.decideRoute(source)
+            if (isEnded) return
+            val required = networkOf(route)
+            if (session != null && network != null && required != network) {
+                // Force Tor, or another rule, was switched on or off. An open connection would
+                // go on the old way, so it is cut. The same file goes on if the format allows it.
+                session?.switchTo(source)
+                lostAt = tools.elapsed()
+            }
+            network = required
+            val isHeard = !coverage.isSilent && (coverage.lastAudio ?: 0) > lostAt
+            if (isHeard) {
+                phase = RunPhase.RECORDING
+            } else if (session != null) {
+                // The session waits for its route by itself. See to it that Tor comes back.
+                wakeTorFor(route)
+                if (route is StreamRoute.Blocked) {
+                    lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                } else if (phase != RunPhase.CONNECTING || tools.elapsed() - lostAt > Coverage.MAX_SILENCE_MILLIS) {
+                    lost(RunReason.NO_CONNECTION, RunPhase.WAITING_FOR_STATION)
+                }
+            }
+            if (isHeard && reportedAt.let { it == null || tools.elapsed() - it >= REPORT_MILLIS }) {
+                reportedAt = tools.elapsed()
+                // Never 0, which means that there is nothing.
+                tools.onProgress(recordedMillis.coerceAtLeast(1))
+            }
+        }
+    }
+
+    private fun lost(why: RunReason, phase: RunPhase) {
+        problem = why
+        this.phase = phase
+        lostAt = tools.elapsed()
+    }
+
+    /** Where a stream belongs, also while that can't be reached. */
+    private fun networkOf(route: StreamRoute): ProxyType = when (route) {
+        StreamRoute.Direct -> ProxyType.NONE
+        is StreamRoute.Proxied -> route.type
+        is StreamRoute.Blocked -> when (route.reason) {
+            BlockReason.TOR_NOT_CONNECTED -> ProxyType.TOR
+            BlockReason.GLOBAL_PROXY_NOT_CONFIGURED, BlockReason.STATION_PROXY_INVALID -> ProxyType.CUSTOM
+            BlockReason.MALFORMED_URL -> ProxyType.NONE
+        }
+    }
+
+    private fun wakeTorFor(route: StreamRoute) {
+        val isMissing = when (route) {
+            is StreamRoute.Blocked -> route.reason == BlockReason.TOR_NOT_CONNECTED
+            // Tor should be there by itself, but the app doesn't see one.
+            is StreamRoute.Proxied -> route.type == ProxyType.TOR && route.source != SettingsSource.TOR_MANAGER
+            StreamRoute.Direct -> false
+        }
+        val last = torAskedAt
+        if (!isMissing || (last != null && tools.elapsed() - last < TOR_MILLIS)) return
+        torAskedAt = tools.elapsed()
+        tools.startTor()
+    }
+
+    private suspend fun sleep(millis: Long) {
+        withTimeoutOrNull(millis) { news.receive() }
+    }
+
+    private fun result(): ScheduleRun {
+        val recorded = recordedMillis
+        val length = window.endMillis - window.startMillis
+        val isWhole = length - recorded <= minOf(TOLERANCE_MILLIS, length / 10)
+        val state = when {
+            files.isEmpty() && (earlier?.recordedMillis ?: 0) == 0L -> RunState.MISSED
+            isWhole -> RunState.SAVED
+            else -> RunState.PARTLY
+        }
+        return ScheduleRun(
+            window, state,
+            if (state == RunState.SAVED) null else ending ?: problem,
+            if (state == RunState.MISSED) 0 else recorded,
+            files.toList()
+        )
+    }
+
+    /** How much audio arrived, without the gaps. */
+    internal class Coverage(private val clock: () -> Long, millis: Long) {
+        @get:Synchronized
+        var millis = millis
+            private set
+        @get:Synchronized
+        var lastAudio: Long? = null
+            private set
+
+        @get:Synchronized
+        val isSilent: Boolean get() = lastAudio.let { it == null || clock() - it > MAX_SILENCE_MILLIS }
+
+        @Synchronized
+        fun audio() {
+            val now = clock()
+            lastAudio?.let { if (now - it <= MAX_SILENCE_MILLIS) millis += now - it }
+            lastAudio = now
+        }
+
+        companion object {
+            /** A slow stream needs that long to fill the buffer of the file. */
+            const val MAX_SILENCE_MILLIS = 60_000L
+        }
+    }
+
+    internal companion object {
+        /** What may be missing from a recording that counts as whole. */
+        const val TOLERANCE_MILLIS = 60_000L
+        const val LOOK_MILLIS = 5_000L
+        const val REPORT_MILLIS = 30_000L
+        const val TOR_MILLIS = 60_000L
+        const val FIRST_WAIT_MILLIS = 5_000L
+        const val MAX_WAIT_MILLIS = 60_000L
+        const val STORAGE_WAIT_MILLIS = 5 * 60_000L
+
+        val STORAGE_ERRORS = setOf(
+            R.string.recording_error_cannot_write_directory, R.string.recording_error_cannot_create_directory,
+            R.string.recording_error_cannot_create_file, R.string.recording_error_cannot_open_file,
+            R.string.recording_error_directory_access
+        )
+    }
+}
