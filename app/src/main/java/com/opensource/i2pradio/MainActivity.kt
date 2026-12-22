@@ -27,6 +27,7 @@ import com.opensource.i2pradio.ui.SettingsFragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.tabs.TabLayoutMediator
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.tor.TorManager
@@ -67,6 +68,7 @@ class MainActivity : AppCompatActivity() {
     private var lastStationId: Long? = null
     private var lastStationUrl: String? = null  // Use URL to detect station changes for unsaved stations
     private var isAuthenticated = false  // Track authentication state
+    private var isLibraryLocked = false  // Whether the library was locked when this screen was created
     private var isFirstLaunch = true  // Track if this is the first launch
 
     // Tor state listener
@@ -263,8 +265,14 @@ class MainActivity : AppCompatActivity() {
             // With database encryption, initialization is slow (SQLCipher + key derivation)
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
-                repository = RadioRepository(this@MainActivity)
-                radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
+                try {
+                    repository = RadioRepository(this@MainActivity)
+                    radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
+                } catch (e: IllegalStateException) {
+                    // The user left the app at once, which locked the library. The next login tries again.
+                    android.util.Log.w("MainActivity", "Library not opened: it is locked")
+                    return@launch
+                }
                 repositoriesInitialized = true
                 repository.initializePresetStations(this@MainActivity)
             }
@@ -313,7 +321,10 @@ class MainActivity : AppCompatActivity() {
             DynamicColors.applyToActivityIfAvailable(this)
         }
 
-        super.onCreate(savedInstanceState)
+        // The tabs need the library. Restoring them now would open it before the user has logged in,
+        // e.g. after a rotation. They are created anew once this screen is shown after the login.
+        isLibraryLocked = RadioDatabase.isLocked(this)
+        super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         setContentView(R.layout.activity_main)
 
         // Make status bar icon brightness follow the actual app surface
@@ -325,8 +336,9 @@ class MainActivity : AppCompatActivity() {
 
         // Preserve authentication state if we're recreating for UI changes (theme/color/language)
         // This prevents requiring re-authentication when the user changes visual settings
+        // An encrypted library is locked again by now, and only the password opens it.
         if (savedInstanceState != null && preserveAuthOnRecreate) {
-            isAuthenticated = true
+            isAuthenticated = !isLibraryLocked
             isFirstLaunch = false  // Not a true first launch, just a UI recreation
             preserveAuthOnRecreate = false
         }
@@ -357,6 +369,9 @@ class MainActivity : AppCompatActivity() {
         // Handle launch-time deep links (e.g. tap on the Android Auto
         // first-connect notification posted by DeutsiaMediaLibraryService).
         handleDeepLinkIntent(intent)
+        if (isLibraryLocked && savedInstanceState != null) {
+            viewPager.setCurrentItem(savedInstanceState.getInt(STATE_TAB), false)
+        }
 
         Intent(this, RadioService::class.java).also { intent ->
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -378,6 +393,16 @@ class MainActivity : AppCompatActivity() {
             addAction(BROADCAST_PROXY_MODE_CHANGED)
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(playbackStateReceiver, filter)
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, viewPager.currentItem)
+    }
+
+    override fun onRestoreInstanceState(savedInstanceState: Bundle) {
+        // The tabs in there were not restored, see onCreate
+        if (!isLibraryLocked) super.onRestoreInstanceState(savedInstanceState)
     }
 
     /**
@@ -794,6 +819,8 @@ class MainActivity : AppCompatActivity() {
     companion object {
         // Request code for authentication
         private const val REQUEST_CODE_AUTHENTICATION = 1001
+
+        private const val STATE_TAB = "selected_tab"
 
         // Broadcast action for like state changes
         const val BROADCAST_LIKE_STATE_CHANGED = "com.opensource.i2pradio.LIKE_STATE_CHANGED"
