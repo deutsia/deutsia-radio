@@ -39,6 +39,10 @@ object PlayIntentFactory {
     fun switchRecording(context: Context, station: RadioStation): Intent =
         build(context, RadioService.ACTION_SWITCH_RECORDING_STREAM, station)
 
+    /** Tell the service that [station] in the library has new settings. */
+    fun stationEdited(context: Context, station: RadioStation): Intent =
+        build(context, RadioService.ACTION_STATION_EDITED, station)
+
     private fun build(context: Context, action: String, station: RadioStation): Intent {
         val password = RadioStationPasswordHelper.getDecryptedPassword(context, station)
         return Intent(context, RadioService::class.java).setAction(action).apply {

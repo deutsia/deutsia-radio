@@ -36,6 +36,23 @@ data class ProxySettings(
     override fun toString() = "ProxySettings($protocol, login=$hasLogin)"
 }
 
+/** A station's own URL and proxy, as the user or the catalog set them. */
+data class StationRoute(val url: String, val type: ProxyType, val proxy: ProxySettings) {
+
+    /** Whether [other] is reached the same way. Ignores fields its proxy type does not use. */
+    fun connectsLike(other: StationRoute): Boolean =
+        url == other.url && type == other.type && usedProxy() == other.usedProxy()
+
+    private fun usedProxy() = when (type) {
+        ProxyType.NONE -> ProxySettings()
+        ProxyType.TOR, ProxyType.I2P -> ProxySettings(proxy.host, proxy.port)
+        ProxyType.CUSTOM -> proxy
+    }
+
+    // The generated version would print the address of a Tor or I2P station.
+    override fun toString() = "StationRoute($type)"
+}
+
 /** Where the settings of a [StreamRoute.Proxied] route came from. */
 enum class SettingsSource { STATION, GLOBAL, TOR_MANAGER, DEFAULT }
 

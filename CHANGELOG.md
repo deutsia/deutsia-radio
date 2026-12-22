@@ -24,6 +24,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Custom proxy login for searches**: Searches use the login type you set, so Digest works, also with a proxy that offers Basic as well, and SOCKS5 logins work too. If your proxy only accepts Basic, choose Basic: searches used to send it whatever was set. The proxy test in Settings uses the same code
 - **Last choice wins**: A station whose playlist answers slowly no longer starts after you pressed stop or pause, or chose another station. The previous station falls silent as soon as you choose a new one
 - **Resuming stations with their own proxy**: The mini player and Now Playing use the station's proxy type, login and timeout again, and the new settings after you edit a station
+- **Editing a station that is playing**: A new address or proxy is used at once, also for its recording. Playback used to go on over the old connection while Now Playing already showed the new proxy. The mini player shows the new proxy too
 - **Saved stations in Browse**: Next and previous work, and the proxy you set for the station is used
 - **Record all stations**: A slow station change can no longer pair one station's stream with the proxy of another
 - **Sleep timer crash**: The app no longer crashes when the timer ends in the background after playback was already stopped

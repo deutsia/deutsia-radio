@@ -57,6 +57,7 @@ import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
@@ -93,6 +94,8 @@ class RadioService : Service() {
     private val binder = RadioBinder()
     @Volatile
     private var currentStreamUrl: String? = null
+    // The station's own address. currentStreamUrl can be what its playlist led to.
+    private var currentStationUrl: String = ""
     private var currentProxyHost: String? = null
     private var currentProxyPort: Int = 4444
     private var currentProxyType: ProxyType = ProxyType.NONE
@@ -238,6 +241,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // What is being recorded. Playback can already be on another station, so its
     // proxy must not be used here, nor the other way round.
     @Volatile private var recordingSource: RecordingSource? = null
+    // The station the recording belongs to, or is about to be switched to.
+    private var recordedStationId = -1L
+    private var recordedStation: StationRoute? = null
     private val pendingRecordingSource = AtomicReference<RecordingSource?>()
     // Separate from playRequests: both requests are sent for the same tap.
     private val recordingSwitches = RequestGuard()
@@ -277,6 +283,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ACTION_START_RECORDING = "com.opensource.i2pradio.START_RECORDING"
         const val ACTION_STOP_RECORDING = "com.opensource.i2pradio.STOP_RECORDING"
         const val ACTION_SWITCH_RECORDING_STREAM = "com.opensource.i2pradio.SWITCH_RECORDING_STREAM"
+        const val ACTION_STATION_EDITED = "com.opensource.i2pradio.STATION_EDITED"
         const val ACTION_SET_SLEEP_TIMER = "com.opensource.i2pradio.SET_SLEEP_TIMER"
         const val ACTION_CANCEL_SLEEP_TIMER = "com.opensource.i2pradio.CANCEL_SLEEP_TIMER"
         const val CHANNEL_ID = "DeutsiaRadioChannel"
@@ -506,74 +513,30 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     private fun stopPlaybackAndSelf() {
         isStopped = true
-        cancelPendingPlay()
         stopRecording()
+        dropPlayback()
+        deactivateMediaSession()
+        stopForeground(true)
+        // With the id, a play request that is already on its way keeps the service.
+        stopSelf(lastStartId)
+    }
+
+    /** End playback and forget its stream, but leave a recording and the service alone. */
+    private fun dropPlayback() {
+        cancelPendingPlay()
         currentStreamUrl = null
         reconnectCycleStartMs = 0L
         resumeOnFocusGain = false
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        deactivateMediaSession()
         stopStream()
-        stopForeground(true)
-        // With the id, a play request that is already on its way keeps the service.
-        stopSelf(lastStartId)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     lastStartId = startId
     when (intent?.action) {
         ACTION_PLAY -> {
-            val streamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return START_NOT_STICKY
-            // Pinned here, so that reconnects and recordings keep the station's
-            // network after currentStreamUrl became the resolved URL.
-            val (proxyType, stationProxy) = PlayIntentFactory.routeFrom(intent, streamUrl)
-            val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
-            val coverArtUri = intent.getStringExtra(PlayIntentFactory.COVER_ART_URI)
-
-            // Hints from the station catalog. These are authoritative
-            // signals from Radio Browser used to pick the media source
-            // type and recording extension before we've seen any traffic.
-            val hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
-            val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
-
-            cancelPendingPlay()
-            isStopped = false
-            currentStreamUrl = streamUrl
-            currentProxyHost = stationProxy.host
-            currentProxyPort = stationProxy.port
-            currentProxyType = proxyType
-            currentCustomProxyProtocol = stationProxy.protocol
-            currentProxyUsername = stationProxy.username
-            currentProxyPassword = stationProxy.password
-            currentProxyAuthType = stationProxy.authType
-            currentProxyConnectionTimeout = stationProxy.connectionTimeoutSeconds
-            currentHlsHint = hlsHint
-            currentCodecHint = codecHint
-            currentStationName = stationName
-            currentCoverArtUri = coverArtUri
-            currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
-            reconnectAttempts = 0
-            reconnectCycleStartMs = 0L
-            resumeOnFocusGain = false
-
-            startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
-            // The old station must not go on under the new name while the new one
-            // is looked up, nor let its errors and pending retries start anything.
-            stopStream()
-            broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
-            activateMediaSession()
-            updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
-            updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
-
-            // Reject FLV streams up front - ExoPlayer can't decode them and
-            // users will otherwise hit a confusing playback error.
-            if (isFlvCodec(codecHint)) {
-                rejectUnsupportedCodec("FLV")
-                return START_STICKY
-            }
-
-            startPlayAfterResolve(streamUrl, proxyType, stationProxy, hlsHint, codecHint)
+            startPlaying(intent)
         }
         ACTION_PAUSE -> {
             pauseOrStopForLive()
@@ -595,24 +558,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stopRecording()
         }
         ACTION_SWITCH_RECORDING_STREAM -> {
-            val newStreamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return START_NOT_STICKY
-            val (newProxyType, newProxy) = PlayIntentFactory.routeFrom(intent, newStreamUrl)
-            val newStationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
-            val newHlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
-            val newCodecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
-
-            val requestId = recordingSwitches.begin()
-            serviceScope.launch(Dispatchers.IO) {
-                val resolution = resolveStreamUrlBlocking(
-                    newStreamUrl, newProxyType, newProxy, newHlsHint, newCodecHint
-                )
-                val resolvedUrl = resolution?.url ?: newStreamUrl
-                handler.post {
-                    if (recordingSwitches.finish(requestId)) {
-                        switchRecordingStream(resolvedUrl, newProxyType, newProxy, newStationName)
-                    }
-                }
-            }
+            switchRecordingTo(intent)
+        }
+        ACTION_STATION_EDITED -> {
+            onStationEdited(intent)
         }
         ACTION_SET_SLEEP_TIMER -> {
             val minutes = intent.getIntExtra(EXTRA_SLEEP_TIMER_MINUTES, 0)
@@ -627,6 +576,109 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     if (isStopped && !isRecording && intent?.action != ACTION_SET_SLEEP_TIMER) stopSelf(startId)
     return START_STICKY
 }
+
+    private fun startPlaying(intent: Intent) {
+        val streamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
+        // Pinned here, so that reconnects and recordings keep the station's
+        // network after currentStreamUrl became the resolved URL.
+        val (proxyType, stationProxy) = PlayIntentFactory.routeFrom(intent, streamUrl)
+        val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+        val coverArtUri = intent.getStringExtra(PlayIntentFactory.COVER_ART_URI)
+
+        // Hints from the station catalog. These are authoritative
+        // signals from Radio Browser used to pick the media source
+        // type and recording extension before we've seen any traffic.
+        val hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
+        val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
+
+        cancelPendingPlay()
+        isStopped = false
+        currentStationUrl = streamUrl
+        currentStreamUrl = streamUrl
+        currentProxyHost = stationProxy.host
+        currentProxyPort = stationProxy.port
+        currentProxyType = proxyType
+        currentCustomProxyProtocol = stationProxy.protocol
+        currentProxyUsername = stationProxy.username
+        currentProxyPassword = stationProxy.password
+        currentProxyAuthType = stationProxy.authType
+        currentProxyConnectionTimeout = stationProxy.connectionTimeoutSeconds
+        currentHlsHint = hlsHint
+        currentCodecHint = codecHint
+        currentStationName = stationName
+        currentCoverArtUri = coverArtUri
+        currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        reconnectAttempts = 0
+        reconnectCycleStartMs = 0L
+        resumeOnFocusGain = false
+
+        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
+        // The old station must not go on under the new name while the new one
+        // is looked up, nor let its errors and pending retries start anything.
+        stopStream()
+        broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
+        activateMediaSession()
+        updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
+
+        // Reject FLV streams up front - ExoPlayer can't decode them and
+        // users will otherwise hit a confusing playback error.
+        if (isFlvCodec(codecHint)) {
+            rejectUnsupportedCodec("FLV")
+            return
+        }
+
+        startPlayAfterResolve(streamUrl, proxyType, stationProxy, hlsHint, codecHint)
+    }
+
+    private fun switchRecordingTo(intent: Intent) {
+        val newStreamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
+        val (newProxyType, newProxy) = PlayIntentFactory.routeFrom(intent, newStreamUrl)
+        val newStationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+        val newHlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
+        val newCodecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
+
+        recordedStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        recordedStation = StationRoute(newStreamUrl, newProxyType, newProxy)
+        val requestId = recordingSwitches.begin()
+        serviceScope.launch(Dispatchers.IO) {
+            val resolution = resolveStreamUrlBlocking(
+                newStreamUrl, newProxyType, newProxy, newHlsHint, newCodecHint
+            )
+            val resolvedUrl = resolution?.url ?: newStreamUrl
+            handler.post {
+                if (recordingSwitches.finish(requestId)) {
+                    switchRecordingStream(resolvedUrl, newProxyType, newProxy, newStationName)
+                }
+            }
+        }
+    }
+
+    /**
+     * A library station was edited. The UI shows its new proxy from now on, so
+     * nothing may stay connected, or reconnect, the way it was before.
+     */
+    private fun onStationEdited(intent: Intent) {
+        val stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        val stationUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
+        val (proxyType, stationProxy) = PlayIntentFactory.routeFrom(intent, stationUrl)
+        val edited = StationRoute(stationUrl, proxyType, stationProxy)
+
+        if (isRecording && recordedStationId == stationId && recordedStation?.connectsLike(edited) == false) {
+            switchRecordingTo(intent)
+        }
+        if (currentStreamUrl == null || currentStationId != stationId || currentStation().connectsLike(edited)) return
+
+        val playbackState = player?.takeIf { it.playWhenReady }?.playbackState
+        val wantsToPlay = !resumeOnFocusGain && (resolutionInFlight || reconnectCycleStartMs != 0L ||
+            playbackState == Player.STATE_BUFFERING || playbackState == Player.STATE_READY)
+        when {
+            wantsToPlay -> startPlaying(intent)
+            // Paused or failed. The next press on play sends the new settings.
+            isRecording -> dropPlayback()
+            else -> stopPlaybackAndSelf()
+        }
+    }
 
     private fun setSleepTimer(minutes: Int) {
         cancelSleepTimer(broadcastChange = false)
@@ -737,6 +789,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Recording will use custom dir: $useCustomDir, MediaStore: $useMediaStore, format: $format, mimeType: $mimeType")
 
         recordingSource = RecordingSource(streamUrl, currentProxyType, currentStationProxy())
+        recordedStationId = currentStationId
+        recordedStation = currentStation()
         pendingRecordingSource.set(null)
         switchStreamRequested.set(false)
         isRecordingActive.set(true)
@@ -1341,6 +1395,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         authType = currentProxyAuthType,
         connectionTimeoutSeconds = currentProxyConnectionTimeout
     )
+
+    private fun currentStation() = StationRoute(currentStationUrl, currentProxyType, currentStationProxy())
 
     /**
      * Build an OkHttp client for recording traffic, on the route [StreamRouter]
