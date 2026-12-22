@@ -7,6 +7,9 @@ All notable changes to deutsia radio will be documented in this file.
 ### Changed
 - **One line about the route**: A line at the top of every screen says how the app connects: directly, through Tor, I2P or a proxy, or blocked, with a button that solves it. It is filled green only when your rule sends everything through Tor, or through Tor and I2P. Touch it for the details and to start or stop Tor. Under a Force Tor mode the app asks before Tor stops. It replaces the Tor, proxy and timer signs in the toolbar
 - **Library, Browse and Settings at the bottom**: Now Playing opens from the mini player, and Back closes it. Swiping sideways no longer changes the screen. Touching the current place goes to its top
+- **New player**: Now Playing looks like the radio of the app icon. Its aerial says how the station connects, and the dial turns through your library list. Turning to a station that is less protected than the one that plays asks first. Reconnecting, blocked and failed stations say what is wrong and the button in the middle solves it. If you start Tor there, the station plays as soon as Tor runs. The player stops instead of pausing
+- **Sleep, Sound and Record sheets**: The sleep timer can be made longer while it runs. The volume of the app and mute stay when the station changes. The equalizer opens while a station plays. A recording that waits for its station or for Tor says so, and says how long it was when it is saved
+- **Taking a heart away in the player keeps the station**: It used to delete stations from Browse
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
 
 ### Fixed
