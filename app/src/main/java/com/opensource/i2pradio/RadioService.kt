@@ -1843,6 +1843,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 activateMediaSession()
                 if (player?.playbackState == Player.STATE_BUFFERING) publishLoading(R.string.notification_buffering)
                 player?.play()
+                // A player that was loading all along does not report that again.
+                watchForStall()
             }
             // Live streams go on at the live edge instead of in an old buffer.
             ResumeWay.RECONNECT -> {
