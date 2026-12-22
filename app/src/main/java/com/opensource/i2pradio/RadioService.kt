@@ -130,6 +130,8 @@ class RadioService : Service() {
     // Same for the media session's metadata: a logo can load for a long time.
     private val metadataUpdates = RequestGuard()
     private var lastStartId = 0
+    // Nothing was started since the service was created or last stopped.
+    private var isStopped = true
 
     /** A station was chosen and its playlist is still being looked up. */
     val resolutionInFlight: Boolean get() = playRequests.inFlight
@@ -503,6 +505,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * Leaves the sleep timer alone.
      */
     private fun stopPlaybackAndSelf() {
+        isStopped = true
         cancelPendingPlay()
         stopRecording()
         currentStreamUrl = null
@@ -535,6 +538,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
             cancelPendingPlay()
+            isStopped = false
             currentStreamUrl = streamUrl
             currentProxyHost = stationProxy.host
             currentProxyPort = stationProxy.port
@@ -618,6 +622,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             cancelSleepTimer()
         }
     }
+    // A command that starts nothing must not keep a stopped service, even if it
+    // arrived too early for stopPlaybackAndSelf() to end it. A sleep timer needs it.
+    if (isStopped && !isRecording && intent?.action != ACTION_SET_SLEEP_TIMER) stopSelf(startId)
     return START_STICKY
 }
 
