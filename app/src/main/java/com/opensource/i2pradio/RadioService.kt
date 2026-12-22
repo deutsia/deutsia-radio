@@ -2307,8 +2307,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun onNetworkAvailable() {
         if (!PreferencesHelper.isAutoReconnectEnabled(this)) return
         // Only reconnect if we're mid-recovery (an error/stall set reconnectCycleStartMs)
-        // and still have a stream we were trying to play. A deliberate pause/stop nulls
-        // currentStreamUrl or never starts a cycle, so this won't resume a stopped stream.
+        // and still have a stream we were trying to play. Pause, stop and a call end
+        // the cycle, so this won't resume a silenced stream.
         if (reconnectCycleStartMs == 0L || currentStreamUrl == null) return
         if (player?.isPlaying == true) return
         android.util.Log.d("RadioService", "Network available - retrying stream immediately")
