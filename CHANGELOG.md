@@ -43,6 +43,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Swiping the app away**: Playback and recordings go on, stop them from the notification. While paused, swiping ends the app's service as before #469
 - **Reopening the app**: It shows the station that is really playing after a skip from the notification, and a running recording with its time. A skip also stops or switches the recording as set in Settings while the app is closed
 - **Station errors**: A single refused request no longer says that a station does not exist or is blocked in your region. The message comes from the second failed attempt on and is less absolute #483
+- **Next and previous after removing a station**: They go on from the station's old place when its heart is removed or it is deleted while it plays, instead of doing nothing #489
+- **Song in the notification**: The notification and the system media controls follow the current song, and no longer show the last song of the station before. While a song is known, the notification shows it with the artist and station #488
+- **Logo in the media controls**: A logo that loads slowly no longer appears for the wrong station or song, and is not loaded again for every song
+- **Mini player over Now Playing**: It stays hidden there when you skip from the notification or headset
 
 ## [1.8.1]
 
