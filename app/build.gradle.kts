@@ -3,13 +3,12 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("kotlin-kapt")
+    id("com.google.devtools.ksp")
 }
 
 android {
     namespace = "com.opensource.i2pradio"
-    compileSdk = 34
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.opensource.i2pradio"
@@ -54,10 +53,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = "11"
-    }
-
     testOptions {
         unitTests {
             isReturnDefaultValues = true
@@ -96,7 +91,7 @@ dependencies {
     // Room for saving radios
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
-    kapt("androidx.room:room-compiler:2.8.4")  // IMPORTANT: Room annotation processor
+    ksp("androidx.room:room-compiler:2.8.4")  // IMPORTANT: Room annotation processor
 
     // Coil for image loading
     implementation("io.coil-kt:coil:2.5.0")
