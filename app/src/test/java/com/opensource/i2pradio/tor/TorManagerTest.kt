@@ -227,6 +227,23 @@ class TorManagerTest {
         assertEquals(TorManager.TorState.INVIZIBLE_NOT_INSTALLED, TorManager.state)
     }
 
+    @Test
+    fun `it is known whether tor was lost or never started`() {
+        openPorts += 9050
+        status("ON")
+        runAll()
+        assertFalse(TorManager.wasLost)
+        assertTrue(TorManager.lastConnectedAt > 0)
+        openPorts.clear()
+        status("STARTING")
+        assertTrue(TorManager.startingSince >= TorManager.lastConnectedAt)
+        // Nothing answers after a start: that is not a loss.
+        status("ON")
+        runAll()
+        assertEquals(TorManager.TorState.ERROR, TorManager.state)
+        assertFalse(TorManager.wasLost)
+    }
+
     private fun installInviZible() {
         every { context.packageManager.getPackageInfo(any<String>(), any<Int>()) } returns mockk()
         every { context.packageManager.getLaunchIntentForPackage(any()) } returns mockk(relaxed = true)

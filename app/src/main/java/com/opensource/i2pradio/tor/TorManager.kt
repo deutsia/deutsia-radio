@@ -115,6 +115,18 @@ object TorManager {
     val connectedSince: Long get() = if (_state == TorState.CONNECTED) _connectionStartTime else 0
     val connectionDuration: Long get() = if (_state == TorState.CONNECTED) System.currentTimeMillis() - _connectionStartTime else 0
 
+    /** Wall clock of the last time it was seen connected, 0 if never since the app started. */
+    var lastConnectedAt: Long = 0
+        private set
+
+    /** Wall clock since when it is STARTING. */
+    var startingSince: Long = 0
+        private set
+
+    /** In ERROR: Tor was connected and stopped answering, instead of never having started. */
+    var wasLost: Boolean = false
+        private set
+
     // Listeners for state changes (thread-safe)
     private val stateListeners = CopyOnWriteArrayList<(TorState) -> Unit>()
 
@@ -163,6 +175,9 @@ object TorManager {
     private fun notifyStateChange(newState: TorState) {
         val oldState = _state
         _state = newState
+        if (oldState == TorState.CONNECTED || newState == TorState.CONNECTED) lastConnectedAt = System.currentTimeMillis()
+        if (newState == TorState.STARTING && oldState != TorState.STARTING) startingSince = System.currentTimeMillis()
+        if (newState != TorState.ERROR || oldState != TorState.ERROR) wasLost = oldState == TorState.CONNECTED
 
         // Track connection start time and manage polling lifecycle
         if (newState == TorState.CONNECTED && oldState != TorState.CONNECTED) {
@@ -645,7 +660,7 @@ object TorManager {
     /**
      * Get a user-friendly status message for the current state.
      * NOTE: This returns raw English strings for logging/debugging.
-     * For UI display, use the localized string resources in TorStatusView.
+     * The screens get their words from RouteUiState.
      */
     fun getStatusMessage(): String {
         return when (_state) {
@@ -660,7 +675,7 @@ object TorManager {
     /**
      * Get a detailed status string including connection info.
      * NOTE: This returns raw English strings for logging/debugging.
-     * For UI display, use the localized string resources in TorStatusView.
+     * The screens get their words from RouteUiState.
      */
     fun getDetailedStatus(): String {
         return when (_state) {
