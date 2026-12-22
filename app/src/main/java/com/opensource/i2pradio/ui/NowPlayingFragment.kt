@@ -253,6 +253,7 @@ class NowPlayingFragment : Fragment() {
                             RadioService.ERROR_TYPE_TOR_NOT_CONNECTED -> getString(R.string.error_tor_not_connected)
                             RadioService.ERROR_TYPE_I2P_NOT_CONNECTED -> getString(R.string.error_i2p_not_connected)
                             RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED -> getString(R.string.error_custom_proxy_not_configured)
+                            RadioService.ERROR_TYPE_STATION_PROXY_INVALID -> getString(R.string.error_station_proxy_invalid)
                             RadioService.ERROR_TYPE_MAX_RETRIES -> getString(R.string.error_stream_max_retries)
                             RadioService.ERROR_TYPE_STREAM_FAILED -> getString(R.string.error_stream_failed)
                             RadioService.ERROR_TYPE_UNSUPPORTED_CODEC -> {
@@ -270,7 +271,8 @@ class NowPlayingFragment : Fragment() {
                         val isPrivacyError = errorType in listOf(
                             RadioService.ERROR_TYPE_TOR_NOT_CONNECTED,
                             RadioService.ERROR_TYPE_I2P_NOT_CONNECTED,
-                            RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED
+                            RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED,
+                            RadioService.ERROR_TYPE_STATION_PROXY_INVALID
                         )
                         val shouldShow = isPrivacyError || !PreferencesHelper.isToastMessagesDisabled(context!!)
                         if (shouldShow && com.opensource.i2pradio.MainActivity.shouldShowErrorToast(errorType)) {

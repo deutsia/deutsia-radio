@@ -81,16 +81,17 @@ object TorManager {
         INVIZIBLE_NOT_INSTALLED
     }
 
-    private var _state: TorState = TorState.STOPPED
+    // Volatile: stream threads read these when they pick a route.
+    @Volatile private var _state: TorState = TorState.STOPPED
     val state: TorState get() = _state
 
-    private var _socksPort: Int = -1
+    @Volatile private var _socksPort: Int = -1
     val socksPort: Int get() = _socksPort
 
     private var _httpPort: Int = -1
     val httpPort: Int get() = _httpPort
 
-    private var _socksHost: String = "127.0.0.1"
+    @Volatile private var _socksHost: String = "127.0.0.1"
     val socksHost: String get() = _socksHost
 
     private var _errorMessage: String? = null

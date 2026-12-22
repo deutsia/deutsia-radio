@@ -85,15 +85,24 @@ object PlaylistResolver {
      * @param httpClient  Shared OkHttpClient used for playback/recording.
      *                    Critical: reusing this client keeps the proxy route
      *                    consistent with downstream traffic.
+     * @param mayFetch    Asked before a URL found inside a playlist is fetched.
+     *                    False means it needs a different route than
+     *                    [httpClient] provides (e.g. a .onion stream listed in
+     *                    a clearnet playlist): it is then returned as the
+     *                    result without being contacted.
      * @return [Result.Resolved] with the final direct URL, or [Result.Failed]
      *         if resolution failed.
      */
-    fun resolve(originalUrl: String, httpClient: OkHttpClient): Result {
+    fun resolve(
+        originalUrl: String,
+        httpClient: OkHttpClient,
+        mayFetch: (String) -> Boolean
+    ): Result {
         cacheLookup(originalUrl)?.let { cached ->
             Log.d(TAG, "Resolver cache hit for $originalUrl -> ${cached.resolvedUrl}")
             return Result.Resolved(cached.resolvedUrl, cached.hlsDetected)
         }
-        val result = resolveInternal(originalUrl, httpClient, depth = 0)
+        val result = resolveInternal(originalUrl, httpClient, mayFetch, depth = 0)
         if (result is Result.Resolved) {
             cachePut(originalUrl, result.url, result.hlsDetected)
         }
@@ -171,7 +180,12 @@ object PlaylistResolver {
         )
     }
 
-    private fun resolveInternal(url: String, httpClient: OkHttpClient, depth: Int): Result {
+    private fun resolveInternal(
+        url: String,
+        httpClient: OkHttpClient,
+        mayFetch: (String) -> Boolean,
+        depth: Int
+    ): Result {
         if (depth > MAX_DEPTH) {
             Log.w(TAG, "Exceeded max resolution depth ($MAX_DEPTH) for $url")
             return Result.Failed("pointer chain too deep")
@@ -262,8 +276,9 @@ object PlaylistResolver {
                 } ?: return Result.Failed("no entries in ${format.name} playlist")
 
                 val next = absolutise(url, parsed)
-                Log.d(TAG, "Resolved ${format.name} pointer $url -> $next (depth=$depth)")
-                return resolveInternal(next, httpClient, depth + 1)
+                Log.d(TAG, "Resolved ${format.name} pointer (depth=$depth)")
+                if (!mayFetch(next)) return Result.Resolved(next)
+                return resolveInternal(next, httpClient, mayFetch, depth + 1)
             }
         } catch (e: Exception) {
             Log.w(TAG, "Playlist fetch failed for $url: ${e.message}")

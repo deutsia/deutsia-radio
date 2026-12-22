@@ -615,6 +615,8 @@
     <string name="error_i2p_not_connected">I2P não está em execução. Inicie o I2P (ex. InviZible Pro) para reproduzir este stream.</string>
     <string name="error_tor_required_for_clearnet">Tor não está conectado. O modo Tor forçado requer Tor para streams clearnet.</string>
     <string name="error_custom_proxy_not_configured">Proxy personalizado não configurado. Configure-o nas Configurações.</string>
+    <string name="error_station_proxy_invalid">O proxy desta estação não tem um host ou porta válidos. Edite a estação para reproduzi-la.</string>
+    <string name="notification_station_proxy_invalid">Proxy da estação não configurado</string>
     <string name="error_unsupported_codec">Streams %1$s não são suportados</string>
     <string name="error_playlist_unreadable">Não foi possível ler a lista de reprodução — a estação pode estar offline</string>
     <string name="error_station_geoblocked">Estação bloqueada na sua região (ou a partir deste nó de saída)</string>

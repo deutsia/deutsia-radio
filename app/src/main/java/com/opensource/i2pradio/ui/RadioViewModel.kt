@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -106,6 +107,11 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             putExtra("proxy_host", station.proxyHost ?: "")
             putExtra("proxy_port", station.proxyPort)
             putExtra("proxy_type", station.getProxyTypeEnum().name)
+            putExtra("custom_proxy_protocol", station.customProxyProtocol)
+            putExtra("proxy_username", station.proxyUsername)
+            putExtra("proxy_password", RadioStationPasswordHelper.getDecryptedPassword(getApplication(), station))
+            putExtra("proxy_auth_type", station.proxyAuthType)
+            putExtra("proxy_connection_timeout", station.proxyConnectionTimeout)
             putExtra("hls_hint", station.hlsHint)
             putExtra("codec_hint", station.codecHint)
         }

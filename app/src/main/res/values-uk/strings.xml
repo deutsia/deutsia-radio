@@ -615,6 +615,8 @@
     <string name="error_i2p_not_connected">I2P не запущено. Запустіть I2P (напр. InviZible Pro) для відтворення цього потоку.</string>
     <string name="error_tor_required_for_clearnet">Tor не підключено. Примусовий режим Tor вимагає Tor для звичайних потоків.</string>
     <string name="error_custom_proxy_not_configured">Користувацький проксі не налаштовано. Налаштуйте його в Налаштуваннях.</string>
+    <string name="error_station_proxy_invalid">Проксі цієї станції не має правильного хоста або порту. Змініть станцію, щоб слухати її.</string>
+    <string name="notification_station_proxy_invalid">Проксі станції не налаштовано</string>
     <string name="error_unsupported_codec">Потоки %1$s не підтримуються</string>
     <string name="error_playlist_unreadable">Не вдалося прочитати плейлист — станція може бути офлайн</string>
     <string name="error_station_geoblocked">Станцію заблоковано у вашому регіоні (або з цього вихідного вузла)</string>

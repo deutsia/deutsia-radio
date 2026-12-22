@@ -614,6 +614,8 @@
     <string name="error_i2p_not_connected">I2Pが実行されていません。このストリームを再生するにはI2P（例：InviZible Pro）を起動してください。</string>
     <string name="error_tor_required_for_clearnet">Torが接続されていません。Tor強制モードではクリアネットストリームにTorが必要です。</string>
     <string name="error_custom_proxy_not_configured">カスタムプロキシが設定されていません。設定で構成してください。</string>
+    <string name="error_station_proxy_invalid">この局のプロキシには有効なホストまたはポートがありません。再生するには局を編集してください。</string>
+    <string name="notification_station_proxy_invalid">局のプロキシが設定されていません</string>
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
     <string name="error_playlist_unreadable">プレイリストを読み取れません — ステーションがオフラインの可能性があります</string>
     <string name="error_station_geoblocked">このステーションはお住まいの地域 (またはこの出口ノード) ではブロックされています</string>

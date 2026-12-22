@@ -614,6 +614,8 @@
     <string name="error_i2p_not_connected">I2P नहीं चल रहा है। इस स्ट्रीम को चलाने के लिए I2P शुरू करें (जैसे InviZible Pro)।</string>
     <string name="error_tor_required_for_clearnet">Tor कनेक्ट नहीं है। फोर्स Tor मोड के लिए क्लियरनेट स्ट्रीम में Tor आवश्यक है।</string>
     <string name="error_custom_proxy_not_configured">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है। सेटिंग्स में कॉन्फ़िगर करें।</string>
+    <string name="error_station_proxy_invalid">इस स्टेशन के प्रॉक्सी में मान्य होस्ट या पोर्ट नहीं है। चलाने के लिए स्टेशन संपादित करें।</string>
+    <string name="notification_station_proxy_invalid">स्टेशन प्रॉक्सी कॉन्फ़िगर नहीं है</string>
     <string name="error_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
     <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी — स्टेशन ऑफ़लाइन हो सकता है</string>
     <string name="error_station_geoblocked">आपके क्षेत्र में स्टेशन अवरुद्ध है (या इस एग्ज़िट नोड से)</string>

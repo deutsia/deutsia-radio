@@ -54,11 +54,16 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.i2p.I2PManager
+import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamHttpClient
+import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.net.StreamRouteInputs
+import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.SecureImageLoader
-import com.opensource.i2pradio.utils.DigestAuthenticator
 import okhttp3.Call
 import okhttp3.Request
 import okhttp3.Response
@@ -73,10 +78,7 @@ import java.io.BufferedOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.OutputStream
-import java.net.InetAddress
 import java.net.InetSocketAddress
-import java.net.Proxy
-import okhttp3.Dns
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -280,6 +282,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ERROR_TYPE_TOR_NOT_CONNECTED = "tor_not_connected"
         const val ERROR_TYPE_I2P_NOT_CONNECTED = "i2p_not_connected"
         const val ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED = "custom_proxy_not_configured"
+        const val ERROR_TYPE_STATION_PROXY_INVALID = "station_proxy_invalid"
         const val ERROR_TYPE_MAX_RETRIES = "max_retries"
         const val ERROR_TYPE_STREAM_FAILED = "stream_failed"
         const val ERROR_TYPE_UNSUPPORTED_CODEC = "unsupported_codec"
@@ -291,20 +294,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ERROR_TYPE_STATION_GEOBLOCKED = "station_geoblocked"   // 403 / 451
         const val ERROR_TYPE_STATION_GONE = "station_gone"               // 404 / 410
         const val ERROR_TYPE_STATION_AUTH_REQUIRED = "station_auth_required"  // 401
-
-        /**
-         * Custom DNS resolver that forces DNS resolution through SOCKS5 proxy.
-         *
-         * By default, OkHttp resolves DNS locally BEFORE connecting through SOCKS,
-         * which leaks DNS queries to clearnet. This resolver returns a placeholder
-         * address, forcing the SOCKS5 proxy (Tor) to handle DNS resolution.
-         */
-        private val SOCKS5_DNS = object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                android.util.Log.d("RadioService", "DNS lookup for '$hostname' - delegating to SOCKS5 proxy")
-                return listOf(InetAddress.getByAddress(hostname, byteArrayOf(0, 0, 0, 0)))
-            }
-        }
     }
 
     inner class RadioBinder : Binder() {
@@ -563,8 +552,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         ACTION_SWITCH_RECORDING_STREAM -> {
             val newStreamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
-            val newProxyHost = intent.getStringExtra("proxy_host") ?: ""
-            val newProxyPort = intent.getIntExtra("proxy_port", 4444)
+            val newProxy = ProxySettings(
+                host = intent.getStringExtra("proxy_host") ?: "",
+                port = intent.getIntExtra("proxy_port", 4444),
+                protocol = intent.getStringExtra("custom_proxy_protocol") ?: "HTTP",
+                username = intent.getStringExtra("proxy_username") ?: "",
+                password = intent.getStringExtra("proxy_password") ?: "",
+                authType = intent.getStringExtra("proxy_auth_type") ?: "NONE",
+                connectionTimeoutSeconds = intent.getIntExtra("proxy_connection_timeout", 30)
+            )
             val newProxyTypeStr = intent.getStringExtra("proxy_type") ?: ProxyType.NONE.name
             val newProxyType = ProxyType.fromString(newProxyTypeStr)
             val newStationName = intent.getStringExtra("station_name") ?: "Unknown Station"
@@ -573,15 +569,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
             serviceScope.launch(Dispatchers.IO) {
                 val resolution = resolveStreamUrlBlocking(
-                    newStreamUrl, newProxyHost, newProxyPort, newProxyType,
-                    newHlsHint, newCodecHint
+                    newStreamUrl, newProxyType, newProxy, newHlsHint, newCodecHint
                 )
                 val resolvedUrl = resolution?.url ?: newStreamUrl
                 val effectiveHlsHint = newHlsHint || (resolution?.hlsDetected == true)
                 handler.post {
                     switchRecordingStream(
-                        resolvedUrl, newProxyHost, newProxyPort, newProxyType,
-                        newStationName, effectiveHlsHint, newCodecHint
+                        resolvedUrl, newProxyType, newProxy, newStationName,
+                        effectiveHlsHint, newCodecHint
                     )
                 }
             }
@@ -1311,170 +1306,34 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
+    /** The proxy settings of the station that is playing or being recorded. */
+    private fun currentStationProxy() = ProxySettings(
+        host = currentProxyHost ?: "",
+        port = currentProxyPort,
+        protocol = currentCustomProxyProtocol,
+        username = currentProxyUsername,
+        password = currentProxyPassword,
+        authType = currentProxyAuthType,
+        connectionTimeoutSeconds = currentProxyConnectionTimeout
+    )
+
     /**
-     * Build an OkHttp client configured for recording traffic.
+     * Build an OkHttp client for recording traffic, on the route [StreamRouter]
+     * picks for the current station.
      *
-     * Returns null when the user has a force-proxy mode enabled but the
-     * required proxy isn't currently reachable - we fail CLOSED rather
-     * than silently rebuilding with a direct connection (which would leak
-     * clearnet traffic every time an HLS/DASH segment is fetched, or
-     * whenever the recording thread reconnects). Callers MUST treat null
-     * as a hard abort.
+     * Returns null when the route is blocked. Callers MUST treat null as a hard
+     * abort: this also runs for every HLS/DASH segment and reconnect, so any
+     * fallback here would leak.
      */
     private fun buildRecordingHttpClient(): OkHttpClient? {
-        val forceTorAll = PreferencesHelper.isForceTorAll(this)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(this)
-        val forceCustomProxy = PreferencesHelper.isForceCustomProxy(this)
-        val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(this)
-        val isI2PStream = currentProxyType == ProxyType.I2P || currentStreamUrl?.contains(".i2p") == true
-        val isTorStream = currentProxyType == ProxyType.TOR || currentStreamUrl?.contains(".onion") == true
-
-        // Fail-closed safeguards BEFORE the routing selection runs.
-        // Each of these short-circuits any code path that would fall
-        // through to Triple("", 0, ProxyType.NONE) - i.e. a direct
-        // connection - while a force-* mode is active.
-        if (forceTorAll && !TorManager.isConnected()) {
-            android.util.Log.e("RadioService", "Recording refused: force-Tor-all enabled but Tor not connected")
+        val route = StreamRouteInputs.decide(
+            this, currentProxyType, currentStationProxy(), currentStreamUrl ?: return null
+        )
+        if (route is StreamRoute.Blocked) {
+            android.util.Log.e("RadioService", "Recording refused: ${route.reason}")
             return null
         }
-        if (forceTorExceptI2P && !isI2PStream && !TorManager.isConnected()) {
-            android.util.Log.e("RadioService", "Recording refused: force-Tor-except-I2P enabled, non-I2P stream, Tor not connected")
-            return null
-        }
-        if (forceCustomProxy) {
-            val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-            if (customProxyHost.isEmpty()) {
-                android.util.Log.e("RadioService", "Recording refused: force-custom-proxy enabled but not configured")
-                return null
-            }
-        }
-        if (forceCustomProxyExceptTorI2P && !isI2PStream && !isTorStream) {
-            val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-            if (customProxyHost.isEmpty()) {
-                android.util.Log.e("RadioService", "Recording refused: force-custom-proxy-except-Tor-I2P enabled, clearnet stream, custom proxy not configured")
-                return null
-            }
-        }
-
-        android.util.Log.d("RadioService", "===== RECORDING CONNECTION REQUEST =====")
-        android.util.Log.d("RadioService", "Recording URL: $currentStreamUrl")
-        android.util.Log.d("RadioService", "Force Tor All: $forceTorAll")
-        android.util.Log.d("RadioService", "Force Tor Except I2P: $forceTorExceptI2P")
-        android.util.Log.d("RadioService", "Force Custom Proxy: $forceCustomProxy")
-        android.util.Log.d("RadioService", "Force Custom Proxy Except Tor/I2P: $forceCustomProxyExceptTorI2P")
-        android.util.Log.d("RadioService", "Is I2P stream: $isI2PStream")
-        android.util.Log.d("RadioService", "Is Tor stream: $isTorStream")
-        android.util.Log.d("RadioService", "Tor connected: ${TorManager.isConnected()}")
-
-        val (effectiveProxyHost, effectiveProxyPort, effectiveProxyType) = when {
-            forceTorAll && TorManager.isConnected() -> {
-                android.util.Log.d("RadioService", "FORCE TOR ALL (recording): Routing through Tor")
-                Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-            }
-            forceTorExceptI2P && isI2PStream -> {
-                if (currentProxyHost?.isNotEmpty() == true && currentProxyType == ProxyType.I2P) {
-                    android.util.Log.d("RadioService", "FORCE TOR (except I2P) recording: Using I2P proxy")
-                    Triple(currentProxyHost!!, currentProxyPort, ProxyType.I2P)
-                } else {
-                    android.util.Log.d("RadioService", "FORCE TOR (except I2P) recording: Using default I2P proxy")
-                    Triple("127.0.0.1", 4444, ProxyType.I2P)
-                }
-            }
-            forceTorExceptI2P && !isI2PStream && TorManager.isConnected() -> {
-                android.util.Log.d("RadioService", "FORCE TOR (except I2P) recording: Routing through Tor")
-                Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-            }
-            forceCustomProxy -> {
-                val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                val customProxyPort = PreferencesHelper.getCustomProxyPort(this)
-                android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (recording): Routing through custom proxy")
-                Triple(customProxyHost, customProxyPort, ProxyType.CUSTOM)
-            }
-            forceCustomProxyExceptTorI2P && isI2PStream -> {
-                if (currentProxyHost?.isNotEmpty() == true && currentProxyType == ProxyType.I2P) {
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Using I2P proxy")
-                    Triple(currentProxyHost!!, currentProxyPort, ProxyType.I2P)
-                } else {
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Using default I2P proxy")
-                    Triple("127.0.0.1", 4444, ProxyType.I2P)
-                }
-            }
-            forceCustomProxyExceptTorI2P && isTorStream && TorManager.isConnected() -> {
-                // In "except Tor/I2P" mode, Tor integration is implicitly enabled for .onion streams
-                android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Routing through Tor")
-                Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-            }
-            forceCustomProxyExceptTorI2P && isTorStream -> {
-                // Embedded Tor not connected - fall back to default Tor SOCKS port for external proxies (InviZible Pro, Orbot)
-                if (currentProxyHost?.isNotEmpty() == true && currentProxyType == ProxyType.TOR) {
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Using station Tor proxy config")
-                    Triple(currentProxyHost!!, currentProxyPort, ProxyType.TOR)
-                } else {
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Using default Tor proxy (127.0.0.1:9050)")
-                    Triple("127.0.0.1", 9050, ProxyType.TOR)
-                }
-            }
-            forceCustomProxyExceptTorI2P && !isI2PStream && !isTorStream -> {
-                val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                val customProxyPort = PreferencesHelper.getCustomProxyPort(this)
-                android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P) recording: Routing through custom proxy")
-                Triple(customProxyHost, customProxyPort, ProxyType.CUSTOM)
-            }
-            currentProxyType == ProxyType.TOR &&
-            PreferencesHelper.isEmbeddedTorEnabled(this) &&
-            TorManager.isConnected() -> {
-                Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-            }
-            currentProxyHost?.isNotEmpty() == true && currentProxyType != ProxyType.NONE -> {
-                if (currentProxyType == ProxyType.TOR && !PreferencesHelper.isEmbeddedTorEnabled(this)) {
-                    android.util.Log.w("RadioService", "Recording requires Tor but Tor integration is disabled - using direct connection")
-                    Triple("", 0, ProxyType.NONE)
-                } else {
-                    Triple(currentProxyHost!!, currentProxyPort, currentProxyType)
-                }
-            }
-            else -> Triple("", 0, ProxyType.NONE)
-        }
-
-        // When using force custom proxy modes, load all settings from global preferences
-        // instead of using station-specific values (which may be empty)
-        val useGlobalCustomProxySettings = effectiveProxyType == ProxyType.CUSTOM &&
-            (forceCustomProxy || forceCustomProxyExceptTorI2P)
-
-        val effectiveCustomProxyProtocol = if (useGlobalCustomProxySettings) {
-            PreferencesHelper.getCustomProxyProtocol(this)
-        } else {
-            currentCustomProxyProtocol
-        }
-
-        val effectiveProxyUsername = if (useGlobalCustomProxySettings) {
-            PreferencesHelper.getCustomProxyUsername(this)
-        } else {
-            currentProxyUsername
-        }
-
-        val effectiveProxyPassword = if (useGlobalCustomProxySettings) {
-            PreferencesHelper.getCustomProxyPassword(this)
-        } else {
-            currentProxyPassword
-        }
-
-        val effectiveProxyAuthType = if (useGlobalCustomProxySettings) {
-            PreferencesHelper.getCustomProxyAuthType(this)
-        } else {
-            currentProxyAuthType
-        }
-
-        android.util.Log.d("RadioService", "===== RECORDING ROUTING DECISION =====")
-        android.util.Log.d("RadioService", "Recording proxy: $effectiveProxyHost:$effectiveProxyPort (${effectiveProxyType.name})")
-        android.util.Log.d("RadioService", "Using global custom proxy settings: $useGlobalCustomProxySettings")
-        when (effectiveProxyType) {
-            ProxyType.TOR -> android.util.Log.d("RadioService", "RECORDING ROUTING: Through TOR SOCKS proxy")
-            ProxyType.I2P -> android.util.Log.d("RadioService", "RECORDING ROUTING: Through I2P HTTP proxy")
-            ProxyType.CUSTOM -> android.util.Log.d("RadioService", "RECORDING ROUTING: Through CUSTOM $effectiveCustomProxyProtocol proxy")
-            ProxyType.NONE -> android.util.Log.w("RadioService", "RECORDING ROUTING: DIRECT - No proxy!")
-        }
-        android.util.Log.d("RadioService", "======================================")
+        android.util.Log.d("RadioService", "Recording route: $route")
 
         val recordingConnectionPool = okhttp3.ConnectionPool(
             maxIdleConnections = 1,
@@ -1495,68 +1354,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             .readTimeout(0, TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
-
-        if (effectiveProxyHost.isNotEmpty() && effectiveProxyType != ProxyType.NONE) {
-            val javaProxyType = when (effectiveProxyType) {
-                ProxyType.TOR -> Proxy.Type.SOCKS
-                ProxyType.I2P -> Proxy.Type.HTTP
-                ProxyType.CUSTOM -> {
-                    when (effectiveCustomProxyProtocol.uppercase()) {
-                        "SOCKS4", "SOCKS5" -> Proxy.Type.SOCKS
-                        "HTTP", "HTTPS" -> Proxy.Type.HTTP
-                        else -> Proxy.Type.HTTP
-                    }
-                }
-                ProxyType.NONE -> Proxy.Type.DIRECT
-            }
-            builder.proxy(Proxy(javaProxyType, InetSocketAddress(effectiveProxyHost, effectiveProxyPort)))
-
-            // CRITICAL: Force DNS through SOCKS5 to prevent DNS leaks
-            if (javaProxyType == Proxy.Type.SOCKS) {
-                builder.dns(SOCKS5_DNS)
-                android.util.Log.d("RadioService", "Recording DNS resolution will be handled by SOCKS proxy")
-            }
-
-            if (effectiveProxyType == ProxyType.CUSTOM && effectiveProxyUsername.isNotEmpty() && effectiveProxyPassword.isNotEmpty()) {
-                android.util.Log.d("RadioService", "Adding proxy authentication for recording client (auth type: $effectiveProxyAuthType)")
-                builder.proxyAuthenticator { route, response ->
-                    android.util.Log.d("RadioService", "Recording client authentication challenge received (${response.code})")
-
-                    val previousAuth = response.request.header("Proxy-Authorization")
-                    if (previousAuth != null) {
-                        android.util.Log.w("RadioService", "Recording client authentication already attempted - credentials may be incorrect")
-                        return@proxyAuthenticator null
-                    }
-
-                    when (effectiveProxyAuthType.uppercase()) {
-                        "BASIC" -> {
-                            android.util.Log.d("RadioService", "Recording client using Basic authentication")
-                            val credential = okhttp3.Credentials.basic(effectiveProxyUsername, effectiveProxyPassword)
-                            response.request.newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                        "DIGEST" -> {
-                            android.util.Log.d("RadioService", "Recording client using Digest authentication")
-                            DigestAuthenticator.authenticate(response, effectiveProxyUsername, effectiveProxyPassword)
-                        }
-                        else -> {
-                            android.util.Log.w("RadioService", "Recording client unknown auth type: $effectiveProxyAuthType, falling back to Basic")
-                            val credential = okhttp3.Credentials.basic(effectiveProxyUsername, effectiveProxyPassword)
-                            response.request.newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                    }
-                }
-            }
-
-            android.util.Log.d("RadioService", "Recording client using ${effectiveProxyType.name} proxy: $effectiveProxyHost:$effectiveProxyPort")
-        } else {
-            android.util.Log.d("RadioService", "Recording client using direct connection")
-        }
-
-        return builder.build()
+        return StreamHttpClient.apply(builder, route).build()
     }
 
     private fun detectStreamFormat(streamUrl: String): String {
@@ -1729,9 +1527,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun switchRecordingStream(
         newStreamUrl: String,
-        newProxyHost: String,
-        newProxyPort: Int,
         newProxyType: ProxyType,
+        newProxy: ProxySettings,
         newStationName: String,
         newHlsHint: Boolean = false,
         newCodecHint: String = ""
@@ -1744,16 +1541,21 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Switching recording stream to: $newStreamUrl (station: $newStationName)")
 
         currentStreamUrl = newStreamUrl
-        currentProxyHost = newProxyHost
-        currentProxyPort = newProxyPort
+        currentProxyHost = newProxy.host
+        currentProxyPort = newProxy.port
         currentProxyType = newProxyType
+        currentCustomProxyProtocol = newProxy.protocol
+        currentProxyUsername = newProxy.username
+        currentProxyPassword = newProxy.password
+        currentProxyAuthType = newProxy.authType
+        currentProxyConnectionTimeout = newProxy.connectionTimeoutSeconds
         currentStationName = newStationName
         currentHlsHint = newHlsHint
         currentCodecHint = newCodecHint
 
         pendingRecordingStreamUrl = newStreamUrl
-        pendingRecordingProxyHost = newProxyHost
-        pendingRecordingProxyPort = newProxyPort
+        pendingRecordingProxyHost = newProxy.host
+        pendingRecordingProxyPort = newProxy.port
         pendingRecordingProxyType = newProxyType
 
         switchStreamRequested.set(true)
@@ -1881,18 +1683,30 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         codecHint: String
     ) {
         serviceScope.launch(Dispatchers.IO) {
+            val stationProxy = ProxySettings(
+                proxyHost, proxyPort, customProxyProtocol,
+                proxyUsername, proxyPassword, proxyAuthType, proxyConnectionTimeout
+            )
             val resolution = resolveStreamUrlBlocking(
-                streamUrl, proxyHost, proxyPort, proxyType, hlsHint, codecHint
+                streamUrl, proxyType, stationProxy, hlsHint, codecHint
+            )
+            val torMissing = resolution == null && isTorProxyUnreachable(
+                StreamRouteInputs.decide(this@RadioService, proxyType, stationProxy, streamUrl)
             )
             handler.post {
                 if (resolution == null) {
-                    android.util.Log.e("RadioService", "Playlist pointer resolution failed for $streamUrl")
+                    android.util.Log.e("RadioService", "Playlist pointer resolution failed (Tor missing: $torMissing)")
                     isStartingNewStream.set(false)
                     broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                    broadcastStreamError(ERROR_TYPE_PLAYLIST_UNREADABLE)
+                    broadcastStreamError(
+                        if (torMissing) ERROR_TYPE_TOR_NOT_CONNECTED else ERROR_TYPE_PLAYLIST_UNREADABLE
+                    )
                     startForeground(
                         NOTIFICATION_ID,
-                        createNotification(getString(R.string.notification_playlist_unreadable))
+                        createNotification(getString(
+                            if (torMissing) R.string.notification_tor_blocked
+                            else R.string.notification_playlist_unreadable
+                        ))
                     )
                     return@post
                 }
@@ -1902,7 +1716,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 // serving an HLS manifest, .m3u serving #EXTM3U, etc.).
                 val effectiveHlsHint = hlsHint || resolution.hlsDetected
                 if (resolved != streamUrl) {
-                    android.util.Log.d("RadioService", "Resolved pointer $streamUrl -> $resolved")
+                    android.util.Log.d("RadioService", "Resolved pointer to a different URL")
                     // Update currentStreamUrl so recording picks up the direct
                     // URL (pointers would otherwise confuse the recording
                     // thread, which expects raw audio bytes).
@@ -1934,27 +1748,21 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private data class ResolvedStream(val url: String, val hlsDetected: Boolean)
 
     /**
-     * Resolve a playlist pointer using an OkHttpClient that matches the
-     * effective proxy configuration (honouring force-* modes). Returns
-     * [ResolvedStream] with the final URL and an HLS-detected flag, or
+     * Resolve a playlist pointer over the same route playback will use.
+     * Returns [ResolvedStream] with the final URL and an HLS-detected flag, or
      * null if the pointer couldn't be parsed/fetched.
      *
-     * Fail-safe is important here: this runs BEFORE playStream's force-*
-     * checks, so if we built a direct client for a clearnet station under
-     * force-Tor-all, the resolver's own fetch would leak before playback
-     * got a chance to refuse. If the required proxy isn't reachable we
-     * return the original URL untouched so that playStream can apply its
-     * proxy gate and surface the correct error (tor-not-connected etc.)
-     * without ever opening a socket from the resolver.
+     * This runs BEFORE playStream's own check, so a blocked route must stop it
+     * here: the original URL is returned untouched, without opening a socket,
+     * and playStream then blocks and shows the right error.
      *
      * Runs on the caller's thread - callers must ensure they're off the
      * main thread when invoking.
      */
     private fun resolveStreamUrlBlocking(
         streamUrl: String,
-        proxyHost: String,
-        proxyPort: Int,
         proxyType: ProxyType,
+        stationProxy: ProxySettings,
         hlsHint: Boolean = false,
         codecHint: String = ""
     ): ResolvedStream? {
@@ -1972,75 +1780,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             return ResolvedStream(streamUrl, hlsDetected = hlsHint)
         }
         return try {
-            val forceTorAll = PreferencesHelper.isForceTorAll(this)
-            val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(this)
-            val forceCustomProxy = PreferencesHelper.isForceCustomProxy(this)
-            val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(this)
-            val isI2PStream = proxyType == ProxyType.I2P || streamUrl.contains(".i2p")
-            val isTorStream = proxyType == ProxyType.TOR || streamUrl.contains(".onion")
-
-            // Compute effective proxy the same way playStream and
-            // buildRecordingHttpClient do. If a force-* mode is set but the
-            // required proxy isn't reachable, skip the resolver's network
-            // fetch entirely - return the URL unchanged so playStream can
-            // reject with the correct error message. This prevents any
-            // clearnet leak from the resolver itself.
-            val skipResolution = ResolvedStream(streamUrl, hlsDetected = false)
-            val effective: Triple<String, Int, ProxyType>? = when {
-                forceTorAll -> {
-                    if (!TorManager.isConnected()) {
-                        android.util.Log.w("RadioService", "Resolver skipping: force-Tor-all but Tor not connected - deferring to playStream gate")
-                        return skipResolution
-                    }
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                forceTorExceptI2P && isI2PStream ->
-                    Triple(
-                        if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) proxyHost else "127.0.0.1",
-                        if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) proxyPort else 4444,
-                        ProxyType.I2P
-                    )
-                forceTorExceptI2P && !isI2PStream -> {
-                    if (!TorManager.isConnected()) {
-                        android.util.Log.w("RadioService", "Resolver skipping: force-Tor-except-I2P, non-I2P, Tor not connected")
-                        return skipResolution
-                    }
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                forceCustomProxy -> {
-                    val customHost = PreferencesHelper.getCustomProxyHost(this)
-                    if (customHost.isEmpty()) {
-                        android.util.Log.w("RadioService", "Resolver skipping: force-custom-proxy not configured")
-                        return skipResolution
-                    }
-                    Triple(customHost, PreferencesHelper.getCustomProxyPort(this), ProxyType.CUSTOM)
-                }
-                forceCustomProxyExceptTorI2P && isI2PStream ->
-                    Triple(
-                        if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) proxyHost else "127.0.0.1",
-                        if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) proxyPort else 4444,
-                        ProxyType.I2P
-                    )
-                forceCustomProxyExceptTorI2P && isTorStream -> {
-                    if (TorManager.isConnected()) {
-                        Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                    } else if (proxyHost.isNotEmpty() && proxyType == ProxyType.TOR) {
-                        Triple(proxyHost, proxyPort, ProxyType.TOR)
-                    } else {
-                        Triple("127.0.0.1", 9050, ProxyType.TOR)
-                    }
-                }
-                forceCustomProxyExceptTorI2P && !isI2PStream && !isTorStream -> {
-                    val customHost = PreferencesHelper.getCustomProxyHost(this)
-                    if (customHost.isEmpty()) {
-                        android.util.Log.w("RadioService", "Resolver skipping: force-custom-proxy-except-Tor-I2P, clearnet stream, not configured")
-                        return skipResolution
-                    }
-                    Triple(customHost, PreferencesHelper.getCustomProxyPort(this), ProxyType.CUSTOM)
-                }
-                proxyHost.isNotEmpty() && proxyType != ProxyType.NONE ->
-                    Triple(proxyHost, proxyPort, proxyType)
-                else -> null  // no proxy required, safe to resolve direct
+            val route = StreamRouteInputs.decide(this, proxyType, stationProxy, streamUrl)
+            if (route is StreamRoute.Blocked) {
+                android.util.Log.w("RadioService", "Resolver skipping: ${route.reason} - deferring to playStream")
+                return ResolvedStream(streamUrl, hlsDetected = false)
             }
 
             // Short timeouts on purpose: a slow pointer host shouldn't stall
@@ -2051,53 +1794,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 .readTimeout(6, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
 
-            if (effective != null) {
-                val (effHost, effPort, effType) = effective
-                val customProtocol = PreferencesHelper.getCustomProxyProtocol(this)
-                val javaProxyType = when (effType) {
-                    ProxyType.TOR -> Proxy.Type.SOCKS
-                    ProxyType.I2P -> Proxy.Type.HTTP
-                    ProxyType.CUSTOM -> when (customProtocol.uppercase()) {
-                        "SOCKS4", "SOCKS5" -> Proxy.Type.SOCKS
-                        "HTTP", "HTTPS" -> Proxy.Type.HTTP
-                        else -> Proxy.Type.HTTP
-                    }
-                    ProxyType.NONE -> Proxy.Type.DIRECT
-                }
-
-                builder.proxy(Proxy(javaProxyType, InetSocketAddress(effHost, effPort)))
-                if (effType == ProxyType.CUSTOM) {
-                    val username = PreferencesHelper.getCustomProxyUsername(this)
-                    val password = PreferencesHelper.getCustomProxyPassword(this)
-                    val authType = PreferencesHelper.getCustomProxyAuthType(this)
-                    if (username.isNotEmpty() && password.isNotEmpty()) {
-                        builder.proxyAuthenticator { _, response ->
-                            // Avoid infinite auth loops
-                            if (response.request.header("Proxy-Authorization") != null) {
-                                return@proxyAuthenticator null
-                            }
-                            when (authType.uppercase()) {
-                                "DIGEST" -> DigestAuthenticator.authenticate(
-                                    response, username, password
-                                )
-                                else -> {
-                                    val credential = okhttp3.Credentials.basic(username, password)
-                                    response.request.newBuilder()
-                                        .header("Proxy-Authorization", credential)
-                                        .build()
-                                }
-                            }
-                        }
-                    }
-                }
-
-                if (javaProxyType == Proxy.Type.SOCKS) {
-                    builder.dns(SOCKS5_DNS)
-                }
-            }
-
-            val client = builder.build()
-            when (val result = com.opensource.i2pradio.util.PlaylistResolver.resolve(streamUrl, client)) {
+            val client = StreamHttpClient.apply(builder, route).build()
+            when (val result = com.opensource.i2pradio.util.PlaylistResolver.resolve(streamUrl, client) { next ->
+                // A playlist can point somewhere that needs another route, e.g. from
+                // a clearnet .pls to a .onion stream. playStream decides that one anew.
+                StreamRouteInputs.decide(this, proxyType, stationProxy, next) == route
+            }) {
                 is com.opensource.i2pradio.util.PlaylistResolver.Result.Resolved ->
                     ResolvedStream(result.url, result.hlsDetected)
                 is com.opensource.i2pradio.util.PlaylistResolver.Result.Failed -> {
@@ -2134,80 +1836,27 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 return
             }
 
-            val forceTorAll = PreferencesHelper.isForceTorAll(this)
-            val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(this)
-            val forceCustomProxy = PreferencesHelper.isForceCustomProxy(this)
-            val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(this)
-            val isI2PStream = proxyType == ProxyType.I2P || streamUrl.contains(".i2p")
-            val isTorStream = proxyType == ProxyType.TOR || streamUrl.contains(".onion")
-
-            android.util.Log.d("RadioService", "===== STREAM CONNECTION REQUEST =====")
-            android.util.Log.d("RadioService", "Stream URL: $streamUrl")
-            android.util.Log.d("RadioService", "Requested proxy: $proxyHost:$proxyPort (${proxyType.name})")
-            android.util.Log.d("RadioService", "Force Tor All: $forceTorAll")
-            android.util.Log.d("RadioService", "Force Tor Except I2P: $forceTorExceptI2P")
-            android.util.Log.d("RadioService", "Force Custom Proxy: $forceCustomProxy")
-            android.util.Log.d("RadioService", "Force Custom Proxy Except Tor/I2P: $forceCustomProxyExceptTorI2P")
-            android.util.Log.d("RadioService", "Is I2P stream: $isI2PStream")
-            android.util.Log.d("RadioService", "Is Tor stream: $isTorStream")
-            android.util.Log.d("RadioService", "Tor connected: ${TorManager.isConnected()}")
-            android.util.Log.d("RadioService", "Tor SOCKS: ${TorManager.getProxyHost()}:${TorManager.getProxyPort()}")
-
-            if (forceTorAll && !TorManager.isConnected()) {
-                android.util.Log.e("RadioService", "FORCE TOR ALL: Tor not connected - BLOCKING stream to prevent leak")
-                isStartingNewStream.set(false)
-                broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
-                startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_tor_blocked)))
+            val route = StreamRouteInputs.decide(
+                this, proxyType,
+                ProxySettings(
+                    proxyHost, proxyPort, customProxyProtocol,
+                    proxyUsername, proxyPassword, proxyAuthType, proxyConnectionTimeout
+                ),
+                streamUrl
+            )
+            android.util.Log.d("RadioService", "Stream route: $route")
+            if (route is StreamRoute.Blocked) {
+                blockStream(route.reason)
                 return
-            }
-
-            if (forceTorExceptI2P && !isI2PStream && !TorManager.isConnected()) {
-                android.util.Log.e("RadioService", "FORCE TOR (except I2P): Tor not connected - BLOCKING non-I2P stream")
-                isStartingNewStream.set(false)
-                broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
-                startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_tor_blocked)))
-                return
-            }
-
-            if (forceCustomProxy) {
-                val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                if (customProxyHost.isEmpty()) {
-                    android.util.Log.e("RadioService", "FORCE CUSTOM PROXY: Custom proxy not configured - BLOCKING stream")
-                    isStartingNewStream.set(false)
-                    broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                    broadcastStreamError(ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED)
-                    startForeground(NOTIFICATION_ID, createNotification(getString(R.string.custom_proxy_not_configured_notification)))
-                    return
-                }
-            }
-
-            if (forceCustomProxyExceptTorI2P && !isI2PStream && !isTorStream) {
-                val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                if (customProxyHost.isEmpty()) {
-                    android.util.Log.e("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Custom proxy not configured - BLOCKING clearnet stream")
-                    isStartingNewStream.set(false)
-                    broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                    broadcastStreamError(ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED)
-                    startForeground(NOTIFICATION_ID, createNotification(getString(R.string.custom_proxy_not_configured_notification)))
-                    return
-                }
             }
 
             // Warn user if I2P is not detected but still attempt to play
-            // (detection may fail for external proxies or unusual configurations)
-            if (isI2PStream && !I2PManager.isAvailable()) {
+            // (detection may fail for external proxies or unusual configurations).
+            if (route is StreamRoute.Proxied && route.type == ProxyType.I2P && !I2PManager.isAvailable()) {
                 android.util.Log.w("RadioService", "I2P not detected - warning user but attempting stream anyway")
                 broadcastStreamError(ERROR_TYPE_I2P_NOT_CONNECTED)
             }
-
-            // Warn user if Tor is not detected but still attempt to play
-            // (detection may fail for external proxies or unusual configurations)
-            if (isTorStream && !TorManager.isConnected()) {
-                android.util.Log.w("RadioService", "Tor not detected - warning user but attempting stream anyway")
-                broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
-            }
+            warnIfTorProxyUnreachable(route)
 
             val focusResult = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 audioFocusRequest = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
@@ -2242,237 +1891,33 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
             stopStream()
 
-            val (effectiveProxyHost, effectiveProxyPort, effectiveProxyType) = when {
-                forceTorAll && TorManager.isConnected() -> {
-                    android.util.Log.d("RadioService", "FORCE TOR ALL: Routing ALL traffic through Tor")
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                forceTorExceptI2P && isI2PStream -> {
-                    if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) {
-                        android.util.Log.d("RadioService", "FORCE TOR (except I2P): Using I2P proxy for .i2p stream")
-                        Triple(proxyHost, proxyPort, ProxyType.I2P)
-                    } else {
-                        android.util.Log.d("RadioService", "FORCE TOR (except I2P): Using default I2P proxy (127.0.0.1:4444)")
-                        Triple("127.0.0.1", 4444, ProxyType.I2P)
-                    }
-                }
-                forceTorExceptI2P && !isI2PStream && TorManager.isConnected() -> {
-                    android.util.Log.d("RadioService", "FORCE TOR (except I2P): Routing non-I2P stream through Tor")
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                forceCustomProxy -> {
-                    val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                    val customProxyPort = PreferencesHelper.getCustomProxyPort(this)
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY: Routing ALL traffic through custom proxy")
-                    Triple(customProxyHost, customProxyPort, ProxyType.CUSTOM)
-                }
-                forceCustomProxyExceptTorI2P && isI2PStream -> {
-                    if (proxyHost.isNotEmpty() && proxyType == ProxyType.I2P) {
-                        android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Using I2P proxy for .i2p stream")
-                        Triple(proxyHost, proxyPort, ProxyType.I2P)
-                    } else {
-                        android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Using default I2P proxy (127.0.0.1:4444)")
-                        Triple("127.0.0.1", 4444, ProxyType.I2P)
-                    }
-                }
-                forceCustomProxyExceptTorI2P && isTorStream && TorManager.isConnected() -> {
-                    // In "except Tor/I2P" mode, Tor integration is implicitly enabled for .onion streams
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Routing .onion stream through Tor")
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                forceCustomProxyExceptTorI2P && isTorStream -> {
-                    // Embedded Tor not connected - fall back to default Tor SOCKS port for external proxies (InviZible Pro, Orbot)
-                    if (proxyHost.isNotEmpty() && proxyType == ProxyType.TOR) {
-                        android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Using station Tor proxy config")
-                        Triple(proxyHost, proxyPort, ProxyType.TOR)
-                    } else {
-                        android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Using default Tor proxy (127.0.0.1:9050)")
-                        Triple("127.0.0.1", 9050, ProxyType.TOR)
-                    }
-                }
-                forceCustomProxyExceptTorI2P && !isI2PStream && !isTorStream -> {
-                    val customProxyHost = PreferencesHelper.getCustomProxyHost(this)
-                    val customProxyPort = PreferencesHelper.getCustomProxyPort(this)
-                    android.util.Log.d("RadioService", "FORCE CUSTOM PROXY (except Tor/I2P): Routing clearnet stream through custom proxy")
-                    Triple(customProxyHost, customProxyPort, ProxyType.CUSTOM)
-                }
-                proxyType == ProxyType.TOR &&
-                PreferencesHelper.isEmbeddedTorEnabled(this) &&
-                TorManager.isConnected() -> {
-                    android.util.Log.d("RadioService", "Using embedded Tor proxy for .onion stream")
-                    Triple(TorManager.getProxyHost(), TorManager.getProxyPort(), ProxyType.TOR)
-                }
-                proxyHost.isNotEmpty() && proxyType != ProxyType.NONE -> {
-                    if (proxyType == ProxyType.TOR && !PreferencesHelper.isEmbeddedTorEnabled(this)) {
-                        android.util.Log.w("RadioService", "Station requires Tor but Tor integration is disabled - using direct connection")
-                        Triple("", 0, ProxyType.NONE)
-                    } else {
-                        Triple(proxyHost, proxyPort, proxyType)
-                    }
-                }
-                else -> Triple("", 0, ProxyType.NONE)
-            }
-
-            // When using force custom proxy modes, load all settings from global preferences
-            // instead of using station-specific parameters (which may be empty)
-            val useGlobalCustomProxySettings = effectiveProxyType == ProxyType.CUSTOM &&
-                (forceCustomProxy || forceCustomProxyExceptTorI2P)
-
-            val effectiveCustomProxyProtocol = if (useGlobalCustomProxySettings) {
-                PreferencesHelper.getCustomProxyProtocol(this)
-            } else {
-                customProxyProtocol
-            }
-
-            val effectiveProxyUsername = if (useGlobalCustomProxySettings) {
-                PreferencesHelper.getCustomProxyUsername(this)
-            } else {
-                proxyUsername
-            }
-
-            val effectiveProxyPassword = if (useGlobalCustomProxySettings) {
-                PreferencesHelper.getCustomProxyPassword(this)
-            } else {
-                proxyPassword
-            }
-
-            val effectiveProxyAuthType = if (useGlobalCustomProxySettings) {
-                PreferencesHelper.getCustomProxyAuthType(this)
-            } else {
-                proxyAuthType
-            }
-
-            val effectiveProxyConnectionTimeout = if (useGlobalCustomProxySettings) {
-                PreferencesHelper.getCustomProxyConnectionTimeout(this)
-            } else {
-                proxyConnectionTimeout
-            }
-
-            android.util.Log.d("RadioService", "===== FINAL ROUTING DECISION =====")
-            android.util.Log.d("RadioService", "Effective proxy: $effectiveProxyHost:$effectiveProxyPort (${effectiveProxyType.name})")
-            android.util.Log.d("RadioService", "Using global custom proxy settings: $useGlobalCustomProxySettings")
-            when (effectiveProxyType) {
-                ProxyType.TOR -> android.util.Log.d("RadioService", "ROUTING: Traffic will go through TOR SOCKS proxy")
-                ProxyType.I2P -> android.util.Log.d("RadioService", "ROUTING: Traffic will go through I2P HTTP proxy")
-                ProxyType.CUSTOM -> {
-                    android.util.Log.d("RadioService", "ROUTING: Traffic will go through CUSTOM $effectiveCustomProxyProtocol proxy")
-                    if (effectiveProxyUsername.isNotEmpty()) {
-                        android.util.Log.d("RadioService", "CUSTOM PROXY: Using authentication (username: [REDACTED], auth type: $effectiveProxyAuthType)")
-                    }
-                }
-                ProxyType.NONE -> android.util.Log.w("RadioService", "ROUTING: DIRECT CONNECTION - No proxy! (potential leak if unintended)")
-            }
-            android.util.Log.d("RadioService", "==================================")
-
             val okHttpClient = synchronized(okHttpClientLock) {
-                currentOkHttpClient = if (effectiveProxyHost.isNotEmpty() && effectiveProxyType != ProxyType.NONE) {
-                    val javaProxyType = when (effectiveProxyType) {
-                        ProxyType.TOR -> Proxy.Type.SOCKS
-                        ProxyType.I2P -> Proxy.Type.HTTP
-                        ProxyType.CUSTOM -> {
-                            when (effectiveCustomProxyProtocol.uppercase()) {
-                                "SOCKS4", "SOCKS5" -> Proxy.Type.SOCKS
-                                "HTTP", "HTTPS" -> Proxy.Type.HTTP
-                                else -> Proxy.Type.HTTP
-                            }
-                        }
-                        ProxyType.NONE -> Proxy.Type.DIRECT
-                    }
-                    android.util.Log.d("RadioService", "Using ${effectiveProxyType.name} proxy: $effectiveProxyHost:$effectiveProxyPort")
-
-                    val builder = OkHttpClient.Builder()
-                        .proxy(Proxy(javaProxyType, InetSocketAddress(effectiveProxyHost, effectiveProxyPort)))
-
-                    // CRITICAL: Force DNS through SOCKS5 to prevent DNS leaks
-                    // Only applies to SOCKS proxies (Tor, SOCKS4, SOCKS5) - HTTP proxies handle DNS differently
-                    if (javaProxyType == Proxy.Type.SOCKS) {
-                        builder.dns(SOCKS5_DNS)
-                        android.util.Log.d("RadioService", "DNS resolution will be handled by SOCKS proxy")
-                    }
-
-                    builder.addInterceptor(BandwidthTrackingInterceptor(this))
-                        .addInterceptor { chain ->
-                            val request = chain.request()
-                            android.util.Log.d("RadioService", "PROXY REQUEST: ${request.method} ${request.url}")
-                            android.util.Log.d("RadioService", "PROXY TYPE: ${effectiveProxyType.name} ($javaProxyType)")
-                            android.util.Log.d("RadioService", "PROXY ADDRESS: $effectiveProxyHost:$effectiveProxyPort")
-                            try {
-                                val startTime = System.currentTimeMillis()
-                                val response = chain.proceed(request)
-                                val duration = System.currentTimeMillis() - startTime
-                                android.util.Log.d("RadioService", "PROXY RESPONSE: ${response.code} ${response.message} (${duration}ms)")
-                                android.util.Log.d("RadioService", "PROXY HANDSHAKE: ${response.handshake?.let { "TLS ${it.tlsVersion}" } ?: "None"}")
-                                android.util.Log.d("RadioService", "RESPONSE HEADERS: ${response.headers}")
-                                response
-                            } catch (e: Exception) {
-                                android.util.Log.e("RadioService", "PROXY CONNECTION ERROR: ${e.javaClass.simpleName}: ${e.message}", e)
-                                when (e) {
-                                    is java.net.ConnectException -> android.util.Log.e("RadioService", "└─ Proxy not reachable - check if proxy is running on $effectiveProxyHost:$effectiveProxyPort")
-                                    is java.net.SocketTimeoutException -> android.util.Log.e("RadioService", "└─ Proxy connection timeout - proxy may be slow or unresponsive")
-                                    is java.net.UnknownHostException -> android.util.Log.e("RadioService", "└─ Cannot resolve proxy host '$effectiveProxyHost'")
-                                    is javax.net.ssl.SSLException -> android.util.Log.e("RadioService", "└─ SSL/TLS error - check proxy protocol settings")
-                                    is java.io.EOFException -> android.util.Log.e("RadioService", "└─ Proxy closed connection unexpectedly")
-                                }
-                                throw e
-                            }
-                        }
-
-                    // Add proxy authentication if custom proxy with credentials
-                    if (effectiveProxyType == ProxyType.CUSTOM && effectiveProxyUsername.isNotEmpty() && effectiveProxyPassword.isNotEmpty()) {
-                        android.util.Log.d("RadioService", "Adding proxy authentication for custom proxy (user: [REDACTED], auth type: $effectiveProxyAuthType)")
-                        builder.proxyAuthenticator { route, response ->
-                            android.util.Log.d("RadioService", "Proxy authentication challenge received (${response.code})")
-
-                            // Check if we've already tried authentication to avoid infinite loops
-                            val previousAuth = response.request.header("Proxy-Authorization")
-                            if (previousAuth != null) {
-                                android.util.Log.w("RadioService", "Authentication already attempted - credentials may be incorrect")
-                                return@proxyAuthenticator null
-                            }
-
-                            when (effectiveProxyAuthType.uppercase()) {
-                                "BASIC" -> {
-                                    android.util.Log.d("RadioService", "Using Basic authentication")
-                                    val credential = okhttp3.Credentials.basic(effectiveProxyUsername, effectiveProxyPassword)
-                                    response.request.newBuilder()
-                                        .header("Proxy-Authorization", credential)
-                                        .build()
-                                }
-                                "DIGEST" -> {
-                                    android.util.Log.d("RadioService", "Using Digest authentication")
-                                    DigestAuthenticator.authenticate(response, effectiveProxyUsername, effectiveProxyPassword)
-                                }
-                                else -> {
-                                    android.util.Log.w("RadioService", "Unknown auth type: $effectiveProxyAuthType, falling back to Basic")
-                                    val credential = okhttp3.Credentials.basic(effectiveProxyUsername, effectiveProxyPassword)
-                                    response.request.newBuilder()
-                                        .header("Proxy-Authorization", credential)
-                                        .build()
-                                }
-                            }
-                        }
-                    }
-
-                    val timeout = if (effectiveProxyType == ProxyType.CUSTOM && effectiveProxyConnectionTimeout > 0) {
-                        effectiveProxyConnectionTimeout.toLong()
-                    } else {
-                        60L
-                    }
-
-                    builder
-                        .connectTimeout(timeout, TimeUnit.SECONDS)
-                        .readTimeout(0, TimeUnit.SECONDS)
-                        .retryOnConnectionFailure(true)
-                        .build()
-                } else {
-                    OkHttpClient.Builder()
-                        .addInterceptor(BandwidthTrackingInterceptor(this))
-                        .connectTimeout(30, TimeUnit.SECONDS)
-                        .readTimeout(0, TimeUnit.SECONDS)
-                        .retryOnConnectionFailure(true)
-                        .build()
+                val connectTimeoutSeconds = when {
+                    route !is StreamRoute.Proxied -> 30L
+                    route.type == ProxyType.CUSTOM && route.proxy.connectionTimeoutSeconds > 0 ->
+                        route.proxy.connectionTimeoutSeconds.toLong()
+                    else -> 60L
                 }
-                currentOkHttpClient!!
+                val builder = OkHttpClient.Builder()
+                    .addInterceptor(BandwidthTrackingInterceptor(this))
+                    .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
+                    .readTimeout(0, TimeUnit.SECONDS)
+                    .retryOnConnectionFailure(true)
+                if (route is StreamRoute.Proxied) {
+                    builder.addInterceptor { chain ->
+                        // No URLs here: these are the streams the user wants kept private.
+                        val startTime = SystemClock.elapsedRealtime()
+                        try {
+                            chain.proceed(chain.request()).also {
+                                android.util.Log.d("RadioService", "Proxied response: ${it.code} (${SystemClock.elapsedRealtime() - startTime}ms)")
+                            }
+                        } catch (e: java.io.IOException) {
+                            android.util.Log.e("RadioService", "Proxied request failed: ${e.javaClass.simpleName}")
+                            throw e
+                        }
+                    }
+                }
+                StreamHttpClient.apply(builder, route).build().also { currentOkHttpClient = it }
             }
 
             val dataSourceFactory = OkHttpDataSource.Factory(okHttpClient)
@@ -2648,6 +2093,52 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // Broadcast failure to UI
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             scheduleReconnect()
+        }
+    }
+
+    /**
+     * Refuse to play. Also releases the old player: otherwise the previous
+     * station keeps playing under the new station's name.
+     */
+    private fun blockStream(reason: BlockReason) {
+        android.util.Log.e("RadioService", "Stream blocked: $reason")
+        isStartingNewStream.set(false)
+        stopStream()
+        val (errorType, notificationText) = when (reason) {
+            BlockReason.TOR_NOT_CONNECTED ->
+                ERROR_TYPE_TOR_NOT_CONNECTED to R.string.notification_tor_blocked
+            BlockReason.GLOBAL_PROXY_NOT_CONFIGURED ->
+                ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED to R.string.custom_proxy_not_configured_notification
+            BlockReason.STATION_PROXY_INVALID ->
+                ERROR_TYPE_STATION_PROXY_INVALID to R.string.notification_station_proxy_invalid
+            BlockReason.MALFORMED_URL ->
+                ERROR_TYPE_STREAM_FAILED to R.string.error_stream_failed
+        }
+        updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
+        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
+        broadcastStreamError(errorType)
+        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
+    }
+
+    /**
+     * Whether [route] needs a Tor proxy that nothing answers for. Contacts only
+     * the proxy itself. TorManager can't tell: it doesn't run while Tor
+     * integration is off, and the user may have their own Tor app.
+     */
+    private fun isTorProxyUnreachable(route: StreamRoute): Boolean {
+        if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return false
+        return try {
+            java.net.Socket().use { it.connect(InetSocketAddress(route.proxy.host, route.proxy.port), 5000) }
+            false
+        } catch (e: java.io.IOException) {
+            true
+        }
+    }
+
+    private fun warnIfTorProxyUnreachable(route: StreamRoute) {
+        if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return
+        serviceScope.launch(Dispatchers.IO) {
+            if (isTorProxyUnreachable(route)) broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
         }
     }
 
