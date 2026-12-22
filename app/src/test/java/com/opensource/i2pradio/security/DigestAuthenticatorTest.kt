@@ -80,6 +80,20 @@ class DigestAuthenticatorTest {
     }
 
     @Test
+    fun `test uses the address that the proxy sees`() {
+        fun uriOf(method: String, url: String): String {
+            val response = createMockResponse("Digest realm=\"p\", nonce=\"n\"")
+            every { response.request } returns
+                Request.Builder().url(url).method(method, null).build()
+            val header = DigestAuthenticator.authenticate(response, "user", "pass")!!.header("Proxy-Authorization")!!
+            return Regex("uri=\"([^\"]*)\"").find(header)!!.groupValues[1]
+        }
+        assertEquals("api.example:443", uriOf("CONNECT", "https://api.example/json"))
+        assertEquals("[::1]:8443", uriOf("CONNECT", "https://[::1]:8443/"))
+        assertEquals("/live?id=1", uriOf("GET", "http://radio.example/live?id=1"))
+    }
+
+    @Test
     fun `test parses valid Digest challenge`() {
         val challenge = """Digest realm="test@example.com", nonce="abc123def456", qop="auth", opaque="xyz789""""
         val response = createMockResponse(challenge)

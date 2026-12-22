@@ -14,7 +14,7 @@ import java.net.PasswordAuthentication
 import java.net.Proxy
 import java.net.UnknownHostException
 
-/** Turns a [StreamRoute] into OkHttp settings. The only code that does so for streams. */
+/** Turns a [StreamRoute] into OkHttp settings. The only code that does so. */
 object StreamHttpClient {
 
     /**

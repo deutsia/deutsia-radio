@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
+import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import io.mockk.*
@@ -392,14 +393,16 @@ class RadioBrowserServerManagerDnsLeakTest {
     // SOCKS5_DNS Resolver Tests
     // ========================================================================
 
+    /** The resolver of the client that server discovery uses through Tor. */
+    private fun proxiedDns(): Dns {
+        every { PreferencesHelper.isForceTorAll(any()) } returns true
+        every { TorManager.isConnected() } returns true
+        return ApiHttpClient.builder(mockContext, RadioBrowserServerManager.DISCOVERY_URL, 1, 1)!!.build().dns
+    }
+
     @Test
     fun `test SOCKS5_DNS resolver returns placeholder IP`() {
-        // Access the private SOCKS5_DNS resolver via reflection
-        // This tests that DNS resolution returns placeholder IP
-        val dnsResolverField = RadioBrowserServerManager::class.java
-            .getDeclaredField("SOCKS5_DNS")
-        dnsResolverField.isAccessible = true
-        val socks5Dns = dnsResolverField.get(RadioBrowserServerManager) as Dns
+        val socks5Dns = proxiedDns()
 
         // Perform lookup
         val addresses = socks5Dns.lookup("example.com")
@@ -416,11 +419,7 @@ class RadioBrowserServerManagerDnsLeakTest {
 
     @Test
     fun `test SOCKS5_DNS resolver preserves hostname`() {
-        // Access the SOCKS5_DNS resolver
-        val dnsResolverField = RadioBrowserServerManager::class.java
-            .getDeclaredField("SOCKS5_DNS")
-        dnsResolverField.isAccessible = true
-        val socks5Dns = dnsResolverField.get(RadioBrowserServerManager) as Dns
+        val socks5Dns = proxiedDns()
 
         // Test with RadioBrowser hostname
         val hostname = "de1.api.radio-browser.info"

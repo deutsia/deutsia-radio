@@ -59,7 +59,7 @@ object DigestAuthenticator {
 
         // Extract request details
         val method = response.request.method
-        val uri = response.request.url.encodedPath
+        val uri = digestUri(response.request)
 
         // Generate client nonce for qop modes
         val cnonce = if (qop != null) {
@@ -103,6 +103,19 @@ object DigestAuthenticator {
         return response.request.newBuilder()
             .header("Proxy-Authorization", authHeader)
             .build()
+    }
+
+    /**
+     * The address the proxy sees and hashes. For a tunnel that is host:port, the target
+     * of the CONNECT request, and not the path, which only the server at its end sees.
+     */
+    private fun digestUri(request: Request): String {
+        val url = request.url
+        if (request.method == "CONNECT") {
+            val host = if (url.host.contains(':')) "[${url.host}]" else url.host
+            return "$host:${url.port}"
+        }
+        return url.encodedPath + (url.encodedQuery?.let { "?$it" } ?: "")
     }
 
     /**

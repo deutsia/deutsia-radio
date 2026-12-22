@@ -26,6 +26,10 @@ object StreamRouteInputs {
         )
     }
 
+    /** For the app's own requests to a station directory: an ordinary host, no station settings. */
+    fun decideApi(context: Context, url: String): StreamRoute =
+        decide(context, ProxyType.NONE, ProxySettings(), url)
+
     fun decideImage(context: Context, imageUrl: String, isHiddenStation: Boolean): StreamRoute {
         val force = forceFlags(context)
         return ImageRouter.decide(

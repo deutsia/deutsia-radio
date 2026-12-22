@@ -2,18 +2,14 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
 import android.util.Log
+import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.util.concurrent.TimeUnit
 
 /**
  * Client for the RadioBrowser API (radio-browser.info)
@@ -28,140 +24,21 @@ class RadioBrowserClient(private val context: Context) {
 
         private const val DEFAULT_LIMIT = 50
         private const val MAX_LIMIT = 100
-        private const val CONNECT_TIMEOUT_SECONDS = 30L
-        private const val READ_TIMEOUT_SECONDS = 30L
-        private const val CONNECT_TIMEOUT_PROXY_SECONDS = 60L
-        private const val READ_TIMEOUT_PROXY_SECONDS = 60L
+        private const val TIMEOUT_SECONDS = 30L
+        private const val TIMEOUT_PROXY_SECONDS = 60L
 
         // User agent to identify our app to RadioBrowser
         private const val USER_AGENT = "DeutsiaRadio/1.0 (Android; +https://github.com/deutsia/i2pradio)"
-
-        /**
-         * Custom DNS resolver that forces DNS resolution through SOCKS5 proxy.
-         *
-         * By default, OkHttp resolves DNS locally BEFORE connecting through SOCKS,
-         * which leaks DNS queries to clearnet. This resolver returns a placeholder
-         * address, forcing the SOCKS5 proxy (Tor) to handle DNS resolution.
-         *
-         * This is critical for privacy - without this, your ISP/DNS provider sees
-         * every domain you connect to even when using Tor.
-         */
-        private val SOCKS5_DNS = object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                Log.d(TAG, "DNS lookup for '$hostname' - delegating to SOCKS5 proxy")
-                // Return a placeholder address - SOCKS5 proxy will resolve the hostname
-                // The 0.0.0.0 address is never actually used; the proxy handles resolution
-                return listOf(InetAddress.getByAddress(hostname, byteArrayOf(0, 0, 0, 0)))
-            }
-        }
     }
 
     /**
-     * Build an OkHttpClient respecting both Force Tor and Force Custom Proxy settings.
+     * A client on the route that the Force settings ask for.
      *
-     * IMPORTANT: This ensures RadioBrowser API calls respect the same proxy settings
-     * as media streams to prevent privacy leaks.
-     *
-     * @return OkHttpClient configured with appropriate proxy, or null if Force Tor is enabled
-     *         but Tor is not available (to prevent IP leaks)
+     * @return null if a proxy is required but not available (to prevent IP leaks)
      */
-    private fun buildHttpClient(): OkHttpClient? {
-        val builder = OkHttpClient.Builder()
-
-        val forceTor = PreferencesHelper.isForceTorActive(context)
-        val forceCustomProxy = PreferencesHelper.isForceCustomProxy(context)
-        val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
-        val torConnected = TorManager.isConnected()
-
-        Log.d(TAG, "Building HTTP client - ForceTor: $forceTor, " +
-                "ForceCustomProxy: $forceCustomProxy, ForceCustomProxyExceptTorI2P: $forceCustomProxyExceptTorI2P, " +
-                "TorConnected: $torConnected")
-
-        // CRITICAL: Block all requests if Force Tor is enabled but Tor is not available
-        // This prevents IP leaks when the user expects traffic to go through Tor
-        if (forceTor) {
-            if (!torConnected) {
-                Log.e(TAG, "BLOCKING RadioBrowser API request: Force Tor enabled but Tor is NOT connected")
-                return null
-            }
-
-            val socksHost = TorManager.getProxyHost()
-            val socksPort = TorManager.getProxyPort()
-
-            if (socksPort > 0) {
-                Log.d(TAG, "Routing RadioBrowser API through Tor SOCKS5 proxy at $socksHost:$socksPort")
-                builder.proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress(socksHost, socksPort)))
-                // CRITICAL: Force DNS through SOCKS5 to prevent DNS leaks
-                builder.dns(SOCKS5_DNS)
-                builder.connectTimeout(CONNECT_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                builder.readTimeout(READ_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                return builder.build()
-            } else {
-                Log.e(TAG, "BLOCKING RadioBrowser API request: Force Tor enabled but Tor proxy port invalid ($socksPort)")
-                return null
-            }
-        }
-        // Priority 2: Force Custom Proxy for clearnet (RadioBrowser API is clearnet)
-        else if (forceCustomProxy || forceCustomProxyExceptTorI2P) {
-            val proxyHost = PreferencesHelper.getCustomProxyHost(context)
-            val proxyPort = PreferencesHelper.getCustomProxyPort(context)
-            val proxyProtocol = PreferencesHelper.getCustomProxyProtocol(context)
-            val proxyUsername = PreferencesHelper.getCustomProxyUsername(context)
-            val proxyPassword = PreferencesHelper.getCustomProxyPassword(context)
-            val proxyAuthType = PreferencesHelper.getCustomProxyAuthType(context)
-
-            if (proxyHost.isNotEmpty() && proxyPort > 0) {
-                val proxyType = when (proxyProtocol.uppercase()) {
-                    "SOCKS4", "SOCKS5", "SOCKS" -> Proxy.Type.SOCKS
-                    "HTTP", "HTTPS" -> Proxy.Type.HTTP
-                    else -> Proxy.Type.HTTP
-                }
-
-                Log.d(TAG, "Routing RadioBrowser API through CUSTOM proxy ($proxyProtocol) at $proxyHost:$proxyPort")
-                builder.proxy(Proxy(proxyType, InetSocketAddress(proxyHost, proxyPort)))
-
-                // CRITICAL: Force DNS through SOCKS5 to prevent DNS leaks
-                // Only applies to SOCKS proxies - HTTP proxies handle DNS differently
-                if (proxyType == Proxy.Type.SOCKS) {
-                    builder.dns(SOCKS5_DNS)
-                    Log.d(TAG, "RadioBrowser API DNS resolution will be handled by SOCKS proxy")
-                }
-
-                // Add proxy authentication if credentials are configured
-                if (proxyUsername.isNotEmpty() && proxyPassword.isNotEmpty()) {
-                    Log.d(TAG, "Adding proxy authentication for RadioBrowser API (user: $proxyUsername, auth type: $proxyAuthType)")
-                    builder.proxyAuthenticator { _, response ->
-                        // Check if we've already tried authentication to avoid infinite loops
-                        val previousAuth = response.request.header("Proxy-Authorization")
-                        if (previousAuth != null) {
-                            Log.w(TAG, "Proxy authentication already attempted - credentials may be incorrect")
-                            return@proxyAuthenticator null
-                        }
-
-                        val credential = okhttp3.Credentials.basic(proxyUsername, proxyPassword)
-                        response.request.newBuilder()
-                            .header("Proxy-Authorization", credential)
-                            .build()
-                    }
-                }
-
-                // Use longer timeouts for proxy connections
-                builder.connectTimeout(CONNECT_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                builder.readTimeout(READ_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                return builder.build()
-            } else {
-                Log.e(TAG, "BLOCKING RadioBrowser API request: Force Custom Proxy enabled but proxy configuration invalid")
-                return null
-            }
-        } else {
-            // No forced proxy - use direct connection
-            Log.d(TAG, "No forced proxy configured - using direct connection for RadioBrowser API")
-            builder.connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            builder.readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        }
-
-        return builder.build()
-    }
+    private fun buildHttpClient(): OkHttpClient? = ApiHttpClient.builder(
+        context, RadioBrowserServerManager.DISCOVERY_URL, TIMEOUT_SECONDS, TIMEOUT_PROXY_SECONDS
+    )?.build()
 
     /**
      * Get the current API base URL using dynamic server discovery.

@@ -45,17 +45,19 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryRepository
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.SettingsSource
+import com.opensource.i2pradio.net.StreamHttpClient
+import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DigestAuthenticator
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment() {
@@ -2340,16 +2342,13 @@ class SettingsFragment : Fragment() {
 
 
         return try {
-            // Create OkHttp client with proxy configuration
-            val javaProxyType = when (protocol) {
-                "SOCKS4", "SOCKS5" -> java.net.Proxy.Type.SOCKS
-                "HTTP", "HTTPS" -> java.net.Proxy.Type.HTTP
-                else -> java.net.Proxy.Type.HTTP
-            }
-            android.util.Log.d("ProxyTest", "Java proxy type: $javaProxyType")
-
-            val clientBuilder = okhttp3.OkHttpClient.Builder()
-                .proxy(java.net.Proxy(javaProxyType, InetSocketAddress(host, port)))
+            // The same proxy, DNS and login code as real requests, so the test means something
+            val route = StreamRoute.Proxied(
+                ProxyType.CUSTOM,
+                ProxySettings(host, port, protocol, username, password, authType),
+                SettingsSource.GLOBAL
+            )
+            val clientBuilder = StreamHttpClient.apply(okhttp3.OkHttpClient.Builder(), route)
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(10, TimeUnit.SECONDS)
                 .writeTimeout(10, TimeUnit.SECONDS)
@@ -2366,42 +2365,6 @@ class SettingsFragment : Fragment() {
                         throw e
                     }
                 }
-
-            // Add authentication if credentials are provided
-            if (username.isNotEmpty() && password.isNotEmpty()) {
-                android.util.Log.d("ProxyTest", "Adding proxy authentication (type: $authType)")
-                clientBuilder.proxyAuthenticator { _, response ->
-                    android.util.Log.d("ProxyTest", "Proxy authentication requested (${response.code})")
-
-                    // Check if we've already tried authentication to avoid infinite loops
-                    val previousAuth = response.request.header("Proxy-Authorization")
-                    if (previousAuth != null) {
-                        android.util.Log.w("ProxyTest", "Authentication already attempted - credentials may be incorrect")
-                        return@proxyAuthenticator null
-                    }
-
-                    when (authType.uppercase()) {
-                        "BASIC" -> {
-                            android.util.Log.d("ProxyTest", "Using Basic authentication")
-                            val credential = okhttp3.Credentials.basic(username, password)
-                            response.request.newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                        "DIGEST" -> {
-                            android.util.Log.d("ProxyTest", "Using Digest authentication")
-                            DigestAuthenticator.authenticate(response, username, password)
-                        }
-                        else -> {
-                            android.util.Log.w("ProxyTest", "Unknown auth type: $authType, falling back to Basic")
-                            val credential = okhttp3.Credentials.basic(username, password)
-                            response.request.newBuilder()
-                                .header("Proxy-Authorization", credential)
-                                .build()
-                        }
-                    }
-                }
-            }
 
             val client = clientBuilder.build()
 
