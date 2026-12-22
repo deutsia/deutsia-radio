@@ -33,4 +33,12 @@ object ReconnectPolicy {
      */
     fun revives(offlineForMillis: Long?, otherAudio: Boolean): Boolean =
         offlineForMillis != null && offlineForMillis <= REVIVE_WITHIN_MILLIS && !otherAudio
+
+    /**
+     * Whether the service goes on when the user swipes the app away.
+     * @param tryingToPlay playing, buffering, reconnecting or looking up a playlist
+     * @param resumesAfterInterruption silent only until e.g. a call ends
+     */
+    fun outlivesTask(recording: Boolean, tryingToPlay: Boolean, resumesAfterInterruption: Boolean): Boolean =
+        recording || tryingToPlay || resumesAfterInterruption
 }

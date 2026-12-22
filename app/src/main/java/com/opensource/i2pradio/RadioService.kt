@@ -2241,21 +2241,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     /**
-     * Called when the user swipes the app away from recent apps.
-     * Stop playback and clean up resources.
+     * The user swiped the app away. The radio goes on, the notification has a stop
+     * button. Without anything to go on with, e.g. while paused, the service ends.
      */
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
-        android.util.Log.d("RadioService", "App task removed, stopping playback")
-        cancelPendingPlay()
-        endReconnectCycle()
-        stopRecording()
+        if (ReconnectPolicy.outlivesTask(isRecording, isTryingToPlay(), focusState.resumeOnGain)) {
+            android.util.Log.d("RadioService", "App task removed, going on")
+            return
+        }
+        android.util.Log.d("RadioService", "App task removed, nothing is playing")
         cancelSleepTimer()
-        updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
-        deactivateMediaSession()
-        stopStream()
-        stopForeground(true)
-        stopSelf()
+        stopPlaybackAndSelf()
     }
 
     override fun onDestroy() {

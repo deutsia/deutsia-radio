@@ -45,4 +45,12 @@ class ReconnectPolicyTest {
         assertFalse(ReconnectPolicy.revives(ReconnectPolicy.REVIVE_WITHIN_MILLIS + 1, otherAudio = false))
         assertFalse(ReconnectPolicy.revives(1000L, otherAudio = true))
     }
+
+    @Test
+    fun `swiping the app away ends the service only if there is nothing to go on with`() {
+        assertFalse(ReconnectPolicy.outlivesTask(recording = false, tryingToPlay = false, resumesAfterInterruption = false))
+        assertTrue(ReconnectPolicy.outlivesTask(recording = true, tryingToPlay = false, resumesAfterInterruption = false))
+        assertTrue(ReconnectPolicy.outlivesTask(recording = false, tryingToPlay = true, resumesAfterInterruption = false))
+        assertTrue(ReconnectPolicy.outlivesTask(recording = false, tryingToPlay = false, resumesAfterInterruption = true))
+    }
 }
