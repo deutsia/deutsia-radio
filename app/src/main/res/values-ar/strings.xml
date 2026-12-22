@@ -586,6 +586,27 @@
     <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
     <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
     <string name="schedule_encrypted_library_note">مكتبتك مشفرة بكلمة مرورك. يجب أن تبدأ التسجيلات المجدولة بدونها، لذلك يُحفظ اسم كل محطة مجدولة وعنوانها وإعدادات الوكيل الخاصة بها (مع بيانات الدخول) وأوقات التسجيل خارج المكتبة أيضًا، مشفرة بمفتاح من هذا الجهاز.</string>
+    <string name="schedule_channel_name">التسجيلات المجدولة</string>
+    <string name="schedule_channel_description">يعرض التسجيلات المجدولة أثناء تشغيلها</string>
+    <string name="schedule_results_channel_name">نتائج التسجيلات المجدولة</string>
+    <string name="schedule_results_channel_description">يخبرك ما إذا كان التسجيل المجدول قد حُفظ أو فات</string>
+    <string name="schedule_notification_title">تسجيل مجدول</string>
+    <string name="schedule_recording_until">التسجيل حتى %s</string>
+    <string name="schedule_waiting_for_route">في انتظار Tor أو الوكيل المطلوب. لا يُرسل أي شيء بدونه.</string>
+    <string name="schedule_waiting_for_station">المحطة لا تستجيب. ستستمر المحاولة حتى %s.</string>
+    <string name="schedule_result_saved">تم حفظ التسجيل</string>
+    <string name="schedule_result_partly">التسجيل غير مكتمل</string>
+    <string name="schedule_result_missed">فات التسجيل</string>
+    <string name="schedule_reason_stopped">لقد أوقفت التسجيل.</string>
+    <string name="schedule_reason_changed">تم تغيير الجدول أو محطته.</string>
+    <string name="schedule_reason_blocked">لم يكن Tor أو الوكيل المطلوب متاحًا. لم يُرسل أي شيء بدونه.</string>
+    <string name="schedule_reason_no_connection">تعذر الوصول إلى المحطة.</string>
+    <string name="schedule_reason_cannot_save">تعذر حفظ التسجيل. تحقق من مساحة التخزين الفارغة ومجلد التسجيلات.</string>
+    <string name="schedule_reason_not_started">كان الهاتف مغلقًا أو كان التطبيق متوقفًا في ذلك الوقت.</string>
+    <string name="schedule_reason_not_allowed">لا يمكن للتطبيق أن يبدأ في الوقت المحدد. اسمح له بضبط منبهات دقيقة في إعدادات الهاتف.</string>
+    <string name="schedule_reason_app_stopped">توقف التطبيق أثناء التسجيل.</string>
+    <string name="schedule_reason_stream_ended">أنهت المحطة البث.</string>
+    <string name="schedule_sync_failed">تم حفظ التغيير، لكن تعذر تحديث المنبهات. قد لا تعمل التسجيلات كما هو معروض.</string>
 
     
     <string name="custom_proxy_not_configured_notification">البروكسي المخصص غير مهيأ</string>

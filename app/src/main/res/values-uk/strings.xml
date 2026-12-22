@@ -587,6 +587,27 @@
     <string name="recording_error_already_running">Запис уже триває</string>
     <string name="recording_error_nothing_recorded">Нічого не записано</string>
     <string name="schedule_encrypted_library_note">Ваша бібліотека зашифрована вашим паролем. Заплановані записи мають починатися без нього, тому назва, адреса й налаштування проксі (з даними входу) кожної запланованої станції, а також час запису зберігаються ще й поза бібліотекою, зашифровані ключем цього пристрою.</string>
+    <string name="schedule_channel_name">Заплановані записи</string>
+    <string name="schedule_channel_description">Показує заплановані записи, поки вони тривають</string>
+    <string name="schedule_results_channel_name">Результати запланованих записів</string>
+    <string name="schedule_results_channel_description">Повідомляє, чи збережено або пропущено запланований запис</string>
+    <string name="schedule_notification_title">Запланований запис</string>
+    <string name="schedule_recording_until">Запис до %s</string>
+    <string name="schedule_waiting_for_route">Очікування Tor або потрібного проксі. Без нього нічого не надсилається.</string>
+    <string name="schedule_waiting_for_station">Станція не відповідає. Спроби триватимуть до %s.</string>
+    <string name="schedule_result_saved">Запис збережено</string>
+    <string name="schedule_result_partly">Запис неповний</string>
+    <string name="schedule_result_missed">Запис пропущено</string>
+    <string name="schedule_reason_stopped">Ви зупинили запис.</string>
+    <string name="schedule_reason_changed">Розклад або його станцію було змінено.</string>
+    <string name="schedule_reason_blocked">Tor або потрібний проксі був недоступний. Без нього нічого не надсилалося.</string>
+    <string name="schedule_reason_no_connection">Не вдалося підключитися до станції.</string>
+    <string name="schedule_reason_cannot_save">Не вдалося зберегти запис. Перевірте вільне місце та папку для записів.</string>
+    <string name="schedule_reason_not_started">У цей час телефон був вимкнений або застосунок було зупинено.</string>
+    <string name="schedule_reason_not_allowed">Застосунок не може почати вчасно. Дозвольте йому точні будильники в налаштуваннях телефона.</string>
+    <string name="schedule_reason_app_stopped">Застосунок було зупинено під час запису.</string>
+    <string name="schedule_reason_stream_ended">Станція завершила потік.</string>
+    <string name="schedule_sync_failed">Зміну збережено, але не вдалося оновити будильники. Записи можуть відбуватися не так, як показано.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Користувацький проксі не налаштовано</string>

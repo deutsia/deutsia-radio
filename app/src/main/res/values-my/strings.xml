@@ -587,6 +587,27 @@
     <string name="recording_error_already_running">အသံသွင်းမှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်</string>
     <string name="recording_error_nothing_recorded">ဘာမှ အသံမသွင်းရသေးပါ</string>
     <string name="schedule_encrypted_library_note">သင့် စာကြည့်တိုက်ကို သင့် စကားဝှက်ဖြင့် ကုဒ်ဝှက်ထားသည်။ အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် စကားဝှက်မပါဘဲ စတင်ရမည်ဖြစ်သောကြောင့် သတ်မှတ်ထားသော လိုင်းတစ်ခုစီ၏ အမည်၊ လိပ်စာ၊ proxy ဆက်တင်များ (ဝင်ရောက်မှု အချက်အလက် အပါအဝင်) နှင့် အသံသွင်းချိန်များကို ဤစက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး စာကြည့်တိုက်ပြင်ပတွင်လည်း သိမ်းဆည်းထားသည်။</string>
+    <string name="schedule_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ</string>
+    <string name="schedule_channel_description">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများကို လုပ်ဆောင်နေစဉ် ပြသည်</string>
+    <string name="schedule_results_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ၏ ရလဒ်များ</string>
+    <string name="schedule_results_channel_description">သတ်မှတ်ထားသော အသံသွင်းမှုကို သိမ်းပြီးကြောင်း သို့မဟုတ် လွတ်သွားကြောင်း အသိပေးသည်</string>
+    <string name="schedule_notification_title">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှု</string>
+    <string name="schedule_recording_until">%s အထိ အသံသွင်းနေသည်</string>
+    <string name="schedule_waiting_for_route">Tor သို့မဟုတ် လိုအပ်သော proxy ကို စောင့်နေသည်။ ၎င်းမရှိဘဲ ဘာမျှ မပို့ပါ။</string>
+    <string name="schedule_waiting_for_station">လိုင်းက မတုံ့ပြန်ပါ။ %s အထိ ထပ်ကြိုးစားမည်။</string>
+    <string name="schedule_result_saved">အသံသွင်းမှုကို သိမ်းပြီးပါပြီ</string>
+    <string name="schedule_result_partly">အသံသွင်းမှု မပြည့်စုံပါ</string>
+    <string name="schedule_result_missed">အသံသွင်းမှု လွတ်သွားသည်</string>
+    <string name="schedule_reason_stopped">သင်က အသံသွင်းမှုကို ရပ်ခဲ့သည်။</string>
+    <string name="schedule_reason_changed">အချိန်ဇယား သို့မဟုတ် ၎င်း၏ လိုင်းကို ပြောင်းလဲခဲ့သည်။</string>
+    <string name="schedule_reason_blocked">Tor သို့မဟုတ် လိုအပ်သော proxy မရနိုင်ခဲ့ပါ။ ၎င်းမရှိဘဲ ဘာမျှ မပို့ခဲ့ပါ။</string>
+    <string name="schedule_reason_no_connection">လိုင်းသို့ ချိတ်ဆက်၍ မရခဲ့ပါ။</string>
+    <string name="schedule_reason_cannot_save">အသံသွင်းမှုကို သိမ်း၍ မရခဲ့ပါ။ သိုလှောင်ခန်း လွတ်နေသည့်နေရာနှင့် အသံသွင်းဖိုင်တွဲကို စစ်ဆေးပါ။</string>
+    <string name="schedule_reason_not_started">ထိုအချိန်တွင် ဖုန်းပိတ်ထားသည် သို့မဟုတ် အက်ပ်ကို ရပ်ထားသည်။</string>
+    <string name="schedule_reason_not_allowed">အက်ပ်သည် အချိန်မီ မစတင်နိုင်ပါ။ ဖုန်းဆက်တင်များတွင် တိကျသော နှိုးစက်များ သတ်မှတ်ခွင့် ပေးပါ။</string>
+    <string name="schedule_reason_app_stopped">အသံသွင်းနေစဉ် အက်ပ် ရပ်သွားသည်။</string>
+    <string name="schedule_reason_stream_ended">လိုင်းက ထုတ်လွှင့်မှုကို အဆုံးသတ်ခဲ့သည်။</string>
+    <string name="schedule_sync_failed">ပြောင်းလဲမှုကို သိမ်းပြီးပါပြီ၊ သို့သော် နှိုးစက်များကို အပ်ဒိတ်လုပ်၍ မရပါ။ အသံသွင်းမှုများသည် ပြထားသည့်အတိုင်း မဖြစ်နိုင်ပါ။</string>
 
     
     <string name="custom_proxy_not_configured_notification">စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်မထားပါ</string>

@@ -586,6 +586,27 @@
     <string name="recording_error_already_running">Запись уже идёт</string>
     <string name="recording_error_nothing_recorded">Ничего не записано</string>
     <string name="schedule_encrypted_library_note">Ваша библиотека зашифрована вашим паролем. Запланированные записи должны начинаться без него, поэтому название, адрес и настройки прокси (с данными входа) каждой запланированной станции, а также время записи хранятся ещё и вне библиотеки, зашифрованные ключом этого устройства.</string>
+    <string name="schedule_channel_name">Запланированные записи</string>
+    <string name="schedule_channel_description">Показывает запланированные записи, пока они идут</string>
+    <string name="schedule_results_channel_name">Результаты запланированных записей</string>
+    <string name="schedule_results_channel_description">Сообщает, сохранена или пропущена запланированная запись</string>
+    <string name="schedule_notification_title">Запланированная запись</string>
+    <string name="schedule_recording_until">Запись до %s</string>
+    <string name="schedule_waiting_for_route">Ожидание Tor или требуемого прокси. Без него ничего не отправляется.</string>
+    <string name="schedule_waiting_for_station">Станция не отвечает. Попытки продолжатся до %s.</string>
+    <string name="schedule_result_saved">Запись сохранена</string>
+    <string name="schedule_result_partly">Запись неполная</string>
+    <string name="schedule_result_missed">Запись пропущена</string>
+    <string name="schedule_reason_stopped">Вы остановили запись.</string>
+    <string name="schedule_reason_changed">Расписание или его станция были изменены.</string>
+    <string name="schedule_reason_blocked">Tor или требуемый прокси был недоступен. Без него ничего не отправлялось.</string>
+    <string name="schedule_reason_no_connection">Не удалось подключиться к станции.</string>
+    <string name="schedule_reason_cannot_save">Не удалось сохранить запись. Проверьте свободное место и папку для записей.</string>
+    <string name="schedule_reason_not_started">В это время телефон был выключен или приложение было остановлено.</string>
+    <string name="schedule_reason_not_allowed">Приложение не может начать вовремя. Разрешите ему точные будильники в настройках телефона.</string>
+    <string name="schedule_reason_app_stopped">Приложение было остановлено во время записи.</string>
+    <string name="schedule_reason_stream_ended">Станция завершила поток.</string>
+    <string name="schedule_sync_failed">Изменение сохранено, но не удалось обновить будильники. Записи могут идти не так, как показано.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Пользовательский прокси не настроен</string>

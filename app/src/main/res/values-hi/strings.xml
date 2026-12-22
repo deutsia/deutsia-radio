@@ -586,6 +586,27 @@
     <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
     <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
     <string name="schedule_encrypted_library_note">आपकी लाइब्रेरी आपके पासवर्ड से एन्क्रिप्टेड है। शेड्यूल की गई रिकॉर्डिंग को उसके बिना शुरू होना होता है, इसलिए हर शेड्यूल किए गए स्टेशन का नाम, पता और प्रॉक्सी सेटिंग (लॉगिन सहित) और रिकॉर्डिंग के समय लाइब्रेरी के बाहर भी सहेजे जाते हैं, इस डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+    <string name="schedule_channel_name">शेड्यूल की गई रिकॉर्डिंग</string>
+    <string name="schedule_channel_description">चल रही शेड्यूल की गई रिकॉर्डिंग दिखाता है</string>
+    <string name="schedule_results_channel_name">शेड्यूल की गई रिकॉर्डिंग के परिणाम</string>
+    <string name="schedule_results_channel_description">बताता है कि शेड्यूल की गई रिकॉर्डिंग सहेजी गई या छूट गई</string>
+    <string name="schedule_notification_title">शेड्यूल की गई रिकॉर्डिंग</string>
+    <string name="schedule_recording_until">%s तक रिकॉर्डिंग</string>
+    <string name="schedule_waiting_for_route">Tor या ज़रूरी प्रॉक्सी की प्रतीक्षा है। उसके बिना कुछ भी नहीं भेजा जाता।</string>
+    <string name="schedule_waiting_for_station">स्टेशन जवाब नहीं दे रहा है। %s तक कोशिश जारी रहेगी।</string>
+    <string name="schedule_result_saved">रिकॉर्डिंग सहेजी गई</string>
+    <string name="schedule_result_partly">रिकॉर्डिंग अधूरी है</string>
+    <string name="schedule_result_missed">रिकॉर्डिंग छूट गई</string>
+    <string name="schedule_reason_stopped">आपने रिकॉर्डिंग रोकी।</string>
+    <string name="schedule_reason_changed">शेड्यूल या उसका स्टेशन बदला गया।</string>
+    <string name="schedule_reason_blocked">Tor या ज़रूरी प्रॉक्सी उपलब्ध नहीं था। उसके बिना कुछ भी नहीं भेजा गया।</string>
+    <string name="schedule_reason_no_connection">स्टेशन से कनेक्ट नहीं हो सका।</string>
+    <string name="schedule_reason_cannot_save">रिकॉर्डिंग सहेजी नहीं जा सकी। खाली स्टोरेज और रिकॉर्डिंग फ़ोल्डर जाँचें।</string>
+    <string name="schedule_reason_not_started">उस समय फ़ोन बंद था या ऐप रोका गया था।</string>
+    <string name="schedule_reason_not_allowed">ऐप समय पर शुरू नहीं हो सकता। फ़ोन की सेटिंग्स में उसे सटीक अलार्म सेट करने की अनुमति दें।</string>
+    <string name="schedule_reason_app_stopped">रिकॉर्डिंग के दौरान ऐप रोका गया।</string>
+    <string name="schedule_reason_stream_ended">स्टेशन ने स्ट्रीम समाप्त की।</string>
+    <string name="schedule_sync_failed">बदलाव सहेजा गया, लेकिन अलार्म अपडेट नहीं हो सके। हो सकता है कि रिकॉर्डिंग दिखाए गए समय पर न चलें।</string>
 
     
     <string name="custom_proxy_not_configured_notification">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है</string>

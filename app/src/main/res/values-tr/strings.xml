@@ -587,6 +587,27 @@
     <string name="recording_error_already_running">Zaten devam eden bir kayıt var</string>
     <string name="recording_error_nothing_recorded">Hiçbir şey kaydedilmedi</string>
     <string name="schedule_encrypted_library_note">Kütüphaneniz şifrenizle şifrelenmiştir. Zamanlanmış kayıtların şifreniz olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adı, adresi ve vekil sunucu ayarları (giriş bilgileriyle birlikte) ile kayıt saatleri, bu cihazın bir anahtarıyla şifrelenerek kütüphanenin dışında da saklanır.</string>
+    <string name="schedule_channel_name">Zamanlanmış kayıtlar</string>
+    <string name="schedule_channel_description">Zamanlanmış kayıtları sürerken gösterir</string>
+    <string name="schedule_results_channel_name">Zamanlanmış kayıtların sonuçları</string>
+    <string name="schedule_results_channel_description">Zamanlanmış bir kaydın saklandığını veya kaçırıldığını bildirir</string>
+    <string name="schedule_notification_title">Zamanlanmış kayıt</string>
+    <string name="schedule_recording_until">Kayıt bitişi: %s</string>
+    <string name="schedule_waiting_for_route">Tor veya gerekli vekil sunucu bekleniyor. O olmadan hiçbir şey gönderilmez.</string>
+    <string name="schedule_waiting_for_station">İstasyon yanıt vermiyor. Denemelerin bitişi: %s.</string>
+    <string name="schedule_result_saved">Kayıt saklandı</string>
+    <string name="schedule_result_partly">Kayıt eksik</string>
+    <string name="schedule_result_missed">Kayıt kaçırıldı</string>
+    <string name="schedule_reason_stopped">Kaydı siz durdurdunuz.</string>
+    <string name="schedule_reason_changed">Zamanlama veya istasyonu değiştirildi.</string>
+    <string name="schedule_reason_blocked">Tor veya gerekli vekil sunucu kullanılamıyordu. O olmadan hiçbir şey gönderilmedi.</string>
+    <string name="schedule_reason_no_connection">İstasyona ulaşılamadı.</string>
+    <string name="schedule_reason_cannot_save">Kayıt saklanamadı. Boş depolama alanını ve kayıt klasörünü kontrol edin.</string>
+    <string name="schedule_reason_not_started">O saatte telefon kapalıydı veya uygulama durdurulmuştu.</string>
+    <string name="schedule_reason_not_allowed">Uygulama zamanında başlayamaz. Telefonun ayarlarında kesin alarm kurmasına izin verin.</string>
+    <string name="schedule_reason_app_stopped">Uygulama kayıt sırasında durduruldu.</string>
+    <string name="schedule_reason_stream_ended">İstasyon yayını sonlandırdı.</string>
+    <string name="schedule_sync_failed">Değişiklik kaydedildi, ancak alarmlar güncellenemedi. Kayıtlar gösterildiği gibi yapılmayabilir.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Özel proxy yapılandırılmamış</string>

@@ -587,6 +587,27 @@
     <string name="recording_error_already_running">已有录制正在进行</string>
     <string name="recording_error_nothing_recorded">没有录到任何内容</string>
     <string name="schedule_encrypted_library_note">您的资料库已用您的密码加密。预定录制必须在没有密码的情况下开始，因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录制时间也会保存在资料库之外，并用本设备的密钥加密。</string>
+    <string name="schedule_channel_name">预定录制</string>
+    <string name="schedule_channel_description">在预定录制进行时显示</string>
+    <string name="schedule_results_channel_name">预定录制的结果</string>
+    <string name="schedule_results_channel_description">告诉您预定录制是已保存还是已错过</string>
+    <string name="schedule_notification_title">预定录制</string>
+    <string name="schedule_recording_until">录制至 %s</string>
+    <string name="schedule_waiting_for_route">正在等待 Tor 或所需的代理。没有它就不会发送任何数据。</string>
+    <string name="schedule_waiting_for_station">电台没有响应。将持续尝试至 %s。</string>
+    <string name="schedule_result_saved">录制已保存</string>
+    <string name="schedule_result_partly">录制不完整</string>
+    <string name="schedule_result_missed">错过了录制</string>
+    <string name="schedule_reason_stopped">您停止了录制。</string>
+    <string name="schedule_reason_changed">预定或其电台已更改。</string>
+    <string name="schedule_reason_blocked">Tor 或所需的代理不可用。没有它就没有发送任何数据。</string>
+    <string name="schedule_reason_no_connection">无法连接到电台。</string>
+    <string name="schedule_reason_cannot_save">无法保存录制。请检查可用存储空间和录制文件夹。</string>
+    <string name="schedule_reason_not_started">当时手机已关机或应用已停止。</string>
+    <string name="schedule_reason_not_allowed">应用无法准时开始。请在手机设置中允许它设置精确闹钟。</string>
+    <string name="schedule_reason_app_stopped">应用在录制期间被停止。</string>
+    <string name="schedule_reason_stream_ended">电台结束了直播流。</string>
+    <string name="schedule_sync_failed">更改已保存，但无法更新闹钟。录制可能不会按显示的时间进行。</string>
 
     
     <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>

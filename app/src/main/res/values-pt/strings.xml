@@ -587,6 +587,27 @@
     <string name="recording_error_already_running">Já há uma gravação em andamento</string>
     <string name="recording_error_nothing_recorded">Nada foi gravado</string>
     <string name="schedule_encrypted_library_note">Sua biblioteca está criptografada com sua senha. As gravações agendadas precisam começar sem ela, por isso o nome, o endereço e as configurações de proxy (com login) de cada estação agendada, bem como os horários de gravação, também são guardados fora da biblioteca, criptografados com uma chave deste dispositivo.</string>
+    <string name="schedule_channel_name">Gravações agendadas</string>
+    <string name="schedule_channel_description">Mostra as gravações agendadas enquanto acontecem</string>
+    <string name="schedule_results_channel_name">Resultados das gravações agendadas</string>
+    <string name="schedule_results_channel_description">Informa se uma gravação agendada foi salva ou perdida</string>
+    <string name="schedule_notification_title">Gravação agendada</string>
+    <string name="schedule_recording_until">Gravando até %s</string>
+    <string name="schedule_waiting_for_route">Aguardando o Tor ou o proxy necessário. Nada é enviado sem ele.</string>
+    <string name="schedule_waiting_for_station">A estação não responde. Tentando até %s.</string>
+    <string name="schedule_result_saved">Gravação salva</string>
+    <string name="schedule_result_partly">Gravação incompleta</string>
+    <string name="schedule_result_missed">Gravação perdida</string>
+    <string name="schedule_reason_stopped">Você interrompeu a gravação.</string>
+    <string name="schedule_reason_changed">O agendamento ou a estação foi alterado.</string>
+    <string name="schedule_reason_blocked">O Tor ou o proxy necessário não estava disponível. Nada foi enviado sem ele.</string>
+    <string name="schedule_reason_no_connection">Não foi possível conectar à estação.</string>
+    <string name="schedule_reason_cannot_save">Não foi possível salvar a gravação. Verifique o espaço livre e a pasta de gravações.</string>
+    <string name="schedule_reason_not_started">O telefone estava desligado ou o aplicativo estava parado naquele horário.</string>
+    <string name="schedule_reason_not_allowed">O aplicativo não pode iniciar no horário. Permita que ele defina alarmes exatos nas configurações do telefone.</string>
+    <string name="schedule_reason_app_stopped">O aplicativo foi interrompido durante a gravação.</string>
+    <string name="schedule_reason_stream_ended">A estação encerrou a transmissão.</string>
+    <string name="schedule_sync_failed">A alteração foi salva, mas não foi possível atualizar os alarmes. As gravações podem não ocorrer como mostrado.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado não configurado</string>
