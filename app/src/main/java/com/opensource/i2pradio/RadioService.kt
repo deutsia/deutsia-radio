@@ -58,6 +58,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
@@ -89,6 +90,7 @@ import com.opensource.i2pradio.recording.StreamRecorder
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
+import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.StreamUserAgent
 import android.net.ConnectivityManager
@@ -248,12 +250,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var publishedState = PlaybackStateCompat.STATE_NONE
 
     private var currentStationName: String = "Unknown Station"
-    // Id of the station currently playing, used to find neighbours in the
-    // custom-order queue for skip next/previous. -1 when the station isn't
+    // Id of the station currently playing, used to find its neighbours in the
+    // queue for skip next/previous. -1 when the station isn't
     // from the library (e.g. played from Browse without being saved), which
     // disables skipping.
     @Volatile private var currentStationId: Long = -1L
-    private val radioRepository by lazy { RadioRepository(this) }
+    private val queue = QueueNavigator()
+    private var queueJob: Job? = null
 
     // The recording the user can stop. An earlier one may still be finishing its
     // file. Changed only on the main thread.
@@ -633,6 +636,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
         currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        rememberQueue()
         hasPlayed = false
         endReconnectCycle()
         onFocusEvent(FocusEvent.StationChosen)
@@ -1749,37 +1753,50 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /** Only a station in the library has neighbours. */
     private fun canSkip() = currentStationId > 0L
 
-    // ---- Skip / queue (custom-order library) ----
-    // The queue is the library in Custom order. Skipping replays the neighbouring
-    // station through the normal ACTION_PLAY path, so each station's proxy is set
-    // up exactly as a manual play would. No-ops when the current station isn't in
-    // the library or there's nothing to skip to. Wraps around at the ends.
+    // ---- Skip / queue ----
+    // The queue follows the current library view: its persisted sort order and genre
+    // filter. Skipping replays the neighbouring station through the normal ACTION_PLAY
+    // path, so each station's proxy is set up exactly as a manual play would.
+
+    /** Null if the library cannot be read, e.g. because it is encrypted and locked. */
+    private suspend fun loadQueue(): List<RadioStation>? = withContext(Dispatchers.IO) {
+        val sortOrder = try {
+            SortOrder.valueOf(PreferencesHelper.getSortOrder(this@RadioService))
+        } catch (e: IllegalArgumentException) {
+            SortOrder.DEFAULT
+        }
+        try {
+            // Not kept: locking an encrypted library closes its database.
+            RadioRepository(this@RadioService)
+                .getQueueStations(sortOrder, PreferencesHelper.getGenreFilter(this@RadioService))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            android.util.Log.w("RadioService", "Library not readable: ${e.javaClass.simpleName}")
+            null
+        }
+    }
+
+    /** Note where the chosen station is, in case it leaves the list while it plays. */
+    private fun rememberQueue() {
+        queueJob?.cancel()
+        if (!canSkip()) return
+        val id = currentStationId
+        queueJob = serviceScope.launch {
+            val ids = loadQueue()?.map { it.id } ?: return@launch
+            if (currentStationId == id) queue.remember(ids, id)
+        }
+    }
+
     private fun skipToStation(direction: Int) {
         if (!canSkip()) return
         val requestedAt = playRequests.snapshot()
         serviceScope.launch {
-            // The queue follows the current library view: its persisted sort order
-            // and genre filter. Each sort is effectively its own queue.
-            val sortOrder = try {
-                SortOrder.valueOf(PreferencesHelper.getSortOrder(this@RadioService))
-            } catch (e: Exception) {
-                SortOrder.DEFAULT
-            }
-            val genreFilter = PreferencesHelper.getGenreFilter(this@RadioService)
-            val stations = try {
-                radioRepository.getQueueStations(sortOrder, genreFilter)
-            } catch (e: Exception) {
-                emptyList()
-            }
+            val stations = loadQueue() ?: return@launch
             // Stopped, or another station chosen, while the queue was loading.
             if (!playRequests.isUnchangedSince(requestedAt)) return@launch
-            val id = currentStationId
-            if (stations.size < 2) return@launch
-            val index = stations.indexOfFirst { it.id == id }
-            if (index < 0) return@launch
-            val n = stations.size
-            val nextIndex = ((index + direction) % n + n) % n
-            val next = stations[nextIndex]
+            val nextId = queue.next(stations.map { it.id }, currentStationId, direction) ?: return@launch
+            val next = stations.first { it.id == nextId }
             val play = PlayIntentFactory.play(this@RadioService, next)
             try {
                 startService(play)
