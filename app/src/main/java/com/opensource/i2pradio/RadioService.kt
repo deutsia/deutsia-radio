@@ -2252,7 +2252,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     
    private fun pauseOrStopForLive() {
     // Nothing is playing yet while a playlist is looked up, so there is nothing to keep.
-    if (isLiveStream || resolutionInFlight) {
+    val nothingToKeep = isLiveStream || resolutionInFlight
+    // Also drops a skip whose queue is still loading.
+    cancelPendingPlay()
+    if (nothingToKeep) {
         stopPlaybackAndSelf()
     } else {
         if (!PreferencesHelper.isRecordAcrossStationsEnabled(this)) {
