@@ -8,7 +8,9 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
+import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.SecureImageLoader
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
 
@@ -56,4 +58,15 @@ internal object AndroidAutoProxyHttp {
             .retryOnConnectionFailure(true)
         return StreamHttpClient.apply(builder, route).build()
     }
+
+    /**
+     * The logo to hand to the media session, or null. The session or the car app may
+     * fetch it themselves, outside Tor and I2P, so nothing that belongs to those
+     * networks gets a remote logo here. Imported images are local files and are fine.
+     */
+    fun artworkUri(station: RadioStation): String? =
+        station.coverArtUri?.takeIf { uri ->
+            uri.isNotBlank() && !(SecureImageLoader.isRemoteUrl(uri) &&
+                (station.isHiddenService() || StreamRouter.isHiddenServiceUrl(uri)))
+        }
 }

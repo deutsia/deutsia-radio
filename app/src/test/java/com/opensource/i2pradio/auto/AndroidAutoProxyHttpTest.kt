@@ -74,4 +74,20 @@ class AndroidAutoProxyHttpTest {
         every { PreferencesHelper.isForceTorAll(any()) } returns true
         assertThrows(IllegalStateException::class.java) { client(ProxyType.NONE) }
     }
+
+    @Test
+    fun `no remote logo of a hidden service is handed to the car`() {
+        fun art(type: ProxyType, logo: String?, url: String = "http://radio.example/x.mp3") =
+            AndroidAutoProxyHttp.artworkUri(
+                RadioStation(name = "s", streamUrl = url, proxyType = type.name, coverArtUri = logo)
+            )
+        val logo = "https://cdn.example/logo.png"
+        assertNull(art(ProxyType.TOR, logo))
+        assertNull(art(ProxyType.I2P, logo))
+        assertNull(art(ProxyType.NONE, logo, url = "http://abc.onion/x"))
+        assertNull(art(ProxyType.NONE, "http://abc.onion/logo.png"))
+        assertNull(art(ProxyType.NONE, " "))
+        assertEquals(logo, art(ProxyType.NONE, logo))
+        assertEquals("file:///covers/a.png", art(ProxyType.TOR, "file:///covers/a.png"))
+    }
 }

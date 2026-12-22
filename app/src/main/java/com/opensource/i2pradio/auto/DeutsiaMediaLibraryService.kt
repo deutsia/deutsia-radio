@@ -416,9 +416,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             .setIsBrowsable(false)
             .setIsPlayable(true)
             .setMediaType(MediaMetadata.MEDIA_TYPE_RADIO_STATION)
-        station.coverArtUri?.takeIf { it.isNotBlank() }?.let { uri ->
-            metadataBuilder.setArtworkUri(android.net.Uri.parse(uri))
-        }
+        AndroidAutoProxyHttp.artworkUri(station)?.let { metadataBuilder.setArtworkUri(android.net.Uri.parse(it)) }
         return MediaItem.Builder()
             .setMediaId("$STATION_PREFIX${station.id}")
             .setUri(station.streamUrl)
