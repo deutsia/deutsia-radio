@@ -3,8 +3,11 @@ package com.opensource.i2pradio.ui.browse
 import android.app.Application
 import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.TaskExecutor
+import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.DefaultStations
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserResult
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
@@ -23,14 +26,19 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * A search tells a directory that is down from one that has no such station, and only
@@ -168,6 +176,35 @@ class BrowseViewModelSearchErrorTest {
         found.complete(stations(0))
         assertEquals(false, viewModel.isLoading.value)
         assertNull(viewModel.loadError.value)
+    }
+
+    @Test
+    fun `built-in stations for a list that failed do not replace a newer search`() {
+        val torList = CompletableDeferred<RadioRegistryResult<List<RadioRegistryStation>>>()
+        coEvery { anyConstructed<RadioRegistryRepository>().getTorStations(any(), any()) } coAnswers { torList.await() }
+        val readingBuiltIn = CountDownLatch(1)
+        val searched = CountDownLatch(1)
+        mockkObject(DefaultStations)
+        try {
+            every { DefaultStations.getTorStations(any()) } answers {
+                readingBuiltIn.countDown()
+                searched.await(5, TimeUnit.SECONDS)
+                List(5) { RadioStation(name = "built-in $it", streamUrl = "http://$it.onion/") }
+            }
+            viewModel.loadApiTorStations()
+            torList.complete(registryDown)
+            // The search comes while the built-in stations are already being read
+            assertEquals(true, readingBuiltIn.await(5, TimeUnit.SECONDS))
+            found.complete(stations(1))
+            viewModel.search("jazz")
+            val load = viewModel.viewModelScope.coroutineContext.job.children.toList()
+            searched.countDown()
+            runBlocking { withTimeout(5000) { load.forEach { it.join() } } }
+            assertEquals(1, viewModel.stations.value?.size)
+            assertEquals(false, viewModel.isLoading.value)
+        } finally {
+            unmockkObject(DefaultStations)
+        }
     }
 
     @Test
