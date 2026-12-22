@@ -91,6 +91,13 @@ class MiniPlayerView @JvmOverloads constructor(
         onLikeToggleListener = listener
     }
 
+    /** Same station, newer details. Play and like must not use the old ones. */
+    fun refreshStation(station: RadioStation) {
+        currentStation = station
+        if (stationName.text.toString() != station.name) stationName.text = station.name
+        updateLikeState(station.isLiked)
+    }
+
     fun updateLikeState(isLiked: Boolean) {
         val iconRes = if (isLiked) R.drawable.ic_favorite else R.drawable.ic_favorite_border
         likeButton.setIconResource(iconRes)

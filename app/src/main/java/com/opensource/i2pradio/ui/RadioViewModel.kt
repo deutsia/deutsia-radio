@@ -12,6 +12,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -54,7 +55,10 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val _isMiniPlayerVisible = MutableLiveData<Boolean>(false)
     val isMiniPlayerVisible: LiveData<Boolean> = _isMiniPlayerVisible
 
+    private var syncJob: Job? = null
+
     fun setCurrentStation(station: RadioStation?) {
+        syncJob?.cancel()
         val previousStation = _currentStation.value
         _currentStation.value = station
 
@@ -125,13 +129,24 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      */
     fun syncCurrentStationById(stationId: Long) {
         if (stationId <= 0L) return
+        syncJob?.cancel()
         if (_currentStation.value?.id == stationId) return
-        viewModelScope.launch {
+        syncJob = viewModelScope.launch {
             val station = withContext(Dispatchers.IO) {
                 RadioRepository(getApplication()).getStationById(stationId)
             }
             station?.let { setCurrentStation(it) }
         }
+    }
+
+    /**
+     * The user edited a library station. Without this, resuming it from the mini
+     * player or Now Playing would still use its old address and proxy.
+     */
+    fun onStationEdited(station: RadioStation) {
+        if (station.id == 0L || _currentStation.value?.id != station.id) return
+        _currentStation.value = station
+        PreferencesHelper.saveCurrentStation(getApplication(), station)
     }
 
     /**

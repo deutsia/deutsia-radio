@@ -546,7 +546,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 } else {
                     // Same station, just update like state without animations
-                    miniPlayerView.updateLikeState(station.isLiked)
+                    miniPlayerView.refreshStation(station)
                 }
             }
         }

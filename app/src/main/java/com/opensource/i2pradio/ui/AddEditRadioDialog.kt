@@ -25,6 +25,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.net.StreamRouter
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -442,6 +443,7 @@ class AddEditRadioDialog : DialogFragment() {
                         }
                     }
 
+                    ViewModelProvider(requireActivity())[RadioViewModel::class.java].onStationEdited(station)
                     onSaveCallback?.invoke(station)
                 }
                 dialog.dismiss()
