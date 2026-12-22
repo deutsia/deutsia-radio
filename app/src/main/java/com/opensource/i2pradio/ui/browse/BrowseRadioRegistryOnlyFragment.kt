@@ -70,6 +70,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private lateinit var resultsRecyclerView: RecyclerView
     private lateinit var loadingContainer: FrameLayout
     private lateinit var emptyStateContainer: LinearLayout
+    private lateinit var emptyStateTitle: TextView
+    private lateinit var emptyStateMessage: TextView
 
     // Adapters
     private lateinit var torStationsAdapter: PrivacyRadioCarouselAdapter
@@ -152,6 +154,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         resultsRecyclerView = view.findViewById(R.id.resultsRecyclerView)
         loadingContainer = view.findViewById(R.id.loadingContainer)
         emptyStateContainer = view.findViewById(R.id.emptyStateContainer)
+        emptyStateTitle = view.findViewById(R.id.emptyStateTitle)
+        emptyStateMessage = view.findViewById(R.id.emptyStateMessage)
     }
 
     private fun setupAdapters() {
@@ -653,7 +657,10 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     }
 
     private fun updateEmptyState(isEmpty: Boolean) {
-        if (isEmpty) {
+        if (isEmpty && viewModel.isLoading.value != true) {
+            val error = viewModel.loadError.value
+            emptyStateTitle.setText(if (error != null) R.string.browse_load_failed else R.string.browse_no_results)
+            emptyStateMessage.text = error ?: getString(R.string.browse_no_results_hint)
             emptyStateContainer.visibility = View.VISIBLE
             resultsRecyclerView.visibility = View.GONE
         } else {
@@ -732,7 +739,12 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
                     loadingContainer.visibility = View.GONE
                 }
                 swipeRefresh.isRefreshing = isLoading && resultsAdapter.itemCount > 0
+                updateEmptyState(viewModel.stations.value.isNullOrEmpty())
             }
+        }
+
+        viewModel.loadError.observe(viewLifecycleOwner) {
+            if (isInResultsMode) updateEmptyState(viewModel.stations.value.isNullOrEmpty())
         }
 
         // Observe selected registry genre to update chip

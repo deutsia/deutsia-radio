@@ -109,6 +109,8 @@ class BrowseStationsFragment : Fragment() {
     // Shared views
     private lateinit var loadingContainer: FrameLayout
     private lateinit var emptyStateContainer: LinearLayout
+    private lateinit var emptyStateTitle: TextView
+    private lateinit var emptyStateMessage: TextView
     private lateinit var torWarningBanner: MaterialCardView
 
     // Adapters
@@ -271,6 +273,8 @@ class BrowseStationsFragment : Fragment() {
         // Shared views
         loadingContainer = view.findViewById(R.id.loadingContainer)
         emptyStateContainer = view.findViewById(R.id.emptyStateContainer)
+        emptyStateTitle = view.findViewById(R.id.emptyStateTitle)
+        emptyStateMessage = view.findViewById(R.id.emptyStateMessage)
         torWarningBanner = view.findViewById(R.id.torWarningBanner)
     }
 
@@ -801,6 +805,7 @@ class BrowseStationsFragment : Fragment() {
                 loadingContainer.visibility = View.GONE
             }
             swipeRefresh.isRefreshing = isLoading && stationsAdapter.itemCount > 0
+            updateEmptyState(viewModel.stations.value.isNullOrEmpty())
         }
 
         viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
@@ -810,6 +815,10 @@ class BrowseStationsFragment : Fragment() {
                 }
                 viewModel.clearError()
             }
+        }
+
+        viewModel.loadError.observe(viewLifecycleOwner) {
+            updateEmptyState(viewModel.stations.value.isNullOrEmpty())
         }
 
         viewModel.showTorWarning.observe(viewLifecycleOwner) { showWarning ->
@@ -1041,6 +1050,9 @@ class BrowseStationsFragment : Fragment() {
 
     private fun updateEmptyState(isEmpty: Boolean) {
         if (isEmpty && viewModel.isLoading.value != true && isInResultsMode) {
+            val error = viewModel.loadError.value
+            emptyStateTitle.setText(if (error != null) R.string.browse_load_failed else R.string.browse_no_results)
+            emptyStateMessage.text = error ?: getString(R.string.browse_no_results_hint)
             emptyStateContainer.visibility = View.VISIBLE
             stationsRecyclerView.visibility = View.GONE
         } else {

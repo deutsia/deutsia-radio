@@ -79,6 +79,7 @@
     <string name="browse_history">မှတ်တမ်း</string>
     <string name="browse_no_results">စတေးရှင်းများ မတွေ့ပါ</string>
     <string name="browse_no_results_hint">အခြား ရှာဖွေမှု သို့မဟုတ် စစ်ထုတ်မှုကို စမ်းကြည့်ပါ</string>
+    <string name="browse_load_failed">စတေးရှင်းများကို ဖွင့်၍မရပါ</string>
     <string name="error_radio_browser_unavailable">Radio Browser ကို ယခု အသုံးပြု၍မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="filter_country">နိုင်ငံ</string>
     <string name="filter_genre">အမျိုးအစား</string>

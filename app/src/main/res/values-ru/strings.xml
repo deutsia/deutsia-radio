@@ -79,6 +79,7 @@
     <string name="browse_history">История</string>
     <string name="browse_no_results">Станции не найдены</string>
     <string name="browse_no_results_hint">Попробуйте другой поиск или фильтр</string>
+    <string name="browse_load_failed">Не удалось загрузить станции</string>
     <string name="error_radio_browser_unavailable">Radio Browser сейчас недоступен. Повторите попытку позже.</string>
     <string name="filter_country">Страна</string>
     <string name="filter_genre">Жанр</string>

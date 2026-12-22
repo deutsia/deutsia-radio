@@ -79,6 +79,7 @@
     <string name="browse_history">السجل</string>
     <string name="browse_no_results">لم يتم العثور على محطات</string>
     <string name="browse_no_results_hint">جرب بحثاً أو تصفية مختلفة</string>
+    <string name="browse_load_failed">تعذّر تحميل المحطات</string>
     <string name="error_radio_browser_unavailable">خدمة Radio Browser غير متاحة الآن. حاول مرة أخرى لاحقًا.</string>
     <string name="filter_country">الدولة</string>
     <string name="filter_genre">النوع</string>

@@ -58,6 +58,11 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     private val _errorMessage = MutableLiveData<String?>(null)
     val errorMessage: LiveData<String?> = _errorMessage
 
+    // Why the current list could not be loaded. Unlike errorMessage it stays until the next load,
+    // so that a failed request does not look like a search without results.
+    private val _loadError = MutableLiveData<String?>(null)
+    val loadError: LiveData<String?> = _loadError
+
     // Whether a load was refused because of the state that showTorWarning explains
     private var loadRefused = false
 
@@ -417,6 +422,17 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun startLoading() {
+        _loadError.value = null
+        _isLoading.value = true
+    }
+
+    /** For background threads. Call it before the end of loading is posted. */
+    private fun failLoading(message: String?) {
+        _loadError.postValue(message)
+        _errorMessage.postValue(message)
+    }
+
     /**
      * The registry client refuses the request by itself, with an error. Remember it so
      * that [refreshTorWarning] loads the list again.
@@ -438,7 +454,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedCountry.value = null
         _selectedLanguage.value = null
         currentOffset = 0
-        _isLoading.value = true
+        startLoading()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val genre = _selectedRegistryGenre.value
@@ -461,7 +477,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                     is RadioRegistryResult.Loading -> {}
                 }
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load Tor stations: ${e.message}")
+                failLoading("Failed to load Tor stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -480,7 +496,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedCountry.value = null
         _selectedLanguage.value = null
         currentOffset = 0
-        _isLoading.value = true
+        startLoading()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val genre = _selectedRegistryGenre.value
@@ -503,7 +519,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                     is RadioRegistryResult.Loading -> {}
                 }
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load I2P stations: ${e.message}")
+                failLoading("Failed to load I2P stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -542,7 +558,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedLanguage.value = null
         _selectedRegistryGenre.value = null
         currentOffset = 0
-        _isLoading.value = true
+        startLoading()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val result = registryRepository.getAllPrivacyStations(limit = 200)
@@ -554,13 +570,13 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Error -> {
-                        _errorMessage.postValue("Failed to load privacy stations: ${result.message}")
+                        failLoading("Failed to load privacy stations: ${result.message}")
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Loading -> {}
                 }
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load privacy stations: ${e.message}")
+                failLoading("Failed to load privacy stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -587,7 +603,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         currentOffset = 0
-        _isLoading.value = true
+        startLoading()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val result = if (genre != null) {
@@ -603,13 +619,13 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Error -> {
-                        _errorMessage.postValue("Failed to load privacy stations: ${result.message}")
+                        failLoading("Failed to load privacy stations: ${result.message}")
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Loading -> {}
                 }
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load privacy stations: ${e.message}")
+                failLoading("Failed to load privacy stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -746,6 +762,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * This now preserves active filters (tag, country, language) and combines them with search
      */
     fun search(query: String) {
+        _loadError.value = null
         _searchQuery.value = query
         _currentCategory.value = BrowseCategory.SEARCH
         currentOffset = 0
@@ -776,7 +793,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      */
     private fun searchPrivacyStations(query: String) {
         noteIfRegistryLoadIsRefused()
-        _isLoading.value = true
+        startLoading()
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val network = getPrivacyNetworkType()
@@ -797,13 +814,13 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Error -> {
-                        _errorMessage.postValue("Search failed: ${result.message}")
+                        failLoading("Search failed: ${result.message}")
                         _isLoading.postValue(false)
                     }
                     is RadioRegistryResult.Loading -> {}
                 }
             } catch (e: Exception) {
-                _errorMessage.postValue("Search failed: ${e.message}")
+                failLoading("Search failed: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -824,7 +841,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                 _hasMoreResults.postValue(false) // Disable pagination for curated list
                 _isLoading.postValue(false)
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load I2P stations: ${e.message}")
+                failLoading("Failed to load I2P stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -845,7 +862,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                 _hasMoreResults.postValue(false) // Disable pagination for curated list
                 _isLoading.postValue(false)
             } catch (e: Exception) {
-                _errorMessage.postValue("Failed to load Tor stations: ${e.message}")
+                failLoading("Failed to load Tor stations: ${e.message}")
                 _isLoading.postValue(false)
             }
         }
@@ -1265,6 +1282,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         // Check Tor status
         if (repository.isTorRequiredButNotConnected()) {
             loadRefused = true
+            _loadError.value = null
             _showTorWarning.value = true
             return
         }
@@ -1275,7 +1293,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         currentJob?.cancel()
 
         currentJob = viewModelScope.launch {
-            _isLoading.value = true
+            startLoading()
             _errorMessage.value = null
 
             val result: RadioBrowserResult<List<RadioBrowserStation>> = when (_currentCategory.value) {
@@ -1381,6 +1399,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                     checkSavedStatus(newStations)
                 }
                 is RadioBrowserResult.Error -> {
+                    _loadError.value = result.message
                     _errorMessage.value = result.message
                     _hasMoreResults.value = false
                 }
@@ -1570,6 +1589,11 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         // OPTIMIZATION: Reduced API calls by searching only for the complete phrase
         // and letting client-side filtering handle multi-word matches
         val allResults = mutableListOf<RadioBrowserStation>()
+        var firstError: RadioBrowserResult.Error? = null
+        fun collect(result: RadioBrowserResult<List<RadioBrowserStation>>) {
+            if (result is RadioBrowserResult.Success) allResults.addAll(result.data)
+            if (result is RadioBrowserResult.Error && firstError == null) firstError = result
+        }
 
         // Primary search: Search by name (most comprehensive - covers station names)
         // Include active tag filter in API call when available
@@ -1580,9 +1604,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
             limit = limit,
             offset = 0
         )
-        if (nameResult is RadioBrowserResult.Success) {
-            allResults.addAll(nameResult.data)
-        }
+        collect(nameResult)
 
         // Secondary search: Search by tag/genre (for genre-based queries like "Rock" or "Jazz")
         // Only do this if no tag filter is already active (otherwise redundant)
@@ -1593,9 +1615,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                 limit = limit,
                 offset = 0
             )
-            if (tagResult is RadioBrowserResult.Success) {
-                allResults.addAll(tagResult.data)
-            }
+            collect(tagResult)
         }
 
         // Tertiary search: Search by country for single-word queries only
@@ -1607,21 +1627,11 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                 limit = limit,
                 offset = 0
             )
-            if (countryResult is RadioBrowserResult.Success) {
-                allResults.addAll(countryResult.data)
-            }
+            collect(countryResult)
         }
 
-        // If no results from any search, return error
-        if (allResults.isEmpty()) {
-            val filterInfo = buildString {
-                append(trimmedQuery)
-                activeTag?.let { append(" in genre '${it.name}'") }
-                activeCountry?.let { append(" in country '${it.name}'") }
-                activeLanguage?.let { append(" in language '${it.name}'") }
-            }
-            return RadioBrowserResult.Error("No stations found for: $filterInfo")
-        }
+        // Nothing found and a search failed: the answer is unknown, not "no stations"
+        if (allResults.isEmpty()) firstError?.let { return it }
 
         // OPTIMIZATION: Pre-normalize search terms once (not in the filter loop)
         val searchTerms = words.map { it.lowercase() }
