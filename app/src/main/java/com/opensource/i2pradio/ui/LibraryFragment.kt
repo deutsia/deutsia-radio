@@ -46,6 +46,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.SortOrder
 import kotlinx.coroutines.Dispatchers
@@ -363,7 +364,15 @@ class LibraryFragment : Fragment(), Place {
         }
     }
 
+    /** An encrypted library is another one after every login, and the old one tells nothing any more. */
+    fun libraryOpened() {
+        if (view != null) observeStations()
+    }
+
     private fun observeStations() {
+        // The app was left just now. The login comes back to this.
+        if (RadioDatabase.isLocked(requireContext())) return
+
         // Remove old observer
         currentStationsObserver?.removeObservers(viewLifecycleOwner)
 

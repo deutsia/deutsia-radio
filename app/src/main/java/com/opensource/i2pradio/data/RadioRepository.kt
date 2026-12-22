@@ -16,9 +16,8 @@ enum class SortOrder {
 }
 
 class RadioRepository(context: Context) {
-    private val radioDao = RadioDatabase.getDatabase(context).radioDao()
-
-    val allStations: LiveData<List<RadioStation>> = radioDao.getAllStations()
+    private val library = OpenLibrary(context)
+    private val radioDao get() = library.dao
 
     fun getStationsSorted(sortOrder: SortOrder): LiveData<List<RadioStation>> {
         return when (sortOrder) {

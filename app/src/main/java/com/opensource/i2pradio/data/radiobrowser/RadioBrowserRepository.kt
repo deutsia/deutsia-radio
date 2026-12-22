@@ -4,8 +4,8 @@ import android.content.Context
 import android.util.Log
 import com.opensource.i2pradio.data.BrowseHistory
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.OpenLibrary
 import com.opensource.i2pradio.data.RadioDao
-import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +29,8 @@ class RadioBrowserRepository(context: Context) {
         private const val CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000L
     }
 
-    private val radioDao: RadioDao = RadioDatabase.getDatabase(context).radioDao()
+    private val library = OpenLibrary(context)
+    private val radioDao: RadioDao get() = library.dao
     private val apiClient: RadioBrowserClient = RadioBrowserClient(context)
 
     /**

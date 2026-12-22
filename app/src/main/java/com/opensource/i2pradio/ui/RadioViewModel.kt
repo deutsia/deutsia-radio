@@ -251,6 +251,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         torWasStarting = false
     }
 
+    /** The user has logged in, and the screen is only made anew. Gone with the app, unlike the saved state. */
+    var staysUnlocked = false
+
     // What had ended before this screen was opened is no news.
     private var toldRecording = RadioStates.get(application).playback.value.lastRecording?.id
 

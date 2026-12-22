@@ -61,7 +61,8 @@ All notable changes to deutsia radio will be documented in this file.
 - **Recording on Android 7-9**: The app asks for storage access, which recordings in the default folder need there. They used to fail
 - **App lock on Android 7**: Setting a password no longer crashes the app. On all versions the screen no longer freezes while a password is checked in Settings
 - **Changing the password of an encrypted library**: The library could become unreadable if that failed, for example with full storage, or if the app was closed meanwhile. The password and the library now change together or not at all, also when encryption is switched on or off
-- **Rotating the screen with an encrypted library**: The app asks for the password again instead of crashing, also after a change of theme or language
+- **Rotating the screen with an encrypted library**: The app stays open instead of crashing, also after a change of theme or language. With an app lock and a phone on its side, it no longer asks for the password again and again
+- **Encrypted library after leaving the app**: Stations that you like, edit or import after coming back are saved. They used to be lost until the app was started again
 - **Encryption prompt**: Cancel closes it, instead of opening another one
 - **Crash on Android 7 without Tor**: The app no longer crashes when a logo or station needs a SOCKS proxy such as Tor that does not answer
 

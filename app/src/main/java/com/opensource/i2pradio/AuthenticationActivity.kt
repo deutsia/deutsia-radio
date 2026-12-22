@@ -211,6 +211,7 @@ class AuthenticationActivity : AppCompatActivity() {
         errorText.visibility = View.GONE
 
         // Finish this activity and return to the app
+        setResult(RESULT_OK)
         finish()
     }
 

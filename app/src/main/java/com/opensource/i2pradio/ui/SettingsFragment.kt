@@ -372,7 +372,6 @@ class SettingsFragment : Fragment(), Place {
                 updateColorSchemeButtonEnabled(colorSchemeButton, isChecked)
                 // Delay recreate to allow the animation to complete
                 uiHandler.postDelayed({
-                    MainActivity.prepareForUiRecreate()
                     activity?.recreate()
                 }, 300)
             }
@@ -1460,7 +1459,6 @@ class SettingsFragment : Fragment(), Place {
                 updateColorSchemeButtonText(colorSchemeButton)
                 // Recreate activity to apply new color scheme
                 uiHandler.postDelayed({
-                    MainActivity.prepareForUiRecreate()
                     activity?.recreate()
                 }, 300)
                 dialog.dismiss()
@@ -1530,7 +1528,6 @@ class SettingsFragment : Fragment(), Place {
 
                 // Recreate activity to apply new language
                 uiHandler.postDelayed({
-                    MainActivity.prepareForUiRecreate()
                     activity?.recreate()
                 }, 300)
                 dialog.dismiss()

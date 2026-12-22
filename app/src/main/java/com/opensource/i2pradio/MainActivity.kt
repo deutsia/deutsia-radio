@@ -97,7 +97,6 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     private var isServiceBound = false
     private var isAuthenticated = false  // Track authentication state
     private var isLibraryLocked = false  // Whether the library was locked when this screen was created
-    private var isFirstLaunch = true  // Track if this is the first launch
 
     // What the shell shows. The strip, the dock and the back button read it.
     private var tab by mutableStateOf(Tab.LIBRARY)
@@ -375,6 +374,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
+                    RadioDatabase.getDatabase(this@MainActivity)
                     repository = RadioRepository(this@MainActivity)
                     radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
                 } catch (e: IllegalStateException) {
@@ -384,8 +384,11 @@ class MainActivity : AppCompatActivity(), PlayerShell {
                 }
                 repositoriesInitialized = true
                 repository.initializePresetStations(this@MainActivity)
-                // The player may have asked while the library was locked.
-                withContext(Dispatchers.Main) { host.libraryChanged() }
+                withContext(Dispatchers.Main) {
+                    showPlaces()
+                    // The player may have asked while the library was locked.
+                    host.libraryChanged()
+                }
             }
         } else {
             // Without encryption, initialization is fast enough for main thread
@@ -440,21 +443,16 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Preserve authentication state if we're recreating for UI changes (theme/color/language)
-        // This prevents requiring re-authentication when the user changes visual settings
-        // An encrypted library is locked again by now, and only the password opens it.
-        if (savedInstanceState != null && preserveAuthOnRecreate) {
-            isAuthenticated = !isLibraryLocked
-            isFirstLaunch = false  // Not a true first launch, just a UI recreation
-            preserveAuthOnRecreate = false
-        }
+        // Turning the phone, another theme or another language makes this screen anew, see onPause.
+        isAuthenticated = viewModel.staysUnlocked && !isLibraryLocked
+        viewModel.staysUnlocked = false
 
         // Check if database encryption is enabled
         val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
 
         // If database encryption is NOT enabled, initialize repositories immediately
         // If it IS enabled, we'll initialize after authentication in onResume()
-        if (!isDbEncryptionEnabled) {
+        if (!isDbEncryptionEnabled || isAuthenticated) {
             initializeRepositories()
         }
 
@@ -505,7 +503,6 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(page, 0), page))
         colorSystemBars(page)
 
-        viewPager.adapter = Places(this)
         // No swiping between places: lists and sliders in them move sideways themselves.
         viewPager.isUserInputEnabled = false
         viewPager.viewTreeObserver.addOnScrollChangedListener { foldStrip() }
@@ -519,7 +516,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
-        viewPager.setCurrentItem(tab.ordinal, false)
+        if (!isLibraryLocked) showPlaces()
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
 
@@ -561,6 +558,21 @@ class MainActivity : AppCompatActivity(), PlayerShell {
                 }
             }
         }
+    }
+
+    /**
+     * The places open the library when they are created, so not before the login. That a screen
+     * which asks for the password is not drawn is no protection: recreate() keeps the old window,
+     * which lays out the new screen at once.
+     */
+    private fun showPlaces() {
+        if (viewPager.adapter != null) {
+            return supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
+        }
+        // Left again before the library was open. The next login shows them.
+        if (RadioDatabase.isLocked(this)) return
+        viewPager.adapter = Places(this)
+        viewPager.setCurrentItem(tab.ordinal, false)
     }
 
     /** The bars of the system have the colour of the page, and signs that can be read on it. */
@@ -686,7 +698,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
              (isDbEncryptionEnabled && !isAuthenticated))
 
         if (shouldAuthenticate) {
-            // Launch authentication activity
+            // The screen may have been turned before the login of its predecessor came up. One is enough.
+            finishActivity(REQUEST_CODE_AUTHENTICATION)
             val intent = Intent(this, AuthenticationActivity::class.java)
             startActivityForResult(intent, REQUEST_CODE_AUTHENTICATION)
         } else if (!isAuthenticated) {
@@ -695,9 +708,6 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             // Initialize repositories if not already done (for non-encrypted case)
             initializeRepositories()
         }
-
-        // Mark first launch as complete
-        isFirstLaunch = false
 
         // Refresh Tor status when app comes to foreground (only if InviZible Pro integration is enabled)
         if (PreferencesHelper.isEmbeddedTorEnabled(this)) {
@@ -710,6 +720,12 @@ class MainActivity : AppCompatActivity(), PlayerShell {
 
     override fun onPause() {
         super.onPause()
+        // The app is not left when this screen is only made anew. Asking for the password then would
+        // never end on a phone that lies on its side: the login is upright, so the screen behind
+        // it is turned, and made anew, right after every login.
+        viewModel.staysUnlocked = isChangingConfigurations && isAuthenticated
+        if (isChangingConfigurations) return
+
         // Reset authentication state when app goes to background
         isAuthenticated = false
 
@@ -726,8 +742,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == REQUEST_CODE_AUTHENTICATION) {
-            // If authentication activity finished, mark as authenticated
+        // A login that ends in another way, such as by a link to this screen, has not let anybody in.
+        if (requestCode == REQUEST_CODE_AUTHENTICATION && resultCode == RESULT_OK) {
             isAuthenticated = true
 
             // Initialize repositories now that user is authenticated
@@ -807,19 +823,6 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             } else {
                 false
             }
-        }
-
-        // Flag to preserve authentication state across activity recreation (for UI changes like themes)
-        @Volatile
-        private var preserveAuthOnRecreate = false
-
-        /**
-         * Call this before activity.recreate() to preserve authentication state.
-         * This prevents requiring re-authentication when changing themes, colors, or languages.
-         */
-        @JvmStatic
-        fun prepareForUiRecreate() {
-            preserveAuthOnRecreate = true
         }
     }
 
