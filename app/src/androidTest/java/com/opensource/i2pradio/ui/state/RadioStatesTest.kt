@@ -228,6 +228,22 @@ class RadioStatesTest {
         }
     }
 
+    /** A WAV file says how long it is. That a live one claims hours must not hide that its sound is over. */
+    @Test
+    fun aLiveWavThatStopsIsConnectedAgain() = runBlocking(Dispatchers.Default) {
+        PreferencesHelper.setAutoReconnectEnabled(context, true)
+        LocalServer.shortWav(seconds = 2).use { short ->
+            val lost = station.copy(streamUrl = "${short.url}/live.wav")
+            PreferencesHelper.saveCurrentStation(context, lost)
+            send(PlayIntentFactory.play(context, lost))
+            states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+            val visits = short.visits.get()
+            states.playback.wait("Reconnecting") { it.phase == Phase.RECONNECTING }
+            states.playback.wait("Playing again") { it.phase == Phase.PLAYING }
+            assertTrue(short.visits.get() > visits)
+        }
+    }
+
     @Test
     fun theAnswerOfTheServerOutlivesGivingUp() = runBlocking(Dispatchers.Default) {
         PreferencesHelper.setAutoReconnectEnabled(context, false)

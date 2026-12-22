@@ -75,6 +75,7 @@ import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
+import com.opensource.i2pradio.playback.LiveExtractors
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.recording.RecordingConnection
@@ -1351,7 +1352,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             .createMediaSource(MediaItem.fromUri(streamUrl))
                     }
                     else -> {
-                        ProgressiveMediaSource.Factory(dataSourceFactory)
+                        ProgressiveMediaSource.Factory(dataSourceFactory, LiveExtractors())
                             .createMediaSource(MediaItem.fromUri(streamUrl))
                     }
                 }

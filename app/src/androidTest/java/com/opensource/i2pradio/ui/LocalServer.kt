@@ -53,6 +53,14 @@ class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
             }
         }
 
+        /** The same, but it hangs up after [seconds], although the file claims to be much longer. */
+        fun shortWav(seconds: Int) = LocalServer {
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nConnection: close\r\n\r\n".toByteArray())
+            out.write(WAV)
+            out.write(ByteArray(seconds * 16_000))
+        }
+
         /** [seconds] of silence as MP3, after which the station hangs up. */
         fun shortRadio(seconds: Int) = LocalServer {
             val out = it.getOutputStream()
