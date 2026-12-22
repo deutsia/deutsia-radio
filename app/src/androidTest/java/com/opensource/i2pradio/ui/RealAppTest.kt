@@ -65,6 +65,8 @@ abstract class RealAppTest {
         // The debug build asks for notifications at the first start, over everything else.
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
         PreferencesHelper.saveCurrentStation(context, null)
+        // After a key press the strip would have the focus, which tints its colours.
+        test.setInTouchMode(true)
         screen = ActivityScenario.launch(MainActivity::class.java)
     }
 
