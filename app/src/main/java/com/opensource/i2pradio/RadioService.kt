@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
@@ -72,6 +73,7 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
@@ -166,8 +168,6 @@ class RadioService : Service() {
     // unwanted: play, stop, pause, losing audio focus for good, shutdown.
     private val playRequests = RequestGuard()
     private var playJob: Job? = null
-    // Same for the media session's metadata: a logo can load for a long time.
-    private val metadataUpdates = RequestGuard()
     private var lastStartId = 0
     // Nothing was started since the service was created or last stopped.
     private var isStopped = true
@@ -242,6 +242,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private var mediaSession: MediaSessionCompat? = null
     private var currentCoverArtUri: String? = null
+
+    /** What the media session shows. System media controls prefer it to the notification. */
+    private data class SessionTrack(val station: String, val title: String?, val artist: String?, val artwork: Bitmap?)
+    private var publishedTrack: SessionTrack? = null
+    private val artworkSlot = ArtworkSlot<Artwork, Bitmap>()
+    private data class Artwork(val uri: String, val isHiddenStation: Boolean)
+    private var artworkJob: Job? = null
+    // The notification shows it unless a song is playing.
+    private var notificationStatus = ""
+
     private val sessionDeactivateHandler = Handler(Looper.getMainLooper())
     private var sessionDeactivateRunnable: Runnable? = null
     private val SESSION_DEACTIVATE_DELAY = 5 * 60 * 1000L // 5 minutes
@@ -436,61 +446,75 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         mediaSession?.setPlaybackState(playbackStateBuilder.build())
     }
 
-    private fun updateMediaMetadata(stationName: String, coverArtUri: String?, isHiddenStation: Boolean) {
-        val updateId = metadataUpdates.begin()
+    /**
+     * Bring the media session up to date with the station, song and logo. The text
+     * never waits for the logo.
+     */
+    private fun publishTrack() {
+        loadArtwork()
+        val track = SessionTrack(
+            currentStationName, currentTitle?.ifBlank { null }, currentArtist?.ifBlank { null }, artworkSlot.artwork
+        )
+        if (track == publishedTrack) return
+        publishedTrack = track
         // Prefer the live ICY title/artist when we have one so the system
         // media controls match what the Now Playing view shows. Fall back to
         // the station name otherwise.
-        val icyTitle = currentTitle?.takeIf { it.isNotBlank() }
-        val icyArtist = currentArtist?.takeIf { it.isNotBlank() }
-        val displayTitle = icyTitle ?: stationName
-        val displayArtist = icyArtist ?: stationName
-        // Always keep the station name visible as the subtitle/album so the
-        // user still knows which station is playing on the lockscreen.
-        val displaySubtitle = stationName
-
-        val metadataBuilder = MediaMetadataCompat.Builder()
-            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, displayTitle)
-            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, displayTitle)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, displayArtist)
-            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, displaySubtitle)
-            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, stationName)
-
-        if (!coverArtUri.isNullOrEmpty()) {
-            mediaSession?.setMetadata(metadataBuilder.build())
-            serviceScope.launch(Dispatchers.IO) {
-                try {
-                    val request = ImageRequest.Builder(this@RadioService)
-                        .data(coverArtUri)
-                        .allowHardware(false)
-                        .build()
-
-                    val result = SecureImageLoader.execute(this@RadioService, request, isHiddenStation)
-                    if (result is SuccessResult) {
-                        val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
-                        if (bitmap != null) {
-                            val updatedMetadata = metadataBuilder
-                                .putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, bitmap)
-                                .putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, bitmap)
-                                .build()
-
-                            handler.post {
-                                if (metadataUpdates.finish(updateId)) mediaSession?.setMetadata(updatedMetadata)
-                            }
-                            return@launch
-                        }
-                    }
-                } catch (e: Exception) {
-                    android.util.Log.e("RadioService", "Failed to load cover art for media session", e)
-                }
-
-                handler.post {
-                    if (metadataUpdates.finish(updateId)) mediaSession?.setMetadata(metadataBuilder.build())
-                }
-            }
-        } else {
-            mediaSession?.setMetadata(metadataBuilder.build())
+        val title = track.title ?: track.station
+        val metadata = MediaMetadataCompat.Builder()
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.artist ?: track.station)
+            // Always keep the station name visible as the subtitle/album so the
+            // user still knows which station is playing on the lockscreen.
+            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, track.station)
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, track.station)
+        // Only ever the image and never its address, which the system would load
+        // itself: past Tor and every proxy.
+        track.artwork?.let {
+            metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it)
+            metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, it)
         }
+        mediaSession?.setMetadata(metadata.build())
+        refreshNotification()
+    }
+
+    private fun loadArtwork() {
+        val uri = currentCoverArtUri?.takeUnless {
+            it.isEmpty() || (SecureImageLoader.isRemoteUrl(it) && SecureImageLoader.isCoverArtDisabled(this))
+        }
+        // The playlist of a Tor or I2P station can lead to an ordinary address.
+        val isHiddenStation = StreamRouter.isHiddenServiceStation(currentProxyType, currentStationUrl) ||
+            StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
+        val artwork = uri?.let { Artwork(it, isHiddenStation) }
+        val loadId = artworkSlot.request(artwork)
+        // Only a load that is wanted may go on.
+        if (artwork == null || loadId != null) artworkJob?.cancel()
+        if (artwork == null || loadId == null) return
+        artworkJob = serviceScope.launch {
+            val bitmap = withContext(Dispatchers.IO) { loadBitmap(artwork) }
+            if (artworkSlot.finish(loadId, bitmap)) publishTrack()
+        }
+    }
+
+    private suspend fun loadBitmap(artwork: Artwork): Bitmap? = try {
+        val request = ImageRequest.Builder(this)
+            .data(artwork.uri)
+            .allowHardware(false)
+            .build()
+        val result = SecureImageLoader.execute(this, request, artwork.isHiddenStation)
+        ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        android.util.Log.e("RadioService", "Failed to load cover art for media session: ${e.javaClass.simpleName}")
+        null
+    }
+
+    private fun dropArtwork() {
+        artworkJob?.cancel()
+        artworkJob = null
+        artworkSlot.clear()
     }
 
     private fun activateMediaSession() {
@@ -555,6 +579,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         stopStream()
+        dropArtwork()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -642,14 +667,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         onFocusEvent(FocusEvent.StationChosen)
 
         updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
-        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
         // The old station must not go on under the new name while the new one
         // is looked up, nor let its errors and pending retries start anything.
         // Focus is kept, so that no other app starts to play in between.
+        // Also puts the new station into the media session, which the system reads
+        // when the notification is posted.
         releasePlayer()
+        showNotification(getString(R.string.notification_connecting))
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
         activateMediaSession()
-        updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
 
         // Reject FLV streams up front - ExoPlayer can't decode them and
         // users will otherwise hit a confusing playback error.
@@ -928,10 +954,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(ERROR_TYPE_UNSUPPORTED_CODEC, codecName)
-        startForeground(
-            NOTIFICATION_ID,
-            createNotification(getString(R.string.notification_unsupported_codec, codecName))
-        )
+        showNotification(getString(R.string.notification_unsupported_codec, codecName))
     }
 
     private fun isHlsStream(streamUrl: String): Boolean {
@@ -960,7 +983,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun refreshPlayingNotification() {
         if (player?.isPlaying == true) {
-            startForeground(NOTIFICATION_ID, createNotification(playingStatus()))
+            showNotification(playingStatus())
         }
     }
 
@@ -1320,7 +1343,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             // The only place that says "playing": here it is true.
                             updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
                             activateMediaSession()
-                            startForeground(NOTIFICATION_ID, createNotification(playingStatus()))
+                            showNotification(playingStatus())
                             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
                             if (playbackStartTimeMillis == 0L) {
                                 startPlaybackTimeUpdates()
@@ -1365,11 +1388,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                         // system media panel / lockscreen / Bluetooth
                                         // controls show the current track, not just the
                                         // station name.
-                                        updateMediaMetadata(
-                                            currentStationName,
-                                            currentCoverArtUri,
-                                            StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
-                                        )
+                                        publishTrack()
                                         android.util.Log.d("RadioService", "ICY metadata: $trimmedTitle (Artist: $artist, Title: $title)")
                                     }
                                 }
@@ -1461,13 +1480,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun publishPaused(notificationText: Int = R.string.notification_paused) {
         updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
+        showNotification(getString(notificationText))
     }
 
     private fun publishLoading(notificationText: Int) {
         updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
-        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
+        showNotification(getString(notificationText))
     }
 
     private fun blockStream(reason: BlockReason) {
@@ -1504,7 +1523,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(errorType)
-        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
+        showNotification(getString(notificationText))
     }
 
     /**
@@ -1919,6 +1938,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             release()
         }
         player = null
+        // The song is over. After stop there is no station to show either.
+        if (currentStreamUrl != null) publishTrack()
 
         // Clean up OkHttp client resources to prevent memory leaks
         // Synchronized to prevent race conditions when rapidly switching streams
@@ -1955,7 +1976,23 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
     }
 
-    private fun createNotification(status: String): Notification {
+    private fun showNotification(status: String) {
+        notificationStatus = status
+        startForeground(NOTIFICATION_ID, createNotification())
+    }
+
+    /**
+     * Post the notification again because the song or logo changed. The system's media
+     * controls read the media session only then. Not without a player: a late post
+     * after stop would leave a notification that nobody removes.
+     */
+    private fun refreshNotification() {
+        if (player == null || currentStreamUrl == null) return
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification())
+    }
+
+    private fun createNotification(): Notification {
+        val song = currentTitle?.ifBlank { null }?.takeIf { publishedState == PlaybackStateCompat.STATE_PLAYING }
         val notificationIntent = Intent(this, MainActivity::class.java)
         val pendingIntent = PendingIntent.getActivity(
             this, 0, notificationIntent,
@@ -2004,8 +2041,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(currentStationName)
-            .setContentText(status)
+            .setContentTitle(song ?: currentStationName)
+            .setContentText(
+                if (song == null) notificationStatus
+                else listOfNotNull(currentArtist?.ifBlank { null }, currentStationName).joinToString(" • ")
+            )
+            // The song takes the place of the status, but a recording stays visible.
+            .setSubText(notificationStatus.takeIf { song != null && isRecording })
+            .setOnlyAlertOnce(true)
             .setSmallIcon(R.drawable.ic_radio)
             .setContentIntent(pendingIntent)
             .apply {
@@ -2115,11 +2158,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Broadcast cover art changed: $coverArtUri")
 
         // Also update the media session with new cover art
-        updateMediaMetadata(
-            currentStationName,
-            coverArtUri,
-            StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
-        )
+        publishTrack()
     }
 
     /**
@@ -2309,7 +2348,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         cancelSleepTimer()
         equalizerManager?.release()
         equalizerManager = null
+        currentStreamUrl = null
         stopStream()
+        dropArtwork()
         cancelSessionDeactivation()
         mediaSession?.apply {
             isActive = false
