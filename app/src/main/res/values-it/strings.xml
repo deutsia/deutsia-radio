@@ -616,6 +616,8 @@
     <string name="error_custom_proxy_not_configured">Proxy personalizzato non configurato. Configuralo nelle Impostazioni.</string>
     <string name="error_station_proxy_invalid">Il proxy di questa stazione non ha un host o una porta validi. Modifica la stazione per riprodurla.</string>
     <string name="notification_station_proxy_invalid">Proxy della stazione non configurato</string>
+    <string name="error_proxy_host_required">Inserisci l\'host del proxy</string>
+    <string name="error_proxy_port_invalid">Inserisci una porta da 1 a 65535</string>
     <string name="error_unsupported_codec">I flussi %1$s non sono supportati</string>
     <string name="error_playlist_unreadable">Impossibile leggere la playlist — la stazione potrebbe essere offline</string>
     <string name="error_station_geoblocked">Stazione bloccata nella tua regione (o da questo nodo di uscita)</string>

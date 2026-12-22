@@ -616,6 +616,8 @@
     <string name="error_custom_proxy_not_configured">Proxy personnalisé non configuré. Configurez-le dans les Paramètres.</string>
     <string name="error_station_proxy_invalid">Le proxy de cette station n\'a pas d\'hôte ou de port valide. Modifiez la station pour l\'écouter.</string>
     <string name="notification_station_proxy_invalid">Proxy de la station non configuré</string>
+    <string name="error_proxy_host_required">Saisissez l\'hôte du proxy</string>
+    <string name="error_proxy_port_invalid">Saisissez un port de 1 à 65535</string>
     <string name="error_unsupported_codec">Les flux %1$s ne sont pas pris en charge</string>
     <string name="error_playlist_unreadable">Impossible de lire la liste de lecture — la station est peut-être hors ligne</string>
     <string name="error_station_geoblocked">Station bloquée dans votre région (ou depuis ce nœud de sortie)</string>

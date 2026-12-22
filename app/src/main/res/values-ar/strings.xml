@@ -616,6 +616,8 @@
     <string name="error_custom_proxy_not_configured">البروكسي المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
     <string name="error_station_proxy_invalid">لا يحتوي بروكسي هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
     <string name="notification_station_proxy_invalid">بروكسي المحطة غير مُعدّ</string>
+    <string name="error_proxy_host_required">أدخل مضيف البروكسي</string>
+    <string name="error_proxy_port_invalid">أدخل منفذًا من 1 إلى 65535</string>
     <string name="error_unsupported_codec">بث %1$s غير مدعوم</string>
     <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل — قد تكون المحطة غير متصلة</string>
     <string name="error_station_geoblocked">المحطة محظورة في منطقتك (أو من عقدة الخروج هذه)</string>

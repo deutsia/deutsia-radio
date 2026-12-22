@@ -9,6 +9,7 @@ import android.widget.AutoCompleteTextView
 import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.DialogFragment
 import coil.load
@@ -23,6 +24,7 @@ import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.net.StreamRouter
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -317,10 +319,16 @@ class AddEditRadioDialog : DialogFragment() {
             }
         }
 
-        return MaterialAlertDialogBuilder(requireContext())
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(if (stationId == -1L) getString(R.string.dialog_add_station) else getString(R.string.dialog_edit_station))
             .setView(view)
-            .setPositiveButton(getString(R.string.button_save)) { _, _ ->
+            .setPositiveButton(getString(R.string.button_save), null)
+            .setNegativeButton(getString(R.string.button_cancel), null)
+            .create()
+
+        // Set here, not in the builder: that one closes the dialog whatever happens.
+        dialog.setOnShowListener {
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener save@{
                 val name = nameInput.text.toString()
                 val url = urlInput.text.toString()
                 val genre = genreInput.text.toString().ifEmpty { "Other" }
@@ -334,8 +342,28 @@ class AddEditRadioDialog : DialogFragment() {
                     else -> ProxyType.NONE
                 }
                 val useProxy = proxyType != ProxyType.NONE
-                val proxyHost = if (useProxy) proxyHostInput.text.toString() else ""
-                val proxyPort = if (useProxy) proxyPortInput.text.toString().toIntOrNull() ?: proxyType.getDefaultPort() else proxyType.getDefaultPort()
+                var proxyHost = if (useProxy) proxyHostInput.text.toString().trim() else ""
+                var proxyPort = if (useProxy) proxyPortInput.text.toString().toIntOrNull() ?: proxyType.getDefaultPort() else proxyType.getDefaultPort()
+                if (proxyType == ProxyType.TOR && proxySettingsContainer.visibility != View.VISIBLE) {
+                    // The fields are hidden because Tor integration is on, and hold the
+                    // I2P preset from the layout. Keep what the station had, if anything.
+                    val saved = stationToEdit?.takeIf {
+                        it.getProxyTypeEnum() == ProxyType.TOR && it.proxyHost.isNotBlank() &&
+                            it.proxyPort in 1..65535 && !StreamRouter.isI2PPreset(it.proxyHost, it.proxyPort)
+                    }
+                    proxyHost = saved?.proxyHost ?: ProxyType.TOR.getDefaultHost()
+                    proxyPort = saved?.proxyPort ?: ProxyType.TOR.getDefaultPort()
+                }
+                if (proxyType == ProxyType.CUSTOM) {
+                    // Without these the station could never be played.
+                    proxyHostInput.error = if (proxyHost.isEmpty()) getString(R.string.error_proxy_host_required) else null
+                    proxyPortInput.error = if (proxyPort !in 1..65535) getString(R.string.error_proxy_port_invalid) else null
+                    val invalid = listOf(proxyHostInput, proxyPortInput).firstOrNull { it.error != null }
+                    if (invalid != null) {
+                        invalid.requestFocus()
+                        return@save
+                    }
+                }
 
                 // Get custom proxy fields
                 val customProxyProtocol = if (proxyType == ProxyType.CUSTOM) {
@@ -418,9 +446,10 @@ class AddEditRadioDialog : DialogFragment() {
 
                     onSaveCallback?.invoke(station)
                 }
+                dialog.dismiss()
             }
-            .setNegativeButton(getString(R.string.button_cancel), null)
-            .create()
+        }
+        return dialog
     }
 
     private fun updateImagePreview(uri: String) {

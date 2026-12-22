@@ -621,6 +621,8 @@
     <string name="error_custom_proxy_not_configured">Proxy personalizado no configurado. Configúralo en Ajustes.</string>
     <string name="error_station_proxy_invalid">El proxy de esta emisora no tiene un host o puerto válido. Edita la emisora para reproducirla.</string>
     <string name="notification_station_proxy_invalid">Proxy de la emisora no configurado</string>
+    <string name="error_proxy_host_required">Introduce el host del proxy</string>
+    <string name="error_proxy_port_invalid">Introduce un puerto del 1 al 65535</string>
     <string name="error_unsupported_codec">Los flujos %1$s no son compatibles</string>
     <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción — la emisora puede estar fuera de línea</string>
     <string name="error_station_geoblocked">Emisora bloqueada en tu región (o desde este nodo de salida)</string>

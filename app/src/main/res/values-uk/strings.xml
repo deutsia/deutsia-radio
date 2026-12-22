@@ -617,6 +617,8 @@
     <string name="error_custom_proxy_not_configured">Користувацький проксі не налаштовано. Налаштуйте його в Налаштуваннях.</string>
     <string name="error_station_proxy_invalid">Проксі цієї станції не має правильного хоста або порту. Змініть станцію, щоб слухати її.</string>
     <string name="notification_station_proxy_invalid">Проксі станції не налаштовано</string>
+    <string name="error_proxy_host_required">Введіть хост проксі</string>
+    <string name="error_proxy_port_invalid">Введіть порт від 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не підтримуються</string>
     <string name="error_playlist_unreadable">Не вдалося прочитати плейлист — станція може бути офлайн</string>
     <string name="error_station_geoblocked">Станцію заблоковано у вашому регіоні (або з цього вихідного вузла)</string>

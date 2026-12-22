@@ -609,6 +609,8 @@
     <string name="error_custom_proxy_not_configured">Benutzerdefinierter Proxy nicht konfiguriert. Konfigurieren Sie ihn in den Einstellungen.</string>
     <string name="error_station_proxy_invalid">Der Proxy dieses Radiosenders hat keinen gültigen Host oder Port. Bearbeiten Sie den Sender, um ihn abzuspielen.</string>
     <string name="notification_station_proxy_invalid">Proxy des Senders nicht konfiguriert</string>
+    <string name="error_proxy_host_required">Geben Sie den Proxy-Host ein</string>
+    <string name="error_proxy_port_invalid">Geben Sie einen Port von 1 bis 65535 ein</string>
     <string name="error_unsupported_codec">%1$s-Streams werden nicht unterstützt</string>
     <string name="error_playlist_unreadable">Playlist konnte nicht gelesen werden – Sender möglicherweise offline</string>
     <string name="error_station_geoblocked">Sender in Ihrer Region blockiert (oder von diesem Exit-Node)</string>

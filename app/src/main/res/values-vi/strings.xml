@@ -617,6 +617,8 @@
     <string name="error_custom_proxy_not_configured">Proxy tùy chỉnh chưa được cấu hình. Cấu hình trong Cài đặt.</string>
     <string name="error_station_proxy_invalid">Proxy của đài này không có máy chủ hoặc cổng hợp lệ. Hãy chỉnh sửa đài để phát.</string>
     <string name="notification_station_proxy_invalid">Proxy của đài chưa được cấu hình</string>
+    <string name="error_proxy_host_required">Nhập máy chủ proxy</string>
+    <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
     <string name="error_playlist_unreadable">Không thể đọc danh sách phát — đài có thể đang ngoại tuyến</string>
     <string name="error_station_geoblocked">Đài bị chặn tại khu vực của bạn (hoặc từ nút thoát này)</string>
