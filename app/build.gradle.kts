@@ -42,6 +42,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the real app and never touches its stations. The name is in the debug manifest.
+            applicationIdSuffix = ".test"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true

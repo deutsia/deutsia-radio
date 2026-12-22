@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <application>
+    <application
+        android:label="Deutsia Test"
+        tools:replace="android:label">
         <!-- Its own launcher entry, so that the dial can be tried on a phone without a computer. -->
         <activity
             android:name=".ui.trial.DialTrialActivity"
@@ -16,7 +19,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio/.ui.gallery.GalleryActivity -->
+        <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.gallery.GalleryActivity -->
         <activity
             android:name=".ui.gallery.GalleryActivity"
             android:exported="true"

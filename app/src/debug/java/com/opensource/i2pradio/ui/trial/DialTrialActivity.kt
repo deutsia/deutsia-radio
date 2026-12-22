@@ -19,7 +19,7 @@ import kotlinx.coroutines.delay
 /**
  * The dial and the player round it with invented stations, to find out whether people can turn it.
  *
- * adb shell am start -n com.opensource.i2pradio/.ui.trial.DialTrialActivity
+ * adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.trial.DialTrialActivity
  *   --ei count 5|38|200 --ei station 1.. --es phase playing|connecting|stopped|blocked|i2p_down|nothing
  *   --ez dark true --ez hint false --ez hold true (hold: stay connecting, keep the question)
  */
