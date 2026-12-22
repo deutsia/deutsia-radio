@@ -9,6 +9,7 @@ import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
@@ -366,12 +367,10 @@ class RadioStatesTest {
     fun skippingStoresTheNextStation() = runBlocking(Dispatchers.Default) {
         val log = launch(Dispatchers.Main.immediate) { states.playback.collect {} }
         val library = RadioRepository(context)
-        val order = PreferencesHelper.getSortOrder(context)
-        val genre = PreferencesHelper.getGenreFilter(context)
+        val view = PreferencesHelper.getLibraryView(context)
         val ids = listOf("First", "Second").map { library.insertStation(station.copy(id = 0, name = it, genre = "Skip test")) }
         try {
-            PreferencesHelper.setSortOrder(context, SortOrder.NAME.name)
-            PreferencesHelper.setGenreFilter(context, "Skip test")
+            PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf("Skip test"), sort = SortOrder.NAME))
             val first = library.getStationById(ids[0])!!
             PreferencesHelper.saveCurrentStation(context, first)
             send(PlayIntentFactory.play(context, first))
@@ -381,8 +380,7 @@ class RadioStatesTest {
             assertEquals("Skip test", next.station?.genre)
             assertEquals(ids[1], PreferencesHelper.getCurrentStation(context)?.id)
         } finally {
-            PreferencesHelper.setSortOrder(context, order)
-            PreferencesHelper.setGenreFilter(context, genre)
+            PreferencesHelper.setLibraryView(context, view)
             library.deleteStationsByIds(ids)
             log.cancel()
         }

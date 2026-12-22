@@ -1,0 +1,133 @@
+package com.opensource.i2pradio.ui.library
+
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyAuthType
+import com.opensource.i2pradio.data.ProxyProtocol
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioStation
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class StationFormTest {
+    private val saved = RadioStation(
+        id = 9, name = "One", streamUrl = "https://one.example/live", genre = "Jazz", isLiked = true, isPreset = true, displayOrder = 4,
+        lastPlayedAt = 77, addedTimestamp = 5, radioBrowserUuid = "u", source = "RADIOBROWSER", codec = "MP3", bitrate = 128, codecHint = "MP3",
+        hlsHint = true, country = "Ireland"
+    )
+    private val proxied = saved.copy(
+        useProxy = true, proxyType = "CUSTOM", proxyHost = "10.0.0.1", proxyPort = 1080, customProxyProtocol = "SOCKS5",
+        proxyUsername = "me", proxyPassword = "x", proxyAuthType = "DIGEST", proxyConnectionTimeout = 60
+    )
+
+    @Test
+    fun `nothing changes without a change`() {
+        for (station in listOf(saved.copy(proxyPort = 0), proxied, saved.copy(genre = "Other", proxyPort = 0))) {
+            assertEquals(station, StationForm.of(station, "").applyTo(station, torOfApp = false))
+        }
+    }
+
+    @Test
+    fun `an edit keeps the heart, the place and the history`() {
+        val form = StationForm.of(saved, "").copy(name = " Two ", genre = " ")
+        val liked = saved.copy(isLiked = false, displayOrder = 1)
+        val two = form.applyTo(liked, false)
+        assertEquals("Two", two.name)
+        assertEquals("Other", two.genre)
+        assertEquals("As it is now, not as it was", liked.isLiked to 1, two.isLiked to two.displayOrder)
+        assertEquals(77L, two.lastPlayedAt)
+        assertEquals("u", two.radioBrowserUuid)
+        assertTrue(two.hlsHint)
+    }
+
+    @Test
+    fun `another address voids what is known about the stream`() {
+        val moved = StationForm.of(saved, "").withAddress("https://two.example/aac").applyTo(saved, false)
+        assertFalse(moved.hlsHint)
+        assertEquals("" to "", moved.codecHint to moved.codec)
+        assertEquals(0, moved.bitrate)
+        assertEquals("Ireland", moved.country)
+    }
+
+    @Test
+    fun `the address picks its network, and the user may pick another`() {
+        val i2p = StationForm(name = "G").withAddress("http://garlic.i2p/live")
+        assertEquals(ProxyType.I2P, i2p.way)
+        assertEquals("127.0.0.1" to "4444", i2p.host to i2p.port)
+        i2p.applyTo(null, false).run {
+            assertEquals("I2P", proxyType)
+            assertTrue(useProxy)
+        }
+        val tor = i2p.withAddress("http://abc.onion/live")
+        assertEquals(ProxyType.TOR to "9050", tor.way to tor.port)
+        assertEquals(ProxyType.NONE to "", tor.withAddress("http://a.example").let { it.way to it.port })
+        assertFalse(tor.cannotOpen)
+        assertTrue(tor.choose(ProxyType.I2P).cannotOpen)
+        assertFalse(StationForm(address = "http://a.example").choose(ProxyType.I2P).cannotOpen)
+    }
+
+    @Test
+    fun `a station that goes through Tor stays there with an ordinary address`() {
+        val station = saved.copy(streamUrl = "http://abc.onion/live", useProxy = true, proxyType = "TOR", proxyHost = "127.0.0.1", proxyPort = 9150)
+        val moved = StationForm.of(station, "").withAddress("https://a.example/live").applyTo(station, false)
+        assertEquals("TOR", moved.proxyType)
+        assertEquals(9150, moved.proxyPort)
+    }
+
+    @Test
+    fun `Tor never gets the proxy of I2P, and keeps its own while the app runs Tor`() {
+        val broken = saved.copy(useProxy = true, proxyType = "TOR", proxyHost = "127.0.0.1", proxyPort = 4444)
+        assertEquals(9050, StationForm.of(broken, "").applyTo(broken, false).proxyPort)
+        val own = broken.copy(proxyHost = "10.0.0.2", proxyPort = 9150)
+        val form = StationForm.of(own, "").copy(host = "", port = "")
+        assertEquals("10.0.0.2" to 9150, form.applyTo(own, torOfApp = true).run { proxyHost to proxyPort })
+        assertEquals(emptyMap<FormField, Int>(), form.errors(torOfApp = true))
+    }
+
+    @Test
+    fun `the proxy of one way is not taken along to another`() {
+        val form = StationForm.of(proxied, "secret")
+        assertEquals("127.0.0.1" to "9050", form.choose(ProxyType.TOR).let { it.host to it.port })
+        val none = form.choose(null).applyTo(proxied, false)
+        assertEquals(listOf("NONE", "", "", "NONE", "HTTP"), listOf(none.proxyType, none.proxyHost, none.proxyUsername, none.proxyAuthType, none.customProxyProtocol))
+        assertFalse(none.useProxy)
+        assertEquals("" to "8080", form.choose(ProxyType.TOR).choose(ProxyType.CUSTOM).let { it.host to it.port })
+    }
+
+    @Test
+    fun `everything that is wrong is found`() {
+        assertEquals(
+            mapOf(FormField.NAME to R.string.edit_name_missing, FormField.ADDRESS to R.string.edit_address_missing), StationForm().errors(false)
+        )
+        assertEquals(mapOf(FormField.ADDRESS to R.string.edit_address_invalid), StationForm(name = "A", address = "a.example/live").errors(false))
+        assertEquals(mapOf(FormField.ADDRESS to R.string.edit_address_invalid), StationForm(name = "A", address = "http://").errors(false))
+        val proxy = StationForm(name = "A", address = "http://a.example").choose(ProxyType.CUSTOM)
+        assertEquals(mapOf(FormField.HOST to R.string.error_proxy_host_required), proxy.errors(false))
+        for (port in listOf("", "0", "65536", "x")) {
+            assertEquals(mapOf(FormField.PORT to R.string.error_proxy_port_invalid), proxy.copy(host = "h", port = port).errors(false))
+        }
+        assertEquals(emptyMap<FormField, Int>(), proxy.copy(host = "h", port = "65535").errors(false))
+    }
+
+    @Test
+    fun `a cover is only asked for openly when that shows nothing new`() {
+        val form = StationForm.of(saved, "")
+        assertFalse(form.hidesCover)
+        assertTrue("the user may be on the way to a hidden address", form.withAddress("https://one.example/liv").hidesCover)
+        assertTrue(form.choose(ProxyType.TOR).hidesCover)
+        assertTrue(StationForm().hidesCover)
+        assertTrue(StationForm.of(saved.copy(streamUrl = "http://abc.onion/"), "").withAddress("https://one.example").hidesCover)
+    }
+
+    @Test
+    fun `the saved state holds everything but the password`() {
+        val form = StationForm.of(proxied, "secret").copy(name = "Other name")
+        assertFalse(form.saved().any { "secret" in it })
+        assertFalse("secret" in form.toString())
+        assertEquals(form.copy(password = null), StationForm.restored(form.saved()))
+        assertNull(StationForm.restored(listOf("1", "x")))
+        assertEquals(ProxyProtocol.SOCKS5 to ProxyAuthType.DIGEST, StationForm.restored(form.saved())!!.let { it.protocol to it.auth })
+    }
+}

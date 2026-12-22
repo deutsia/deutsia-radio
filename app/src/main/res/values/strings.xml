@@ -24,38 +24,19 @@
     <string name="sort_default">Default</string>
     <string name="sort_name">Name</string>
     <string name="sort_recent">Recent</string>
-    <string name="sort_liked">Liked</string>
     <string name="sort_genre">Genre</string>
-    <string name="sort_custom">Custom queue</string>
-    <string name="menu_move_up">Move up</string>
-    <string name="menu_move_down">Move down</string>
-    <string name="custom_order_hint_title">Custom queue</string>
-    <string name="custom_order_hint_message">Stations play in the order you arrange here, and you can skip through them from the notification, lockscreen, and Android Auto. Press and hold a station — or drag the grip handle — to move it. Your order is saved automatically.</string>
-    <string name="button_got_it">Got it</string>
 
     <!-- Search -->
-    <string name="search_stations">Search library</string>
     <string name="search_countries">Search countries…</string>
     <string name="search_genres">Search genres…</string>
 
     <!-- Genre filter -->
-    <string name="genre_all">All Genres</string>
-    <string name="filter_by_genre">Filter by Genre</string>
 
     <!-- Manage genres -->
     <string name="manage_genres">Manage genres</string>
     <string name="manage_genres_empty">You don\'t have any custom genres to manage yet. Genres are added when you set them on a station.</string>
-    <string name="manage_genres_selected_count">%1$d selected</string>
-    <string name="genre_action_rename">Rename</string>
-    <string name="genre_action_delete">Delete</string>
     <string name="genre_rename_title">Rename genre</string>
-    <string name="genre_delete_confirm_title">Delete genre?</string>
-    <string name="genre_delete_confirm_message">Move %2$d station(s) using \"%1$s\" to Other? The genre will be removed from the list.</string>
     <string name="genres_delete_selected_title">Delete genres?</string>
-    <string name="genres_delete_selected_message">Move all stations from %1$d genre(s) to Other? The genres will be removed from the list.</string>
-    <string name="genre_deleted_toast">Deleted genre \"%1$s\"</string>
-    <string name="genres_deleted_toast">Deleted %1$d genre(s)</string>
-    <string name="genre_renamed_toast">Genre renamed</string>
 
     <!-- Genre Names -->
     <string name="genre_alternative">Alternative</string>
@@ -170,13 +151,8 @@
     <string name="recording_directory_updated">Recording directory updated</string>
 
     <!-- Dialog Titles and Buttons -->
-    <string name="dialog_add_station">Add Radio Station</string>
-    <string name="dialog_edit_station">Edit Radio Station</string>
-    <string name="dialog_sort_stations">Sort Stations</string>
-    <string name="dialog_delete_stations">Delete stations</string>
     <string name="button_save">Save</string>
     <string name="button_edit">Edit</string>
-    <string name="button_select_all">Select All</string>
     <string name="button_cancel">Cancel</string>
     <string name="button_close">Close</string>
     <string name="button_import">Import</string>
@@ -190,7 +166,6 @@
     <string name="button_start">Start</string>
     <string name="button_test_connection">Test Connection</string>
     <string name="hint_test_connection_disclaimer">Note: Testing will connect to httpbin.org via your proxy</string>
-    <string name="button_choose_image">Choose Image</string>
     <string name="button_clear">Clear</string>
 
     <!-- Settings - Appearance -->
@@ -389,17 +364,9 @@
     <string name="tor_control_button_install_lite">Install InviZible Lite</string>
 
     <!-- Add/Edit Radio Dialog -->
-    <string name="add_edit_tor_info">Using embedded Tor - no proxy config needed</string>
-    <string name="add_edit_authentication_optional">Authentication (Optional)</string>
-    <string name="add_edit_advanced_options">Advanced Options</string>
-    <string name="add_edit_cover_art">Cover Art</string>
-    <string name="add_edit_or_enter_url">Or enter image URL</string>
 
     <!-- Input Hints -->
-    <string name="hint_station_name">Station Name</string>
-    <string name="hint_stream_url">Stream URL</string>
     <string name="hint_genre">Genre</string>
-    <string name="hint_proxy_type">Proxy Type</string>
     <string name="hint_proxy_host">Proxy Host</string>
     <string name="hint_proxy_port">Proxy Port</string>
     <string name="hint_protocol">Protocol</string>
@@ -407,14 +374,11 @@
     <string name="hint_password_optional">Password (optional)</string>
     <string name="hint_auth_method">Auth Method</string>
     <string name="hint_connection_timeout">Connection Timeout (seconds)</string>
-    <string name="hint_cover_art_url">Cover Art URL (optional)</string>
     <string name="hint_username_optional_caps">Username (Optional)</string>
     <string name="hint_password_optional_caps">Password (Optional)</string>
     <string name="hint_auth_type">Authentication Type</string>
 
     <!-- Default Values -->
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">None</string>
     <string name="default_timeout">30</string>
@@ -463,9 +427,6 @@
     <!-- AddEditRadioDialog Default Values -->
     <string name="default_genre_other">Other</string>
     <string name="default_proxy_none">None</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Custom</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
@@ -473,8 +434,6 @@
     <string name="warning_socks4_dns_limitation">SOCKS4 does not support remote DNS resolution. DNS queries may be resolved locally, which could reveal the domains you access to your ISP. Consider using SOCKS5 for better privacy.</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     <!-- Security & Privacy -->
     <string name="settings_security_privacy">Security &amp; Privacy</string>
@@ -536,16 +495,10 @@
 
     <!-- Delete Confirmation Dialog -->
     <string name="delete_stations_message">Are you sure you want to delete %1$d station%2$s?</string>
-    <string name="delete_stations_message_single">Are you sure you want to delete %d station?</string>
-    <string name="delete_stations_message_plural">Are you sure you want to delete %d stations?</string>
     <string name="button_delete">Delete</string>
     <string name="deleted_stations_message">Deleted %1$d station%2$s</string>
-    <string name="deleted_stations_message_single">Deleted %d station</string>
-    <string name="deleted_stations_message_plural">Deleted %d stations</string>
 
     <!-- Proxy Type Labels -->
-    <string name="proxy_label_i2p">• I2P</string>
-    <string name="proxy_label_tor">• Tor</string>
     <string name="proxy_label_custom">• Custom</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -588,10 +541,6 @@
 
     <!-- Import/Export Dialogs -->
     <string name="dialog_import_stations">Import Stations</string>
-    <string name="import_message">Select a file to import radio stations from.\n\nSupported formats:\n• CSV\n• JSON\n• M3U playlist\n• PLS playlist</string>
-    <string name="button_select_file">Select File</string>
-    <string name="import_curated_title">Add %s Stations</string>
-    <string name="import_curated_message">Add %1$d %2$s radio stations from the Radio Registry?\n\nThese stations are pre-configured with proxy settings and ready to use.</string>
     <string name="no_stations_found_in_list">No stations found in %s list</string>
     <string name="failed_to_import_stations">Failed to add %1$s stations: %2$s</string>
     <string name="failed_to_fetch_stations">Failed to fetch %s stations from server</string>
@@ -600,10 +549,7 @@
     <string name="dialog_import_failed">Import Failed</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Unknown</string>
-    <string name="found_stations_message">Found %1$d station(s) in %2$s format.\n\n</string>
-    <string name="warnings_header">Warnings:\n</string>
     <string name="more_warnings">• ...and %d more\n</string>
-    <string name="import_confirmation">Do you want to import these stations?</string>
     <string name="import_replace_existing">Replace existing stations</string>
     <string name="import_replace_hint">Clears your entire library before importing</string>
     <string name="import_replace_confirm_title">Replace all stations?</string>
@@ -682,19 +628,10 @@
     <string name="notification_playlist_unreadable">Couldn\'t read playlist</string>
 
     <!-- Empty State -->
-    <string name="empty_state_title">No Stations Found</string>
-    <string name="empty_state_message">Tune in by adding your first station.\nClick the button below.</string>
-    <string name="empty_state_add_button">Add New Station</string>
 
     <!-- Content Descriptions (Accessibility) -->
-    <string name="cd_add_radio_station">Add Radio Station</string>
-    <string name="cd_embedded_tor">Embedded Tor</string>
-    <string name="cd_cover_art_preview">Cover art preview</string>
     <string name="cd_custom_proxy_status">Custom proxy status</string>
-    <string name="cd_like">Like</string>
     <string name="cd_volume">Volume</string>
-    <string name="cd_more_options">More options</string>
-    <string name="cd_drag_handle">Drag to reorder</string>
     <string name="cd_tor_status">Tor status</string>
     <string name="cd_bandwidth_icon">Bandwidth icon</string>
     <string name="cd_like_station">Like station</string>

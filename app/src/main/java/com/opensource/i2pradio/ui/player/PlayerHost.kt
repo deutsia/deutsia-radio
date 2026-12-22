@@ -36,11 +36,11 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.data.StationSource
 import com.opensource.i2pradio.recording.RecordingStorage
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.LogoColors
@@ -205,7 +205,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     }
 
     /** Taking the heart away never takes the station away. */
-    private fun like(station: RadioStation) {
+    fun like(station: RadioStation) {
         activity.lifecycleScope.launch {
             val done = withContext(Dispatchers.IO) {
                 unlessLocked {
@@ -290,10 +290,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         val station = playback.station
         LaunchedEffect(station, changes) {
             station?.let(viewModel::follow)
-            val sort = runCatching { SortOrder.valueOf(PreferencesHelper.getSortOrder(activity)) }.getOrDefault(SortOrder.DEFAULT)
-            val genre = PreferencesHelper.getGenreFilter(activity)
+            val view = LibraryChoice.get(activity)
             val (list, own) = withContext(Dispatchers.IO) {
-                unlessLocked { repository.getQueueStations(sort, genre) to station?.takeIf { it.id <= 0 }?.let { saved(it) } }
+                unlessLocked { repository.getQueueStations(view) to station?.takeIf { it.id <= 0 }?.let { saved(it) } }
             } ?: (emptyList<RadioStation>() to null)
             // From now on it is the saved one, with its heart and its neighbours.
             if (own != null) return@LaunchedEffect withContext(Dispatchers.Main.immediate) { viewModel.onStationSaved(own) }

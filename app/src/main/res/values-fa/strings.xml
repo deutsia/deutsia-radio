@@ -14,17 +14,13 @@
     <string name="sort_default">پیش‌فرض</string>
     <string name="sort_name">نام</string>
     <string name="sort_recent">اخیر</string>
-    <string name="sort_liked">پسندیده</string>
     <string name="sort_genre">ژانر</string>
 
     
-    <string name="search_stations">جستجوی کتابخانه</string>
     <string name="search_countries">جستجوی کشورها…</string>
     <string name="search_genres">جستجوی ژانرها…</string>
 
     
-    <string name="genre_all">همه ژانرها</string>
-    <string name="filter_by_genre">فیلتر بر اساس ژانر</string>
 
     
     <string name="genre_alternative">آلترناتیو</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">پوشه ضبط به‌روزرسانی شد</string>
 
     
-    <string name="dialog_add_station">افزودن ایستگاه رادیویی</string>
-    <string name="dialog_edit_station">ویرایش ایستگاه رادیویی</string>
-    <string name="dialog_sort_stations">مرتب‌سازی ایستگاه‌ها</string>
-    <string name="dialog_delete_stations">حذف ایستگاه‌ها</string>
     <string name="button_save">ذخیره</string>
     <string name="button_edit">ویرایش</string>
-    <string name="button_select_all">انتخاب همه</string>
     <string name="button_cancel">لغو</string>
     <string name="button_import">وارد کردن</string>
     <string name="button_export">خروجی گرفتن</string>
@@ -148,7 +139,6 @@
     <string name="button_start">شروع</string>
     <string name="button_test_connection">آزمایش اتصال</string>
     <string name="hint_test_connection_disclaimer">توجه: آزمایش از طریق پروکسی شما به httpbin.org متصل می‌شود</string>
-    <string name="button_choose_image">انتخاب تصویر</string>
     <string name="button_clear">پاک کردن</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">نصب InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">استفاده از Tor تعبیه شده - نیازی به پیکربندی پروکسی نیست</string>
-    <string name="add_edit_authentication_optional">احراز هویت (اختیاری)</string>
-    <string name="add_edit_advanced_options">گزینه‌های پیشرفته</string>
-    <string name="add_edit_cover_art">تصویر جلد</string>
-    <string name="add_edit_or_enter_url">یا URL تصویر را وارد کنید</string>
 
     
-    <string name="hint_station_name">نام ایستگاه</string>
-    <string name="hint_stream_url">URL جریان</string>
     <string name="hint_genre">ژانر</string>
-    <string name="hint_proxy_type">نوع پروکسی</string>
     <string name="hint_proxy_host">میزبان پروکسی</string>
     <string name="hint_proxy_port">پورت پروکسی</string>
     <string name="hint_protocol">پروتکل</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">رمز عبور (اختیاری)</string>
     <string name="hint_auth_method">روش احراز هویت</string>
     <string name="hint_connection_timeout">مهلت اتصال (ثانیه)</string>
-    <string name="hint_cover_art_url">URL تصویر جلد (اختیاری)</string>
     <string name="hint_username_optional_caps">نام کاربری (اختیاری)</string>
     <string name="hint_password_optional_caps">رمز عبور (اختیاری)</string>
     <string name="hint_auth_type">نوع احراز هویت</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">هیچ</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">سایر</string>
     <string name="default_proxy_none">هیچ</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">سفارشی</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">پایه</string>
     <string name="default_auth_digest">خلاصه</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">امنیت و حریم خصوصی</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">آیا مطمئن هستید که می‌خواهید %1$d ایستگاه%2$s را حذف کنید؟</string>
-    <string name="delete_stations_message_single">آیا مطمئن هستید که می‌خواهید %d ایستگاه را حذف کنید؟</string>
-    <string name="delete_stations_message_plural">آیا مطمئن هستید که می‌خواهید %d ایستگاه را حذف کنید؟</string>
     <string name="button_delete">حذف</string>
     <string name="deleted_stations_message">%1$d ایستگاه%2$s حذف شد</string>
-    <string name="deleted_stations_message_single">%d ایستگاه حذف شد</string>
-    <string name="deleted_stations_message_plural">%d ایستگاه حذف شد</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • سفارشی</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">وارد کردن ایستگاه‌ها</string>
-    <string name="import_message">یک فایل برای وارد کردن ایستگاه‌های رادیویی انتخاب کنید.\n\nفرمت‌های پشتیبانی شده:\n• CSV\n• JSON\n• فهرست پخش M3U\n• فهرست پخش PLS</string>
-    <string name="button_select_file">انتخاب فایل</string>
-    <string name="import_curated_title">وارد کردن ایستگاه‌های %s</string>
-    <string name="import_curated_message">وارد کردن %1$d ایستگاه رادیویی %2$s منتخب؟\n\nاین ایستگاه‌ها از قبل با تنظیمات پروکسی پیکربندی شده و آماده استفاده هستند.</string>
     <string name="no_stations_found_in_list">هیچ ایستگاهی در فهرست %s یافت نشد</string>
     <string name="failed_to_import_stations">وارد کردن ایستگاه‌های %1$s ناموفق بود: %2$s</string>
     <string name="dialog_export_stations_title">صادر کردن ایستگاه‌ها</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">وارد کردن ناموفق</string>
     <string name="button_ok">باشه</string>
     <string name="format_unknown">ناشناخته</string>
-    <string name="found_stations_message">%1$d ایستگاه در فرمت %2$s یافت شد.\n\n</string>
-    <string name="warnings_header">هشدارها:\n</string>
     <string name="more_warnings">• ...و %d مورد دیگر\n</string>
-    <string name="import_confirmation">آیا می‌خواهید این ایستگاه‌ها را وارد کنید؟</string>
     <string name="import_replace_existing">جایگزینی ایستگاه‌های موجود</string>
     <string name="import_replace_hint">قبل از وارد کردن، تمام کتابخانه شما را پاک می‌کند</string>
     <string name="import_replace_confirm_title">جایگزینی همه ایستگاه‌ها؟</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">ایستگاهی یافت نشد</string>
-    <string name="empty_state_message">با افزودن اولین ایستگاه خود شروع کنید.\nروی دکمه زیر کلیک کنید.</string>
-    <string name="empty_state_add_button">افزودن ایستگاه جدید</string>
 
     
     <string name="error_stream_failed">اتصال به پخش ناموفق بود</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">خواندن پلی‌لیست ممکن نشد</string>
 
     
-    <string name="cd_add_radio_station">افزودن ایستگاه رادیویی</string>
-    <string name="cd_embedded_tor">Tor تعبیه شده</string>
-    <string name="cd_cover_art_preview">پیش‌نمایش تصویر جلد</string>
     <string name="cd_custom_proxy_status">وضعیت پروکسی سفارشی</string>
-    <string name="cd_like">پسندیدن</string>
     <string name="cd_volume">صدا</string>
-    <string name="cd_more_options">گزینه‌های بیشتر</string>
     <string name="cd_tor_status">وضعیت Tor</string>
     <string name="cd_bandwidth_icon">آیکون پهنای باند</string>
     <string name="cd_like_station">افزودن ایستگاه به علاقه‌مندی‌ها</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">رادیو حریم خصوصی</string>
     <string name="browse_privacy_only_message">API رادیو براوزر غیرفعال است. فقط ایستگاه‌های Tor و I2P نمایش داده می‌شوند.</string>
     <string name="button_close">بستن</string>
-    <string name="button_got_it">متوجه شدم</string>
-    <string name="cd_drag_handle">برای مرتب‌سازی بکشید</string>
-    <string name="custom_order_hint_message">ایستگاه‌ها به ترتیبی که اینجا مرتب می‌کنید پخش می‌شوند و می‌توانید از طریق اعلان، صفحه قفل و Android Auto بین آن‌ها جابه‌جا شوید. برای جابه‌جایی یک ایستگاه، آن را نگه دارید — یا دستگیره را بکشید. ترتیب شما به‌طور خودکار ذخیره می‌شود.</string>
-    <string name="custom_order_hint_title">صف سفارشی</string>
     <string name="error_import_image_failed">وارد کردن تصویر ممکن نشد</string>
-    <string name="genre_action_delete">حذف</string>
-    <string name="genre_action_rename">تغییر نام</string>
-    <string name="genre_delete_confirm_message">%2$d ایستگاه با «%1$s» به دیگر منتقل شود؟ این ژانر از فهرست حذف خواهد شد.</string>
-    <string name="genre_delete_confirm_title">ژانر حذف شود؟</string>
-    <string name="genre_deleted_toast">ژانر «%1$s» حذف شد</string>
     <string name="genre_rename_title">تغییر نام ژانر</string>
-    <string name="genre_renamed_toast">نام ژانر تغییر کرد</string>
-    <string name="genres_delete_selected_message">همه ایستگاه‌های %1$d ژانر به دیگر منتقل شوند؟ ژانرها از فهرست حذف خواهند شد.</string>
     <string name="genres_delete_selected_title">ژانرها حذف شوند؟</string>
-    <string name="genres_deleted_toast">%1$d ژانر حذف شد</string>
     <string name="manage_genres">مدیریت ژانرها</string>
     <string name="manage_genres_empty">هنوز هیچ ژانر سفارشی برای مدیریت ندارید. ژانرها هنگامی افزوده می‌شوند که آن‌ها را روی یک ایستگاه تنظیم کنید.</string>
-    <string name="manage_genres_selected_count">%1$d انتخاب شد</string>
-    <string name="menu_move_down">انتقال به پایین</string>
-    <string name="menu_move_up">انتقال به بالا</string>
     <string name="notification_action_next">بعدی</string>
     <string name="notification_action_previous">قبلی</string>
     <string name="settings_auto_reconnect">اتصال مجدد خودکار</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">دقیقه</string>
     <string name="settings_sleep_timer_remaining">%1$s باقی‌مانده</string>
     <string name="sleep_timer_cancelled">تایمر خواب لغو شد</string>
-    <string name="sort_custom">صف سفارشی</string>
 </resources>

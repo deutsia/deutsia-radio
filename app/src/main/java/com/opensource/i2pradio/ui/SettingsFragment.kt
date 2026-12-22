@@ -33,19 +33,16 @@ import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
 import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
-import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.radioregistry.RadioRegistryRepository
-import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamHttpClient
@@ -60,9 +57,6 @@ import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import com.opensource.i2pradio.utils.PasswordHashUtil
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -99,7 +93,6 @@ class SettingsFragment : Fragment(), Place {
     private var exportStationsButton: MaterialButton? = null
     private var i2pStationsDescription: TextView? = null
     private var torStationsDescription: TextView? = null
-    private lateinit var repository: RadioRepository
     private var isResettingEncryptionSwitch = false
 
     // Custom Proxy UI elements
@@ -140,29 +133,12 @@ class SettingsFragment : Fragment(), Place {
     private var torCard: View? = null
     private var settingsScrollView: android.widget.ScrollView? = null
 
-    // Radio Registry API repository for fetching I2P/Tor stations
-    private val registryRepository: RadioRegistryRepository by lazy {
-        RadioRegistryRepository(requireContext())
-    }
-
-    // Temporary cache for pending station imports (cleared after use)
-    private var pendingImportStations: List<RadioStation>? = null
-
     // Bandwidth update broadcast receiver
     private val bandwidthUpdateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == PreferencesHelper.BROADCAST_BANDWIDTH_UPDATED) {
                 updateBandwidthDisplay()
             }
-        }
-    }
-
-    // Import file picker launcher
-    private val importFileLauncher = registerForActivityResult(
-        ActivityResultContracts.OpenDocument()
-    ) { uri ->
-        uri?.let { selectedUri ->
-            importStationsFromUri(selectedUri)
         }
     }
 
@@ -522,7 +498,6 @@ class SettingsFragment : Fragment(), Place {
         }
 
         // Import/Export stations
-        repository = RadioRepository(requireContext())
         importStationsButton = view.findViewById(R.id.importStationsButton)
         importI2pStationsButton = view.findViewById(R.id.importI2pStationsButton)
         importTorStationsButton = view.findViewById(R.id.importTorStationsButton)
@@ -530,22 +505,17 @@ class SettingsFragment : Fragment(), Place {
         i2pStationsDescription = view.findViewById(R.id.i2pStationsDescription)
         torStationsDescription = view.findViewById(R.id.torStationsDescription)
 
-        // Clear any leftover cached stations from the old caching system
-        lifecycleScope.launch(Dispatchers.IO) {
-            repository.clearUnlikedCachedStations()
-        }
-
         // Update station counts dynamically
         updateStationCounts()
 
         importStationsButton?.setOnClickListener {
-            showImportDialog()
+            (activity as? MainActivity)?.importFile()
         }
         importI2pStationsButton?.setOnClickListener {
-            showImportCuratedListDialog("i2p")
+            (activity as? MainActivity)?.importNetwork(Network.I2P)
         }
         importTorStationsButton?.setOnClickListener {
-            showImportCuratedListDialog("tor")
+            (activity as? MainActivity)?.importNetwork(Network.TOR)
         }
         exportStationsButton?.setOnClickListener {
             showExportDialog()
@@ -1531,121 +1501,6 @@ class SettingsFragment : Fragment(), Place {
         torStationsDescription?.text = getString(R.string.settings_add_tor_stations_description_generic)
     }
 
-    private fun showImportDialog() {
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.dialog_import_stations))
-            .setMessage(getString(R.string.import_message))
-            .setPositiveButton(getString(R.string.button_select_file)) { _, _ ->
-                importFileLauncher.launch(arrayOf(
-                    "text/csv",
-                    "text/comma-separated-values",
-                    "application/json",
-                    "audio/x-mpegurl",
-                    "audio/mpegurl",
-                    "audio/x-scpls",
-                    "*/*"
-                ))
-            }
-            .setNegativeButton(getString(R.string.button_cancel), null)
-            .show()
-    }
-
-    /**
-     * Show import dialog for curated I2P/Tor station lists.
-     * Fetches stations from the API and caches them for the import step.
-     */
-    private fun showImportCuratedListDialog(type: String) {
-        val networkName = when (type) {
-            "i2p" -> "I2P"
-            "tor" -> "Tor"
-            else -> return
-        }
-
-        val context = requireContext()
-
-        // Clear any previous pending import
-        pendingImportStations = null
-
-        lifecycleScope.launch(Dispatchers.IO) {
-            // Fetch all stations from API (using bulk download endpoint including dead stations)
-            val apiResult = try {
-                when (type) {
-                    "tor" -> registryRepository.downloadAllTorStations()
-                    "i2p" -> registryRepository.downloadAllI2pStations()
-                    else -> null
-                }
-            } catch (e: Exception) {
-                RadioRegistryResult.Error(e.message ?: "Unknown error", e)
-            }
-
-            withContext(Dispatchers.Main) {
-                if (!isAdded) return@withContext
-
-                when (apiResult) {
-                    is RadioRegistryResult.Success -> {
-                        val stations = apiResult.data.map { it.toRadioStation() }
-
-                        if (stations.isEmpty()) {
-                            if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                                Toast.makeText(
-                                    context,
-                                    getString(R.string.no_stations_found_in_list, networkName),
-                                    Toast.LENGTH_SHORT
-                                ).show()
-                            }
-                            return@withContext
-                        }
-
-                        // Cache stations for the import step
-                        pendingImportStations = stations
-
-                        MaterialAlertDialogBuilder(context)
-                            .setTitle(getString(R.string.import_curated_title, networkName))
-                            .setMessage(getString(R.string.import_curated_message, stations.size, networkName))
-                            .setPositiveButton(getString(R.string.button_import)) { _, _ ->
-                                performPendingImport(networkName)
-                            }
-                            .setNegativeButton(getString(R.string.button_cancel)) { _, _ ->
-                                pendingImportStations = null
-                            }
-                            .setOnCancelListener {
-                                pendingImportStations = null
-                            }
-                            .show()
-                    }
-                    is RadioRegistryResult.Error -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                            Toast.makeText(
-                                context,
-                                getString(R.string.failed_to_fetch_stations, networkName),
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                    }
-                    else -> {
-                        // Loading state - shouldn't happen in this flow
-                    }
-                }
-            }
-        }
-    }
-
-    /**
-     * Import the cached pending stations to the user's library.
-     * Uses stations fetched in showImportCuratedListDialog to avoid refetching.
-     */
-    private fun performPendingImport(networkName: String) {
-        val stations = pendingImportStations
-        if (stations.isNullOrEmpty()) {
-            return
-        }
-
-        // Clear the cache immediately
-        pendingImportStations = null
-
-        performImport(stations)
-    }
-
     private fun showExportDialog() {
         val formats = StationImportExport.FileFormat.values()
         val formatNames = formats.map { it.displayName }.toTypedArray()
@@ -1657,138 +1512,6 @@ class SettingsFragment : Fragment(), Place {
             }
             .setNegativeButton(getString(R.string.button_cancel), null)
             .show()
-    }
-
-    private fun importStationsFromUri(uri: Uri) {
-        // Capture context early to avoid crashes if Fragment is destroyed during async operation
-        val context = requireContext()
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val result = StationImportExport.importFromUri(context, uri)
-
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (result.stations.isEmpty()) {
-                        val errorMsg = if (result.errors.isNotEmpty()) {
-                            result.errors.joinToString("\n")
-                        } else {
-                            getString(R.string.no_stations_found_in_list, "file")
-                        }
-                        MaterialAlertDialogBuilder(requireContext())
-                            .setTitle(getString(R.string.dialog_import_failed))
-                            .setMessage(errorMsg)
-                            .setPositiveButton(android.R.string.ok, null)
-                            .show()
-                        return@withContext
-                    }
-
-                    // Show confirmation dialog
-                    val formatName = result.format?.displayName ?: "Unknown"
-                    val message = buildString {
-                        append(getString(R.string.found_stations_message, result.stations.size, formatName))
-                        if (result.errors.isNotEmpty()) {
-                            append(getString(R.string.warnings_header))
-                            result.errors.take(3).forEach { append("• $it\n") }
-                            if (result.errors.size > 3) {
-                                append(getString(R.string.more_warnings, result.errors.size - 3))
-                            }
-                            append("\n")
-                        }
-                        append(getString(R.string.import_confirmation))
-                    }
-
-                    showImportConfirmationDialog(message, result.stations)
-                }
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(
-                            requireContext(),
-                            getString(R.string.import_error_message, e.message),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
-        }
-    }
-
-    private fun showImportConfirmationDialog(
-        message: String,
-        stations: List<com.opensource.i2pradio.data.RadioStation>
-    ) {
-        val context = requireContext()
-        val dialogView = LayoutInflater.from(context)
-            .inflate(R.layout.dialog_import_confirmation, null)
-        val messageView = dialogView.findViewById<TextView>(R.id.importMessage)
-        val replaceCheckbox = dialogView.findViewById<MaterialCheckBox>(R.id.replaceExistingCheckbox)
-        messageView.text = message
-
-        MaterialAlertDialogBuilder(context)
-            .setTitle(getString(R.string.dialog_import_stations))
-            .setView(dialogView)
-            .setPositiveButton(getString(R.string.button_import)) { _, _ ->
-                if (replaceCheckbox.isChecked) {
-                    confirmReplaceAndImport(stations)
-                } else {
-                    performImport(stations, replaceExisting = false)
-                }
-            }
-            .setNegativeButton(getString(R.string.button_cancel), null)
-            .show()
-    }
-
-    private fun confirmReplaceAndImport(stations: List<com.opensource.i2pradio.data.RadioStation>) {
-        val context = requireContext()
-        lifecycleScope.launch {
-            val existingCount = withContext(Dispatchers.IO) {
-                repository.getAllStationsSync().size
-            }
-            if (!isAdded) return@launch
-
-            MaterialAlertDialogBuilder(context)
-                .setTitle(getString(R.string.import_replace_confirm_title))
-                .setMessage(getString(R.string.import_replace_confirm_message, existingCount))
-                .setPositiveButton(getString(R.string.button_replace_and_import)) { _, _ ->
-                    performImport(stations, replaceExisting = true)
-                }
-                .setNegativeButton(getString(R.string.button_cancel), null)
-                .show()
-        }
-    }
-    
-    private fun performImport(
-        stations: List<com.opensource.i2pradio.data.RadioStation>,
-        replaceExisting: Boolean = false
-    ) {
-        val app = requireContext().applicationContext
-        // The app's context does not have the language chosen in the app.
-        val texts = resources
-        val library = repository
-        appScope.launch {
-            val message = try {
-                val imported = library.importStations(stations, replaceExisting)
-                val skipped = stations.size - imported
-                if (skipped > 0) {
-                    texts.getString(R.string.imported_stations_with_skipped, imported, skipped)
-                } else {
-                    texts.getString(R.string.imported_stations_success, imported)
-                }
-            } catch (e: Exception) {
-                // A library that was closed meanwhile also throws a CancellationException. Nobody may miss that.
-                currentCoroutineContext().ensureActive()
-                android.util.Log.e("SettingsFragment", "Import failed, the library is unchanged", e)
-                texts.getString(R.string.import_error_message, e.message)
-            }
-            showToast(app, message)
-        }
     }
 
     private fun setupCustomProxyControls() {

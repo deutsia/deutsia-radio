@@ -1,6 +1,7 @@
 package com.opensource.i2pradio
 
 import android.Manifest
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -14,7 +15,6 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.view.View
-import android.widget.ScrollView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
@@ -36,24 +36,21 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.color.DynamicColors
+import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
-import com.opensource.i2pradio.ui.AddEditRadioDialog
-import com.opensource.i2pradio.ui.LibraryFragment
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
@@ -61,6 +58,14 @@ import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseContainerFragment
 import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.parts.RouteStripBar
+import com.opensource.i2pradio.ui.library.EditorModel
+import com.opensource.i2pradio.ui.library.EditorPage
+import com.opensource.i2pradio.ui.library.ImportModel
+import com.opensource.i2pradio.ui.library.ImportSheets
+import com.opensource.i2pradio.ui.library.LibraryFragment
+import com.opensource.i2pradio.ui.library.LibraryModel
+import com.opensource.i2pradio.ui.library.LibraryShell
+import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.shell.Dock
 import com.opensource.i2pradio.ui.shell.MiniActions
@@ -82,18 +87,26 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
-class MainActivity : AppCompatActivity(), PlayerShell {
+class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
     private lateinit var viewPager: ViewPager2
     private lateinit var places: View
     private lateinit var shell: View
     private lateinit var strip: ComposeView
     private lateinit var player: ComposeView
+    /** One station, to be added or changed. It takes the room of the places. */
+    private lateinit var page: ComposeView
+    private lateinit var dock: ComposeView
     private lateinit var repository: RadioRepository
     private lateinit var radioBrowserRepository: RadioBrowserRepository
     private val viewModel: RadioViewModel by viewModels()
+    private val library: LibraryModel by viewModels()
+    private val editor: EditorModel by viewModels()
+    private val imports: ImportModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
     private var radioService by mutableStateOf<RadioService?>(null)
@@ -112,12 +125,19 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     private var keyboardOpen by mutableStateOf(false)
     private val stripFold = 48f
 
-    /** Sheets close themselves. Then the player, results, and the library before the app is left. */
+    /** The open player has come to rest, and nothing behind it is seen. */
+    private var playerCovers = false
+
+    /** An encrypted library is being opened, and no place is there yet. */
+    private var opening by mutableStateOf(false)
+
+    /** Sheets close themselves. Then the player, the page of a station, what is open in a place, and the library before the app is left. */
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             if (playerOpen) {
                 if (!host.goBack()) closePlayer()
-            } else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
+            } else if (editor.form != null) leaveEditor()
+            else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
         }
     }
 
@@ -228,19 +248,22 @@ class MainActivity : AppCompatActivity(), PlayerShell {
 
     /** Touching the place that is already shown takes it to its top. */
     private fun showTab(to: Tab) {
-        if (to == tab && !playerOpen) when (val list = place()?.scroller) {
-            is RecyclerView -> list.scrollToPosition(0)
-            is NestedScrollView -> list.smoothScrollTo(0, 0)
-            is ScrollView -> list.smoothScrollTo(0, 0)
-        }
+        if (to == tab && !playerOpen) place()?.scrollToTop()
         closePlayer()
+        if (editor.form != null) {
+            editor.close()
+            editor.fromPlayer = false
+            showLayers()
+        }
         tab = to
         // A link can come before the login. The place is created after it.
         if (!RadioDatabase.isLocked(this)) viewPager.setCurrentItem(to.ordinal, false)
         shellChanged()
     }
 
-    private fun openPlayer(animate: Boolean = true) {
+    override fun openPlayer() = openPlayer(animate = true)
+
+    private fun openPlayer(animate: Boolean) {
         if (playerOpen) return
         playerOpen = true
         playerComposed = true
@@ -274,10 +297,17 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         shellChanged()
     }
 
-    /** What the player covers can neither be touched nor read aloud. */
     private fun showBehindPlayer(shown: Boolean) {
-        places.visibility = if (shown) View.VISIBLE else View.INVISIBLE
-        strip.visibility = places.visibility
+        playerCovers = !shown
+        showLayers()
+    }
+
+    /** What is covered can neither be touched nor read aloud. */
+    private fun showLayers() {
+        val editing = editor.form != null
+        strip.visibility = if (playerCovers) View.INVISIBLE else View.VISIBLE
+        places.visibility = if (playerCovers || editing) View.INVISIBLE else View.VISIBLE
+        page.visibility = if (!editing) View.GONE else if (playerCovers) View.INVISIBLE else View.VISIBLE
     }
 
     /** The sheets of the player also open from the mini player and the settings. */
@@ -297,6 +327,63 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         )
         PreferencesHelper.setRecordingDirectoryUri(this, uri.toString())
         host.folderChanged()
+    }
+
+    override fun play(station: RadioStation) = host.play(station)
+    override fun like(station: RadioStation) = host.like(station)
+
+    override fun find(words: String) {
+        showTab(Tab.BROWSE)
+        if (words.isNotEmpty()) lifecycleScope.launch {
+            // The place can be new, and is there after the next layout.
+            withTimeoutOrNull(2_000) { while (place() == null) delay(20) }
+            if (tab == Tab.BROWSE) place()?.find(words)
+        }
+    }
+
+    override fun importNetwork(network: Network) = imports.download(network, resources)
+
+    /** Not with a launcher, see [pickExportFile]. */
+    override fun importFile() = pick(ActivityResultContracts.OpenDocument().createIntent(this, IMPORT_TYPES), REQUEST_CODE_IMPORT)
+    private fun pickCover() = pick(ActivityResultContracts.GetContent().createIntent(this, "image/*"), REQUEST_CODE_COVER)
+
+    @Suppress("DEPRECATION")
+    private fun pick(intent: Intent, code: Int) = try {
+        startActivityForResult(intent, code)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.lib_no_picker, Toast.LENGTH_LONG).show()
+    }
+
+    override fun addStation() = openEditor(null)
+
+    private fun openEditor(station: RadioStation?) {
+        val fromPlayer = playerOpen
+        closePlayer()
+        routeSheetOpen = false
+        editor.open(resources, station, fromPlayer)
+        showLayers()
+        shellChanged()
+    }
+
+    private fun leaveEditor() {
+        if (editor.askToClose()) editorClosed()
+    }
+
+    private fun editorClosed() {
+        currentFocus?.let { WindowCompat.getInsetsController(window, it).hide(WindowInsetsCompat.Type.ime()) }
+        showLayers()
+        shellChanged()
+        if (editor.fromPlayer) openPlayer()
+        editor.fromPlayer = false
+    }
+
+    private fun saveEditor() {
+        val isNew = editor.form?.isNew == true
+        editor.save(resources) {
+            if (!isNew) viewModel.onStationEdited(it)
+            host.libraryChanged()
+        }
+        if (editor.form == null) editorClosed()
     }
 
     private var exportFormat: FileFormat? = null
@@ -338,14 +425,18 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     }
 
     private fun shellChanged() {
-        back.isEnabled = playerOpen || tab != Tab.LIBRARY
+        val place = if (editor.form == null) place() else null
+        back.isEnabled = playerOpen || editor.form != null || tab != Tab.LIBRARY || place?.canGoBack == true
+        dock.visibility = if (place?.hidesDock == true) View.GONE else View.VISIBLE
         foldStrip()
     }
 
+    /** Something was opened or closed in a place, or it was scrolled. */
+    fun placeChanged() = shellChanged()
+
     /** The second line of the strip folds away while the list under it is scrolled. */
     private fun foldStrip() {
-        val list = if (playerOpen) null else place()?.scroller
-        val offset = if (list is RecyclerView) list.computeVerticalScrollOffset() else list?.scrollY ?: 0
+        val offset = if (playerOpen || editor.form != null) 0 else place()?.scrolledBy ?: 0
         // Two limits, because folding makes the list higher and could undo itself.
         if (offset <= 0) stripFolded = false
         else if (offset > stripFold * resources.displayMetrics.density) stripFolded = true
@@ -401,6 +492,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
 
         if (isDbEncryptionEnabled) {
+            opening = true
             // With database encryption, initialization is slow (SQLCipher + key derivation)
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
@@ -523,16 +615,18 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         places = findViewById(R.id.places)
         player = findViewById(R.id.player)
         strip = findViewById(R.id.routeStrip)
+        page = findViewById(R.id.page)
+        dock = findViewById(R.id.dock)
         shell = findViewById(R.id.shell)
         host = PlayerHost(this, viewModel, this)
         val look = Look.stored(this)
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
-        val page = look.colors(this, dark).page.toArgb()
+        val ground = look.colors(this, dark).page.toArgb()
 
-        shell.setBackgroundColor(page)
+        shell.setBackgroundColor(ground)
         findViewById<View>(R.id.dockFade).background =
-            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(page, 0), page))
-        colorSystemBars(page)
+            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(ground, 0), ground))
+        colorSystemBars(ground)
 
         // No swiping between places: lists and sliders in them move sideways themselves.
         viewPager.isUserInputEnabled = false
@@ -547,8 +641,10 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
+        editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
         exportTo = state?.getString(STATE_EXPORT_TO)?.let(Uri::parse)
+        showLayers()
         if (!isLibraryLocked) showPlaces()
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
@@ -576,9 +672,21 @@ class MainActivity : AppCompatActivity(), PlayerShell {
                     onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false }
                 )
                 host.Sheets()
+                ImportSheets(imports)
             }
         }
-        findViewById<ComposeView>(R.id.dock).setContent {
+        findViewById<ComposeView>(R.id.opening).setContent { if (opening) RadioTheme(look) { Opening() } }
+        page.setContent {
+            if (editor.form != null) RadioTheme(look) {
+                val route by states.route.collectAsStateWithLifecycle()
+                CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
+                    EditorPage(
+                        editor, library.page?.genres.orEmpty(), route.inputs.torIntegrationEnabled, ::leaveEditor, ::saveEditor, ::pickCover, ::editorClosed
+                    )
+                }
+            }
+        }
+        dock.setContent {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
@@ -586,7 +694,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
                 if (!keyboardOpen) CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
                     Dock(
                         playback, route, tab, showMini = true,
-                        MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { openSheet(PlayerSheet.SLEEP) }), ::showTab
+                        MiniActions({ openPlayer() }, { press(it, playback.station) }, ::dismissRadio, { openSheet(PlayerSheet.SLEEP) }), ::showTab
                     )
                 }
             }
@@ -603,6 +711,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         if (RadioDatabase.isLocked(this)) return
         if (viewPager.adapter == null) viewPager.adapter = Places(this)
         else supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
+        opening = false
+        editor.libraryOpened()
         viewPager.setCurrentItem(tab.ordinal, false)
         exportIfOpen()
     }
@@ -626,6 +736,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
         outState.putString(STATE_SHEET, host.sheet?.name)
+        outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
+        outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
         outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
         outState.putString(STATE_EXPORT_TO, exportTo?.toString())
     }
@@ -684,11 +796,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         edit(station)
     }
 
-    override fun edit(station: RadioStation) {
-        if (!supportFragmentManager.isStateSaved) {
-            AddEditRadioDialog.newInstance(station).show(supportFragmentManager, "AddEditRadioDialog")
-        }
-    }
+    override fun edit(station: RadioStation) = openEditor(station)
 
     private fun tellRadio(action: String) {
         startService(Intent(this, RadioService::class.java).setAction(action))
@@ -789,6 +897,11 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             if (exportTo == null) exportFormat = null
             exportIfOpen()
         }
+        val picked = data?.data?.takeIf { resultCode == RESULT_OK } ?: return
+        when (requestCode) {
+            REQUEST_CODE_IMPORT -> imports.read(picked, resources)
+            REQUEST_CODE_COVER -> editor.useImage(picked)
+        }
     }
 
     override fun onDestroy() {
@@ -806,6 +919,13 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         // Request code for authentication
         private const val REQUEST_CODE_AUTHENTICATION = 1001
         private const val REQUEST_CODE_EXPORT = 1002
+        private const val REQUEST_CODE_IMPORT = 1003
+        private const val REQUEST_CODE_COVER = 1004
+
+        /** Many file managers know no type for playlists, so everything can be chosen. */
+        private val IMPORT_TYPES = arrayOf(
+            "text/csv", "text/comma-separated-values", "application/json", "audio/x-mpegurl", "audio/mpegurl", "audio/x-scpls", "*/*"
+        )
 
         // Broadcast action for like state changes
         const val BROADCAST_LIKE_STATE_CHANGED = "com.opensource.i2pradio.LIKE_STATE_CHANGED"
@@ -843,6 +963,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         private const val STATE_PLAYER = "shell_player"
         private const val STATE_ROUTE_SHEET = "shell_route_sheet"
         private const val STATE_SHEET = "shell_sheet"
+        private const val STATE_EDITOR = "editor"
+        private const val STATE_EDITOR_PLAYER = "editor_player"
         private const val STATE_EXPORT_FORMAT = "export_format"
         private const val STATE_EXPORT_TO = "export_to"
 

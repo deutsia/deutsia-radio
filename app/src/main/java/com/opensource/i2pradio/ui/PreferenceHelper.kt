@@ -3,7 +3,10 @@ package com.opensource.i2pradio.ui
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import com.opensource.i2pradio.data.LibraryView
+import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -24,13 +27,17 @@ object PreferencesHelper {
     private const val KEY_AUTO_START_TOR = "auto_start_tor"
     private const val KEY_SLEEP_TIMER_MINUTES = "sleep_timer_minutes"
     private const val KEY_SORT_ORDER = "sort_order"
-    private const val KEY_CUSTOM_ORDER_HINT_SHOWN = "custom_order_hint_shown"
+    private const val KEY_LIBRARY_LIKED = "library_liked"
+    private const val KEY_LIBRARY_NETWORKS = "library_networks"
+    private const val KEY_LIBRARY_GENRES = "library_genres"
+    private const val KEY_LIBRARY_SEED = "library_seed"
     private const val KEY_EQUALIZER_ENABLED = "equalizer_enabled"
     private const val KEY_EQUALIZER_PRESET = "equalizer_preset"
     private const val KEY_EQUALIZER_BANDS = "equalizer_bands"
     private const val KEY_BASS_BOOST_STRENGTH = "bass_boost_strength"
     private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
     private const val KEY_RECORDING_DIRECTORY_URI = "recording_directory_uri"
+    // Only read, from before there could be several
     private const val KEY_GENRE_FILTER = "genre_filter"
     private const val KEY_DIAL_TURNED = "dial_turned"
     private const val KEY_FORCE_TOR_ALL = "force_tor_all"
@@ -199,17 +206,31 @@ object PreferencesHelper {
             .getInt(KEY_RECONNECT_INTERVAL_SECONDS, DEFAULT_RECONNECT_INTERVAL_SECONDS)
     }
 
-    // Sort order preferences
-    fun setSortOrder(context: Context, sortOrder: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_SORT_ORDER, sortOrder)
-            .apply()
+    /** What the library shows. Not with the search, see [LibraryChoice]. */
+    fun getLibraryView(context: Context): LibraryView {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val sort = prefs.getString(KEY_SORT_ORDER, null)
+        return LibraryView(
+            // "Liked" used to be one of the orders, by name.
+            liked = prefs.getBoolean(KEY_LIBRARY_LIKED, sort == "LIKED"),
+            networks = prefs.getStringSet(KEY_LIBRARY_NETWORKS, null).orEmpty()
+                .mapNotNullTo(mutableSetOf()) { name -> Network.entries.firstOrNull { it.name == name } },
+            // There used to be one genre at most.
+            genres = prefs.getStringSet(KEY_LIBRARY_GENRES, null)?.toSet() ?: setOfNotNull(prefs.getString(KEY_GENRE_FILTER, null)),
+            sort = if (sort == "LIKED") SortOrder.NAME else SortOrder.entries.firstOrNull { it.name == sort } ?: SortOrder.DEFAULT,
+            seed = prefs.getLong(KEY_LIBRARY_SEED, 0)
+        )
     }
 
-    fun getSortOrder(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SORT_ORDER, "DEFAULT") ?: "DEFAULT"
+    fun setLibraryView(context: Context, view: LibraryView) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_LIBRARY_LIKED, view.liked)
+            .putStringSet(KEY_LIBRARY_NETWORKS, view.networks.mapTo(mutableSetOf()) { it.name })
+            .putStringSet(KEY_LIBRARY_GENRES, view.genres.toSet())
+            .remove(KEY_GENRE_FILTER)
+            .putString(KEY_SORT_ORDER, view.sort.name)
+            .putLong(KEY_LIBRARY_SEED, view.seed)
+            .apply()
     }
 
     // The player says once that its dial can be turned
@@ -218,19 +239,6 @@ object PreferencesHelper {
 
     fun setDialTurned(context: Context) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_DIAL_TURNED, true).apply()
-    }
-
-    // One-time hint explaining how to reorder in Custom order
-    fun isCustomOrderHintShown(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_CUSTOM_ORDER_HINT_SHOWN, false)
-    }
-
-    fun setCustomOrderHintShown(context: Context, shown: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_CUSTOM_ORDER_HINT_SHOWN, shown)
-            .apply()
     }
 
     // Equalizer preferences
@@ -308,19 +316,6 @@ object PreferencesHelper {
     fun getRecordingDirectoryUri(context: Context): String? {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_RECORDING_DIRECTORY_URI, null)
-    }
-
-    // Genre filter preferences (null = All Genres)
-    fun setGenreFilter(context: Context, genre: String?) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_GENRE_FILTER, genre)
-            .apply()
-    }
-
-    fun getGenreFilter(context: Context): String? {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_GENRE_FILTER, null)
     }
 
     // Force Tor settings - bulletproof mode for maximum privacy

@@ -14,17 +14,13 @@
     <string name="sort_default">기본</string>
     <string name="sort_name">이름</string>
     <string name="sort_recent">최근</string>
-    <string name="sort_liked">좋아요</string>
     <string name="sort_genre">장르</string>
 
     
-    <string name="search_stations">라이브러리 검색</string>
     <string name="search_countries">국가 검색…</string>
     <string name="search_genres">장르 검색…</string>
 
     
-    <string name="genre_all">모든 장르</string>
-    <string name="filter_by_genre">장르별 필터</string>
 
     
     <string name="genre_alternative">얼터너티브</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">녹음 디렉토리 업데이트됨</string>
 
     
-    <string name="dialog_add_station">라디오 방송국 추가</string>
-    <string name="dialog_edit_station">라디오 방송국 편집</string>
-    <string name="dialog_sort_stations">방송국 정렬</string>
-    <string name="dialog_delete_stations">방송국 삭제</string>
     <string name="button_save">저장</string>
     <string name="button_edit">편집</string>
-    <string name="button_select_all">모두 선택</string>
     <string name="button_cancel">취소</string>
     <string name="button_import">가져오기</string>
     <string name="button_export">내보내기</string>
@@ -148,7 +139,6 @@
     <string name="button_start">시작</string>
     <string name="button_test_connection">연결 테스트</string>
     <string name="hint_test_connection_disclaimer">참고: 테스트 시 프록시를 통해 httpbin.org에 연결됩니다</string>
-    <string name="button_choose_image">이미지 선택</string>
     <string name="button_clear">지우기</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">InviZible Lite 설치</string>
 
     
-    <string name="add_edit_tor_info">내장 Tor 사용 - 프록시 구성 불필요</string>
-    <string name="add_edit_authentication_optional">인증 (선택사항)</string>
-    <string name="add_edit_advanced_options">고급 옵션</string>
-    <string name="add_edit_cover_art">커버 아트</string>
-    <string name="add_edit_or_enter_url">또는 이미지 URL 입력</string>
 
     
-    <string name="hint_station_name">방송국 이름</string>
-    <string name="hint_stream_url">스트림 URL</string>
     <string name="hint_genre">장르</string>
-    <string name="hint_proxy_type">프록시 유형</string>
     <string name="hint_proxy_host">프록시 호스트</string>
     <string name="hint_proxy_port">프록시 포트</string>
     <string name="hint_protocol">프로토콜</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">비밀번호 (선택사항)</string>
     <string name="hint_auth_method">인증 방법</string>
     <string name="hint_connection_timeout">연결 시간 초과 (초)</string>
-    <string name="hint_cover_art_url">커버 아트 URL (선택사항)</string>
     <string name="hint_username_optional_caps">사용자 이름 (선택사항)</string>
     <string name="hint_password_optional_caps">비밀번호 (선택사항)</string>
     <string name="hint_auth_type">인증 유형</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">없음</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">기타</string>
     <string name="default_proxy_none">없음</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">사용자 지정</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">기본</string>
     <string name="default_auth_digest">다이제스트</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">보안 &amp; 개인정보</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">%1$d개의 스테이션%2$s을(를) 삭제하시겠습니까?</string>
-    <string name="delete_stations_message_single">%d개의 스테이션을 삭제하시겠습니까?</string>
-    <string name="delete_stations_message_plural">%d개의 스테이션을 삭제하시겠습니까?</string>
     <string name="button_delete">삭제</string>
     <string name="deleted_stations_message">%1$d개의 스테이션%2$s을(를) 삭제했습니다</string>
-    <string name="deleted_stations_message_single">%d개의 스테이션을 삭제했습니다</string>
-    <string name="deleted_stations_message_plural">%d개의 스테이션을 삭제했습니다</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • 사용자 지정</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">스테이션 가져오기</string>
-    <string name="import_message">라디오 스테이션을 가져올 파일을 선택하세요.\n\n지원되는 형식:\n• CSV\n• JSON\n• M3U 재생목록\n• PLS 재생목록</string>
-    <string name="button_select_file">파일 선택</string>
-    <string name="import_curated_title">%s 스테이션 가져오기</string>
-    <string name="import_curated_message">%1$d개의 선별된 %2$s 라디오 스테이션을 가져오시겠습니까?\n\n이 스테이션들은 프록시 설정으로 미리 구성되어 있으며 바로 사용할 수 있습니다.</string>
     <string name="no_stations_found_in_list">%s 목록에서 스테이션을 찾을 수 없습니다</string>
     <string name="failed_to_import_stations">%1$s 스테이션 가져오기 실패: %2$s</string>
     <string name="dialog_export_stations_title">스테이션 내보내기</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">가져오기 실패</string>
     <string name="button_ok">확인</string>
     <string name="format_unknown">알 수 없음</string>
-    <string name="found_stations_message">%2$s 형식의 스테이션 %1$d개를 찾았습니다.\n\n</string>
-    <string name="warnings_header">경고:\n</string>
     <string name="more_warnings">• ...외 %d개\n</string>
-    <string name="import_confirmation">이 스테이션들을 가져오시겠습니까?</string>
     <string name="import_replace_existing">기존 스테이션 교체</string>
     <string name="import_replace_hint">가져오기 전에 전체 라이브러리를 지웁니다</string>
     <string name="import_replace_confirm_title">모든 스테이션을 교체하시겠습니까?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">방송국을 찾을 수 없음</string>
-    <string name="empty_state_message">첫 번째 방송국을 추가하여 시작하세요.\n아래 버튼을 클릭하세요.</string>
-    <string name="empty_state_add_button">새 방송국 추가</string>
 
     
     <string name="error_stream_failed">스트림 연결에 실패했습니다</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">재생목록을 읽을 수 없음</string>
 
     
-    <string name="cd_add_radio_station">라디오 방송국 추가</string>
-    <string name="cd_embedded_tor">내장 Tor</string>
-    <string name="cd_cover_art_preview">앨범 아트 미리보기</string>
     <string name="cd_custom_proxy_status">사용자 정의 프록시 상태</string>
-    <string name="cd_like">좋아요</string>
     <string name="cd_volume">볼륨</string>
-    <string name="cd_more_options">추가 옵션</string>
     <string name="cd_tor_status">Tor 상태</string>
     <string name="cd_bandwidth_icon">대역폭 아이콘</string>
     <string name="cd_like_station">즐겨찾기에 방송국 추가</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">프라이버시 라디오</string>
     <string name="browse_privacy_only_message">RadioBrowser API가 비활성화되어 있습니다. Tor 및 I2P 방송국만 표시됩니다.</string>
     <string name="button_close">닫기</string>
-    <string name="button_got_it">확인</string>
-    <string name="cd_drag_handle">드래그하여 순서 변경</string>
-    <string name="custom_order_hint_message">스테이션은 여기서 정렬한 순서대로 재생되며 알림, 잠금화면, Android Auto에서 건너뛸 수 있습니다. 스테이션을 길게 누르거나 — 그립 핸들을 드래그하여 — 이동합니다. 순서는 자동으로 저장됩니다.</string>
-    <string name="custom_order_hint_title">사용자 지정 대기열</string>
     <string name="error_import_image_failed">이미지를 가져올 수 없습니다</string>
-    <string name="genre_action_delete">삭제</string>
-    <string name="genre_action_rename">이름 변경</string>
-    <string name="genre_delete_confirm_message">\"%1$s\"을(를) 사용하는 스테이션 %2$d개를 기타로 이동할까요? 장르가 목록에서 제거됩니다.</string>
-    <string name="genre_delete_confirm_title">장르를 삭제할까요?</string>
-    <string name="genre_deleted_toast">장르 \"%1$s\" 삭제됨</string>
     <string name="genre_rename_title">장르 이름 변경</string>
-    <string name="genre_renamed_toast">장르 이름이 변경됨</string>
-    <string name="genres_delete_selected_message">%1$d개 장르의 모든 스테이션을 기타로 이동할까요? 장르가 목록에서 제거됩니다.</string>
     <string name="genres_delete_selected_title">장르를 삭제할까요?</string>
-    <string name="genres_deleted_toast">장르 %1$d개 삭제됨</string>
     <string name="manage_genres">장르 관리</string>
     <string name="manage_genres_empty">아직 관리할 사용자 지정 장르가 없습니다. 장르는 스테이션에 설정하면 추가됩니다.</string>
-    <string name="manage_genres_selected_count">%1$d개 선택됨</string>
-    <string name="menu_move_down">아래로 이동</string>
-    <string name="menu_move_up">위로 이동</string>
     <string name="notification_action_next">다음</string>
     <string name="notification_action_previous">이전</string>
     <string name="settings_auto_reconnect">자동 재연결</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">분</string>
     <string name="settings_sleep_timer_remaining">%1$s 남음</string>
     <string name="sleep_timer_cancelled">수면 타이머 취소됨</string>
-    <string name="sort_custom">사용자 지정 대기열</string>
 </resources>

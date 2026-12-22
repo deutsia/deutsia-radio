@@ -14,17 +14,13 @@
     <string name="sort_default">افتراضي</string>
     <string name="sort_name">الاسم</string>
     <string name="sort_recent">الأحدث</string>
-    <string name="sort_liked">المفضلة</string>
     <string name="sort_genre">النوع</string>
 
     
-    <string name="search_stations">البحث في المكتبة</string>
     <string name="search_countries">البحث عن الدول…</string>
     <string name="search_genres">البحث عن الأنواع…</string>
 
     
-    <string name="genre_all">جميع الأنواع</string>
-    <string name="filter_by_genre">التصفية حسب النوع</string>
 
     
     <string name="genre_alternative">البديل</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">تم تحديث دليل التسجيل</string>
 
     
-    <string name="dialog_add_station">إضافة محطة راديو</string>
-    <string name="dialog_edit_station">تحرير محطة راديو</string>
-    <string name="dialog_sort_stations">ترتيب المحطات</string>
-    <string name="dialog_delete_stations">حذف المحطات</string>
     <string name="button_save">حفظ</string>
     <string name="button_edit">تعديل</string>
-    <string name="button_select_all">تحديد الكل</string>
     <string name="button_cancel">إلغاء</string>
     <string name="button_import">استيراد</string>
     <string name="button_export">تصدير</string>
@@ -148,7 +139,6 @@
     <string name="button_start">بدء</string>
     <string name="button_test_connection">اختبار الاتصال</string>
     <string name="hint_test_connection_disclaimer">ملاحظة: سيتصل الاختبار بـ httpbin.org عبر الوكيل الخاص بك</string>
-    <string name="button_choose_image">اختر صورة</string>
     <string name="button_clear">مسح</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">تثبيت InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">استخدام Tor المضمن - لا حاجة لتكوين الوكيل</string>
-    <string name="add_edit_authentication_optional">المصادقة (اختياري)</string>
-    <string name="add_edit_advanced_options">خيارات متقدمة</string>
-    <string name="add_edit_cover_art">صورة الغلاف</string>
-    <string name="add_edit_or_enter_url">أو أدخل عنوان URL للصورة</string>
 
     
-    <string name="hint_station_name">اسم المحطة</string>
-    <string name="hint_stream_url">عنوان URL للبث</string>
     <string name="hint_genre">النوع</string>
-    <string name="hint_proxy_type">نوع الوكيل</string>
     <string name="hint_proxy_host">مضيف الوكيل</string>
     <string name="hint_proxy_port">منفذ الوكيل</string>
     <string name="hint_protocol">البروتوكول</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">كلمة المرور (اختياري)</string>
     <string name="hint_auth_method">طريقة المصادقة</string>
     <string name="hint_connection_timeout">مهلة الاتصال (بالثواني)</string>
-    <string name="hint_cover_art_url">عنوان URL لصورة الغلاف (اختياري)</string>
     <string name="hint_username_optional_caps">اسم المستخدم (اختياري)</string>
     <string name="hint_password_optional_caps">كلمة المرور (اختياري)</string>
     <string name="hint_auth_type">نوع المصادقة</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">لا شيء</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">أخرى</string>
     <string name="default_proxy_none">لا شيء</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">مخصص</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">أساسي</string>
     <string name="default_auth_digest">ملخص</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">الأمان &amp; الخصوصية</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">هل أنت متأكد من حذف %1$d محطة%2$s؟</string>
-    <string name="delete_stations_message_single">هل أنت متأكد من حذف %d محطة؟</string>
-    <string name="delete_stations_message_plural">هل أنت متأكد من حذف %d محطة؟</string>
     <string name="button_delete">حذف</string>
     <string name="deleted_stations_message">تم حذف %1$d محطة%2$s</string>
-    <string name="deleted_stations_message_single">تم حذف %d محطة</string>
-    <string name="deleted_stations_message_plural">تم حذف %d محطة</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • مخصص</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">استيراد المحطات</string>
-    <string name="import_message">حدد ملفًا لاستيراد محطات الراديو منه.\n\nالتنسيقات المدعومة:\n• CSV\n• JSON\n• قائمة تشغيل M3U\n• قائمة تشغيل PLS</string>
-    <string name="button_select_file">تحديد ملف</string>
-    <string name="import_curated_title">استيراد محطات %s</string>
-    <string name="import_curated_message">استيراد %1$d محطة راديو %2$s منتقاة؟\n\nهذه المحطات مهيأة مسبقًا بإعدادات البروكسي وجاهزة للاستخدام.</string>
     <string name="no_stations_found_in_list">لم يتم العثور على محطات في قائمة %s</string>
     <string name="failed_to_import_stations">فشل استيراد محطات %1$s: %2$s</string>
     <string name="dialog_export_stations_title">تصدير المحطات</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">فشل الاستيراد</string>
     <string name="button_ok">حسنًا</string>
     <string name="format_unknown">غير معروف</string>
-    <string name="found_stations_message">تم العثور على %1$d محطة بتنسيق %2$s.\n\n</string>
-    <string name="warnings_header">تحذيرات:\n</string>
     <string name="more_warnings">• ...و %d أخرى\n</string>
-    <string name="import_confirmation">هل تريد استيراد هذه المحطات؟</string>
     <string name="import_replace_existing">استبدال المحطات الحالية</string>
     <string name="import_replace_hint">يمسح مكتبتك بالكامل قبل الاستيراد</string>
     <string name="import_replace_confirm_title">استبدال جميع المحطات؟</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">لم يتم العثور على محطات</string>
-    <string name="empty_state_message">ابدأ بإضافة محطتك الأولى.\nانقر على الزر أدناه.</string>
-    <string name="empty_state_add_button">إضافة محطة جديدة</string>
 
     
     <string name="error_stream_failed">فشل الاتصال بالبث</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">تعذر قراءة قائمة التشغيل</string>
 
     
-    <string name="cd_add_radio_station">إضافة محطة راديو</string>
-    <string name="cd_embedded_tor">Tor مدمج</string>
-    <string name="cd_cover_art_preview">معاينة صورة الغلاف</string>
     <string name="cd_custom_proxy_status">حالة البروكسي المخصص</string>
-    <string name="cd_like">إعجاب</string>
     <string name="cd_volume">مستوى الصوت</string>
-    <string name="cd_more_options">خيارات أخرى</string>
     <string name="cd_tor_status">حالة Tor</string>
     <string name="cd_bandwidth_icon">أيقونة عرض النطاق</string>
     <string name="cd_like_station">إضافة المحطة للمفضلة</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">راديو الخصوصية</string>
     <string name="browse_privacy_only_message">واجهة RadioBrowser معطلة. يتم عرض محطات Tor وI2P فقط.</string>
     <string name="button_close">إغلاق</string>
-    <string name="button_got_it">حسناً</string>
-    <string name="cd_drag_handle">اسحب لإعادة الترتيب</string>
-    <string name="custom_order_hint_message">تُشغَّل المحطات بالترتيب الذي ترتّبه هنا، ويمكنك التنقل بينها من الإشعار وشاشة القفل وAndroid Auto. اضغط مطوّلاً على محطة — أو اسحب مقبض السحب — لنقلها. يُحفظ ترتيبك تلقائياً.</string>
-    <string name="custom_order_hint_title">قائمة مخصّصة</string>
     <string name="error_import_image_failed">تعذّر استيراد الصورة</string>
-    <string name="genre_action_delete">حذف</string>
-    <string name="genre_action_rename">إعادة تسمية</string>
-    <string name="genre_delete_confirm_message">نقل %2$d محطة تستخدم \"%1$s\" إلى أخرى؟ ستتم إزالة النوع من القائمة.</string>
-    <string name="genre_delete_confirm_title">حذف النوع؟</string>
-    <string name="genre_deleted_toast">تم حذف النوع \"%1$s\"</string>
     <string name="genre_rename_title">إعادة تسمية النوع</string>
-    <string name="genre_renamed_toast">تمت إعادة تسمية النوع</string>
-    <string name="genres_delete_selected_message">نقل جميع المحطات من %1$d نوع إلى أخرى؟ ستتم إزالة الأنواع من القائمة.</string>
     <string name="genres_delete_selected_title">حذف الأنواع؟</string>
-    <string name="genres_deleted_toast">تم حذف %1$d نوع</string>
     <string name="manage_genres">إدارة الأنواع</string>
     <string name="manage_genres_empty">ليس لديك أي أنواع مخصّصة لإدارتها بعد. تُضاف الأنواع عند تعيينها على محطة.</string>
-    <string name="manage_genres_selected_count">تم تحديد %1$d</string>
-    <string name="menu_move_down">نقل لأسفل</string>
-    <string name="menu_move_up">نقل لأعلى</string>
     <string name="notification_action_next">التالي</string>
     <string name="notification_action_previous">السابق</string>
     <string name="settings_auto_reconnect">إعادة الاتصال تلقائياً</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">دقائق</string>
     <string name="settings_sleep_timer_remaining">متبقٍ %1$s</string>
     <string name="sleep_timer_cancelled">تم إلغاء مؤقت النوم</string>
-    <string name="sort_custom">قائمة مخصّصة</string>
 </resources>

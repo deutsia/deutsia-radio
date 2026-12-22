@@ -147,7 +147,7 @@ abstract class RealAppTest {
 
     protected fun onTab(id: Int) = wait(text(id)) { shown(hasText(text(id)) and isSelectable() and isSelected()) }
     protected fun back() = screen.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-    protected fun playerShown() = screenValue { it.findViewById<View>(R.id.places).visibility != View.VISIBLE }
+    protected fun playerShown() = screenValue { it.findViewById<View>(R.id.routeStrip).visibility != View.VISIBLE }
     protected fun <T> screenValue(read: (MainActivity) -> T): T {
         var value: T? = null
         screen.onActivity { value = read(it) }

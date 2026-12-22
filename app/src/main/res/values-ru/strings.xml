@@ -14,17 +14,13 @@
     <string name="sort_default">По умолчанию</string>
     <string name="sort_name">По названию</string>
     <string name="sort_recent">Недавние</string>
-    <string name="sort_liked">Избранное</string>
     <string name="sort_genre">По жанру</string>
 
     
-    <string name="search_stations">Поиск в библиотеке</string>
     <string name="search_countries">Поиск стран…</string>
     <string name="search_genres">Поиск жанров…</string>
 
     
-    <string name="genre_all">Все жанры</string>
-    <string name="filter_by_genre">Фильтр по жанру</string>
 
     
     <string name="genre_alternative">Альтернатива</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">Каталог записи обновлён</string>
 
     
-    <string name="dialog_add_station">Добавить радиостанцию</string>
-    <string name="dialog_edit_station">Редактировать радиостанцию</string>
-    <string name="dialog_sort_stations">Сортировка станций</string>
-    <string name="dialog_delete_stations">Удалить станции</string>
     <string name="button_save">Сохранить</string>
     <string name="button_edit">Изменить</string>
-    <string name="button_select_all">Выбрать все</string>
     <string name="button_cancel">Отмена</string>
     <string name="button_import">Импорт</string>
     <string name="button_export">Экспорт</string>
@@ -148,7 +139,6 @@
     <string name="button_start">Старт</string>
     <string name="button_test_connection">Проверить соединение</string>
     <string name="hint_test_connection_disclaimer">Примечание: Тестирование подключится к httpbin.org через ваш прокси</string>
-    <string name="button_choose_image">Выбрать изображение</string>
     <string name="button_clear">Очистить</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">Установить InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">Используется встроенный Tor - настройка прокси не требуется</string>
-    <string name="add_edit_authentication_optional">Аутентификация (необязательно)</string>
-    <string name="add_edit_advanced_options">Расширенные параметры</string>
-    <string name="add_edit_cover_art">Обложка</string>
-    <string name="add_edit_or_enter_url">Или введите URL изображения</string>
 
     
-    <string name="hint_station_name">Название станции</string>
-    <string name="hint_stream_url">URL потока</string>
     <string name="hint_genre">Жанр</string>
-    <string name="hint_proxy_type">Тип прокси</string>
     <string name="hint_proxy_host">Хост прокси</string>
     <string name="hint_proxy_port">Порт прокси</string>
     <string name="hint_protocol">Протокол</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">Пароль (необязательно)</string>
     <string name="hint_auth_method">Метод аутентификации</string>
     <string name="hint_connection_timeout">Тайм-аут соединения (секунды)</string>
-    <string name="hint_cover_art_url">URL обложки (необязательно)</string>
     <string name="hint_username_optional_caps">Имя пользователя (необязательно)</string>
     <string name="hint_password_optional_caps">Пароль (необязательно)</string>
     <string name="hint_auth_type">Тип аутентификации</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Нет</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">Другое</string>
     <string name="default_proxy_none">Нет</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Пользовательский</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">Безопасность и конфиденциальность</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">Вы уверены, что хотите удалить %1$d станци%2$s?</string>
-    <string name="delete_stations_message_single">Вы уверены, что хотите удалить %d станцию?</string>
-    <string name="delete_stations_message_plural">Вы уверены, что хотите удалить %d станций?</string>
     <string name="button_delete">Удалить</string>
     <string name="deleted_stations_message">Удалено %1$d станци%2$s</string>
-    <string name="deleted_stations_message_single">Удалена %d станция</string>
-    <string name="deleted_stations_message_plural">Удалено %d станций</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • Пользовательский</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">Импорт станций</string>
-    <string name="import_message">Выберите файл для импорта радиостанций.\n\nПоддерживаемые форматы:\n• CSV\n• JSON\n• Плейлист M3U\n• Плейлист PLS</string>
-    <string name="button_select_file">Выбрать файл</string>
-    <string name="import_curated_title">Импорт станций %s</string>
-    <string name="import_curated_message">Импортировать %1$d отобранных радиостанций %2$s?\n\nЭти станции предварительно настроены с параметрами прокси и готовы к использованию.</string>
     <string name="no_stations_found_in_list">Станции не найдены в списке %s</string>
     <string name="failed_to_import_stations">Не удалось импортировать станции %1$s: %2$s</string>
     <string name="dialog_export_stations_title">Экспорт станций</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">Импорт не удался</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Неизвестный</string>
-    <string name="found_stations_message">Найдено %1$d станций в формате %2$s.\n\n</string>
-    <string name="warnings_header">Предупреждения:\n</string>
     <string name="more_warnings">• ...и ещё %d\n</string>
-    <string name="import_confirmation">Вы хотите импортировать эти станции?</string>
     <string name="import_replace_existing">Заменить существующие станции</string>
     <string name="import_replace_hint">Очищает всю вашу библиотеку перед импортом</string>
     <string name="import_replace_confirm_title">Заменить все станции?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">Станции не найдены</string>
-    <string name="empty_state_message">Начните с добавления первой станции.\nНажмите кнопку ниже.</string>
-    <string name="empty_state_add_button">Добавить новую станцию</string>
 
     
     <string name="error_stream_failed">Не удалось подключиться к потоку</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">Не удалось прочитать плейлист</string>
 
     
-    <string name="cd_add_radio_station">Добавить радиостанцию</string>
-    <string name="cd_embedded_tor">Встроенный Tor</string>
-    <string name="cd_cover_art_preview">Предпросмотр обложки</string>
     <string name="cd_custom_proxy_status">Статус пользовательского прокси</string>
-    <string name="cd_like">Нравится</string>
     <string name="cd_volume">Громкость</string>
-    <string name="cd_more_options">Дополнительные параметры</string>
     <string name="cd_tor_status">Статус Tor</string>
     <string name="cd_bandwidth_icon">Иконка трафика</string>
     <string name="cd_like_station">Добавить станцию в избранное</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">Приватное радио</string>
     <string name="browse_privacy_only_message">API RadioBrowser отключён. Отображаются только Tor и I2P станции.</string>
     <string name="button_close">Закрыть</string>
-    <string name="button_got_it">Понятно</string>
-    <string name="cd_drag_handle">Перетащите для изменения порядка</string>
-    <string name="custom_order_hint_message">Станции воспроизводятся в порядке, который вы задаёте здесь, и вы можете переключаться между ними из уведомления, с экрана блокировки и в Android Auto. Нажмите и удерживайте станцию — или перетащите за маркер — чтобы переместить её. Ваш порядок сохраняется автоматически.</string>
-    <string name="custom_order_hint_title">Своя очередь</string>
     <string name="error_import_image_failed">Не удалось импортировать изображение</string>
-    <string name="genre_action_delete">Удалить</string>
-    <string name="genre_action_rename">Переименовать</string>
-    <string name="genre_delete_confirm_message">Переместить %2$d станц. с «%1$s» в Другое? Жанр будет удалён из списка.</string>
-    <string name="genre_delete_confirm_title">Удалить жанр?</string>
-    <string name="genre_deleted_toast">Жанр «%1$s» удалён</string>
     <string name="genre_rename_title">Переименовать жанр</string>
-    <string name="genre_renamed_toast">Жанр переименован</string>
-    <string name="genres_delete_selected_message">Переместить все станции из %1$d жанр. в Другое? Жанры будут удалены из списка.</string>
     <string name="genres_delete_selected_title">Удалить жанры?</string>
-    <string name="genres_deleted_toast">Удалено жанров: %1$d</string>
     <string name="manage_genres">Управление жанрами</string>
     <string name="manage_genres_empty">У вас пока нет своих жанров для управления. Жанры добавляются, когда вы назначаете их станции.</string>
-    <string name="manage_genres_selected_count">Выбрано: %1$d</string>
-    <string name="menu_move_down">Переместить вниз</string>
-    <string name="menu_move_up">Переместить вверх</string>
     <string name="notification_action_next">Далее</string>
     <string name="notification_action_previous">Назад</string>
     <string name="settings_auto_reconnect">Автоматическое переподключение</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">Минуты</string>
     <string name="settings_sleep_timer_remaining">Осталось %1$s</string>
     <string name="sleep_timer_cancelled">Таймер сна отменён</string>
-    <string name="sort_custom">Своя очередь</string>
 </resources>

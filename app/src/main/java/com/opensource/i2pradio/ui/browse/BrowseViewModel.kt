@@ -1000,8 +1000,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         val likedCurrent = _likedStationUuids.value.orEmpty().toMutableSet()
 
         if (isCurrentlyLiked) {
-            // Optimistically remove from UI
-            savedCurrent.remove(uuid)
+            // The station stays in the library
             likedCurrent.remove(uuid)
         } else {
             // Optimistically add to UI
@@ -1015,17 +1014,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         // Then perform database operations in background
         viewModelScope.launch {
             if (isCurrentlyLiked) {
-                // Unlike: remove the station from library entirely
-                val deleted = repository.deleteStationByUuid(uuid)
-                if (!deleted) {
-                    // Revert optimistic update if database operation failed
-                    val revertSaved = _savedStationUuids.value.orEmpty().toMutableSet()
-                    val revertLiked = _likedStationUuids.value.orEmpty().toMutableSet()
-                    revertSaved.add(uuid)
-                    revertLiked.add(uuid)
-                    _savedStationUuids.postValue(revertSaved)
-                    _likedStationUuids.postValue(revertLiked)
-                }
+                repository.unlike(uuid)
             } else {
                 // Like: save and mark as liked
                 val id = repository.saveStationAsLiked(station)

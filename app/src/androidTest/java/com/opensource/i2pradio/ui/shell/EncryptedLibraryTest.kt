@@ -12,6 +12,9 @@ import android.content.res.Configuration
 import android.net.Uri
 import android.view.View
 import android.widget.EditText
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -20,7 +23,6 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
-import androidx.recyclerview.widget.RecyclerView
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.matcher.RootMatchers.isDialog
@@ -32,9 +34,11 @@ import androidx.viewpager2.widget.ViewPager2
 import com.opensource.i2pradio.AuthenticationActivity
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
@@ -61,8 +65,7 @@ class EncryptedLibraryTest {
     private val test = InstrumentationRegistry.getInstrumentation()
     private val context = test.targetContext
     private val current = PreferencesHelper.getCurrentStation(context)
-    private val genre = PreferencesHelper.getGenreFilter(context)
-    private val sort = PreferencesHelper.getSortOrder(context)
+    private val view = PreferencesHelper.getLibraryView(context)
     private var stations = emptyList<RadioStation>()
 
     @Before
@@ -80,8 +83,7 @@ class EncryptedLibraryTest {
                 library.getStationById(library.insertStation(station))!!
             }
         }
-        PreferencesHelper.setGenreFilter(context, GENRE)
-        PreferencesHelper.setSortOrder(context, "NAME")
+        PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME))
         PreferencesHelper.saveCurrentStation(context, stations[1])
         BiometricAuthManager.setPassword(context, PASSWORD)
         DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, null, PASSWORD) {}
@@ -95,8 +97,7 @@ class EncryptedLibraryTest {
         test.waitForIdleSync()
         if (BiometricAuthManager.verifyPassword(context, PASSWORD)) decrypt()
         forget()
-        PreferencesHelper.setGenreFilter(context, genre)
-        PreferencesHelper.setSortOrder(context, sort)
+        PreferencesHelper.setLibraryView(context, view)
         PreferencesHelper.saveCurrentStation(context, current)
     }
 
@@ -206,10 +207,11 @@ class EncryptedLibraryTest {
         logIn()
     }
 
-    private fun rows() = onScreen { screen ->
-        val list = screen.findViewById<RecyclerView>(R.id.libraryRecyclerView)
-        list?.let { (0 until it.childCount).map { at -> it.getChildAt(at) } }.orEmpty()
-            .map { it.findViewById<android.widget.TextView>(R.id.stationNameText).text.toString() }
+    /** A row says its name first. The mini player, which names a station too, is not in the list. */
+    private fun rows(): List<String> {
+        onScreen { }
+        val inList = hasAnyAncestor(hasTestTag("library")) and SemanticsMatcher.keyIsDefined(SemanticsProperties.ContentDescription)
+        return rule.onAllNodes(inList).fetchSemanticsNodes(false).map { it.config[SemanticsProperties.ContentDescription].first().substringBefore(',') }.filter { it in NAMES }
     }
 
     private fun libraryIsShown() = wait("The stations") { rows() == NAMES }
@@ -352,7 +354,8 @@ class EncryptedLibraryTest {
         libraryIsShown()
         fun liked() = runBlocking { RadioRepository(context).getStationById(stations[0].id)!!.isLiked }
         assertFalse(liked())
-        onScreen { it.findViewById<RecyclerView>(R.id.libraryRecyclerView).getChildAt(0).findViewById<View>(R.id.likeButton).performClick() }
+        val row = rule.onNode(hasAnyAncestor(hasTestTag("library")) and hasContentDescription(NAMES[0], substring = true)).fetchSemanticsNode()
+        test.runOnMainSync { row.config[SemanticsActions.CustomActions].first { it.label == context.getString(R.string.player_like) }.action() }
         wait("The heart") { liked() }
         // The list follows the library that is open now.
         runBlocking { RadioRepository(context).deleteStation(stations[2]) }

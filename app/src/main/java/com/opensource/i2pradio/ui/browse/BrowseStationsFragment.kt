@@ -58,6 +58,27 @@ class BrowseStationsFragment : Fragment(), Place {
     override val scroller: View?
         get() = view?.let { if (isInResultsMode) stationsRecyclerView else discoveryContainer }
 
+    override fun find(words: String) {
+        if (view == null) {
+            wanted = words
+            return
+        }
+        // With a title of its own the list does not load everything first.
+        currentResultsTitle = "\"$words\""
+        if (!isInResultsMode) switchToResultsMode()
+        resultsSearchInput.setText(words)
+        resultsSearchInput.setSelection(words.length)
+    }
+
+    /** What to search for as soon as there is a view. */
+    private var wanted: String? = null
+
+    override fun onViewStateRestored(savedInstanceState: Bundle?) {
+        super.onViewStateRestored(savedInstanceState)
+        wanted?.let(::find)
+        wanted = null
+    }
+
     override fun goBack(): Boolean {
         if (view == null || !isInResultsMode) return false
         switchToDiscoveryMode()
@@ -1432,26 +1453,11 @@ class BrowseStationsFragment : Fragment(), Place {
                         ).show()
                     }
                 } else {
-                    val stationAge = if (updatedStation != null) {
-                        System.currentTimeMillis() - updatedStation.addedTimestamp
-                    } else {
-                        0L
-                    }
-
-                    val fiveMinutesInMillis = 5 * 60 * 1000
-                    if (stationAge > fiveMinutesInMillis) {
-                        Toast.makeText(
-                            requireContext(),
-                            getString(R.string.station_removed_from_favorites, station.name),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    } else {
-                        Toast.makeText(
-                            requireContext(),
-                            getString(R.string.station_removed, station.name),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.station_removed_from_favorites, station.name),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
 

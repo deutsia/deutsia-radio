@@ -14,17 +14,13 @@
     <string name="sort_default">မူလ</string>
     <string name="sort_name">အမည်</string>
     <string name="sort_recent">မကြာသေးမီ</string>
-    <string name="sort_liked">နှစ်သက်သော</string>
     <string name="sort_genre">အမျိုးအစား</string>
 
     
-    <string name="search_stations">စာကြည့်တိုက်တွင် ရှာရန်</string>
     <string name="search_countries">နိုင်ငံများကို ရှာပါ…</string>
     <string name="search_genres">အမျိုးအစားများကို ရှာပါ…</string>
 
     
-    <string name="genre_all">အမျိုးအစားအားလုံး</string>
-    <string name="filter_by_genre">အမျိုးအစားအလိုက် စစ်ထုတ်ရန်</string>
 
     
     <string name="genre_alternative">Alternative</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">ရိုက်ကူးမှု ဖိုင်တွဲကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
 
     
-    <string name="dialog_add_station">ရေဒီယိုစတေးရှင်း ထည့်ရန်</string>
-    <string name="dialog_edit_station">ရေဒီယိုစတေးရှင်း တည်းဖြတ်ရန်</string>
-    <string name="dialog_sort_stations">စတေးရှင်းများကို စီရန်</string>
-    <string name="dialog_delete_stations">စတေးရှင်းများကို ဖျက်ရန်</string>
     <string name="button_save">သိမ်းဆည်းရန်</string>
     <string name="button_edit">ပြင်ဆင်ရန်</string>
-    <string name="button_select_all">အားလုံး ရွေးပါ</string>
     <string name="button_cancel">ပယ်ဖျက်ရန်</string>
     <string name="button_import">တင်သွင်းရန်</string>
     <string name="button_export">ထုတ်ယူရန်</string>
@@ -148,7 +139,6 @@
     <string name="button_start">စတင်ရန်</string>
     <string name="button_test_connection">ချိတ်ဆက်မှုကို စမ်းသပ်ရန်</string>
     <string name="hint_test_connection_disclaimer">မှတ်ချက်: စမ်းသပ်မှုသည် သင့် proxy မှတစ်ဆင့် httpbin.org သို့ ချိတ်ဆက်မည်</string>
-    <string name="button_choose_image">ပုံကို ရွေးချယ်ရန်</string>
     <string name="button_clear">ရှင်းလင်းရန်</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">InviZible Lite ကို တပ်ဆင်ပါ</string>
 
     
-    <string name="add_edit_tor_info">ထည့်သွင်းထားသော Tor ကို သုံးနေသည် - proxy config မလိုပါ</string>
-    <string name="add_edit_authentication_optional">အထောက်အထား (ရွေးချယ်နိုင်သော)</string>
-    <string name="add_edit_advanced_options">အဆင့်မြင့် ရွေးချယ်စရာများ</string>
-    <string name="add_edit_cover_art">အဖုံးပုံ</string>
-    <string name="add_edit_or_enter_url">သို့မဟုတ် ပုံ URL ကို ထည့်ပါ</string>
 
     
-    <string name="hint_station_name">စတေးရှင်း အမည်</string>
-    <string name="hint_stream_url">Stream URL</string>
     <string name="hint_genre">အမျိုးအစား</string>
-    <string name="hint_proxy_type">Proxy အမျိုးအစား</string>
     <string name="hint_proxy_host">Proxy လက်ခံဌာန</string>
     <string name="hint_proxy_port">Proxy Port</string>
     <string name="hint_protocol">ပရိုတိုကော</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">စကားဝှက် (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_auth_method">အထောက်အထား နည်းလမ်း</string>
     <string name="hint_connection_timeout">ချိတ်ဆက်မှု အချိန်ကုန် (စက္ကန့်)</string>
-    <string name="hint_cover_art_url">အဖုံးပုံ URL (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_username_optional_caps">အသုံးပြုသူအမည် (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_password_optional_caps">စကားဝှက် (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_auth_type">အထောက်အထား အမျိုးအစား</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">မရှိပါ</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">အခြား</string>
     <string name="default_proxy_none">မရှိပါ</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">စိတ်ကြိုက်</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">အခြေခံ</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">လုံခြုံရေးနှင့် ကိုယ်ရေးကိုယ်တာ</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">%1$d ဘူတာ%2$s ကို ဖျက်ရန် သေချာပါသလား?</string>
-    <string name="delete_stations_message_single">%d ဘူတာကို ဖျက်ရန် သေချာပါသလား?</string>
-    <string name="delete_stations_message_plural">%d ဘူတာကို ဖျက်ရန် သေချာပါသလား?</string>
     <string name="button_delete">ဖျက်ပါ</string>
     <string name="deleted_stations_message">%1$d ဘူတာ%2$s ဖျက်လိုက်ပါပြီ</string>
-    <string name="deleted_stations_message_single">%d ဘူတာ ဖျက်လိုက်ပါပြီ</string>
-    <string name="deleted_stations_message_plural">%d ဘူတာ ဖျက်လိုက်ပါပြီ</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • စိတ်ကြိုက်</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">ဘူတာများ တင်သွင်းပါ</string>
-    <string name="import_message">ရေဒီယိုဘူတာများ တင်သွင်းရန် ဖိုင်တစ်ခု ရွေးပါ။\n\nပံ့ပိုးသော ပုံစံများ:\n• CSV\n• JSON\n• M3U သီချင်းစာရင်း\n• PLS သီချင်းစာရင်း</string>
-    <string name="button_select_file">ဖိုင်ရွေးပါ</string>
-    <string name="import_curated_title">%s ဘူတာများ တင်သွင်းပါ</string>
-    <string name="import_curated_message">%1$d ရွေးချယ်ထားသော %2$s ရေဒီယိုဘူတာများ တင်သွင်းမလား?\n\nဤဘူတာများသည် ပရောက်ဆီ ဆက်တင်များဖြင့် ကြိုတင်ပြင်ဆင်ထားပြီး အသုံးပြုရန် အဆင်သင့်ဖြစ်ပါသည်။</string>
     <string name="no_stations_found_in_list">%s စာရင်းတွင် ဘူတာများ မတွေ့ပါ</string>
     <string name="failed_to_import_stations">%1$s ဘူတာများ တင်သွင်းမှု မအောင်မြင်ပါ: %2$s</string>
     <string name="dialog_export_stations_title">ဘူတာများ တင်ပို့ပါ</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">တင်သွင်းမှု မအောင်မြင်ပါ</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">အမည်မသိ</string>
-    <string name="found_stations_message">%2$s ပုံစံတွင် ဘူတာ %1$d တွေ့ရှိသည်။\n\n</string>
-    <string name="warnings_header">သတိပေးချက်များ:\n</string>
     <string name="more_warnings">• ...နှင့် နောက်ထပ် %d ခု\n</string>
-    <string name="import_confirmation">ဤဘူတာများကို တင်သွင်းမလား?</string>
     <string name="import_replace_existing">ရှိပြီးသား ဘူတာများကို အစားထိုးမည်</string>
     <string name="import_replace_hint">တင်သွင်းခြင်းမပြုမီ သင်၏စာကြည့်တိုက်တစ်ခုလုံးကို ရှင်းလင်းသည်</string>
     <string name="import_replace_confirm_title">ဘူတာအားလုံးကို အစားထိုးမလား?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">ဘူတာရုံ မတွေ့ရှိပါ</string>
-    <string name="empty_state_message">သင်၏ ပထမဆုံး ဘူတာရုံကို ထည့်ပါ။\nအောက်ပါ ခလုတ်ကို နှိပ်ပါ။</string>
-    <string name="empty_state_add_button">ဘူတာရုံ အသစ် ထည့်ပါ</string>
 
     
     <string name="error_stream_failed">ထုတ်လွှင့်မှုသို့ ချိတ်ဆက်ရန် မအောင်မြင်ပါ</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ</string>
 
     
-    <string name="cd_add_radio_station">ရေဒီယို ဘူတာရုံ ထည့်ပါ</string>
-    <string name="cd_embedded_tor">ပါဝင်သော Tor</string>
-    <string name="cd_cover_art_preview">အဖုံးပုံ အကြိုကြည့်ရှုခြင်း</string>
     <string name="cd_custom_proxy_status">စိတ်ကြိုက် ပရောက်စီ အခြေအနေ</string>
-    <string name="cd_like">နှစ်သက်</string>
     <string name="cd_volume">အသံ</string>
-    <string name="cd_more_options">နောက်ထပ် ရွေးချယ်စရာများ</string>
     <string name="cd_tor_status">Tor အခြေအနေ</string>
     <string name="cd_bandwidth_icon">bandwidth အိုင်ကွန်</string>
     <string name="cd_like_station">ဘူတာရုံကို အကြိုက်ဆုံးထဲ ထည့်ပါ</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">ကိုယ်ရေးလုံခြုံရေး ရေဒီယို</string>
     <string name="browse_privacy_only_message">RadioBrowser API ပိတ်ထားသည်။ Tor နှင့် I2P စတေးရှင်းများသာ ပြသနေသည်။</string>
     <string name="button_close">ပိတ်ရန်</string>
-    <string name="button_got_it">ရပါပြီ</string>
-    <string name="cd_drag_handle">အစီအစဉ်ပြန်စီရန် ဆွဲပါ</string>
-    <string name="custom_order_hint_message">ဤနေရာတွင် သင်စီစဉ်ထားသည့် အစီအစဉ်အတိုင်း ရေဒီယိုလိုင်းများ ဖွင့်ပေးပြီး အကြောင်းကြားချက်၊ လော့ခ်ချထားသည့် မျက်နှာပြင်နှင့် Android Auto မှ ၎င်းတို့ကို ကျော်နိုင်သည်။ ရွှေ့ရန် ရေဒီယိုလိုင်းတစ်ခုကို နှိပ်ထားပါ — သို့မဟုတ် ဆွဲကိုင်ကို ဆွဲပါ။ သင့်အစီအစဉ်ကို အလိုအလျောက် သိမ်းဆည်းပါသည်။</string>
-    <string name="custom_order_hint_title">စိတ်ကြိုက် တန်းစီ</string>
     <string name="error_import_image_failed">ပုံကို တင်သွင်း၍မရပါ</string>
-    <string name="genre_action_delete">ဖျက်ရန်</string>
-    <string name="genre_action_rename">အမည်ပြောင်းရန်</string>
-    <string name="genre_delete_confirm_message">\"%1$s\" ကို အသုံးပြုသည့် ရေဒီယိုလိုင်း %2$d ခုကို အခြားသို့ ရွှေ့မလား။ အမျိုးအစားကို စာရင်းမှ ဖယ်ရှားပါမည်။</string>
-    <string name="genre_delete_confirm_title">အမျိုးအစားကို ဖျက်မလား။</string>
-    <string name="genre_deleted_toast">အမျိုးအစား \"%1$s\" ကို ဖျက်ပြီးပါပြီ</string>
     <string name="genre_rename_title">အမျိုးအစား အမည်ပြောင်းရန်</string>
-    <string name="genre_renamed_toast">အမျိုးအစား အမည်ပြောင်းပြီးပါပြီ</string>
-    <string name="genres_delete_selected_message">အမျိုးအစား %1$d ခုမှ ရေဒီယိုလိုင်းအားလုံးကို အခြားသို့ ရွှေ့မလား။ အမျိုးအစားများကို စာရင်းမှ ဖယ်ရှားပါမည်။</string>
     <string name="genres_delete_selected_title">အမျိုးအစားများကို ဖျက်မလား။</string>
-    <string name="genres_deleted_toast">အမျိုးအစား %1$d ခုကို ဖျက်ပြီးပါပြီ</string>
     <string name="manage_genres">အမျိုးအစားများ စီမံရန်</string>
     <string name="manage_genres_empty">စီမံရန် စိတ်ကြိုက် အမျိုးအစားများ မရှိသေးပါ။ ရေဒီယိုလိုင်းတစ်ခုတွင် သတ်မှတ်သည့်အခါ အမျိုးအစားများ ထည့်သွင်းပါသည်။</string>
-    <string name="manage_genres_selected_count">%1$d ခု ရွေးထားသည်</string>
-    <string name="menu_move_down">အောက်သို့ ရွှေ့ရန်</string>
-    <string name="menu_move_up">အပေါ်သို့ ရွှေ့ရန်</string>
     <string name="notification_action_next">နောက်တစ်ခု</string>
     <string name="notification_action_previous">ယခင်</string>
     <string name="settings_auto_reconnect">အလိုအလျောက် ပြန်ချိတ်ဆက်ခြင်း</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">မိနစ်</string>
     <string name="settings_sleep_timer_remaining">%1$s ကျန်သည်</string>
     <string name="sleep_timer_cancelled">အိပ်စက် အချိန်တိုင်းကို ပယ်ဖျက်ပြီးပါပြီ</string>
-    <string name="sort_custom">စိတ်ကြိုက် တန်းစီ</string>
 </resources>

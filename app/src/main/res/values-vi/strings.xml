@@ -14,17 +14,13 @@
     <string name="sort_default">Mặc định</string>
     <string name="sort_name">Tên</string>
     <string name="sort_recent">Gần đây</string>
-    <string name="sort_liked">Đã thích</string>
     <string name="sort_genre">Thể loại</string>
 
     
-    <string name="search_stations">Tìm kiếm thư viện</string>
     <string name="search_countries">Tìm kiếm quốc gia…</string>
     <string name="search_genres">Tìm kiếm thể loại…</string>
 
     
-    <string name="genre_all">Tất cả thể loại</string>
-    <string name="filter_by_genre">Lọc theo thể loại</string>
 
     
     <string name="genre_alternative">Alternative</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">Đã cập nhật thư mục ghi</string>
 
     
-    <string name="dialog_add_station">Thêm trạm radio</string>
-    <string name="dialog_edit_station">Sửa trạm radio</string>
-    <string name="dialog_sort_stations">Sắp xếp trạm</string>
-    <string name="dialog_delete_stations">Xóa trạm</string>
     <string name="button_save">Lưu</string>
     <string name="button_edit">Chỉnh sửa</string>
-    <string name="button_select_all">Chọn tất cả</string>
     <string name="button_cancel">Hủy</string>
     <string name="button_import">Nhập</string>
     <string name="button_export">Xuất</string>
@@ -148,7 +139,6 @@
     <string name="button_start">Bắt đầu</string>
     <string name="button_test_connection">Kiểm tra kết nối</string>
     <string name="hint_test_connection_disclaimer">Lưu ý: Kiểm tra sẽ kết nối đến httpbin.org qua proxy của bạn</string>
-    <string name="button_choose_image">Chọn hình ảnh</string>
     <string name="button_clear">Xóa</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">Cài đặt InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">Sử dụng Tor nhúng - không cần cấu hình proxy</string>
-    <string name="add_edit_authentication_optional">Xác thực (Tùy chọn)</string>
-    <string name="add_edit_advanced_options">Tùy chọn nâng cao</string>
-    <string name="add_edit_cover_art">Ảnh bìa</string>
-    <string name="add_edit_or_enter_url">Hoặc nhập URL hình ảnh</string>
 
     
-    <string name="hint_station_name">Tên trạm</string>
-    <string name="hint_stream_url">URL luồng</string>
     <string name="hint_genre">Thể loại</string>
-    <string name="hint_proxy_type">Loại proxy</string>
     <string name="hint_proxy_host">Máy chủ proxy</string>
     <string name="hint_proxy_port">Cổng proxy</string>
     <string name="hint_protocol">Giao thức</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">Mật khẩu (tùy chọn)</string>
     <string name="hint_auth_method">Phương thức xác thực</string>
     <string name="hint_connection_timeout">Hết thời gian kết nối (giây)</string>
-    <string name="hint_cover_art_url">URL ảnh bìa (tùy chọn)</string>
     <string name="hint_username_optional_caps">Tên người dùng (Tùy chọn)</string>
     <string name="hint_password_optional_caps">Mật khẩu (Tùy chọn)</string>
     <string name="hint_auth_type">Loại xác thực</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Không</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">Khác</string>
     <string name="default_proxy_none">Không</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Tùy chỉnh</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Cơ bản</string>
     <string name="default_auth_digest">Tóm tắt</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">Bảo mật &amp; Quyền riêng tư</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">Bạn có chắc chắn muốn xóa %1$d đài%2$s không?</string>
-    <string name="delete_stations_message_single">Bạn có chắc chắn muốn xóa %d đài không?</string>
-    <string name="delete_stations_message_plural">Bạn có chắc chắn muốn xóa %d đài không?</string>
     <string name="button_delete">Xóa</string>
     <string name="deleted_stations_message">Đã xóa %1$d đài%2$s</string>
-    <string name="deleted_stations_message_single">Đã xóa %d đài</string>
-    <string name="deleted_stations_message_plural">Đã xóa %d đài</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • Tùy chỉnh</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">Nhập đài</string>
-    <string name="import_message">Chọn một tệp để nhập đài phát thanh.\n\nĐịnh dạng được hỗ trợ:\n• CSV\n• JSON\n• Danh sách phát M3U\n• Danh sách phát PLS</string>
-    <string name="button_select_file">Chọn tệp</string>
-    <string name="import_curated_title">Nhập đài %s</string>
-    <string name="import_curated_message">Nhập %1$d đài phát thanh %2$s được tuyển chọn?\n\nCác đài này được cấu hình sẵn với cài đặt proxy và sẵn sàng sử dụng.</string>
     <string name="no_stations_found_in_list">Không tìm thấy đài nào trong danh sách %s</string>
     <string name="failed_to_import_stations">Không nhập được đài %1$s: %2$s</string>
     <string name="dialog_export_stations_title">Xuất đài</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">Nhập thất bại</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Không xác định</string>
-    <string name="found_stations_message">Tìm thấy %1$d đài ở định dạng %2$s.\n\n</string>
-    <string name="warnings_header">Cảnh báo:\n</string>
     <string name="more_warnings">• ...và %d cảnh báo khác\n</string>
-    <string name="import_confirmation">Bạn có muốn nhập các đài này không?</string>
     <string name="import_replace_existing">Thay thế các đài hiện có</string>
     <string name="import_replace_hint">Xóa toàn bộ thư viện của bạn trước khi nhập</string>
     <string name="import_replace_confirm_title">Thay thế tất cả các đài?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">Không tìm thấy đài nào</string>
-    <string name="empty_state_message">Bắt đầu bằng cách thêm đài đầu tiên.\nNhấp vào nút bên dưới.</string>
-    <string name="empty_state_add_button">Thêm đài mới</string>
 
     
     <string name="error_stream_failed">Không thể kết nối đến luồng</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">Không thể đọc danh sách phát</string>
 
     
-    <string name="cd_add_radio_station">Thêm đài radio</string>
-    <string name="cd_embedded_tor">Tor tích hợp</string>
-    <string name="cd_cover_art_preview">Xem trước ảnh bìa</string>
     <string name="cd_custom_proxy_status">Trạng thái proxy tùy chỉnh</string>
-    <string name="cd_like">Thích</string>
     <string name="cd_volume">Âm lượng</string>
-    <string name="cd_more_options">Tùy chọn khác</string>
     <string name="cd_tor_status">Trạng thái Tor</string>
     <string name="cd_bandwidth_icon">Biểu tượng băng thông</string>
     <string name="cd_like_station">Thêm đài vào yêu thích</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">Radio riêng tư</string>
     <string name="browse_privacy_only_message">API RadioBrowser đã tắt. Chỉ hiển thị các đài Tor và I2P.</string>
     <string name="button_close">Đóng</string>
-    <string name="button_got_it">Đã hiểu</string>
-    <string name="cd_drag_handle">Kéo để sắp xếp lại</string>
-    <string name="custom_order_hint_message">Các đài phát theo thứ tự bạn sắp xếp ở đây và bạn có thể chuyển qua lại giữa chúng từ thông báo, màn hình khóa và Android Auto. Nhấn giữ một đài — hoặc kéo tay cầm — để di chuyển. Thứ tự của bạn được lưu tự động.</string>
-    <string name="custom_order_hint_title">Hàng đợi tùy chỉnh</string>
     <string name="error_import_image_failed">Không thể nhập hình ảnh</string>
-    <string name="genre_action_delete">Xóa</string>
-    <string name="genre_action_rename">Đổi tên</string>
-    <string name="genre_delete_confirm_message">Chuyển %2$d đài dùng \"%1$s\" sang Khác? Thể loại sẽ bị xóa khỏi danh sách.</string>
-    <string name="genre_delete_confirm_title">Xóa thể loại?</string>
-    <string name="genre_deleted_toast">Đã xóa thể loại \"%1$s\"</string>
     <string name="genre_rename_title">Đổi tên thể loại</string>
-    <string name="genre_renamed_toast">Đã đổi tên thể loại</string>
-    <string name="genres_delete_selected_message">Chuyển tất cả đài từ %1$d thể loại sang Khác? Các thể loại sẽ bị xóa khỏi danh sách.</string>
     <string name="genres_delete_selected_title">Xóa thể loại?</string>
-    <string name="genres_deleted_toast">Đã xóa %1$d thể loại</string>
     <string name="manage_genres">Quản lý thể loại</string>
     <string name="manage_genres_empty">Bạn chưa có thể loại tùy chỉnh nào để quản lý. Thể loại được thêm khi bạn đặt chúng cho một đài.</string>
-    <string name="manage_genres_selected_count">Đã chọn %1$d</string>
-    <string name="menu_move_down">Di chuyển xuống</string>
-    <string name="menu_move_up">Di chuyển lên</string>
     <string name="notification_action_next">Tiếp</string>
     <string name="notification_action_previous">Trước</string>
     <string name="settings_auto_reconnect">Tự động kết nối lại</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">Phút</string>
     <string name="settings_sleep_timer_remaining">Còn %1$s</string>
     <string name="sleep_timer_cancelled">Đã hủy hẹn giờ ngủ</string>
-    <string name="sort_custom">Hàng đợi tùy chỉnh</string>
 </resources>

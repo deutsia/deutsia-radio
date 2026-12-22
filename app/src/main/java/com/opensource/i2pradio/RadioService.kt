@@ -64,7 +64,6 @@ import okhttp3.OkHttpClient
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.ProxySettings
@@ -92,6 +91,7 @@ import com.opensource.i2pradio.recording.StreamKind
 import com.opensource.i2pradio.recording.StreamRecorder
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.state.RecordingEnd
 import com.opensource.i2pradio.ui.state.ServiceReading
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
@@ -1874,21 +1874,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun canSkip() = currentStationId > 0L
 
     // ---- Skip / queue ----
-    // The queue follows the current library view: its persisted sort order and genre
-    // filter. Skipping replays the neighbouring station through the normal ACTION_PLAY
-    // path, so each station's proxy is set up exactly as a manual play would.
+    // The queue is the list that the library shows: its order, filters and search.
+    // Skipping replays the neighbouring station through the normal ACTION_PLAY path,
+    // so each station's proxy is set up exactly as a manual play would.
 
     /** Null if the library cannot be read, e.g. because it is encrypted and locked. */
     private suspend fun loadQueue(): List<RadioStation>? = withContext(Dispatchers.IO) {
-        val sortOrder = try {
-            SortOrder.valueOf(PreferencesHelper.getSortOrder(this@RadioService))
-        } catch (e: IllegalArgumentException) {
-            SortOrder.DEFAULT
-        }
         try {
             // Not kept: locking an encrypted library closes its database.
-            RadioRepository(this@RadioService)
-                .getQueueStations(sortOrder, PreferencesHelper.getGenreFilter(this@RadioService))
+            RadioRepository(this@RadioService).getQueueStations(LibraryChoice.get(this@RadioService))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

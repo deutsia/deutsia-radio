@@ -14,17 +14,13 @@
     <string name="sort_default">デフォルト</string>
     <string name="sort_name">名前</string>
     <string name="sort_recent">最近</string>
-    <string name="sort_liked">お気に入り</string>
     <string name="sort_genre">ジャンル</string>
 
     
-    <string name="search_stations">ライブラリを検索</string>
     <string name="search_countries">国を検索…</string>
     <string name="search_genres">ジャンルを検索…</string>
 
     
-    <string name="genre_all">すべてのジャンル</string>
-    <string name="filter_by_genre">ジャンルでフィルター</string>
 
     
     <string name="genre_alternative">オルタナティブ</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">録音ディレクトリを更新しました</string>
 
     
-    <string name="dialog_add_station">ラジオステーションを追加</string>
-    <string name="dialog_edit_station">ラジオステーションを編集</string>
-    <string name="dialog_sort_stations">ステーションを並べ替え</string>
-    <string name="dialog_delete_stations">ステーションを削除</string>
     <string name="button_save">保存</string>
     <string name="button_edit">編集</string>
-    <string name="button_select_all">すべて選択</string>
     <string name="button_cancel">キャンセル</string>
     <string name="button_import">インポート</string>
     <string name="button_export">エクスポート</string>
@@ -148,7 +139,6 @@
     <string name="button_start">開始</string>
     <string name="button_test_connection">接続をテスト</string>
     <string name="hint_test_connection_disclaimer">注：テストはプロキシ経由でhttpbin.orgに接続します</string>
-    <string name="button_choose_image">画像を選択</string>
     <string name="button_clear">クリア</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">InviZible Liteをインストール</string>
 
     
-    <string name="add_edit_tor_info">埋め込みTorを使用 - プロキシ設定は不要</string>
-    <string name="add_edit_authentication_optional">認証（オプション）</string>
-    <string name="add_edit_advanced_options">詳細オプション</string>
-    <string name="add_edit_cover_art">カバーアート</string>
-    <string name="add_edit_or_enter_url">または画像URLを入力</string>
 
     
-    <string name="hint_station_name">ステーション名</string>
-    <string name="hint_stream_url">ストリームURL</string>
     <string name="hint_genre">ジャンル</string>
-    <string name="hint_proxy_type">プロキシタイプ</string>
     <string name="hint_proxy_host">プロキシホスト</string>
     <string name="hint_proxy_port">プロキシポート</string>
     <string name="hint_protocol">プロトコル</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">パスワード（オプション）</string>
     <string name="hint_auth_method">認証方法</string>
     <string name="hint_connection_timeout">接続タイムアウト（秒）</string>
-    <string name="hint_cover_art_url">カバーアートURL（オプション）</string>
     <string name="hint_username_optional_caps">ユーザー名（オプション）</string>
     <string name="hint_password_optional_caps">パスワード（オプション）</string>
     <string name="hint_auth_type">認証タイプ</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">なし</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">その他</string>
     <string name="default_proxy_none">なし</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">カスタム</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">セキュリティとプライバシー</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">%1$d個のステーション%2$sを削除してもよろしいですか？</string>
-    <string name="delete_stations_message_single">%d個のステーションを削除してもよろしいですか？</string>
-    <string name="delete_stations_message_plural">%d個のステーションを削除してもよろしいですか？</string>
     <string name="button_delete">削除</string>
     <string name="deleted_stations_message">%1$d個のステーション%2$sを削除しました</string>
-    <string name="deleted_stations_message_single">%d個のステーションを削除しました</string>
-    <string name="deleted_stations_message_plural">%d個のステーションを削除しました</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • カスタム</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">ステーションをインポート</string>
-    <string name="import_message">ラジオステーションをインポートするファイルを選択してください。\n\nサポートされている形式:\n• CSV\n• JSON\n• M3Uプレイリスト\n• PLSプレイリスト</string>
-    <string name="button_select_file">ファイルを選択</string>
-    <string name="import_curated_title">%sステーションをインポート</string>
-    <string name="import_curated_message">%1$d個の厳選された%2$sラジオステーションをインポートしますか？\n\nこれらのステーションはプロキシ設定で事前設定されており、すぐに使用できます。</string>
     <string name="no_stations_found_in_list">%sリストにステーションが見つかりません</string>
     <string name="failed_to_import_stations">%1$sステーションのインポートに失敗しました: %2$s</string>
     <string name="dialog_export_stations_title">ステーションをエクスポート</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">インポートに失敗しました</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">不明</string>
-    <string name="found_stations_message">%2$s形式で%1$d個のステーションが見つかりました。\n\n</string>
-    <string name="warnings_header">警告:\n</string>
     <string name="more_warnings">• ...他%d件\n</string>
-    <string name="import_confirmation">これらのステーションをインポートしますか？</string>
     <string name="import_replace_existing">既存のステーションを置き換える</string>
     <string name="import_replace_hint">インポート前にライブラリ全体を消去します</string>
     <string name="import_replace_confirm_title">すべてのステーションを置き換えますか？</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">ステーションが見つかりません</string>
-    <string name="empty_state_message">最初のステーションを追加してください。\n下のボタンをクリックしてください。</string>
-    <string name="empty_state_add_button">新しいステーションを追加</string>
 
     
     <string name="error_stream_failed">ストリームへの接続に失敗しました</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">プレイリストを読み取れません</string>
 
     
-    <string name="cd_add_radio_station">ラジオ局を追加</string>
-    <string name="cd_embedded_tor">組み込み Tor</string>
-    <string name="cd_cover_art_preview">カバーアートプレビュー</string>
     <string name="cd_custom_proxy_status">カスタムプロキシの状態</string>
-    <string name="cd_like">いいね</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_more_options">その他のオプション</string>
     <string name="cd_tor_status">Tor ステータス</string>
     <string name="cd_bandwidth_icon">帯域幅アイコン</string>
     <string name="cd_like_station">お気に入りに追加</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">プライバシーラジオ</string>
     <string name="browse_privacy_only_message">RadioBrowser APIが無効です。TorとI2Pステーションのみを表示しています。</string>
     <string name="button_close">閉じる</string>
-    <string name="button_got_it">OK</string>
-    <string name="cd_drag_handle">ドラッグして並べ替え</string>
-    <string name="custom_order_hint_message">ステーションはここで並べた順に再生され、通知・ロック画面・Android Auto からスキップできます。ステーションを長押し — またはグリップハンドルをドラッグ — して移動します。順序は自動的に保存されます。</string>
-    <string name="custom_order_hint_title">カスタムキュー</string>
     <string name="error_import_image_failed">画像をインポートできませんでした</string>
-    <string name="genre_action_delete">削除</string>
-    <string name="genre_action_rename">名前を変更</string>
-    <string name="genre_delete_confirm_message">「%1$s」を使用する %2$d 個のステーションをその他に移動しますか？このジャンルはリストから削除されます。</string>
-    <string name="genre_delete_confirm_title">ジャンルを削除しますか？</string>
-    <string name="genre_deleted_toast">ジャンル「%1$s」を削除しました</string>
     <string name="genre_rename_title">ジャンルの名前を変更</string>
-    <string name="genre_renamed_toast">ジャンルの名前を変更しました</string>
-    <string name="genres_delete_selected_message">%1$d 個のジャンルのすべてのステーションをその他に移動しますか？これらのジャンルはリストから削除されます。</string>
     <string name="genres_delete_selected_title">ジャンルを削除しますか？</string>
-    <string name="genres_deleted_toast">%1$d 個のジャンルを削除しました</string>
     <string name="manage_genres">ジャンルを管理</string>
     <string name="manage_genres_empty">管理できるカスタムジャンルはまだありません。ジャンルはステーションに設定すると追加されます。</string>
-    <string name="manage_genres_selected_count">%1$d 件選択中</string>
-    <string name="menu_move_down">下に移動</string>
-    <string name="menu_move_up">上に移動</string>
     <string name="notification_action_next">次へ</string>
     <string name="notification_action_previous">前へ</string>
     <string name="settings_auto_reconnect">自動再接続</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">分</string>
     <string name="settings_sleep_timer_remaining">残り %1$s</string>
     <string name="sleep_timer_cancelled">スリープタイマーをキャンセルしました</string>
-    <string name="sort_custom">カスタムキュー</string>
 </resources>

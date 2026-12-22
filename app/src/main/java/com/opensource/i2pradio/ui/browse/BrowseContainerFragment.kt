@@ -24,6 +24,11 @@ class BrowseContainerFragment : Fragment(), Place {
     private val shown get() = if (isAdded) childFragmentManager.findFragmentById(R.id.browseFragmentContainer) as? Place else null
     override val scroller get() = shown?.scroller
     override fun goBack() = shown?.goBack() == true
+    override fun find(words: String) {
+        // The directory can be newer than this call.
+        childFragmentManager.executePendingTransactions()
+        shown?.find(words)
+    }
 
 
     private var currentMode: BrowseMode? = null

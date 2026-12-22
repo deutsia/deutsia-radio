@@ -24,9 +24,6 @@ class RadioBrowserRepository(context: Context) {
 
     companion object {
         private const val TAG = "RadioBrowserRepository"
-
-        // Cache TTL: 7 days for cached RadioBrowser stations
-        private const val CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000L
     }
 
     private val library = OpenLibrary(context)
@@ -176,16 +173,9 @@ class RadioBrowserRepository(context: Context) {
         }
     }
 
-    /**
-     * Toggle like status for a station by its RadioBrowser UUID
-     */
-    suspend fun toggleLikeByUuid(radioBrowserUuid: String) {
-        withContext(Dispatchers.IO) {
-            val station = radioDao.getStationByRadioBrowserUuid(radioBrowserUuid)
-            if (station != null) {
-                radioDao.toggleLike(station.id)
-            }
-        }
+    /** Take the heart away. The station stays in the library. */
+    suspend fun unlike(radioBrowserUuid: String) = withContext(Dispatchers.IO) {
+        radioDao.getStationByRadioBrowserUuid(radioBrowserUuid)?.let { radioDao.setLiked(it.id, false) }
     }
 
     /**
@@ -288,37 +278,6 @@ class RadioBrowserRepository(context: Context) {
     ): RadioStation = withContext(Dispatchers.IO) {
         convertToRadioStation(station, asUserStation)
             .withLibraryState(radioDao.getStationByRadioBrowserUuid(station.stationuuid))
-    }
-
-    /**
-     * Cache a list of stations from RadioBrowser (for offline browsing)
-     */
-    suspend fun cacheStations(stations: List<RadioBrowserStation>) {
-        withContext(Dispatchers.IO) {
-            val radioStations = stations.map { convertToRadioStation(it, asUserStation = false) }
-            radioDao.insertStations(radioStations)
-            Log.d(TAG, "Cached ${stations.size} stations")
-        }
-    }
-
-    /**
-     * Clean up stale cached stations (older than CACHE_TTL)
-     */
-    suspend fun cleanupStaleCache() {
-        withContext(Dispatchers.IO) {
-            val cutoff = System.currentTimeMillis() - CACHE_TTL_MS
-            radioDao.deleteStaleCachedStations(cutoff)
-            Log.d(TAG, "Cleaned up stale cached stations older than $cutoff")
-        }
-    }
-
-    /**
-     * Get cached stations by country (for offline browsing)
-     */
-    suspend fun getCachedStationsByCountry(countryCode: String): List<RadioStation> {
-        return withContext(Dispatchers.IO) {
-            radioDao.getCachedStationsByCountry(countryCode)
-        }
     }
 
     /**

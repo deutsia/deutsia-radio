@@ -22,8 +22,10 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -43,14 +45,12 @@ import org.junit.Test
 class PlayerTest : RealAppTest() {
     private val library = RadioRepository(context)
     private val saved = mutableListOf<Long>()
-    private val sort = PreferencesHelper.getSortOrder(context)
-    private val genre = PreferencesHelper.getGenreFilter(context)
+    private val view = PreferencesHelper.getLibraryView(context)
 
     @After
     fun forget() = runBlocking {
         for (id in saved) library.getStationById(id)?.let { library.deleteStation(it) }
-        PreferencesHelper.setSortOrder(context, sort)
-        PreferencesHelper.setGenreFilter(context, genre)
+        PreferencesHelper.setLibraryView(context, view)
     }
 
     private fun save(station: RadioStation): RadioStation = runBlocking {
@@ -105,8 +105,7 @@ class PlayerTest : RealAppTest() {
     @Test
     fun nextAndPreviousFollowTheListOfTheLibrary() {
         val list = listOf("A one", "B two", "C three").map { save(near.copy(name = it, streamUrl = "${server.url}/$it")) }
-        PreferencesHelper.setSortOrder(context, "NAME")
-        PreferencesHelper.setGenreFilter(context, GENRE)
+        PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME))
         play(list[1])
         open()
         wait("The neighbours") { shown(hasTestTag("next") and hasContentDescription("C three", substring = true)) }
@@ -226,8 +225,7 @@ class PlayerTest : RealAppTest() {
     private fun askForADirectStation() {
         torRuns()
         val list = listOf(hidden.copy(name = "A hidden"), near.copy(name = "B open")).map(::save)
-        PreferencesHelper.setSortOrder(context, "NAME")
-        PreferencesHelper.setGenreFilter(context, GENRE)
+        PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME))
         play(list[0])
         open()
         dialSays(text(R.string.cd_stop))

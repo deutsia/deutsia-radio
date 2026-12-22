@@ -6,6 +6,7 @@ import android.provider.MediaStore
 import android.view.View
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
@@ -327,7 +328,8 @@ class ShellTest : RealAppTest() {
         openSheet()
         see(R.string.sheet_station_invalid, "Broken")
         tap(R.string.sheet_edit_station)
-        wait("The editor") { screenValue { it.supportFragmentManager.findFragmentByTag("AddEditRadioDialog")?.isResumed == true } }
+        see(R.string.edit_title)
+        wait("Its proxy") { shown(hasTestTag("host")) }
         gone(R.string.sheet_change)
     }
 

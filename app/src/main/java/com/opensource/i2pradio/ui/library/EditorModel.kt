@@ -1,0 +1,164 @@
+package com.opensource.i2pradio.ui.library
+
+import android.app.Application
+import android.content.res.Resources
+import android.net.Uri
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.appScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.util.UUID
+
+/** The page for one station. It outlives the screen when that is turned. */
+class EditorModel(private val app: Application) : AndroidViewModel(app) {
+    /** Null while the page is closed. */
+    var form by mutableStateOf<StationForm?>(null)
+        private set
+
+    /** What the page began with. */
+    private var began: StationForm? = null
+
+    /** Only after somebody has tried to save. */
+    var errors by mutableStateOf(emptyMap<FormField, Int>())
+        private set
+
+    /** Counted, because the page goes to the first error again with every try. */
+    var tries by mutableStateOf(0)
+        private set
+    var asksToDiscard by mutableStateOf(false)
+
+    /** Where the user came from, and goes back to. */
+    var fromPlayer = false
+
+    private val torOfApp get() = PreferencesHelper.isEmbeddedTorEnabled(app)
+
+    /** [station] is null for a new one. */
+    fun open(resources: Resources, station: RadioStation?, fromPlayer: Boolean = false) {
+        begin(
+            if (station == null) StationForm()
+            else StationForm.of(station, RadioStationPasswordHelper.getDecryptedPassword(app, station))
+                .let { it.copy(genre = it.genre.ifEmpty { null }?.let(resources::genreName).orEmpty()) }
+        )
+        this.fromPlayer = fromPlayer
+        began = form
+    }
+
+    private fun begin(form: StationForm) {
+        this.form = form
+        errors = emptyMap()
+        tries = 0
+        asksToDiscard = false
+    }
+
+    /** After the app was ended behind another one, such as the one that shows pictures. */
+    fun restore(saved: List<String>?, fromPlayer: Boolean) {
+        if (form != null || saved == null) return
+        begin(StationForm.restored(saved) ?: return)
+        this.fromPlayer = fromPlayer
+        libraryOpened()
+    }
+
+    /** The password was not in the saved state. */
+    fun libraryOpened() {
+        val waiting = form?.takeIf { !it.isNew && it.password == null } ?: return
+        if (RadioDatabase.isLocked(app)) return
+        viewModelScope.launch {
+            val station = withContext(Dispatchers.IO) { runCatching { RadioRepository(app).getStationById(waiting.id) }.getOrNull() } ?: return@launch
+            val password = RadioStationPasswordHelper.getDecryptedPassword(app, station)
+            form = form?.let { if (it.id == waiting.id && it.password == null) it.copy(password = password) else it }
+        }
+    }
+
+    fun change(form: StationForm) {
+        this.form = form
+        // An error goes when it is corrected. New ones wait for the next try.
+        if (errors.isNotEmpty()) errors = form.errors(torOfApp).let { now -> errors.filter { (field, text) -> now[field] == text } }
+    }
+
+    /** False if the page stays open because of a question. */
+    fun askToClose(): Boolean {
+        if (form == began || began == null && form?.isNew == true && form?.copy(chosen = null) == StationForm()) {
+            close()
+            return true
+        }
+        asksToDiscard = !asksToDiscard
+        return false
+    }
+
+    fun close() {
+        form = null
+        began = null
+        errors = emptyMap()
+        asksToDiscard = false
+    }
+
+    /** Shows what has to be corrected. Without errors the page is closed, and [onSaved] gets what is in the library then. */
+    fun save(resources: Resources, onSaved: (RadioStation) -> Unit) {
+        val form = form ?: return
+        val torOfApp = torOfApp
+        errors = form.errors(torOfApp)
+        tries++
+        if (errors.isNotEmpty()) return
+        val written = form.copy(genre = form.genre.trim().ifEmpty { null }?.let(resources::genreToWrite).orEmpty())
+        val repository = RadioRepository(app)
+        close()
+        // Not in this page's scope, which can end now.
+        appScope.launch {
+            // As it is now: it may have been liked or moved since the page was opened.
+            val now = if (written.isNew) null else repository.getStationById(written.id)
+            val station = written.applyTo(now, torOfApp).let {
+                if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
+                else if (written.password == null) it
+                else RadioStationPasswordHelper.withNewPassword(app, it, written.password)
+            }
+            val saved = if (now == null) station.copy(id = repository.insertStation(station)) else station.also { repository.updateStation(it) }
+            withContext(Dispatchers.Main) { onSaved(saved) }
+        }
+    }
+
+    /**
+     * Pickers lend a picture only until the app is ended, so it is copied. Pictures that no station
+     * uses any more are left where they are, as they always were.
+     */
+    fun useImage(uri: Uri) {
+        viewModelScope.launch {
+            val copy = withContext(Dispatchers.IO) {
+                try {
+                    val bytes = app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
+                    val type = when (app.contentResolver.getType(uri)?.lowercase()) {
+                        "image/png" -> "png"
+                        "image/jpeg", "image/jpg" -> "jpg"
+                        "image/gif" -> "gif"
+                        "image/webp" -> "webp"
+                        else -> "img"
+                    }
+                    val file = File(File(app.filesDir, "imported_covers").apply { mkdirs() }, "${UUID.randomUUID()}.$type")
+                    file.writeBytes(bytes)
+                    Uri.fromFile(file).toString()
+                } catch (e: Exception) {
+                    Log.w("EditorModel", "Picture not read", e)
+                    null
+                }
+            }
+            if (copy == null) errors = errors + (FormField.COVER to R.string.error_import_image_failed)
+            else {
+                errors = errors - FormField.COVER
+                form = form?.copy(cover = copy)
+            }
+        }
+    }
+}

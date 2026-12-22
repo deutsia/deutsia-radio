@@ -14,17 +14,13 @@
     <string name="sort_default">डिफ़ॉल्ट</string>
     <string name="sort_name">नाम</string>
     <string name="sort_recent">हाल के</string>
-    <string name="sort_liked">पसंदीदा</string>
     <string name="sort_genre">शैली</string>
 
     
-    <string name="search_stations">लाइब्रेरी खोजें</string>
     <string name="search_countries">देश खोजें…</string>
     <string name="search_genres">शैली खोजें…</string>
 
     
-    <string name="genre_all">सभी शैलियां</string>
-    <string name="filter_by_genre">शैली के अनुसार फ़िल्टर करें</string>
 
     
     <string name="genre_alternative">वैकल्पिक</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">रिकॉर्डिंग निर्देशिका अपडेट हुई</string>
 
     
-    <string name="dialog_add_station">रेडियो स्टेशन जोड़ें</string>
-    <string name="dialog_edit_station">रेडियो स्टेशन संपादित करें</string>
-    <string name="dialog_sort_stations">स्टेशन क्रमबद्ध करें</string>
-    <string name="dialog_delete_stations">स्टेशन हटाएं</string>
     <string name="button_save">सहेजें</string>
     <string name="button_edit">संपादित करें</string>
-    <string name="button_select_all">सभी चुनें</string>
     <string name="button_cancel">रद्द करें</string>
     <string name="button_import">आयात करें</string>
     <string name="button_export">निर्यात करें</string>
@@ -148,7 +139,6 @@
     <string name="button_start">शुरू करें</string>
     <string name="button_test_connection">कनेक्शन परीक्षण करें</string>
     <string name="hint_test_connection_disclaimer">नोट: परीक्षण आपके प्रॉक्सी के माध्यम से httpbin.org से कनेक्ट होगा</string>
-    <string name="button_choose_image">छवि चुनें</string>
     <string name="button_clear">साफ़ करें</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">InviZible Lite इंस्टॉल करें</string>
 
     
-    <string name="add_edit_tor_info">एम्बेडेड Tor का उपयोग - कोई प्रॉक्सी कॉन्फ़िगरेशन आवश्यक नहीं</string>
-    <string name="add_edit_authentication_optional">प्रमाणीकरण (वैकल्पिक)</string>
-    <string name="add_edit_advanced_options">उन्नत विकल्प</string>
-    <string name="add_edit_cover_art">कवर आर्ट</string>
-    <string name="add_edit_or_enter_url">या छवि URL दर्ज करें</string>
 
     
-    <string name="hint_station_name">स्टेशन का नाम</string>
-    <string name="hint_stream_url">स्ट्रीम URL</string>
     <string name="hint_genre">शैली</string>
-    <string name="hint_proxy_type">प्रॉक्सी प्रकार</string>
     <string name="hint_proxy_host">प्रॉक्सी होस्ट</string>
     <string name="hint_proxy_port">प्रॉक्सी पोर्ट</string>
     <string name="hint_protocol">प्रोटोकॉल</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">पासवर्ड (वैकल्पिक)</string>
     <string name="hint_auth_method">प्रमाणीकरण विधि</string>
     <string name="hint_connection_timeout">कनेक्शन टाइमआउट (सेकंड)</string>
-    <string name="hint_cover_art_url">कवर आर्ट URL (वैकल्पिक)</string>
     <string name="hint_username_optional_caps">उपयोगकर्ता नाम (वैकल्पिक)</string>
     <string name="hint_password_optional_caps">पासवर्ड (वैकल्पिक)</string>
     <string name="hint_auth_type">प्रमाणीकरण प्रकार</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">कोई नहीं</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">अन्य</string>
     <string name="default_proxy_none">कोई नहीं</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">कस्टम</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">सुरक्षा और गोपनीयता</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">क्या आप वाकई %1$d स्टेशन%2$s को हटाना चाहते हैं?</string>
-    <string name="delete_stations_message_single">क्या आप वाकई %d स्टेशन को हटाना चाहते हैं?</string>
-    <string name="delete_stations_message_plural">क्या आप वाकई %d स्टेशन को हटाना चाहते हैं?</string>
     <string name="button_delete">हटाएं</string>
     <string name="deleted_stations_message">%1$d स्टेशन%2$s हटा दिया गया</string>
-    <string name="deleted_stations_message_single">%d स्टेशन हटा दिया गया</string>
-    <string name="deleted_stations_message_plural">%d स्टेशन हटा दिए गए</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • कस्टम</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">स्टेशन आयात करें</string>
-    <string name="import_message">रेडियो स्टेशन आयात करने के लिए एक फ़ाइल चुनें।\n\nसमर्थित प्रारूप:\n• CSV\n• JSON\n• M3U प्लेलिस्ट\n• PLS प्लेलिस्ट</string>
-    <string name="button_select_file">फ़ाइल चुनें</string>
-    <string name="import_curated_title">%s स्टेशन आयात करें</string>
-    <string name="import_curated_message">%1$d चयनित %2$s रेडियो स्टेशन आयात करें?\n\nये स्टेशन प्रॉक्सी सेटिंग्स के साथ पूर्व-कॉन्फ़िगर हैं और उपयोग के लिए तैयार हैं।</string>
     <string name="no_stations_found_in_list">%s सूची में कोई स्टेशन नहीं मिला</string>
     <string name="failed_to_import_stations">%1$s स्टेशन आयात करने में विफल: %2$s</string>
     <string name="dialog_export_stations_title">स्टेशन निर्यात करें</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">आयात विफल</string>
     <string name="button_ok">ठीक है</string>
     <string name="format_unknown">अज्ञात</string>
-    <string name="found_stations_message">%2$s प्रारूप में %1$d स्टेशन मिले।\n\n</string>
-    <string name="warnings_header">चेतावनियां:\n</string>
     <string name="more_warnings">• ...और %d और\n</string>
-    <string name="import_confirmation">क्या आप इन स्टेशनों को आयात करना चाहते हैं?</string>
     <string name="import_replace_existing">मौजूदा स्टेशन बदलें</string>
     <string name="import_replace_hint">आयात से पहले आपकी पूरी लाइब्रेरी साफ़ कर देगा</string>
     <string name="import_replace_confirm_title">सभी स्टेशन बदलें?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">कोई स्टेशन नहीं मिला</string>
-    <string name="empty_state_message">अपना पहला स्टेशन जोड़कर शुरू करें।\nनीचे दिए गए बटन पर क्लिक करें।</string>
-    <string name="empty_state_add_button">नया स्टेशन जोड़ें</string>
 
     
     <string name="error_stream_failed">स्ट्रीम से कनेक्ट करने में विफल</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी</string>
 
     
-    <string name="cd_add_radio_station">रेडियो स्टेशन जोड़ें</string>
-    <string name="cd_embedded_tor">एम्बेडेड Tor</string>
-    <string name="cd_cover_art_preview">कवर आर्ट पूर्वावलोकन</string>
     <string name="cd_custom_proxy_status">कस्टम प्रॉक्सी स्थिति</string>
-    <string name="cd_like">पसंद करें</string>
     <string name="cd_volume">वॉल्यूम</string>
-    <string name="cd_more_options">अधिक विकल्प</string>
     <string name="cd_tor_status">Tor स्थिति</string>
     <string name="cd_bandwidth_icon">बैंडविड्थ आइकन</string>
     <string name="cd_like_station">स्टेशन को पसंदीदा में जोड़ें</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">प्राइवेसी रेडियो</string>
     <string name="browse_privacy_only_message">RadioBrowser API अक्षम है। केवल Tor और I2P स्टेशन दिखाए जा रहे हैं।</string>
     <string name="button_close">बंद करें</string>
-    <string name="button_got_it">समझ गए</string>
-    <string name="cd_drag_handle">पुनर्व्यवस्थित करने के लिए खींचें</string>
-    <string name="custom_order_hint_message">स्टेशन उसी क्रम में चलते हैं जिसे आप यहाँ व्यवस्थित करते हैं, और आप सूचना, लॉक स्क्रीन और Android Auto से उनके बीच स्किप कर सकते हैं. किसी स्टेशन को हटाने के लिए उसे दबाकर रखें — या ग्रिप हैंडल खींचें. आपका क्रम स्वतः सहेज लिया जाता है.</string>
-    <string name="custom_order_hint_title">कस्टम कतार</string>
     <string name="error_import_image_failed">छवि आयात नहीं की जा सकी</string>
-    <string name="genre_action_delete">हटाएँ</string>
-    <string name="genre_action_rename">नाम बदलें</string>
-    <string name="genre_delete_confirm_message">\"%1$s\" का उपयोग करने वाले %2$d स्टेशन को अन्य में ले जाएँ? शैली सूची से हटा दी जाएगी.</string>
-    <string name="genre_delete_confirm_title">शैली हटाएँ?</string>
-    <string name="genre_deleted_toast">शैली \"%1$s\" हटाई गई</string>
     <string name="genre_rename_title">शैली का नाम बदलें</string>
-    <string name="genre_renamed_toast">शैली का नाम बदला गया</string>
-    <string name="genres_delete_selected_message">%1$d शैली के सभी स्टेशन अन्य में ले जाएँ? शैलियाँ सूची से हटा दी जाएँगी.</string>
     <string name="genres_delete_selected_title">शैलियाँ हटाएँ?</string>
-    <string name="genres_deleted_toast">%1$d शैली हटाई गईं</string>
     <string name="manage_genres">शैलियाँ प्रबंधित करें</string>
     <string name="manage_genres_empty">अभी आपके पास प्रबंधित करने के लिए कोई कस्टम शैली नहीं है. शैलियाँ तब जुड़ती हैं जब आप उन्हें किसी स्टेशन पर सेट करते हैं.</string>
-    <string name="manage_genres_selected_count">%1$d चयनित</string>
-    <string name="menu_move_down">नीचे ले जाएँ</string>
-    <string name="menu_move_up">ऊपर ले जाएँ</string>
     <string name="notification_action_next">अगला</string>
     <string name="notification_action_previous">पिछला</string>
     <string name="settings_auto_reconnect">स्वतः पुनः कनेक्ट</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">मिनट</string>
     <string name="settings_sleep_timer_remaining">%1$s शेष</string>
     <string name="sleep_timer_cancelled">स्लीप टाइमर रद्द किया गया</string>
-    <string name="sort_custom">कस्टम कतार</string>
 </resources>

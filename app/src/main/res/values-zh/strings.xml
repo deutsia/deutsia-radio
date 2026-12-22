@@ -14,17 +14,13 @@
     <string name="sort_default">默认</string>
     <string name="sort_name">名称</string>
     <string name="sort_recent">最近</string>
-    <string name="sort_liked">喜欢</string>
     <string name="sort_genre">类型</string>
 
     
-    <string name="search_stations">搜索资料库</string>
     <string name="search_countries">搜索国家…</string>
     <string name="search_genres">搜索类型…</string>
 
     
-    <string name="genre_all">所有类型</string>
-    <string name="filter_by_genre">按类型筛选</string>
 
     
     <string name="genre_alternative">另类摇滚</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">录制目录已更新</string>
 
     
-    <string name="dialog_add_station">添加电台</string>
-    <string name="dialog_edit_station">编辑电台</string>
-    <string name="dialog_sort_stations">排序电台</string>
-    <string name="dialog_delete_stations">删除电台</string>
     <string name="button_save">保存</string>
     <string name="button_edit">编辑</string>
-    <string name="button_select_all">全选</string>
     <string name="button_cancel">取消</string>
     <string name="button_import">导入</string>
     <string name="button_export">导出</string>
@@ -148,7 +139,6 @@
     <string name="button_start">开始</string>
     <string name="button_test_connection">测试连接</string>
     <string name="hint_test_connection_disclaimer">注意：测试将通过您的代理连接到 httpbin.org</string>
-    <string name="button_choose_image">选择图片</string>
     <string name="button_clear">清除</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">安装InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">使用嵌入式 Tor - 无需配置代理</string>
-    <string name="add_edit_authentication_optional">身份验证（可选）</string>
-    <string name="add_edit_advanced_options">高级选项</string>
-    <string name="add_edit_cover_art">封面艺术</string>
-    <string name="add_edit_or_enter_url">或输入图片 URL</string>
 
     
-    <string name="hint_station_name">电台名称</string>
-    <string name="hint_stream_url">流 URL</string>
     <string name="hint_genre">类型</string>
-    <string name="hint_proxy_type">代理类型</string>
     <string name="hint_proxy_host">代理主机</string>
     <string name="hint_proxy_port">代理端口</string>
     <string name="hint_protocol">协议</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">密码（可选）</string>
     <string name="hint_auth_method">认证方法</string>
     <string name="hint_connection_timeout">连接超时（秒）</string>
-    <string name="hint_cover_art_url">封面艺术 URL（可选）</string>
     <string name="hint_username_optional_caps">用户名（可选）</string>
     <string name="hint_password_optional_caps">密码（可选）</string>
     <string name="hint_auth_type">认证类型</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">无</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">其他</string>
     <string name="default_proxy_none">无</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">自定义</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">基本</string>
     <string name="default_auth_digest">摘要</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">安全 &amp; 隐私</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">确定要删除 %1$d 个电台%2$s吗？</string>
-    <string name="delete_stations_message_single">确定要删除 %d 个电台吗？</string>
-    <string name="delete_stations_message_plural">确定要删除 %d 个电台吗？</string>
     <string name="button_delete">删除</string>
     <string name="deleted_stations_message">已删除 %1$d 个电台%2$s</string>
-    <string name="deleted_stations_message_single">已删除 %d 个电台</string>
-    <string name="deleted_stations_message_plural">已删除 %d 个电台</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • 自定义</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">导入电台</string>
-    <string name="import_message">选择一个文件以导入广播电台。\n\n支持的格式：\n• CSV\n• JSON\n• M3U 播放列表\n• PLS 播放列表</string>
-    <string name="button_select_file">选择文件</string>
-    <string name="import_curated_title">导入 %s 电台</string>
-    <string name="import_curated_message">导入 %1$d 个精选的 %2$s 广播电台？\n\n这些电台已预先配置代理设置，可立即使用。</string>
     <string name="no_stations_found_in_list">在 %s 列表中未找到电台</string>
     <string name="failed_to_import_stations">导入 %1$s 电台失败：%2$s</string>
     <string name="dialog_export_stations_title">导出电台</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">导入失败</string>
     <string name="button_ok">确定</string>
     <string name="format_unknown">未知</string>
-    <string name="found_stations_message">在 %2$s 格式中找到 %1$d 个电台。\n\n</string>
-    <string name="warnings_header">警告：\n</string>
     <string name="more_warnings">• ...还有 %d 个\n</string>
-    <string name="import_confirmation">要导入这些电台吗？</string>
     <string name="import_replace_existing">替换现有电台</string>
     <string name="import_replace_hint">导入前清空整个媒体库</string>
     <string name="import_replace_confirm_title">替换所有电台？</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">未找到电台</string>
-    <string name="empty_state_message">添加您的第一个电台开始收听。\n点击下方按钮。</string>
-    <string name="empty_state_add_button">添加新电台</string>
 
     
     <string name="error_stream_failed">连接流失败</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">无法读取播放列表</string>
 
     
-    <string name="cd_add_radio_station">添加电台</string>
-    <string name="cd_embedded_tor">内置 Tor</string>
-    <string name="cd_cover_art_preview">封面预览</string>
     <string name="cd_custom_proxy_status">自定义代理状态</string>
-    <string name="cd_like">喜欢</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_more_options">更多选项</string>
     <string name="cd_tor_status">Tor 状态</string>
     <string name="cd_bandwidth_icon">带宽图标</string>
     <string name="cd_like_station">添加电台到收藏</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">隐私广播</string>
     <string name="browse_privacy_only_message">RadioBrowser API 已禁用。仅显示 Tor 和 I2P 电台。</string>
     <string name="button_close">关闭</string>
-    <string name="button_got_it">知道了</string>
-    <string name="cd_drag_handle">拖动以重新排序</string>
-    <string name="custom_order_hint_message">电台将按您在此处排列的顺序播放，您可以通过通知、锁屏和 Android Auto 在它们之间切换。长按电台 — 或拖动手柄 — 即可移动它。您的顺序会自动保存。</string>
-    <string name="custom_order_hint_title">自定义队列</string>
     <string name="error_import_image_failed">无法导入图片</string>
-    <string name="genre_action_delete">删除</string>
-    <string name="genre_action_rename">重命名</string>
-    <string name="genre_delete_confirm_message">将使用\"%1$s\"的 %2$d 个电台移至其他？该类型将从列表中移除。</string>
-    <string name="genre_delete_confirm_title">删除类型？</string>
-    <string name="genre_deleted_toast">已删除类型\"%1$s\"</string>
     <string name="genre_rename_title">重命名类型</string>
-    <string name="genre_renamed_toast">已重命名类型</string>
-    <string name="genres_delete_selected_message">将 %1$d 个类型的所有电台移至其他？这些类型将从列表中移除。</string>
     <string name="genres_delete_selected_title">删除类型？</string>
-    <string name="genres_deleted_toast">已删除 %1$d 个类型</string>
     <string name="manage_genres">管理类型</string>
     <string name="manage_genres_empty">您还没有可管理的自定义类型。当您为电台设置类型时，类型会被添加。</string>
-    <string name="manage_genres_selected_count">已选择 %1$d 个</string>
-    <string name="menu_move_down">下移</string>
-    <string name="menu_move_up">上移</string>
     <string name="notification_action_next">下一个</string>
     <string name="notification_action_previous">上一个</string>
     <string name="settings_auto_reconnect">自动重新连接</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">分钟</string>
     <string name="settings_sleep_timer_remaining">剩余 %1$s</string>
     <string name="sleep_timer_cancelled">已取消睡眠定时器</string>
-    <string name="sort_custom">自定义队列</string>
 </resources>

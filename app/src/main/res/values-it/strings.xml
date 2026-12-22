@@ -14,17 +14,13 @@
     <string name="sort_default">Predefinito</string>
     <string name="sort_name">Nome</string>
     <string name="sort_recent">Recenti</string>
-    <string name="sort_liked">Preferiti</string>
     <string name="sort_genre">Genere</string>
 
     
-    <string name="search_stations">Cerca nella libreria</string>
     <string name="search_countries">Cerca paesi…</string>
     <string name="search_genres">Cerca generi…</string>
 
     
-    <string name="genre_all">Tutti i generi</string>
-    <string name="filter_by_genre">Filtra per genere</string>
 
     
     <string name="genre_alternative">Alternative</string>
@@ -130,13 +126,8 @@
     <string name="recording_directory_updated">Directory di registrazione aggiornata</string>
 
     
-    <string name="dialog_add_station">Aggiungi stazione radio</string>
-    <string name="dialog_edit_station">Modifica stazione radio</string>
-    <string name="dialog_sort_stations">Ordina stazioni</string>
-    <string name="dialog_delete_stations">Elimina stazioni</string>
     <string name="button_save">Salva</string>
     <string name="button_edit">Modifica</string>
-    <string name="button_select_all">Seleziona tutto</string>
     <string name="button_cancel">Annulla</string>
     <string name="button_import">Importa</string>
     <string name="button_export">Esporta</string>
@@ -148,7 +139,6 @@
     <string name="button_start">Avvia</string>
     <string name="button_test_connection">Testa connessione</string>
     <string name="hint_test_connection_disclaimer">Nota: Il test si connetterà a httpbin.org tramite il tuo proxy</string>
-    <string name="button_choose_image">Scegli immagine</string>
     <string name="button_clear">Cancella</string>
 
     
@@ -287,17 +277,9 @@
     <string name="tor_control_button_install_lite">Installa InviZible Lite</string>
 
     
-    <string name="add_edit_tor_info">Utilizzo di Tor integrato - nessuna configurazione proxy necessaria</string>
-    <string name="add_edit_authentication_optional">Autenticazione (opzionale)</string>
-    <string name="add_edit_advanced_options">Opzioni avanzate</string>
-    <string name="add_edit_cover_art">Copertina</string>
-    <string name="add_edit_or_enter_url">Oppure inserisci URL immagine</string>
 
     
-    <string name="hint_station_name">Nome stazione</string>
-    <string name="hint_stream_url">URL stream</string>
     <string name="hint_genre">Genere</string>
-    <string name="hint_proxy_type">Tipo proxy</string>
     <string name="hint_proxy_host">Host proxy</string>
     <string name="hint_proxy_port">Porta proxy</string>
     <string name="hint_protocol">Protocollo</string>
@@ -305,14 +287,11 @@
     <string name="hint_password_optional">Password (opzionale)</string>
     <string name="hint_auth_method">Metodo autenticazione</string>
     <string name="hint_connection_timeout">Timeout connessione (secondi)</string>
-    <string name="hint_cover_art_url">URL copertina (opzionale)</string>
     <string name="hint_username_optional_caps">Nome utente (opzionale)</string>
     <string name="hint_password_optional_caps">Password (opzionale)</string>
     <string name="hint_auth_type">Tipo autenticazione</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Nessuna</string>
     <string name="default_timeout">30</string>
@@ -356,17 +335,12 @@
     
     <string name="default_genre_other">Altro</string>
     <string name="default_proxy_none">Nessuna</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Personalizzato</string>
     <string name="default_protocol_http">HTTP</string>
     <string name="default_protocol_https">HTTPS</string>
     <string name="default_protocol_socks4">SOCKS4</string>
     <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
     <string name="settings_security_privacy">Sicurezza e privacy</string>
@@ -428,16 +402,10 @@
 
     
     <string name="delete_stations_message">Sei sicuro di voler eliminare %1$d stazione%2$s?</string>
-    <string name="delete_stations_message_single">Sei sicuro di voler eliminare %d stazione?</string>
-    <string name="delete_stations_message_plural">Sei sicuro di voler eliminare %d stazioni?</string>
     <string name="button_delete">Elimina</string>
     <string name="deleted_stations_message">%1$d stazione%2$s eliminata</string>
-    <string name="deleted_stations_message_single">%d stazione eliminata</string>
-    <string name="deleted_stations_message_plural">%d stazioni eliminate</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
     <string name="proxy_label_custom"> • Personalizzato</string>
     <string name="proxy_type_i2p">I2P</string>
     <string name="proxy_type_tor">Tor</string>
@@ -480,10 +448,6 @@
 
     
     <string name="dialog_import_stations">Importa stazioni</string>
-    <string name="import_message">Seleziona un file per importare stazioni radio.\n\nFormati supportati:\n• CSV\n• JSON\n• Playlist M3U\n• Playlist PLS</string>
-    <string name="button_select_file">Seleziona file</string>
-    <string name="import_curated_title">Importa stazioni %s</string>
-    <string name="import_curated_message">Importare %1$d stazioni radio %2$s selezionate?\n\nQueste stazioni sono preconfigurate e pronte all\'uso.</string>
     <string name="no_stations_found_in_list">Nessuna stazione trovata nell\'elenco %s</string>
     <string name="failed_to_import_stations">Importazione stazioni %1$s fallita: %2$s</string>
     <string name="dialog_export_stations_title">Esporta stazioni</string>
@@ -491,10 +455,7 @@
     <string name="dialog_import_failed">Importazione fallita</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Sconosciuto</string>
-    <string name="found_stations_message">%1$d stazione/i trovata/e nel formato %2$s.\n\n</string>
-    <string name="warnings_header">Avvisi:\n</string>
     <string name="more_warnings">• ...e altri %d\n</string>
-    <string name="import_confirmation">Vuoi importare queste stazioni?</string>
     <string name="import_replace_existing">Sostituisci stazioni esistenti</string>
     <string name="import_replace_hint">Cancella l\'intera libreria prima dell\'importazione</string>
     <string name="import_replace_confirm_title">Sostituire tutte le stazioni?</string>
@@ -553,9 +514,6 @@
     
 
     
-    <string name="empty_state_title">Nessuna stazione trovata</string>
-    <string name="empty_state_message">Inizia aggiungendo la tua prima stazione.\nClicca sul pulsante qui sotto.</string>
-    <string name="empty_state_add_button">Aggiungi nuova stazione</string>
 
     
     <string name="error_stream_failed">Connessione allo stream fallita</string>
@@ -577,13 +535,8 @@
     <string name="notification_playlist_unreadable">Impossibile leggere la playlist</string>
 
     
-    <string name="cd_add_radio_station">Aggiungi stazione radio</string>
-    <string name="cd_embedded_tor">Tor integrato</string>
-    <string name="cd_cover_art_preview">Anteprima copertina</string>
     <string name="cd_custom_proxy_status">Stato proxy personalizzato</string>
-    <string name="cd_like">Mi piace</string>
     <string name="cd_volume">Volume</string>
-    <string name="cd_more_options">Altre opzioni</string>
     <string name="cd_tor_status">Stato Tor</string>
     <string name="cd_bandwidth_icon">Icona banda</string>
     <string name="cd_like_station">Aggiungi stazione ai preferiti</string>
@@ -670,26 +623,11 @@
     <string name="browse_privacy_only_title">Radio Privacy</string>
     <string name="browse_privacy_only_message">L\'API RadioBrowser è disabilitata. Vengono mostrate solo le stazioni Tor e I2P.</string>
     <string name="button_close">Chiudi</string>
-    <string name="button_got_it">Ho capito</string>
-    <string name="cd_drag_handle">Trascina per riordinare</string>
-    <string name="custom_order_hint_message">Le stazioni vengono riprodotte nell\'ordine che imposti qui e puoi scorrerle dalla notifica, dalla schermata di blocco e da Android Auto. Tieni premuta una stazione — o trascina la maniglia — per spostarla. Il tuo ordine viene salvato automaticamente.</string>
-    <string name="custom_order_hint_title">Coda personalizzata</string>
     <string name="error_import_image_failed">Impossibile importare l\'immagine</string>
-    <string name="genre_action_delete">Elimina</string>
-    <string name="genre_action_rename">Rinomina</string>
-    <string name="genre_delete_confirm_message">Spostare %2$d stazione/i che usano \"%1$s\" in Altro? Il genere verrà rimosso dall\'elenco.</string>
-    <string name="genre_delete_confirm_title">Eliminare il genere?</string>
-    <string name="genre_deleted_toast">Genere \"%1$s\" eliminato</string>
     <string name="genre_rename_title">Rinomina genere</string>
-    <string name="genre_renamed_toast">Genere rinominato</string>
-    <string name="genres_delete_selected_message">Spostare tutte le stazioni di %1$d genere/i in Altro? I generi verranno rimossi dall\'elenco.</string>
     <string name="genres_delete_selected_title">Eliminare i generi?</string>
-    <string name="genres_deleted_toast">%1$d genere/i eliminato/i</string>
     <string name="manage_genres">Gestisci generi</string>
     <string name="manage_genres_empty">Non hai ancora generi personalizzati da gestire. I generi vengono aggiunti quando li imposti su una stazione.</string>
-    <string name="manage_genres_selected_count">%1$d selezionato/i</string>
-    <string name="menu_move_down">Sposta giù</string>
-    <string name="menu_move_up">Sposta su</string>
     <string name="notification_action_next">Avanti</string>
     <string name="notification_action_previous">Indietro</string>
     <string name="settings_auto_reconnect">Riconnessione automatica</string>
@@ -702,5 +640,4 @@
     <string name="settings_sleep_timer_minutes_label">Minuti</string>
     <string name="settings_sleep_timer_remaining">%1$s rimanenti</string>
     <string name="sleep_timer_cancelled">Timer di spegnimento annullato</string>
-    <string name="sort_custom">Coda personalizzata</string>
 </resources>
