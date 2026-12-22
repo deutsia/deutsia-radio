@@ -93,9 +93,71 @@ class MiniPlayerView @JvmOverloads constructor(
 
     /** Same station, newer details. Play and like must not use the old ones. */
     fun refreshStation(station: RadioStation) {
+        val previous = currentStation
         currentStation = station
         if (stationName.text.toString() != station.name) stationName.text = station.name
+        showGenre(station)
         updateLikeState(station.isLiked)
+        if (previous?.coverArtUri != station.coverArtUri || previous?.isHiddenService() != station.isHiddenService()) {
+            showCoverArt(station)
+        }
+    }
+
+    /** The genre and the proxy that pressing play would use. */
+    private fun showGenre(station: RadioStation) {
+        val proxyIndicator = if (station.useProxy) {
+            when (station.getProxyTypeEnum()) {
+                ProxyType.I2P -> " • I2P"
+                ProxyType.TOR -> " • Tor"
+                ProxyType.CUSTOM -> " • Custom"
+                ProxyType.NONE -> ""
+            }
+        } else ""
+        genreText.text = "${station.genre}$proxyIndicator"
+    }
+
+    private fun showCoverArt(station: RadioStation) {
+        // Handle cover art update properly - clear old image when switching stations
+        // loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations
+        // When cover art is disabled, always show the default radio icon
+        // instead of attempting to load remote cover art (or leaving it empty).
+        if (station.coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(context)) {
+            // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
+            coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
+            val isHiddenStation = station.isHiddenService()
+            val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
+                crossfade(true)
+                placeholder(R.drawable.ic_radio)
+                error(R.drawable.ic_radio)
+                listener(
+                    onStart = {
+                        // Ensure fitCenter during placeholder phase so vector icon fills container
+                        coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
+                    },
+                    onSuccess = { _, _ ->
+                        // Real bitmap loaded - use centerCrop for best appearance
+                        coverImage.scaleType = ImageView.ScaleType.CENTER_CROP
+                    },
+                    onError = { _, _ ->
+                        // Error loading - use fitCenter so vector placeholder fills container
+                        coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
+                    }
+                )
+            }
+            coverImage.loadSecure(station.coverArtUri, isHiddenStation, imageLoadBuilder)
+        } else {
+            // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
+            coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
+            // Explicitly clear any cached/loading state and set default drawable
+            // Force reload to get fresh drawable with current theme colors (Material You)
+            coverImage.setImageDrawable(null)
+            coverImage.load(R.drawable.ic_radio) {
+                crossfade(true)
+                // Disable all caching to force fresh drawable with current theme
+                memoryCachePolicy(CachePolicy.DISABLED)
+                diskCachePolicy(CachePolicy.DISABLED)
+            }
+        }
     }
 
     fun updateLikeState(isLiked: Boolean) {
@@ -195,60 +257,12 @@ class MiniPlayerView @JvmOverloads constructor(
 
         stationName.text = station.name
         stationName.isSelected = true
-        val proxyIndicator = if (station.useProxy) {
-            when (station.getProxyTypeEnum()) {
-                ProxyType.I2P -> " • I2P"
-                ProxyType.TOR -> " • Tor"
-                ProxyType.CUSTOM -> " • Custom"
-                ProxyType.NONE -> ""
-            }
-        } else ""
-        genreText.text = "${station.genre}$proxyIndicator"
+        showGenre(station)
 
         // Update like button state
         updateLikeState(station.isLiked)
 
-        // Handle cover art update properly - clear old image when switching stations
-        // loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations
-        // When cover art is disabled, always show the default radio icon
-        // instead of attempting to load remote cover art (or leaving it empty).
-        if (station.coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(context)) {
-            // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
-            coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-            val isHiddenStation = station.isHiddenService()
-            val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
-                crossfade(true)
-                placeholder(R.drawable.ic_radio)
-                error(R.drawable.ic_radio)
-                listener(
-                    onStart = {
-                        // Ensure fitCenter during placeholder phase so vector icon fills container
-                        coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-                    },
-                    onSuccess = { _, _ ->
-                        // Real bitmap loaded - use centerCrop for best appearance
-                        coverImage.scaleType = ImageView.ScaleType.CENTER_CROP
-                    },
-                    onError = { _, _ ->
-                        // Error loading - use fitCenter so vector placeholder fills container
-                        coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-                    }
-                )
-            }
-            coverImage.loadSecure(station.coverArtUri, isHiddenStation, imageLoadBuilder)
-        } else {
-            // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
-            coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-            // Explicitly clear any cached/loading state and set default drawable
-            // Force reload to get fresh drawable with current theme colors (Material You)
-            coverImage.setImageDrawable(null)
-            coverImage.load(R.drawable.ic_radio) {
-                crossfade(true)
-                // Disable all caching to force fresh drawable with current theme
-                memoryCachePolicy(CachePolicy.DISABLED)
-                diskCachePolicy(CachePolicy.DISABLED)
-            }
-        }
+        showCoverArt(station)
 
         // Don't change progress indicator visibility here - let setBufferingState() handle it
         // The RadioService will broadcast buffering state which will properly show/hide the indicator
