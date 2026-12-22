@@ -66,9 +66,7 @@ class RadioRepository(context: Context) {
     // in the given order, so values stay distinct regardless of prior state.
     suspend fun setStationOrder(orderedIds: List<Long>) {
         withContext(Dispatchers.IO) {
-            orderedIds.forEachIndexed { index, id ->
-                radioDao.updateDisplayOrder(id, index)
-            }
+            radioDao.setDisplayOrder(orderedIds)
         }
     }
 
@@ -168,9 +166,7 @@ class RadioRepository(context: Context) {
             }
 
             // Add preset stations from bundled JSON
-            DefaultStations.getPresetStations(context).forEach { station ->
-                radioDao.insertStation(station)
-            }
+            radioDao.insertStations(DefaultStations.getPresetStations(context))
 
             // Mark as initialized
             PreferencesHelper.setPresetsInitialized(context, true)

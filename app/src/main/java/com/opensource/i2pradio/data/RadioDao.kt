@@ -63,6 +63,16 @@ interface RadioDao {
     @Query("UPDATE radio_stations SET displayOrder = :order WHERE id = :id")
     suspend fun updateDisplayOrder(id: Long, order: Int)
 
+    // Give the stations the positions they have in this list, all of them or none
+    @Transaction
+    suspend fun setDisplayOrder(orderedIds: List<Long>) {
+        orderedIds.forEachIndexed { index, id -> updateDisplayOrder(id, index) }
+    }
+
+    // The position after the last station in the custom order
+    @Query("SELECT COALESCE(MAX(displayOrder), -1) + 1 FROM radio_stations")
+    suspend fun nextDisplayOrder(): Int
+
     @Query("SELECT * FROM radio_stations WHERE genre = :genre ORDER BY addedTimestamp DESC")
     fun getStationsByGenre(genre: String): LiveData<List<RadioStation>>
 
@@ -108,8 +118,14 @@ interface RadioDao {
     @Query("SELECT * FROM radio_stations WHERE streamUrl = :streamUrl LIMIT 1")
     suspend fun getStationByStreamUrl(streamUrl: String): RadioStation?
 
+    // Writes the row as it is. Use insertStation, which gives it a position.
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertStation(station: RadioStation): Long
+    suspend fun insertRow(station: RadioStation): Long
+
+    // Add a station at the end of the custom order
+    @Transaction
+    suspend fun insertStation(station: RadioStation): Long =
+        insertRow(station.copy(displayOrder = nextDisplayOrder()))
 
     @Update
     suspend fun updateStation(station: RadioStation)
@@ -160,9 +176,12 @@ interface RadioDao {
     @Query("SELECT * FROM radio_stations WHERE source = :source ORDER BY name ASC")
     suspend fun getStationsBySource(source: String): List<RadioStation>
 
-    // Insert multiple stations at once
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertStations(stations: List<RadioStation>)
+    // Add stations at the end of the custom order, all of them or none
+    @Transaction
+    suspend fun insertStations(stations: List<RadioStation>) {
+        val first = nextDisplayOrder()
+        stations.forEachIndexed { index, station -> insertRow(station.copy(displayOrder = first + index)) }
+    }
 
     // Update cached station's verification timestamp
     @Query("UPDATE radio_stations SET lastVerified = :timestamp WHERE id = :id")

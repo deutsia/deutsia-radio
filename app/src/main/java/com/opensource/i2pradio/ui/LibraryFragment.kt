@@ -35,6 +35,7 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import coil.request.Disposable
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.util.loadSecure
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
@@ -128,7 +129,7 @@ class LibraryFragment : Fragment() {
         val ordered = adapter.currentStations()
         allStationsCache = ordered
         val ids = ordered.map { it.id }
-        lifecycleScope.launch {
+        appScope.launch {
             repository.setStationOrder(ids)
         }
     }
@@ -1107,7 +1108,7 @@ class LibraryFragment : Fragment() {
         list[i] = list[j]
         list[j] = tmp
         val orderedIds = list.map { it.id }
-        lifecycleScope.launch {
+        appScope.launch {
             repository.setStationOrder(orderedIds)
             // The CUSTOM LiveData re-emits in the new order and the list animates.
         }
