@@ -70,7 +70,11 @@ enum class Doing { NOTHING, CONNECTING, PLAYING, REFUSED }
 
 /** The chosen station, as far as the route strip needs it. */
 @Immutable
-data class RouteNow(val station: String, val way: Way, val doing: Doing)
+data class RouteNow(
+    val station: String, val way: Way, val doing: Doing,
+    /** Why, while it is refused. */
+    val refusal: BlockReason? = null
+)
 
 /**
  * How the app reaches the network. The answers come from [StreamRouter], the same code that
@@ -118,27 +122,23 @@ data class RouteUiState(
 
         // What stops the whole app comes first, then the one station.
         when ((directoryRoute as? StreamRoute.Blocked)?.reason) {
-            BlockReason.TOR_NOT_CONNECTED -> return when {
-                tor == TorState.STARTING -> RouteStrip(
-                    StripLook.CONNECTING, RouteSign.CONNECTING, Say(R.string.route_tor_starting),
-                    playing?.let(::nowPlaying) ?: Say(R.string.route_tor_starting_detail)
-                )
-                tor == TorState.INVIZIBLE_NOT_INSTALLED -> blocked(
-                    R.string.route_tor_required, R.string.route_tor_required_others, playing,
-                    StripAction.INSTALL_INVIZIBLE, Say(R.string.route_invizible_missing)
-                )
-                else -> blocked(R.string.route_tor_required, R.string.route_tor_required_others, playing, StripAction.START_TOR)
-            }
+            BlockReason.TOR_NOT_CONNECTED -> return torMissing(
+                if (playing == null) R.string.route_tor_required else R.string.route_tor_required_others,
+                playing?.let(::nowPlaying)
+            )
             null -> Unit
             else -> return blocked(
-                R.string.route_proxy_required, R.string.route_proxy_required_others, playing, StripAction.SET_UP_PROXY
+                if (playing == null) R.string.route_proxy_required else R.string.route_proxy_required_others,
+                playing?.let(::nowPlaying) ?: Say(R.string.route_nothing_sent), StripAction.SET_UP_PROXY
             )
         }
-        if (doing == Doing.REFUSED && way == Way.BLOCKED) return RouteStrip(
-            StripLook.BLOCKED, RouteSign.BLOCKED, Say(R.string.route_station_invalid),
+        if (doing == Doing.REFUSED) return when (now?.refusal) {
+            // Nothing answered at Tor's port, whatever TorManager still believes.
+            BlockReason.TOR_NOT_CONNECTED ->
+                if (directory == Way.TOR) torMissing(R.string.route_tor_required) else torMissing(R.string.route_tor_failed, searches)
             // Not "Nothing was sent": without a rule the station's logo may have been loaded.
-            action = StripAction.EDIT_STATION
-        )
+            else -> blocked(R.string.route_station_invalid, searches, StripAction.EDIT_STATION)
+        }
         if (doing == Doing.CONNECTING && way?.works == true) return RouteStrip(
             StripLook.CONNECTING, RouteSign.CONNECTING,
             Say(
@@ -186,12 +186,19 @@ data class RouteUiState(
         )
     }
 
-    private fun blocked(all: Int, others: Int, playing: RouteNow?, action: StripAction, why: Say = Say(R.string.route_nothing_sent)) =
-        // "Nothing was sent" is only true while nothing plays.
-        RouteStrip(
-            StripLook.BLOCKED, RouteSign.BLOCKED, Say(if (playing == null) all else others),
-            playing?.let(::nowPlaying) ?: why, action
+    private fun blocked(title: Int, detail: Say?, action: StripAction) =
+        RouteStrip(StripLook.BLOCKED, RouteSign.BLOCKED, Say(title), detail, action)
+
+    /** [detail] is what goes on without Tor. "Nothing was sent" is only true if nothing does. */
+    private fun torMissing(title: Int, detail: Say? = null) = when (tor) {
+        TorState.STARTING -> RouteStrip(
+            StripLook.CONNECTING, RouteSign.CONNECTING, Say(R.string.route_tor_starting),
+            detail ?: Say(if (directory.works) R.string.route_nothing_sent else R.string.route_tor_starting_detail)
         )
+        TorState.INVIZIBLE_NOT_INSTALLED ->
+            blocked(title, detail ?: Say(R.string.route_invizible_missing), StripAction.INSTALL_INVIZIBLE)
+        else -> blocked(title, detail ?: Say(R.string.route_nothing_sent), StripAction.START_TOR)
+    }
 
     private fun nowPlaying(now: RouteNow) = Say(
         when (now.way) {

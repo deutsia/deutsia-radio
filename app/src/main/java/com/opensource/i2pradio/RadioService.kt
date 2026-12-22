@@ -220,6 +220,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     // What the media session shows, and with it the play or pause button.
     private var publishedState = PlaybackStateCompat.STATE_NONE
+    // Only for read(): what the last play request asked for, without its login, and what went
+    // wrong since. currentStationId is already the next station while a skip is on its way.
+    private var requestedStation: RadioStation? = null
+    private var failure: ServiceReading.Failure? = null
 
     private var isRecording = false
     private var currentStationName: String = "Unknown Station"
@@ -411,6 +415,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 }
     private fun updatePlaybackState(state: Int) {
         publishedState = state
+        if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_STOPPED) failure = null
         var actions = PlaybackStateCompat.ACTION_PLAY or
             PlaybackStateCompat.ACTION_PAUSE or
             PlaybackStateCompat.ACTION_STOP or
@@ -628,6 +633,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
         currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        requestedStation = RadioStation(
+            id = currentStationId.coerceAtLeast(0), name = stationName, streamUrl = streamUrl,
+            proxyHost = stationProxy.host, proxyPort = stationProxy.port, useProxy = stationProxy.host.isNotEmpty(),
+            proxyType = proxyType.name, coverArtUri = coverArtUri
+        )
+        failure = null
         endReconnectCycle()
         onFocusEvent(FocusEvent.StationChosen)
 
@@ -2268,8 +2279,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun warnIfTorProxyUnreachable(route: StreamRoute) {
         if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return
+        val requestedAt = playRequests.snapshot()
         serviceScope.launch(Dispatchers.IO) {
-            if (isTorProxyUnreachable(route)) broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
+            if (!isTorProxyUnreachable(route)) return@launch
+            handler.post {
+                // Not about another station, and not once Tor answered after all.
+                if (playRequests.isUnchangedSince(requestedAt) && publishedState != PlaybackStateCompat.STATE_PLAYING) {
+                    broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
+                }
+            }
         }
     }
 
@@ -2446,6 +2464,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 return@launch
             }
             currentStationId = next.id
+            // MainActivity does this too, but it may be gone while the notification skips.
+            PreferencesHelper.saveCurrentStation(this@RadioService, next)
             broadcastCurrentStationChanged(next.id)
         }
     }
@@ -2502,6 +2522,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
             // Live streams go on at the live edge instead of in an old buffer.
             ResumeWay.RECONNECT -> {
+                failure = null
                 activateMediaSession()
                 publishLoading(R.string.notification_connecting)
                 if (currentUrlIsResolved) {
@@ -2780,6 +2801,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * Broadcast stream error to UI for toast notification
      */
     private fun broadcastStreamError(errorType: String, codecName: String? = null) {
+        failure = ServiceReading.Failure(errorType, codecName, System.currentTimeMillis())
         val intent = Intent(BROADCAST_STREAM_ERROR).apply {
             putExtra(EXTRA_STREAM_ERROR_TYPE, errorType)
             if (codecName != null) {
@@ -2882,6 +2904,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /** What the playback state of the new screens is made of, see RadioStates. */
     internal fun read() = ServiceReading(
         published = publishedState,
+        station = requestedStation,
+        failure = failure,
         reconnecting = reconnectCycleStartMs != 0L,
         reconnectTry = reconnectAttempts,
         waitingForFocus = focusState.resumeOnGain,

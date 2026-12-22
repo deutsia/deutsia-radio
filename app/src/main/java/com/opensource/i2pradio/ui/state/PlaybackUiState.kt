@@ -4,6 +4,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.compose.runtime.Immutable
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.StreamRoute
 
 enum class Phase {
@@ -50,6 +51,10 @@ enum class PlaybackError(val type: String, val blocks: Boolean = false) {
 internal data class ServiceReading(
     /** One of the states of [PlaybackStateCompat], as the media session shows it. */
     val published: Int,
+    /** What was last asked to play. It has only what the play request says about it. */
+    val station: RadioStation? = null,
+    /** Until the next start, or until it plays or is stopped. */
+    val failure: Failure? = null,
     val reconnecting: Boolean = false,
     val reconnectTry: Int = 0,
     val waitingForFocus: Boolean = false,
@@ -60,8 +65,11 @@ internal data class ServiceReading(
     val bitrate: Int = 0,
     val codec: String? = null,
     val sleepEndsAt: Long = 0,
+    /** Wall clock. 0 once the connection is gone, but not while it only ran dry. */
     val playingSince: Long = 0
-)
+) {
+    data class Failure(val type: String, val codec: String? = null, val at: Long = 0)
+}
 
 /**
  * All that the screens know about the radio. Recording is not in here yet: only the
@@ -90,27 +98,35 @@ data class PlaybackUiState(
     val sleepEndsAt: Long? = null,
     /** Stays until the next start. While connecting it is only a warning. */
     val error: PlaybackError? = null,
-    val badCodec: String? = null
+    val badCodec: String? = null,
+    /** When [error] came, wall clock. */
+    val failedAt: Long = 0
 ) {
-    /** The state after the service, null if there is none, and the chosen station were looked at again. */
-    internal fun after(service: ServiceReading?, station: RadioStation?): PlaybackUiState {
-        val sameStation = station?.streamUrl == this.station?.streamUrl && station?.id == this.station?.id
-        val before = if (sameStation) phase else Phase.STOPPED
-        val published = service?.published ?: PlaybackStateCompat.STATE_NONE
-        val next = when (published) {
+    /**
+     * The state after the service, null if there is none, and the [stored] station were looked at
+     * again. While the service is busy, its own station counts: it can change it by itself.
+     */
+    internal fun after(service: ServiceReading?, stored: RadioStation?): PlaybackUiState {
+        val busy = when (service?.published) {
+            null, PlaybackStateCompat.STATE_NONE, PlaybackStateCompat.STATE_STOPPED -> null
+            else -> service
+        }
+        val station = busy?.station?.let { asked ->
+            // The one from the service lacks the genre and more, so it is the last choice.
+            listOfNotNull(stored, this.station).firstOrNull { it.isSameAs(asked) } ?: asked
+        } ?: stored
+        val error = busy?.failure?.let { PlaybackError.of(it.type) }
+        val next = when (busy?.published) {
             PlaybackStateCompat.STATE_PLAYING -> Phase.PLAYING
             PlaybackStateCompat.STATE_BUFFERING -> when {
-                service?.reconnecting == true -> Phase.RECONNECTING
-                // Without a route the service connects again, also to the same station.
-                before.onAir && service?.route != null -> Phase.BUFFERING
+                busy.reconnecting -> Phase.RECONNECTING
+                busy.playingSince > 0 -> Phase.BUFFERING
                 else -> Phase.CONNECTING
             }
             PlaybackStateCompat.STATE_PAUSED -> Phase.PAUSED
             PlaybackStateCompat.STATE_ERROR -> if (error?.blocks == true) Phase.BLOCKED else Phase.FAILED
             else -> if (station == null) Phase.NOTHING else Phase.STOPPED
         }
-        val fresh = !sameStation || next == Phase.PLAYING || next == Phase.STOPPED || next == Phase.NOTHING ||
-            (next.connecting && !before.active)
         return PlaybackUiState(
             station = station,
             phase = next,
@@ -124,26 +140,35 @@ data class PlaybackUiState(
             waitsForSystem = next == Phase.PAUSED && service?.waitingForFocus == true,
             playingSince = service?.playingSince?.takeIf { it > 0 && next.onAir },
             sleepEndsAt = service?.sleepEndsAt?.takeIf { it > 0 },
-            error = if (fresh) null else error,
-            badCodec = if (fresh) null else badCodec
+            error = error,
+            badCodec = busy?.failure?.codec,
+            failedAt = busy?.failure?.at ?: 0
         )
     }
 
-    /** The service reported [error]. If it already gave up, this says whether it was blocked. */
-    internal fun failed(error: PlaybackError, badCodec: String? = null): PlaybackUiState = copy(
-        error = error, badCodec = badCodec,
-        phase = if (phase == Phase.FAILED || phase == Phase.BLOCKED) {
-            if (error.blocks) Phase.BLOCKED else Phase.FAILED
-        } else phase
-    )
-
-    internal fun routeNow(decide: (RadioStation) -> Way): RouteNow? = station?.let {
+    /**
+     * What the route strip needs. A refusal ends when its reason does, not only at the next start:
+     * when [decide] finds a way again, or, if nothing answered at Tor's port, when Tor connected
+     * after that. [torSince] is [com.opensource.i2pradio.tor.TorManager.connectedSince].
+     */
+    internal fun routeNow(torSince: Long = 0, decide: (RadioStation) -> StreamRoute): RouteNow? = station?.let {
+        val route = if (way == null) decide(it) else null
+        val refusal = if (phase != Phase.BLOCKED) null else when {
+            route is StreamRoute.Blocked -> route.reason
+            error == PlaybackError.TOR_NOT_CONNECTED && route?.way == Way.TOR && torSince <= failedAt ->
+                BlockReason.TOR_NOT_CONNECTED
+            else -> null
+        }
         val doing = when {
             phase.onAir -> Doing.PLAYING
             phase.connecting -> Doing.CONNECTING
-            phase == Phase.BLOCKED -> Doing.REFUSED
+            refusal != null -> Doing.REFUSED
             else -> Doing.NOTHING
         }
-        RouteNow(it.name, way ?: decide(it), doing)
+        RouteNow(it.name, if (refusal != null) Way.BLOCKED else way ?: route!!.way, doing, refusal)
     }
 }
+
+/** A saved station keeps its id when it is edited. One from a directory may not have one yet. */
+private fun RadioStation.isSameAs(other: RadioStation) =
+    if (id > 0 && other.id > 0) id == other.id else streamUrl == other.streamUrl

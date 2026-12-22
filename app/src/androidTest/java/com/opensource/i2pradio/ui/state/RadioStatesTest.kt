@@ -7,19 +7,25 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.gallery.GalleryActivity
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -30,6 +36,7 @@ class RadioStatesTest {
     private val server = LocalServer.radio()
     private val station = RadioStation(id = 4711, name = "Silence", streamUrl = "${server.url}/live.wav")
     private val stationBefore = PreferencesHelper.getCurrentStation(context)
+    private val portCheckBefore = TorManager.isPortOpen
     private val forceTorBefore = PreferencesHelper.isForceTorAll(context)
     private lateinit var screen: ActivityScenario<GalleryActivity>
 
@@ -45,9 +52,16 @@ class RadioStatesTest {
     fun tearDown() {
         send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP))
         PreferencesHelper.setForceTorAll(context, forceTorBefore)
+        TorManager.isPortOpen = portCheckBefore
         PreferencesHelper.saveCurrentStation(context, stationBefore)
         screen.close()
         server.close()
+    }
+
+    /** The device may have a Tor of its own, which TorManager would find after a few seconds. */
+    private fun tor(running: Boolean) {
+        TorManager.isPortOpen = { _, _ -> running }
+        if (!running) InstrumentationRegistry.getInstrumentation().runOnMainSync { TorManager.stop() }
     }
 
     private fun send(intent: Intent) = InstrumentationRegistry.getInstrumentation().runOnMainSync {
@@ -63,8 +77,9 @@ class RadioStatesTest {
     @Test
     fun playingAndStoppingArriveWithTheRealRoute() = runBlocking(Dispatchers.Default) {
         val phases = mutableListOf<Phase>()
-        val log = launch(Dispatchers.Main.immediate) { states.playback.collect { phases += it.phase } }
+        // First, because a flow begins with its last value, and that is from before this test.
         states.playback.wait("Stopped") { it.phase == Phase.STOPPED && it.station?.id == station.id }
+        val log = launch(Dispatchers.Main.immediate) { states.playback.collect { phases += it.phase } }
         send(PlayIntentFactory.play(context, station))
         val playing = states.playback.wait("Playing") { it.phase == Phase.PLAYING }
         assertEquals(Way.DIRECT, playing.way)
@@ -80,7 +95,7 @@ class RadioStatesTest {
 
     @Test
     fun aTorRuleWithoutTorBlocksAndSendsNothing() = runBlocking(Dispatchers.Default) {
-        InstrumentationRegistry.getInstrumentation().runOnMainSync { TorManager.stop() }
+        tor(running = false)
         val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
         PreferencesHelper.setForceTorAll(context, true)
         val rule = states.route.wait("The rule") { it.rule == AppRule.TOR }
@@ -93,6 +108,123 @@ class RadioStatesTest {
         assertEquals(Way.BLOCKED, route.wayOf(station, current = true))
         assertEquals(0, server.visits.get())
         log.cancel()
+    }
+
+    /** Longer than the flows go on without anybody who collects them. */
+    private fun leaveTheApp() = Thread.sleep(6_500)
+
+    /** Everything that a screen sees from the moment it comes back. */
+    private suspend fun comeBack(): List<PlaybackUiState> {
+        val seen = mutableListOf<PlaybackUiState>()
+        withContext(Dispatchers.Main.immediate) {
+            val log = launch { states.playback.collect { seen += it } }
+            delay(1_500)
+            log.cancel()
+        }
+        return seen
+    }
+
+    @Test
+    fun aBlockedStationIsStillBlockedAfterAWhileAway() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        PreferencesHelper.setForceTorAll(context, true)
+        send(PlayIntentFactory.play(context, station))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        leaveTheApp()
+        val seen = comeBack()
+        assertEquals(listOf(Phase.BLOCKED), seen.map { it.phase }.distinct())
+        assertEquals(PlaybackError.TOR_NOT_CONNECTED, seen.last().error)
+        val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+        assertEquals(StripLook.BLOCKED, states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }.strip().look)
+        // Tor connects, so nothing says "blocked" any more, although nobody pressed Play again.
+        tor(running = true)
+        val connected = states.route.wait("Tor") { it.now?.doing == Doing.NOTHING }
+        assertEquals(StripLook.PROTECTED, connected.strip().look)
+        assertEquals(Way.TOR, connected.wayOf(station, current = true))
+        assertEquals(0, server.visits.get())
+        log.cancel()
+    }
+
+    @Test
+    fun aRefusalEndsWithTheRule() = runBlocking(Dispatchers.Default) {
+        val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+        tor(running = false)
+        PreferencesHelper.setForceTorAll(context, true)
+        send(PlayIntentFactory.play(context, station))
+        states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }
+        // Without the rule the station can be played, so nothing says "blocked" any more.
+        PreferencesHelper.setForceTorAll(context, false)
+        val free = states.route.wait("No refusal") { it.now?.doing == Doing.NOTHING }
+        assertEquals(Way.DIRECT, free.wayOf(station, current = true))
+        assertEquals(0, server.visits.get())
+        log.cancel()
+    }
+
+    @Test
+    fun aPlayingStationNeverLooksStoppedAfterAWhileAway() = runBlocking(Dispatchers.Default) {
+        send(PlayIntentFactory.play(context, station))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        leaveTheApp()
+        val seen = comeBack()
+        assertTrue("$seen", seen.all { it.phase.onAir && it.way == Way.DIRECT })
+    }
+
+    @Test
+    fun aTorStationWithoutTorIsBlockedAlsoWithoutARule() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        // A playlist is asked for before the player starts. Nothing listens at port 1.
+        val hidden = station.copy(
+            streamUrl = "${server.url}/live.m3u", proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1
+        )
+        PreferencesHelper.saveCurrentStation(context, hidden)
+        val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+        send(PlayIntentFactory.play(context, hidden))
+        val route = states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }
+        assertEquals(StripLook.BLOCKED, route.strip().look)
+        assertEquals(R.string.route_tor_failed, route.strip().title.id)
+        assertEquals(Way.BLOCKED, route.wayOf(hidden, current = true))
+        assertEquals(0, server.visits.get())
+        log.cancel()
+    }
+
+    @Test
+    fun theStationThatPlaysCountsAndNotTheStoredOne() = runBlocking(Dispatchers.Default) {
+        val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+        PreferencesHelper.saveCurrentStation(context, station.copy(id = 4712, name = "Another", streamUrl = "https://another.invalid/"))
+        send(PlayIntentFactory.play(context, station))
+        val playing = states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        assertEquals(station.id, playing.station?.id)
+        assertEquals(station.name, playing.station?.name)
+        val route = states.route.wait("The direct route") { it.now?.doing == Doing.PLAYING }
+        assertEquals(listOf(station.name), route.strip().detail?.args)
+        log.cancel()
+    }
+
+    /** No activity of the app that could store the next station is there: only the gallery. */
+    @Test
+    fun skippingStoresTheNextStation() = runBlocking(Dispatchers.Default) {
+        val log = launch(Dispatchers.Main.immediate) { states.playback.collect {} }
+        val library = RadioRepository(context)
+        val order = PreferencesHelper.getSortOrder(context)
+        val genre = PreferencesHelper.getGenreFilter(context)
+        val ids = listOf("First", "Second").map { library.insertStation(station.copy(id = 0, name = it, genre = "Skip test")) }
+        try {
+            PreferencesHelper.setSortOrder(context, SortOrder.NAME.name)
+            PreferencesHelper.setGenreFilter(context, "Skip test")
+            val first = library.getStationById(ids[0])!!
+            PreferencesHelper.saveCurrentStation(context, first)
+            send(PlayIntentFactory.play(context, first))
+            states.playback.wait("The first") { it.phase == Phase.PLAYING && it.station?.id == ids[0] }
+            send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_SKIP_TO_NEXT))
+            val next = states.playback.wait("The second") { it.phase == Phase.PLAYING && it.station?.id == ids[1] }
+            assertEquals("Skip test", next.station?.genre)
+            assertEquals(ids[1], PreferencesHelper.getCurrentStation(context)?.id)
+        } finally {
+            PreferencesHelper.setSortOrder(context, order)
+            PreferencesHelper.setGenreFilter(context, genre)
+            library.deleteStationsByIds(ids)
+            log.cancel()
+        }
     }
 
     private fun List<Phase>.distinctUntilChanged() = filterIndexed { i, phase -> i == 0 || this[i - 1] != phase }

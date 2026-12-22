@@ -1,8 +1,10 @@
 package com.opensource.i2pradio.ui.state
 
+import android.support.v4.media.session.PlaybackStateCompat.STATE_ERROR
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.RouteInputs
@@ -153,9 +155,47 @@ class RouteUiStateTest {
         val noInviZible = state(AppRule.TOR, torUp = false, tor = TorState.INVIZIBLE_NOT_INSTALLED).strip()
         assertEquals(StripAction.INSTALL_INVIZIBLE, noInviZible.action)
         assertEquals(StripAction.SET_UP_PROXY, state(AppRule.PROXY, torUp = true, global = null).strip().action)
-        val badStation = state(AppRule.NONE, torUp = true, RouteNow("S", BLOCKED, Doing.REFUSED)).strip()
+        val badStation = state(AppRule.NONE, torUp = true, RouteNow("S", BLOCKED, Doing.REFUSED, BlockReason.STATION_PROXY_INVALID)).strip()
         assertEquals(StripAction.EDIT_STATION, badStation.action)
         assertEquals(StripLook.CONNECTING, state(AppRule.TOR, torUp = false, tor = TorState.STARTING).strip().look)
+    }
+
+    @Test
+    fun aStationThatWasRefusedIsAlwaysABlockedStrip() {
+        val now = RouteNow("S", BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED)
+        // Nothing answered at the port of Tor. No rule, and a rule whose Tor still counts as connected.
+        for (tor in listOf(TorState.STOPPED, TorState.ERROR, TorState.CONNECTED)) {
+            val strip = state(AppRule.NONE, tor == TorState.CONNECTED, now, tor).strip()
+            assertEquals(StripLook.BLOCKED, strip.look)
+            assertEquals(R.string.route_tor_failed, strip.title.id)
+            assertEquals(StripAction.START_TOR, strip.action)
+        }
+        for (rule in listOf(AppRule.TOR, AppRule.TOR_AND_I2P)) {
+            val strip = state(rule, torUp = true, now).strip()
+            assertEquals(StripLook.BLOCKED, strip.look)
+            assertEquals(R.string.route_tor_required, strip.title.id)
+        }
+        val missing = state(AppRule.NONE, torUp = false, now, TorState.INVIZIBLE_NOT_INSTALLED)
+        assertEquals(StripAction.INSTALL_INVIZIBLE, missing.strip().action)
+        assertEquals(BLOCKED, missing.wayOf(onion, current = true))
+        assertEquals(R.string.route_searches_direct, missing.strip(browsing = true).detail?.id)
+        // Only a Tor that starts looks different.
+        for (rule in AppRule.entries) for (tor in TorState.entries) for (why in BlockReason.entries) {
+            val look = state(rule, tor == TorState.CONNECTED, now.copy(refusal = why), tor).strip().look
+            assertTrue("$rule $tor $why", look == StripLook.BLOCKED || look == StripLook.CONNECTING && tor == TorState.STARTING)
+        }
+    }
+
+    @Test
+    fun theRowStopsSayingBlockedWhenTorConnects() {
+        val refused = PlaybackUiState().after(
+            ServiceReading(STATE_ERROR, failure = ServiceReading.Failure(PlaybackError.TOR_NOT_CONNECTED.type, at = 100)), web
+        )
+        fun seen(torUp: Boolean, since: Long) = state(AppRule.TOR, torUp).let { it.copy(now = refused.routeNow(since, it.inputs::decide)) }
+        assertEquals(BLOCKED, seen(false, 0).wayOf(web, current = true))
+        assertEquals(StripLook.BLOCKED, seen(false, 0).strip().look)
+        assertEquals(TOR, seen(true, 200).wayOf(web, current = true))
+        assertEquals(StripLook.PROTECTED, seen(true, 200).strip().look)
     }
 
     @Test

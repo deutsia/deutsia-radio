@@ -8,6 +8,7 @@ import android.graphics.Typeface
 import android.net.Uri
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.RouteInputs
@@ -29,7 +30,7 @@ val ownRoutes = RouteUiState(RouteInputs(tor = torUp, torIntegrationEnabled = tr
 val throughTor = ownRoutes.copy(now = RouteNow("Low Tide Radio", Way.TOR, Doing.PLAYING))
 val torMissing = RouteUiState(
     RouteInputs(ForceFlags(torAll = true), torIntegrationEnabled = true), TorState.STOPPED,
-    RouteNow("Low Tide Radio", Way.BLOCKED, Doing.REFUSED)
+    refused(BlockReason.TOR_NOT_CONNECTED)
 )
 
 private val myProxy = ProxySettings("192.168.1.20", 1080, "SOCKS5")
@@ -56,9 +57,11 @@ val stripSamples: List<Triple<String, RouteUiState, Boolean>> = listOf(
         "Blocked, while an I2P station plays on",
         RouteUiState(RouteInputs(ForceFlags(torExceptI2P = true)), TorState.STOPPED, RouteNow("Purple Static", Way.I2P, Doing.PLAYING)), false
     ),
-    Triple("The station's own proxy is not valid", ownRoutes.copy(now = RouteNow("WKLM", Way.BLOCKED, Doing.REFUSED)), false)
+    Triple("Blocked, nothing answers at Tor's port, no rule", ownRoutes.copy(now = refused(BlockReason.TOR_NOT_CONNECTED)), false),
+    Triple("The station's own proxy is not valid", ownRoutes.copy(now = refused(BlockReason.STATION_PROXY_INVALID)), false)
 )
 
+private fun refused(why: BlockReason) = RouteNow("Low Tide Radio", Way.BLOCKED, Doing.REFUSED, why)
 private fun playing(name: String, way: Way) = ownRoutes.copy(now = RouteNow(name, way, Doing.PLAYING))
 private fun rule(force: ForceFlags) = RouteUiState(RouteInputs(force, torUp, true, myProxy), TorState.CONNECTED)
 

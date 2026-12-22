@@ -39,16 +39,16 @@ class RadioStates private constructor(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val sharing = SharingStarted.WhileSubscribed(5_000)
 
-    val playback: StateFlow<PlaybackUiState> = playbackFlow().stateIn(
-        scope, sharing, PlaybackUiState().after(null, PreferencesHelper.getCurrentStation(context))
-    )
+    private var last = PlaybackUiState().after(null, PreferencesHelper.getCurrentStation(context))
+
+    val playback: StateFlow<PlaybackUiState> = playbackFlow().stateIn(scope, sharing, last)
 
     val route: StateFlow<RouteUiState> = combine(routeInputs(), playback) { (inputs, tor), playback ->
         routeOf(inputs, tor, playback)
     }.stateIn(scope, sharing, routeOf(readInputs(), TorManager.state, playback.value))
 
     private fun routeOf(inputs: RouteInputs, tor: TorManager.TorState, playback: PlaybackUiState) =
-        RouteUiState(inputs, tor, playback.routeNow { inputs.decide(it).way })
+        RouteUiState(inputs, tor, playback.routeNow(TorManager.connectedSince, inputs::decide))
 
     private fun readInputs() = StreamRouteInputs.read(context, withLogin = false)
 
@@ -63,25 +63,23 @@ class RadioStates private constructor(private val context: Context) {
     private fun playbackFlow(): Flow<PlaybackUiState> = callbackFlow {
         var service: RadioService? = null
         var station = PreferencesHelper.getCurrentStation(context)
-        var state = PlaybackUiState()
+        // Until the service has answered, whatever it did last is a better guess than "stopped".
+        var asked = false
 
-        fun update(error: Intent? = null) {
-            state = state.after(service?.read(), station)
-            if (error != null) state = state.failed(
-                PlaybackError.of(error.getStringExtra(RadioService.EXTRA_STREAM_ERROR_TYPE)),
-                error.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME)
-            )
-            trySend(state)
+        fun update() {
+            if (!asked && last.phase != Phase.NOTHING && last.phase != Phase.STOPPED) return
+            last = last.after(service?.read(), station)
+            trySend(last)
         }
 
         // The broadcasts only say that something changed. The service itself says what.
         val receiver = object : BroadcastReceiver() {
-            override fun onReceive(context: Context?, intent: Intent?) =
-                update(intent?.takeIf { it.action == RadioService.BROADCAST_STREAM_ERROR })
+            override fun onReceive(context: Context?, intent: Intent?) = update()
         }
         val connection = object : ServiceConnection {
             override fun onServiceConnected(name: ComponentName?, binder: IBinder?) {
                 service = (binder as RadioService.RadioBinder).getService()
+                asked = true
                 update()
             }
 
@@ -98,7 +96,7 @@ class RadioStates private constructor(private val context: Context) {
             addAction(RadioService.BROADCAST_SLEEP_TIMER_STATE_CHANGED)
             addAction(RadioService.BROADCAST_STREAM_ERROR)
         })
-        context.bindService(Intent(context, RadioService::class.java), connection, Context.BIND_AUTO_CREATE)
+        asked = !context.bindService(Intent(context, RadioService::class.java), connection, Context.BIND_AUTO_CREATE)
         launch {
             PreferencesHelper.changes(context).collect {
                 station = PreferencesHelper.getCurrentStation(context)

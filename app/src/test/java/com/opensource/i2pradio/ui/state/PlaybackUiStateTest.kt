@@ -7,7 +7,11 @@ import android.support.v4.media.session.PlaybackStateCompat.STATE_PAUSED
 import android.support.v4.media.session.PlaybackStateCompat.STATE_PLAYING
 import android.support.v4.media.session.PlaybackStateCompat.STATE_STOPPED
 import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,6 +27,11 @@ class PlaybackUiStateTest {
     private fun PlaybackUiState.now(state: Int, route: StreamRoute? = null, station: RadioStation? = one) =
         after(ServiceReading(state, route = route), station)
 
+    private val tor = StreamRoute.Proxied(ProxyType.TOR, ProxySettings("127.0.0.1", 9050, "SOCKS5"), SettingsSource.DEFAULT)
+
+    private fun failed(error: PlaybackError, at: Long = 1) =
+        ServiceReading(STATE_ERROR, failure = ServiceReading.Failure(error.type, at = at))
+
     private val playing = PlaybackUiState().now(STATE_BUFFERING).now(STATE_PLAYING, direct)
 
     @Test
@@ -37,9 +46,10 @@ class PlaybackUiStateTest {
         assertEquals(Phase.CONNECTING, PlaybackUiState().now(STATE_BUFFERING, direct).phase)
         assertEquals(Phase.PLAYING, playing.phase)
         assertEquals(Way.DIRECT, playing.way)
-        val dry = playing.now(STATE_BUFFERING, direct)
-        assertEquals(Phase.BUFFERING, dry.phase)
-        assertEquals(Phase.BUFFERING, dry.now(STATE_BUFFERING, direct).phase)
+        val dry = ServiceReading(STATE_BUFFERING, route = direct, playingSince = 5)
+        assertEquals(Phase.BUFFERING, playing.after(dry, one).phase)
+        // Also for a screen that was not there when it began to play.
+        assertEquals(Phase.BUFFERING, PlaybackUiState().after(dry, one).phase)
     }
 
     @Test
@@ -65,11 +75,10 @@ class PlaybackUiStateTest {
     @Test
     fun onlyAMissingRouteIsBlocked() {
         for (error in PlaybackError.entries) {
-            val before = PlaybackUiState().now(STATE_BUFFERING).failed(error)
-            // The broadcast can come before or after the state of the service.
-            val expected = if (error.blocks) Phase.BLOCKED else Phase.FAILED
-            assertEquals("$error first", expected, before.now(STATE_ERROR).phase)
-            assertEquals("$error last", expected, PlaybackUiState().now(STATE_ERROR).failed(error).phase)
+            // From nothing: a screen that comes back must see it too.
+            val state = PlaybackUiState().after(failed(error), one)
+            assertEquals(error, state.error)
+            assertEquals("$error", if (error.blocks) Phase.BLOCKED else Phase.FAILED, state.phase)
         }
     }
 
@@ -82,20 +91,72 @@ class PlaybackUiStateTest {
     }
 
     @Test
-    fun anErrorStaysUntilTheNextStart() {
-        val blocked = PlaybackUiState().now(STATE_BUFFERING).failed(PlaybackError.TOR_NOT_CONNECTED).now(STATE_ERROR)
-        assertEquals(PlaybackError.TOR_NOT_CONNECTED, blocked.now(STATE_ERROR).error)
-        assertNull(blocked.now(STATE_BUFFERING).error)
-        assertNull(blocked.now(STATE_STOPPED).error)
-        assertNull(blocked.now(STATE_ERROR, station = two).error)
+    fun anErrorIsWhatTheServiceSaysWhileItIsBusy() {
+        val codec = ServiceReading(STATE_ERROR, failure = ServiceReading.Failure(RadioService.ERROR_TYPE_UNSUPPORTED_CODEC, "FLV", 7))
+        val state = PlaybackUiState().after(codec, one)
+        assertEquals("FLV", state.badCodec)
+        assertEquals(7L, state.failedAt)
+        assertEquals(state, state.after(codec, one))
+        assertNull(state.now(STATE_BUFFERING).error)
+        assertNull(state.after(codec.copy(published = STATE_STOPPED), one).error)
+        assertNull(state.after(null, one).error)
     }
 
     @Test
     fun theI2PWarningStaysWhileItConnects() {
-        val warned = PlaybackUiState().now(STATE_BUFFERING).failed(PlaybackError.I2P_NOT_CONNECTED)
+        val warned = PlaybackUiState().after(failed(PlaybackError.I2P_NOT_CONNECTED).copy(published = STATE_BUFFERING), one)
         assertEquals(Phase.CONNECTING, warned.phase)
-        assertEquals(PlaybackError.I2P_NOT_CONNECTED, warned.now(STATE_BUFFERING).error)
-        assertNull(warned.now(STATE_PLAYING, direct).error)
+        assertEquals(PlaybackError.I2P_NOT_CONNECTED, warned.error)
+    }
+
+    @Test
+    fun theStationOfTheServiceCountsWhileItIsBusy() {
+        val asked = RadioStation(id = 2, name = "Two", streamUrl = "https://two.invalid/")
+        for (state in listOf(STATE_BUFFERING, STATE_PLAYING, STATE_PAUSED, STATE_ERROR)) {
+            assertEquals("$state", asked, PlaybackUiState().after(ServiceReading(state, asked, route = direct), one).station)
+        }
+        for (state in listOf(STATE_NONE, STATE_STOPPED)) {
+            assertEquals("$state", one, PlaybackUiState().after(ServiceReading(state, asked), one).station)
+        }
+        // It plays although no station is stored.
+        assertEquals(asked, PlaybackUiState().after(ServiceReading(STATE_PLAYING, asked), null).station)
+    }
+
+    @Test
+    fun theFullRecordOfTheStationIsPreferred() {
+        val full = two.copy(genre = "Jazz")
+        val asked = two.copy(name = "Old name", streamUrl = "https://old.invalid/")
+        val playing = PlaybackUiState().after(ServiceReading(STATE_PLAYING, asked), full)
+        assertEquals("Edited, same id", full, playing.station)
+        assertEquals("The next one is stored already", full, playing.after(ServiceReading(STATE_PLAYING, asked), one).station)
+        val unsaved = RadioStation(name = "Found", streamUrl = "https://found.invalid/")
+        val saved = unsaved.copy(id = 9, genre = "Folk")
+        assertEquals("Saved while it plays", saved, PlaybackUiState().after(ServiceReading(STATE_PLAYING, unsaved), saved).station)
+    }
+
+    @Test
+    fun aRefusalEndsWithItsReason() {
+        fun doing(error: PlaybackError, route: StreamRoute, torSince: Long = 0) =
+            PlaybackUiState().after(failed(error, at = 100), one).routeNow(torSince) { route }!!
+        fun blocked(reason: BlockReason) = StreamRoute.Blocked(reason)
+
+        assertEquals(
+            RouteNow("One", Way.BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED),
+            doing(PlaybackError.TOR_NOT_CONNECTED, blocked(BlockReason.TOR_NOT_CONNECTED))
+        )
+        // Tor connected.
+        assertEquals(RouteNow("One", Way.TOR, Doing.NOTHING), doing(PlaybackError.TOR_NOT_CONNECTED, tor, torSince = 200))
+        // Nothing answered at its port, although it counted as connected before.
+        for (since in listOf(0L, 50L)) assertEquals(
+            RouteNow("One", Way.BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED),
+            doing(PlaybackError.TOR_NOT_CONNECTED, tor, since)
+        )
+        // The rule is gone, and the proxies were corrected.
+        assertEquals(Doing.NOTHING, doing(PlaybackError.TOR_NOT_CONNECTED, direct).doing)
+        for (error in listOf(PlaybackError.PROXY_NOT_CONFIGURED, PlaybackError.STATION_PROXY_INVALID)) {
+            assertEquals(Doing.REFUSED, doing(error, blocked(BlockReason.STATION_PROXY_INVALID)).doing)
+            assertEquals(Doing.NOTHING, doing(error, tor).doing)
+        }
     }
 
     @Test
@@ -109,9 +170,9 @@ class PlaybackUiStateTest {
 
     @Test
     fun theRouteOfTheServiceCountsAndOnlyBeforeItTheForecast() {
-        val decided = PlaybackUiState().now(STATE_BUFFERING).routeNow { Way.TOR }
+        val decided = PlaybackUiState().now(STATE_BUFFERING).routeNow { tor }
         assertEquals(RouteNow("One", Way.TOR, Doing.CONNECTING), decided)
-        assertEquals(RouteNow("One", Way.DIRECT, Doing.PLAYING), playing.routeNow { Way.TOR })
-        assertNull(PlaybackUiState().routeNow { Way.TOR })
+        assertEquals(RouteNow("One", Way.DIRECT, Doing.PLAYING), playing.routeNow { tor })
+        assertNull(PlaybackUiState().routeNow { tor })
     }
 }

@@ -111,6 +111,8 @@ object TorManager {
 
     // Connection start time for status display
     private var _connectionStartTime: Long = 0
+    /** Wall clock, 0 while not connected. */
+    val connectedSince: Long get() = if (_state == TorState.CONNECTED) _connectionStartTime else 0
     val connectionDuration: Long get() = if (_state == TorState.CONNECTED) System.currentTimeMillis() - _connectionStartTime else 0
 
     // Listeners for state changes (thread-safe)
