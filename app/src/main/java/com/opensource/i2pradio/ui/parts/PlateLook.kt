@@ -16,12 +16,13 @@ data class PlateLook(val letters: String, val color: StationColor, val pattern: 
 
         fun of(id: String, name: String): PlateLook {
             val hash = spread(id.hashCode())
-            return PlateLook(
-                plateLetters(name),
-                StationColor.entries[(hash and 0xFFFF) % StationColor.entries.size],
-                PlatePattern.entries[(hash ushr 16) % PlatePattern.entries.size]
-            )
+            return PlateLook(plateLetters(name), color(hash), PlatePattern.entries[(hash ushr 16) % PlatePattern.entries.size])
         }
+
+        /** Only the color of the plate, without the work on its letters. */
+        fun colorOf(station: RadioStation) = color(spread(station.plateId.hashCode()))
+
+        private fun color(hash: Int) = StationColor.entries[(hash and 0xFFFF) % StationColor.entries.size]
     }
 }
 
@@ -38,6 +39,7 @@ private fun spread(value: Int): Int {
 }
 
 private val FREQUENCY = Regex("""(?<![\d.,])(\d{2,3})[.,](\d)(?![\d.,])""")
+private val BETWEEN_WORDS = Regex("""[^\p{L}\p{M}\p{N}\u200C\u200D]+""")
 
 /**
  * One or two letters, or the frequency when the name has one: "Low Tide Radio" is Lt, "Hvalur" is
@@ -49,7 +51,7 @@ internal fun plateLetters(name: String): String {
         val (whole, tenth) = it.destructured
         if (whole.toInt() in 64..108) return "$whole.$tenth"
     }
-    val words = name.split(Regex("""[^\p{L}\p{M}\p{N}\u200C\u200D]+""")).filter { word -> word.any(Char::isLetterOrDigit) }
+    val words = name.split(BETWEEN_WORDS).filter { word -> word.any(Char::isLetterOrDigit) }
     val first = words.firstOrNull() ?: return ""
     val start = first.codePointAt(0)
     if (!hasCase(start) && !Character.isDigit(start)) return firstCluster(first)

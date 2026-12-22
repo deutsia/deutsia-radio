@@ -252,8 +252,8 @@ fun RadioField(
     Column(modifier) {
         BasicTextField(
             value, onChange,
-            Modifier.fillMaxWidth().semantics {
-                contentDescription = label
+            // The label below becomes part of the field. As its description it could be read instead of the text.
+            Modifier.fillMaxWidth().semantics(mergeDescendants = true) {
                 if (error != null) error(error)
             },
             textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),

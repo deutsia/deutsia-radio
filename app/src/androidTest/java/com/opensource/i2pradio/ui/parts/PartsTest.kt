@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
@@ -104,7 +105,12 @@ class PartsTest {
         rule.onNodeWithText("Two").assertIsNotSelected()
         rule.onNodeWithText("Chip").assertIsSelected().assertHeightIsAtLeast(40.dp)
         rule.onNodeWithText("Switch").assertIsOn()
-        assertEquals("Too low", rule.onNodeWithContentDescription("Port").fetchSemanticsNode().config[SemanticsProperties.Error])
+        // The label must not hide what was typed.
+        val field = rule.onNodeWithText("Port").fetchSemanticsNode().config
+        assertEquals("0", field[SemanticsProperties.EditableText].text)
+        assertEquals(listOf("Port"), field[SemanticsProperties.Text].map { it.text })
+        assertEquals("Too low", field[SemanticsProperties.Error])
+        assertEquals(null, field.getOrNull(SemanticsProperties.ContentDescription))
     }
 
     private fun logo(side: Int): ByteArray = ByteArrayOutputStream().also {

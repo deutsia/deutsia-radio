@@ -38,6 +38,7 @@ class PlateLookTest {
     fun savingOrRenamingAStationKeepsItsColour() {
         val found = RadioStation(name = "One", streamUrl = "https://a.invalid/", radioBrowserUuid = "abc")
         assertEquals(PlateLook.of(found), PlateLook.of(found.copy(id = 7)))
+        assertEquals(PlateLook.of(found).color, PlateLook.colorOf(found))
         val own = RadioStation(id = 7, name = "One", streamUrl = "https://a.invalid/")
         assertEquals(PlateLook.of(own).color, PlateLook.of(own.copy(name = "Two", streamUrl = "https://b.invalid/")).color)
     }

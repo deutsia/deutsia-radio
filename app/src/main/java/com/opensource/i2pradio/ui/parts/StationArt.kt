@@ -122,7 +122,7 @@ object LogoColors {
 
     /** Until the logo was seen, the colour is that of the plate. Ask once when the player opens. */
     fun of(station: RadioStation): StationColor =
-        station.coverArtUri?.let { known.get(it) } ?: PlateLook.of(station).color
+        station.coverArtUri?.let { known.get(it) } ?: PlateLook.colorOf(station)
 }
 
 @Composable

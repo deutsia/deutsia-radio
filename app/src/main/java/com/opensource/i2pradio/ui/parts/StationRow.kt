@@ -16,6 +16,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -110,14 +111,13 @@ fun StationRow(
     onLongClick: (() -> Unit)? = null, actions: List<RowAction> = emptyList()
 ) {
     val c = RadioTheme.colors
-    val onAir = c.onAir(LogoColors.of(station))
-    val current = now != RowNow.OTHER
+    val onAir = if (now == RowNow.OTHER) null else c.onAir(remember(station, now) { LogoColors.of(station) })
     val open = isOpenHttp(station, way)
     val said = listOfNotNull(
         station.name, now.word?.let { radioString(it) }, radioString(way.word),
         if (open) radioString(R.string.row_unencrypted) else null, about.ifEmpty { null }
     ).joinToString(radioString(R.string.list_separator))
-    val fill = if (ticked == true) c.panel else if (current) onAir.row else Color.Transparent
+    val fill = if (ticked == true) c.panel else onAir?.row ?: Color.Transparent
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
     // TalkBack gets one stop for the row, with the buttons at its end as actions.
@@ -132,7 +132,7 @@ fun StationRow(
         Row(
             Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RadioShapes.playingRow).background(fill)
                 .drawBehind {
-                    if (current && ticked != true) drawRoundRect(
+                    if (onAir != null && ticked != true) drawRoundRect(
                         onAir.accent,
                         Offset(if (rtl) size.width - 7.dp.toPx() else 3.dp.toPx(), 17.dp.toPx()),
                         Size(4.dp.toPx(), size.height - 34.dp.toPx()), CornerRadius(2.dp.toPx())
@@ -147,7 +147,7 @@ fun StationRow(
             } else StationArt(station, 52.dp)
             Column(Modifier.weight(1f).padding(start = 13.dp)) {
                 RadioText(foreign(station.name), style = RadioType.rowName, maxLines = 2)
-                SecondLine(now, onAir.accent, way, open, about)
+                SecondLine(now, onAir?.accent ?: c.ink, way, open, about)
             }
             actions.forEach { if (it.icon != null) TrailingButton(it.icon, it.filled, it.onClick) }
         }

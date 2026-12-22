@@ -58,10 +58,20 @@ object PasswordEncryptionUtil {
             .build()
     }
 
+    // The login of the proxy that is in use is in memory anyway, in its HTTP client.
+    @Volatile private var customProxyPassword: String? = null
+
+    private var encryptedPreferences: android.content.SharedPreferences? = null
+
     /**
-     * Get EncryptedSharedPreferences instance for storing passwords
+     * Get EncryptedSharedPreferences instance for storing passwords. Opened only once: that asks
+     * the Android Keystore, which is slow.
      */
-    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences {
+    @Synchronized
+    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences =
+        encryptedPreferences ?: openEncryptedPreferences(context.applicationContext).also { encryptedPreferences = it }
+
+    private fun openEncryptedPreferences(context: Context): android.content.SharedPreferences {
         return try {
             EncryptedSharedPreferences.create(
                 context,
@@ -80,7 +90,9 @@ object PasswordEncryptionUtil {
     /**
      * Save the global custom proxy password securely
      */
+    @Synchronized
     fun saveCustomProxyPassword(context: Context, password: String) {
+        customProxyPassword = null
         getEncryptedPreferences(context)
             .edit()
             .putString(KEY_CUSTOM_PROXY_PASSWORD, password)
@@ -88,17 +100,20 @@ object PasswordEncryptionUtil {
     }
 
     /**
-     * Retrieve the global custom proxy password
+     * Retrieve the global custom proxy password. Decrypted only once, because the route of
+     * every logo behind that proxy asks for it while a list scrolls.
      */
-    fun getCustomProxyPassword(context: Context): String {
-        return getEncryptedPreferences(context)
-            .getString(KEY_CUSTOM_PROXY_PASSWORD, "") ?: ""
+    fun getCustomProxyPassword(context: Context): String = customProxyPassword ?: synchronized(this) {
+        customProxyPassword ?: (getEncryptedPreferences(context).getString(KEY_CUSTOM_PROXY_PASSWORD, "") ?: "")
+            .also { customProxyPassword = it }
     }
 
     /**
      * Clear the global custom proxy password
      */
+    @Synchronized
     fun clearCustomProxyPassword(context: Context) {
+        customProxyPassword = null
         getEncryptedPreferences(context)
             .edit()
             .remove(KEY_CUSTOM_PROXY_PASSWORD)
