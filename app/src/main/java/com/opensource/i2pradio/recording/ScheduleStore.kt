@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import org.json.JSONArray
 
 /**
  * The enabled schedules, for code that runs without the user: alarms, the start of the
@@ -11,55 +12,84 @@ import androidx.security.crypto.MasterKey
  * encrypted with a password only the user knows. This file is encrypted with a key of
  * this device instead.
  *
- * Written only by [ScheduleRepository]. Slow at first use. Call it off the main thread.
+ * Written only by [ScheduleRepository]. Only a copy of what the library holds: a file that
+ * is damaged, or whose key is gone, reads as empty and is made anew by the next write.
+ * Slow at first use. Call it off the main thread.
  */
-class ScheduleStore internal constructor(private val prefs: SharedPreferences) {
+class ScheduleStore internal constructor(private val context: Context, private val file: String) {
 
-    /** The schedules that can be read. */
-    fun all(): List<ScheduleSnapshot> = snapshotKeys().mapNotNull(::read)
+    private var prefs: SharedPreferences? = null
 
-    fun get(scheduleId: Long): ScheduleSnapshot? = read(SNAPSHOT + scheduleId)
-
-    /** Keep these and no others. False if it can't be saved. */
-    fun replaceAll(snapshots: List<ScheduleSnapshot>): Boolean {
-        val editor = prefs.edit()
-        val kept = snapshots.associateBy { SNAPSHOT + it.scheduleId }
-        (snapshotKeys() - kept.keys).forEach { editor.remove(it) }
-        kept.forEach { (key, snapshot) -> editor.putString(key, snapshot.toJson()) }
-        return editor.commit()
-    }
-
-    private fun snapshotKeys() = prefs.all.keys.filter { it.startsWith(SNAPSHOT) }
-
-    private fun read(key: String): ScheduleSnapshot? {
-        val json = prefs.getString(key, null) ?: return null
-        return try {
-            ScheduleSnapshot.fromJson(json)
+    /** The schedules that can be read. Never throws. */
+    @Synchronized
+    fun all(): List<ScheduleSnapshot> {
+        val entries = try {
+            JSONArray(open().getString(SNAPSHOTS, null) ?: return emptyList())
         } catch (e: Exception) {
-            // Not the message, it can quote the content.
-            android.util.Log.e("ScheduleStore", "$key can't be read: ${e.javaClass.simpleName}")
-            null
+            // Kept as it is, because the key may only be out of reach for now.
+            log("The schedules can't be read", e)
+            return emptyList()
+        }
+        return (0 until entries.length()).mapNotNull { index ->
+            try {
+                ScheduleSnapshot.fromJson(entries.getString(index))
+            } catch (e: Exception) {
+                log("A schedule can't be read", e)
+                null
+            }
         }
     }
 
+    fun get(scheduleId: Long): ScheduleSnapshot? = all().find { it.scheduleId == scheduleId }
+
+    /**
+     * Keep these and no others. Never throws.
+     * @return false if they can't be saved. What is on the disk is then out of date or gone.
+     */
+    @Synchronized
+    fun replaceAll(snapshots: List<ScheduleSnapshot>): Boolean {
+        val entries = JSONArray(snapshots.map { it.toJson() }).toString()
+        return try {
+            write(entries)
+        } catch (e: Exception) {
+            log("The file can't be written and is made anew", e)
+            try {
+                prefs = null
+                context.deleteSharedPreferences(file)
+                write(entries)
+            } catch (e: Exception) {
+                log("The schedules can't be saved", e)
+                false
+            }
+        }
+    }
+
+    // All in one entry. Listing or clearing entries decrypts each of them, and fails if one is damaged.
+    private fun write(entries: String) = open().edit().putString(SNAPSHOTS, entries).commit()
+
+    // Not the message, it can quote the content.
+    private fun log(what: String, e: Exception) {
+        android.util.Log.e("ScheduleStore", "$what: ${e.javaClass.simpleName}")
+    }
+
+    private fun open(): SharedPreferences = prefs ?: EncryptedSharedPreferences.create(
+        context,
+        file,
+        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    ).also { prefs = it }
+
     companion object {
-        internal const val FILE = "scheduled_recordings"
-        private const val SNAPSHOT = "snapshot_"
+        private const val FILE = "scheduled_recordings"
+        private const val SNAPSHOTS = "snapshots"
 
         @Volatile
         private var instance: ScheduleStore? = null
 
         /** Only one, because two that create the file at the same time would each make a key for it. */
         fun get(context: Context): ScheduleStore = instance ?: synchronized(this) {
-            instance ?: ScheduleStore(open(context.applicationContext, FILE)).also { instance = it }
+            instance ?: ScheduleStore(context.applicationContext, FILE).also { instance = it }
         }
-
-        internal fun open(context: Context, file: String): SharedPreferences = EncryptedSharedPreferences.create(
-            context,
-            file,
-            MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
     }
 }
