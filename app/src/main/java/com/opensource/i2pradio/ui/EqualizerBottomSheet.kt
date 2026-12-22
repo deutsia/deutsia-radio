@@ -21,9 +21,13 @@ import com.opensource.i2pradio.audio.EqualizerManager
  * Bottom sheet dialog for the built-in equalizer.
  * Displays band sliders, presets, bass boost, surround sound, and enable/disable toggle.
  */
-class EqualizerBottomSheet(
+class EqualizerBottomSheet : BottomSheetDialogFragment() {
+
+    // Set by newInstance. Null when Android recreates the fragment itself, for example after a
+    // rotation. The sheet then closes: a manager created here would not control the sound.
+    private var suppliedManager: EqualizerManager? = null
     private val equalizerManager: EqualizerManager
-) : BottomSheetDialogFragment() {
+        get() = checkNotNull(suppliedManager)
 
     private lateinit var enableSwitch: MaterialSwitch
     private lateinit var presetDropdown: AutoCompleteTextView
@@ -54,6 +58,11 @@ class EqualizerBottomSheet(
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        if (suppliedManager == null) {
+            dismissAllowingStateLoss()
+            return
+        }
 
         enableSwitch = view.findViewById(R.id.equalizerEnableSwitch)
         presetDropdown = view.findViewById(R.id.presetDropdown)
@@ -273,7 +282,7 @@ class EqualizerBottomSheet(
         const val TAG = "EqualizerBottomSheet"
 
         fun newInstance(equalizerManager: EqualizerManager): EqualizerBottomSheet {
-            return EqualizerBottomSheet(equalizerManager)
+            return EqualizerBottomSheet().apply { suppliedManager = equalizerManager }
         }
     }
 }
