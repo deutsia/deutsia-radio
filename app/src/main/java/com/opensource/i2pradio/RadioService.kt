@@ -41,11 +41,13 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import coil.request.ImageRequest
 import coil.request.SuccessResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import com.opensource.i2pradio.data.ProxyType
@@ -121,6 +123,22 @@ class RadioService : Service() {
 
     private val isStartingNewStream = AtomicBoolean(false)
 
+    // The newest play request. Raised by everything that makes an older one
+    // unwanted: play, stop, pause, losing audio focus for good, shutdown.
+    private val playRequests = RequestGuard()
+    private var playJob: Job? = null
+    // Same for the media session's metadata: a logo can load for a long time.
+    private val metadataUpdates = RequestGuard()
+
+    /** A station was chosen and its playlist is still being looked up. */
+    val resolutionInFlight: Boolean get() = playRequests.inFlight
+
+    private fun cancelPendingPlay() {
+        playRequests.cancel()
+        playJob?.cancel()
+        playJob = null
+    }
+
     private lateinit var audioManager: AudioManager
     private var audioFocusRequest: android.media.AudioFocusRequest? = null
     @Volatile private var hasAudioFocus = false
@@ -149,6 +167,7 @@ class RadioService : Service() {
                 resumeOnFocusGain = false
                 wasDuckedByFocusLoss = false
                 android.util.Log.d("RadioService", "Audio focus lost permanently")
+                cancelPendingPlay()
                 handler.post {
                     stopStream()
                 }
@@ -376,6 +395,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     private fun updateMediaMetadata(stationName: String, coverArtUri: String?, isHiddenStation: Boolean) {
+        val updateId = metadataUpdates.begin()
         // Prefer the live ICY title/artist when we have one so the system
         // media controls match what the Now Playing view shows. Fall back to
         // the station name otherwise.
@@ -413,7 +433,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                 .build()
 
                             handler.post {
-                                mediaSession?.setMetadata(updatedMetadata)
+                                if (metadataUpdates.finish(updateId)) mediaSession?.setMetadata(updatedMetadata)
                             }
                             return@launch
                         }
@@ -423,7 +443,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 }
 
                 handler.post {
-                    mediaSession?.setMetadata(metadataBuilder.build())
+                    if (metadataUpdates.finish(updateId)) mediaSession?.setMetadata(metadataBuilder.build())
                 }
             }
         } else {
@@ -480,6 +500,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val hlsHint = intent.getBooleanExtra("hls_hint", false)
             val codecHint = intent.getStringExtra("codec_hint") ?: ""
 
+            cancelPendingPlay()
             currentStreamUrl = streamUrl
             currentProxyHost = stationProxy.host
             currentProxyPort = stationProxy.port
@@ -499,6 +520,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             resumeOnFocusGain = false
 
             startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
+            // The old station must not go on under the new name while the new one
+            // is looked up, nor let its errors and pending retries start anything.
+            stopStream()
             broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
             activateMediaSession()
             updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
@@ -523,8 +547,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             skipToStation(-1)
         }
         ACTION_STOP -> {
+            cancelPendingPlay()
             stopRecording()
             currentStreamUrl = null
+            reconnectCycleStartMs = 0L
+            resumeOnFocusGain = false
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             deactivateMediaSession()
@@ -1671,18 +1698,25 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         hlsHint: Boolean,
         codecHint: String
     ) {
-        serviceScope.launch(Dispatchers.IO) {
+        val requestId = playRequests.begin()
+        playJob = serviceScope.launch(Dispatchers.IO) {
             val resolution = resolveStreamUrlBlocking(
                 streamUrl, proxyType, stationProxy, hlsHint, codecHint
-            )
+            ) { isActive }
+            // Not wanted any more: no need to contact the Tor port either.
+            if (!isActive) return@launch
             val torMissing = resolution == null && isTorProxyUnreachable(
                 StreamRouteInputs.decide(this@RadioService, proxyType, stationProxy, streamUrl)
             )
             handler.post {
+                // The user stopped or chose another station meanwhile. Checked before
+                // anything is written: the fields belong to that station now.
+                if (!playRequests.finish(requestId)) {
+                    android.util.Log.d("RadioService", "Dropping the result of a superseded play request")
+                    return@post
+                }
                 if (resolution == null) {
                     android.util.Log.e("RadioService", "Playlist pointer resolution failed (Tor missing: $torMissing)")
-                    // The user stopped or chose another station meanwhile: that one must not be stopped.
-                    if (currentStreamUrl != streamUrl) return@post
                     if (torMissing) {
                         failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED, R.string.notification_tor_blocked)
                     } else {
@@ -1744,7 +1778,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         proxyType: ProxyType,
         stationProxy: ProxySettings,
         hlsHint: Boolean = false,
-        codecHint: String = ""
+        codecHint: String = "",
+        stillWanted: () -> Boolean = { true }
     ): ResolvedStream? {
         // Fast path: if Radio Browser's catalog hints are authoritative for
         // this URL (codec is a direct audio codec, or HLS flag is set), skip
@@ -1776,6 +1811,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
             val client = StreamHttpClient.apply(builder, route).build()
             when (val result = com.opensource.i2pradio.util.PlaylistResolver.resolve(streamUrl, client) { next ->
+                // Fails this resolution, which is never cached.
+                if (!stillWanted()) throw CancellationException("play request superseded")
                 // A playlist can point somewhere that needs another route, e.g. from
                 // a clearnet .pls to a .onion stream. playStream decides that one anew.
                 StreamRouteInputs.decide(this, proxyType, stationProxy, next) == route
@@ -2234,7 +2271,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
     
    private fun pauseOrStopForLive() {
-    if (isLiveStream) {
+    // Nothing is playing yet while a playlist is looked up, so there is nothing to keep.
+    if (isLiveStream || resolutionInFlight) {
         val stopIntent = Intent(this, RadioService::class.java).apply {
             action = ACTION_STOP
         }
@@ -2257,8 +2295,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // up exactly as a manual play would. No-ops when the current station isn't in
     // the library or there's nothing to skip to. Wraps around at the ends.
     private fun skipToStation(direction: Int) {
-        val id = currentStationId
-        if (id <= 0L) return
+        if (currentStationId <= 0L) return
+        val requestedAt = playRequests.snapshot()
         serviceScope.launch {
             // The queue follows the current library view: its persisted sort order
             // and genre filter. Each sort is effectively its own queue.
@@ -2273,6 +2311,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             } catch (e: Exception) {
                 emptyList()
             }
+            // Stopped, or another station chosen, while the queue was loading.
+            if (!playRequests.isUnchangedSince(requestedAt)) return@launch
+            val id = currentStationId
             if (stations.size < 2) return@launch
             val index = stations.indexOfFirst { it.id == id }
             if (index < 0) return@launch
@@ -2709,7 +2750,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /**
      * Check if the player is currently buffering
      */
-    fun isBuffering(): Boolean = player?.playbackState == Player.STATE_BUFFERING
+    fun isBuffering(): Boolean = resolutionInFlight || player?.playbackState == Player.STATE_BUFFERING
 
     /**
      * Broadcast audio session open to allow equalizer apps to attach.
@@ -2748,6 +2789,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     override fun onTaskRemoved(rootIntent: Intent?) {
         super.onTaskRemoved(rootIntent)
         android.util.Log.d("RadioService", "App task removed, stopping playback")
+        cancelPendingPlay()
         stopRecording()
         cancelSleepTimer()
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
@@ -2759,6 +2801,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     override fun onDestroy() {
         super.onDestroy()
+        cancelPendingPlay()
         // Unregister audio becoming noisy receiver
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
