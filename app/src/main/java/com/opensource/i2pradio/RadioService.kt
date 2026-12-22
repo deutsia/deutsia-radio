@@ -37,6 +37,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -77,6 +78,7 @@ import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
+import com.opensource.i2pradio.playback.TrackPictures
 import com.opensource.i2pradio.recording.RecordingEngine
 import com.opensource.i2pradio.recording.RecordingError
 import com.opensource.i2pradio.recording.RecordingResult
@@ -243,6 +245,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private val artworkSlot = ArtworkSlot<Artwork, Bitmap>()
     private data class Artwork(val uri: String, val isHiddenStation: Boolean)
     private var artworkJob: Job? = null
+    // The picture of the song. It takes the place of the logo while there is one.
+    private val trackPictures = TrackPictures(this, serviceScope) { if (currentStreamUrl != null) publishTrack() }
     // The notification shows it unless a song is playing.
     private var notificationStatus = ""
 
@@ -374,6 +378,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         equalizerManager = EqualizerManager(this)
         initializeMediaSession()
+        trackPictures.start()
 
         // Initialize I2P proxy availability monitoring (background health checks)
         I2PManager.initialize()
@@ -448,7 +453,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun publishTrack() {
         loadArtwork()
         val track = SessionTrack(
-            currentStationName, currentTitle?.ifBlank { null }, currentArtist?.ifBlank { null }, artworkSlot.artwork
+            currentStationName, currentTitle?.ifBlank { null }, currentArtist?.ifBlank { null },
+            TrackPictures.current.value?.bitmap ?: artworkSlot.artwork
         )
         if (track == publishedTrack) return
         publishedTrack = track
@@ -1052,6 +1058,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
             releasePlayer()
             playerRoute = route
+            trackPictures.begin(currentStationUrl, streamUrl, proxyType, currentStationProxy())
 
             connectTimeoutSeconds = when {
                 route !is StreamRoute.Proxied -> 30L
@@ -1221,7 +1228,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         }
                     }
 
+                    override fun onTracksChanged(tracks: Tracks) = trackPictures.onTracksChanged(tracks)
+
                     override fun onMetadata(metadata: Metadata) {
+                        // First, so that the picture of the last song never appears with the new title.
+                        trackPictures.onMetadata(metadata)
                         // Extract ICY metadata (artist/track info)
                         for (i in 0 until metadata.length()) {
                             val entry = metadata.get(i)
@@ -1792,6 +1803,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             release()
         }
         player = null
+        trackPictures.clear()
         // The song is over. After stop there is no station to show either.
         if (currentStreamUrl != null) publishTrack()
 
@@ -2205,6 +2217,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentStreamUrl = null
         stopStream()
         dropArtwork()
+        trackPictures.release()
         cancelSessionDeactivation()
         mediaSession?.apply {
             isActive = false
