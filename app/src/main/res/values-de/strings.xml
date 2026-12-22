@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">Aufnahme blockiert: Benötigter Proxy (Tor/Benutzerdefiniert) nicht verfügbar</string>
     <string name="recording_error_already_running">Es läuft bereits eine Aufnahme</string>
     <string name="recording_error_nothing_recorded">Es wurde nichts aufgenommen</string>
+    <string name="schedule_encrypted_library_note">Ihre Bibliothek ist mit Ihrem Passwort verschlüsselt. Geplante Aufnahmen müssen ohne es starten. Deshalb werden Adresse und Proxy-Anmeldung jedes geplanten Senders auch außerhalb der Bibliothek gespeichert, verschlüsselt mit einem Schlüssel dieses Geräts.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Benutzerdefinierter Proxy nicht konfiguriert</string>

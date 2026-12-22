@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">录制被阻止：所需的代理（Tor/自定义）不可用</string>
     <string name="recording_error_already_running">已有录制正在进行</string>
     <string name="recording_error_nothing_recorded">没有录到任何内容</string>
+    <string name="schedule_encrypted_library_note">您的资料库已用您的密码加密。预定录制必须在没有密码的情况下开始，因此每个预定电台的地址和代理登录信息也会保存在资料库之外，并用本设备的密钥加密。</string>
 
     
     <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>

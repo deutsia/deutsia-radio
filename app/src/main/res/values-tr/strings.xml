@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">Kayıt engellendi: Gerekli proxy (Tor/özel) mevcut değil</string>
     <string name="recording_error_already_running">Zaten devam eden bir kayıt var</string>
     <string name="recording_error_nothing_recorded">Hiçbir şey kaydedilmedi</string>
+    <string name="schedule_encrypted_library_note">Kütüphaneniz şifrenizle şifrelenmiştir. Zamanlanmış kayıtların şifreniz olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adresi ve vekil sunucu giriş bilgileri, bu cihazın bir anahtarıyla şifrelenerek kütüphanenin dışında da saklanır.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Özel proxy yapılandırılmamış</string>

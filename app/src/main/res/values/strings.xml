@@ -700,6 +700,7 @@
     <string name="recording_error_proxy_blocked">Recording blocked: required proxy (Tor/custom) is not available</string>
     <string name="recording_error_already_running">A recording is already running</string>
     <string name="recording_error_nothing_recorded">Nothing was recorded</string>
+    <string name="schedule_encrypted_library_note">Your library is encrypted with your password. Scheduled recordings must start without it, so the address and proxy login of each scheduled station are also stored outside the library, encrypted with a key of this device.</string>
 
     <!-- Custom Proxy Messages -->
     <string name="custom_proxy_not_configured_notification">Custom proxy not configured</string>

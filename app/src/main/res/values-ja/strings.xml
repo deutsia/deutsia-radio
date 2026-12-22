@@ -585,6 +585,7 @@
     <string name="recording_error_proxy_blocked">録音がブロックされました: 必要なプロキシ (Tor/カスタム) が利用できません</string>
     <string name="recording_error_already_running">すでに録音中です</string>
     <string name="recording_error_nothing_recorded">何も録音されませんでした</string>
+    <string name="schedule_encrypted_library_note">ライブラリはあなたのパスワードで暗号化されています。予約録音はパスワードなしで開始する必要があるため、予約した各局のアドレスとプロキシのログイン情報は、このデバイスの鍵で暗号化してライブラリの外にも保存されます。</string>
 
     
     <string name="custom_proxy_not_configured_notification">カスタムプロキシが設定されていません</string>

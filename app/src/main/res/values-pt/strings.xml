@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">Gravação bloqueada: o proxy necessário (Tor/personalizado) não está disponível</string>
     <string name="recording_error_already_running">Já há uma gravação em andamento</string>
     <string name="recording_error_nothing_recorded">Nada foi gravado</string>
+    <string name="schedule_encrypted_library_note">Sua biblioteca está criptografada com sua senha. As gravações agendadas precisam começar sem ela, por isso o endereço e o login de proxy de cada estação agendada também são guardados fora da biblioteca, criptografados com uma chave deste dispositivo.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado não configurado</string>

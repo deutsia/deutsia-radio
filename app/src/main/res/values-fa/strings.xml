@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">ضبط مسدود شد: پروکسی موردنیاز (Tor/سفارشی) در دسترس نیست</string>
     <string name="recording_error_already_running">یک ضبط در حال انجام است</string>
     <string name="recording_error_nothing_recorded">چیزی ضبط نشد</string>
+    <string name="schedule_encrypted_library_note">کتابخانه شما با رمز عبور شما رمزنگاری شده است. ضبط‌های زمان‌بندی‌شده باید بدون آن شروع شوند، بنابراین نشانی و اطلاعات ورود پروکسی هر ایستگاه زمان‌بندی‌شده بیرون از کتابخانه نیز ذخیره می‌شود و با کلیدی از این دستگاه رمزنگاری شده است.</string>
 
     
     <string name="custom_proxy_not_configured_notification">پروکسی سفارشی پیکربندی نشده است</string>

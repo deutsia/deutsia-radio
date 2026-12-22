@@ -586,6 +586,7 @@
     <string name="recording_error_proxy_blocked">အသံသွင်းခြင်း ပိတ်ဆို့ထားသည်- လိုအပ်သော ပရောက်ဆီ (Tor/စိတ်ကြိုက်) မရနိုင်ပါ</string>
     <string name="recording_error_already_running">အသံသွင်းမှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်</string>
     <string name="recording_error_nothing_recorded">ဘာမှ အသံမသွင်းရသေးပါ</string>
+    <string name="schedule_encrypted_library_note">သင့် စာကြည့်တိုက်ကို သင့် စကားဝှက်ဖြင့် ကုဒ်ဝှက်ထားသည်။ အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် စကားဝှက်မပါဘဲ စတင်ရမည်ဖြစ်သောကြောင့် သတ်မှတ်ထားသော လိုင်းတစ်ခုစီ၏ လိပ်စာနှင့် proxy ဝင်ရောက်မှု အချက်အလက်ကို ဤစက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး စာကြည့်တိုက်ပြင်ပတွင်လည်း သိမ်းဆည်းထားသည်။</string>
 
     
     <string name="custom_proxy_not_configured_notification">စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်မထားပါ</string>
