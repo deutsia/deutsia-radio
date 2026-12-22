@@ -1450,6 +1450,11 @@ class SettingsFragment : Fragment() {
                     2 -> AppCompatDelegate.MODE_NIGHT_YES
                     else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
                 }
+                // Only a change recreates the screen. Otherwise the next one, e.g. after a
+                // rotation, would open without the password.
+                val shown = resources.configuration.uiMode
+                val system = requireContext().applicationContext.resources.configuration.uiMode
+                if (isNight(shown) != isNight(system, newMode)) MainActivity.prepareForUiRecreate()
                 AppCompatDelegate.setDefaultNightMode(newMode)
                 PreferencesHelper.saveThemeMode(requireContext(), newMode)
                 updateThemeButtonText(themeButton)
@@ -2901,7 +2906,10 @@ class SettingsFragment : Fragment() {
             // Recreate activity to refresh all views with updated cover art setting
             // Use a short delay to let the animation complete
             view?.postDelayed({
-                activity?.recreate()
+                activity?.let {
+                    MainActivity.prepareForUiRecreate()
+                    it.recreate()
+                }
             }, 300)
         }
     }
