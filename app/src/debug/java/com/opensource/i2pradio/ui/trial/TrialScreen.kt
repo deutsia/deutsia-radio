@@ -345,10 +345,10 @@ private fun Radio(
                     else Bars(player, c, on2, s, true, Modifier.fillMaxWidth())
                     Spacer(Modifier.height(12.dp))
                 }
-                Row(
-                    Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically
-                ) {
-                    LtrRow {
+                LtrRow {
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 12.dp), Arrangement.SpaceBetween, Alignment.CenterVertically
+                    ) {
                         Skip(player, -1, on2, !waits, dim.size(56.dp), true)
                         TheDial(player, state, c, s, onTurned)
                         Skip(player, 1, on2, !waits, dim.size(56.dp), true)

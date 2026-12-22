@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.LayoutDirection
 import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
@@ -53,6 +54,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.ui.trial.QUESTION_MS
@@ -584,5 +586,21 @@ class DialTest {
         rule.onNodeWithText("Start Tor").assert(button)
         rule.runOnIdle { player.show(TrialPhase.NOTHING) }
         rule.onNodeWithText("Find a station").assert(button)
+    }
+
+    @Test
+    fun previousStaysOnTheLeftInRightToLeft() {
+        val scale = mutableStateOf(1f)
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.LayoutDirection(LayoutDirection.Rtl) then
+                    DeviceConfigurationOverride.FontScale(scale.value)
+            ) { TrialScreen(player, dark = false, hint = false, onTurned = {}, onDark = {}, onClose = {}) }
+        }
+        for (z in listOf(1f, 2f)) {
+            rule.runOnIdle { scale.value = z }
+            fun left(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
+            assertTrue("at $z", left("previous") < left("next"))
+        }
     }
 }
