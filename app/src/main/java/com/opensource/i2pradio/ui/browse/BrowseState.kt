@@ -24,6 +24,45 @@ fun browseState(hasStations: Boolean, torBlocked: Boolean, loading: Boolean, fai
     else -> BrowseState.EMPTY
 }
 
+/**
+ * What discovery mode knows about one station directory.
+ *
+ * @param complete Whether every section of it has stations.
+ * @param error Why a section could not be loaded, already translated.
+ */
+class DirectoryStatus(val hasStations: Boolean, val complete: Boolean, val loading: Boolean, val error: String?) {
+    /** Sections are missing because the last load failed. An old station list is not missing. */
+    val failed: Boolean get() = error != null && !loading && !complete
+}
+
+/**
+ * What discovery mode shows besides its lists.
+ *
+ * @param state For the whole page.
+ * @param error Why [state] is an error.
+ * @param privacyRadioError Why Privacy Radio lacks stations, when only that part of the page needs to say so.
+ */
+data class DiscoveryState(val state: BrowseState, val error: String?, val privacyRadioError: String?)
+
+/**
+ * The directories are different services, so a failure of one is shown even while the other
+ * has stations. While Tor is missing, that explains every failure.
+ *
+ * @param privacyRadio The Radio Registry, or null when it is switched off.
+ */
+fun discoveryState(radioBrowser: DirectoryStatus, privacyRadio: DirectoryStatus?, torBlocked: Boolean): DiscoveryState {
+    if (!torBlocked && radioBrowser.failed) return DiscoveryState(BrowseState.ERROR, radioBrowser.error, null)
+    val privacyRadioFailed = !torBlocked && privacyRadio?.failed == true
+    val state = browseState(
+        hasStations = radioBrowser.hasStations || privacyRadio?.hasStations == true,
+        torBlocked = torBlocked,
+        loading = radioBrowser.loading || privacyRadio?.loading == true,
+        failed = privacyRadioFailed
+    )
+    val error = privacyRadio?.error.takeIf { privacyRadioFailed }
+    return if (state == BrowseState.ERROR) DiscoveryState(state, error, null) else DiscoveryState(state, null, error)
+}
+
 /** Shows [BrowseState] in view_browse_state.xml, or hides [root] while there is a list or it loads. */
 class BrowseStateView(private val root: View, onRetry: () -> Unit, onConnectTor: () -> Unit) {
 

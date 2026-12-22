@@ -385,8 +385,9 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         show(torStationsRecyclerView, torStationsAdapter, hasTor)
         show(i2pStationsRecyclerView, i2pStationsAdapter, hasI2p)
 
-        val error = viewModel.privacyRadioError.value
-        discoveryState.show(browseState(hasTor || hasI2p, blocked, loading, error != null), error, isSearch = false)
+        val registry = DirectoryStatus(hasTor || hasI2p, hasTor && hasI2p, loading, viewModel.privacyRadioError.value)
+        val shown = discoveryState(registry, privacyRadio = null, torBlocked = blocked)
+        discoveryState.show(shown.state, shown.error, isSearch = false)
         renderTorBanner()
     }
 

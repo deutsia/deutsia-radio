@@ -315,6 +315,12 @@
 
             </LinearLayout>
 
+            <!-- Why stations are missing here while there are others on the page -->
+            <include
+                android:id="@+id/privacyRadioState"
+                layout="@layout/view_browse_state"
+                android:visibility="gone" />
+
             <!-- Tor Stations Section -->
             <LinearLayout
                 android:id="@+id/torStationsSection"

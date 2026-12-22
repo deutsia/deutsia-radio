@@ -113,6 +113,7 @@ class BrowseStationsFragment : Fragment() {
     private lateinit var resultsStateScroll: View
     private lateinit var resultsState: BrowseStateView
     private lateinit var discoveryState: BrowseStateView
+    private lateinit var privacyRadioState: BrowseStateView
     private lateinit var torWarningBanner: MaterialCardView
 
     // Adapters
@@ -291,6 +292,7 @@ class BrowseStationsFragment : Fragment() {
         resultsState = BrowseStateView(resultsStateScroll, { viewModel.refresh() }, ::showTorSheet)
         discoveryState = BrowseStateView(view.findViewById(R.id.discoveryState), viewModel::retryDiscovery, ::showTorSheet)
         torWarningBanner = view.findViewById(R.id.torWarningBanner)
+        privacyRadioState = BrowseStateView(view.findViewById(R.id.privacyRadioState), viewModel::retryDiscovery, ::showTorSheet)
     }
 
     private fun setupDiscoveryMode() {
@@ -617,22 +619,34 @@ class BrowseStationsFragment : Fragment() {
         val hasPrivacyRadio = viewModel.isRadioRegistryApiDisabled.value != true
         val loadsPrivacyRadio = hasPrivacyRadio && viewModel.isPrivacyRadioLoading.value == true
         val loadsStations = viewModel.isDiscoveryLoading.value == true
-        val used = sections.filter { hasPrivacyRadio || !it.isPrivacyRadio }
 
         sections.forEach {
             val hasStations = it.hasStations()
             val loading = !blocked && if (it.isPrivacyRadio) loadsPrivacyRadio else loadsStations
-            val visible = it in used && (hasStations || loading)
+            val visible = (hasPrivacyRadio || !it.isPrivacyRadio) && (hasStations || loading)
             it.header.showIf(visible)
             it.list.showIf(visible)
             it.list.showCarousel(if (hasStations) it.adapter else null, loading = visible)
         }
-        privacyRadioSection.showIf(sections.any { it.isPrivacyRadio && it.list.visibility == View.VISIBLE })
 
-        val error = viewModel.discoveryError.value
-            ?: viewModel.privacyRadioError.value.takeIf { hasPrivacyRadio }
-        val state = browseState(used.any { it.hasStations() }, blocked, loadsStations || loadsPrivacyRadio, error != null)
-        discoveryState.show(state, error, isSearch = false)
+        fun status(isPrivacyRadio: Boolean, loading: Boolean, error: String?): DirectoryStatus {
+            val filled = sections.filter { it.isPrivacyRadio == isPrivacyRadio }.map { it.hasStations() }
+            return DirectoryStatus(filled.any { it }, filled.all { it }, loading, error)
+        }
+        val shown = discoveryState(
+            radioBrowser = status(false, loadsStations, viewModel.discoveryError.value),
+            privacyRadio = if (hasPrivacyRadio) status(true, loadsPrivacyRadio, viewModel.privacyRadioError.value) else null,
+            torBlocked = blocked
+        )
+        discoveryState.show(shown.state, shown.error, isSearch = false)
+        privacyRadioState.show(
+            if (shown.privacyRadioError != null) BrowseState.ERROR else BrowseState.LIST,
+            shown.privacyRadioError,
+            isSearch = false
+        )
+        privacyRadioSection.showIf(
+            privacyRadioState.isShown || sections.any { it.isPrivacyRadio && it.list.visibility == View.VISIBLE }
+        )
         renderTorBanner()
     }
 
