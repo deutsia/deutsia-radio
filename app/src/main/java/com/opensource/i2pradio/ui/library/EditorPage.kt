@@ -106,7 +106,7 @@ fun EditorPage(
             RadioField(
                 radioString(R.string.edit_address), form.address, { model.change(form.withAddress(it)) }, Modifier.testTag("address"), error(FormField.ADDRESS),
                 KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                field = Modifier.focusRequester(focus.getValue(FormField.ADDRESS))
+                field = Modifier.focusRequester(focus.getValue(FormField.ADDRESS)), leftToRight = true
             )
             GenreField(form.genre, genres) { model.change(form.copy(genre = it)) }
             SectionTitle(radioString(R.string.edit_reach), Modifier.padding(start = 2.dp, top = 8.dp))
@@ -114,8 +114,8 @@ fun EditorPage(
             Proxy(model, form, torOfApp, error, focus)
         }
     }
-    if (model.asksToDiscard) RadioSheet(radioString(R.string.edit_discard_title), { model.asksToDiscard = false }) {
-        PrimaryButton(radioString(R.string.edit_keep), { model.asksToDiscard = false }, Modifier.fillMaxWidth().padding(bottom = 10.dp))
+    if (model.asksToDiscard) RadioSheet(radioString(R.string.edit_discard_title), model::keepEditing) {
+        PrimaryButton(radioString(R.string.edit_keep), model::keepEditing, Modifier.fillMaxWidth().padding(bottom = 10.dp))
         RedButton(radioString(R.string.edit_discard), null) {
             model.close()
             onDiscarded()
@@ -163,7 +163,7 @@ private fun Cover(model: EditorModel, form: StationForm, onPickImage: () -> Unit
         radioString(R.string.edit_cover_address), if (own) "" else form.cover, { model.change(form.copy(cover = it)) }, Modifier.testTag("cover"),
         keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
         actions = KeyboardActions(onDone = { keyboard.clearFocus() }),
-        field = Modifier.onFocusChanged { inField = it.isFocused }
+        field = Modifier.onFocusChanged { inField = it.isFocused }, leftToRight = true
     )
 }
 
@@ -221,14 +221,14 @@ private fun ColumnScope.Proxy(
             RadioField(
                 hostLabel, form.host, { model.change(form.copy(host = it)) }, modifier.testTag("host"), error(FormField.HOST),
                 KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Next),
-                field = Modifier.focusRequester(focus.getValue(FormField.HOST))
+                field = Modifier.focusRequester(focus.getValue(FormField.HOST)), leftToRight = true
             )
         }
         val port = @Composable { modifier: Modifier ->
             RadioField(
                 radioString(R.string.edit_port), form.port, { model.change(form.copy(port = it)) }, modifier.testTag("port"), error(FormField.PORT),
                 KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = if (custom) ImeAction.Next else ImeAction.Done),
-                field = Modifier.focusRequester(focus.getValue(FormField.PORT))
+                field = Modifier.focusRequester(focus.getValue(FormField.PORT)), leftToRight = true
             )
         }
         if (LocalDensity.current.fontScale >= 1.4f) {
@@ -242,13 +242,13 @@ private fun ColumnScope.Proxy(
     if (custom) {
         RadioField(
             radioString(R.string.hint_username_optional), form.user, { model.change(form.copy(user = it)) },
-            keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next)
+            keyboard = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next), leftToRight = true
         )
         var seen by remember { mutableStateOf(false) }
         RadioField(
             radioString(R.string.hint_password_optional), form.password.orEmpty(), { model.change(form.copy(password = it)) },
             keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation()
+            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
         )
         if (!form.password.isNullOrEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
         Choices(

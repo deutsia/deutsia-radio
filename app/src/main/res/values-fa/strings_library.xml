@@ -31,6 +31,7 @@
     <string name="lib_filter_said">برداشتن فیلتر %1$s</string>
     <string name="lib_unlike">برداشتن از پسندیده‌ها</string>
     <string name="lib_selected">%1$s انتخاب شد</string>
+    <string name="lib_select">انتخاب</string>
     <string name="lib_select_all">انتخاب همه</string>
     <string name="lib_delete_count">حذف %1$s</string>
     <string name="lib_delete_detail">این کار برگشت‌پذیر نیست.</string>
@@ -99,7 +100,8 @@
     <string name="edit_hide_password">پنهان کردن گذرواژه</string>
     <string name="edit_name_missing">نامی وارد کنید</string>
     <string name="edit_address_missing">نشانی پخش را وارد کنید</string>
-    <string name="edit_address_invalid">با http:// یا https:// شروع کنید</string>
+    <string name="edit_address_invalid">با \u2066http://\u2069 یا \u2066https://\u2069 شروع کنید</string>
+    <string name="edit_gone">این ایستگاه دیگر در کتابخانه شما نیست</string>
     <string name="edit_discard_title">تغییرات دور ریخته شود؟</string>
     <string name="edit_discard">دور ریختن</string>
     <string name="edit_keep">ادامه ویرایش</string>

@@ -31,6 +31,7 @@
     <string name="lib_filter_said">%1$s 필터 제거</string>
     <string name="lib_unlike">좋아요 취소</string>
     <string name="lib_selected">%1$s개 선택됨</string>
+    <string name="lib_select">선택</string>
     <string name="lib_select_all">모두 선택</string>
     <string name="lib_delete_count">%1$s개 삭제</string>
     <string name="lib_delete_detail">되돌릴 수 없습니다.</string>
@@ -97,6 +98,7 @@
     <string name="edit_name_missing">이름을 입력하세요</string>
     <string name="edit_address_missing">스트림 주소를 입력하세요</string>
     <string name="edit_address_invalid">http:// 또는 https://로 시작하세요</string>
+    <string name="edit_gone">이 방송국은 더 이상 라이브러리에 없습니다</string>
     <string name="edit_discard_title">변경 사항을 버릴까요?</string>
     <string name="edit_discard">버리기</string>
     <string name="edit_keep">계속 편집</string>

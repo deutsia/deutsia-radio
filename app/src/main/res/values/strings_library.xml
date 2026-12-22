@@ -32,6 +32,7 @@
     <string name="lib_filter_said">Remove the filter %1$s</string>
     <string name="lib_unlike">Remove from liked</string>
     <string name="lib_selected">%1$s selected</string>
+    <string name="lib_select">Select</string>
     <string name="lib_select_all">Select all</string>
     <string name="lib_delete_count">Delete %1$s</string>
     <string name="lib_delete_detail">This cannot be undone.</string>
@@ -102,6 +103,7 @@
     <string name="edit_name_missing">Enter a name</string>
     <string name="edit_address_missing">Enter the stream address</string>
     <string name="edit_address_invalid">Start with http:// or https://</string>
+    <string name="edit_gone">This station is no longer in your library</string>
     <string name="edit_discard_title">Discard your changes?</string>
     <string name="edit_discard">Discard</string>
     <string name="edit_keep">Keep editing</string>

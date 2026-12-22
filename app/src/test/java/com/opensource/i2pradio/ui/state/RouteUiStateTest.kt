@@ -116,6 +116,32 @@ class RouteUiStateTest {
     }
 
     @Test
+    fun theMenuOfAStationClaimsNothingThatIsNotInEffect() {
+        fun RouteUiState.says(station: RadioStation, current: Boolean = false) = told(station, current).run { listOf(title.id, works, hidden, encrypted) }
+        val open = station("http://radio.invalid/", ProxyType.I2P)
+        val free = state(AppRule.NONE, torUp = true)
+        assertEquals(listOf(R.string.player_will_tor, true, false, true), free.says(onion))
+        assertEquals(listOf(R.string.player_will_i2p, true, false, false), free.says(open))
+        assertEquals(listOf(R.string.way_direct, true, false, true), free.says(web))
+        assertEquals(listOf(R.string.way_blocked, false, false, null), free.says(badProxy))
+        // Only what plays goes through Tor.
+        val plays = state(AppRule.NONE, torUp = true, RouteNow("S", TOR, Doing.PLAYING))
+        assertEquals(listOf(R.string.sheet_through_tor, true, true, true), plays.says(onion, current = true))
+        assertEquals(listOf(R.string.player_will_tor, true, false, true), plays.says(torWeb))
+        val connects = state(AppRule.NONE, torUp = true, RouteNow("S", TOR, Doing.CONNECTING))
+        assertEquals(listOf(R.string.player_will_tor, true, false, true), connects.says(onion, current = true))
+        // Without Tor or the proxy that a rule asks for.
+        val down = state(AppRule.TOR, torUp = false)
+        for (station in listOf(web, onion, torWeb)) assertEquals(listOf(R.string.route_tor_required, false, false, null), down.says(station))
+        assertEquals(listOf(R.string.player_needs_i2p, false, false, null), down.says(i2p))
+        assertEquals(listOf(R.string.route_proxy_required, false, false, null), state(AppRule.PROXY, torUp = true, global = null).says(web))
+        for (rule in AppRule.entries) for (torUp in listOf(true, false)) for (station in stations) {
+            val state = state(rule, torUp)
+            assertEquals("$rule, Tor up: $torUp, $station", state.inputs.decide(station) !is StreamRoute.Blocked && state.wayOf(station) != NEEDS_I2P, state.told(station, false).works)
+        }
+    }
+
+    @Test
     fun greenOnlyWhenARuleHidesEverythingIncludingWhatPlays() {
         for (rule in AppRule.entries) for (tor in TorState.entries) for (doing in Doing.entries) for (way in Way.entries) {
             val torUp = tor == TorState.CONNECTED

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 class RadioRepository(context: Context) {
@@ -98,18 +100,17 @@ class RadioRepository(context: Context) {
         }
     }
 
-    suspend fun initializePresetStations(context: Context) {
-        withContext(Dispatchers.IO) {
-            // Check if we've already initialized presets
-            if (PreferencesHelper.arePresetsInitialized(context)) {
-                return@withContext
+    /** The bundled stations, once. Whoever calls it while they are being written waits for them. */
+    suspend fun initializePresetStations(context: Context) = withContext(Dispatchers.IO) {
+        presets.withLock {
+            if (!PreferencesHelper.arePresetsInitialized(context)) {
+                radioDao.insertStations(DefaultStations.getPresetStations(context))
+                PreferencesHelper.setPresetsInitialized(context, true)
             }
-
-            // Add preset stations from bundled JSON
-            radioDao.insertStations(DefaultStations.getPresetStations(context))
-
-            // Mark as initialized
-            PreferencesHelper.setPresetsInitialized(context, true)
         }
+    }
+
+    private companion object {
+        val presets = Mutex()
     }
 }

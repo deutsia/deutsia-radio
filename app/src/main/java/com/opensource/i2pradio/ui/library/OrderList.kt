@@ -33,7 +33,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -49,6 +52,10 @@ import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.radioString
+
+/** "3 of 12" */
+@Composable
+internal fun placeOf(at: Int, count: Int) = radioString(R.string.player_position, (at + 1).toString(), count.toString())
 
 /** The row under the finger. The others make room for it as it passes their middle. */
 private class Moving(private val list: LazyListState, private val move: (Int, Int) -> Unit, private val placeOf: (Long) -> Int) {
@@ -129,6 +136,11 @@ internal fun OrderList(model: LibraryModel, onRadio: OnRadio, route: RouteUiStat
             }
             PrimaryButton(radioString(R.string.lib_done), model::endOrder)
         }
+        // Where the arrows have put a station is only seen, so it is said too.
+        var moved by remember { mutableStateOf<Long?>(null) }
+        val at = stations.indexOfFirst { it.id == moved }
+        val said = if (at < 0) "" else stations[at].name + radioString(R.string.list_separator) + placeOf(at, stations.size)
+        Box(Modifier.size(1.dp).testTag("moved").semantics { liveRegion = LiveRegionMode.Polite; contentDescription = said })
         val up = radioString(R.string.lib_move_up)
         val down = radioString(R.string.lib_move_down)
         LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("order"), list, PaddingValues(top = 4.dp, bottom = 20.dp)) {
@@ -149,10 +161,10 @@ internal fun OrderList(model: LibraryModel, onRadio: OnRadio, route: RouteUiStat
                                 { moving.start(station.id) }, { drop() }, { drop() }, { change, by -> change.consume(); moving.drag(by.y) }
                             )
                         },
-                    now = onRadio.nowOf(station), about = "", lifted = lifted,
+                    now = onRadio.nowOf(station), about = "", lifted = lifted, state = placeOf(at, stations.size), wholeName = true,
                     actions = listOf(
-                        RowAction(up, RadioIcons.arrowUp, enabled = at > 0) { model.moveBy(station.id, -1) },
-                        RowAction(down, RadioIcons.arrowDown, enabled = at < stations.lastIndex) { model.moveBy(station.id, 1) }
+                        RowAction(up, RadioIcons.arrowUp, enabled = at > 0) { model.moveBy(station.id, -1); moved = station.id },
+                        RowAction(down, RadioIcons.arrowDown, enabled = at < stations.lastIndex) { model.moveBy(station.id, 1); moved = station.id }
                     ),
                     lead = {
                         Box(

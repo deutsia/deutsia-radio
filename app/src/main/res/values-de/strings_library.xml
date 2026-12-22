@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Filter %1$s entfernen</string>
     <string name="lib_unlike">Aus Favoriten entfernen</string>
     <string name="lib_selected">%1$s ausgewählt</string>
+    <string name="lib_select">Auswählen</string>
     <string name="lib_select_all">Alle auswählen</string>
     <string name="lib_delete_count">%1$s löschen</string>
     <string name="lib_delete_detail">Das lässt sich nicht rückgängig machen.</string>
@@ -100,6 +101,7 @@
     <string name="edit_name_missing">Gib einen Namen ein</string>
     <string name="edit_address_missing">Gib die Stream-Adresse ein</string>
     <string name="edit_address_invalid">Beginne mit http:// oder https://</string>
+    <string name="edit_gone">Dieser Sender ist nicht mehr in deiner Bibliothek</string>
     <string name="edit_discard_title">Änderungen verwerfen?</string>
     <string name="edit_discard">Verwerfen</string>
     <string name="edit_keep">Weiter bearbeiten</string>

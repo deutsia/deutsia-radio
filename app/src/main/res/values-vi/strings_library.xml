@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Bỏ bộ lọc %1$s</string>
     <string name="lib_unlike">Bỏ thích</string>
     <string name="lib_selected">Đã chọn %1$s</string>
+    <string name="lib_select">Chọn</string>
     <string name="lib_select_all">Chọn tất cả</string>
     <string name="lib_delete_count">Xóa %1$s</string>
     <string name="lib_delete_detail">Không thể hoàn tác việc này.</string>
@@ -97,6 +98,7 @@
     <string name="edit_name_missing">Nhập tên</string>
     <string name="edit_address_missing">Nhập địa chỉ luồng</string>
     <string name="edit_address_invalid">Bắt đầu bằng http:// hoặc https://</string>
+    <string name="edit_gone">Đài này không còn trong thư viện của bạn</string>
     <string name="edit_discard_title">Bỏ các thay đổi?</string>
     <string name="edit_discard">Bỏ</string>
     <string name="edit_keep">Sửa tiếp</string>

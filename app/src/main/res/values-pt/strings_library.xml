@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Remover o filtro %1$s</string>
     <string name="lib_unlike">Remover das curtidas</string>
     <string name="lib_selected">%1$s selecionadas</string>
+    <string name="lib_select">Selecionar</string>
     <string name="lib_select_all">Selecionar tudo</string>
     <string name="lib_delete_count">Excluir %1$s</string>
     <string name="lib_delete_detail">Isso não pode ser desfeito.</string>
@@ -103,6 +104,7 @@
     <string name="edit_name_missing">Digite um nome</string>
     <string name="edit_address_missing">Digite o endereço do stream</string>
     <string name="edit_address_invalid">Comece com http:// ou https://</string>
+    <string name="edit_gone">Esta estação não está mais na sua biblioteca</string>
     <string name="edit_discard_title">Descartar suas alterações?</string>
     <string name="edit_discard">Descartar</string>
     <string name="edit_keep">Continuar editando</string>

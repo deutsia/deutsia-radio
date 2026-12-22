@@ -26,11 +26,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
@@ -50,11 +55,11 @@ import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.SectionTitle
 import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.aboutStation
-import com.opensource.i2pradio.ui.parts.isOpenHttp
 import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.player.RouteSignIcon
+import com.opensource.i2pradio.ui.state.RouteTold
 import com.opensource.i2pradio.ui.state.RouteUiState
-import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.state.told
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -78,7 +83,7 @@ internal fun LibrarySheets(model: LibraryModel, page: LibraryPage, shell: Librar
         is LibrarySheet.Station -> {
             val station = remember(page, sheet) { page.stations.firstOrNull { it.id == sheet.id } }
             if (station == null) LaunchedEffect(sheet) { close() }
-            else StationSheet(model, page, station, shell, wayOf(station, onRadio, route), close)
+            else StationSheet(model, page, station, shell, remember(station, onRadio, route) { route.told(station, onRadio.isIt(station)) }, close)
         }
     }
 }
@@ -202,17 +207,24 @@ private fun DeleteSheet(model: LibraryModel, onClose: () -> Unit) {
 }
 
 @Composable
-private fun StationSheet(model: LibraryModel, page: LibraryPage, station: RadioStation, shell: LibraryShell, way: Way, onClose: () -> Unit) {
+private fun StationSheet(model: LibraryModel, page: LibraryPage, station: RadioStation, shell: LibraryShell, told: RouteTold, onClose: () -> Unit) {
     val c = RadioTheme.colors
     fun then(what: () -> Unit) = { onClose(); what() }
     val about = aboutStation(station).ifEmpty { null }?.let { foreign(it) }
     RadioSheet(foreign(station.name), onClose, leading = { StationArt(station, 62.dp) }, detail = about) {
-        RouteBox(station, way)
+        RouteBox(station, told)
         Column(Modifier.padding(top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) {
-            if (page.view.whole && page.view.sort == SortOrder.CUSTOM) Tiles {
+            if (page.view.whole && page.view.sort == SortOrder.CUSTOM) {
                 val at = page.shown.indexOfFirst { it.id == station.id }
-                Tile(radioString(R.string.lib_move_up), RadioIcons.arrowUp, it, at > 0) { model.moveBy(station.id, -1) }
-                Tile(radioString(R.string.lib_move_down), RadioIcons.arrowDown, it, at < page.shown.lastIndex) { model.moveBy(station.id, 1) }
+                // The list lies under the sheet, so this is where the station is seen to move.
+                RadioText(
+                    radioString(R.string.lib_your_order) + radioString(R.string.list_separator) + placeOf(at, page.shown.size),
+                    Modifier.padding(start = 2.dp).testTag("place").semantics { liveRegion = LiveRegionMode.Polite }, RadioType.meta, c.ink2
+                )
+                Tiles {
+                    Tile(radioString(R.string.lib_move_up), RadioIcons.arrowUp, it, at > 0) { model.moveBy(station.id, -1) }
+                    Tile(radioString(R.string.lib_move_down), RadioIcons.arrowDown, it, at < page.shown.lastIndex) { model.moveBy(station.id, 1) }
+                }
             }
             Tiles {
                 Tile(
@@ -222,47 +234,46 @@ private fun StationSheet(model: LibraryModel, page: LibraryPage, station: RadioS
                 Tile(radioString(R.string.button_edit), RadioIcons.pencil, it, onClick = then { shell.edit(station) })
             }
         }
-        Row(
-            Modifier.fillMaxWidth().clip(RadioShapes.field).clickable(role = Role.Button) { model.delete(station) }.testTag("delete")
-                .heightIn(min = 56.dp).padding(horizontal = 8.dp),
-            Arrangement.spacedBy(16.dp), Alignment.CenterVertically
-        ) {
-            Glyph(RadioIcons.trash, 22.dp, c.badText)
-            RadioText(radioString(R.string.button_delete), style = RadioType.rowName, color = c.badText)
+        // What a long press on the row does.
+        Line(radioString(R.string.lib_select), RadioIcons.check, c.ink, "select", then { model.select(station) })
+        val accessibility = LocalAccessibilityManager.current
+        Line(radioString(R.string.button_delete), RadioIcons.trash, c.badText, "delete") {
+            // Some people need longer, and tell the system so.
+            val time = LibraryModel.UNDO_MS
+            model.delete(station, accessibility?.calculateRecommendedTimeoutMillis(time, containsText = true, containsControls = true) ?: time)
         }
     }
 }
 
-/** What the strip above says for the station on the radio, for this one. */
 @Composable
-private fun RouteBox(station: RadioStation, way: Way) {
+private fun Line(text: String, icon: ImageVector, color: Color, tag: String, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clip(RadioShapes.field).clickable(role = Role.Button, onClick = onClick).testTag(tag)
+        .heightIn(min = 56.dp).padding(horizontal = 8.dp),
+    Arrangement.spacedBy(16.dp), Alignment.CenterVertically
+) {
+    Glyph(icon, 22.dp, color)
+    RadioText(text, style = RadioType.rowName, color = color)
+}
+
+/** The way of the station, in the look that the strip above has for it. */
+@Composable
+private fun RouteBox(station: RadioStation, told: RouteTold) {
     val c = RadioTheme.colors
-    val title = radioString(
-        when (way) {
-            Way.TOR -> R.string.sheet_through_tor
-            Way.I2P -> R.string.sheet_through_i2p
-            Way.PROXY -> R.string.sheet_through_proxy
-            Way.DIRECT -> R.string.route_direct
-            Way.BLOCKED -> R.string.way_blocked
-            Way.NEEDS_I2P -> R.string.player_needs_i2p
-        }
-    )
     val codec = listOf(station.codec.ifBlank { station.codecHint }.uppercase(), if (station.bitrate > 0) station.bitrate.toString() else "")
         .filter { it.isNotBlank() && it != "UNKNOWN" }.joinToString(" ")
-    val safety = if (isOpenHttp(station, way)) radioString(R.string.row_unencrypted) else if (way.works) radioString(R.string.lib_encrypted) else null
+    val safety = told.encrypted?.let { radioString(if (it) R.string.lib_encrypted else R.string.row_unencrypted) }
     val detail = listOfNotNull(safety, codec.ifEmpty { null }).joinToString(radioString(R.string.list_separator))
-    val hides = way == Way.TOR || way == Way.I2P
     Row(
         Modifier.fillMaxWidth().then(
             // An outline is the sign of an open way, on the strip too.
-            if (hides) Modifier.background(c.panel, RadioShapes.strip)
-            else Modifier.border(2.dp, if (way.works) c.ink else c.badText, RadioShapes.strip)
+            if (told.way.hides && told.works) Modifier.background(c.panel, RadioShapes.strip)
+            else Modifier.border(2.dp, if (told.works) c.ink else c.badText, RadioShapes.strip)
         ).padding(horizontal = 16.dp, vertical = 10.dp),
         Arrangement.spacedBy(13.dp), Alignment.CenterVertically
     ) {
-        RouteSignIcon(way.sign, 26.dp, if (!way.works) c.badText else if (hides) c.safeText else c.ink, c.page)
+        RouteSignIcon(told.sign, 26.dp, if (!told.works) c.badText else if (told.hidden) c.safeText else c.ink, c.page)
         Column(Modifier.weight(1f)) {
-            RadioText(title, style = RadioType.label)
+            RadioText(radioString(told.title.id), style = RadioType.label)
             if (detail.isNotEmpty()) RadioText(detail, style = RadioType.meta)
         }
     }

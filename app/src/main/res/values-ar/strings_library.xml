@@ -31,6 +31,7 @@
     <string name="lib_filter_said">إزالة عامل التصفية %1$s</string>
     <string name="lib_unlike">إزالة من المفضلة</string>
     <string name="lib_selected">المحدد: %1$s</string>
+    <string name="lib_select">تحديد</string>
     <string name="lib_select_all">تحديد الكل</string>
     <string name="lib_delete_count">حذف %1$s</string>
     <string name="lib_delete_detail">لا يمكن التراجع عن هذا.</string>
@@ -111,7 +112,8 @@
     <string name="edit_hide_password">إخفاء كلمة المرور</string>
     <string name="edit_name_missing">أدخل اسمًا</string>
     <string name="edit_address_missing">أدخل عنوان البث</string>
-    <string name="edit_address_invalid">ابدأ بـ http:// أو https://</string>
+    <string name="edit_address_invalid">ابدأ بـ \u2066http://\u2069 أو \u2066https://\u2069</string>
+    <string name="edit_gone">لم تعد هذه المحطة في مكتبتك</string>
     <string name="edit_discard_title">تجاهل تغييراتك؟</string>
     <string name="edit_discard">تجاهل</string>
     <string name="edit_keep">متابعة التعديل</string>

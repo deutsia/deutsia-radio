@@ -31,6 +31,7 @@
     <string name="lib_filter_said">移除筛选 %1$s</string>
     <string name="lib_unlike">取消喜欢</string>
     <string name="lib_selected">已选 %1$s 个</string>
+    <string name="lib_select">选择</string>
     <string name="lib_select_all">全选</string>
     <string name="lib_delete_count">删除 %1$s 个</string>
     <string name="lib_delete_detail">此操作无法撤销。</string>
@@ -97,6 +98,7 @@
     <string name="edit_name_missing">请输入名称</string>
     <string name="edit_address_missing">请输入流地址</string>
     <string name="edit_address_invalid">请以 http:// 或 https:// 开头</string>
+    <string name="edit_gone">此电台已不在您的资料库中</string>
     <string name="edit_discard_title">放弃更改？</string>
     <string name="edit_discard">放弃</string>
     <string name="edit_keep">继续编辑</string>

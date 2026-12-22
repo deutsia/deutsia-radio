@@ -163,6 +163,7 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
         val like = radioString(R.string.player_like)
         val unlike = radioString(R.string.lib_unlike)
         val more = radioString(R.string.player_more)
+        val select = radioString(R.string.lib_select)
         LazyColumn(
             Modifier.weight(1f).fillMaxWidth().testTag("library"), list,
             PaddingValues(top = 4.dp, bottom = if (selected != null || model.undo != null) 92.dp else 20.dp)
@@ -185,7 +186,7 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
                     },
                     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
                     now = onRadio.nowOf(station), ticked = ticked,
-                    onLongClick = { model.select(station) },
+                    onLongClick = { model.select(station) }, longClickLabel = select,
                     actions = if (ticked != null) emptyList() else listOf(
                         RowAction(if (station.isLiked) unlike else like, if (station.isLiked) RadioIcons.heart else null) { shell.like(station) },
                         RowAction(more, RadioIcons.more, strong = true) { model.sheet = LibrarySheet.Station(station.id) }

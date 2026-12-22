@@ -19,6 +19,8 @@ import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorManager.TorState
@@ -30,6 +32,7 @@ import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.StripLook
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.theme.Look
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -321,7 +324,19 @@ class ShellTest : RealAppTest() {
     @Test
     fun aStationWithABrokenProxyIsRefusedAndCanBeEdited() {
         val visits = server.visits.get()
-        play(near.copy(name = "Broken", proxyType = ProxyType.CUSTOM.name, useProxy = true, proxyHost = "", proxyPort = 0), until = Phase.BLOCKED)
+        val broken = near.copy(name = "Broken", proxyType = ProxyType.CUSTOM.name, useProxy = true, proxyHost = "", proxyPort = 0)
+        // Only what is in the library can be edited.
+        val library = RadioRepository(context)
+        runBlocking { library.restoreStation(broken) }
+        try {
+            brokenIsRefusedAndEdited(broken, visits)
+        } finally {
+            runBlocking { library.deleteStation(broken) }
+        }
+    }
+
+    private fun brokenIsRefusedAndEdited(broken: RadioStation, visits: Int) {
+        play(broken, until = Phase.BLOCKED)
         see(R.string.route_station_invalid)
         assertEquals(StripLook.BLOCKED, strip().look)
         assertEquals(visits, server.visits.get())

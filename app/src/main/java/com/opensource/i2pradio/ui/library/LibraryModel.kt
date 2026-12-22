@@ -1,7 +1,6 @@
 package com.opensource.i2pradio.ui.library
 
 import android.app.Application
-import android.os.SystemClock
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
@@ -11,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.data.LibraryView
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
@@ -51,7 +51,7 @@ sealed interface LibrarySheet {
 }
 
 /** A station that was just deleted. */
-class Undo(val station: RadioStation, val until: Long)
+class Undo(val station: RadioStation)
 
 /** What the library shows and what is open in it. It outlives the screen when that is turned. */
 class LibraryModel(private val app: Application) : AndroidViewModel(app) {
@@ -75,8 +75,8 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         private set
     var genresOpen by mutableStateOf(false)
 
-    /** By the names that are shown. */
-    var genresTicked by mutableStateOf(emptySet<String>())
+    /** By the names that are shown. Null while none is being selected. */
+    var genresTicked by mutableStateOf<Set<String>?>(null)
     var sheet by mutableStateOf<LibrarySheet?>(null)
     var undo by mutableStateOf<Undo?>(null)
         private set
@@ -106,9 +106,17 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
 
     /** The library can be read, also for the first time after a login: that opens another file. */
     fun opened() {
+        // The app was left before its screen was laid out. The next login comes here again.
+        if (RadioDatabase.isLocked(app)) return
         repository = RadioRepository(app)
         reading?.cancel()
-        reading = viewModelScope.launch { repository.getAllStations().asFlow().collect { stations.value = it } }
+        // Not later: the app can be left, which locks the library, before the reading begins.
+        val all = repository.getAllStations()
+        reading = viewModelScope.launch {
+            // At the very first start the bundled stations are still being written, and the list is not empty but on its way.
+            repository.initializePresetStations(app)
+            all.asFlow().collect { stations.value = it }
+        }
     }
 
     fun show(view: LibraryView) {
@@ -148,7 +156,7 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         when {
             selected != null -> selectNone()
             order != null -> order = null
-            genresOpen -> if (genresTicked.isEmpty()) genresOpen = false else genresTicked = emptySet()
+            genresOpen -> if (genresTicked == null) genresOpen = false else genresTicked = null
             searching -> closeSearch()
             else -> return false
         }
@@ -208,15 +216,27 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         appScope.launch(Dispatchers.Main.immediate) { writing.withLock { repository.what() } }
     }
 
-    fun delete(station: RadioStation) {
+    /**
+     * For the order "Recent". Only what was chosen in the list counts: Previous and Next walk through
+     * that order, and if every step changed it they would go to and fro between two stations.
+     */
+    fun played(station: RadioStation, onWritten: () -> Unit) {
+        if (station.id > 0) change {
+            updateLastPlayedAt(station.id)
+            onWritten()
+        }
+    }
+
+    /** It can be taken back for [undoMillis]. */
+    fun delete(station: RadioStation, undoMillis: Long = UNDO_MS) {
         sheet = null
         // The list has the latest state of it, such as its heart.
         val now = stations.value?.firstOrNull { it.id == station.id } ?: station
         change { deleteStationsByIds(listOf(now.id)) }
-        undo = Undo(now, SystemClock.elapsedRealtime() + UNDO_MS)
+        undo = Undo(now)
         viewModelScope.launch {
             val mine = undo
-            delay(UNDO_MS)
+            delay(undoMillis)
             if (undo === mine) undo = null
         }
     }

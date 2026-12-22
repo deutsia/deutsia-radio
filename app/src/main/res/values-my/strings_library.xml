@@ -31,6 +31,7 @@
     <string name="lib_filter_said">စစ်ထုတ်မှု %1$s ဖယ်ရန်</string>
     <string name="lib_unlike">အကြိုက်ဆုံးမှ ဖယ်ရန်</string>
     <string name="lib_selected">%1$s ခု ရွေးထားသည်</string>
+    <string name="lib_select">ရွေးရန်</string>
     <string name="lib_select_all">အားလုံး ရွေးရန်</string>
     <string name="lib_delete_count">%1$s ခု ဖျက်ရန်</string>
     <string name="lib_delete_detail">ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍ မရပါ။</string>
@@ -97,6 +98,7 @@
     <string name="edit_name_missing">အမည် ထည့်ပါ</string>
     <string name="edit_address_missing">တိုက်ရိုက်လွှင့် လိပ်စာ ထည့်ပါ</string>
     <string name="edit_address_invalid">http:// သို့မဟုတ် https:// ဖြင့် စပါ</string>
+    <string name="edit_gone">ဤဌာနသည် သင့်စာကြည့်တိုက်တွင် မရှိတော့ပါ</string>
     <string name="edit_discard_title">ပြောင်းလဲမှုများကို စွန့်မလား။</string>
     <string name="edit_discard">စွန့်ရန်</string>
     <string name="edit_keep">ဆက်ပြင်ရန်</string>

@@ -31,6 +31,7 @@
     <string name="lib_filter_said">%1$s filtresini kaldır</string>
     <string name="lib_unlike">Beğenilerden çıkar</string>
     <string name="lib_selected">%1$s seçildi</string>
+    <string name="lib_select">Seç</string>
     <string name="lib_select_all">Tümünü seç</string>
     <string name="lib_delete_count">Sil: %1$s</string>
     <string name="lib_delete_detail">Bu geri alınamaz.</string>
@@ -100,6 +101,7 @@
     <string name="edit_name_missing">Bir ad gir</string>
     <string name="edit_address_missing">Yayın adresini gir</string>
     <string name="edit_address_invalid">http:// veya https:// ile başla</string>
+    <string name="edit_gone">Bu istasyon artık kütüphanenizde değil</string>
     <string name="edit_discard_title">Değişiklikler atılsın mı?</string>
     <string name="edit_discard">At</string>
     <string name="edit_keep">Düzenlemeye devam et</string>

@@ -31,6 +31,7 @@
     <string name="lib_filter_said">फ़िल्टर %1$s हटाएं</string>
     <string name="lib_unlike">पसंदीदा से हटाएं</string>
     <string name="lib_selected">%1$s चुने गए</string>
+    <string name="lib_select">चुनें</string>
     <string name="lib_select_all">सभी चुनें</string>
     <string name="lib_delete_count">%1$s हटाएं</string>
     <string name="lib_delete_detail">इसे वापस नहीं लाया जा सकता।</string>
@@ -100,6 +101,7 @@
     <string name="edit_name_missing">नाम लिखें</string>
     <string name="edit_address_missing">स्ट्रीम का पता लिखें</string>
     <string name="edit_address_invalid">http:// या https:// से शुरू करें</string>
+    <string name="edit_gone">यह स्टेशन अब आपकी लाइब्रेरी में नहीं है</string>
     <string name="edit_discard_title">बदलाव छोड़ दें?</string>
     <string name="edit_discard">छोड़ दें</string>
     <string name="edit_keep">संपादन जारी रखें</string>

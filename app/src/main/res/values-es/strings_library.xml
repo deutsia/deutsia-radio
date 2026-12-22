@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Quitar el filtro %1$s</string>
     <string name="lib_unlike">Quitar de favoritas</string>
     <string name="lib_selected">%1$s seleccionadas</string>
+    <string name="lib_select">Seleccionar</string>
     <string name="lib_select_all">Seleccionar todo</string>
     <string name="lib_delete_count">Eliminar %1$s</string>
     <string name="lib_delete_detail">Esto no se puede deshacer.</string>
@@ -103,6 +104,7 @@
     <string name="edit_name_missing">Escribe un nombre</string>
     <string name="edit_address_missing">Escribe la dirección del stream</string>
     <string name="edit_address_invalid">Empieza con http:// o https://</string>
+    <string name="edit_gone">Esta emisora ya no está en tu biblioteca</string>
     <string name="edit_discard_title">¿Descartar los cambios?</string>
     <string name="edit_discard">Descartar</string>
     <string name="edit_keep">Seguir editando</string>

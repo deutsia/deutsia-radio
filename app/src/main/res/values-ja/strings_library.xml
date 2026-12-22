@@ -31,6 +31,7 @@
     <string name="lib_filter_said">フィルター「%1$s」を外す</string>
     <string name="lib_unlike">お気に入りから外す</string>
     <string name="lib_selected">%1$s 件を選択中</string>
+    <string name="lib_select">選択</string>
     <string name="lib_select_all">すべて選択</string>
     <string name="lib_delete_count">%1$s 件を削除</string>
     <string name="lib_delete_detail">元に戻せません。</string>
@@ -97,6 +98,7 @@
     <string name="edit_name_missing">名前を入力してください</string>
     <string name="edit_address_missing">ストリームのアドレスを入力してください</string>
     <string name="edit_address_invalid">http:// または https:// で始めてください</string>
+    <string name="edit_gone">この放送局はもうライブラリにありません</string>
     <string name="edit_discard_title">変更を破棄しますか?</string>
     <string name="edit_discard">破棄</string>
     <string name="edit_keep">編集を続ける</string>

@@ -5,6 +5,8 @@ import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.RouteInputs
+import com.opensource.i2pradio.net.StreamRoute
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -57,8 +59,8 @@ class StationFormTest {
         assertEquals(ProxyType.I2P, i2p.way)
         assertEquals("127.0.0.1" to "4444", i2p.host to i2p.port)
         i2p.applyTo(null, false).run {
-            assertEquals("I2P", proxyType)
-            assertTrue(useProxy)
+            assertEquals("The address goes on deciding", "NONE", proxyType)
+            assertEquals(ProxyType.I2P, routeOf(this))
         }
         val tor = i2p.withAddress("http://abc.onion/live")
         assertEquals(ProxyType.TOR to "9050", tor.way to tor.port)
@@ -66,6 +68,30 @@ class StationFormTest {
         assertFalse(tor.cannotOpen)
         assertTrue(tor.choose(ProxyType.I2P).cannotOpen)
         assertFalse(StationForm(address = "http://a.example").choose(ProxyType.I2P).cannotOpen)
+    }
+
+    private fun routeOf(station: RadioStation) = (RouteInputs().decide(station) as? StreamRoute.Proxied)?.type
+
+    @Test
+    fun `the address still decides after it was saved`() {
+        for ((url, network) in listOf("http://garlic.i2p/live" to ProxyType.I2P, "http://abc.onion/live" to ProxyType.TOR)) for (torOfApp in listOf(true, false)) {
+            val station = StationForm(name = "G").withAddress(url).applyTo(null, torOfApp).copy(id = 3)
+            assertEquals(network, routeOf(station))
+            assertTrue(station.isHiddenService())
+            val again = StationForm.of(station, "")
+            assertNull(again.chosen)
+            assertEquals(network to network.getDefaultPort().toString(), again.way to again.port)
+            assertEquals(station, again.applyTo(station, torOfApp))
+            val moved = again.withAddress("https://a.example/live").applyTo(station, torOfApp)
+            assertEquals(listOf("NONE", false, null), listOf(moved.proxyType, moved.useProxy, routeOf(moved)))
+        }
+    }
+
+    @Test
+    fun `a proxy that was typed in is kept`() {
+        val station = StationForm(name = "G").withAddress("http://garlic.i2p/live").copy(host = "10.0.0.3", port = "4445").applyTo(null, false)
+        assertEquals(listOf("I2P", true, "10.0.0.3", 4445), station.run { listOf(proxyType, useProxy, proxyHost, proxyPort) })
+        assertEquals("10.0.0.3" to "4445", StationForm.of(station, "").run { host to port })
     }
 
     @Test

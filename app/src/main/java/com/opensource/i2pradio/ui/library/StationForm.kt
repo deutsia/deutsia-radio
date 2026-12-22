@@ -99,11 +99,18 @@ data class StationForm(
             host = saved?.proxyHost ?: ProxyType.TOR.getDefaultHost()
             port = saved?.proxyPort ?: ProxyType.TOR.getDefaultPort()
         }
+        // The address decides again whenever it is changed. A proxy that was typed in is a choice of its own.
+        val byAddress = chosen == null && (
+            !asksForProxy(torOfApp) || this.host.trim() == way.getDefaultHost() && this.port.trim() == way.getDefaultPort().toString()
+        )
+        if (byAddress) {
+            host = ""
+            port = 0
+        }
         val sameStream = station?.streamUrl == url
         return base.copy(
             name = name.trim(), streamUrl = url, genre = genre.trim().ifEmpty { OTHER }, coverArtUri = cover.trim().ifEmpty { null },
-            useProxy = way != ProxyType.NONE, proxyType = way.name, proxyHost = host,
-            proxyPort = if (way == ProxyType.NONE) 0 else port,
+            useProxy = !byAddress, proxyType = (if (byAddress) ProxyType.NONE else way).name, proxyHost = host, proxyPort = port,
             // These describe the stream itself, so another address voids them.
             hlsHint = sameStream && base.hlsHint, codecHint = if (sameStream) base.codecHint else "",
             bitrate = if (sameStream) base.bitrate else 0, codec = if (sameStream) base.codec else "",

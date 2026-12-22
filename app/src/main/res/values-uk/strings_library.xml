@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Прибрати фільтр %1$s</string>
     <string name="lib_unlike">Прибрати з обраних</string>
     <string name="lib_selected">Вибрано: %1$s</string>
+    <string name="lib_select">Вибрати</string>
     <string name="lib_select_all">Вибрати всі</string>
     <string name="lib_delete_count">Видалити %1$s</string>
     <string name="lib_delete_detail">Це не можна скасувати.</string>
@@ -106,6 +107,7 @@
     <string name="edit_name_missing">Введіть назву</string>
     <string name="edit_address_missing">Введіть адресу потоку</string>
     <string name="edit_address_invalid">Почніть з http:// або https://</string>
+    <string name="edit_gone">Цієї станції більше немає у вашій бібліотеці</string>
     <string name="edit_discard_title">Відкинути зміни?</string>
     <string name="edit_discard">Відкинути</string>
     <string name="edit_keep">Продовжити</string>

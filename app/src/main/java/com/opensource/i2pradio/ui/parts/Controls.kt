@@ -39,13 +39,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.ui.theme.RadioShapes
@@ -250,12 +253,15 @@ fun RadioField(
     actions: KeyboardActions = KeyboardActions.Default,
     /** Without a word of its own: a modifier for the text itself, such as one that asks for the focus. */
     field: Modifier = Modifier,
+    /** An address, a port or a login: never mirrored, or "http://host/" would begin with its last slash. */
+    leftToRight: Boolean = false,
     /** At the end of the field, such as a button that opens a list. */
     trailing: (@Composable () -> Unit)? = null
 ) {
     val c = RadioTheme.colors
     val touches = remember { MutableInteractionSource() }
     val focused by touches.collectIsFocusedAsState()
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(modifier) {
         Box(contentAlignment = Alignment.CenterEnd) {
             BasicTextField(
@@ -264,7 +270,10 @@ fun RadioField(
                 field.fillMaxWidth().semantics(mergeDescendants = true) {
                     if (error != null) error(error)
                 },
-                textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
+                textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink).let {
+                    // It stays under its label.
+                    if (leftToRight) it.copy(textDirection = TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left) else it
+                },
                 keyboardOptions = keyboard, keyboardActions = actions, visualTransformation = visual, singleLine = singleLine,
                 interactionSource = touches, cursorBrush = SolidColor(c.ink)
             ) { text ->

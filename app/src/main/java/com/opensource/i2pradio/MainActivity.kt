@@ -65,6 +65,7 @@ import com.opensource.i2pradio.ui.library.ImportSheets
 import com.opensource.i2pradio.ui.library.LibraryFragment
 import com.opensource.i2pradio.ui.library.LibraryModel
 import com.opensource.i2pradio.ui.library.LibraryShell
+import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.shell.Dock
@@ -247,17 +248,27 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         } as? Place
 
     /** Touching the place that is already shown takes it to its top. */
-    private fun showTab(to: Tab) {
-        if (to == tab && !playerOpen) place()?.scrollToTop()
+    private fun showTab(to: Tab, section: String? = null) {
+        if (to == tab && !playerOpen && editor.form == null) place()?.scrollToTop()
+        leaveEditor(Onward.Place(to, section))
+    }
+
+    private fun go(onward: Onward) {
         closePlayer()
-        if (editor.form != null) {
-            editor.close()
-            editor.fromPlayer = false
-            showLayers()
+        when (onward) {
+            is Onward.Place -> {
+                tab = onward.tab
+                // A link can come before the login. The place is created after it.
+                if (!RadioDatabase.isLocked(this)) viewPager.setCurrentItem(tab.ordinal, false)
+                // If the place does not exist yet it reads the extra when it is created.
+                onward.section?.let { intent.putExtra(EXTRA_SETTINGS_SECTION, it) }
+                if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.scrollToRequestedSection()
+            }
+            is Onward.Edit -> {
+                editor.open(resources, onward.station, onward.fromPlayer)
+                showLayers()
+            }
         }
-        tab = to
-        // A link can come before the login. The place is created after it.
-        if (!RadioDatabase.isLocked(this)) viewPager.setCurrentItem(to.ordinal, false)
         shellChanged()
     }
 
@@ -329,7 +340,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         host.folderChanged()
     }
 
-    override fun play(station: RadioStation) = host.play(station)
+    override fun play(station: RadioStation) {
+        host.play(station)
+        library.played(station, host::libraryChanged)
+    }
+
     override fun like(station: RadioStation) = host.like(station)
 
     override fun find(words: String) {
@@ -354,32 +369,42 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         Toast.makeText(this, R.string.lib_no_picker, Toast.LENGTH_LONG).show()
     }
 
-    override fun addStation() = openEditor(null)
+    override fun addStation() = leaveEditor(Onward.Edit(null, fromPlayer = false))
 
-    private fun openEditor(station: RadioStation?) {
+    /** [station] can be the copy that the player keeps, so the library is asked for what it has now. */
+    override fun edit(station: RadioStation) {
         val fromPlayer = playerOpen
-        closePlayer()
-        routeSheetOpen = false
-        editor.open(resources, station, fromPlayer)
-        showLayers()
-        shellChanged()
+        lifecycleScope.launch {
+            val now = withContext(Dispatchers.IO) { runCatching { RadioRepository(this@MainActivity).getStationById(station.id) }.getOrNull() }
+            if (now == null) return@launch stationIsGone()
+            routeSheetOpen = false
+            // Its page may already be open, with changes.
+            if (editor.form?.id == now.id) closePlayer() else leaveEditor(Onward.Edit(now, fromPlayer))
+        }
     }
 
-    private fun leaveEditor() {
-        if (editor.askToClose()) editorClosed()
+    private fun stationIsGone() = Toast.makeText(this, R.string.edit_gone, Toast.LENGTH_LONG).show()
+
+    /** Goes [onward], or back to where the user came from. What was typed is only thrown away after a question. */
+    private fun leaveEditor(onward: Onward? = null) {
+        if (editor.askToClose(onward)) editorClosed() else closePlayer()
     }
 
     private fun editorClosed() {
-        currentFocus?.let { WindowCompat.getInsetsController(window, it).hide(WindowInsetsCompat.Type.ime()) }
+        // Also without a focus: a screen that was turned has lost it, and would go on without its dock.
+        WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
         showLayers()
         shellChanged()
-        if (editor.fromPlayer) openPlayer()
+        val onward = editor.onward
+        val toPlayer = editor.fromPlayer
+        editor.onward = null
         editor.fromPlayer = false
+        if (onward != null) go(onward) else if (toPlayer) openPlayer()
     }
 
     private fun saveEditor() {
         val isNew = editor.form?.isNew == true
-        editor.save(resources) {
+        editor.save(resources, ::stationIsGone) {
             if (!isNew) viewModel.onStationEdited(it)
             host.libraryChanged()
         }
@@ -469,9 +494,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         routeSheetOpen = false
         host.sheet = null
         if (number == TAB_NOW_PLAYING) return openPlayer()
-        showTab(Tab.entries.firstOrNull { it.number == number } ?: return)
-        // If the place does not exist yet it reads the extra when it is created.
-        if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.scrollToRequestedSection()
+        val to = Tab.entries.firstOrNull { it.number == number } ?: return
+        val section = intent.getStringExtra(EXTRA_SETTINGS_SECTION)
+        // Put back when the place is really shown: a page with changes asks first.
+        intent.removeExtra(EXTRA_SETTINGS_SECTION)
+        showTab(to, section)
     }
 
     /**
@@ -675,13 +702,16 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
                 ImportSheets(imports)
             }
         }
-        findViewById<ComposeView>(R.id.opening).setContent { if (opening) RadioTheme(look) { Opening() } }
+        findViewById<ComposeView>(R.id.opening).setContent {
+            // The other places need no library to be seen, and before they exist the ground is plain.
+            if (opening && tab == Tab.LIBRARY) RadioTheme(look) { Opening() }
+        }
         page.setContent {
             if (editor.form != null) RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
                     EditorPage(
-                        editor, library.page?.genres.orEmpty(), route.inputs.torIntegrationEnabled, ::leaveEditor, ::saveEditor, ::pickCover, ::editorClosed
+                        editor, library.page?.genres.orEmpty(), route.inputs.torIntegrationEnabled, { leaveEditor() }, ::saveEditor, ::pickCover, ::editorClosed
                     )
                 }
             }
@@ -795,8 +825,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         if (station.id <= 0) return openPlayer()
         edit(station)
     }
-
-    override fun edit(station: RadioStation) = openEditor(station)
 
     private fun tellRadio(action: String) {
         startService(Intent(this, RadioService::class.java).setAction(action))

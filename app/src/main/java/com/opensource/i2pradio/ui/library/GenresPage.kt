@@ -60,14 +60,16 @@ internal fun GenresPage(model: LibraryModel, page: LibraryPage) {
     val ticked = model.genresTicked
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    val chosen = genres.filter { it.name in ticked }
+    val chosen = genres.filter { it.name in ticked.orEmpty() }
+    val select = radioString(R.string.lib_select)
     val large = LocalDensity.current.fontScale > 1.3f
     fun tick(genre: Genre) {
-        model.genresTicked = if (genre.name in ticked) ticked - genre.name else ticked + genre.name
+        val now = ticked.orEmpty()
+        model.genresTicked = (if (genre.name in now) now - genre.name else now + genre.name).ifEmpty { null }
     }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
-            if (chosen.isNotEmpty()) SelectingHeader(chosen.size, { model.goBack() }) { model.genresTicked = genres.mapTo(mutableSetOf()) { it.name } }
+            if (ticked != null) SelectingHeader(chosen.size, { model.goBack() }) { model.genresTicked = genres.mapTo(mutableSetOf()) { it.name } }
             else Row(
                 Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -76,6 +78,7 @@ internal fun GenresPage(model: LibraryModel, page: LibraryPage) {
                 RadioText(
                     radioString(R.string.manage_genres), Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading
                 )
+                if (genres.isNotEmpty()) TextAction(select, { model.genresTicked = emptySet() })
             }
             if (genres.isEmpty()) return@Column RadioText(
                 radioString(R.string.manage_genres_empty), Modifier.padding(20.dp), color = RadioTheme.colors.ink2
@@ -83,13 +86,13 @@ internal fun GenresPage(model: LibraryModel, page: LibraryPage) {
             RadioText(radioString(R.string.lib_genres_note), Modifier.padding(horizontal = 20.dp, vertical = 6.dp), RadioType.meta, RadioTheme.colors.ink2)
             LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = if (chosen.isEmpty()) 20.dp else 92.dp)) {
                 items(genres, { it.name }) { genre ->
-                    val on = genre.name in ticked
+                    val on = genre.name in ticked.orEmpty()
                     val count = counted(R.plurals.lib_stations, genre.stations)
                     Row(
                         Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RadioShapes.playingRow)
                             .background(if (on) RadioTheme.colors.panel else Color.Transparent)
-                            .combinedClickable(onLongClick = { tick(genre) }) { if (chosen.isNotEmpty()) tick(genre) else renaming = genre.name }
-                            .semantics { if (chosen.isNotEmpty()) selected = on }
+                            .combinedClickable(onLongClickLabel = select, onLongClick = { tick(genre) }) { if (ticked != null) tick(genre) else renaming = genre.name }
+                            .semantics { if (ticked != null) selected = on }
                             .heightIn(min = 60.dp).padding(start = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -99,7 +102,7 @@ internal fun GenresPage(model: LibraryModel, page: LibraryPage) {
                             if (large) RadioText(count, style = RadioType.meta, color = RadioTheme.colors.ink2)
                         }
                         if (!large) RadioText(count, Modifier.padding(horizontal = 8.dp), RadioType.meta, RadioTheme.colors.ink2)
-                        if (chosen.isEmpty()) {
+                        if (ticked == null) {
                             IconAction(RadioIcons.pencil, radioString(R.string.lib_rename_said, foreign(genre.name)), { renaming = genre.name }, size = 21.dp)
                             IconAction(RadioIcons.trash, radioString(R.string.lib_delete_said, foreign(genre.name)), { deleting = listOf(genre.name) }, size = 21.dp)
                         }
@@ -129,7 +132,7 @@ internal fun GenresPage(model: LibraryModel, page: LibraryPage) {
         )
         RedButton(radioString(R.string.button_delete), RadioIcons.trash) {
             model.renameGenres(leaving.flatMapTo(mutableSetOf()) { it.written }, OTHER)
-            model.genresTicked = emptySet()
+            model.genresTicked = null
             deleting = emptyList()
         }
         SecondaryButton(radioString(R.string.button_cancel), { deleting = emptyList() }, Modifier.fillMaxWidth().padding(top = 10.dp))

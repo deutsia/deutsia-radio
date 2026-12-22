@@ -31,6 +31,7 @@
     <string name="lib_filter_said">Retirer le filtre %1$s</string>
     <string name="lib_unlike">Retirer des favoris</string>
     <string name="lib_selected">%1$s sélectionnées</string>
+    <string name="lib_select">Sélectionner</string>
     <string name="lib_select_all">Tout sélectionner</string>
     <string name="lib_delete_count">Supprimer %1$s</string>
     <string name="lib_delete_detail">Cette action est irréversible.</string>
@@ -103,6 +104,7 @@
     <string name="edit_name_missing">Saisissez un nom</string>
     <string name="edit_address_missing">Saisissez l’adresse du flux</string>
     <string name="edit_address_invalid">Commencez par http:// ou https://</string>
+    <string name="edit_gone">Cette station n’est plus dans votre bibliothèque</string>
     <string name="edit_discard_title">Abandonner vos modifications ?</string>
     <string name="edit_discard">Abandonner</string>
     <string name="edit_keep">Continuer</string>

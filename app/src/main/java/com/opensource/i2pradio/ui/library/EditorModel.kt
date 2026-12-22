@@ -16,12 +16,22 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.shell.Tab
 import com.opensource.i2pradio.util.appScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.UUID
+
+/** Where the user goes when the page for a station is left. */
+sealed interface Onward {
+    /** [section] is one of the settings. */
+    data class Place(val tab: Tab, val section: String? = null) : Onward
+
+    /** [station] is null for a new one. */
+    data class Edit(val station: RadioStation?, val fromPlayer: Boolean) : Onward
+}
 
 /** The page for one station. It outlives the screen when that is turned. */
 class EditorModel(private val app: Application) : AndroidViewModel(app) {
@@ -40,6 +50,10 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     var tries by mutableStateOf(0)
         private set
     var asksToDiscard by mutableStateOf(false)
+        private set
+
+    /** What waits for the answer to that. Null: back to where the user came from. */
+    var onward: Onward? = null
 
     /** Where the user came from, and goes back to. */
     var fromPlayer = false
@@ -90,13 +104,20 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** False if the page stays open because of a question. */
-    fun askToClose(): Boolean {
+    fun askToClose(onward: Onward? = null): Boolean {
+        this.onward = onward
+        if (form == null) return true
         if (form == began || began == null && form?.isNew == true && form?.copy(chosen = null) == StationForm()) {
             close()
             return true
         }
-        asksToDiscard = !asksToDiscard
+        asksToDiscard = onward != null || !asksToDiscard
         return false
+    }
+
+    fun keepEditing() {
+        asksToDiscard = false
+        onward = null
     }
 
     fun close() {
@@ -106,8 +127,11 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         asksToDiscard = false
     }
 
-    /** Shows what has to be corrected. Without errors the page is closed, and [onSaved] gets what is in the library then. */
-    fun save(resources: Resources, onSaved: (RadioStation) -> Unit) {
+    /**
+     * Shows what has to be corrected. Without errors the page is closed, and [onSaved] gets what is in the library then.
+     * A station that was deleted meanwhile does not come back as a new one, without its heart and its history: [onGone].
+     */
+    fun save(resources: Resources, onGone: () -> Unit, onSaved: (RadioStation) -> Unit) {
         val form = form ?: return
         val torOfApp = torOfApp
         errors = form.errors(torOfApp)
@@ -119,7 +143,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         // Not in this page's scope, which can end now.
         appScope.launch {
             // As it is now: it may have been liked or moved since the page was opened.
-            val now = if (written.isNew) null else repository.getStationById(written.id)
+            val now = if (written.isNew) null else repository.getStationById(written.id) ?: return@launch withContext(Dispatchers.Main) { onGone() }
             val station = written.applyTo(now, torOfApp).let {
                 if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
                 else if (written.password == null) it

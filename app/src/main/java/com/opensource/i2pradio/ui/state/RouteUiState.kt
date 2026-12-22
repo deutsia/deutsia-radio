@@ -56,6 +56,51 @@ val StreamRoute.way: Way
         }
     }
 
+/**
+ * Whether nobody on this way can read or change what is sent, by the rule of [StreamRouter.isEncrypted]:
+ * Tor and I2P only cover their own addresses. Null if nothing is sent, or if the scheme does not tell.
+ */
+fun Way.encrypts(url: String): Boolean? = when {
+    !works -> null
+    hides && network == StreamRouter.pinToNetwork(ProxyType.NONE, ProxySettings(), url).first -> true
+    url.trim().startsWith("https:", ignoreCase = true) -> true
+    url.trim().startsWith("http:", ignoreCase = true) -> false
+    else -> null
+}
+
+/** What the menu of a station says about its [way]. */
+@Immutable
+data class RouteTold(
+    val way: Way, val sign: RouteSign, val title: Say,
+    /** False if nothing would be sent now. */
+    val works: Boolean,
+    /** Green, and "Through Tor": only while the station plays that way. */
+    val hidden: Boolean,
+    val encrypted: Boolean?
+)
+
+fun RouteUiState.told(station: RadioStation, current: Boolean): RouteTold {
+    val way = wayOf(station, current)
+    val plays = current && now?.doing == Doing.PLAYING
+    val missing = if (plays || !way.works) null else (inputs.decide(station) as? StreamRoute.Blocked)?.reason
+    val works = way.works && missing == null
+    return RouteTold(
+        way, if (works) way.sign else RouteSign.BLOCKED,
+        when {
+            plays && way == Way.TOR -> Say(R.string.sheet_through_tor)
+            plays && way == Way.I2P -> Say(R.string.sheet_through_i2p)
+            plays && way == Way.PROXY -> Say(R.string.sheet_through_proxy)
+            missing == BlockReason.TOR_NOT_CONNECTED -> Say(R.string.route_tor_required)
+            missing == BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> Say(R.string.route_proxy_required)
+            way == Way.NEEDS_I2P -> Say(R.string.player_needs_i2p)
+            // Nothing sees the address while nothing is connected.
+            way == Way.DIRECT && !plays -> Say(R.string.way_direct)
+            else -> way.willUse
+        },
+        works, plays && way.hides, if (works) way.encrypts(station.streamUrl) else null
+    )
+}
+
 /** The rule for the whole app, one of five. Contradicting flags count as in [StreamRouter.decide]. */
 enum class AppRule {
     NONE, TOR, TOR_AND_I2P, PROXY, PROXY_TOR_AND_I2P;

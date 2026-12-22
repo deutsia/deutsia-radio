@@ -41,17 +41,16 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.net.ProxySettings
-import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.player.RouteSignIcon
 import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.state.encrypts
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -86,16 +85,8 @@ data class RowAction(
     val enabled: Boolean = true, val onClick: () -> Unit
 )
 
-/**
- * Whether somebody on the way can read or change the stream: http to an ordinary address. Inside
- * I2P and to an onion address the network itself encrypts all the way.
- */
-fun isOpenHttp(station: RadioStation, way: Way): Boolean =
-    (way == Way.DIRECT || way == Way.TOR || way == Way.PROXY) &&
-        station.streamUrl.trim().startsWith("http:", ignoreCase = true) &&
-        !(way == Way.TOR && StreamRouter.pinToNetwork(ProxyType.NONE, NO_PROXY, station.streamUrl).first == ProxyType.TOR)
-
-private val NO_PROXY = ProxySettings()
+/** Whether somebody on the way can read or change the stream. */
+fun isOpenHttp(station: RadioStation, way: Way): Boolean = way.encrypts(station.streamUrl) == false
 
 /** The genre and the country. "Other" is what the app calls a genre that nobody gave. */
 @Composable
@@ -113,15 +104,21 @@ fun StationRow(
     now: RowNow = RowNow.OTHER, about: String = aboutStation(station),
     /** Not null while several are being selected. */
     ticked: Boolean? = null,
-    onLongClick: (() -> Unit)? = null, actions: List<RowAction> = emptyList(),
+    onLongClick: (() -> Unit)? = null, longClickLabel: String? = null, actions: List<RowAction> = emptyList(),
     /** Before the plate, such as the handle that moves the row. */
     lead: (@Composable () -> Unit)? = null,
     /** While it is moved it lies on a ground of its own. */
-    lifted: Boolean = false
+    lifted: Boolean = false,
+    /** For TalkBack, such as the place in the list. */
+    state: String? = null,
+    /** The name is never cut. Large text gets the room of the plate too, and the buttons stand above each other. */
+    wholeName: Boolean = false
 ) {
     val c = RadioTheme.colors
     val onAir = if (now == RowNow.OTHER) null else c.onAir(remember(station, now) { LogoColors.of(station) })
-    val open = isOpenHttp(station, way)
+    val open = remember(station, way) { isOpenHttp(station, way) }
+    val tight = wholeName && LocalDensity.current.fontScale >= 1.4f
+    val buttons = actions.filter { it.icon != null }
     val said = listOfNotNull(
         station.name, now.word?.let { radioString(it) }, radioString(way.word),
         if (open) radioString(R.string.row_unencrypted) else null, about.ifEmpty { null }
@@ -135,7 +132,8 @@ fun StationRow(
         if (ticked != null) role = Role.Checkbox else if (onClick != null) role = Role.Button
         if (ticked != null) selected = ticked
         if (onClick != null) onClick { onClick(); true }
-        if (onLongClick != null) onLongClick { onLongClick(); true }
+        if (state != null) stateDescription = state
+        if (onLongClick != null) onLongClick(longClickLabel) { onLongClick(); true }
         customActions = actions.filter { it.enabled }.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
     }) {
         Row(
@@ -148,19 +146,20 @@ fun StationRow(
                         Size(4.dp.toPx(), size.height - 34.dp.toPx()), CornerRadius(2.dp.toPx())
                     )
                 }
-                .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClick = onLongClick) else Modifier)
-                .heightIn(min = 68.dp).padding(start = if (lead == null) 12.dp else 4.dp, top = 8.dp, bottom = 8.dp),
+                .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClickLabel = longClickLabel, onLongClick = onLongClick) else Modifier)
+                .heightIn(min = 68.dp).padding(start = if (lead == null) 12.dp else 4.dp, end = if (buttons.isEmpty()) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             lead?.invoke()
             if (ticked == true) Box(Modifier.size(52.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
                 Glyph(RadioIcons.check, 26.dp, c.page)
-            } else StationArt(station, 52.dp)
-            Column(Modifier.weight(1f).padding(start = 13.dp)) {
-                RadioText(foreign(station.name), style = RadioType.rowName, maxLines = 2)
+            } else if (!tight) StationArt(station, 52.dp)
+            Column(Modifier.weight(1f).padding(start = if (tight) 4.dp else 13.dp)) {
+                RadioText(foreign(station.name), style = RadioType.rowName, maxLines = if (wholeName) Int.MAX_VALUE else 2)
                 SecondLine(now, onAir?.accent ?: c.ink, way, open, about)
             }
-            actions.forEach { if (it.icon != null) TrailingButton(it.icon, it) }
+            val trailing = @Composable { buttons.forEach { TrailingButton(it.icon!!, it) } }
+            if (tight) Column { trailing() } else trailing()
         }
     }
 }

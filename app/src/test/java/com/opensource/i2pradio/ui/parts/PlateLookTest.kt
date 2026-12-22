@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui.parts
 
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.state.encrypts
 import com.opensource.i2pradio.ui.theme.StationColor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -53,6 +54,15 @@ class PlateLookTest {
         assertEquals(false, open("http://a.onion/", Way.TOR))
         assertEquals(false, open("http://a.i2p/", Way.I2P))
         assertEquals(false, open("http://a.i2p/", Way.NEEDS_I2P))
+        // The outproxy of I2P reads it, and the other network does not cover the address either.
+        assertTrue(open("http://a.invalid/", Way.I2P))
+        assertTrue(open("http://a.onion/", Way.PROXY))
+        // Nobody knows, so nothing is said.
+        assertEquals(null, Way.DIRECT.encrypts("rtsp://a.invalid/"))
+        assertEquals(null, Way.I2P.encrypts("mms://a.invalid/"))
+        assertEquals(null, Way.BLOCKED.encrypts("https://a.invalid/"))
+        assertEquals(true, Way.I2P.encrypts("https://a.invalid/"))
+        assertEquals(true, Way.TOR.encrypts("http://a.onion/"))
     }
 
     @Test

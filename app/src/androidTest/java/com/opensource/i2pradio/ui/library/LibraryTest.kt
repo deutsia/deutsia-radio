@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.ui.library
 
 import android.app.Activity
+import android.app.Application
 import android.app.Instrumentation
 import android.content.Context
 import android.content.Intent
@@ -26,16 +27,20 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
+import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
+import com.opensource.i2pradio.ui.state.Way
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -225,6 +230,9 @@ class LibraryTest : RealAppTest() {
         rowsAre("Anton", "Berta", "Caesar", "Dora", tag = "order")
         act("Anton", R.string.lib_move_down, "order")
         rowsAre("Berta", "Anton", "Caesar", "Dora", tag = "order")
+        fun placeOf(at: Int) = text(R.string.player_position, "$at", "4")
+        wait("Said") { rule.onNodeWithTag("moved").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first().let { "Anton" in it && placeOf(2) in it } }
+        assertEquals(placeOf(2), row("Anton", "order").fetchSemanticsNode().config[SemanticsProperties.StateDescription])
         act("Dora", R.string.lib_move_up, "order")
         rowsAre("Berta", "Anton", "Dora", "Caesar", tag = "order")
         wait("Written") { order() == listOf("Berta", "Anton", "Dora", "Caesar") }
@@ -243,8 +251,10 @@ class LibraryTest : RealAppTest() {
         // From the sheet of a station, twice at once.
         act("Anton", R.string.player_more)
         see(R.string.lib_move_down)
+        wait("Its place") { shown(hasTestTag("place") and hasText(placeOf(1), substring = true)) }
         chip(R.string.lib_move_down)
         chip(R.string.lib_move_down)
+        wait("Its new place") { shown(hasTestTag("place") and hasText(placeOf(3), substring = true)) }
         rowsAre("Dora", "Berta", "Anton", "Caesar")
         wait("Written") { order() == listOf("Dora", "Berta", "Anton", "Caesar") }
     }
@@ -298,8 +308,127 @@ class LibraryTest : RealAppTest() {
         gone(R.string.edit_add_title)
         rowsAre("Anton", "Berta", "Caesar", "Dora", "Garlic")
         val saved = mine().last()
-        assertEquals(listOf("Garlic", "http://garlic.i2p/live", "I2P", "127.0.0.1", 4444, 4), saved.run { listOf(name, streamUrl, proxyType, proxyHost, proxyPort, displayOrder) })
+        assertEquals(listOf("Garlic", "http://garlic.i2p/live", "NONE", 4), saved.run { listOf(name, streamUrl, proxyType, displayOrder) })
+        assertEquals(Way.I2P, states.route.value.wayOf(saved))
         assertNull(screenValue { ViewModelProvider(it)[EditorModel::class.java].form })
+    }
+
+    private fun editor() = screenValue { ViewModelProvider(it)[EditorModel::class.java] }
+    private fun edit(station: RadioStation) = screen.onActivity { it.edit(station) }
+
+    /** The strip stays above the page, and leads away from it. */
+    @Test
+    fun nothingThatWasTypedGoesWithoutAQuestion() {
+        screen.onActivity { it.addStation() }
+        see(R.string.edit_add_title)
+        write("name", "Half done")
+        openSheet()
+        tap(R.string.sheet_change)
+        see(R.string.edit_discard_title)
+        chip(R.string.edit_keep)
+        gone(R.string.edit_discard_title)
+        assertEquals("Half done", editor().form?.name)
+        // Another station, a link, and the question on a screen that was turned.
+        edit(mine()[0])
+        see(R.string.edit_discard_title)
+        chip(R.string.edit_keep)
+        gone(R.string.edit_discard_title)
+        link(MainActivity.TAB_SETTINGS, MainActivity.SETTINGS_SECTION_PROXY)
+        see(R.string.edit_discard_title)
+        assertEquals("Half done", editor().form?.name)
+        screen.recreate()
+        see(R.string.edit_discard_title)
+        chip(R.string.edit_discard)
+        wait("The end of the page, asking: ${editor().asksToDiscard}") { editor().form == null }
+        onTab(R.string.tab_settings)
+        assertNull(editor().form)
+        wait("The section") { screenValue { it.findViewById<View>(R.id.settingsScrollView)?.scrollY ?: 0 } > 0 }
+        // Without a change nobody is asked.
+        edit(mine()[0])
+        see(R.string.edit_title)
+        edit(mine()[1])
+        wait("The other one") { editor().form?.name == "Berta" }
+        assertFalse(shown(hasText(text(R.string.edit_discard_title))))
+    }
+
+    @Test
+    fun theEditorBeginsWithWhatTheLibraryHas() {
+        val old = mine()[1]
+        runBlocking { library.updateStation(old.copy(genre = "Zither", isLiked = true)) }
+        edit(old)
+        see(R.string.edit_title)
+        write("name", "Bertha")
+        save()
+        wait("Saved") { all().any { it.name == "Bertha" } }
+        assertEquals(old.copy(name = "Bertha", genre = "Zither", isLiked = true, proxyPort = 0), all().first { it.id == old.id })
+        // Deleted, before and after the page is opened.
+        val gone = mine()[0]
+        edit(gone)
+        see(R.string.edit_title)
+        write("name", "Antonia")
+        runBlocking { library.deleteStation(gone) }
+        save()
+        gone(R.string.edit_title)
+        edit(gone)
+        Thread.sleep(1_000)
+        assertNull(editor().form)
+        assertEquals(setOf("Bertha", "Caesar", "Dora"), all().map { it.name }.toSet())
+    }
+
+    @Test
+    fun whatWasPlayedIsRecentAndSkippingGoesThroughAll() {
+        show(LibraryView(sort = SortOrder.RECENTLY_PLAYED))
+        runBlocking { library.deleteStation(mine().last()) }
+        rowsAre("Anton", "Berta", "Caesar")
+        row("Caesar").performClick()
+        phase(Phase.PLAYING)
+        rowsAre("Caesar", "Anton", "Berta")
+        row("Berta").performClick()
+        wait("Berta") { states.playback.value.station?.name == "Berta" }
+        phase(Phase.PLAYING)
+        rowsAre("Berta", "Caesar", "Anton")
+        for (next in listOf("Caesar", "Anton", "Berta")) {
+            tell(RadioService.ACTION_SKIP_TO_NEXT)
+            wait(next) { states.playback.value.station?.name == next }
+            phase(Phase.PLAYING)
+        }
+        rowsAre("Berta", "Caesar", "Anton")
+    }
+
+    /** The bundled stations are written while the library is read for the first time. */
+    @Test
+    fun theFirstStartNeverLooksEmpty() {
+        runBlocking { library.deleteStationsByIds(all().map { it.id }) }
+        PreferencesHelper.setPresetsInitialized(context, false)
+        try {
+            lateinit var first: LibraryModel
+            main { first = LibraryModel(context.applicationContext as Application).apply { opened() } }
+            wait("The first list") { first.page != null }
+            assertTrue(first.page!!.stations.isNotEmpty())
+        } finally {
+            PreferencesHelper.setPresetsInitialized(context, true)
+        }
+    }
+
+    @Test
+    fun theMenuOfAStationSaysWhatIsTrueAndSelects() {
+        act("Dora", R.string.player_more)
+        see(R.string.player_will_tor)
+        assertFalse(shown(hasText(text(R.string.sheet_through_tor))))
+        rule(AppRule.TOR)
+        wait("Blocked") { shown(hasText(text(R.string.route_tor_required)) and hasAnyAncestorSheet()) }
+        assertFalse(shown(hasText(text(R.string.lib_encrypted), substring = true)))
+        rule(AppRule.NONE)
+        chip(R.string.lib_select)
+        see(R.string.lib_selected, "1")
+        back()
+        main { model.genresOpen = true }
+        tap(R.string.lib_select)
+        see(R.string.lib_selected, "0")
+        rule.onNode(hasText(GENRE)).performClick()
+        see(R.string.lib_selected, "1")
+        back()
+        see(R.string.manage_genres)
     }
 
     @Test
