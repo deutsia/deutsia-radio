@@ -539,12 +539,12 @@ class MainActivity : AppCompatActivity() {
                     lastStationId = station.id
                     lastStationUrl = station.streamUrl
 
-                    // Only show mini player if not manually closed
-                    if (!miniPlayerManuallyClosed) {
-                        miniPlayerView.setStation(station)
-                        miniPlayerContainer.visibility = View.VISIBLE
-                        viewModel.setMiniPlayerVisible(true)
-                    }
+                    miniPlayerView.setStation(station)
+                    // E.g. after a skip from the notification: it would cover Now Playing.
+                    val isOnNowPlaying = viewPager.currentItem == TAB_NOW_PLAYING
+                    if (isOnNowPlaying) miniPlayerView.hideForNowPlaying()
+                    miniPlayerContainer.visibility = if (isOnNowPlaying) View.INVISIBLE else View.VISIBLE
+                    viewModel.setMiniPlayerVisible(!isOnNowPlaying)
                 } else {
                     // Same station, just update like state without animations
                     miniPlayerView.refreshStation(station)
