@@ -2,6 +2,11 @@
 
 All notable changes to deutsia radio will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+- **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
+
 ## [1.8.1]
 
 ### Added

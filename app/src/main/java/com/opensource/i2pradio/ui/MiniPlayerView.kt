@@ -17,6 +17,7 @@ import com.opensource.i2pradio.util.loadSecure
 import com.opensource.i2pradio.util.loadSecurePrivacy
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -92,19 +93,12 @@ class MiniPlayerView @JvmOverloads constructor(
 
     fun updateLikeState(isLiked: Boolean) {
         val iconRes = if (isLiked) R.drawable.ic_favorite else R.drawable.ic_favorite_border
-        val tintColor = if (isLiked) {
-            context.getColor(com.google.android.material.R.color.design_default_color_error)
-        } else {
-            com.google.android.material.R.attr.colorOnSurfaceVariant
-        }
         likeButton.setIconResource(iconRes)
         if (isLiked) {
             likeButton.setIconTintResource(com.google.android.material.R.color.design_default_color_error)
         } else {
             likeButton.iconTint = android.content.res.ColorStateList.valueOf(
-                context.obtainStyledAttributes(intArrayOf(com.google.android.material.R.attr.colorOnSurfaceVariant)).use {
-                    it.getColor(0, 0)
-                }
+                MaterialColors.getColor(likeButton, com.google.android.material.R.attr.colorOnSurfaceVariant)
             )
         }
     }
