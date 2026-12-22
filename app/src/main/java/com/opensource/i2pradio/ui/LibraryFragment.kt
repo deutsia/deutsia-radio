@@ -41,10 +41,9 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.textfield.TextInputEditText
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.SortOrder
 import kotlinx.coroutines.Dispatchers
@@ -991,27 +990,8 @@ class LibraryFragment : Fragment() {
             repository.updateLastPlayedAt(station.id)
         }
 
-        val proxyType = station.getProxyTypeEnum()
-        val intent = Intent(requireContext(), RadioService::class.java).apply {
-            action = RadioService.ACTION_PLAY
-            putExtra("stream_url", station.streamUrl)
-            putExtra("station_name", station.name)
-            putExtra("proxy_host", if (station.useProxy) station.proxyHost else "")
-            putExtra("proxy_port", station.proxyPort)
-            putExtra("proxy_type", proxyType.name)
-            putExtra("cover_art_uri", station.coverArtUri)
-            // Custom proxy fields - decrypt password before passing to service
-            putExtra("custom_proxy_protocol", station.customProxyProtocol)
-            putExtra("proxy_username", station.proxyUsername)
-            putExtra("proxy_password", RadioStationPasswordHelper.getDecryptedPassword(requireContext(), station))
-            putExtra("proxy_auth_type", station.proxyAuthType)
-            putExtra("proxy_connection_timeout", station.proxyConnectionTimeout)
-            putExtra("hls_hint", station.hlsHint)
-            putExtra("codec_hint", station.codecHint)
-            putExtra(RadioService.EXTRA_STATION_ID, station.id)
-        }
         // Use startForegroundService for Android 8+ compatibility
-        ContextCompat.startForegroundService(requireContext(), intent)
+        ContextCompat.startForegroundService(requireContext(), PlayIntentFactory.play(requireContext(), station))
     }
 
     private fun showAddRadioDialog() {

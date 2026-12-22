@@ -53,7 +53,6 @@ import okhttp3.OkHttpClient
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.BlockReason
@@ -506,18 +505,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     lastStartId = startId
     when (intent?.action) {
         ACTION_PLAY -> {
-            val streamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
+            val streamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return START_NOT_STICKY
             // Pinned here, so that reconnects and recordings keep the station's
             // network after currentStreamUrl became the resolved URL.
-            val (proxyType, stationProxy) = stationRouteFrom(intent, streamUrl)
-            val stationName = intent.getStringExtra("station_name") ?: "Unknown Station"
-            val coverArtUri = intent.getStringExtra("cover_art_uri")
+            val (proxyType, stationProxy) = PlayIntentFactory.routeFrom(intent, streamUrl)
+            val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+            val coverArtUri = intent.getStringExtra(PlayIntentFactory.COVER_ART_URI)
 
             // Hints from the station catalog. These are authoritative
             // signals from Radio Browser used to pick the media source
             // type and recording extension before we've seen any traffic.
-            val hlsHint = intent.getBooleanExtra("hls_hint", false)
-            val codecHint = intent.getStringExtra("codec_hint") ?: ""
+            val hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
+            val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
             cancelPendingPlay()
             currentStreamUrl = streamUrl
@@ -569,18 +568,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stopPlaybackAndSelf()
         }
         ACTION_START_RECORDING -> {
-            val stationName = intent.getStringExtra("station_name") ?: "Unknown Station"
+            val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
             startRecording(stationName)
         }
         ACTION_STOP_RECORDING -> {
             stopRecording()
         }
         ACTION_SWITCH_RECORDING_STREAM -> {
-            val newStreamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
-            val (newProxyType, newProxy) = stationRouteFrom(intent, newStreamUrl)
-            val newStationName = intent.getStringExtra("station_name") ?: "Unknown Station"
-            val newHlsHint = intent.getBooleanExtra("hls_hint", false)
-            val newCodecHint = intent.getStringExtra("codec_hint") ?: ""
+            val newStreamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return START_NOT_STICKY
+            val (newProxyType, newProxy) = PlayIntentFactory.routeFrom(intent, newStreamUrl)
+            val newStationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+            val newHlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
+            val newCodecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
             serviceScope.launch(Dispatchers.IO) {
                 val resolution = resolveStreamUrlBlocking(
@@ -606,22 +605,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
     return START_STICKY
 }
-
-    /** The station's proxy type and settings, see [StreamRouter.pinToNetwork]. */
-    private fun stationRouteFrom(intent: Intent, stationUrl: String): Pair<ProxyType, ProxySettings> =
-        StreamRouter.pinToNetwork(
-            ProxyType.fromString(intent.getStringExtra("proxy_type") ?: ProxyType.NONE.name),
-            ProxySettings(
-                host = intent.getStringExtra("proxy_host") ?: "",
-                port = intent.getIntExtra("proxy_port", 4444),
-                protocol = intent.getStringExtra("custom_proxy_protocol") ?: "HTTP",
-                username = intent.getStringExtra("proxy_username") ?: "",
-                password = intent.getStringExtra("proxy_password") ?: "",
-                authType = intent.getStringExtra("proxy_auth_type") ?: "NONE",
-                connectionTimeoutSeconds = intent.getIntExtra("proxy_connection_timeout", 30)
-            ),
-            stationUrl
-        )
 
     private fun setSleepTimer(minutes: Int) {
         cancelSleepTimer(broadcastChange = false)
@@ -2324,7 +2307,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val nextIndex = ((index + direction) % n + n) % n
             val next = stations[nextIndex]
             try {
-                startService(buildPlayIntent(next))
+                startService(PlayIntentFactory.play(this@RadioService, next))
             } catch (e: IllegalStateException) {
                 // Refused in the background, e.g. a skip key after playback was stopped.
                 android.util.Log.w("RadioService", "Skip not possible from the background")
@@ -2332,27 +2315,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
             currentStationId = next.id
             broadcastCurrentStationChanged(next.id)
-        }
-    }
-
-    private fun buildPlayIntent(station: RadioStation): Intent {
-        val proxyType = station.getProxyTypeEnum()
-        return Intent(this, RadioService::class.java).apply {
-            action = ACTION_PLAY
-            putExtra("stream_url", station.streamUrl)
-            putExtra("station_name", station.name)
-            putExtra("proxy_host", if (station.useProxy) station.proxyHost else "")
-            putExtra("proxy_port", station.proxyPort)
-            putExtra("proxy_type", proxyType.name)
-            putExtra("cover_art_uri", station.coverArtUri)
-            putExtra("custom_proxy_protocol", station.customProxyProtocol)
-            putExtra("proxy_username", station.proxyUsername)
-            putExtra("proxy_password", RadioStationPasswordHelper.getDecryptedPassword(this@RadioService, station))
-            putExtra("proxy_auth_type", station.proxyAuthType)
-            putExtra("proxy_connection_timeout", station.proxyConnectionTimeout)
-            putExtra("hls_hint", station.hlsHint)
-            putExtra("codec_hint", station.codecHint)
-            putExtra(EXTRA_STATION_ID, station.id)
         }
     }
 

@@ -35,7 +35,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
@@ -785,23 +785,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
             radioViewModel.setCurrentStation(radioStation)
             radioViewModel.setBuffering(true)
 
-            val intent = Intent(requireContext(), RadioService::class.java).apply {
-                action = RadioService.ACTION_PLAY
-                putExtra("stream_url", radioStation.streamUrl)
-                putExtra("station_name", radioStation.name)
-                putExtra("proxy_host", radioStation.proxyHost)
-                putExtra("proxy_port", radioStation.proxyPort)
-                putExtra("proxy_type", radioStation.proxyType)
-                putExtra("cover_art_uri", radioStation.coverArtUri)
-                putExtra("custom_proxy_protocol", "HTTP")
-                putExtra("proxy_username", "")
-                putExtra("proxy_password", "")
-                putExtra("proxy_auth_type", "NONE")
-                putExtra("proxy_connection_timeout", 30)
-                putExtra("hls_hint", radioStation.hlsHint)
-                putExtra("codec_hint", radioStation.codecHint)
-            }
-            ContextCompat.startForegroundService(requireContext(), intent)
+            ContextCompat.startForegroundService(requireContext(), PlayIntentFactory.play(requireContext(), radioStation))
         }
     }
 

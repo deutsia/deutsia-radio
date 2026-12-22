@@ -6,10 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -100,22 +100,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      * The recording continues in the same file with content from the new stream.
      */
     private fun switchRecordingToStation(station: RadioStation) {
-        val intent = Intent(getApplication(), RadioService::class.java).apply {
-            action = RadioService.ACTION_SWITCH_RECORDING_STREAM
-            putExtra("stream_url", station.streamUrl)
-            putExtra("station_name", station.name)
-            putExtra("proxy_host", station.proxyHost ?: "")
-            putExtra("proxy_port", station.proxyPort)
-            putExtra("proxy_type", station.getProxyTypeEnum().name)
-            putExtra("custom_proxy_protocol", station.customProxyProtocol)
-            putExtra("proxy_username", station.proxyUsername)
-            putExtra("proxy_password", RadioStationPasswordHelper.getDecryptedPassword(getApplication(), station))
-            putExtra("proxy_auth_type", station.proxyAuthType)
-            putExtra("proxy_connection_timeout", station.proxyConnectionTimeout)
-            putExtra("hls_hint", station.hlsHint)
-            putExtra("codec_hint", station.codecHint)
-        }
-        getApplication<Application>().startService(intent)
+        val app = getApplication<Application>()
+        app.startService(PlayIntentFactory.switchRecording(app, station))
     }
 
     fun setPlaying(playing: Boolean) {

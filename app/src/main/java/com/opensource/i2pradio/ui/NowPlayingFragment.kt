@@ -45,6 +45,7 @@ import com.google.android.material.progressindicator.CircularProgressIndicator
 import com.google.android.material.slider.Slider
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
@@ -769,20 +770,7 @@ class NowPlayingFragment : Fragment() {
                 viewModel.setPlaying(false)
             } else if (station != null) {
                 // Play - use startForegroundService for Android 8+ compatibility
-                val proxyType = station.getProxyTypeEnum()
-                val intent = Intent(requireContext(), RadioService::class.java).apply {
-                    action = RadioService.ACTION_PLAY
-                    putExtra("stream_url", station.streamUrl)
-                    putExtra("station_name", station.name)
-                    putExtra("proxy_host", if (station.useProxy) station.proxyHost else "")
-                    putExtra("proxy_port", station.proxyPort)
-                    putExtra("proxy_type", proxyType.name)
-                    putExtra("cover_art_uri", station.coverArtUri)
-                    putExtra("hls_hint", station.hlsHint)
-                    putExtra("codec_hint", station.codecHint)
-                    putExtra(RadioService.EXTRA_STATION_ID, station.id)
-                }
-                ContextCompat.startForegroundService(requireContext(), intent)
+                ContextCompat.startForegroundService(requireContext(), PlayIntentFactory.play(requireContext(), station))
                 // Show buffering state while connecting - service will update when ready
                 viewModel.setBuffering(true)
             }

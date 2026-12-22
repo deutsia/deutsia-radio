@@ -19,6 +19,7 @@ import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
@@ -367,20 +368,7 @@ class MiniPlayerView @JvmOverloads constructor(
             onPlayPauseToggleListener?.invoke(false)
         } else {
             // Play - use startForegroundService for Android 8+ compatibility
-            val proxyType = station.getProxyTypeEnum()
-            val intent = Intent(context, RadioService::class.java).apply {
-                action = RadioService.ACTION_PLAY
-                putExtra("stream_url", station.streamUrl)
-                putExtra("station_name", station.name)
-                putExtra("proxy_host", if (station.useProxy) station.proxyHost else "")
-                putExtra("proxy_port", station.proxyPort)
-                putExtra("proxy_type", proxyType.name)
-                putExtra("cover_art_uri", station.coverArtUri)
-                putExtra("hls_hint", station.hlsHint)
-                putExtra("codec_hint", station.codecHint)
-                putExtra(RadioService.EXTRA_STATION_ID, station.id)
-            }
-            ContextCompat.startForegroundService(context, intent)
+            ContextCompat.startForegroundService(context, PlayIntentFactory.play(context, station))
             // Don't update playing state here - wait for service to confirm playback started
             // The service will broadcast PLAYBACK_STATE_CHANGED when ready
         }
