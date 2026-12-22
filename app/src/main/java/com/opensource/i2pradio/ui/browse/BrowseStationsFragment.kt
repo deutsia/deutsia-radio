@@ -640,6 +640,8 @@ class BrowseStationsFragment : Fragment() {
         swipeRefresh.setOnRefreshListener {
             viewModel.refresh()
         }
+        // The list is not a direct child, so the swipe has to be told when it can still scroll up
+        swipeRefresh.setOnChildScrollUpCallback { _, _ -> stationsRecyclerView.canScrollVertically(-1) }
 
         // Filter chips
         setupFilterChips()
