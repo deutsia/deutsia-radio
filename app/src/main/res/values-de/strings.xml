@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">Versuchen Sie eine andere Suche oder Filter</string>
     <string name="browse_load_failed">Sender konnten nicht geladen werden</string>
     <string name="error_radio_browser_unavailable">Radio Browser ist gerade nicht erreichbar. Versuche es später noch einmal.</string>
+    <string name="error_radio_registry_unavailable">Das Verzeichnis der Tor- und I2P-Sender ist gerade nicht erreichbar. Versuche es später noch einmal.</string>
+    <string name="error_directory_blocked">Es wurde nichts abgerufen, weil Tor oder der benutzerdefinierte Proxy nicht verbunden ist.</string>
     <string name="filter_country">Land</string>
     <string name="filter_genre">Genre</string>
     <string name="filter_language">Sprache</string>

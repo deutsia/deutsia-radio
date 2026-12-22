@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">एक अलग खोज या फ़िल्टर आज़माएं</string>
     <string name="browse_load_failed">स्टेशन लोड नहीं हो सके</string>
     <string name="error_radio_browser_unavailable">Radio Browser अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="error_radio_registry_unavailable">Tor और I2P स्टेशनों की डायरेक्टरी अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="error_directory_blocked">कोई अनुरोध नहीं भेजा गया, क्योंकि Tor या कस्टम प्रॉक्सी कनेक्ट नहीं है।</string>
     <string name="filter_country">देश</string>
     <string name="filter_genre">शैली</string>
     <string name="filter_language">भाषा</string>

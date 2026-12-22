@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">جستجو یا فیلتر دیگری امتحان کنید</string>
     <string name="browse_load_failed">بارگیری ایستگاه‌ها ممکن نشد</string>
     <string name="error_radio_browser_unavailable">Radio Browser اکنون در دسترس نیست. بعداً دوباره امتحان کنید.</string>
+    <string name="error_radio_registry_unavailable">فهرست ایستگاه‌های Tor و I2P اکنون در دسترس نیست. بعداً دوباره امتحان کنید.</string>
+    <string name="error_directory_blocked">هیچ درخواستی ارسال نشد، چون Tor یا پروکسی سفارشی متصل نیست.</string>
     <string name="filter_country">کشور</string>
     <string name="filter_genre">ژانر</string>
     <string name="filter_language">زبان</string>

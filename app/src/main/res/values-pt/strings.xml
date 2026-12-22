@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">Tente uma pesquisa ou filtro diferente</string>
     <string name="browse_load_failed">Não foi possível carregar as estações</string>
     <string name="error_radio_browser_unavailable">O Radio Browser não está disponível no momento. Tente novamente mais tarde.</string>
+    <string name="error_radio_registry_unavailable">O diretório de estações Tor e I2P não está disponível no momento. Tente novamente mais tarde.</string>
+    <string name="error_directory_blocked">Nada foi solicitado, porque o Tor ou o proxy personalizado não está conectado.</string>
     <string name="filter_country">País</string>
     <string name="filter_genre">Gênero</string>
     <string name="filter_language">Idioma</string>

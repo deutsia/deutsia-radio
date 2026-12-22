@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">다른 검색어나 필터를 시도하세요</string>
     <string name="browse_load_failed">방송국을 불러올 수 없습니다</string>
     <string name="error_radio_browser_unavailable">지금은 Radio Browser를 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="error_radio_registry_unavailable">지금은 Tor 및 I2P 방송국 목록을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="error_directory_blocked">Tor 또는 사용자 지정 프록시가 연결되지 않아 요청을 보내지 않았습니다.</string>
     <string name="filter_country">국가</string>
     <string name="filter_genre">장르</string>
     <string name="filter_language">언어</string>

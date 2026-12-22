@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">Thử tìm kiếm hoặc lọc khác</string>
     <string name="browse_load_failed">Không thể tải danh sách trạm</string>
     <string name="error_radio_browser_unavailable">Radio Browser hiện không khả dụng. Hãy thử lại sau.</string>
+    <string name="error_radio_registry_unavailable">Danh mục trạm Tor và I2P hiện không khả dụng. Hãy thử lại sau.</string>
+    <string name="error_directory_blocked">Chưa gửi yêu cầu nào vì Tor hoặc proxy tùy chỉnh chưa được kết nối.</string>
     <string name="filter_country">Quốc gia</string>
     <string name="filter_genre">Thể loại</string>
     <string name="filter_language">Ngôn ngữ</string>

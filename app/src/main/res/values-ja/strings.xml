@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">別の検索またはフィルターを試してください</string>
     <string name="browse_load_failed">ステーションを読み込めませんでした</string>
     <string name="error_radio_browser_unavailable">Radio Browser は現在利用できません。後でもう一度お試しください。</string>
+    <string name="error_radio_registry_unavailable">Tor と I2P のステーション一覧は現在利用できません。後でもう一度お試しください。</string>
+    <string name="error_directory_blocked">Tor またはカスタムプロキシが接続されていないため、リクエストは送信されませんでした。</string>
     <string name="filter_country">国</string>
     <string name="filter_genre">ジャンル</string>
     <string name="filter_language">言語</string>

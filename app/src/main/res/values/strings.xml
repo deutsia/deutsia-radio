@@ -117,6 +117,8 @@
     <string name="browse_no_results_hint">Try a different search or filter</string>
     <string name="browse_load_failed">Couldn\'t load stations</string>
     <string name="error_radio_browser_unavailable">Radio Browser is not available right now. Try again later.</string>
+    <string name="error_radio_registry_unavailable">The directory of Tor and I2P stations is not available right now. Try again later.</string>
+    <string name="error_directory_blocked">Nothing was requested, because Tor or the custom proxy is not connected.</string>
     <string name="filter_country">Country</string>
     <string name="filter_genre">Genre</string>
     <string name="filter_language">Language</string>

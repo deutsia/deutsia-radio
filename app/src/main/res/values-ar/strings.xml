@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">جرب بحثاً أو تصفية مختلفة</string>
     <string name="browse_load_failed">تعذّر تحميل المحطات</string>
     <string name="error_radio_browser_unavailable">خدمة Radio Browser غير متاحة الآن. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_radio_registry_unavailable">دليل محطات Tor و I2P غير متاح الآن. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_directory_blocked">لم يُرسل أي طلب لأن Tor أو البروكسي المخصص غير متصل.</string>
     <string name="filter_country">الدولة</string>
     <string name="filter_genre">النوع</string>
     <string name="filter_language">اللغة</string>

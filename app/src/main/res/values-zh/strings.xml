@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">尝试不同的搜索或筛选</string>
     <string name="browse_load_failed">无法加载电台</string>
     <string name="error_radio_browser_unavailable">Radio Browser 目前不可用，请稍后再试。</string>
+    <string name="error_radio_registry_unavailable">Tor 和 I2P 电台目录目前不可用，请稍后再试。</string>
+    <string name="error_directory_blocked">Tor 或自定义代理未连接，因此未发送请求。</string>
     <string name="filter_country">国家</string>
     <string name="filter_genre">类型</string>
     <string name="filter_language">语言</string>

@@ -87,10 +87,7 @@ class RadioBrowserClient(private val context: Context) {
                     if (client == null) {
                         // Request blocked due to Force Tor/Proxy mode without available proxy
                         Log.e(TAG, "API request blocked: proxy required but not available")
-                        return@withContext RadioBrowserResult.Error(
-                            "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                            null
-                        )
+                        return@withContext blocked()
                     }
 
                     val url = "${getApiBaseUrl()}$endpoint"
@@ -125,15 +122,18 @@ class RadioBrowserClient(private val context: Context) {
     }
 
     /**
-     * A server error or an answer that is not a station list (an error page, a cut off
-     * array) means the directory is down. The raw exception text would not tell the user.
+     * The text stays on screen, so it is translated and never the text of an exception.
+     * Only a refusal by the server keeps its code. All else means that the directory
+     * cannot be reached or does not send a station list.
      */
     private fun describeFailure(e: Exception?): String =
-        if ((e is HttpStatusException && e.code >= 500) || e is JSONException) {
-            context.getString(R.string.error_radio_browser_unavailable)
+        if (e is HttpStatusException && e.code < 500) {
+            "HTTP ${e.code}"
         } else {
-            e?.message ?: context.getString(R.string.error_unknown)
+            context.getString(R.string.error_radio_browser_unavailable)
         }
+
+    private fun blocked() = RadioBrowserResult.Error(context.getString(R.string.error_directory_blocked))
 
     /**
      * Parse JSON array of stations. Skips a bad entry.
@@ -314,10 +314,7 @@ class RadioBrowserClient(private val context: Context) {
                 val client = buildHttpClient()
                 if (client == null) {
                     Log.e(TAG, "getCountries blocked: proxy required but not available")
-                    return@withContext RadioBrowserResult.Error(
-                        "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                        null
-                    )
+                    return@withContext blocked()
                 }
 
                 val baseUrl = getApiBaseUrl()
@@ -380,10 +377,7 @@ class RadioBrowserClient(private val context: Context) {
                 val client = buildHttpClient()
                 if (client == null) {
                     Log.e(TAG, "getTags blocked: proxy required but not available")
-                    return@withContext RadioBrowserResult.Error(
-                        "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                        null
-                    )
+                    return@withContext blocked()
                 }
 
                 val baseUrl = getApiBaseUrl()
@@ -448,10 +442,7 @@ class RadioBrowserClient(private val context: Context) {
                 val client = buildHttpClient()
                 if (client == null) {
                     Log.e(TAG, "getLanguages blocked: proxy required but not available")
-                    return@withContext RadioBrowserResult.Error(
-                        "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                        null
-                    )
+                    return@withContext blocked()
                 }
 
                 val baseUrl = getApiBaseUrl()

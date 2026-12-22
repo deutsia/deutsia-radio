@@ -9,6 +9,7 @@ import com.opensource.i2pradio.data.radiobrowser.RadioBrowserServerManager
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryClient
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
+import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.ui.PreferencesHelper
 import io.mockk.coEvery
 import io.mockk.every
@@ -20,6 +21,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -100,6 +102,28 @@ class ApiFailureTest {
         assertEquals(UNAVAILABLE, result.message)
         assertEquals(503, (result.exception as HttpStatusException).code)
         assertTrue(registry(MockResponse().setResponseCode(503)) is RadioRegistryResult.Error)
+    }
+
+    @Test
+    fun `a lost connection is reported as an outage`() {
+        val result = search(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST)) as RadioBrowserResult.Error
+        assertEquals(UNAVAILABLE, result.message)
+    }
+
+    @Test
+    fun `a request without its forced proxy is refused with a translated reason`() {
+        every { PreferencesHelper.isForceCustomProxy(any()) } returns true
+        every { PreferencesHelper.getCustomProxyHost(any()) } returns ""
+        every { PreferencesHelper.getCustomProxyPort(any()) } returns 0
+        every { PreferencesHelper.getCustomProxyProtocol(any()) } returns "HTTP"
+        every { PreferencesHelper.getCustomProxyUsername(any()) } returns ""
+        every { PreferencesHelper.getCustomProxyPassword(any()) } returns ""
+        every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
+        every { PreferencesHelper.getCustomProxyConnectionTimeout(any()) } returns 30
+        every { context.getString(R.string.error_directory_blocked) } returns "translated refusal"
+        assertEquals("translated refusal", (search(MockResponse()) as RadioBrowserResult.Error).message)
+        assertTrue((registry(MockResponse()) as RadioRegistryResult.Error).exception is RequestBlockedException)
+        assertEquals(0, server.requestCount)
     }
 
     @Test

@@ -13,6 +13,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.IOException
 
 /**
  * Client for the Radio Registry API (api.deutsia.com)
@@ -145,7 +146,7 @@ class RadioRegistryClient(private val context: Context) {
                     Log.e(TAG, "API request blocked: proxy required but not available")
                     return@withContext RadioRegistryResult.Error(
                         "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                        null
+                        RequestBlockedException()
                     )
                 }
 
@@ -414,3 +415,6 @@ class RadioRegistryClient(private val context: Context) {
         return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }
+
+/** Nothing was sent, because the forced proxy is not available. */
+class RequestBlockedException : IOException("Request blocked")

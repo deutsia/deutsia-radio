@@ -81,6 +81,8 @@
     <string name="browse_no_results_hint">Спробуйте інший пошук або фільтр</string>
     <string name="browse_load_failed">Не вдалося завантажити станції</string>
     <string name="error_radio_browser_unavailable">Radio Browser зараз недоступний. Спробуйте пізніше.</string>
+    <string name="error_radio_registry_unavailable">Каталог станцій Tor та I2P зараз недоступний. Спробуйте пізніше.</string>
+    <string name="error_directory_blocked">Запит не надіслано, бо Tor або користувацький проксі не підключено.</string>
     <string name="filter_country">Країна</string>
     <string name="filter_genre">Жанр</string>
     <string name="filter_language">Мова</string>
