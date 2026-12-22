@@ -1,0 +1,68 @@
+package com.opensource.i2pradio.ui.parts
+
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/** The icons of the app on a 24 grid. Own drawings. The route signs are in ui.player. */
+object RadioIcons {
+    val search by stroked(dot(10.5f, 10.5f, 6.5f) + "M15.5 15.5 21 21")
+    val plus by stroked("M12 4.5v15M4.5 12h15")
+    val check by stroked("M4.5 12.5 10 18 20 6.5")
+    val close by stroked("M6 6l12 12M18 6L6 18")
+    val more by filled(dot(12f, 5f, 1.9f) + dot(12f, 12f, 1.9f) + dot(12f, 19f, 1.9f))
+    val sort by stroked("M4 7h16M4 12h11M4 17h6", mirrored = true)
+    val down by stroked("M5 9l7 7 7-7")
+    val right by stroked("M9 5l7 7-7 7", mirrored = true)
+    val back by stroked("M20 12H4M11 5l-7 7 7 7", mirrored = true)
+    val heart by filled("M12 21S2.5 15.5 2.5 8.9A5.3 5.3 0 0 1 12 5.5a5.3 5.3 0 0 1 9.5 3.4C21.5 15.5 12 21 12 21z")
+    val heartEmpty by stroked("M12 20.2S3.5 15 3.5 9A4.4 4.4 0 0 1 12 6.8 4.4 4.4 0 0 1 20.5 9C20.5 15 12 20.2 12 20.2z")
+    val lock by stroked("${PADLOCK}M8 10.5V8a4 4 0 0 1 8 0v2.5")
+    val lockOpen by stroked("${PADLOCK}M8 10.5V7a4 4 0 0 1 7.5-1.8")
+    val warning by stroked("M12 4L21 19.5H3zM12 10v4.5M12 17v.01")
+    val info by stroked(dot(12f, 12f, 8f) + "M12 11.5V16M12 8v.01")
+    val record by filled(dot(12f, 12f, 7.5f))
+    val recordOff by stroked(dot(12f, 12f, 6.5f))
+    val sleep by filled("M20 14.5A8.5 8.5 0 1 1 10 3.6a7 7 0 0 0 10 10.9z")
+    val sound by icon(
+        line = "M6 4v16M12 4v16M18 4v16",
+        fill = dot(6f, 15f, 3.2f) + dot(12f, 8f, 3.2f) + dot(18f, 13f, 3.2f)
+    )
+    val previous by filled("M5 5.5h2.6v13H5zM19.5 6.2v11.6a.8 .8 0 0 1-1.2 .7L9 12.7a.8 .8 0 0 1 0-1.4l9.3-5.8a.8 .8 0 0 1 1.2 .7z")
+    val next by filled("M19 5.5h-2.6v13H19zM4.5 6.2v11.6a.8 .8 0 0 0 1.2 .7l9.3-5.8a.8 .8 0 0 0 0-1.4L5.7 5.5a.8 .8 0 0 0-1.2 .7z")
+
+    private const val PADLOCK = "M8 10.5h8a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3.5a3 3 0 0 1 3-3z"
+
+    private fun dot(x: Float, y: Float, r: Float) =
+        "M${x - r} ${y}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"
+
+    private fun filled(d: String) = icon(fill = d)
+    private fun stroked(d: String, mirrored: Boolean = false) = icon(line = d, mirrored = mirrored)
+
+    // Built when first drawn, so that opening one screen does not build them all.
+    private fun icon(line: String? = null, fill: String? = null, mirrored: Boolean = false) = lazy(LazyThreadSafetyMode.NONE) {
+        val black = SolidColor(Color.Black)
+        ImageVector.Builder("icon", 24.dp, 24.dp, 24f, 24f, autoMirror = mirrored).apply {
+            if (line != null) addPath(
+                addPathNodes(line), stroke = black, strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
+            )
+            if (fill != null) addPath(addPathNodes(fill), fill = black)
+        }.build()
+    }
+}
+
+/** An icon beside words that say the same, so TalkBack passes over it. */
+@Composable
+internal fun Glyph(icon: ImageVector, size: Dp, tint: Color = LocalContentColor.current, modifier: Modifier = Modifier) =
+    Icon(icon, null, modifier.size(size), tint)

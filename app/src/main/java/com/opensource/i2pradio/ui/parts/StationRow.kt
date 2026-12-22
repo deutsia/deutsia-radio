@@ -1,0 +1,229 @@
+package com.opensource.i2pradio.ui.parts
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Placeable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.ui.player.RouteSignIcon
+import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.theme.RadioShapes
+import com.opensource.i2pradio.ui.theme.RadioText
+import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.ui.theme.RadioType
+import com.opensource.i2pradio.ui.theme.foreign
+import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.ui.theme.strong
+
+@get:StringRes
+val Way.word
+    get() = when (this) {
+        Way.TOR -> R.string.way_tor
+        Way.I2P -> R.string.way_i2p
+        Way.PROXY -> R.string.way_proxy
+        Way.DIRECT -> R.string.way_direct
+        Way.BLOCKED -> R.string.way_blocked
+        Way.NEEDS_I2P -> R.string.way_needs_i2p
+    }
+
+/** Whether this is the station on the radio, and what the radio is doing. */
+enum class RowNow(@param:StringRes val word: Int?) {
+    OTHER(null), PLAYING(R.string.row_playing), CONNECTING(R.string.row_connecting)
+}
+
+/**
+ * A button at the end of a row, and an action of the row for TalkBack. Without an [icon] it is
+ * only the action: "Like" on a station that is not liked.
+ */
+@Immutable
+data class RowAction(val label: String, val icon: ImageVector?, val filled: Boolean = false, val onClick: () -> Unit)
+
+/**
+ * Whether somebody on the way can read or change the stream: http to an ordinary address. Inside
+ * I2P and to an onion address the network itself encrypts all the way.
+ */
+fun isOpenHttp(station: RadioStation, way: Way): Boolean =
+    (way == Way.DIRECT || way == Way.TOR || way == Way.PROXY) &&
+        station.streamUrl.trim().startsWith("http:", ignoreCase = true) &&
+        !(way == Way.TOR && StreamRouter.pinToNetwork(ProxyType.NONE, NO_PROXY, station.streamUrl).first == ProxyType.TOR)
+
+private val NO_PROXY = ProxySettings()
+
+/** The genre and the country. "Other" is what the app calls a genre that nobody gave. */
+@Composable
+fun aboutStation(station: RadioStation): String =
+    listOf(station.genre.takeUnless { it == "Other" }.orEmpty(), station.country)
+        .filter { it.isNotBlank() }.joinToString(radioString(R.string.list_separator))
+
+/**
+ * One station in a list. The second line starts with the way that will really be used, which is
+ * never cut. [about] is what gives way: genre and country, or the codec.
+ */
+@Composable
+fun StationRow(
+    station: RadioStation, way: Way, onClick: () -> Unit, modifier: Modifier = Modifier,
+    now: RowNow = RowNow.OTHER, about: String = aboutStation(station),
+    /** Not null while several are being selected. */
+    ticked: Boolean? = null,
+    onLongClick: (() -> Unit)? = null, actions: List<RowAction> = emptyList()
+) {
+    val c = RadioTheme.colors
+    val onAir = c.onAir(LogoColors.of(station))
+    val current = now != RowNow.OTHER
+    val open = isOpenHttp(station, way)
+    val said = listOfNotNull(
+        station.name, now.word?.let { radioString(it) }, radioString(way.word),
+        if (open) radioString(R.string.row_unencrypted) else null, about.ifEmpty { null }
+    ).joinToString(radioString(R.string.list_separator))
+    val fill = if (ticked == true) c.panel else if (current) onAir.row else Color.Transparent
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+
+    // TalkBack gets one stop for the row, with the buttons at its end as actions.
+    Box(modifier.clearAndSetSemantics {
+        contentDescription = said
+        role = if (ticked == null) Role.Button else Role.Checkbox
+        if (ticked != null) selected = ticked
+        onClick { onClick(); true }
+        if (onLongClick != null) onLongClick { onLongClick(); true }
+        customActions = actions.map { CustomAccessibilityAction(it.label) { it.onClick(); true } }
+    }) {
+        Row(
+            Modifier.padding(horizontal = 8.dp).fillMaxWidth().clip(RadioShapes.playingRow).background(fill)
+                .drawBehind {
+                    if (current && ticked != true) drawRoundRect(
+                        onAir.accent,
+                        Offset(if (rtl) size.width - 7.dp.toPx() else 3.dp.toPx(), 17.dp.toPx()),
+                        Size(4.dp.toPx(), size.height - 34.dp.toPx()), CornerRadius(2.dp.toPx())
+                    )
+                }
+                .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+                .heightIn(min = 68.dp).padding(start = 12.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (ticked == true) Box(Modifier.size(52.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
+                Glyph(RadioIcons.check, 26.dp, c.page)
+            } else StationArt(station, 52.dp)
+            Column(Modifier.weight(1f).padding(start = 13.dp)) {
+                RadioText(foreign(station.name), style = RadioType.rowName, maxLines = 2)
+                SecondLine(now, onAir.accent, way, open, about)
+            }
+            actions.forEach { if (it.icon != null) TrailingButton(it.icon, it.filled, it.onClick) }
+        }
+    }
+}
+
+@Composable
+private fun TrailingButton(icon: ImageVector, filled: Boolean, onClick: () -> Unit) {
+    val c = RadioTheme.colors
+    Box(Modifier.size(48.dp).clip(RadioShapes.round).clickable(onClick = onClick), Alignment.Center) {
+        if (filled) Box(Modifier.size(34.dp).background(c.ink, RadioShapes.round), Alignment.Center) {
+            Glyph(icon, 19.dp, c.page)
+        } else Glyph(icon, 21.dp, c.ink2)
+    }
+}
+
+/**
+ * State, way and about, with dots between them. State and way are always whole and go to a new
+ * line if they must. About takes what is left of a line, and a line of its own only if that is
+ * too little to say anything.
+ */
+@Composable
+private fun SecondLine(now: RowNow, accent: Color, way: Way, open: Boolean, about: String) {
+    val c = RadioTheme.colors
+    val meta = RadioType.meta
+    val state = now.word
+    val scale = LocalDensity.current.fontScale
+    // Beside words of twice the size, three letters and an ellipsis would be all that is left.
+    val large = scale >= 1.5f
+    val sign = 15.dp * scale.coerceIn(1f, 1.4f)
+    Layout(
+        content = {
+            if (state != null) RadioText(radioString(state), style = meta.strong, color = accent)
+            CompositionLocalProvider(LocalContentColor provides if (way.works) c.ink else c.badText) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    RouteSignIcon(way.sign, if (way.works) sign else sign - 1.dp, LocalContentColor.current, c.page)
+                    RadioText(radioString(way.word), style = meta.strong)
+                    if (open) Glyph(RadioIcons.lockOpen, sign - 1.dp, c.ink2)
+                }
+            }
+            if (about.isNotEmpty()) RadioText(foreign(about), style = meta, color = c.ink2, maxLines = if (large) 2 else 1)
+            repeat(2) { RadioText("·", style = meta, color = c.ink2) }
+        },
+        modifier = Modifier.padding(top = 2.dp)
+    ) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val gap = 5.dp.roundToPx()
+        val dots = measurables.takeLast(2).map { it.measure(Constraints()) }
+        val dot = dots[0].width + gap * 2
+        val parts = measurables.dropLast(2)
+        val whole = if (about.isEmpty()) parts.size else parts.size - 1
+        var x = 0
+        var y = 0
+        var line = 0
+        var dotsUsed = 0
+        val places = mutableListOf<Pair<Placeable, IntOffset>>()
+        parts.forEachIndexed { i, part ->
+            val rest = width - x - if (x > 0) dot else 0
+            val wants = part.maxIntrinsicWidth(Constraints.Infinity)
+            val fits = wants <= rest || (i >= whole && !large && rest >= 56.dp.roundToPx())
+            if (x > 0) {
+                if (fits) {
+                    val d = dots[dotsUsed++]
+                    places += d to IntOffset(x + gap, y)
+                    x += dot
+                } else {
+                    x = 0
+                    y += line
+                    line = 0
+                }
+            }
+            val placed = part.measure(Constraints(maxWidth = (width - x).coerceAtLeast(0)))
+            places += placed to IntOffset(x, y)
+            x += placed.width
+            line = maxOf(line, placed.height)
+        }
+        layout(width, y + line) { places.forEach { (p, at) -> p.placeRelative(at) } }
+    }
+}

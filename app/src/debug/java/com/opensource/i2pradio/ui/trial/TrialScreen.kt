@@ -77,6 +77,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.player.Aerial
 import com.opensource.i2pradio.ui.player.AerialColors
 import com.opensource.i2pradio.ui.player.AerialState
@@ -91,6 +92,12 @@ import com.opensource.i2pradio.ui.player.aerialFoot
 import com.opensource.i2pradio.ui.player.isLessProtectedThan
 import com.opensource.i2pradio.ui.player.rememberDialState
 import com.opensource.i2pradio.ui.player.sign
+import com.opensource.i2pradio.ui.theme.Geologica
+import com.opensource.i2pradio.ui.theme.LocalRadioColors
+import com.opensource.i2pradio.ui.theme.Mode
+import com.opensource.i2pradio.ui.theme.RadioColors
+import com.opensource.i2pradio.ui.theme.Scheme
+import com.opensource.i2pradio.ui.theme.StationColor
 import kotlinx.coroutines.delay
 
 const val QUESTION_MS = 10_000L
@@ -137,10 +144,13 @@ fun TrialScreen(
     if (limited) QuestionLimit(player, state)
     val c = remember(dark) { TrialColors(dark) }
     val style = TextStyle(
-        fontFamily = geologica,
+        fontFamily = Geologica,
         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
     )
-    CompositionLocalProvider(LocalTextStyle provides style, LocalContentColor provides c.ink) {
+    CompositionLocalProvider(
+        LocalTextStyle provides style, LocalContentColor provides c.ink,
+        LocalRadioColors provides remember(dark) { RadioColors.of(Scheme.CREAM, if (dark) Mode.DARK else Mode.LIGHT) }
+    ) {
         BoxWithConstraints(
             Modifier.fillMaxSize().background(c.page)
                 // While a station waits for a yes, a tap anywhere else is a no.
@@ -246,7 +256,7 @@ private fun RouteAerial(player: TrialPlayer, c: TrialColors, s: Sizes, height: D
 
 @Composable
 private fun Close(tint: Color, onClose: () -> Unit, modifier: Modifier) =
-    IconButton(TrialIcons.down, stringResource(R.string.trial_close), tint, modifier, onClick = onClose)
+    IconButton(RadioIcons.down, stringResource(R.string.trial_close), tint, modifier, onClick = onClose)
 
 /** With large text it is the whole header, so it also holds the way back and the fix that the dial has no room for. */
 @Composable
@@ -292,7 +302,7 @@ private fun Strip(player: TrialPlayer, c: TrialColors, onClose: (() -> Unit)?) {
                     if (second != null) Text(stringResource(second), color = ink, fontSize = 13.5.sp, lineHeight = 1.25.em)
                 }
                 if (onClose != null) Close(ink, onClose, Modifier.padding(horizontal = 4.dp))
-                else if (!blocked) Icon(TrialIcons.right, null, Modifier.padding(horizontal = 16.dp).size(19.dp))
+                else if (!blocked) Icon(RadioIcons.right, null, Modifier.padding(horizontal = 16.dp).size(19.dp))
             }
             // Beside large words the button would leave them no room.
             if (onClose != null) button(Modifier.padding(top = 8.dp, end = 13.dp).fillMaxWidth())
@@ -307,7 +317,7 @@ private fun Radio(
     onTurned: () -> Unit, onDark: () -> Unit, modifier: Modifier
 ) {
     val phase = player.phase
-    val cabinet = cabinets[player.station.cabinet]
+    val cabinet = StationColor.entries[player.station.cabinet]
     val onAir = phase == TrialPhase.PLAYING
     // Read only while drawing, or the whole radio would be composed again in every frame of the fade.
     val body = animateColorAsState(if (onAir) cabinet.deep else c.off, tween(300), label = "body")
@@ -482,7 +492,7 @@ private fun Station(player: TrialPlayer, c: TrialColors, on2: Color, s: Sizes, e
                     .toggleable(player.liked, enabled, Role.Checkbox) { player.like(it) }
                     .semantics { contentDescription = liked },
                 Alignment.Center
-            ) { Icon(if (player.liked) TrialIcons.heart else TrialIcons.heartEmpty, null, Modifier.size(26.dp)) }
+            ) { Icon(if (player.liked) RadioIcons.heart else RadioIcons.heartEmpty, null, Modifier.size(26.dp)) }
             More(player, enabled, onDark)
         }
     }
@@ -507,7 +517,7 @@ private fun Station(player: TrialPlayer, c: TrialColors, on2: Color, s: Sizes, e
 private fun More(player: TrialPlayer, enabled: Boolean, onDark: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(TrialIcons.more, stringResource(R.string.trial_more), LocalContentColor.current, Modifier.testTag("menu"), 40.dp, enabled) { open = true }
+        IconButton(RadioIcons.more, stringResource(R.string.trial_more), LocalContentColor.current, Modifier.testTag("menu"), 40.dp, enabled) { open = true }
         DropdownMenu(open, { open = false }, containerColor = Color.White) {
             CompositionLocalProvider(LocalContentColor provides Color.Black) {
                 val item = @Composable { text: String, action: () -> Unit ->
@@ -652,9 +662,9 @@ private fun Fitted(text: String, max: Int, height: Dp, color: Color, tag: String
 private fun Bars(player: TrialPlayer, c: TrialColors, on2: Color, s: Sizes, enabled: Boolean, modifier: Modifier) =
     Column(modifier, Arrangement.spacedBy(s.gap)) {
         val recordable = player.phase == TrialPhase.PLAYING
-        Bar(R.string.trial_record, if (recordable) TrialIcons.record else TrialIcons.recordOff, if (recordable) c.record else on2, c, on2, s, enabled, recordable)
-        Bar(R.string.trial_sleep, TrialIcons.sleep, c.knob, c, on2, s, enabled, true)
-        Bar(R.string.trial_sound, TrialIcons.sound, c.knob, c, on2, s, enabled, true)
+        Bar(R.string.trial_record, if (recordable) RadioIcons.record else RadioIcons.recordOff, if (recordable) c.record else on2, c, on2, s, enabled, recordable)
+        Bar(R.string.trial_sleep, RadioIcons.sleep, c.knob, c, on2, s, enabled, true)
+        Bar(R.string.trial_sound, RadioIcons.sound, c.knob, c, on2, s, enabled, true)
     }
 
 @Composable
@@ -674,7 +684,7 @@ private fun Bar(text: Int, icon: ImageVector, tint: Color, c: TrialColors, on2: 
 private fun Skip(player: TrialPlayer, by: Int, on2: Color, enabled: Boolean, modifier: Modifier, round: Boolean) {
     val said = neighbourWords(player, by)
     val on = LocalContentColor.current
-    val icon = if (by < 0) TrialIcons.previous else TrialIcons.next
+    val icon = if (by < 0) RadioIcons.previous else RadioIcons.next
     Row(
         modifier.clip(if (round) CircleShape else RoundedCornerShape(20.dp)).background(on.copy(alpha = 0.11f))
             .clickable(enabled = enabled, role = Role.Button) { player.skip(by) }
