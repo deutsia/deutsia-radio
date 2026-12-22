@@ -569,6 +569,7 @@
     
     <string name="recording_error_no_stream">Aucun flux en lecture</string>
     <string name="recording_error_cannot_create_directory">Impossible de créer le répertoire</string>
+    <string name="recording_storage_permission_denied">Android a besoin de votre autorisation pour enregistrer les fichiers. Autorisez l\'accès au stockage ou choisissez un dossier dans les Paramètres.</string>
     <string name="recording_error_connection_failed">Échec de connexion</string>
     <string name="recording_error_cannot_write_directory">Impossible d\'écrire dans le répertoire sélectionné</string>
     <string name="recording_error_cannot_create_file">Impossible de créer le fichier d\'enregistrement</string>

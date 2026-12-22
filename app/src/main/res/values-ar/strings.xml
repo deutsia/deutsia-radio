@@ -569,6 +569,7 @@
     
     <string name="recording_error_no_stream">لا يوجد بث قيد التشغيل</string>
     <string name="recording_error_cannot_create_directory">لا يمكن إنشاء الدليل</string>
+    <string name="recording_storage_permission_denied">يحتاج Android إلى إذنك لحفظ التسجيلات. اسمح بالوصول إلى التخزين أو اختر مجلدًا في الإعدادات.</string>
     <string name="recording_error_connection_failed">فشل الاتصال</string>
     <string name="recording_error_cannot_write_directory">لا يمكن الكتابة إلى الدليل المحدد</string>
     <string name="recording_error_cannot_create_file">لا يمكن إنشاء ملف التسجيل</string>

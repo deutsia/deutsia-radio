@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">Kein Stream läuft</string>
     <string name="recording_error_cannot_create_directory">Verzeichnis kann nicht erstellt werden</string>
+    <string name="recording_storage_permission_denied">Android braucht deine Erlaubnis, um Aufnahmen zu speichern. Erlaube den Speicherzugriff oder wähle in den Einstellungen einen Ordner.</string>
     <string name="recording_error_connection_failed">Verbindung fehlgeschlagen</string>
     <string name="recording_error_cannot_write_directory">In ausgewähltes Verzeichnis kann nicht geschrieben werden</string>
     <string name="recording_error_cannot_create_file">Aufnahmedatei kann nicht erstellt werden</string>

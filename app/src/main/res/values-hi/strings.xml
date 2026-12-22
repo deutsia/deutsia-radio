@@ -569,6 +569,7 @@
     
     <string name="recording_error_no_stream">कोई स्ट्रीम नहीं चल रहा है</string>
     <string name="recording_error_cannot_create_directory">डायरेक्टरी नहीं बनाई जा सकती</string>
+    <string name="recording_storage_permission_denied">रिकॉर्डिंग सहेजने के लिए Android को आपकी अनुमति चाहिए। स्टोरेज का एक्सेस दें या सेटिंग्स में कोई फ़ोल्डर चुनें।</string>
     <string name="recording_error_connection_failed">कनेक्शन विफल</string>
     <string name="recording_error_cannot_write_directory">चयनित डायरेक्टरी में नहीं लिखा जा सकता</string>
     <string name="recording_error_cannot_create_file">रिकॉर्डिंग फ़ाइल नहीं बनाई जा सकती</string>

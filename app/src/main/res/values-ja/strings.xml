@@ -569,6 +569,7 @@
     
     <string name="recording_error_no_stream">再生中のストリームがありません</string>
     <string name="recording_error_cannot_create_directory">ディレクトリを作成できません</string>
+    <string name="recording_storage_permission_denied">録音を保存するにはAndroidの権限が必要です。ストレージへのアクセスを許可するか、設定でフォルダを選択してください。</string>
     <string name="recording_error_connection_failed">接続に失敗しました</string>
     <string name="recording_error_cannot_write_directory">選択したディレクトリに書き込めません</string>
     <string name="recording_error_cannot_create_file">録音ファイルを作成できません</string>

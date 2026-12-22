@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">ဖွင့်နေသော စထရင် မရှိပါ</string>
     <string name="recording_error_cannot_create_directory">ဖိုင်တွဲ ဖန်တီး၍ မရပါ</string>
+    <string name="recording_storage_permission_denied">ရိုက်ကူးမှုများကို သိမ်းရန် Android က သင့်ခွင့်ပြုချက် လိုအပ်သည်။ သိုလှောင်ခန်းကို ဝင်သုံးခွင့်ပြုပါ သို့မဟုတ် ဆက်တင်များတွင် ဖိုင်တွဲတစ်ခု ရွေးပါ။</string>
     <string name="recording_error_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
     <string name="recording_error_cannot_write_directory">ရွေးချယ်ထားသော ဖိုင်တွဲသို့ ရေး၍ မရပါ</string>
     <string name="recording_error_cannot_create_file">မှတ်တမ်းတင်ဖိုင် ဖန်တီး၍ မရပါ</string>

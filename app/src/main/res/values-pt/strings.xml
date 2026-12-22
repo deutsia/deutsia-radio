@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">Nenhuma transmissão em reprodução</string>
     <string name="recording_error_cannot_create_directory">Não é possível criar diretório</string>
+    <string name="recording_storage_permission_denied">O Android precisa da sua permissão para salvar gravações. Permita o acesso ao armazenamento ou escolha uma pasta nas Configurações.</string>
     <string name="recording_error_connection_failed">Conexão falhou</string>
     <string name="recording_error_cannot_write_directory">Não é possível gravar no diretório selecionado</string>
     <string name="recording_error_cannot_create_file">Não é possível criar arquivo de gravação</string>

@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">Oynatılan akış yok</string>
     <string name="recording_error_cannot_create_directory">Dizin oluşturulamıyor</string>
+    <string name="recording_storage_permission_denied">Android\'in kayıtları saklamak için izninize ihtiyacı var. Depolama erişimine izin verin veya Ayarlar\'dan bir klasör seçin.</string>
     <string name="recording_error_connection_failed">Bağlantı başarısız</string>
     <string name="recording_error_cannot_write_directory">Seçilen dizine yazılamıyor</string>
     <string name="recording_error_cannot_create_file">Kayıt dosyası oluşturulamıyor</string>

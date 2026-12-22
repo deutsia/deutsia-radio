@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">هیچ جریانی در حال پخش نیست</string>
     <string name="recording_error_cannot_create_directory">نمی‌توان دایرکتوری ایجاد کرد</string>
+    <string name="recording_storage_permission_denied">اندروید برای ذخیره ضبط‌ها به اجازه شما نیاز دارد. دسترسی به حافظه را مجاز کنید یا پوشه‌ای را در تنظیمات انتخاب کنید.</string>
     <string name="recording_error_connection_failed">اتصال ناموفق بود</string>
     <string name="recording_error_cannot_write_directory">نمی‌توان در دایرکتوری انتخاب شده نوشت</string>
     <string name="recording_error_cannot_create_file">نمی‌توان فایل ضبط ایجاد کرد</string>

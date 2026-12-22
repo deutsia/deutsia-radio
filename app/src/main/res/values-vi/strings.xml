@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">Không có luồng đang phát</string>
     <string name="recording_error_cannot_create_directory">Không thể tạo thư mục</string>
+    <string name="recording_storage_permission_denied">Android cần bạn cho phép để lưu bản ghi. Hãy cho phép truy cập bộ nhớ hoặc chọn một thư mục trong Cài đặt.</string>
     <string name="recording_error_connection_failed">Kết nối thất bại</string>
     <string name="recording_error_cannot_write_directory">Không thể ghi vào thư mục đã chọn</string>
     <string name="recording_error_cannot_create_file">Không thể tạo tệp ghi âm</string>

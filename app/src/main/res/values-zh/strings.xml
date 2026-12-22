@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">没有正在播放的流</string>
     <string name="recording_error_cannot_create_directory">无法创建目录</string>
+    <string name="recording_storage_permission_denied">Android 需要您的许可才能保存录音。请允许访问存储空间，或在设置中选择文件夹。</string>
     <string name="recording_error_connection_failed">连接失败</string>
     <string name="recording_error_cannot_write_directory">无法写入所选目录</string>
     <string name="recording_error_cannot_create_file">无法创建录音文件</string>

@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui
 
+import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
@@ -14,6 +15,7 @@ import android.os.IBinder
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import android.view.LayoutInflater
 import android.view.View
@@ -50,6 +52,7 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
+import com.opensource.i2pradio.recording.RecordingStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -157,6 +160,17 @@ class NowPlayingFragment : Fragment() {
         override fun onServiceDisconnected(name: ComponentName?) {
             radioService = null
             serviceBound = false
+        }
+    }
+
+    // Only on Android 9 and older, see RecordingStorage.lacksPermission
+    private val storagePermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            startRecording()
+        } else if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
+            Toast.makeText(requireContext(), R.string.recording_storage_permission_denied, Toast.LENGTH_LONG).show()
         }
     }
 
@@ -789,14 +803,10 @@ class NowPlayingFragment : Fragment() {
                     Toast.makeText(requireContext(), getString(R.string.recording_stopping), Toast.LENGTH_SHORT).show()
                 }
             } else {
-                if (viewModel.startRecording()) {
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(requireContext(), getString(R.string.recording_starting), Toast.LENGTH_SHORT).show()
-                    }
+                if (viewModel.getCurrentStation() != null && RecordingStorage.lacksPermission(requireContext())) {
+                    storagePermissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 } else {
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(requireContext(), getString(R.string.recording_no_station), Toast.LENGTH_SHORT).show()
-                    }
+                    startRecording()
                 }
             }
         }
@@ -810,6 +820,13 @@ class NowPlayingFragment : Fragment() {
         viewsInitialized = true
 
         return view
+    }
+
+    private fun startRecording() {
+        val message = if (viewModel.startRecording()) R.string.recording_starting else R.string.recording_no_station
+        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
+            Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**

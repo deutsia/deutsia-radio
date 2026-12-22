@@ -1,12 +1,15 @@
 package com.opensource.i2pradio.recording
 
+import android.Manifest
 import android.content.ContentValues
 import android.content.Context
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -133,6 +136,16 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         RecordingWriteException(RecordingError(messageId), cause)
 
     companion object {
+        /**
+         * Before Android 10 the shared Music folder needs a permission that only a
+         * screen can ask for. A folder the user chose does not.
+         */
+        fun lacksPermission(context: Context): Boolean =
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                PreferencesHelper.getRecordingDirectoryUri(context) == null &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
+                PackageManager.PERMISSION_GRANTED
+
         /** Two recordings can start in the same second, which is all their names tell. */
         internal fun createUnique(folder: File, name: String, format: String): File =
             generateSequence(1) { it + 1 }

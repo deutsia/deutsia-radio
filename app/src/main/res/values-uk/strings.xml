@@ -570,6 +570,7 @@
     
     <string name="recording_error_no_stream">Немає потоку, що відтворюється</string>
     <string name="recording_error_cannot_create_directory">Неможливо створити директорію</string>
+    <string name="recording_storage_permission_denied">Android потребує вашого дозволу, щоб зберігати записи. Дозвольте доступ до сховища або виберіть папку в налаштуваннях.</string>
     <string name="recording_error_connection_failed">Не вдалося підключитися</string>
     <string name="recording_error_cannot_write_directory">Неможливо записати до вибраної директорії</string>
     <string name="recording_error_cannot_create_file">Неможливо створити файл запису</string>

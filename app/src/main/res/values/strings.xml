@@ -684,6 +684,7 @@
     <!-- Recording Error Messages -->
     <string name="recording_error_no_stream">No stream playing</string>
     <string name="recording_error_cannot_create_directory">Cannot create directory</string>
+    <string name="recording_storage_permission_denied">Android needs your permission to save recordings. Allow access to storage, or choose a folder in Settings.</string>
     <string name="recording_error_connection_failed">Connection failed</string>
     <string name="recording_error_cannot_write_directory">Cannot write to selected directory</string>
     <string name="recording_error_cannot_create_file">Cannot create recording file</string>
