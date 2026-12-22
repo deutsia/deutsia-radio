@@ -3,12 +3,15 @@ package com.opensource.i2pradio.ui.browse
 import android.app.Application
 import androidx.arch.core.executor.ArchTaskExecutor
 import androidx.arch.core.executor.TaskExecutor
+import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserResult
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryRepository
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
+import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
+import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.ui.PreferencesHelper
 import io.mockk.coEvery
 import io.mockk.every
@@ -17,6 +20,7 @@ import io.mockk.mockkConstructor
 import io.mockk.mockkObject
 import io.mockk.unmockkConstructor
 import io.mockk.unmockkObject
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -28,7 +32,10 @@ import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-/** A search tells a directory that is down from one that has no such station. */
+/**
+ * A search tells a directory that is down from one that has no such station, and only
+ * the latest request decides what is shown.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 class BrowseViewModelSearchErrorTest {
 
@@ -40,6 +47,12 @@ class BrowseViewModelSearchErrorTest {
     private var byTag: RadioBrowserResult<List<RadioBrowserStation>> = none
     private var byCountry: RadioBrowserResult<List<RadioBrowserStation>> = none
     private lateinit var viewModel: BrowseViewModel
+
+    /** Answers of the registry to the whole list and to a search. Open until completed. */
+    private val wholeList = CompletableDeferred<RadioRegistryResult<List<RadioRegistryStation>>>()
+    private val found = CompletableDeferred<RadioRegistryResult<List<RadioRegistryStation>>>()
+    private val registryDown = RadioRegistryResult.Error("Value <!DOCTYPE cannot be converted")
+    private fun stations(count: Int) = RadioRegistryResult.Success(List(count) { mockk<RadioRegistryStation>(relaxed = true) })
 
     @Before
     fun setUp() {
@@ -77,7 +90,12 @@ class BrowseViewModelSearchErrorTest {
         coEvery { anyConstructed<RadioRegistryRepository>().getGenres() } returns registry
         coEvery { anyConstructed<RadioRegistryRepository>().getTorStations(any(), any()) } returns registry
         coEvery { anyConstructed<RadioRegistryRepository>().getI2pStations(any(), any()) } returns registry
-        viewModel = BrowseViewModel(mockk<Application>(relaxed = true))
+        coEvery { anyConstructed<RadioRegistryRepository>().getAllPrivacyStations(any(), any()) } coAnswers { wholeList.await() }
+        coEvery { anyConstructed<RadioRegistryRepository>().searchStations(any(), any(), any(), any()) } coAnswers { found.await() }
+        val app = mockk<Application>(relaxed = true)
+        every { app.getString(R.string.error_radio_registry_unavailable) } returns "translated outage"
+        every { app.getString(R.string.error_directory_blocked) } returns "translated refusal"
+        viewModel = BrowseViewModel(app)
     }
 
     @After
@@ -129,5 +147,55 @@ class BrowseViewModelSearchErrorTest {
         byName = none
         viewModel.search("rock")
         assertNull(viewModel.loadError.value)
+    }
+
+    @Test
+    fun `a late list does not replace the search that came after it`() {
+        viewModel.loadAllPrivacyStations()
+        viewModel.search("jazz")
+        found.complete(stations(1))
+        wholeList.complete(stations(5))
+        assertEquals(1, viewModel.stations.value?.size)
+    }
+
+    @Test
+    fun `a late failure does not end or fail the search that came after it`() {
+        viewModel.loadAllPrivacyStations()
+        viewModel.search("jazz")
+        wholeList.complete(registryDown)
+        assertEquals(true, viewModel.isLoading.value)
+        assertNull(viewModel.loadError.value)
+        found.complete(stations(0))
+        assertEquals(false, viewModel.isLoading.value)
+        assertNull(viewModel.loadError.value)
+    }
+
+    @Test
+    fun `a late registry list does not replace ordinary stations`() {
+        viewModel.loadAllPrivacyStations()
+        viewModel.loadAllStations()
+        wholeList.complete(stations(5))
+        assertEquals(0, viewModel.stations.value?.size)
+        assertEquals(false, viewModel.isLoading.value)
+    }
+
+    @Test
+    fun `a refused load ends the one before it`() {
+        viewModel.loadAllPrivacyStations()
+        every { anyConstructed<RadioBrowserRepository>().isTorRequiredButNotConnected() } returns true
+        viewModel.loadAllStations()
+        assertEquals(false, viewModel.isLoading.value)
+        wholeList.complete(stations(5))
+        assertEquals(0, viewModel.stations.value?.size)
+    }
+
+    @Test
+    fun `a registry failure is explained without the technical text`() {
+        wholeList.complete(registryDown)
+        viewModel.loadAllPrivacyStations()
+        assertEquals("translated outage", viewModel.loadError.value)
+        found.complete(RadioRegistryResult.Error("Request blocked", RequestBlockedException()))
+        viewModel.search("jazz")
+        assertEquals("translated refusal", viewModel.loadError.value)
     }
 }

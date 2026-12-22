@@ -1,10 +1,14 @@
 package com.opensource.i2pradio.ui.browse
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.DefaultStations
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.BrowseCategory
 import com.opensource.i2pradio.data.radiobrowser.CountryInfo
 import com.opensource.i2pradio.data.radiobrowser.LanguageInfo
@@ -15,12 +19,14 @@ import com.opensource.i2pradio.data.radiobrowser.TagInfo
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryRepository
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
+import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Represents which type of stations are currently being viewed.
@@ -202,7 +208,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     private val _likedStationUuids = MutableLiveData<Set<String>>(emptySet())
     val likedStationUuids: LiveData<Set<String>> = _likedStationUuids
 
-    // Current search/fetch job for cancellation
+    // The load that fills the station list, from either directory. A new one cancels it.
     private var currentJob: Job? = null
 
     init {
@@ -427,18 +433,56 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _isLoading.value = true
     }
 
-    /** For background threads. Call it before the end of loading is posted. */
-    private fun failLoading(message: String?) {
-        _loadError.postValue(message)
-        _errorMessage.postValue(message)
+    private fun showLoadError(message: String) {
+        _loadError.value = message
+        _errorMessage.value = message
     }
 
     /**
-     * The registry client refuses the request by itself, with an error. Remember it so
-     * that [refreshTorWarning] loads the list again.
+     * Load the list from the Radio Registry. Replaces the load that still runs, so that a
+     * late answer to an older request cannot overwrite this one.
+     *
+     * @param fallback Stations to show when the registry cannot be reached
      */
-    private fun noteIfRegistryLoadIsRefused() {
+    private fun loadFromRegistry(
+        fallback: ((Context) -> List<RadioStation>)? = null,
+        request: suspend () -> RadioRegistryResult<List<RadioRegistryStation>>
+    ) {
+        // The registry client refuses the request by itself, with an error. Remember it so
+        // that refreshTorWarning loads the list again.
         loadRefused = registryRepository.isTorRequiredButNotConnected()
+        currentJob?.cancel()
+        startLoading()
+        // On the main thread: after a cancelled wait nothing below runs
+        currentJob = viewModelScope.launch {
+            when (val result = request()) {
+                is RadioRegistryResult.Success ->
+                    _stations.value = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
+                is RadioRegistryResult.Error ->
+                    if (fallback != null) {
+                        _stations.value = withContext(Dispatchers.IO) {
+                            fallback(getApplication()).map { RadioBrowserStation.fromRadioStation(it) }
+                        }
+                    } else {
+                        showLoadError(describeRegistryFailure(result))
+                    }
+                is RadioRegistryResult.Loading -> {}
+            }
+            _hasMoreResults.value = false
+            _isLoading.value = false
+        }
+    }
+
+    /** The text stays on screen, so it is translated. The client logs the technical reason. */
+    private fun describeRegistryFailure(error: RadioRegistryResult.Error): String {
+        val app = getApplication<Application>()
+        return app.getString(
+            when {
+                error.exception is RequestBlockedException -> R.string.error_directory_blocked
+                PreferencesHelper.isRadioRegistryApiDisabled(app) -> R.string.browse_radioregistry_disabled
+                else -> R.string.error_radio_registry_unavailable
+            }
+        )
     }
 
     /**
@@ -446,7 +490,6 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Sets privacy mode to TOR so search and filters use Radio Registry API.
      */
     fun loadApiTorStations() {
-        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.TOR
         // Clear RadioBrowser filters when switching to privacy mode
@@ -454,31 +497,12 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedCountry.value = null
         _selectedLanguage.value = null
         currentOffset = 0
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val genre = _selectedRegistryGenre.value
-                val result = if (genre != null) {
-                    registryRepository.getStationsByGenre(genre, network = "tor")
-                } else {
-                    registryRepository.getTorStations(limit = 100)
-                }
-                when (result) {
-                    is RadioRegistryResult.Success -> {
-                        val browserStations = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
-                        _stations.postValue(browserStations)
-                        _hasMoreResults.postValue(false)
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Error -> {
-                        // Fall back to curated stations on error
-                        loadCuratedTorStations()
-                    }
-                    is RadioRegistryResult.Loading -> {}
-                }
-            } catch (e: Exception) {
-                failLoading("Failed to load Tor stations: ${e.message}")
-                _isLoading.postValue(false)
+        val genre = _selectedRegistryGenre.value
+        loadFromRegistry(fallback = DefaultStations::getTorStations) {
+            if (genre != null) {
+                registryRepository.getStationsByGenre(genre, network = "tor")
+            } else {
+                registryRepository.getTorStations(limit = 100)
             }
         }
     }
@@ -488,7 +512,6 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Sets privacy mode to I2P so search and filters use Radio Registry API.
      */
     fun loadApiI2pStations() {
-        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.I2P
         // Clear RadioBrowser filters when switching to privacy mode
@@ -496,31 +519,12 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedCountry.value = null
         _selectedLanguage.value = null
         currentOffset = 0
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val genre = _selectedRegistryGenre.value
-                val result = if (genre != null) {
-                    registryRepository.getStationsByGenre(genre, network = "i2p")
-                } else {
-                    registryRepository.getI2pStations(limit = 100)
-                }
-                when (result) {
-                    is RadioRegistryResult.Success -> {
-                        val browserStations = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
-                        _stations.postValue(browserStations)
-                        _hasMoreResults.postValue(false)
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Error -> {
-                        // Fall back to curated stations on error
-                        loadCuratedI2pStations()
-                    }
-                    is RadioRegistryResult.Loading -> {}
-                }
-            } catch (e: Exception) {
-                failLoading("Failed to load I2P stations: ${e.message}")
-                _isLoading.postValue(false)
+        val genre = _selectedRegistryGenre.value
+        loadFromRegistry(fallback = DefaultStations::getI2pStations) {
+            if (genre != null) {
+                registryRepository.getStationsByGenre(genre, network = "i2p")
+            } else {
+                registryRepository.getI2pStations(limit = 100)
             }
         }
     }
@@ -549,7 +553,6 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Sets privacy mode to ALL_PRIVACY.
      */
     fun loadAllPrivacyStations() {
-        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.ALL_PRIVACY
         // Clear RadioBrowser filters when switching to privacy mode
@@ -558,28 +561,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _selectedLanguage.value = null
         _selectedRegistryGenre.value = null
         currentOffset = 0
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val result = registryRepository.getAllPrivacyStations(limit = 200)
-                when (result) {
-                    is RadioRegistryResult.Success -> {
-                        val browserStations = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
-                        _stations.postValue(browserStations)
-                        _hasMoreResults.postValue(false)
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Error -> {
-                        failLoading("Failed to load privacy stations: ${result.message}")
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Loading -> {}
-                }
-            } catch (e: Exception) {
-                failLoading("Failed to load privacy stations: ${e.message}")
-                _isLoading.postValue(false)
-            }
-        }
+        loadFromRegistry { registryRepository.getAllPrivacyStations(limit = 200) }
     }
 
     /**
@@ -600,33 +582,13 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Load all privacy stations filtered by genre
      */
     private fun loadAllPrivacyStationsWithGenre(genre: String?) {
-        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         currentOffset = 0
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val result = if (genre != null) {
-                    registryRepository.getStationsByGenre(genre, network = null)
-                } else {
-                    registryRepository.getAllPrivacyStations(limit = 200)
-                }
-                when (result) {
-                    is RadioRegistryResult.Success -> {
-                        val browserStations = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
-                        _stations.postValue(browserStations)
-                        _hasMoreResults.postValue(false)
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Error -> {
-                        failLoading("Failed to load privacy stations: ${result.message}")
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Loading -> {}
-                }
-            } catch (e: Exception) {
-                failLoading("Failed to load privacy stations: ${e.message}")
-                _isLoading.postValue(false)
+        loadFromRegistry {
+            if (genre != null) {
+                registryRepository.getStationsByGenre(genre, network = null)
+            } else {
+                registryRepository.getAllPrivacyStations(limit = 200)
             }
         }
     }
@@ -792,79 +754,10 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Search privacy stations (Tor/I2P) using Radio Registry API
      */
     private fun searchPrivacyStations(query: String) {
-        noteIfRegistryLoadIsRefused()
-        startLoading()
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val network = getPrivacyNetworkType()
-                val genre = _selectedRegistryGenre.value
-
-                val result = registryRepository.searchStations(
-                    query = query,
-                    network = network,
-                    genre = genre,
-                    limit = 100
-                )
-
-                when (result) {
-                    is RadioRegistryResult.Success -> {
-                        val browserStations = result.data.map { RadioBrowserStation.fromRegistryStation(it) }
-                        _stations.postValue(browserStations)
-                        _hasMoreResults.postValue(false)
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Error -> {
-                        failLoading("Search failed: ${result.message}")
-                        _isLoading.postValue(false)
-                    }
-                    is RadioRegistryResult.Loading -> {}
-                }
-            } catch (e: Exception) {
-                failLoading("Search failed: ${e.message}")
-                _isLoading.postValue(false)
-            }
-        }
-    }
-
-    /**
-     * Load curated I2P stations from bundled JSON
-     */
-    fun loadCuratedI2pStations() {
-        _currentCategory.postValue(BrowseCategory.ALL_STATIONS)
-        currentOffset = 0
-        _isLoading.postValue(true)
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val i2pStations = com.opensource.i2pradio.data.DefaultStations.getI2pStations(getApplication())
-                val browserStations = i2pStations.map { RadioBrowserStation.fromRadioStation(it) }
-                _stations.postValue(browserStations)
-                _hasMoreResults.postValue(false) // Disable pagination for curated list
-                _isLoading.postValue(false)
-            } catch (e: Exception) {
-                failLoading("Failed to load I2P stations: ${e.message}")
-                _isLoading.postValue(false)
-            }
-        }
-    }
-
-    /**
-     * Load curated Tor stations from bundled JSON
-     */
-    fun loadCuratedTorStations() {
-        _currentCategory.postValue(BrowseCategory.ALL_STATIONS)
-        currentOffset = 0
-        _isLoading.postValue(true)
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val torStations = com.opensource.i2pradio.data.DefaultStations.getTorStations(getApplication())
-                val browserStations = torStations.map { RadioBrowserStation.fromRadioStation(it) }
-                _stations.postValue(browserStations)
-                _hasMoreResults.postValue(false) // Disable pagination for curated list
-                _isLoading.postValue(false)
-            } catch (e: Exception) {
-                failLoading("Failed to load Tor stations: ${e.message}")
-                _isLoading.postValue(false)
-            }
+        val network = getPrivacyNetworkType()
+        val genre = _selectedRegistryGenre.value
+        loadFromRegistry {
+            registryRepository.searchStations(query = query, network = network, genre = genre, limit = 100)
         }
     }
 
@@ -1279,8 +1172,12 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Fetch stations based on current category and filters
      */
     private fun fetchStations(append: Boolean = false) {
+        // Cancel previous job
+        currentJob?.cancel()
+
         // Check Tor status
         if (repository.isTorRequiredButNotConnected()) {
+            _isLoading.value = false
             loadRefused = true
             _loadError.value = null
             _showTorWarning.value = true
@@ -1288,9 +1185,6 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         }
         loadRefused = false
         _showTorWarning.value = false
-
-        // Cancel previous job
-        currentJob?.cancel()
 
         currentJob = viewModelScope.launch {
             startLoading()
@@ -1399,8 +1293,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
                     checkSavedStatus(newStations)
                 }
                 is RadioBrowserResult.Error -> {
-                    _loadError.value = result.message
-                    _errorMessage.value = result.message
+                    showLoadError(result.message)
                     _hasMoreResults.value = false
                 }
                 is RadioBrowserResult.Loading -> {
