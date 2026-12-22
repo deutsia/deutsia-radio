@@ -416,7 +416,7 @@ object DatabaseEncryptionManager {
             getEncryptedPreferences(context)
                 .edit()
                 .putString(KEY_DB_SALT, newSaltHex)
-                .apply()
+                .commit()  // Synchronous: the app is killed next, and without the salt the library is lost
 
             // Clean up sensitive data
             oldPassphrase.fill(0)
