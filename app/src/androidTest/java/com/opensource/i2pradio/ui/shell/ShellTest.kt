@@ -4,158 +4,37 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.MediaStore
 import android.view.View
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.SemanticsActions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.isSelected
-import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import androidx.core.content.ContextCompat
-import androidx.test.core.app.ActivityScenario
-import androidx.test.platform.app.InstrumentationRegistry
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
-import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorManager.TorState
-import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.FakeSocks
-import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
-import com.opensource.i2pradio.ui.state.RadioStates
 import com.opensource.i2pradio.ui.state.StripLook
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.theme.Look
-import java.net.InetSocketAddress
-import java.net.Socket
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeTrue
-import org.junit.Before
-import org.junit.Rule
 import org.junit.Test
 
-/**
- * The real activity, the real service and the real TorManager. Tor is a SOCKS proxy at the port
- * where the app looks for it, so nothing else on the device may listen there, adb included.
- */
-class ShellTest {
-    @get:Rule
-    val rule = createEmptyComposeRule()
-
-    private val test = InstrumentationRegistry.getInstrumentation()
-    private val context = test.targetContext
-    private val states = RadioStates.get(context)
-    private val server = LocalServer.radio()
-
-    // The name does not exist, so it can only be reached through a proxy.
-    private val far = RadioStation(id = 4711, name = "Far away", streamUrl = "http://radio.invalid/live.wav")
-    private val near = RadioStation(id = 4712, name = "Next door", streamUrl = "${server.url}/live.wav")
-    private val hidden = far.copy(id = 4713, name = "Hidden", proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 9050)
-    private val before = PreferencesHelper.getCurrentStation(context)
-    private var tor: FakeSocks? = null
-    private lateinit var screen: ActivityScenario<MainActivity>
-
-    @Before
-    fun setUp() {
-        assumeTrue("Something listens at port 9050", runCatching { Socket().use { it.connect(InetSocketAddress("127.0.0.1", 9050), 300) } }.isFailure)
-        clean()
-        // The debug build asks for notifications at the first start, over everything else.
-        test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
-        PreferencesHelper.saveCurrentStation(context, null)
-        screen = ActivityScenario.launch(MainActivity::class.java)
-    }
-
-    @After
-    fun tearDown() {
-        if (!::screen.isInitialized) return
-        tell(RadioService.ACTION_STOP)
-        clean()
-        main { TorManager.stop() }
-        screen.close()
-        tor?.close()
-        server.close()
-        PreferencesHelper.saveCurrentStation(context, before)
-    }
-
-    private fun clean() {
-        rule(AppRule.NONE)
-        PreferencesHelper.setEmbeddedTorEnabled(context, false)
-        PreferencesHelper.setCustomProxyHost(context, "")
-        PreferencesHelper.setCustomProxyPort(context, 8080)
-    }
-
-    private fun rule(rule: AppRule) {
-        PreferencesHelper.setForceTorAll(context, rule == AppRule.TOR)
-        PreferencesHelper.setForceTorExceptI2P(context, rule == AppRule.TOR_AND_I2P)
-        PreferencesHelper.setForceCustomProxy(context, rule == AppRule.PROXY)
-        PreferencesHelper.setForceCustomProxyExceptTorI2P(context, rule == AppRule.PROXY_TOR_AND_I2P)
-    }
-
-    private fun main(what: () -> Unit) = test.runOnMainSync(what)
-    private fun tell(action: String) = main { context.startService(Intent(context, RadioService::class.java).setAction(action)) }
-    private fun text(id: Int, vararg args: Any) = context.getString(id, *args)
-
-    private fun torRuns() {
-        tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
-        main { TorService.start(context) }
-        wait("Tor") { TorManager.state == TorState.CONNECTED }
-    }
-
-    private fun torDies() {
-        tor?.close()
-        tor = null
-        main { TorManager.requestTorStatus(context) }
-        wait("No Tor") { TorManager.state != TorState.CONNECTED }
-    }
-
-    private fun play(station: RadioStation, until: Phase = Phase.PLAYING) {
-        PreferencesHelper.saveCurrentStation(context, station)
-        main { ContextCompat.startForegroundService(context, PlayIntentFactory.play(context, station)) }
-        phase(until)
-    }
-
-    private fun phase(phase: Phase) = wait("$phase") { states.playback.value.phase == phase }
-
-    private fun wait(what: String, done: () -> Boolean) = try {
-        rule.waitUntil(20_000) { done() }
-    } catch (e: Throwable) {
-        throw AssertionError("$what never came: ${states.playback.value.phase}, ${states.route.value}, ${TorManager.state}", e)
-    }
-
-    private fun shown(matcher: SemanticsMatcher) = rule.onAllNodes(matcher).fetchSemanticsNodes(false).isNotEmpty()
-    private fun see(id: Int, vararg args: Any) = wait(text(id, *args)) { shown(hasText(text(id, *args))) }
-    private fun gone(id: Int) = wait("The end of " + text(id)) { !shown(hasText(text(id))) }
-    private fun tap(id: Int) = rule.onNode(hasText(text(id)) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).performClick()
-    private fun openSheet() {
-        // Beside the button that a blocked strip has.
-        rule.onNode(hasText(strip().title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
-            .performTouchInput { down(Offset(20f, height / 2f)); up() }
-        see(R.string.sheet_change)
-    }
-
-    private class Shown(val title: String, val look: StripLook)
-    private fun strip() = states.route.value.strip().let { Shown(text(it.title.id, *it.title.args.toTypedArray()), it.look) }
-
+class ShellTest : RealAppTest() {
     /** How much of the strip has the green of the colour table. The sign alone is a few per cent. */
     private fun green(): Float {
         rule.waitForIdle()
@@ -292,8 +171,6 @@ class ShellTest {
         see(R.string.route_all_tor)
     }
 
-    private fun hasAnyAncestorSheet() = hasAnyAncestor(SemanticsMatcher.keyIsDefined(SemanticsProperties.PaneTitle))
-
     @Test
     fun withoutARuleTorStopsWithoutAQuestion() {
         torRuns()
@@ -313,6 +190,8 @@ class ShellTest {
         tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
         rule.onNode(hasContentDescription(text(R.string.route_start_tor))).performClick()
         see(R.string.route_all_tor)
+        // The strip and the dock are two views, and the dock can be a frame later.
+        wait("Play") { shown(hasContentDescription(text(R.string.notification_action_play)) and isButton()) }
         rule.onNode(hasContentDescription(text(R.string.notification_action_play)) and isButton()).performClick()
         phase(Phase.PLAYING)
         rule.onNode(hasContentDescription(text(R.string.cd_stop)) and isButton()).performClick()
@@ -460,25 +339,6 @@ class ShellTest {
         wait("Needs I2P") { shown(hasContentDescription(text(R.string.way_needs_i2p), substring = true)) }
         assertFalse(shown(hasContentDescription(text(R.string.mini_tor_required), substring = true)))
         assertFalse(shown(hasContentDescription(text(R.string.route_start_tor))))
-    }
-
-    private fun isButton() = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
-
-    private fun onTab(id: Int) = wait(text(id)) { shown(hasText(text(id)) and isSelectable() and isSelected()) }
-    private fun back() = screen.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-    private fun playerShown() = screenValue { it.findViewById<View>(R.id.places).visibility != View.VISIBLE }
-    private fun <T> screenValue(read: (MainActivity) -> T): T {
-        var value: T? = null
-        screen.onActivity { value = read(it) }
-        @Suppress("UNCHECKED_CAST") return value as T
-    }
-
-    private fun link(tab: Int, section: String? = null) = screen.onActivity {
-        it.startActivity(
-            // The scenario knows its activity by the intent, which a link replaces.
-            Intent(it.intent).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                .putExtra(MainActivity.EXTRA_SCROLL_TO_TAB, tab).putExtra(MainActivity.EXTRA_SETTINGS_SECTION, section)
-        )
     }
 
     @Test
