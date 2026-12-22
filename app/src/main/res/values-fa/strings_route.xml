@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">در حال اتصال به Tor</string>
+    <string name="route_tor_starting_detail">تا آماده شدن چیزی فرستاده نمی‌شود</string>
+    <string name="route_tor_required">‏Tor لازم است، پخش‌ها مسدود شدند</string>
+    <string name="route_tor_required_others">‏Tor لازم است، پخش‌های دیگر مسدودند</string>
+    <string name="route_invizible_missing">‏InviZible Pro نصب نیست</string>
+    <string name="route_proxy_required">پروکسی لازم است، پخش‌ها مسدود شدند</string>
+    <string name="route_proxy_required_others">پروکسی لازم است، پخش‌های دیگر مسدودند</string>
+    <string name="route_nothing_sent">چیزی فرستاده نشد</string>
+    <string name="route_station_invalid">نشانی یا پروکسی این ایستگاه معتبر نیست</string>
+    <string name="route_connecting_tor">در حال اتصال از راه Tor</string>
+    <string name="route_connecting_i2p">در حال اتصال از راه I2P</string>
+    <string name="route_connecting_proxy">در حال اتصال از راه پروکسی</string>
+    <string name="route_connecting_direct">در حال اتصال مستقیم، IP شما دیده می‌شود</string>
+    <string name="route_connecting_detail">هنوز چیزی پخش نمی‌شود</string>
+    <string name="route_direct">مستقیم، IP شما دیده می‌شود</string>
+    <string name="route_direct_detail">%1$s می‌تواند آن را ببیند</string>
+    <string name="route_now_tor">در حال پخش از راه Tor</string>
+    <string name="route_now_i2p">در حال پخش از راه I2P</string>
+    <string name="route_now_proxy">در حال پخش از راه پروکسی</string>
+    <string name="route_now_direct">در حال پخش مستقیم، IP شما دیده می‌شود</string>
+    <string name="route_others_own">ایستگاه‌های دیگر مسیر خودشان را دارند</string>
+    <string name="route_searches_direct">جست‌وجوها مستقیم وصل می‌شوند</string>
+    <string name="route_proxy_detail">پروکسی IP شما را می‌بیند، ایستگاه نه</string>
+    <string name="route_tor_failed">‏Tor اجرا نمی‌شود</string>
+    <string name="route_tor_failed_detail">ایستگاه‌های Tor برنامهٔ Tor دیگری را روی این گوشی امتحان می‌کنند</string>
+    <string name="route_own">هر ایستگاه مسیر خودش را دارد</string>
+    <string name="route_nothing_playing">چیزی پخش نمی‌شود</string>
+    <string name="route_all_tor">همه چیز از راه Tor</string>
+    <string name="route_all_tor_i2p">همه چیز از راه Tor یا I2P</string>
+    <string name="route_all_proxy">همه چیز از راه پروکسی من</string>
+    <string name="route_all_proxy_except">پروکسی من، ولی ایستگاه‌های Tor و I2P شبکهٔ خودشان را دارند</string>
+    <string name="route_proxy_unchecked">%1$s، درگاه %2$s، بررسی نشده</string>
+    <string name="route_start_tor">شروع Tor</string>
+    <string name="route_install">نصب</string>
+    <string name="route_set_up">راه‌اندازی</string>
+    <string name="route_edit">ویرایش</string>
+    <string name="way_proxy">پروکسی</string>
+    <string name="way_direct">مستقیم</string>
+    <string name="way_blocked">مسدود</string>
+    <string name="way_needs_i2p">نیازمند I2P</string>
+    <string name="row_playing">در حال پخش</string>
+    <string name="row_connecting">در حال اتصال</string>
+    <string name="row_unencrypted">رمزنگاری نشده</string>
+    <string name="list_separator">"، "</string>
+</resources>

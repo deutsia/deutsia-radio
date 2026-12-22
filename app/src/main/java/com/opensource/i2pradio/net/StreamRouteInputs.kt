@@ -13,16 +13,16 @@ object StreamRouteInputs {
         stationType: ProxyType,
         stationProxy: ProxySettings,
         url: String
-    ): StreamRoute {
+    ): StreamRoute = read(context).decide(stationType, stationProxy, url)
+
+    /** [withLogin] false leaves out the login of the global proxy, for code that only shows the route. */
+    fun read(context: Context, withLogin: Boolean = true): RouteInputs {
         val force = forceFlags(context)
-        return StreamRouter.decide(
+        return RouteInputs(
             force = force,
             tor = torSnapshot(),
             torIntegrationEnabled = PreferencesHelper.isEmbeddedTorEnabled(context),
-            stationType = stationType,
-            stationProxy = stationProxy,
-            url = url,
-            globalCustomProxy = forcedCustomProxy(context, force)
+            globalCustomProxy = forcedCustomProxy(context, force, withLogin)
         )
     }
 
@@ -51,15 +51,15 @@ object StreamRouteInputs {
     private fun torSnapshot() =
         TorSnapshot(TorManager.isConnected(), TorManager.getProxyHost(), TorManager.getProxyPort())
 
-    private fun forcedCustomProxy(context: Context, force: ForceFlags): ProxySettings? =
-        if (force.customProxy || force.customProxyExceptTorI2P) globalCustomProxy(context) else null
+    private fun forcedCustomProxy(context: Context, force: ForceFlags, withLogin: Boolean = true): ProxySettings? =
+        if (force.customProxy || force.customProxyExceptTorI2P) globalCustomProxy(context, withLogin) else null
 
-    private fun globalCustomProxy(context: Context) = ProxySettings(
+    private fun globalCustomProxy(context: Context, withLogin: Boolean) = ProxySettings(
         host = PreferencesHelper.getCustomProxyHost(context),
         port = PreferencesHelper.getCustomProxyPort(context),
         protocol = PreferencesHelper.getCustomProxyProtocol(context),
-        username = PreferencesHelper.getCustomProxyUsername(context),
-        password = PreferencesHelper.getCustomProxyPassword(context),
+        username = if (withLogin) PreferencesHelper.getCustomProxyUsername(context) else "",
+        password = if (withLogin) PreferencesHelper.getCustomProxyPassword(context) else "",
         authType = PreferencesHelper.getCustomProxyAuthType(context),
         connectionTimeoutSeconds = PreferencesHelper.getCustomProxyConnectionTimeout(context)
     )

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">Tor से कनेक्ट हो रहा है</string>
+    <string name="route_tor_starting_detail">तैयार होने तक कुछ नहीं भेजा जाता</string>
+    <string name="route_tor_required">Tor ज़रूरी है, स्ट्रीम रोकी गईं</string>
+    <string name="route_tor_required_others">Tor ज़रूरी है, बाकी स्ट्रीम रोकी गईं</string>
+    <string name="route_invizible_missing">InviZible Pro इंस्टॉल नहीं है</string>
+    <string name="route_proxy_required">प्रॉक्सी ज़रूरी है, स्ट्रीम रोकी गईं</string>
+    <string name="route_proxy_required_others">प्रॉक्सी ज़रूरी है, बाकी स्ट्रीम रोकी गईं</string>
+    <string name="route_nothing_sent">कुछ नहीं भेजा गया</string>
+    <string name="route_station_invalid">इस स्टेशन का पता या प्रॉक्सी मान्य नहीं है</string>
+    <string name="route_connecting_tor">Tor के ज़रिए कनेक्ट हो रहा है</string>
+    <string name="route_connecting_i2p">I2P के ज़रिए कनेक्ट हो रहा है</string>
+    <string name="route_connecting_proxy">प्रॉक्सी के ज़रिए कनेक्ट हो रहा है</string>
+    <string name="route_connecting_direct">सीधे कनेक्ट हो रहा है, आपका IP दिखता है</string>
+    <string name="route_connecting_detail">अभी कुछ नहीं चल रहा</string>
+    <string name="route_direct">सीधा, आपका IP दिखता है</string>
+    <string name="route_direct_detail">%1$s इसे देख सकता है</string>
+    <string name="route_now_tor">अभी Tor के ज़रिए चल रहा है</string>
+    <string name="route_now_i2p">अभी I2P के ज़रिए चल रहा है</string>
+    <string name="route_now_proxy">अभी प्रॉक्सी के ज़रिए चल रहा है</string>
+    <string name="route_now_direct">अभी सीधे चल रहा है, आपका IP दिखता है</string>
+    <string name="route_others_own">बाकी स्टेशन अपना रास्ता लेते हैं</string>
+    <string name="route_searches_direct">खोज सीधे कनेक्ट होती है</string>
+    <string name="route_proxy_detail">प्रॉक्सी आपका IP देखता है, स्टेशन नहीं</string>
+    <string name="route_tor_failed">Tor नहीं चल रहा</string>
+    <string name="route_tor_failed_detail">Tor स्टेशन इस फ़ोन पर किसी दूसरे Tor ऐप को आज़माएँगे</string>
+    <string name="route_own">हर स्टेशन अपना रास्ता लेता है</string>
+    <string name="route_nothing_playing">कुछ नहीं चल रहा</string>
+    <string name="route_all_tor">सब कुछ Tor के ज़रिए</string>
+    <string name="route_all_tor_i2p">सब कुछ Tor या I2P के ज़रिए</string>
+    <string name="route_all_proxy">सब कुछ मेरे प्रॉक्सी के ज़रिए</string>
+    <string name="route_all_proxy_except">मेरा प्रॉक्सी, पर Tor और I2P स्टेशन अपना नेटवर्क इस्तेमाल करते हैं</string>
+    <string name="route_proxy_unchecked">%1$s, पोर्ट %2$s, जाँचा नहीं गया</string>
+    <string name="route_start_tor">Tor शुरू करें</string>
+    <string name="route_install">इंस्टॉल करें</string>
+    <string name="route_set_up">सेट अप करें</string>
+    <string name="route_edit">बदलें</string>
+    <string name="way_proxy">प्रॉक्सी</string>
+    <string name="way_direct">सीधा</string>
+    <string name="way_blocked">रोका गया</string>
+    <string name="way_needs_i2p">I2P चाहिए</string>
+    <string name="row_playing">चल रहा है</string>
+    <string name="row_connecting">कनेक्ट हो रहा है</string>
+    <string name="row_unencrypted">एन्क्रिप्टेड नहीं</string>
+    <string name="list_separator">", "</string>
+</resources>

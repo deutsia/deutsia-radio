@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">جارٍ الاتصال بـ Tor</string>
+    <string name="route_tor_starting_detail">لا يُرسل أي شيء حتى يصبح جاهزًا</string>
+    <string name="route_tor_required">‏Tor مطلوب، البث محظور</string>
+    <string name="route_tor_required_others">‏Tor مطلوب، البث الآخر محظور</string>
+    <string name="route_invizible_missing">تطبيق InviZible Pro غير مثبت</string>
+    <string name="route_proxy_required">الوكيل مطلوب، البث محظور</string>
+    <string name="route_proxy_required_others">الوكيل مطلوب، البث الآخر محظور</string>
+    <string name="route_nothing_sent">لم يُرسل أي شيء</string>
+    <string name="route_station_invalid">عنوان هذه المحطة أو وكيلها غير صالح</string>
+    <string name="route_connecting_tor">جارٍ الاتصال عبر Tor</string>
+    <string name="route_connecting_i2p">جارٍ الاتصال عبر I2P</string>
+    <string name="route_connecting_proxy">جارٍ الاتصال عبر وكيل</string>
+    <string name="route_connecting_direct">جارٍ الاتصال مباشرة، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_connecting_detail">لا شيء قيد التشغيل بعد</string>
+    <string name="route_direct">مباشر، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_direct_detail">يمكن لـ %1$s رؤيته</string>
+    <string name="route_now_tor">التشغيل الآن عبر Tor</string>
+    <string name="route_now_i2p">التشغيل الآن عبر I2P</string>
+    <string name="route_now_proxy">التشغيل الآن عبر وكيل</string>
+    <string name="route_now_direct">التشغيل الآن مباشر، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_others_own">المحطات الأخرى تستخدم مسارها الخاص</string>
+    <string name="route_searches_direct">عمليات البحث تتصل مباشرة</string>
+    <string name="route_proxy_detail">الوكيل يرى عنوان IP الخاص بك، والمحطة لا تراه</string>
+    <string name="route_tor_failed">‏Tor لا يعمل</string>
+    <string name="route_tor_failed_detail">ستجرب محطات Tor تطبيق Tor آخر على هذا الهاتف</string>
+    <string name="route_own">كل محطة تستخدم مسارها الخاص</string>
+    <string name="route_nothing_playing">لا شيء قيد التشغيل</string>
+    <string name="route_all_tor">كل شيء عبر Tor</string>
+    <string name="route_all_tor_i2p">كل شيء عبر Tor أو I2P</string>
+    <string name="route_all_proxy">كل شيء عبر الوكيل الخاص بي</string>
+    <string name="route_all_proxy_except">الوكيل الخاص بي، لكن محطات Tor وI2P تستخدم شبكتها</string>
+    <string name="route_proxy_unchecked">%1$s، المنفذ %2$s، لم يُفحص</string>
+    <string name="route_start_tor">تشغيل Tor</string>
+    <string name="route_install">تثبيت</string>
+    <string name="route_set_up">إعداد</string>
+    <string name="route_edit">تعديل</string>
+    <string name="way_proxy">وكيل</string>
+    <string name="way_direct">مباشر</string>
+    <string name="way_blocked">محظور</string>
+    <string name="way_needs_i2p">يحتاج I2P</string>
+    <string name="row_playing">قيد التشغيل</string>
+    <string name="row_connecting">جارٍ الاتصال</string>
+    <string name="row_unencrypted">غير مشفر</string>
+    <string name="list_separator">"، "</string>
+</resources>

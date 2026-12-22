@@ -69,6 +69,7 @@ import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.ServiceReading
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.StreamUserAgent
@@ -2877,6 +2878,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     fun isBuffering(): Boolean = resolutionInFlight ||
         (player?.playbackState == Player.STATE_BUFFERING && player?.playWhenReady == true)
+
+    /** What the playback state of the new screens is made of, see RadioStates. */
+    internal fun read() = ServiceReading(
+        published = publishedState,
+        reconnecting = reconnectCycleStartMs != 0L,
+        reconnectTry = reconnectAttempts,
+        waitingForFocus = focusState.resumeOnGain,
+        route = playerRoute,
+        title = currentTitle,
+        artist = currentArtist,
+        song = currentMetadata,
+        bitrate = currentBitrate,
+        codec = currentCodec,
+        sleepEndsAt = sleepTimerEndTime,
+        playingSince = playbackStartTimeMillis
+    )
 
     /**
      * Broadcast audio session open to allow equalizer apps to attach.

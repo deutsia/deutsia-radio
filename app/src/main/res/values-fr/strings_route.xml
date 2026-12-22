@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">Connexion à Tor</string>
+    <string name="route_tor_starting_detail">Rien n\'est envoyé avant qu\'il soit prêt</string>
+    <string name="route_tor_required">Tor requis, flux bloqués</string>
+    <string name="route_tor_required_others">Tor requis, autres flux bloqués</string>
+    <string name="route_invizible_missing">InviZible Pro n\'est pas installé</string>
+    <string name="route_proxy_required">Proxy requis, flux bloqués</string>
+    <string name="route_proxy_required_others">Proxy requis, autres flux bloqués</string>
+    <string name="route_nothing_sent">Rien n\'a été envoyé</string>
+    <string name="route_station_invalid">L\'adresse ou le proxy de cette station n\'est pas valide</string>
+    <string name="route_connecting_tor">Connexion par Tor</string>
+    <string name="route_connecting_i2p">Connexion par I2P</string>
+    <string name="route_connecting_proxy">Connexion par un proxy</string>
+    <string name="route_connecting_direct">Connexion directe, votre IP est visible</string>
+    <string name="route_connecting_detail">Rien ne joue encore</string>
+    <string name="route_direct">Direct, votre IP est visible</string>
+    <string name="route_direct_detail">%1$s peut la voir</string>
+    <string name="route_now_tor">Lecture par Tor</string>
+    <string name="route_now_i2p">Lecture par I2P</string>
+    <string name="route_now_proxy">Lecture par un proxy</string>
+    <string name="route_now_direct">Lecture directe, votre IP est visible</string>
+    <string name="route_others_own">Les autres stations suivent leur propre route</string>
+    <string name="route_searches_direct">Les recherches se connectent directement</string>
+    <string name="route_proxy_detail">Le proxy voit votre IP, la station non</string>
+    <string name="route_tor_failed">Tor n\'est pas actif</string>
+    <string name="route_tor_failed_detail">Les stations Tor essaieront une autre application Tor de ce téléphone</string>
+    <string name="route_own">Chaque station suit sa propre route</string>
+    <string name="route_nothing_playing">Rien ne joue</string>
+    <string name="route_all_tor">Tout par Tor</string>
+    <string name="route_all_tor_i2p">Tout par Tor ou I2P</string>
+    <string name="route_all_proxy">Tout par mon proxy</string>
+    <string name="route_all_proxy_except">Mon proxy, mais les stations Tor et I2P utilisent leur propre réseau</string>
+    <string name="route_proxy_unchecked">%1$s, port %2$s, non vérifié</string>
+    <string name="route_start_tor">Démarrer Tor</string>
+    <string name="route_install">Installer</string>
+    <string name="route_set_up">Configurer</string>
+    <string name="route_edit">Modifier</string>
+    <string name="way_proxy">Proxy</string>
+    <string name="way_direct">Direct</string>
+    <string name="way_blocked">Bloquée</string>
+    <string name="way_needs_i2p">I2P requis</string>
+    <string name="row_playing">En lecture</string>
+    <string name="row_connecting">Connexion</string>
+    <string name="row_unencrypted">Non chiffré</string>
+    <string name="list_separator">", "</string>
+</resources>

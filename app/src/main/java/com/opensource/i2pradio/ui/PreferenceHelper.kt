@@ -1,9 +1,14 @@
 package com.opensource.i2pradio.ui
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import org.json.JSONObject
 
 object PreferencesHelper {
@@ -1162,4 +1167,19 @@ object PreferencesHelper {
     fun clearCurrentStation(context: Context) {
         saveCurrentStation(context, null)
     }
+
+    /**
+     * Emits at once and again after every stored change, except for the data counters,
+     * which change all the time while something plays.
+     */
+    fun changes(context: Context): Flow<Unit> = callbackFlow {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        // The preferences keep only a weak reference. The flow holds this one while it is collected.
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key?.startsWith("bandwidth_") != true) trySend(Unit)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        trySend(Unit)
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 }

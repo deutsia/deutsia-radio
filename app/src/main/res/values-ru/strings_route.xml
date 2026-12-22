@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">Подключение к Tor</string>
+    <string name="route_tor_starting_detail">До готовности ничего не отправляется</string>
+    <string name="route_tor_required">Нужен Tor, потоки заблокированы</string>
+    <string name="route_tor_required_others">Нужен Tor, другие потоки заблокированы</string>
+    <string name="route_invizible_missing">InviZible Pro не установлен</string>
+    <string name="route_proxy_required">Нужен прокси, потоки заблокированы</string>
+    <string name="route_proxy_required_others">Нужен прокси, другие потоки заблокированы</string>
+    <string name="route_nothing_sent">Ничего не отправлено</string>
+    <string name="route_station_invalid">Адрес или прокси этой станции недействителен</string>
+    <string name="route_connecting_tor">Подключение через Tor</string>
+    <string name="route_connecting_i2p">Подключение через I2P</string>
+    <string name="route_connecting_proxy">Подключение через прокси</string>
+    <string name="route_connecting_direct">Прямое подключение, ваш IP виден</string>
+    <string name="route_connecting_detail">Пока ничего не играет</string>
+    <string name="route_direct">Напрямую, ваш IP виден</string>
+    <string name="route_direct_detail">%1$s может его видеть</string>
+    <string name="route_now_tor">Сейчас играет через Tor</string>
+    <string name="route_now_i2p">Сейчас играет через I2P</string>
+    <string name="route_now_proxy">Сейчас играет через прокси</string>
+    <string name="route_now_direct">Сейчас играет напрямую, ваш IP виден</string>
+    <string name="route_others_own">Другие станции идут своим путём</string>
+    <string name="route_searches_direct">Поиск подключается напрямую</string>
+    <string name="route_proxy_detail">Прокси видит ваш IP, станция нет</string>
+    <string name="route_tor_failed">Tor не запущен</string>
+    <string name="route_tor_failed_detail">Станции Tor попробуют другое приложение Tor на этом телефоне</string>
+    <string name="route_own">Каждая станция идёт своим путём</string>
+    <string name="route_nothing_playing">Ничего не играет</string>
+    <string name="route_all_tor">Всё через Tor</string>
+    <string name="route_all_tor_i2p">Всё через Tor или I2P</string>
+    <string name="route_all_proxy">Всё через мой прокси</string>
+    <string name="route_all_proxy_except">Мой прокси, но станции Tor и I2P используют свою сеть</string>
+    <string name="route_proxy_unchecked">%1$s, порт %2$s, не проверен</string>
+    <string name="route_start_tor">Запустить Tor</string>
+    <string name="route_install">Установить</string>
+    <string name="route_set_up">Настроить</string>
+    <string name="route_edit">Изменить</string>
+    <string name="way_proxy">Прокси</string>
+    <string name="way_direct">Напрямую</string>
+    <string name="way_blocked">Заблокировано</string>
+    <string name="way_needs_i2p">Нужен I2P</string>
+    <string name="row_playing">Играет</string>
+    <string name="row_connecting">Подключение</string>
+    <string name="row_unencrypted">Без шифрования</string>
+    <string name="list_separator">", "</string>
+</resources>

@@ -1,0 +1,242 @@
+package com.opensource.i2pradio.ui.state
+
+import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.RouteInputs
+import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.tor.TorManager.TorState
+import com.opensource.i2pradio.ui.player.RouteSign
+
+/** Which way a connection takes, or why there is none. */
+enum class Way(val sign: RouteSign) {
+    TOR(RouteSign.TOR),
+    I2P(RouteSign.I2P),
+    PROXY(RouteSign.PROXY),
+    DIRECT(RouteSign.DIRECT),
+    BLOCKED(RouteSign.BLOCKED),
+
+    /** An .i2p address that a rule sends into Tor, which cannot open it. */
+    NEEDS_I2P(RouteSign.BLOCKED);
+
+    val hides get() = this == TOR || this == I2P
+    val works get() = this != BLOCKED && this != NEEDS_I2P
+}
+
+val StreamRoute.way: Way
+    get() = when (this) {
+        is StreamRoute.Direct -> Way.DIRECT
+        is StreamRoute.Blocked -> Way.BLOCKED
+        is StreamRoute.Proxied -> when (type) {
+            ProxyType.TOR -> Way.TOR
+            ProxyType.I2P -> Way.I2P
+            ProxyType.CUSTOM -> Way.PROXY
+            ProxyType.NONE -> error("A proxied route has a proxy type")
+        }
+    }
+
+/** The rule for the whole app, one of five. Contradicting flags count as in [StreamRouter.decide]. */
+enum class AppRule {
+    NONE, TOR, TOR_AND_I2P, PROXY, PROXY_TOR_AND_I2P;
+
+    /** Whether a station that goes this [way] does what the rule says. */
+    fun covers(way: Way) = when (this) {
+        NONE -> false
+        TOR -> way == Way.TOR
+        TOR_AND_I2P -> way.hides
+        PROXY -> way == Way.PROXY
+        PROXY_TOR_AND_I2P -> way == Way.PROXY || way.hides
+    }
+
+    companion object {
+        fun of(force: ForceFlags) = when {
+            force.torAll -> TOR
+            force.torExceptI2P -> TOR_AND_I2P
+            force.customProxy -> PROXY
+            force.customProxyExceptTorI2P -> PROXY_TOR_AND_I2P
+            else -> NONE
+        }
+    }
+}
+
+/** What the chosen station does about its route. */
+enum class Doing { NOTHING, CONNECTING, PLAYING, REFUSED }
+
+/** The chosen station, as far as the route strip needs it. */
+@Immutable
+data class RouteNow(val station: String, val way: Way, val doing: Doing)
+
+/**
+ * How the app reaches the network. The answers come from [StreamRouter], the same code that
+ * connects, and from the route the service really uses. Asking never causes a request.
+ */
+@Immutable
+data class RouteUiState(
+    val inputs: RouteInputs = RouteInputs(),
+    val tor: TorState = TorState.STOPPED,
+    /** Null while no station is chosen. */
+    val now: RouteNow? = null
+) {
+    val rule = AppRule.of(inputs.force)
+
+    private val directoryRoute = inputs.decide(ProxyType.NONE, ProxySettings(), "https://directory.invalid/")
+
+    /** How searches and the lists of the directories travel. */
+    val directory = directoryRoute.way
+
+    /**
+     * What a list says about [station]: the way it takes when it is played. It keeps that way
+     * while Tor or the proxy is missing, and only the [current] station says that it is blocked.
+     * While that one plays, it is the way it really goes.
+     */
+    fun wayOf(station: RadioStation, current: Boolean = false): Way {
+        if (current && now?.doing == Doing.PLAYING) return now.way
+        val isI2P = StreamRouter.pinToNetwork(ProxyType.NONE, ProxySettings(), station.streamUrl).first == ProxyType.I2P
+        // Also while Tor is down: starting Tor would not help this station.
+        if (rule == AppRule.TOR && isI2P) return Way.NEEDS_I2P
+        if (current && now?.doing == Doing.REFUSED) return Way.BLOCKED
+        val route = inputs.decide(station)
+        return when ((route as? StreamRoute.Blocked)?.reason) {
+            BlockReason.TOR_NOT_CONNECTED -> Way.TOR
+            BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> Way.PROXY
+            else -> route.way
+        }
+    }
+
+    /** The one line of the app that says where the traffic goes. [browsing] also covers the searches. */
+    fun strip(browsing: Boolean = false): RouteStrip {
+        val doing = now?.doing ?: Doing.NOTHING
+        val way = now?.way
+        val playing = now?.takeIf { it.doing == Doing.PLAYING }
+        val searches = if (browsing && directory == Way.DIRECT) Say(R.string.route_searches_direct) else null
+
+        // What stops the whole app comes first, then the one station.
+        when ((directoryRoute as? StreamRoute.Blocked)?.reason) {
+            BlockReason.TOR_NOT_CONNECTED -> return when {
+                tor == TorState.STARTING -> RouteStrip(
+                    StripLook.CONNECTING, RouteSign.CONNECTING, Say(R.string.route_tor_starting),
+                    playing?.let(::nowPlaying) ?: Say(R.string.route_tor_starting_detail)
+                )
+                tor == TorState.INVIZIBLE_NOT_INSTALLED -> blocked(
+                    R.string.route_tor_required, R.string.route_tor_required_others, playing,
+                    StripAction.INSTALL_INVIZIBLE, Say(R.string.route_invizible_missing)
+                )
+                else -> blocked(R.string.route_tor_required, R.string.route_tor_required_others, playing, StripAction.START_TOR)
+            }
+            null -> Unit
+            else -> return blocked(
+                R.string.route_proxy_required, R.string.route_proxy_required_others, playing, StripAction.SET_UP_PROXY
+            )
+        }
+        if (doing == Doing.REFUSED && way == Way.BLOCKED) return RouteStrip(
+            StripLook.BLOCKED, RouteSign.BLOCKED, Say(R.string.route_station_invalid),
+            // Not "Nothing was sent": without a rule the station's logo may have been loaded.
+            action = StripAction.EDIT_STATION
+        )
+        if (doing == Doing.CONNECTING && way?.works == true) return RouteStrip(
+            StripLook.CONNECTING, RouteSign.CONNECTING,
+            Say(
+                when (way) {
+                    Way.TOR -> R.string.route_connecting_tor
+                    Way.I2P -> R.string.route_connecting_i2p
+                    Way.PROXY -> R.string.route_connecting_proxy
+                    else -> R.string.route_connecting_direct
+                }
+            ),
+            searches ?: Say(R.string.route_connecting_detail)
+        )
+
+        // A rule that was chosen while a station plays another way does not protect it yet.
+        val ruled = rule != AppRule.NONE && (playing == null || rule.covers(playing.way))
+        if (ruled) return ruleStrip()
+
+        if (playing != null) {
+            val others = searches ?: Say(R.string.route_others_own)
+            return when (playing.way) {
+                Way.TOR, Way.I2P -> RouteStrip(StripLook.QUIET, playing.way.sign, nowPlaying(playing), others, signHides = true)
+                Way.PROXY -> RouteStrip(StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing), searches ?: Say(R.string.route_proxy_detail))
+                else -> RouteStrip(
+                    StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_direct),
+                    searches ?: Say(R.string.route_direct_detail, playing.station)
+                )
+            }
+        }
+        // Without a rule Tor stations then try the usual port of any Tor app.
+        if (tor == TorState.ERROR && inputs.torIntegrationEnabled) return RouteStrip(
+            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_tor_failed), searches ?: Say(R.string.route_tor_failed_detail)
+        )
+        return RouteStrip(
+            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_own), searches ?: Say(R.string.route_nothing_playing)
+        )
+    }
+
+    private fun ruleStrip(): RouteStrip = when (rule) {
+        AppRule.TOR -> RouteStrip(StripLook.PROTECTED, RouteSign.TOR, Say(R.string.route_all_tor))
+        AppRule.TOR_AND_I2P -> RouteStrip(StripLook.PROTECTED, RouteSign.TOR, Say(R.string.route_all_tor_i2p))
+        else -> RouteStrip(
+            StripLook.QUIET, RouteSign.PROXY,
+            Say(if (rule == AppRule.PROXY) R.string.route_all_proxy else R.string.route_all_proxy_except),
+            inputs.globalCustomProxy?.let { Say(R.string.route_proxy_unchecked, it.host.trim(), it.port.toString()) }
+        )
+    }
+
+    private fun blocked(all: Int, others: Int, playing: RouteNow?, action: StripAction, why: Say = Say(R.string.route_nothing_sent)) =
+        // "Nothing was sent" is only true while nothing plays.
+        RouteStrip(
+            StripLook.BLOCKED, RouteSign.BLOCKED, Say(if (playing == null) all else others),
+            playing?.let(::nowPlaying) ?: why, action
+        )
+
+    private fun nowPlaying(now: RouteNow) = Say(
+        when (now.way) {
+            Way.TOR -> R.string.route_now_tor
+            Way.I2P -> R.string.route_now_i2p
+            Way.PROXY -> R.string.route_now_proxy
+            else -> R.string.route_now_direct
+        }
+    )
+}
+
+/** A sentence for the screen, chosen without a Context so that it can be tested. */
+@Immutable
+data class Say(@param:StringRes val id: Int, val args: List<String> = emptyList()) {
+    constructor(@StringRes id: Int, vararg args: String) : this(id, args.toList())
+}
+
+enum class StripLook {
+    /** Filled green. Only when the rule of the app protects everything. */
+    PROTECTED,
+    QUIET,
+    /** Outlined: the station sees the IP address. */
+    DIRECT,
+    /** Dashed. */
+    CONNECTING,
+    BLOCKED
+}
+
+enum class StripAction(@param:StringRes val label: Int) {
+    START_TOR(R.string.route_start_tor),
+    INSTALL_INVIZIBLE(R.string.route_install),
+    SET_UP_PROXY(R.string.route_set_up),
+    EDIT_STATION(R.string.route_edit)
+}
+
+@Immutable
+data class RouteStrip(
+    val look: StripLook,
+    val sign: RouteSign,
+    val title: Say,
+    val detail: Say? = null,
+    val action: StripAction? = null,
+    /** The sign is green, because the playing station is hidden. */
+    val signHides: Boolean = false
+) {
+    /** Whether the second line may fold away while a list scrolls. */
+    val folds get() = look == StripLook.QUIET && detail?.id != R.string.route_searches_direct
+}

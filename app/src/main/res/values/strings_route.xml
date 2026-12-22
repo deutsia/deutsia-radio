@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The way to a station, for the route strip and the lists. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="way_tor" translatable="false">Tor</string>
+    <string name="way_i2p" translatable="false">I2P</string>
+    <string name="route_tor_starting">Connecting to Tor</string>
+    <string name="route_tor_starting_detail">Nothing is sent until it is ready</string>
+    <string name="route_tor_required">Tor required, streams blocked</string>
+    <string name="route_tor_required_others">Tor required, other streams blocked</string>
+    <string name="route_invizible_missing">InviZible Pro is not installed</string>
+    <string name="route_proxy_required">Proxy required, streams blocked</string>
+    <string name="route_proxy_required_others">Proxy required, other streams blocked</string>
+    <string name="route_nothing_sent">Nothing was sent</string>
+    <string name="route_station_invalid">This station\'s address or proxy is not valid</string>
+    <string name="route_connecting_tor">Connecting through Tor</string>
+    <string name="route_connecting_i2p">Connecting through I2P</string>
+    <string name="route_connecting_proxy">Connecting through a proxy</string>
+    <string name="route_connecting_direct">Connecting directly, your IP is visible</string>
+    <string name="route_connecting_detail">Nothing plays yet</string>
+    <string name="route_direct">Direct, your IP is visible</string>
+    <!-- "It" is the IP address. The name of a station -->
+    <string name="route_direct_detail">%1$s can see it</string>
+    <string name="route_now_tor">Now playing through Tor</string>
+    <string name="route_now_i2p">Now playing through I2P</string>
+    <string name="route_now_proxy">Now playing through a proxy</string>
+    <string name="route_now_direct">Now playing directly, your IP is visible</string>
+    <string name="route_others_own">Other stations use their own route</string>
+    <string name="route_searches_direct">Searches connect directly</string>
+    <string name="route_proxy_detail">The proxy sees your IP, the station does not</string>
+    <string name="route_tor_failed">Tor is not running</string>
+    <string name="route_tor_failed_detail">Tor stations will try another Tor app on this phone</string>
+    <string name="route_own">Each station uses its own route</string>
+    <string name="route_nothing_playing">Nothing is playing</string>
+    <string name="route_all_tor">Everything through Tor</string>
+    <string name="route_all_tor_i2p">Everything through Tor or I2P</string>
+    <string name="route_all_proxy">Everything through my proxy</string>
+    <string name="route_all_proxy_except">My proxy, but Tor and I2P stations use their own network</string>
+    <!-- Host and port of a proxy -->
+    <string name="route_proxy_unchecked">%1$s, port %2$s, not checked</string>
+    <string name="route_start_tor">Start Tor</string>
+    <string name="route_install">Install</string>
+    <string name="route_set_up">Set up</string>
+    <string name="route_edit">Edit</string>
+    <string name="way_proxy">Proxy</string>
+    <string name="way_direct">Direct</string>
+    <string name="way_blocked">Blocked</string>
+    <string name="way_needs_i2p">Needs I2P</string>
+    <string name="row_playing">Playing</string>
+    <string name="row_connecting">Connecting</string>
+    <string name="row_unencrypted">Not encrypted</string>
+    <!-- Between the parts of a list like "Techno, Germany". The quotes keep the space. -->
+    <string name="list_separator">", "</string>
+</resources>

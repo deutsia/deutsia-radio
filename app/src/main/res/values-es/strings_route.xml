@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="route_tor_starting">Conectando con Tor</string>
+    <string name="route_tor_starting_detail">No se envía nada hasta que esté listo</string>
+    <string name="route_tor_required">Se necesita Tor, emisiones bloqueadas</string>
+    <string name="route_tor_required_others">Se necesita Tor, las demás emisiones están bloqueadas</string>
+    <string name="route_invizible_missing">InviZible Pro no está instalado</string>
+    <string name="route_proxy_required">Se necesita el proxy, emisiones bloqueadas</string>
+    <string name="route_proxy_required_others">Se necesita el proxy, las demás emisiones están bloqueadas</string>
+    <string name="route_nothing_sent">No se envió nada</string>
+    <string name="route_station_invalid">La dirección o el proxy de esta emisora no es válido</string>
+    <string name="route_connecting_tor">Conectando por Tor</string>
+    <string name="route_connecting_i2p">Conectando por I2P</string>
+    <string name="route_connecting_proxy">Conectando por un proxy</string>
+    <string name="route_connecting_direct">Conectando directamente, tu IP es visible</string>
+    <string name="route_connecting_detail">Todavía no suena nada</string>
+    <string name="route_direct">Directo, tu IP es visible</string>
+    <string name="route_direct_detail">%1$s puede verla</string>
+    <string name="route_now_tor">Sonando por Tor</string>
+    <string name="route_now_i2p">Sonando por I2P</string>
+    <string name="route_now_proxy">Sonando por un proxy</string>
+    <string name="route_now_direct">Sonando directamente, tu IP es visible</string>
+    <string name="route_others_own">Las demás emisoras usan su propia ruta</string>
+    <string name="route_searches_direct">Las búsquedas se conectan directamente</string>
+    <string name="route_proxy_detail">El proxy ve tu IP, la emisora no</string>
+    <string name="route_tor_failed">Tor no está en marcha</string>
+    <string name="route_tor_failed_detail">Las emisoras Tor probarán otra aplicación Tor de este teléfono</string>
+    <string name="route_own">Cada emisora usa su propia ruta</string>
+    <string name="route_nothing_playing">No suena nada</string>
+    <string name="route_all_tor">Todo por Tor</string>
+    <string name="route_all_tor_i2p">Todo por Tor o I2P</string>
+    <string name="route_all_proxy">Todo por mi proxy</string>
+    <string name="route_all_proxy_except">Mi proxy, pero las emisoras Tor e I2P usan su propia red</string>
+    <string name="route_proxy_unchecked">%1$s, puerto %2$s, sin comprobar</string>
+    <string name="route_start_tor">Iniciar Tor</string>
+    <string name="route_install">Instalar</string>
+    <string name="route_set_up">Configurar</string>
+    <string name="route_edit">Editar</string>
+    <string name="way_proxy">Proxy</string>
+    <string name="way_direct">Directo</string>
+    <string name="way_blocked">Bloqueada</string>
+    <string name="way_needs_i2p">Necesita I2P</string>
+    <string name="row_playing">Sonando</string>
+    <string name="row_connecting">Conectando</string>
+    <string name="row_unencrypted">Sin cifrar</string>
+    <string name="list_separator">", "</string>
+</resources>
