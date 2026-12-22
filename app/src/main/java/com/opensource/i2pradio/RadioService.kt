@@ -1597,8 +1597,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         retryNow()
     }
 
-    /** The next attempt of a reconnect cycle. */
+    /** The next attempt of a reconnect cycle, unless auto-reconnect was turned off since. */
     private fun retryNow() {
+        if (!PreferencesHelper.isAutoReconnectEnabled(this)) {
+            giveUpReconnecting()
+            return
+        }
         reconnectLocks.hold(lockTimeoutMillis())
         playCurrentStream()
     }
@@ -1622,7 +1626,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stallTimeoutProxied, connectTimeoutSeconds, networkChanged = connectedAtMs < networkChangedAtMs
         )
         stallRunnable = Runnable {
-            if (isStalling() && PreferencesHelper.isAutoReconnectEnabled(this)) {
+            // A cycle must go on or end, also if auto-reconnect was turned off since:
+            // scheduleReconnect() gives up then.
+            if (isStalling() && (isReconnecting || PreferencesHelper.isAutoReconnectEnabled(this))) {
                 android.util.Log.w("RadioService", "No data for ${timeoutMs}ms")
                 // The first time enough time was lost already.
                 scheduleReconnect(delayMs = if (isReconnecting) reconnectIntervalMillis() else 0L)
