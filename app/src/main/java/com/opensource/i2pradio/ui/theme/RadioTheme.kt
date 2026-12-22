@@ -34,6 +34,12 @@ data class Look(
     /** "Radio takes the station's colour". No setting yet. */
     val stationColors: Boolean = true
 ) {
+    fun colors(context: Context, dark: Boolean): RadioColors {
+        val mode = if (!dark) Mode.LIGHT else if (black) Mode.BLACK else Mode.DARK
+        return if (wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RadioColors.fromWallpaper(context, mode)
+        else RadioColors.of(scheme, mode, stationColors)
+    }
+
     companion object {
         /** The same answers that the activities give the old screens, also when nothing was ever chosen. */
         fun stored(context: Context) = Look(
@@ -60,13 +66,9 @@ object RadioTheme {
 
 @Composable
 fun RadioTheme(look: Look, dark: Boolean = isSystemInDarkTheme(), content: @Composable () -> Unit) {
-    val mode = if (!dark) Mode.LIGHT else if (look.black) Mode.BLACK else Mode.DARK
     val context = LocalContext.current
     // The configuration is a key because a new wallpaper arrives as a new configuration.
-    val colors = remember(look, mode, context, LocalConfiguration.current) {
-        if (look.wallpaper && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) RadioColors.fromWallpaper(context, mode)
-        else RadioColors.of(look.scheme, mode, look.stationColors)
-    }
+    val colors = remember(look, dark, context, LocalConfiguration.current) { look.colors(context, dark) }
     MaterialTheme(
         colorScheme = remember(colors) { colors.material() },
         motionScheme = MotionScheme.expressive(),

@@ -6,6 +6,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -41,6 +42,19 @@ object RadioIcons {
     val previous by filled("M5 5.5h2.6v13H5zM19.5 6.2v11.6a.8 .8 0 0 1-1.2 .7L9 12.7a.8 .8 0 0 1 0-1.4l9.3-5.8a.8 .8 0 0 1 1.2 .7z")
     val next by filled("M19 5.5h-2.6v13H19zM4.5 6.2v11.6a.8 .8 0 0 0 1.2 .7l9.3-5.8a.8 .8 0 0 0 0-1.4L5.7 5.5a.8 .8 0 0 0-1.2 .7z")
 
+    val stop by filled("M9.6 6h4.8A3.6 3.6 0 0 1 18 9.6v4.8a3.6 3.6 0 0 1-3.6 3.6H9.6A3.6 3.6 0 0 1 6 14.4V9.6A3.6 3.6 0 0 1 9.6 6z")
+    val play by filled("M7 4.1v15.8a1.2 1.2 0 0 0 1.8 1l12.3-7.9a1.2 1.2 0 0 0 0-2L8.8 3.1a1.2 1.2 0 0 0-1.8 1z")
+
+    /** The radio of the app icon, with holes for the dial and the bars. */
+    val library by icon(
+        fill = "M6 9.5h12a3.5 3.5 0 0 1 3.5 3.5v4a3.5 3.5 0 0 1-3.5 3.5H6A3.5 3.5 0 0 1 2.5 17v-4A3.5 3.5 0 0 1 6 9.5z" +
+            "M16 12.2a2.9 2.9 0 1 0 0 5.8 2.9 2.9 0 0 0 0-5.8zM5.8 12.4a.8 .8 0 0 0 0 1.6h3.9a.8 .8 0 0 0 0-1.6z" +
+            "M5.8 16a.8 .8 0 0 0 0 1.6h3.9a.8 .8 0 0 0 0-1.6z",
+        line = "M12 9.5L18.5 4.8M19 4.5v.01"
+    )
+    val browse by stroked("M3 9v6M7.5 10.5v3M16.5 10.5v3M21 9v6M12 4v16")
+    val settings by stroked("M4 7h8M18 7h2M4 17h2M12 17h8" + dot(15f, 7f, 2.6f) + dot(9f, 17f, 2.6f))
+
     private const val PADLOCK = "M8 10.5h8a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3.5a3 3 0 0 1 3-3z"
 
     private fun dot(x: Float, y: Float, r: Float) =
@@ -57,7 +71,7 @@ object RadioIcons {
                 addPathNodes(line), stroke = black, strokeLineWidth = 2f,
                 strokeLineCap = StrokeCap.Round, strokeLineJoin = StrokeJoin.Round
             )
-            if (fill != null) addPath(addPathNodes(fill), fill = black)
+            if (fill != null) addPath(addPathNodes(fill), PathFillType.EvenOdd, fill = black)
         }.build()
     }
 }

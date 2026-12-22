@@ -55,7 +55,7 @@ import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
 
 @Composable
-fun Say.text(): String = radioString(id, *args.map { foreign(it) }.toTypedArray())
+fun Say.text(): String = radioString(id, *args.map { if (it is Say) it.text() else foreign(it.toString()) }.toTypedArray())
 
 private val CELL = 50.dp
 private val TITLE = RadioType.label.copy(lineHeight = 19.sp)

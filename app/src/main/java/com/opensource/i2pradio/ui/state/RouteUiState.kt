@@ -233,10 +233,13 @@ data class RouteUiState(
     )
 }
 
-/** A sentence for the screen, chosen without a Context so that it can be tested. */
+/**
+ * A sentence for the screen, chosen without a Context so that it can be tested. An argument is a
+ * name or a number as text, or another sentence.
+ */
 @Immutable
-data class Say(@param:StringRes val id: Int, val args: List<String> = emptyList()) {
-    constructor(@StringRes id: Int, vararg args: String) : this(id, args.toList())
+data class Say(@param:StringRes val id: Int, val args: List<Any> = emptyList()) {
+    constructor(@StringRes id: Int, vararg args: Any) : this(id, args.toList())
 }
 
 enum class StripLook {

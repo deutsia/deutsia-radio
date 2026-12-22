@@ -17,6 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -37,7 +38,7 @@ import com.opensource.i2pradio.ui.theme.RadioType
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RadioSheet(
-    title: String, onDismiss: () -> Unit, modifier: Modifier = Modifier,
+    title: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = RadioTheme.colors
@@ -48,7 +49,10 @@ fun RadioSheet(
         dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(40.dp, 4.dp).background(c.ink2, RadioShapes.round)) }
     ) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
-            RadioText(title, Modifier.padding(bottom = 12.dp).semantics { heading() }, RadioType.heading)
+            Row(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+                leading?.invoke()
+                RadioText(title, Modifier.weight(1f).semantics { heading() }, RadioType.heading)
+            }
             content()
         }
     }
