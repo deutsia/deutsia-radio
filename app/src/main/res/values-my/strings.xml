@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">စာကြည့်တိုက်</string>
-    <string name="tab_now_playing">ယခုဖွင့်နေသည်</string>
     <string name="tab_settings">ဆက်တင်များ</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">ထုတ်လွှင့်မှုအားလုံးကို Tor မှတစ်ဆင့် ပို့ပါ။ Tor မရှိဘဲ ချိတ်ဆက်မည်မဟုတ်ပါ။</string>
     <string name="settings_force_tor_except_i2p">I2P မှလွဲ၍ Tor ကို အတင်းအဓမ္မသုံးရန်</string>
     <string name="settings_force_tor_except_i2p_description">clearnet ကို Tor မှတစ်ဆင့်၊ I2P ထုတ်လွှင့်မှုများကို I2P proxy သို့ တိုက်ရိုက် ပို့ပါ။</string>
-    <string name="settings_tor_info">InviZible Pro လိုအပ်သည် (Play Store သို့မဟုတ် F-Droid မှ အခမဲ့)။ အမြန်ဝင်ရောက်ရန် toolbar ရှိ Tor အိုင်ကွန်ကို တို့ပါ။\n\nအတင်းအဓမ္မ မုဒ်များသည် Tor မရနိုင်သောအခါ ချိတ်ဆက်မှုများကို ပိတ်ဆို့သည်။</string>
+    <string name="settings_tor_info">InviZible Pro လိုအပ်သည် (Play Store သို့မဟုတ် F-Droid မှ အခမဲ့)။ Tor ကို စတင်ရန် သို့မဟုတ် ရပ်ရန် ဖန်သားပြင်ထိပ်ရှိ စာကြောင်းကို တို့ပါ။\n\nအတင်းအဓမ္မ မုဒ်များသည် Tor မရနိုင်သောအခါ ချိတ်ဆက်မှုများကို ပိတ်ဆို့သည်။</string>
     <string name="settings_tor_privacy_notice">ကိုယ်ရေးလုံခြုံမှု: Tor အတင်းအဓမ္မ ဖွင့်မထားပါက၊ clearnet စတေးရှင်းများနှင့် ပုံများသည် အင်တာနက်သို့ တိုက်ရိုက်ချိတ်ဆက်သည်။ အသံဖမ်းယူမှုများသည် ထုတ်လွှင့်မှုကဲ့သို့ တူညီသော ချိတ်ဆက်မှုကို သုံးသည်။</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">လိပ်စာကို ကူးယူရန်</string>
 
     
-    <string name="tor_connection_details">ချိတ်ဆက်မှု အသေးစိတ်</string>
-    <string name="tor_proxy_host">Proxy လက်ခံဌာန</string>
-    <string name="tor_socks_port">SOCKS Port</string>
-    <string name="tor_what_is_invizible">InviZible Pro ဆိုတာ ဘာလဲ?</string>
-    <string name="tor_invizible_description">InviZible Pro သည် Tor၊ DNSCrypt နှင့် I2P ကို ပံ့ပိုးပေးသည်။ Tor ကို အသုံးပြုရန်: InviZible Pro ကို ဖွင့်ပါ၊ ဆက်တင်များ → အမြန်စတင်ရန် သို့ သွားပါ → \"Proxy mode\" ကို ဖွင့်ပါ၊ ထို့နောက် Tor ကို စတင်ပါ။</string>
-    <string name="tor_connect">Tor သို့ ချိတ်ဆက်ရန်</string>
-    <string name="tor_open_invizible">InviZible Pro ကို ဖွင့်ရန်</string>
 
     
-    <string name="tor_status_connecting">ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected">Tor ချိတ်ဆက်ပြီးပါပြီ</string>
     <string name="tor_status_disconnected">Tor ချိတ်ဆက်မထားပါ</string>
-    <string name="tor_status_off">Tor ပိတ်ထားသည်</string>
-    <string name="tor_status_error">Tor အမှား</string>
     <string name="tor_status_leak_warning">Leak သတိပေးချက်</string>
-    <string name="tor_status_install_invizible">InviZible Pro ကို တပ်ဆင်ပါ</string>
 
     
-    <string name="tor_status_off_description">Tor ချိတ်ဆက်မထားပါ။ ချိတ်ဆက်ရန် တို့ပါ။</string>
-    <string name="tor_status_connecting_description">Tor ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected_description">Tor ချိတ်ဆက်ပြီးပါပြီ။ အသေးစိတ်ကြည့်ရန် တို့ပါ။</string>
-    <string name="tor_status_connected_force_description">Tor ချိတ်ဆက်ပြီးပါပြီ (အတင်းအဓမ္မ မုဒ်)။ အသေးစိတ်ကြည့်ရန် တို့ပါ။</string>
-    <string name="tor_status_error_description">Tor ချိတ်ဆက်မှု မအောင်မြင်ပါ။ ပြန်ကြိုးစားရန် တို့ပါ။</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro တပ်ဆင်မထားပါ။ တပ်ဆင်ရန် တို့ပါ။</string>
     <string name="tor_status_leak_warning_description">အတင်းအဓမ္မ Tor မုဒ် ဖွင့်ထားသည် သို့သော် ချိတ်ဆက်မထားပါ။ ကိုယ်ရေးကိုယ်တာ အန္တရာယ်ရှိနိုင်သည်။</string>
-
-    <string name="tor_status_tor_required">Tor လိုအပ်သည်</string>
-    <string name="tor_status_tor_required_description">Tor ပြန်လည်ချိတ်ဆက်သည်အထိ streams များကို ပိတ်ဆို့ထားသည်။ ပြန်လည်ချိတ်ဆက်ရန် တို့ပါ။</string>
-    <string name="tor_control_title_blocked">Streams များ ပိတ်ဆို့ထားသည်</string>
-    <string name="tor_control_subtitle_blocked">အတင်းအဓမ္မ Tor ဖွင့်ထားသည်။ Tor လိုအပ်သော streams၊ ရှာဖွေမှုများနှင့် လိုဂိုများကို Tor ချိတ်ဆက်သည်အထိ သို့မဟုတ် ဆက်တင်များတွင် အတင်းအဓမ္မ Tor ကို ပိတ်သည်အထိ ပိတ်ဆို့ထားမည်။ ဒေတာများ ယိုစိမ့်ခြင်း မရှိပါ။</string>
 
     <string name="tor_status_connecting_message">Tor သို့ ချိတ်ဆက်နေသည်...</string>
     <string name="tor_status_connected_message">Tor မှတစ်ဆင့် ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_control_title_stopped">Tor ချိတ်ဆက်မထားပါ</string>
-    <string name="tor_control_subtitle_stopped">Tor မှတစ်ဆင့် အမည်မဖော်ဘဲ ရှာကြည့်ရန် ချိတ်ဆက်ရန်ကို တို့ပါ</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro မှတစ်ဆင့် လုံခြုံသော ချိတ်ဆက်မှုကို ထူထောင်နေသည်</string>
-    <string name="tor_control_title_connecting">Tor သို့ ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_control_title_connected">Tor သို့ ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_control_title_connected_force">Tor သို့ ချိတ်ဆက်ပြီးပါပြီ (အတင်းအဓမ္မ မုဒ်)</string>
-    <string name="tor_control_subtitle_connected">Onion တိုက်ရိုက်လွှင့်မှုများ ရရှိနိုင်ပါပြီ။ အသွားအလာအားလုံးကို Tor မှတစ်ဆင့် ပို့ဆောင်ရန် အတင်းအဓမ္မ မုဒ်ကို အသုံးပြုပါ။</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro မှတစ်ဆင့် ချိတ်ဆက်မှုကို ဖြုတ်ပါ သို့မဟုတ် ဆက်တင်များတွင် အတင်းအဓမ္မ Tor ကို ပိတ်ပါ</string>
-    <string name="tor_control_title_error">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="tor_control_subtitle_error">Tor ကွန်ရက်သို့ ချိတ်ဆက်၍ မရပါ</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro လိုအပ်သည်</string>
-    <string name="tor_control_subtitle_invizible_required">Tor ကွန်ရက်သို့ ချိတ်ဆက်ရန် InviZible Pro ကို တပ်ဆင်ပါ</string>
-    <string name="tor_control_button_connecting">ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_control_button_disconnect">ချိတ်ဆက်မှုကို ဖြုတ်ပါ</string>
-    <string name="tor_control_button_cancel">ပယ်ဖျက်ပါ</string>
-    <string name="tor_control_button_retry">ချိတ်ဆက်မှုကို ပြန်လည်ကြိုးစားပါ</string>
-    <string name="tor_control_button_install">InviZible Pro ကို တပ်ဆင်ပါ</string>
     <string name="tor_control_button_install_lite">InviZible Lite ကို တပ်ဆင်ပါ</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro ကို ဖွင့်ပါ</string>
-    <string name="tor_control_button_open_app">%s ကို ဖွင့်ပါ</string>
-    <string name="tor_control_button_force_settings">အတင်းအဓမ္မ Tor ဆက်တင်များ</string>
-
 
     
     <string name="add_edit_tor_info">ထည့်သွင်းထားသော Tor ကို သုံးနေသည် - proxy config မလိုပါ</string>
@@ -629,7 +584,7 @@
     <string name="error_proxy_host_required">ပရောက်ဆီ host ကို ထည့်ပါ</string>
     <string name="error_proxy_port_invalid">1 မှ 65535 အတွင်း port ကို ထည့်ပါ</string>
     <string name="error_unsupported_codec">%1$s streams ကို မပံ့ပိုးပါ</string>
-    <string name="error_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ — ဌာနသည် အော့ဖ်လိုင်းဖြစ်နိုင်သည်</string>
+    <string name="error_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ၊ ဌာနသည် အော့ဖ်လိုင်းဖြစ်နိုင်သည်</string>
     <string name="error_station_geoblocked">ဆာဗာက ဝင်ရောက်ခွင့်ကို ငြင်းပယ်ခဲ့သည်၊ သင့်ဒေသ သို့မဟုတ် ထွက်ပေါက် node ကြောင့် ဖြစ်နိုင်သည်</string>
     <string name="error_station_gone">ဆာဗာက ဤ stream ကို ယခု ရှာမတွေ့ပါ</string>
     <string name="error_station_auth_required">ဌာနသည် အထောက်အထား စိစစ်ခြင်း လိုအပ်သည်</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">အသံဖမ်း</string>
     <string name="cd_play_pause">ဖွင့်/ခေတ္တရပ်</string>
     <string name="cd_volume">အသံ</string>
-    <string name="cd_tor_status_icon">Tor အခြေအနေ အိုင်ကွန်</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">ဖွင့်</string>
     <string name="cd_more_options">နောက်ထပ် ရွေးချယ်စရာများ</string>
     <string name="cd_tor_status">Tor အခြေအနေ</string>
     <string name="cd_bandwidth_icon">bandwidth အိုင်ကွန်</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Tor နှင့် I2P မှတစ်ဆင့် အမည်ဝှက် ရေဒီယိုဘူတာများ</string>
     <string name="browse_tor_stations">Tor ဘူတာများ</string>
     <string name="button_add">ထည့်ရန်</string>
-    <string name="custom_proxy_blocked_snackbar">ဒေတာ ပေါက်ကြားမှု မရှိပါ — သီးခံများကို ပိတ်ဆို့ထားသည်။ အောက်တွင် သင့်ပရောက်ဆီကို စီစဉ်ပါ။</string>
     <string name="custom_proxy_status_proxy_required">ပရောက်ဆီ လိုအပ်သည်</string>
     <string name="custom_proxy_status_proxy_required_description">ပရောက်ဆီ စီစဉ်ပြီးသည်အထိ သီးခံများကို ပိတ်ဆို့ထားသည်။ စီစဉ်ရန် တို့ပါ။</string>
     <string name="custom_proxy_status_proxy_required_detail">စီစဉ်ပြီးသည်အထိ သီးခံများ ပိတ်ဆို့ထား</string>
@@ -742,7 +693,6 @@
     <string name="button_close">ပိတ်ရန်</string>
     <string name="button_got_it">ရပါပြီ</string>
     <string name="cd_drag_handle">အစီအစဉ်ပြန်စီရန် ဆွဲပါ</string>
-    <string name="cd_sleep_timer_countdown">အိပ်စက် အချိန်တိုင်း လုပ်ဆောင်နေသည်။ ပယ်ဖျက်ရန် တို့ပါ။</string>
     <string name="custom_order_hint_message">ဤနေရာတွင် သင်စီစဉ်ထားသည့် အစီအစဉ်အတိုင်း ရေဒီယိုလိုင်းများ ဖွင့်ပေးပြီး အကြောင်းကြားချက်၊ လော့ခ်ချထားသည့် မျက်နှာပြင်နှင့် Android Auto မှ ၎င်းတို့ကို ကျော်နိုင်သည်။ ရွှေ့ရန် ရေဒီယိုလိုင်းတစ်ခုကို နှိပ်ထားပါ — သို့မဟုတ် ဆွဲကိုင်ကို ဆွဲပါ။ သင့်အစီအစဉ်ကို အလိုအလျောက် သိမ်းဆည်းပါသည်။</string>
     <string name="custom_order_hint_title">စိတ်ကြိုက် တန်းစီ</string>
     <string name="error_import_image_failed">ပုံကို တင်သွင်း၍မရပါ</string>

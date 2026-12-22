@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Bibliothek</string>
-    <string name="tab_now_playing">Läuft gerade</string>
     <string name="tab_settings">Einstellungen</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">Alle Streams über Tor leiten. Verbindet nicht ohne Tor.</string>
     <string name="settings_force_tor_except_i2p">Tor erzwingen außer I2P</string>
     <string name="settings_force_tor_except_i2p_description">Clearnet über Tor leiten, I2P-Streams direkt zum I2P-Proxy.</string>
-    <string name="settings_tor_info">Erfordert InviZible Pro (kostenlos im Play Store oder F-Droid). Tippen Sie auf das Tor-Symbol in der Symbolleiste für schnellen Zugriff.\n\nErzwingungsmodi blockieren Verbindungen, wenn Tor nicht verfügbar ist.</string>
+    <string name="settings_tor_info">Erfordert InviZible Pro (kostenlos im Play Store oder F-Droid). Tippen Sie auf die Zeile oben am Bildschirm, um Tor zu starten oder zu stoppen.\n\nErzwingungsmodi blockieren Verbindungen, wenn Tor nicht verfügbar ist.</string>
     <string name="settings_tor_privacy_notice">Datenschutz: Ohne aktiviertes Tor erzwingen verbinden sich Clearnet-Sender und Bilder direkt mit dem Internet. Aufnahmen verwenden dieselbe Verbindung wie der Stream.</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">Adresse kopieren</string>
 
     
-    <string name="tor_connection_details">Verbindungsdetails</string>
-    <string name="tor_proxy_host">Proxy-Host</string>
-    <string name="tor_socks_port">SOCKS-Port</string>
-    <string name="tor_what_is_invizible">Was ist InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro bietet Tor, DNSCrypt und I2P in einer App. Gehen Sie zu Einstellungen → Schnellstart → aktivieren Sie \"Proxy-Modus\", dann starten Sie Tor.</string>
-    <string name="tor_connect">Mit Tor verbinden</string>
-    <string name="tor_open_invizible">InviZible Pro öffnen</string>
 
     
-    <string name="tor_status_connecting">Verbinden...</string>
-    <string name="tor_status_connected">Tor verbunden</string>
     <string name="tor_status_disconnected">Tor getrennt</string>
-    <string name="tor_status_off">Tor aus</string>
-    <string name="tor_status_error">Tor-Fehler</string>
     <string name="tor_status_leak_warning">Leak-Warnung</string>
-    <string name="tor_status_install_invizible">InviZible Pro installieren</string>
 
     
-    <string name="tor_status_off_description">Tor ist getrennt. Tippen zum Verbinden.</string>
-    <string name="tor_status_connecting_description">Tor verbindet...</string>
-    <string name="tor_status_connected_description">Tor ist verbunden. Tippen für Details.</string>
-    <string name="tor_status_connected_force_description">Tor ist verbunden (Zwangsmodus). Tippen für Details.</string>
-    <string name="tor_status_error_description">Tor-Verbindung fehlgeschlagen. Tippen zum Wiederholen.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro ist nicht installiert. Tippen zum Installieren.</string>
     <string name="tor_status_leak_warning_description">Tor-Zwangsmodus ist aktiviert, aber nicht verbunden. Privatsphäre könnte gefährdet sein.</string>
-
-    <string name="tor_status_tor_required">Tor erforderlich</string>
-    <string name="tor_status_tor_required_description">Streams sind blockiert, bis Tor sich wieder verbindet. Tippen zum Erneut verbinden.</string>
-    <string name="tor_control_title_blocked">Streams blockiert</string>
-    <string name="tor_control_subtitle_blocked">Tor-Zwang ist aktiv. Streams, Suchen und Logos, die Tor benötigen, bleiben blockiert, bis Tor verbunden ist oder Sie den Tor-Zwang in den Einstellungen ausschalten. Es sind keine Daten durchgesickert.</string>
 
     <string name="tor_status_connecting_message">Verbinde mit Tor...</string>
     <string name="tor_status_connected_message">Über Tor verbunden</string>
-    <string name="tor_control_title_stopped">Tor getrennt</string>
-    <string name="tor_control_subtitle_stopped">Tippen Sie auf Verbinden, um anonym über Tor zu surfen</string>
-    <string name="tor_control_subtitle_connecting">Stelle sichere Verbindung über InviZible Pro her</string>
-    <string name="tor_control_title_connecting">Verbinde mit Tor...</string>
-    <string name="tor_control_title_connected">Mit Tor verbunden</string>
-    <string name="tor_control_title_connected_force">Mit Tor verbunden (Zwangsmodus)</string>
-    <string name="tor_control_subtitle_connected">Onion-Streams sind jetzt verfügbar. Verwenden Sie den Zwangsmodus, um allen Datenverkehr über Tor zu leiten.</string>
-    <string name="tor_control_subtitle_connected_force">Über InviZible Pro trennen oder Tor-Zwang in Einstellungen deaktivieren</string>
-    <string name="tor_control_title_error">Verbindung fehlgeschlagen</string>
-    <string name="tor_control_subtitle_error">Konnte nicht mit Tor-Netzwerk verbinden</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro erforderlich</string>
-    <string name="tor_control_subtitle_invizible_required">InviZible Pro installieren, um mit dem Tor-Netzwerk zu verbinden</string>
-    <string name="tor_control_button_connecting">Verbinden...</string>
-    <string name="tor_control_button_disconnect">Trennen</string>
-    <string name="tor_control_button_cancel">Abbrechen</string>
-    <string name="tor_control_button_retry">Verbindung wiederholen</string>
-    <string name="tor_control_button_install">InviZible Pro installieren</string>
     <string name="tor_control_button_install_lite">InviZible Lite installieren</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro öffnen</string>
-    <string name="tor_control_button_open_app">%s öffnen</string>
-    <string name="tor_control_button_force_settings">Einstellungen zum Tor-Zwang</string>
-
 
     
     <string name="add_edit_tor_info">Integriertes Tor wird verwendet - keine Proxy-Konfiguration erforderlich</string>
@@ -621,7 +576,7 @@
     <string name="error_proxy_host_required">Geben Sie den Proxy-Host ein</string>
     <string name="error_proxy_port_invalid">Geben Sie einen Port von 1 bis 65535 ein</string>
     <string name="error_unsupported_codec">%1$s-Streams werden nicht unterstützt</string>
-    <string name="error_playlist_unreadable">Playlist konnte nicht gelesen werden – Sender möglicherweise offline</string>
+    <string name="error_playlist_unreadable">Playlist konnte nicht gelesen werden, Sender möglicherweise offline</string>
     <string name="error_station_geoblocked">Der Server verweigert den Zugriff, möglicherweise wegen Ihrer Region oder des Exit-Nodes</string>
     <string name="error_station_gone">Der Server findet diesen Stream gerade nicht</string>
     <string name="error_station_auth_required">Sender erfordert Authentifizierung</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">Aufnehmen</string>
     <string name="cd_play_pause">Wiedergabe/Pause</string>
     <string name="cd_volume">Lautstärke</string>
-    <string name="cd_tor_status_icon">Tor-Status-Symbol</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Öffnen</string>
     <string name="cd_more_options">Weitere Optionen</string>
     <string name="cd_tor_status">Tor-Status</string>
     <string name="cd_bandwidth_icon">Bandbreiten-Symbol</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Anonyme Radiosender über Tor und I2P</string>
     <string name="browse_tor_stations">Tor-Sender</string>
     <string name="button_add">Hinzufügen</string>
-    <string name="custom_proxy_blocked_snackbar">Keine Daten durchgesickert — Streams sind blockiert. Konfigurieren Sie Ihren Proxy unten.</string>
     <string name="custom_proxy_status_proxy_required">Proxy erforderlich</string>
     <string name="custom_proxy_status_proxy_required_description">Streams sind blockiert, bis der Proxy konfiguriert ist. Tippen Sie zum Konfigurieren.</string>
     <string name="custom_proxy_status_proxy_required_detail">Streams blockiert bis zur Konfiguration</string>
@@ -742,7 +693,6 @@
     <string name="button_close">Schließen</string>
     <string name="button_got_it">Verstanden</string>
     <string name="cd_drag_handle">Zum Neuordnen ziehen</string>
-    <string name="cd_sleep_timer_countdown">Sleep-Timer läuft. Zum Abbrechen tippen.</string>
     <string name="custom_order_hint_message">Sender werden in der Reihenfolge abgespielt, die Sie hier festlegen, und Sie können über die Benachrichtigung, den Sperrbildschirm und Android Auto durch sie springen. Halten Sie einen Sender gedrückt — oder ziehen Sie am Griff — um ihn zu verschieben. Ihre Reihenfolge wird automatisch gespeichert.</string>
     <string name="custom_order_hint_title">Eigene Warteschlange</string>
     <string name="error_import_image_failed">Bild konnte nicht importiert werden</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">ライブラリ</string>
-    <string name="tab_now_playing">再生中</string>
     <string name="tab_settings">設定</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">すべてのストリームをTor経由でルーティング。Torなしでは接続しません。</string>
     <string name="settings_force_tor_except_i2p">I2P以外にTorを強制</string>
     <string name="settings_force_tor_except_i2p_description">clearnetをTor経由でルーティング、I2PストリームはI2Pプロキシに直接接続。</string>
-    <string name="settings_tor_info">InviZible Proが必要です（Play StoreまたはF-Droidから無料）。ツールバーのTorアイコンをタップして素早くアクセスできます。\n\n強制モードは、Torが利用できない場合に接続をブロックします。</string>
+    <string name="settings_tor_info">InviZible Proが必要です（Play StoreまたはF-Droidから無料）。画面上部の行をタップすると、Tor を開始または停止できます。\n\n強制モードは、Torが利用できない場合に接続をブロックします。</string>
     <string name="settings_tor_privacy_notice">プライバシー：Tor強制が無効の場合、clearnetステーションと画像はインターネットに直接接続されます。録音はストリームと同じ接続を使用します。</string>
 
     
@@ -285,60 +284,17 @@
     <string name="settings_copy_address">アドレスをコピー</string>
 
     
-    <string name="tor_connection_details">接続の詳細</string>
-    <string name="tor_proxy_host">プロキシホスト</string>
-    <string name="tor_socks_port">SOCKSポート</string>
-    <string name="tor_what_is_invizible">InviZible Proとは？</string>
-    <string name="tor_invizible_description">InviZible ProはTor、DNSCrypt、I2Pを提供する強力なプライバシーアプリです。使用するには、設定 → クイックスタートに移動し、「プロキシモード」を有効にしてから、Torを起動してください。</string>
-    <string name="tor_connect">Torに接続</string>
-    <string name="tor_open_invizible">InviZible Proを開く</string>
 
     
-    <string name="tor_status_connecting">接続中...</string>
-    <string name="tor_status_connected">Tor接続済み</string>
     <string name="tor_status_disconnected">Tor切断済み</string>
-    <string name="tor_status_off">Torオフ</string>
-    <string name="tor_status_error">Torエラー</string>
     <string name="tor_status_leak_warning">リーク警告</string>
-    <string name="tor_status_install_invizible">InviZible Proをインストール</string>
 
     
-    <string name="tor_status_off_description">Torが切断されています。タップして接続します。</string>
-    <string name="tor_status_connecting_description">Tor接続中...</string>
-    <string name="tor_status_connected_description">Torが接続されています。タップして詳細を表示します。</string>
-    <string name="tor_status_connected_force_description">Torが接続されています（強制モード）。タップして詳細を表示します。</string>
-    <string name="tor_status_error_description">Tor接続に失敗しました。タップして再試行します。</string>
-    <string name="tor_status_install_invizible_description">InviZible Proがインストールされていません。タップしてインストールします。</string>
     <string name="tor_status_leak_warning_description">強制Torモードが有効ですが接続されていません。プライバシーが危険にさらされている可能性があります。</string>
-
-    <string name="tor_status_tor_required">Torが必要です</string>
-    <string name="tor_status_tor_required_description">Torが再接続するまでストリームはブロックされています。タップして再接続します。</string>
-    <string name="tor_control_title_blocked">ストリームがブロックされています</string>
-    <string name="tor_control_subtitle_blocked">強制Torがオンです。Torが必要なストリーム、検索、ロゴは、Torが接続されるか、設定で強制Torをオフにするまでブロックされます。データは漏洩していません。</string>
 
     <string name="tor_status_connecting_message">Torに接続中...</string>
     <string name="tor_status_connected_message">Tor経由で接続済み</string>
-    <string name="tor_control_title_stopped">Tor切断済み</string>
-    <string name="tor_control_subtitle_stopped">接続をタップしてTor経由で匿名ブラウジング</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro経由で安全な接続を確立中</string>
-    <string name="tor_control_title_connecting">Torに接続中...</string>
-    <string name="tor_control_title_connected">Torに接続済み</string>
-    <string name="tor_control_title_connected_force">Torに接続済み（強制モード）</string>
-    <string name="tor_control_subtitle_connected">Onionストリームが利用可能になりました。すべてのトラフィックをTor経由にするには強制モードを使用してください。</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro経由で切断するか、設定で強制Torを無効にしてください</string>
-    <string name="tor_control_title_error">接続失敗</string>
-    <string name="tor_control_subtitle_error">Torネットワークに接続できませんでした</string>
-    <string name="tor_control_title_invizible_required">InviZible Proが必要</string>
-    <string name="tor_control_subtitle_invizible_required">Torネットワークに接続するにはInviZible Proをインストールしてください</string>
-    <string name="tor_control_button_connecting">接続中...</string>
-    <string name="tor_control_button_disconnect">切断</string>
-    <string name="tor_control_button_cancel">キャンセル</string>
-    <string name="tor_control_button_retry">再接続</string>
-    <string name="tor_control_button_install">InviZible Proをインストール</string>
     <string name="tor_control_button_install_lite">InviZible Liteをインストール</string>
-    <string name="tor_control_button_open_invizible">InviZible Proを開く</string>
-    <string name="tor_control_button_open_app">%sを開く</string>
-    <string name="tor_control_button_force_settings">強制Torの設定</string>
 
     
     <string name="add_edit_tor_info">埋め込みTorを使用 - プロキシ設定は不要</string>
@@ -628,7 +584,7 @@
     <string name="error_proxy_host_required">プロキシのホストを入力してください</string>
     <string name="error_proxy_port_invalid">1～65535のポートを入力してください</string>
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
-    <string name="error_playlist_unreadable">プレイリストを読み取れません — ステーションがオフラインの可能性があります</string>
+    <string name="error_playlist_unreadable">プレイリストを読み取れません。ステーションがオフラインの可能性があります</string>
     <string name="error_station_geoblocked">サーバーがアクセスを拒否しました。お住まいの地域または出口ノードが原因かもしれません</string>
     <string name="error_station_gone">サーバーは現在このストリームを見つけられません</string>
     <string name="error_station_auth_required">ステーションには認証が必要です</string>
@@ -645,9 +601,6 @@
     <string name="cd_record">録音</string>
     <string name="cd_play_pause">再生/一時停止</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_tor_status_icon">Tor ステータスアイコン</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">開く</string>
     <string name="cd_more_options">その他のオプション</string>
     <string name="cd_tor_status">Tor ステータス</string>
     <string name="cd_bandwidth_icon">帯域幅アイコン</string>
@@ -659,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">TorとI2P経由の匿名ラジオ局</string>
     <string name="browse_tor_stations">Torステーション</string>
     <string name="button_add">追加</string>
-    <string name="custom_proxy_blocked_snackbar">データ漏洩なし — ストリームはブロックされています。以下でプロキシを設定してください。</string>
     <string name="custom_proxy_status_proxy_required">プロキシが必要</string>
     <string name="custom_proxy_status_proxy_required_description">プロキシが設定されるまでストリームはブロックされます。タップして設定してください。</string>
     <string name="custom_proxy_status_proxy_required_detail">設定されるまでストリームはブロック</string>
@@ -741,7 +693,6 @@
     <string name="button_close">閉じる</string>
     <string name="button_got_it">OK</string>
     <string name="cd_drag_handle">ドラッグして並べ替え</string>
-    <string name="cd_sleep_timer_countdown">スリープタイマー作動中。タップしてキャンセル。</string>
     <string name="custom_order_hint_message">ステーションはここで並べた順に再生され、通知・ロック画面・Android Auto からスキップできます。ステーションを長押し — またはグリップハンドルをドラッグ — して移動します。順序は自動的に保存されます。</string>
     <string name="custom_order_hint_title">カスタムキュー</string>
     <string name="error_import_image_failed">画像をインポートできませんでした</string>

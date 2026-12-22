@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Libreria</string>
-    <string name="tab_now_playing">In riproduzione</string>
     <string name="tab_settings">Impostazioni</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">Instrada tutti gli stream tramite Tor. Non si connetterà senza Tor.</string>
     <string name="settings_force_tor_except_i2p">Forza Tor eccetto I2P</string>
     <string name="settings_force_tor_except_i2p_description">Instrada clearnet tramite Tor, stream I2P direttamente al proxy I2P.</string>
-    <string name="settings_tor_info">Richiede InviZible Pro (gratuito su Play Store o F-Droid). Tocca l\'icona Tor nella barra degli strumenti per l\'accesso rapido.\n\nLe modalità forzate bloccano le connessioni quando Tor non è disponibile.</string>
+    <string name="settings_tor_info">Richiede InviZible Pro (gratuito su Play Store o F-Droid). Tocca la riga in cima allo schermo per avviare o fermare Tor.\n\nLe modalità forzate bloccano le connessioni quando Tor non è disponibile.</string>
     <string name="settings_tor_privacy_notice">Privacy: senza Forza Tor abilitato, le stazioni clearnet e le immagini si connettono direttamente a Internet. Le registrazioni utilizzano la stessa connessione dello stream.</string>
 
     
@@ -285,60 +284,17 @@
     <string name="settings_copy_address">Copia indirizzo</string>
 
     
-    <string name="tor_connection_details">Dettagli connessione</string>
-    <string name="tor_proxy_host">Host proxy</string>
-    <string name="tor_socks_port">Porta SOCKS</string>
-    <string name="tor_what_is_invizible">Cos\'è InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro fornisce Tor, DNSCrypt e I2P in un\'unica app. Vai su Impostazioni → Avvio rapido → abilita \"Modalità proxy\", poi avvia Tor.</string>
-    <string name="tor_connect">Connetti a Tor</string>
-    <string name="tor_open_invizible">Apri InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Connessione in corso...</string>
-    <string name="tor_status_connected">Tor connesso</string>
     <string name="tor_status_disconnected">Tor disconnesso</string>
-    <string name="tor_status_off">Tor disattivato</string>
-    <string name="tor_status_error">Errore Tor</string>
     <string name="tor_status_leak_warning">Avviso fuga</string>
-    <string name="tor_status_install_invizible">Installa InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor è disconnesso. Tocca per connetterti.</string>
-    <string name="tor_status_connecting_description">Tor si sta connettendo...</string>
-    <string name="tor_status_connected_description">Tor è connesso. Tocca per visualizzare i dettagli.</string>
-    <string name="tor_status_connected_force_description">Tor è connesso (Modalità Forzata). Tocca per visualizzare i dettagli.</string>
-    <string name="tor_status_error_description">Connessione Tor non riuscita. Tocca per riprovare.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro non è installato. Tocca per installare.</string>
     <string name="tor_status_leak_warning_description">La modalità Tor forzata è abilitata ma non connessa. La privacy potrebbe essere compromessa.</string>
-
-    <string name="tor_status_tor_required">Tor richiesto</string>
-    <string name="tor_status_tor_required_description">Gli stream sono bloccati fino a quando Tor non si riconnette. Tocca per riconnetterti.</string>
-    <string name="tor_control_title_blocked">Stream bloccati</string>
-    <string name="tor_control_subtitle_blocked">Forza Tor è attivo. Stream, ricerche e loghi che richiedono Tor restano bloccati finché Tor non si connette o non disattivi Forza Tor nelle impostazioni. Nessun dato è trapelato.</string>
 
     <string name="tor_status_connecting_message">Connessione a Tor...</string>
     <string name="tor_status_connected_message">Connesso tramite Tor</string>
-    <string name="tor_control_title_stopped">Tor disconnesso</string>
-    <string name="tor_control_subtitle_stopped">Tocca Connetti per navigare anonimamente tramite Tor</string>
-    <string name="tor_control_subtitle_connecting">Stabilimento connessione sicura tramite InviZible Pro</string>
-    <string name="tor_control_title_connecting">Connessione a Tor...</string>
-    <string name="tor_control_title_connected">Connesso a Tor</string>
-    <string name="tor_control_title_connected_force">Connesso a Tor (modalità forzata)</string>
-    <string name="tor_control_subtitle_connected">Gli stream Onion sono ora disponibili. Usa la Modalità Forzata per instradare tutto il traffico attraverso Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Disconnetti tramite InviZible Pro o disabilita Forza Tor nelle impostazioni</string>
-    <string name="tor_control_title_error">Connessione fallita</string>
-    <string name="tor_control_subtitle_error">Impossibile connettersi alla rete Tor</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro richiesto</string>
-    <string name="tor_control_subtitle_invizible_required">Installa InviZible Pro per connetterti alla rete Tor</string>
-    <string name="tor_control_button_connecting">Connessione in corso...</string>
-    <string name="tor_control_button_disconnect">Disconnetti</string>
-    <string name="tor_control_button_cancel">Annulla</string>
-    <string name="tor_control_button_retry">Riprova connessione</string>
-    <string name="tor_control_button_install">Installa InviZible Pro</string>
     <string name="tor_control_button_install_lite">Installa InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Apri InviZible Pro</string>
-    <string name="tor_control_button_open_app">Apri %s</string>
-    <string name="tor_control_button_force_settings">Impostazioni di Forza Tor</string>
 
     
     <string name="add_edit_tor_info">Utilizzo di Tor integrato - nessuna configurazione proxy necessaria</string>
@@ -628,7 +584,7 @@
     <string name="error_proxy_host_required">Inserisci l\'host del proxy</string>
     <string name="error_proxy_port_invalid">Inserisci una porta da 1 a 65535</string>
     <string name="error_unsupported_codec">I flussi %1$s non sono supportati</string>
-    <string name="error_playlist_unreadable">Impossibile leggere la playlist — la stazione potrebbe essere offline</string>
+    <string name="error_playlist_unreadable">Impossibile leggere la playlist, la stazione potrebbe essere offline</string>
     <string name="error_station_geoblocked">Il server ha rifiutato l\'accesso, forse a causa della tua regione o del nodo di uscita</string>
     <string name="error_station_gone">Al momento il server non trova questo flusso</string>
     <string name="error_station_auth_required">La stazione richiede l\'autenticazione</string>
@@ -645,9 +601,6 @@
     <string name="cd_record">Registra</string>
     <string name="cd_play_pause">Riproduci/Pausa</string>
     <string name="cd_volume">Volume</string>
-    <string name="cd_tor_status_icon">Icona stato Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Apri</string>
     <string name="cd_more_options">Altre opzioni</string>
     <string name="cd_tor_status">Stato Tor</string>
     <string name="cd_bandwidth_icon">Icona banda</string>
@@ -659,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Stazioni radio anonime tramite Tor e I2P</string>
     <string name="browse_tor_stations">Stazioni Tor</string>
     <string name="button_add">Aggiungi</string>
-    <string name="custom_proxy_blocked_snackbar">Nessuna perdita di dati — i flussi sono bloccati. Configura il tuo proxy qui sotto.</string>
     <string name="custom_proxy_status_proxy_required">Proxy Richiesto</string>
     <string name="custom_proxy_status_proxy_required_description">I flussi sono bloccati fino alla configurazione del proxy. Tocca per configurare.</string>
     <string name="custom_proxy_status_proxy_required_detail">Flussi bloccati fino alla configurazione</string>
@@ -741,7 +693,6 @@
     <string name="button_close">Chiudi</string>
     <string name="button_got_it">Ho capito</string>
     <string name="cd_drag_handle">Trascina per riordinare</string>
-    <string name="cd_sleep_timer_countdown">Timer di spegnimento attivo. Tocca per annullare.</string>
     <string name="custom_order_hint_message">Le stazioni vengono riprodotte nell\'ordine che imposti qui e puoi scorrerle dalla notifica, dalla schermata di blocco e da Android Auto. Tieni premuta una stazione — o trascina la maniglia — per spostarla. Il tuo ordine viene salvato automaticamente.</string>
     <string name="custom_order_hint_title">Coda personalizzata</string>
     <string name="error_import_image_failed">Impossibile importare l\'immagine</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Thư viện</string>
-    <string name="tab_now_playing">Đang phát</string>
     <string name="tab_settings">Cài đặt</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">Định tuyến tất cả luồng qua Tor. Không kết nối nếu không có Tor.</string>
     <string name="settings_force_tor_except_i2p">Bắt buộc Tor trừ I2P</string>
     <string name="settings_force_tor_except_i2p_description">Định tuyến clearnet qua Tor, luồng I2P trực tiếp đến proxy I2P.</string>
-    <string name="settings_tor_info">Yêu cầu InviZible Pro (miễn phí từ Play Store hoặc F-Droid). Nhấn vào biểu tượng Tor trên thanh công cụ để truy cập nhanh.\n\nChế độ bắt buộc chặn kết nối khi Tor không khả dụng.</string>
+    <string name="settings_tor_info">Yêu cầu InviZible Pro (miễn phí từ Play Store hoặc F-Droid). Nhấn vào dòng ở đầu màn hình để khởi động hoặc dừng Tor.\n\nChế độ bắt buộc chặn kết nối khi Tor không khả dụng.</string>
     <string name="settings_tor_privacy_notice">Quyền riêng tư: Nếu không bật Bắt buộc Tor, các trạm clearnet và hình ảnh sẽ kết nối trực tiếp với internet. Các bản ghi âm sử dụng cùng kết nối với luồng.</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">Sao chép địa chỉ</string>
 
     
-    <string name="tor_connection_details">Chi tiết kết nối</string>
-    <string name="tor_proxy_host">Máy chủ proxy</string>
-    <string name="tor_socks_port">Cổng SOCKS</string>
-    <string name="tor_what_is_invizible">InviZible Pro là gì?</string>
-    <string name="tor_invizible_description">InviZible Pro cung cấp Tor, DNSCrypt và I2P. Để sử dụng Tor: mở InviZible Pro, vào Cài đặt → Khởi động nhanh → bật \"Chế độ proxy\", sau đó khởi động Tor.</string>
-    <string name="tor_connect">Kết nối với Tor</string>
-    <string name="tor_open_invizible">Mở InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Đang kết nối...</string>
-    <string name="tor_status_connected">Tor đã kết nối</string>
     <string name="tor_status_disconnected">Tor đã ngắt kết nối</string>
-    <string name="tor_status_off">Tor tắt</string>
-    <string name="tor_status_error">Lỗi Tor</string>
     <string name="tor_status_leak_warning">Cảnh báo rò rỉ</string>
-    <string name="tor_status_install_invizible">Cài đặt InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor đã ngắt kết nối. Nhấn để kết nối.</string>
-    <string name="tor_status_connecting_description">Tor đang kết nối...</string>
-    <string name="tor_status_connected_description">Tor đã kết nối. Nhấn để xem chi tiết.</string>
-    <string name="tor_status_connected_force_description">Tor đã kết nối (Chế độ Bắt buộc). Nhấn để xem chi tiết.</string>
-    <string name="tor_status_error_description">Kết nối Tor thất bại. Nhấn để thử lại.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro chưa được cài đặt. Nhấn để cài đặt.</string>
     <string name="tor_status_leak_warning_description">Chế độ Tor bắt buộc đã bật nhưng chưa kết nối. Quyền riêng tư có thể bị ảnh hưởng.</string>
-
-    <string name="tor_status_tor_required">Yêu cầu Tor</string>
-    <string name="tor_status_tor_required_description">Các luồng bị chặn cho đến khi Tor kết nối lại. Nhấn để kết nối lại.</string>
-    <string name="tor_control_title_blocked">Các luồng bị chặn</string>
-    <string name="tor_control_subtitle_blocked">Bắt buộc Tor đang bật. Các luồng, lượt tìm kiếm và logo cần Tor vẫn bị chặn cho đến khi Tor kết nối hoặc bạn tắt Bắt buộc Tor trong cài đặt. Không có dữ liệu nào bị rò rỉ.</string>
 
     <string name="tor_status_connecting_message">Đang kết nối với Tor...</string>
     <string name="tor_status_connected_message">Đã kết nối qua Tor</string>
-    <string name="tor_control_title_stopped">Tor đã ngắt kết nối</string>
-    <string name="tor_control_subtitle_stopped">Nhấn Kết nối để duyệt ẩn danh qua Tor</string>
-    <string name="tor_control_subtitle_connecting">Đang thiết lập kết nối an toàn qua InviZible Pro</string>
-    <string name="tor_control_title_connecting">Đang kết nối với Tor...</string>
-    <string name="tor_control_title_connected">Đã kết nối với Tor</string>
-    <string name="tor_control_title_connected_force">Đã kết nối với Tor (Chế độ bắt buộc)</string>
-    <string name="tor_control_subtitle_connected">Các luồng Onion hiện đã có sẵn. Sử dụng Chế độ Bắt buộc để định tuyến tất cả lưu lượng qua Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Ngắt kết nối qua InviZible Pro hoặc tắt Bắt buộc Tor trong cài đặt</string>
-    <string name="tor_control_title_error">Kết nối thất bại</string>
-    <string name="tor_control_subtitle_error">Không thể kết nối với mạng Tor</string>
-    <string name="tor_control_title_invizible_required">Yêu cầu InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">Cài đặt InviZible Pro để kết nối với mạng Tor</string>
-    <string name="tor_control_button_connecting">Đang kết nối...</string>
-    <string name="tor_control_button_disconnect">Ngắt kết nối</string>
-    <string name="tor_control_button_cancel">Hủy</string>
-    <string name="tor_control_button_retry">Thử lại kết nối</string>
-    <string name="tor_control_button_install">Cài đặt InviZible Pro</string>
     <string name="tor_control_button_install_lite">Cài đặt InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Mở InviZible Pro</string>
-    <string name="tor_control_button_open_app">Mở %s</string>
-    <string name="tor_control_button_force_settings">Cài đặt Bắt buộc Tor</string>
-
 
     
     <string name="add_edit_tor_info">Sử dụng Tor nhúng - không cần cấu hình proxy</string>
@@ -629,7 +584,7 @@
     <string name="error_proxy_host_required">Nhập máy chủ proxy</string>
     <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
-    <string name="error_playlist_unreadable">Không thể đọc danh sách phát — đài có thể đang ngoại tuyến</string>
+    <string name="error_playlist_unreadable">Không thể đọc danh sách phát, đài có thể đang ngoại tuyến</string>
     <string name="error_station_geoblocked">Máy chủ từ chối truy cập, có thể do khu vực của bạn hoặc nút thoát</string>
     <string name="error_station_gone">Hiện máy chủ không tìm thấy luồng phát này</string>
     <string name="error_station_auth_required">Đài yêu cầu xác thực</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">Ghi âm</string>
     <string name="cd_play_pause">Phát/Tạm dừng</string>
     <string name="cd_volume">Âm lượng</string>
-    <string name="cd_tor_status_icon">Biểu tượng trạng thái Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Mở</string>
     <string name="cd_more_options">Tùy chọn khác</string>
     <string name="cd_tor_status">Trạng thái Tor</string>
     <string name="cd_bandwidth_icon">Biểu tượng băng thông</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Đài radio ẩn danh qua Tor và I2P</string>
     <string name="browse_tor_stations">Đài Tor</string>
     <string name="button_add">Thêm</string>
-    <string name="custom_proxy_blocked_snackbar">Không có dữ liệu bị rò rỉ — các luồng đã bị chặn. Cấu hình proxy của bạn bên dưới.</string>
     <string name="custom_proxy_status_proxy_required">Yêu Cầu Proxy</string>
     <string name="custom_proxy_status_proxy_required_description">Các luồng bị chặn cho đến khi proxy được cấu hình. Nhấn để cấu hình.</string>
     <string name="custom_proxy_status_proxy_required_detail">Các luồng bị chặn cho đến khi cấu hình</string>
@@ -742,7 +693,6 @@
     <string name="button_close">Đóng</string>
     <string name="button_got_it">Đã hiểu</string>
     <string name="cd_drag_handle">Kéo để sắp xếp lại</string>
-    <string name="cd_sleep_timer_countdown">Hẹn giờ ngủ đang chạy. Nhấn để hủy.</string>
     <string name="custom_order_hint_message">Các đài phát theo thứ tự bạn sắp xếp ở đây và bạn có thể chuyển qua lại giữa chúng từ thông báo, màn hình khóa và Android Auto. Nhấn giữ một đài — hoặc kéo tay cầm — để di chuyển. Thứ tự của bạn được lưu tự động.</string>
     <string name="custom_order_hint_title">Hàng đợi tùy chỉnh</string>
     <string name="error_import_image_failed">Không thể nhập hình ảnh</string>

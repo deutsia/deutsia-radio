@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">资料库</string>
-    <string name="tab_now_playing">正在播放</string>
     <string name="tab_settings">设置</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">通过 Tor 路由所有流。没有 Tor 不会连接。</string>
     <string name="settings_force_tor_except_i2p">强制 Tor（I2P 除外）</string>
     <string name="settings_force_tor_except_i2p_description">明网通过 Tor 路由，I2P 流直接连接到 I2P 代理。</string>
-    <string name="settings_tor_info">需要 InviZible Pro（可从 Play Store 或 F-Droid 免费获取）。点击工具栏中的 Tor 图标以快速访问。\n\n强制模式会在 Tor 不可用时阻止连接。</string>
+    <string name="settings_tor_info">需要 InviZible Pro（可从 Play Store 或 F-Droid 免费获取）。点击屏幕顶部的线路栏可启动或停止 Tor。\n\n强制模式会在 Tor 不可用时阻止连接。</string>
     <string name="settings_tor_privacy_notice">隐私提示：未启用强制 Tor 时，明网电台和图片会直接连接到互联网。录制使用与流相同的连接。</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">复制地址</string>
 
     
-    <string name="tor_connection_details">连接详情</string>
-    <string name="tor_proxy_host">代理主机</string>
-    <string name="tor_socks_port">SOCKS 端口</string>
-    <string name="tor_what_is_invizible">什么是 InviZible Pro？</string>
-    <string name="tor_invizible_description">InviZible Pro 提供 Tor、DNSCrypt 和 I2P 功能。要启用代理模式：打开 InviZible Pro → 设置 → 快速启动 → 启用"代理模式"，然后启动 Tor。</string>
-    <string name="tor_connect">连接到 Tor</string>
-    <string name="tor_open_invizible">打开 InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">连接中...</string>
-    <string name="tor_status_connected">Tor已连接</string>
     <string name="tor_status_disconnected">Tor已断开</string>
-    <string name="tor_status_off">Tor已关闭</string>
-    <string name="tor_status_error">Tor错误</string>
     <string name="tor_status_leak_warning">泄漏警告</string>
-    <string name="tor_status_install_invizible">安装InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor已断开连接。点击以连接。</string>
-    <string name="tor_status_connecting_description">Tor正在连接...</string>
-    <string name="tor_status_connected_description">Tor已连接。点击查看详情。</string>
-    <string name="tor_status_connected_force_description">Tor已连接（强制模式）。点击查看详情。</string>
-    <string name="tor_status_error_description">Tor连接失败。点击重试。</string>
-    <string name="tor_status_install_invizible_description">未安装InviZible Pro。点击安装。</string>
     <string name="tor_status_leak_warning_description">强制Tor模式已启用但未连接。隐私可能受到威胁。</string>
-
-    <string name="tor_status_tor_required">需要Tor</string>
-    <string name="tor_status_tor_required_description">在Tor重新连接之前，流被阻止。点击以重新连接。</string>
-    <string name="tor_control_title_blocked">流已被阻止</string>
-    <string name="tor_control_subtitle_blocked">强制Tor已开启。需要Tor的流、搜索和台标会一直被阻止，直到Tor连接，或您在设置中关闭强制Tor。没有数据泄漏。</string>
 
     <string name="tor_status_connecting_message">正在连接到Tor...</string>
     <string name="tor_status_connected_message">已通过Tor连接</string>
-    <string name="tor_control_title_stopped">Tor已断开</string>
-    <string name="tor_control_subtitle_stopped">点击连接以通过Tor匿名浏览</string>
-    <string name="tor_control_subtitle_connecting">正在通过InviZible Pro建立安全连接</string>
-    <string name="tor_control_title_connecting">正在连接到Tor...</string>
-    <string name="tor_control_title_connected">已连接到Tor</string>
-    <string name="tor_control_title_connected_force">已连接到Tor（强制模式）</string>
-    <string name="tor_control_subtitle_connected">Onion流媒体现已可用。使用强制模式将所有流量通过Tor路由。</string>
-    <string name="tor_control_subtitle_connected_force">通过InviZible Pro断开连接或在设置中禁用强制Tor</string>
-    <string name="tor_control_title_error">连接失败</string>
-    <string name="tor_control_subtitle_error">无法连接到Tor网络</string>
-    <string name="tor_control_title_invizible_required">需要InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">安装InviZible Pro以连接到Tor网络</string>
-    <string name="tor_control_button_connecting">连接中...</string>
-    <string name="tor_control_button_disconnect">断开连接</string>
-    <string name="tor_control_button_cancel">取消</string>
-    <string name="tor_control_button_retry">重试连接</string>
-    <string name="tor_control_button_install">安装InviZible Pro</string>
     <string name="tor_control_button_install_lite">安装InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">打开InviZible Pro</string>
-    <string name="tor_control_button_open_app">打开 %s</string>
-    <string name="tor_control_button_force_settings">强制Tor设置</string>
-
 
     
     <string name="add_edit_tor_info">使用嵌入式 Tor - 无需配置代理</string>
@@ -629,7 +584,7 @@
     <string name="error_proxy_host_required">请输入代理主机</string>
     <string name="error_proxy_port_invalid">请输入 1 到 65535 之间的端口</string>
     <string name="error_unsupported_codec">不支持%1$s流</string>
-    <string name="error_playlist_unreadable">无法读取播放列表 — 电台可能离线</string>
+    <string name="error_playlist_unreadable">无法读取播放列表，电台可能离线</string>
     <string name="error_station_geoblocked">服务器拒绝访问，可能是由于您所在的地区或出口节点</string>
     <string name="error_station_gone">服务器目前找不到此音频流</string>
     <string name="error_station_auth_required">电台需要身份验证</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">录制</string>
     <string name="cd_play_pause">播放/暂停</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_tor_status_icon">Tor 状态图标</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">打开</string>
     <string name="cd_more_options">更多选项</string>
     <string name="cd_tor_status">Tor 状态</string>
     <string name="cd_bandwidth_icon">带宽图标</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">通过 Tor 和 I2P 的匿名广播电台</string>
     <string name="browse_tor_stations">Tor 电台</string>
     <string name="button_add">添加</string>
-    <string name="custom_proxy_blocked_snackbar">没有数据泄露 — 流已被阻止。请在下方配置您的代理。</string>
     <string name="custom_proxy_status_proxy_required">需要代理</string>
     <string name="custom_proxy_status_proxy_required_description">在配置代理之前流被阻止。点击以配置。</string>
     <string name="custom_proxy_status_proxy_required_detail">在配置之前流被阻止</string>
@@ -742,7 +693,6 @@
     <string name="button_close">关闭</string>
     <string name="button_got_it">知道了</string>
     <string name="cd_drag_handle">拖动以重新排序</string>
-    <string name="cd_sleep_timer_countdown">睡眠定时器运行中。点按以取消。</string>
     <string name="custom_order_hint_message">电台将按您在此处排列的顺序播放，您可以通过通知、锁屏和 Android Auto 在它们之间切换。长按电台 — 或拖动手柄 — 即可移动它。您的顺序会自动保存。</string>
     <string name="custom_order_hint_title">自定义队列</string>
     <string name="error_import_image_failed">无法导入图片</string>

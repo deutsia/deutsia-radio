@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">المكتبة</string>
-    <string name="tab_now_playing">قيد التشغيل</string>
     <string name="tab_settings">الإعدادات</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">توجيه جميع البث عبر Tor. لن يتصل بدون Tor.</string>
     <string name="settings_force_tor_except_i2p">فرض Tor باستثناء I2P</string>
     <string name="settings_force_tor_except_i2p_description">توجيه clearnet عبر Tor، وبث I2P مباشرة إلى وكيل I2P.</string>
-    <string name="settings_tor_info">يتطلب InviZible Pro (مجاني من Play Store أو F-Droid). انقر على أيقونة Tor في شريط الأدوات للوصول السريع.\n\nتحظر أوضاع الفرض الاتصالات عندما يكون Tor غير متوفر.</string>
+    <string name="settings_tor_info">يتطلب InviZible Pro (مجاني من Play Store أو F-Droid). انقر على السطر في أعلى الشاشة لتشغيل Tor أو إيقافه.\n\nتحظر أوضاع الفرض الاتصالات عندما يكون Tor غير متوفر.</string>
     <string name="settings_tor_privacy_notice">الخصوصية: بدون تفعيل فرض Tor، تتصل محطات clearnet والصور مباشرة بالإنترنت. تستخدم التسجيلات نفس الاتصال المستخدم للبث.</string>
 
     
@@ -285,60 +284,17 @@
     <string name="settings_copy_address">نسخ العنوان</string>
 
     
-    <string name="tor_connection_details">تفاصيل الاتصال</string>
-    <string name="tor_proxy_host">مضيف الوكيل</string>
-    <string name="tor_socks_port">منفذ SOCKS</string>
-    <string name="tor_what_is_invizible">ما هو InviZible Pro؟</string>
-    <string name="tor_invizible_description">يوفر InviZible Pro خدمات Tor و DNSCrypt و I2P. لاستخدام Tor: افتح InviZible Pro، انتقل إلى الإعدادات ← البدء السريع ← قم بتفعيل \"وضع البروكسي\"، ثم قم بتشغيل Tor.</string>
-    <string name="tor_connect">الاتصال بـ Tor</string>
-    <string name="tor_open_invizible">فتح InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">جارٍ الاتصال...</string>
-    <string name="tor_status_connected">متصل بـ Tor</string>
     <string name="tor_status_disconnected">تم قطع اتصال Tor</string>
-    <string name="tor_status_off">Tor متوقف</string>
-    <string name="tor_status_error">خطأ في Tor</string>
     <string name="tor_status_leak_warning">تحذير من التسرب</string>
-    <string name="tor_status_install_invizible">تثبيت InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">تم قطع اتصال Tor. انقر للاتصال.</string>
-    <string name="tor_status_connecting_description">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_status_connected_description">متصل بـ Tor. انقر لعرض التفاصيل.</string>
-    <string name="tor_status_connected_force_description">متصل بـ Tor (الوضع الإجباري). انقر لعرض التفاصيل.</string>
-    <string name="tor_status_error_description">فشل اتصال Tor. انقر لإعادة المحاولة.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro غير مثبت. انقر للتثبيت.</string>
     <string name="tor_status_leak_warning_description">تم تمكين وضع Tor الإجباري ولكن غير متصل. قد تكون الخصوصية معرضة للخطر.</string>
-
-    <string name="tor_status_tor_required">Tor مطلوب</string>
-    <string name="tor_status_tor_required_description">البث محظور حتى إعادة اتصال Tor. اضغط لإعادة الاتصال.</string>
-    <string name="tor_control_title_blocked">البث محظور</string>
-    <string name="tor_control_subtitle_blocked">وضع فرض Tor مفعّل. يظل البث وعمليات البحث والشعارات التي تحتاج إلى Tor محظورة حتى يتصل Tor أو توقف فرض Tor في الإعدادات. لم تتسرب أي بيانات.</string>
 
     <string name="tor_status_connecting_message">جارٍ الاتصال بـ Tor...</string>
     <string name="tor_status_connected_message">متصل عبر Tor</string>
-    <string name="tor_control_title_stopped">تم قطع اتصال Tor</string>
-    <string name="tor_control_subtitle_stopped">انقر على الاتصال للتصفح بشكل مجهول عبر Tor</string>
-    <string name="tor_control_subtitle_connecting">إنشاء اتصال آمن عبر InviZible Pro</string>
-    <string name="tor_control_title_connecting">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_control_title_connected">متصل بـ Tor</string>
-    <string name="tor_control_title_connected_force">متصل بـ Tor (وضع الإجبار)</string>
-    <string name="tor_control_subtitle_connected">بثوث Onion متاحة الآن. استخدم وضع الإجبار لتوجيه كل حركة المرور عبر Tor.</string>
-    <string name="tor_control_subtitle_connected_force">قطع الاتصال عبر InviZible Pro أو تعطيل فرض Tor في الإعدادات</string>
-    <string name="tor_control_title_error">فشل الاتصال</string>
-    <string name="tor_control_subtitle_error">تعذر الاتصال بشبكة Tor</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro مطلوب</string>
-    <string name="tor_control_subtitle_invizible_required">قم بتثبيت InviZible Pro للاتصال بشبكة Tor</string>
-    <string name="tor_control_button_connecting">جارٍ الاتصال...</string>
-    <string name="tor_control_button_disconnect">قطع الاتصال</string>
-    <string name="tor_control_button_cancel">إلغاء</string>
-    <string name="tor_control_button_retry">إعادة المحاولة</string>
-    <string name="tor_control_button_install">تثبيت InviZible Pro</string>
     <string name="tor_control_button_install_lite">تثبيت InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">فتح InviZible Pro</string>
-    <string name="tor_control_button_open_app">فتح %s</string>
-    <string name="tor_control_button_force_settings">إعدادات فرض Tor</string>
 
     
     <string name="add_edit_tor_info">استخدام Tor المضمن - لا حاجة لتكوين الوكيل</string>
@@ -628,7 +584,7 @@
     <string name="error_proxy_host_required">أدخل مضيف البروكسي</string>
     <string name="error_proxy_port_invalid">أدخل منفذًا من 1 إلى 65535</string>
     <string name="error_unsupported_codec">بث %1$s غير مدعوم</string>
-    <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل — قد تكون المحطة غير متصلة</string>
+    <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل، قد تكون المحطة غير متصلة</string>
     <string name="error_station_geoblocked">رفض الخادم الوصول، ربما بسبب منطقتك أو عقدة الخروج</string>
     <string name="error_station_gone">لا يجد الخادم هذا البث في الوقت الحالي</string>
     <string name="error_station_auth_required">المحطة تتطلب مصادقة</string>
@@ -645,9 +601,6 @@
     <string name="cd_record">تسجيل</string>
     <string name="cd_play_pause">تشغيل/إيقاف مؤقت</string>
     <string name="cd_volume">مستوى الصوت</string>
-    <string name="cd_tor_status_icon">أيقونة حالة Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">فتح</string>
     <string name="cd_more_options">خيارات أخرى</string>
     <string name="cd_tor_status">حالة Tor</string>
     <string name="cd_bandwidth_icon">أيقونة عرض النطاق</string>
@@ -659,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">محطات راديو مجهولة عبر Tor و I2P</string>
     <string name="browse_tor_stations">محطات Tor</string>
     <string name="button_add">إضافة</string>
-    <string name="custom_proxy_blocked_snackbar">لم تتسرب أي بيانات — البث محظور. قم بتكوين الوكيل أدناه.</string>
     <string name="custom_proxy_status_proxy_required">الوكيل مطلوب</string>
     <string name="custom_proxy_status_proxy_required_description">البث محظور حتى يتم تكوين الوكيل. اضغط للتكوين.</string>
     <string name="custom_proxy_status_proxy_required_detail">البث محظور حتى التكوين</string>
@@ -741,7 +693,6 @@
     <string name="button_close">إغلاق</string>
     <string name="button_got_it">حسناً</string>
     <string name="cd_drag_handle">اسحب لإعادة الترتيب</string>
-    <string name="cd_sleep_timer_countdown">مؤقت النوم قيد التشغيل. انقر للإلغاء.</string>
     <string name="custom_order_hint_message">تُشغَّل المحطات بالترتيب الذي ترتّبه هنا، ويمكنك التنقل بينها من الإشعار وشاشة القفل وAndroid Auto. اضغط مطوّلاً على محطة — أو اسحب مقبض السحب — لنقلها. يُحفظ ترتيبك تلقائياً.</string>
     <string name="custom_order_hint_title">قائمة مخصّصة</string>
     <string name="error_import_image_failed">تعذّر استيراد الصورة</string>

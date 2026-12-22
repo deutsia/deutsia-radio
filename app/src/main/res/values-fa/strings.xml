@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">کتابخانه</string>
-    <string name="tab_now_playing">در حال پخش</string>
     <string name="tab_settings">تنظیمات</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">مسیریابی همه جریان‌ها از طریق Tor. بدون Tor متصل نمی‌شود.</string>
     <string name="settings_force_tor_except_i2p">اجبار Tor به جز I2P</string>
     <string name="settings_force_tor_except_i2p_description">مسیریابی clearnet از طریق Tor، جریان‌های I2P مستقیماً به پروکسی I2P.</string>
-    <string name="settings_tor_info">به InviZible Pro نیاز دارد (رایگان از Play Store یا F-Droid). برای دسترسی سریع روی آیکون Tor در نوار ابزار ضربه بزنید.\n\nحالت‌های اجبار هنگامی که Tor در دسترس نیست، اتصالات را مسدود می‌کنند.</string>
+    <string name="settings_tor_info">به InviZible Pro نیاز دارد (رایگان از Play Store یا F-Droid). برای شروع یا توقف Tor روی خط بالای صفحه ضربه بزنید.\n\nحالت‌های اجبار هنگامی که Tor در دسترس نیست، اتصالات را مسدود می‌کنند.</string>
     <string name="settings_tor_privacy_notice">حریم خصوصی: بدون فعال‌سازی اجبار Tor، ایستگاه‌های clearnet و تصاویر مستقیماً به اینترنت متصل می‌شوند. ضبط‌ها از همان اتصال جریان استفاده می‌کنند.</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">کپی آدرس</string>
 
     
-    <string name="tor_connection_details">جزئیات اتصال</string>
-    <string name="tor_proxy_host">میزبان پروکسی</string>
-    <string name="tor_socks_port">پورت SOCKS</string>
-    <string name="tor_what_is_invizible">InviZible Pro چیست؟</string>
-    <string name="tor_invizible_description">InviZible Pro سرویس‌های Tor، DNSCrypt و I2P را ارائه می‌دهد. برای استفاده از Tor: InviZible Pro را باز کنید، به تنظیمات ← شروع سریع بروید ← \"حالت پروکسی\" را فعال کنید، سپس Tor را راه‌اندازی کنید.</string>
-    <string name="tor_connect">اتصال به Tor</string>
-    <string name="tor_open_invizible">باز کردن InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">در حال اتصال...</string>
-    <string name="tor_status_connected">Tor متصل شد</string>
     <string name="tor_status_disconnected">Tor قطع شد</string>
-    <string name="tor_status_off">Tor خاموش</string>
-    <string name="tor_status_error">خطای Tor</string>
     <string name="tor_status_leak_warning">هشدار نشت</string>
-    <string name="tor_status_install_invizible">نصب InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor قطع است. برای اتصال لمس کنید.</string>
-    <string name="tor_status_connecting_description">Tor در حال اتصال است...</string>
-    <string name="tor_status_connected_description">Tor متصل است. برای مشاهده جزئیات لمس کنید.</string>
-    <string name="tor_status_connected_force_description">Tor متصل است (حالت اجباری). برای مشاهده جزئیات لمس کنید.</string>
-    <string name="tor_status_error_description">اتصال Tor ناموفق بود. برای تلاش مجدد لمس کنید.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro نصب نشده است. برای نصب لمس کنید.</string>
     <string name="tor_status_leak_warning_description">حالت اجباری Tor فعال است اما متصل نیست. حریم خصوصی ممکن است به خطر افتاده باشد.</string>
-
-    <string name="tor_status_tor_required">Tor مورد نیاز است</string>
-    <string name="tor_status_tor_required_description">جریان‌ها مسدود هستند تا Tor دوباره متصل شود. برای اتصال مجدد ضربه بزنید.</string>
-    <string name="tor_control_title_blocked">جریان‌ها مسدود شده</string>
-    <string name="tor_control_subtitle_blocked">اجبار Tor روشن است. جریان‌ها، جستجوها و لوگوهایی که به Tor نیاز دارند مسدود می‌مانند تا Tor متصل شود یا اجبار Tor را در تنظیمات خاموش کنید. هیچ داده‌ای درز نکرده است.</string>
 
     <string name="tor_status_connecting_message">در حال اتصال به Tor...</string>
     <string name="tor_status_connected_message">از طریق Tor متصل شد</string>
-    <string name="tor_control_title_stopped">Tor قطع شد</string>
-    <string name="tor_control_subtitle_stopped">برای مرور ناشناس از طریق Tor، اتصال را لمس کنید</string>
-    <string name="tor_control_subtitle_connecting">برقراری اتصال امن از طریق InviZible Pro</string>
-    <string name="tor_control_title_connecting">در حال اتصال به Tor...</string>
-    <string name="tor_control_title_connected">به Tor متصل شد</string>
-    <string name="tor_control_title_connected_force">به Tor متصل شد (حالت اجبار)</string>
-    <string name="tor_control_subtitle_connected">استریم‌های Onion اکنون در دسترس هستند. از حالت اجباری برای مسیریابی تمام ترافیک از طریق Tor استفاده کنید.</string>
-    <string name="tor_control_subtitle_connected_force">از طریق InviZible Pro قطع کنید یا اجبار Tor را در تنظیمات غیرفعال کنید</string>
-    <string name="tor_control_title_error">اتصال ناموفق بود</string>
-    <string name="tor_control_subtitle_error">اتصال به شبکه Tor ممکن نیست</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro لازم است</string>
-    <string name="tor_control_subtitle_invizible_required">برای اتصال به شبکه Tor، InviZible Pro را نصب کنید</string>
-    <string name="tor_control_button_connecting">در حال اتصال...</string>
-    <string name="tor_control_button_disconnect">قطع اتصال</string>
-    <string name="tor_control_button_cancel">لغو</string>
-    <string name="tor_control_button_retry">تلاش مجدد</string>
-    <string name="tor_control_button_install">نصب InviZible Pro</string>
     <string name="tor_control_button_install_lite">نصب InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">باز کردن InviZible Pro</string>
-    <string name="tor_control_button_open_app">باز کردن %s</string>
-    <string name="tor_control_button_force_settings">تنظیمات اجبار Tor</string>
-
 
     
     <string name="add_edit_tor_info">استفاده از Tor تعبیه شده - نیازی به پیکربندی پروکسی نیست</string>
@@ -629,7 +584,7 @@
     <string name="error_proxy_host_required">میزبان پروکسی را وارد کنید</string>
     <string name="error_proxy_port_invalid">پورتی از 1 تا 65535 وارد کنید</string>
     <string name="error_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
-    <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد — ممکن است ایستگاه آفلاین باشد</string>
+    <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد، ممکن است ایستگاه آفلاین باشد</string>
     <string name="error_station_geoblocked">سرور دسترسی را رد کرد؛ شاید به دلیل منطقه شما یا گره خروجی</string>
     <string name="error_station_gone">سرور در حال حاضر این پخش را پیدا نمی‌کند</string>
     <string name="error_station_auth_required">ایستگاه نیاز به احراز هویت دارد</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">ضبط</string>
     <string name="cd_play_pause">پخش/مکث</string>
     <string name="cd_volume">صدا</string>
-    <string name="cd_tor_status_icon">آیکون وضعیت Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">باز کردن</string>
     <string name="cd_more_options">گزینه‌های بیشتر</string>
     <string name="cd_tor_status">وضعیت Tor</string>
     <string name="cd_bandwidth_icon">آیکون پهنای باند</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">ایستگاه‌های رادیویی ناشناس از طریق Tor و I2P</string>
     <string name="browse_tor_stations">ایستگاه‌های Tor</string>
     <string name="button_add">افزودن</string>
-    <string name="custom_proxy_blocked_snackbar">داده‌ای نشت نکرده است — پخش مسدود شده است. پروکسی خود را در زیر پیکربندی کنید.</string>
     <string name="custom_proxy_status_proxy_required">پروکسی لازم است</string>
     <string name="custom_proxy_status_proxy_required_description">پخش تا زمان پیکربندی پروکسی مسدود است. برای پیکربندی ضربه بزنید.</string>
     <string name="custom_proxy_status_proxy_required_detail">پخش تا پیکربندی مسدود است</string>
@@ -742,7 +693,6 @@
     <string name="button_close">بستن</string>
     <string name="button_got_it">متوجه شدم</string>
     <string name="cd_drag_handle">برای مرتب‌سازی بکشید</string>
-    <string name="cd_sleep_timer_countdown">تایمر خواب در حال اجراست. برای لغو ضربه بزنید.</string>
     <string name="custom_order_hint_message">ایستگاه‌ها به ترتیبی که اینجا مرتب می‌کنید پخش می‌شوند و می‌توانید از طریق اعلان، صفحه قفل و Android Auto بین آن‌ها جابه‌جا شوید. برای جابه‌جایی یک ایستگاه، آن را نگه دارید — یا دستگیره را بکشید. ترتیب شما به‌طور خودکار ذخیره می‌شود.</string>
     <string name="custom_order_hint_title">صف سفارشی</string>
     <string name="error_import_image_failed">وارد کردن تصویر ممکن نشد</string>

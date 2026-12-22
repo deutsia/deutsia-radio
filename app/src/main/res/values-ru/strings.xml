@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Библиотека</string>
-    <string name="tab_now_playing">Сейчас играет</string>
     <string name="tab_settings">Настройки</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">Маршрутизировать все потоки через Tor. Не подключится без Tor.</string>
     <string name="settings_force_tor_except_i2p">Принудительный Tor кроме I2P</string>
     <string name="settings_force_tor_except_i2p_description">Маршрутизировать clearnet через Tor, I2P потоки напрямую к I2P прокси.</string>
-    <string name="settings_tor_info">Требуется InviZible Pro (бесплатно в Play Store или F-Droid). Нажмите на иконку Tor на панели инструментов для быстрого доступа.\n\nРежимы принуждения блокируют соединения, когда Tor недоступен.</string>
+    <string name="settings_tor_info">Требуется InviZible Pro (бесплатно в Play Store или F-Droid). Нажмите на строку вверху экрана, чтобы запустить или остановить Tor.\n\nРежимы принуждения блокируют соединения, когда Tor недоступен.</string>
     <string name="settings_tor_privacy_notice">Конфиденциальность: Без включенного принудительного Tor, clearnet станции и изображения подключаются напрямую к интернету. Записи используют то же соединение, что и поток.</string>
 
     
@@ -285,60 +284,17 @@
     <string name="settings_copy_address">Копировать адрес</string>
 
     
-    <string name="tor_connection_details">Детали соединения</string>
-    <string name="tor_proxy_host">Хост прокси</string>
-    <string name="tor_socks_port">Порт SOCKS</string>
-    <string name="tor_what_is_invizible">Что такое InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro предоставляет Tor, DNSCrypt и I2P в одном приложении. Перейдите в Настройки → Быстрый старт → включите "Режим прокси", затем запустите Tor.</string>
-    <string name="tor_connect">Подключиться к Tor</string>
-    <string name="tor_open_invizible">Открыть InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Подключение...</string>
-    <string name="tor_status_connected">Tor подключён</string>
     <string name="tor_status_disconnected">Tor отключён</string>
-    <string name="tor_status_off">Tor выключен</string>
-    <string name="tor_status_error">Ошибка Tor</string>
     <string name="tor_status_leak_warning">Предупреждение об утечке</string>
-    <string name="tor_status_install_invizible">Установить InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor отключён. Нажмите для подключения.</string>
-    <string name="tor_status_connecting_description">Tor подключается...</string>
-    <string name="tor_status_connected_description">Tor подключён. Нажмите для просмотра деталей.</string>
-    <string name="tor_status_connected_force_description">Tor подключён (Принудительный режим). Нажмите для просмотра деталей.</string>
-    <string name="tor_status_error_description">Подключение к Tor не удалось. Нажмите для повтора.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro не установлен. Нажмите для установки.</string>
     <string name="tor_status_leak_warning_description">Принудительный режим Tor включён, но не подключён. Конфиденциальность может быть под угрозой.</string>
-
-    <string name="tor_status_tor_required">Требуется Tor</string>
-    <string name="tor_status_tor_required_description">Потоки заблокированы до повторного подключения Tor. Нажмите для переподключения.</string>
-    <string name="tor_control_title_blocked">Потоки заблокированы</string>
-    <string name="tor_control_subtitle_blocked">Принудительный Tor включён. Потоки, поиск и логотипы, которым нужен Tor, остаются заблокированными, пока Tor не подключится или вы не отключите принудительный Tor в настройках. Утечки данных не произошло.</string>
 
     <string name="tor_status_connecting_message">Подключение к Tor...</string>
     <string name="tor_status_connected_message">Подключено через Tor</string>
-    <string name="tor_control_title_stopped">Tor отключён</string>
-    <string name="tor_control_subtitle_stopped">Нажмите Подключиться для анонимного просмотра через Tor</string>
-    <string name="tor_control_subtitle_connecting">Установка безопасного соединения через InviZible Pro</string>
-    <string name="tor_control_title_connecting">Подключение к Tor...</string>
-    <string name="tor_control_title_connected">Подключено к Tor</string>
-    <string name="tor_control_title_connected_force">Подключено к Tor (принудительный режим)</string>
-    <string name="tor_control_subtitle_connected">Onion-потоки теперь доступны. Используйте принудительный режим для маршрутизации всего трафика через Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Отключитесь через InviZible Pro или отключите принудительный Tor в настройках</string>
-    <string name="tor_control_title_error">Ошибка подключения</string>
-    <string name="tor_control_subtitle_error">Не удалось подключиться к сети Tor</string>
-    <string name="tor_control_title_invizible_required">Требуется InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">Установите InviZible Pro для подключения к сети Tor</string>
-    <string name="tor_control_button_connecting">Подключение...</string>
-    <string name="tor_control_button_disconnect">Отключиться</string>
-    <string name="tor_control_button_cancel">Отмена</string>
-    <string name="tor_control_button_retry">Повторить подключение</string>
-    <string name="tor_control_button_install">Установить InviZible Pro</string>
     <string name="tor_control_button_install_lite">Установить InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Открыть InviZible Pro</string>
-    <string name="tor_control_button_open_app">Открыть %s</string>
-    <string name="tor_control_button_force_settings">Настройки принудительного Tor</string>
 
     
     <string name="add_edit_tor_info">Используется встроенный Tor - настройка прокси не требуется</string>
@@ -628,7 +584,7 @@
     <string name="error_proxy_host_required">Введите хост прокси</string>
     <string name="error_proxy_port_invalid">Введите порт от 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не поддерживаются</string>
-    <string name="error_playlist_unreadable">Не удалось прочитать плейлист — станция может быть недоступна</string>
+    <string name="error_playlist_unreadable">Не удалось прочитать плейлист, станция может быть недоступна</string>
     <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходной ноды</string>
     <string name="error_station_gone">Сервер сейчас не находит этот поток</string>
     <string name="error_station_auth_required">Станция требует аутентификации</string>
@@ -645,9 +601,6 @@
     <string name="cd_record">Запись</string>
     <string name="cd_play_pause">Воспроизведение/Пауза</string>
     <string name="cd_volume">Громкость</string>
-    <string name="cd_tor_status_icon">Иконка статуса Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Открыть</string>
     <string name="cd_more_options">Дополнительные параметры</string>
     <string name="cd_tor_status">Статус Tor</string>
     <string name="cd_bandwidth_icon">Иконка трафика</string>
@@ -659,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Анонимные радиостанции через Tor и I2P</string>
     <string name="browse_tor_stations">Tor станции</string>
     <string name="button_add">Добавить</string>
-    <string name="custom_proxy_blocked_snackbar">Утечки данных нет — потоки заблокированы. Настройте прокси ниже.</string>
     <string name="custom_proxy_status_proxy_required">Требуется прокси</string>
     <string name="custom_proxy_status_proxy_required_description">Потоки заблокированы до настройки прокси. Нажмите для настройки.</string>
     <string name="custom_proxy_status_proxy_required_detail">Потоки заблокированы до настройки</string>
@@ -741,7 +693,6 @@
     <string name="button_close">Закрыть</string>
     <string name="button_got_it">Понятно</string>
     <string name="cd_drag_handle">Перетащите для изменения порядка</string>
-    <string name="cd_sleep_timer_countdown">Таймер сна запущен. Нажмите, чтобы отменить.</string>
     <string name="custom_order_hint_message">Станции воспроизводятся в порядке, который вы задаёте здесь, и вы можете переключаться между ними из уведомления, с экрана блокировки и в Android Auto. Нажмите и удерживайте станцию — или перетащите за маркер — чтобы переместить её. Ваш порядок сохраняется автоматически.</string>
     <string name="custom_order_hint_title">Своя очередь</string>
     <string name="error_import_image_failed">Не удалось импортировать изображение</string>

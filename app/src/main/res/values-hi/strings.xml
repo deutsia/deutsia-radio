@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">लाइब्रेरी</string>
-    <string name="tab_now_playing">अभी चल रहा है</string>
     <string name="tab_settings">सेटिंग्स</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">सभी स्ट्रीम को Tor के माध्यम से रूट करें। Tor के बिना कनेक्ट नहीं होगा।</string>
     <string name="settings_force_tor_except_i2p">I2P को छोड़कर Tor फ़ोर्स करें</string>
     <string name="settings_force_tor_except_i2p_description">clearnet को Tor के माध्यम से रूट करें, I2P स्ट्रीम सीधे I2P प्रॉक्सी पर।</string>
-    <string name="settings_tor_info">InviZible Pro की आवश्यकता है (Play Store या F-Droid से मुफ़्त)। त्वरित पहुंच के लिए टूलबार में Tor आइकन पर टैप करें।\n\nफ़ोर्स मोड Tor उपलब्ध न होने पर कनेक्शन ब्लॉक करते हैं।</string>
+    <string name="settings_tor_info">InviZible Pro की आवश्यकता है (Play Store या F-Droid से मुफ़्त)। Tor शुरू या बंद करने के लिए स्क्रीन के ऊपर की पंक्ति पर टैप करें।\n\nफ़ोर्स मोड Tor उपलब्ध न होने पर कनेक्शन ब्लॉक करते हैं।</string>
     <string name="settings_tor_privacy_notice">गोपनीयता: Tor फ़ोर्स सक्षम किए बिना, clearnet स्टेशन और चित्र सीधे इंटरनेट से कनेक्ट होते हैं। रिकॉर्डिंग स्ट्रीम के समान कनेक्शन का उपयोग करती हैं।</string>
 
     
@@ -285,60 +284,17 @@
     <string name="settings_copy_address">पता कॉपी करें</string>
 
     
-    <string name="tor_connection_details">कनेक्शन विवरण</string>
-    <string name="tor_proxy_host">प्रॉक्सी होस्ट</string>
-    <string name="tor_socks_port">SOCKS पोर्ट</string>
-    <string name="tor_what_is_invizible">InviZible Pro क्या है?</string>
-    <string name="tor_invizible_description">InviZible Pro Tor, DNSCrypt और I2P प्रदान करता है। प्रॉक्सी मोड सक्षम करने के लिए: InviZible Pro खोलें → सेटिंग्स → क्विक स्टार्ट → "प्रॉक्सी मोड" सक्षम करें, फिर Tor शुरू करें।</string>
-    <string name="tor_connect">Tor से कनेक्ट करें</string>
-    <string name="tor_open_invizible">InviZible Pro खोलें</string>
 
     
-    <string name="tor_status_connecting">कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected">Tor कनेक्ट किया गया</string>
     <string name="tor_status_disconnected">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_status_off">Tor बंद</string>
-    <string name="tor_status_error">Tor त्रुटि</string>
     <string name="tor_status_leak_warning">लीक चेतावनी</string>
-    <string name="tor_status_install_invizible">InviZible Pro इंस्टॉल करें</string>
 
     
-    <string name="tor_status_off_description">Tor डिसकनेक्ट है। कनेक्ट करने के लिए टैप करें।</string>
-    <string name="tor_status_connecting_description">Tor कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_description">Tor कनेक्ट है। विवरण देखने के लिए टैप करें।</string>
-    <string name="tor_status_connected_force_description">Tor कनेक्ट है (फ़ोर्स मोड)। विवरण देखने के लिए टैप करें।</string>
-    <string name="tor_status_error_description">Tor कनेक्शन विफल रहा। पुनः प्रयास के लिए टैप करें।</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro इंस्टॉल नहीं है। इंस्टॉल करने के लिए टैप करें।</string>
     <string name="tor_status_leak_warning_description">फ़ोर्स Tor मोड सक्षम है लेकिन कनेक्ट नहीं है। गोपनीयता खतरे में हो सकती है।</string>
-
-    <string name="tor_status_tor_required">Tor आवश्यक</string>
-    <string name="tor_status_tor_required_description">Tor फिर से कनेक्ट होने तक स्ट्रीम ब्लॉक हैं। फिर से कनेक्ट करने के लिए टैप करें।</string>
-    <string name="tor_control_title_blocked">स्ट्रीम ब्लॉक</string>
-    <string name="tor_control_subtitle_blocked">Tor फ़ोर्स चालू है। जिन स्ट्रीम, खोजों और लोगो को Tor चाहिए, वे Tor कनेक्ट होने तक या सेटिंग्स में Tor फ़ोर्स बंद करने तक ब्लॉक रहेंगे। कोई डेटा लीक नहीं हुआ है।</string>
 
     <string name="tor_status_connecting_message">Tor से कनेक्ट हो रहा है...</string>
     <string name="tor_status_connected_message">Tor के माध्यम से कनेक्ट किया गया</string>
-    <string name="tor_control_title_stopped">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_control_subtitle_stopped">Tor के माध्यम से गुमनाम रूप से ब्राउज़ करने के लिए कनेक्ट पर टैप करें</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro के माध्यम से सुरक्षित कनेक्शन स्थापित हो रहा है</string>
-    <string name="tor_control_title_connecting">Tor से कनेक्ट हो रहा है...</string>
-    <string name="tor_control_title_connected">Tor से कनेक्ट किया गया</string>
-    <string name="tor_control_title_connected_force">Tor से कनेक्ट किया गया (फ़ोर्स मोड)</string>
-    <string name="tor_control_subtitle_connected">Onion स्ट्रीम अब उपलब्ध हैं। सभी ट्रैफ़िक को Tor के माध्यम से रूट करने के लिए फ़ोर्स मोड का उपयोग करें।</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro के माध्यम से डिसकनेक्ट करें या सेटिंग्स में Tor फ़ोर्स करें अक्षम करें</string>
-    <string name="tor_control_title_error">कनेक्शन विफल</string>
-    <string name="tor_control_subtitle_error">Tor नेटवर्क से कनेक्ट नहीं हो सका</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro आवश्यक</string>
-    <string name="tor_control_subtitle_invizible_required">Tor नेटवर्क से कनेक्ट करने के लिए InviZible Pro इंस्टॉल करें</string>
-    <string name="tor_control_button_connecting">कनेक्ट हो रहा है...</string>
-    <string name="tor_control_button_disconnect">डिसकनेक्ट करें</string>
-    <string name="tor_control_button_cancel">रद्द करें</string>
-    <string name="tor_control_button_retry">कनेक्शन पुनः प्रयास करें</string>
-    <string name="tor_control_button_install">InviZible Pro इंस्टॉल करें</string>
     <string name="tor_control_button_install_lite">InviZible Lite इंस्टॉल करें</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro खोलें</string>
-    <string name="tor_control_button_open_app">%s खोलें</string>
-    <string name="tor_control_button_force_settings">Tor फ़ोर्स सेटिंग्स</string>
 
     
     <string name="add_edit_tor_info">एम्बेडेड Tor का उपयोग - कोई प्रॉक्सी कॉन्फ़िगरेशन आवश्यक नहीं</string>
@@ -628,7 +584,7 @@
     <string name="error_proxy_host_required">प्रॉक्सी होस्ट दर्ज करें</string>
     <string name="error_proxy_port_invalid">1 से 65535 तक का पोर्ट दर्ज करें</string>
     <string name="error_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
-    <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी — स्टेशन ऑफ़लाइन हो सकता है</string>
+    <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी, स्टेशन ऑफ़लाइन हो सकता है</string>
     <string name="error_station_geoblocked">सर्वर ने पहुँच अस्वीकार कर दी, संभवतः आपके क्षेत्र या एग्ज़िट नोड के कारण</string>
     <string name="error_station_gone">सर्वर को अभी यह स्ट्रीम नहीं मिल रही है</string>
     <string name="error_station_auth_required">स्टेशन को प्रमाणीकरण की आवश्यकता है</string>
@@ -645,9 +601,6 @@
     <string name="cd_record">रिकॉर्ड</string>
     <string name="cd_play_pause">प्ले/रोकें</string>
     <string name="cd_volume">वॉल्यूम</string>
-    <string name="cd_tor_status_icon">Tor स्थिति आइकन</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">खोलें</string>
     <string name="cd_more_options">अधिक विकल्प</string>
     <string name="cd_tor_status">Tor स्थिति</string>
     <string name="cd_bandwidth_icon">बैंडविड्थ आइकन</string>
@@ -659,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Tor और I2P के माध्यम से गुमनाम रेडियो स्टेशन</string>
     <string name="browse_tor_stations">Tor स्टेशन</string>
     <string name="button_add">जोड़ें</string>
-    <string name="custom_proxy_blocked_snackbar">कोई डेटा लीक नहीं हुआ — स्ट्रीम अवरुद्ध हैं। नीचे अपनी प्रॉक्सी कॉन्फ़िगर करें।</string>
     <string name="custom_proxy_status_proxy_required">प्रॉक्सी आवश्यक</string>
     <string name="custom_proxy_status_proxy_required_description">प्रॉक्सी कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध हैं। कॉन्फ़िगर करने के लिए टैप करें।</string>
     <string name="custom_proxy_status_proxy_required_detail">कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध</string>
@@ -741,7 +693,6 @@
     <string name="button_close">बंद करें</string>
     <string name="button_got_it">समझ गए</string>
     <string name="cd_drag_handle">पुनर्व्यवस्थित करने के लिए खींचें</string>
-    <string name="cd_sleep_timer_countdown">स्लीप टाइमर चल रहा है. रद्द करने के लिए टैप करें.</string>
     <string name="custom_order_hint_message">स्टेशन उसी क्रम में चलते हैं जिसे आप यहाँ व्यवस्थित करते हैं, और आप सूचना, लॉक स्क्रीन और Android Auto से उनके बीच स्किप कर सकते हैं. किसी स्टेशन को हटाने के लिए उसे दबाकर रखें — या ग्रिप हैंडल खींचें. आपका क्रम स्वतः सहेज लिया जाता है.</string>
     <string name="custom_order_hint_title">कस्टम कतार</string>
     <string name="error_import_image_failed">छवि आयात नहीं की जा सकी</string>

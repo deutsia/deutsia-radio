@@ -1,7 +1,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Library</string>
-    <string name="tab_now_playing">Now Playing</string>
     <string name="tab_settings">Settings</string>
 
     <!-- Equalizer -->
@@ -262,7 +261,7 @@
     <string name="settings_force_tor_description">Route all streams through Tor. Won\'t connect without Tor.</string>
     <string name="settings_force_tor_except_i2p">Force Tor Except I2P</string>
     <string name="settings_force_tor_except_i2p_description">Route clearnet through Tor, I2P streams direct to I2P proxy.</string>
-    <string name="settings_tor_info">Requires InviZible Pro (free from Play Store or F-Droid). Use proxy mode for best compatibility. Tap the Tor icon in the toolbar for quick access.\n\nForce modes block connections when Tor is unavailable.</string>
+    <string name="settings_tor_info">Requires InviZible Pro (free from Play Store or F-Droid). Use proxy mode for best compatibility. Touch the line at the top of the screen to start or stop Tor.\n\nForce modes block connections when Tor is unavailable.</string>
     <string name="settings_tor_privacy_notice">Privacy: Without Force Tor enabled, clearnet stations and images connect directly to the internet. Recordings use the same connection as the stream.</string>
 
     <!-- Settings - Custom Proxy -->
@@ -301,7 +300,6 @@
     <string name="settings_sleep_timer_hours_label">Hours</string>
     <string name="settings_sleep_timer_minutes_label">Minutes</string>
     <string name="settings_sleep_timer_remaining">%1$s left</string>
-    <string name="cd_sleep_timer_countdown">Sleep timer running. Tap to cancel.</string>
     <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
     <string name="settings_equalizer_description">Adjust audio frequency bands and effects</string>
     <string name="settings_recording_directory">Recording Directory</string>
@@ -392,60 +390,16 @@
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copy Address</string>
 
-    <!-- Tor Control Bottom Sheet -->
-    <string name="tor_connection_details">Connection Details</string>
-    <string name="tor_proxy_host">Proxy Host</string>
-    <string name="tor_socks_port">SOCKS Port</string>
-    <string name="tor_what_is_invizible">What is InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro provides Tor, DNSCrypt, and I2P in one app. Use proxy mode for best compatibility with this app.</string>
-    <string name="tor_connect">Connect to Tor</string>
-    <string name="tor_open_invizible">Open InviZible Pro</string>
-
     <!-- Tor Status Messages -->
-    <string name="tor_status_connecting">Connecting...</string>
-    <string name="tor_status_connected">Tor Connected</string>
     <string name="tor_status_disconnected">Tor Disconnected</string>
-    <string name="tor_status_off">Tor Off</string>
-    <string name="tor_status_error">Tor Error</string>
     <string name="tor_status_leak_warning">Leak Warning</string>
-    <string name="tor_status_tor_required">Tor Required</string>
-    <string name="tor_status_install_invizible">Install InviZible Pro</string>
 
     <!-- Tor Status ContentDescriptions (for accessibility) -->
-    <string name="tor_status_off_description">Tor is disconnected. Tap to connect.</string>
-    <string name="tor_status_connecting_description">Tor is connecting...</string>
-    <string name="tor_status_connected_description">Tor is connected. Tap to view details.</string>
-    <string name="tor_status_connected_force_description">Tor is connected (Force Mode). Tap to view details.</string>
-    <string name="tor_status_error_description">Tor connection failed. Tap to retry.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro is not installed. Tap to install.</string>
     <string name="tor_status_leak_warning_description">Force Tor is enabled but not connected. Privacy may be compromised.</string>
-    <string name="tor_status_tor_required_description">Streams are blocked until Tor reconnects. Tap to reconnect.</string>
 
     <string name="tor_status_connecting_message">Connecting to Tor...</string>
     <string name="tor_status_connected_message">Connected via Tor</string>
-    <string name="tor_control_title_stopped">Tor Disconnected</string>
-    <string name="tor_control_subtitle_stopped">Tap Connect to browse anonymously via Tor</string>
-    <string name="tor_control_subtitle_connecting">Establishing secure connection via InviZible Pro</string>
-    <string name="tor_control_title_connecting">Connecting to Tor...</string>
-    <string name="tor_control_title_connected">Connected to Tor</string>
-    <string name="tor_control_title_connected_force">Connected to Tor (Force Mode)</string>
-    <string name="tor_control_subtitle_connected">Onion streams are now available. Use Force Mode to route all traffic through Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Disconnect via InviZible Pro or disable Force Tor in settings</string>
-    <string name="tor_control_title_error">Connection Failed</string>
-    <string name="tor_control_subtitle_error">Could not connect to Tor network</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro Required</string>
-    <string name="tor_control_subtitle_invizible_required">Install InviZible Pro to connect to the Tor network</string>
-    <string name="tor_control_title_blocked">Streams Blocked</string>
-    <string name="tor_control_subtitle_blocked">Force Tor is on. Streams, searches and logos that need Tor stay blocked until Tor connects or you turn Force Tor off in the settings. No data has leaked.</string>
-    <string name="tor_control_button_connecting">Connecting...</string>
-    <string name="tor_control_button_disconnect">Disconnect</string>
-    <string name="tor_control_button_cancel">Cancel</string>
-    <string name="tor_control_button_retry">Retry Connection</string>
-    <string name="tor_control_button_install">Install InviZible Pro</string>
     <string name="tor_control_button_install_lite">Install InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Open InviZible Pro</string>
-    <string name="tor_control_button_open_app">Open %s</string>
-    <string name="tor_control_button_force_settings">Force Tor settings</string>
 
     <!-- Add/Edit Radio Dialog -->
     <string name="add_edit_tor_info">Using embedded Tor - no proxy config needed</string>
@@ -506,7 +460,6 @@
     <string name="custom_proxy_status_proxy_required">Proxy Required</string>
     <string name="custom_proxy_status_proxy_required_detail">Streams blocked until configured</string>
     <string name="custom_proxy_status_proxy_required_description">Streams are blocked until proxy is configured. Tap to configure.</string>
-    <string name="custom_proxy_blocked_snackbar">No data leaked — streams are blocked. Configure your proxy below.</string>
 
     <!-- Tor Service Notification Messages -->
     <string name="tor_channel_name">Tor Connection</string>
@@ -738,7 +691,7 @@
     <string name="error_proxy_host_required">Enter the proxy host</string>
     <string name="error_proxy_port_invalid">Enter a port from 1 to 65535</string>
     <string name="error_unsupported_codec">%1$s streams aren\'t supported</string>
-    <string name="error_playlist_unreadable">Couldn\'t read playlist — station may be offline</string>
+    <string name="error_playlist_unreadable">Couldn\'t read playlist, station may be offline</string>
     <string name="error_station_geoblocked">The server refused access, possibly because of your region or exit node</string>
     <string name="error_station_gone">The server cannot find this stream right now</string>
     <string name="error_station_auth_required">Station requires authentication</string>
@@ -763,9 +716,6 @@
     <string name="cd_record">Record</string>
     <string name="cd_play_pause">Play/Pause</string>
     <string name="cd_volume">Volume</string>
-    <string name="cd_tor_status_icon">Tor status icon</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Open</string>
     <string name="cd_more_options">More options</string>
     <string name="cd_drag_handle">Drag to reorder</string>
     <string name="cd_tor_status">Tor status</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Kütüphane</string>
-    <string name="tab_now_playing">Şimdi Çalıyor</string>
     <string name="tab_settings">Ayarlar</string>
 
     
@@ -215,7 +214,7 @@
     <string name="settings_force_tor_description">Tüm yayınları Tor üzerinden yönlendir. Tor olmadan bağlanmaz.</string>
     <string name="settings_force_tor_except_i2p">I2P Hariç Tor Zorla</string>
     <string name="settings_force_tor_except_i2p_description">Clearnet\'i Tor üzerinden yönlendir, I2P yayınlarını doğrudan I2P vekil sunucusuna bağla.</string>
-    <string name="settings_tor_info">InviZible Pro gerektirir (Play Store veya F-Droid\'den ücretsiz). Hızlı erişim için araç çubuğundaki Tor simgesine dokunun.\n\nZorlama modları Tor kullanılamadığında bağlantıları engeller.</string>
+    <string name="settings_tor_info">InviZible Pro gerektirir (Play Store veya F-Droid\'den ücretsiz). Tor\'u başlatmak veya durdurmak için ekranın üstündeki satıra dokunun.\n\nZorlama modları Tor kullanılamadığında bağlantıları engeller.</string>
     <string name="settings_tor_privacy_notice">Gizlilik: Tor Zorla etkinleştirilmeden, clearnet istasyonları ve görseller doğrudan internete bağlanır. Kayıtlar, yayınla aynı bağlantıyı kullanır.</string>
 
     
@@ -285,61 +284,17 @@
     <string name="settings_copy_address">Adresi Kopyala</string>
 
     
-    <string name="tor_connection_details">Bağlantı Detayları</string>
-    <string name="tor_proxy_host">Vekil Sunucu Hostu</string>
-    <string name="tor_socks_port">SOCKS Portu</string>
-    <string name="tor_what_is_invizible">InviZible Pro nedir?</string>
-    <string name="tor_invizible_description">InviZible Pro, Tor, DNSCrypt ve I2P sağlar. Proxy modunu etkinleştirmek için: InviZible Pro\'yu açın → Ayarlar → Hızlı Başlangıç → "Proxy modu"nu etkinleştirin, ardından Tor\'u başlatın.</string>
-    <string name="tor_connect">Tor\'a Bağlan</string>
-    <string name="tor_open_invizible">InviZible Pro\'yu Aç</string>
 
     
-    <string name="tor_status_connecting">Bağlanıyor...</string>
-    <string name="tor_status_connected">Tor Bağlandı</string>
     <string name="tor_status_disconnected">Tor Bağlantısı Kesildi</string>
-    <string name="tor_status_off">Tor Kapalı</string>
-    <string name="tor_status_error">Tor Hatası</string>
     <string name="tor_status_leak_warning">Sızıntı Uyarısı</string>
-    <string name="tor_status_install_invizible">InviZible Pro\'yu Yükle</string>
 
     
-    <string name="tor_status_off_description">Tor bağlantısı kesildi. Bağlanmak için dokunun.</string>
-    <string name="tor_status_connecting_description">Tor bağlanıyor...</string>
-    <string name="tor_status_connected_description">Tor bağlandı. Ayrıntıları görüntülemek için dokunun.</string>
-    <string name="tor_status_connected_force_description">Tor bağlandı (Zorunlu Mod). Ayrıntıları görüntülemek için dokunun.</string>
-    <string name="tor_status_error_description">Tor bağlantısı başarısız oldu. Yeniden denemek için dokunun.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro yüklü değil. Yüklemek için dokunun.</string>
     <string name="tor_status_leak_warning_description">Zorunlu Tor modu etkin ancak bağlı değil. Gizlilik tehlikeye girebilir.</string>
-
-    <string name="tor_status_tor_required">Tor gerekli</string>
-    <string name="tor_status_tor_required_description">Tor yeniden bağlanana kadar akışlar engellendi. Yeniden bağlanmak için dokunun.</string>
-    <string name="tor_control_title_blocked">Akışlar engellendi</string>
-    <string name="tor_control_subtitle_blocked">Tor Zorlama açık. Tor gerektiren akışlar, aramalar ve logolar, Tor bağlanana veya ayarlardan Tor Zorlama\'yı kapatana kadar engelli kalır. Hiçbir veri sızmadı.</string>
 
     <string name="tor_status_connecting_message">Tor\'a bağlanıyor...</string>
     <string name="tor_status_connected_message">Tor üzerinden bağlandı</string>
-    <string name="tor_control_title_stopped">Tor Bağlantısı Kesildi</string>
-    <string name="tor_control_subtitle_stopped">Tor üzerinden anonim olarak gezinmek için Bağlan\'a dokunun</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro üzerinden güvenli bağlantı kuruluyor</string>
-    <string name="tor_control_title_connecting">Tor\'a bağlanıyor...</string>
-    <string name="tor_control_title_connected">Tor\'a Bağlandı</string>
-    <string name="tor_control_title_connected_force">Tor\'a Bağlandı (Zorla Modu)</string>
-    <string name="tor_control_subtitle_connected">Onion yayınları artık kullanılabilir. Tüm trafiği Tor üzerinden yönlendirmek için Zorla Modunu kullanın.</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro üzerinden bağlantıyı kesin veya ayarlarda Tor Zorlama\'yı devre dışı bırakın</string>
-    <string name="tor_control_title_error">Bağlantı Başarısız</string>
-    <string name="tor_control_subtitle_error">Tor ağına bağlanılamadı</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro Gerekli</string>
-    <string name="tor_control_subtitle_invizible_required">Tor ağına bağlanmak için InviZible Pro\'yu yükleyin</string>
-    <string name="tor_control_button_connecting">Bağlanıyor...</string>
-    <string name="tor_control_button_disconnect">Bağlantıyı Kes</string>
-    <string name="tor_control_button_cancel">İptal</string>
-    <string name="tor_control_button_retry">Bağlantıyı Yeniden Dene</string>
-    <string name="tor_control_button_install">InviZible Pro\'yu Yükle</string>
     <string name="tor_control_button_install_lite">InviZible Lite\'ı Yükle</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro\'yu Aç</string>
-    <string name="tor_control_button_open_app">%s\'i Aç</string>
-    <string name="tor_control_button_force_settings">Tor Zorlama ayarları</string>
-
 
     
     <string name="add_edit_tor_info">Gömülü Tor kullanılıyor - vekil sunucu yapılandırması gerekmez</string>
@@ -629,7 +584,7 @@
     <string name="error_proxy_host_required">Proxy ana bilgisayarını girin</string>
     <string name="error_proxy_port_invalid">1 ile 65535 arasında bir port girin</string>
     <string name="error_unsupported_codec">%1$s akışları desteklenmiyor</string>
-    <string name="error_playlist_unreadable">Çalma listesi okunamadı — istasyon çevrimdışı olabilir</string>
+    <string name="error_playlist_unreadable">Çalma listesi okunamadı, istasyon çevrimdışı olabilir</string>
     <string name="error_station_geoblocked">Sunucu erişimi reddetti; nedeni bölgeniz veya çıkış düğümü olabilir</string>
     <string name="error_station_gone">Sunucu şu anda bu yayını bulamıyor</string>
     <string name="error_station_auth_required">İstasyon kimlik doğrulama gerektiriyor</string>
@@ -646,9 +601,6 @@
     <string name="cd_record">Kaydet</string>
     <string name="cd_play_pause">Oynat/Duraklat</string>
     <string name="cd_volume">Ses</string>
-    <string name="cd_tor_status_icon">Tor durum simgesi</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Aç</string>
     <string name="cd_more_options">Diğer seçenekler</string>
     <string name="cd_tor_status">Tor durumu</string>
     <string name="cd_bandwidth_icon">Bant genişliği simgesi</string>
@@ -660,7 +612,6 @@
     <string name="browse_privacy_radio_subtitle">Tor ve I2P üzerinden anonim radyo istasyonları</string>
     <string name="browse_tor_stations">Tor İstasyonları</string>
     <string name="button_add">Ekle</string>
-    <string name="custom_proxy_blocked_snackbar">Veri sızıntısı yok — yayınlar engellendi. Proxy\'nizi aşağıda yapılandırın.</string>
     <string name="custom_proxy_status_proxy_required">Proxy Gerekli</string>
     <string name="custom_proxy_status_proxy_required_description">Proxy yapılandırılana kadar yayınlar engellendi. Yapılandırmak için dokunun.</string>
     <string name="custom_proxy_status_proxy_required_detail">Yapılandırılana kadar yayınlar engellendi</string>
@@ -742,7 +693,6 @@
     <string name="button_close">Kapat</string>
     <string name="button_got_it">Anladım</string>
     <string name="cd_drag_handle">Yeniden sıralamak için sürükleyin</string>
-    <string name="cd_sleep_timer_countdown">Uyku zamanlayıcısı çalışıyor. İptal etmek için dokunun.</string>
     <string name="custom_order_hint_message">İstasyonlar burada düzenlediğiniz sırayla çalınır ve bildirimden, kilit ekranından ve Android Auto\'dan aralarında geçiş yapabilirsiniz. Taşımak için bir istasyona basılı tutun — veya tutamacı sürükleyin. Sıralamanız otomatik olarak kaydedilir.</string>
     <string name="custom_order_hint_title">Özel kuyruk</string>
     <string name="error_import_image_failed">Resim içe aktarılamadı</string>
