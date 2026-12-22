@@ -61,10 +61,11 @@ import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import com.opensource.i2pradio.utils.PasswordHashUtil
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment(), Place {
@@ -163,19 +164,6 @@ class SettingsFragment : Fragment(), Place {
         uri?.let { selectedUri ->
             importStationsFromUri(selectedUri)
         }
-    }
-
-    // Export file creator launcher
-    private var pendingExportFormat: StationImportExport.FileFormat? = null
-    private val exportFileLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("*/*")
-    ) { uri ->
-        uri?.let { selectedUri ->
-            pendingExportFormat?.let { format ->
-                exportStationsToUri(selectedUri, format)
-            }
-        }
-        pendingExportFormat = null
     }
 
     // Directory picker launcher
@@ -1665,10 +1653,7 @@ class SettingsFragment : Fragment(), Place {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(getString(R.string.dialog_export_stations_title))
             .setItems(formatNames) { _, which ->
-                val format = formats[which]
-                pendingExportFormat = format
-                val filename = "i2pradio_stations.${format.extension}"
-                exportFileLauncher.launch(filename)
+                (activity as? MainActivity)?.pickExportFile(formats[which])
             }
             .setNegativeButton(getString(R.string.button_cancel), null)
             .show()
@@ -1796,54 +1781,13 @@ class SettingsFragment : Fragment(), Place {
                 } else {
                     texts.getString(R.string.imported_stations_success, imported)
                 }
-            } catch (e: CancellationException) {
-                throw e
             } catch (e: Exception) {
+                // A library that was closed meanwhile also throws a CancellationException. Nobody may miss that.
+                currentCoroutineContext().ensureActive()
                 android.util.Log.e("SettingsFragment", "Import failed, the library is unchanged", e)
                 texts.getString(R.string.import_error_message, e.message)
             }
             showToast(app, message)
-        }
-    }
-
-    /** Also after this screen is gone, so not with its context. */
-    private suspend fun showToast(app: Context, message: String, duration: Int = Toast.LENGTH_SHORT) {
-        if (PreferencesHelper.isToastMessagesDisabled(app)) return
-        withContext(Dispatchers.Main) { Toast.makeText(app, message, duration).show() }
-    }
-
-    private fun exportStationsToUri(uri: Uri, format: StationImportExport.FileFormat) {
-        val app = requireContext().applicationContext
-        val texts = resources
-        val library = repository
-        appScope.launch(Dispatchers.IO) {
-            try {
-                // An import gives the stations the order they have in the file.
-                val stations = library.getStationsByCustomOrderSync()
-                if (stations.isEmpty()) {
-                    showToast(app, texts.getString(R.string.no_stations_to_export))
-                    return@launch
-                }
-
-                val output = app.contentResolver.openOutputStream(uri) ?: throw IOException("No access to the file")
-                output.use { outputStream ->
-                    when (format) {
-                        StationImportExport.FileFormat.CSV ->
-                            StationImportExport.exportToCsv(app, stations, outputStream)
-                        StationImportExport.FileFormat.JSON ->
-                            StationImportExport.exportToJson(app, stations, outputStream)
-                        StationImportExport.FileFormat.M3U ->
-                            StationImportExport.exportToM3u(app, stations, outputStream)
-                        StationImportExport.FileFormat.PLS ->
-                            StationImportExport.exportToPls(app, stations, outputStream)
-                    }
-                }
-                showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG)
-            }
         }
     }
 

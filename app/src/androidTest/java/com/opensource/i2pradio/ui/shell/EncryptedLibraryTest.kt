@@ -2,11 +2,14 @@ package com.opensource.i2pradio.ui.shell
 
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
+import android.app.Instrumentation
 import android.app.UiAutomation
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
+import android.net.Uri
 import android.view.View
 import android.widget.EditText
 import androidx.compose.ui.test.SemanticsMatcher
@@ -18,6 +21,10 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.recyclerview.widget.RecyclerView
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -29,8 +36,13 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import java.io.File
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -345,6 +357,68 @@ class EncryptedLibraryTest {
         // The list follows the library that is open now.
         runBlocking { RadioRepository(context).deleteStation(stations[2]) }
         wait("The shorter list") { rows() == NAMES.take(2) }
+    }
+
+    /** Saves the stations as JSON. The picker of the system is not shown, but its answer pauses the app as a real one does. */
+    private fun export(): File {
+        val file = File(context.cacheDir, "export-test.json").apply { writeText("") }
+        val picker = test.addMonitor(
+            IntentFilter(Intent.ACTION_CREATE_DOCUMENT).apply { addCategory(Intent.CATEGORY_OPENABLE); addDataType("*/*") },
+            Instrumentation.ActivityResult(Activity.RESULT_OK, Intent().setData(Uri.fromFile(file))), true
+        )
+        try {
+            isAt(R.string.tab_settings)
+            wait("The button") { onScreen { it.findViewById<View>(R.id.exportStationsButton) != null } }
+            onScreen { it.findViewById<View>(R.id.exportStationsButton).performClick() }
+            onView(withText("JSON")).inRoot(isDialog()).perform(click())
+            wait("The picker") { picker.hits == 1 }
+        } finally {
+            test.removeMonitor(picker)
+        }
+        login()
+        assertEquals("Something was written before the login", "", file.readText())
+        return file
+    }
+
+    private fun isExported(file: File) {
+        wait("The file") { runCatching { StationImportExport.importFromUri(context, Uri.fromFile(file)).stations.map { it.name }.containsAll(NAMES) }.getOrDefault(false) }
+        file.delete()
+    }
+
+    @Test
+    fun anExportWaitsForTheLogin() {
+        open(MainActivity.TAB_SETTINGS)
+        logIn()
+        val file = export()
+        logIn()
+        isExported(file)
+    }
+
+    @Test
+    fun anExportOutlivesAScreenMadeAnewWhileLocked() {
+        open(MainActivity.TAB_SETTINGS)
+        logIn()
+        val old = onScreen { it }
+        val file = export()
+        wait("The end") { stageOf(old) == Stage.STOPPED }
+        test.runOnMainSync { old.recreate() }
+        wait("The end of the old screen") { stageOf(old) == Stage.DESTROYED }
+        logIn()
+        isExported(file)
+    }
+
+    /** Why export and import must not take every CancellationException for their own end. */
+    @Test
+    fun aClosedLibraryLooksLikeACancellation() = runBlocking {
+        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        val library = RadioRepository(context)
+        assertTrue(library.getStationsByCustomOrderSync().size >= NAMES.size)
+        RadioDatabase.clearSessionPassword()
+        RadioDatabase.closeDatabase()
+        val error = runCatching { library.getStationsByCustomOrderSync() }.exceptionOrNull()
+        assertTrue("$error", error is CancellationException)
+        // This coroutine was not cancelled.
+        currentCoroutineContext().ensureActive()
     }
 
     private companion object {

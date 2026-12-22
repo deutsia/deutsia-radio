@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.ServiceConnection
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
@@ -58,6 +59,7 @@ import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseContainerFragment
+import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.parts.RouteStripBar
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.shell.Dock
@@ -77,6 +79,7 @@ import com.opensource.i2pradio.ui.state.say
 import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -294,6 +297,33 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         )
         PreferencesHelper.setRecordingDirectoryUri(this, uri.toString())
         host.folderChanged()
+    }
+
+    private var exportFormat: FileFormat? = null
+    private var exportTo: Uri? = null
+
+    /**
+     * Asks where to save the stations. That leaves the app, which locks an encrypted library, and
+     * the answer comes before the next login. A launcher of the settings, or any launcher, would not
+     * even get it if this screen is made anew meanwhile, because a locked one restores nothing.
+     */
+    fun pickExportFile(format: FileFormat) {
+        exportFormat = format
+        @Suppress("DEPRECATION")
+        startActivityForResult(
+            ActivityResultContracts.CreateDocument("*/*").createIntent(this, "i2pradio_stations.${format.extension}"),
+            REQUEST_CODE_EXPORT
+        )
+    }
+
+    /** The file is chosen. A locked library is written to it after the login. */
+    private fun exportIfOpen() {
+        if (RadioDatabase.isLocked(this)) return
+        val uri = exportTo ?: return
+        val format = exportFormat ?: return
+        exportTo = null
+        exportFormat = null
+        exportStations(this, uri, format)
     }
 
     override fun askForStorage() = storageAccess.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -517,6 +547,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
+        exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
+        exportTo = state?.getString(STATE_EXPORT_TO)?.let(Uri::parse)
         if (!isLibraryLocked) showPlaces()
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
@@ -572,6 +604,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         if (viewPager.adapter == null) viewPager.adapter = Places(this)
         else supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
         viewPager.setCurrentItem(tab.ordinal, false)
+        exportIfOpen()
     }
 
     /** The bars of the system have the colour of the page, and signs that can be read on it. */
@@ -593,6 +626,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
         outState.putString(STATE_SHEET, host.sheet?.name)
+        outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
+        outState.putString(STATE_EXPORT_TO, exportTo?.toString())
     }
 
     /** Show a section of the settings. */
@@ -749,6 +784,11 @@ class MainActivity : AppCompatActivity(), PlayerShell {
             // This is especially important for database encryption case
             initializeRepositories()
         }
+        if (requestCode == REQUEST_CODE_EXPORT) {
+            exportTo = data?.data?.takeIf { resultCode == RESULT_OK }
+            if (exportTo == null) exportFormat = null
+            exportIfOpen()
+        }
     }
 
     override fun onDestroy() {
@@ -765,6 +805,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     companion object {
         // Request code for authentication
         private const val REQUEST_CODE_AUTHENTICATION = 1001
+        private const val REQUEST_CODE_EXPORT = 1002
 
         // Broadcast action for like state changes
         const val BROADCAST_LIKE_STATE_CHANGED = "com.opensource.i2pradio.LIKE_STATE_CHANGED"
@@ -802,6 +843,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
         private const val STATE_PLAYER = "shell_player"
         private const val STATE_ROUTE_SHEET = "shell_route_sheet"
         private const val STATE_SHEET = "shell_sheet"
+        private const val STATE_EXPORT_FORMAT = "export_format"
+        private const val STATE_EXPORT_TO = "export_to"
 
         // Stream error toast debounce to prevent spam
         private const val ERROR_TOAST_COOLDOWN_MS = 30_000L // 30 seconds
