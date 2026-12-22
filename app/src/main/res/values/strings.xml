@@ -168,6 +168,7 @@
     <string name="notification_audio_focus_denied">Audio focus denied</string>
     <string name="notification_channel_name">deutsia radio Playback</string>
     <string name="notification_channel_description">Shows radio playback status</string>
+    <string name="notification_action_play">Play</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Stop</string>
     <string name="notification_action_previous">Previous</string>

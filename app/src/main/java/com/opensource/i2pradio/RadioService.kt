@@ -204,11 +204,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
         if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
             android.util.Log.d("RadioService", "Audio becoming noisy - pausing playback")
-            player?.let { exoPlayer ->
-                if (exoPlayer.isPlaying) {
-                    pauseOrStopForLive()
-                }
-            }
+            // Also before the sound starts or comes back: it must not come out of the speaker.
+            if (isTryingToPlay() || focusState.resumeOnGain) pausePlayback()
         }
     }
 }
@@ -219,6 +216,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private val sessionDeactivateHandler = Handler(Looper.getMainLooper())
     private var sessionDeactivateRunnable: Runnable? = null
     private val SESSION_DEACTIVATE_DELAY = 5 * 60 * 1000L // 5 minutes
+
+    // What the media session shows, and with it the play or pause button.
+    private var publishedState = PlaybackStateCompat.STATE_NONE
 
     private var isRecording = false
     private var currentStationName: String = "Unknown Station"
@@ -283,6 +283,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     companion object {
         const val ACTION_PLAY = "com.opensource.i2pradio.PLAY"
         const val ACTION_PAUSE = "com.opensource.i2pradio.PAUSE"
+        // Continue with the station the service already has.
+        const val ACTION_RESUME = "com.opensource.i2pradio.RESUME"
         const val ACTION_STOP = "com.opensource.i2pradio.STOP"
         const val ACTION_SKIP_TO_NEXT = "com.opensource.i2pradio.SKIP_TO_NEXT"
         const val ACTION_SKIP_TO_PREVIOUS = "com.opensource.i2pradio.SKIP_TO_PREVIOUS"
@@ -389,7 +391,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
 
             override fun onPause() {
-                pauseOrStopForLive()
+                pausePlayback()
             }
 
             override fun onStop() {
@@ -407,6 +409,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 }
     private fun updatePlaybackState(state: Int) {
+        publishedState = state
         val playbackStateBuilder = PlaybackStateCompat.Builder()
             .setActions(
                 PlaybackStateCompat.ACTION_PLAY or
@@ -492,7 +495,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun scheduleSessionDeactivation() {
         cancelSessionDeactivation()
         sessionDeactivateRunnable = Runnable {
-            deactivateMediaSession()
+            when {
+                // Keeps the position, so that play goes on there.
+                player != null -> deactivateMediaSession()
+                isRecording -> scheduleSessionDeactivation()
+                else -> stopPlaybackAndSelf()
+            }
         }
         sessionDeactivateRunnable?.let { runnable ->
             sessionDeactivateHandler.postDelayed(runnable, SESSION_DEACTIVATE_DELAY)
@@ -528,6 +536,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /** End playback and forget its stream, but leave a recording and the service alone. */
     private fun dropPlayback() {
+        cancelSessionDeactivation()
         cancelPendingPlay()
         currentStreamUrl = null
         endReconnectCycle()
@@ -543,7 +552,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             startPlaying(intent)
         }
         ACTION_PAUSE -> {
-            pauseOrStopForLive()
+            pausePlayback()
+        }
+        ACTION_RESUME -> {
+            resumePlayback()
         }
         ACTION_SKIP_TO_NEXT -> {
             skipToStation(1)
@@ -616,6 +628,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         endReconnectCycle()
         onFocusEvent(FocusEvent.StationChosen)
 
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
         startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
         // The old station must not go on under the new name while the new one
         // is looked up, nor let its errors and pending retries start anything.
@@ -624,7 +637,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
         activateMediaSession()
         updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
-        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
 
         // Reject FLV streams up front - ExoPlayer can't decode them and
         // users will otherwise hit a confusing playback error.
@@ -735,7 +747,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             return
         }
 
-        val streamUrl = currentStreamUrl ?: run {
+        // A paused live stream is disconnected, and a recording ends when playback does.
+        val streamUrl = currentStreamUrl?.takeUnless { isLiveStream && isPaused() } ?: run {
             android.util.Log.e("RadioService", "Cannot start recording: no stream URL")
             broadcastRecordingError(getString(R.string.recording_error_no_stream))
             return
@@ -2187,6 +2200,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun isTryingToPlay(): Boolean =
         resolutionInFlight || reconnectCycleStartMs != 0L || (player?.playWhenReady == true && isPlayerLoaded())
 
+    /** Paused until the user presses play, not just until a call ends. */
+    private fun isPaused(): Boolean =
+        publishedState == PlaybackStateCompat.STATE_PAUSED && !focusState.resumeOnGain
+
     /** The player holds the stream: it is neither missing, failed nor at the end. */
     private fun isPlayerLoaded(): Boolean =
         player?.playbackState.let { it == Player.STATE_BUFFERING || it == Player.STATE_READY }
@@ -2363,24 +2380,26 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         handler.postDelayed(reconnectRunnable!!, intervalMs)
     }
     
-   private fun pauseOrStopForLive() {
-    // Nothing is playing yet while a playlist is looked up, so there is nothing to keep.
-    val nothingToKeep = isLiveStream || resolutionInFlight
-    // Also drops a skip whose queue is still loading.
-    cancelPendingPlay()
-    if (nothingToKeep) {
-        stopPlaybackAndSelf()
-    } else {
-        if (!PreferencesHelper.isRecordAcrossStationsEnabled(this)) {
+    /**
+     * Pause until the user presses play, without forgetting the station. Stopping
+     * instead would leave the media keys and the notification with nothing to play.
+     */
+    private fun pausePlayback() {
+        if (currentStreamUrl == null || isPaused()) return
+        if (isLiveStream || !PreferencesHelper.isRecordAcrossStationsEnabled(this)) {
             stopRecording()
         }
-        player?.pause()
-        updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
-        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        scheduleSessionDeactivation()
-        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_paused)))
+        if (isLiveStream || !isPlayerLoaded()) {
+            silence()
+        } else {
+            cancelPendingPlay()
+            endReconnectCycle()
+            player?.pause()
+            abandonFocus()
+            publishPaused()
+            scheduleSessionDeactivation()
+        }
     }
-}
 
     // ---- Skip / queue (custom-order library) ----
     // The queue is the library in Custom order. Skipping replays the neighbouring
@@ -2443,12 +2462,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         publishPaused()
     }
 
-    /** Fall silent until the user presses play. The station stays loaded for that. */
+    /** Disconnect until the user presses play. The station is kept for that, but not for ever. */
     private fun silence(notificationText: Int = R.string.notification_paused) {
         cancelPendingPlay()
         endReconnectCycle()
         stopStream()
         publishPaused(notificationText)
+        scheduleSessionDeactivation()
     }
 
     /** Play was pressed, or an interruption ended. */
@@ -2571,11 +2591,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val playPauseIntent = Intent(this, RadioService::class.java).apply {
-            action = ACTION_PAUSE
+        val canPlay = when (publishedState) {
+            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> false
+            else -> true
         }
         val playPausePendingIntent = PendingIntent.getService(
-            this, 1, playPauseIntent,
+            this, if (canPlay) 5 else 1,
+            Intent(this, RadioService::class.java).apply { action = if (canPlay) ACTION_RESUME else ACTION_PAUSE },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
@@ -2614,7 +2636,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             .setSmallIcon(R.drawable.ic_radio)
             .setContentIntent(pendingIntent)
             .addAction(R.drawable.ic_skip_previous, getString(R.string.notification_action_previous), previousPendingIntent)
-            .addAction(R.drawable.ic_pause, getString(R.string.notification_action_pause), playPausePendingIntent)
+            .addAction(
+                if (canPlay) R.drawable.ic_play else R.drawable.ic_pause,
+                getString(if (canPlay) R.string.notification_action_play else R.string.notification_action_pause),
+                playPausePendingIntent
+            )
             .addAction(R.drawable.ic_skip_next, getString(R.string.notification_action_next), nextPendingIntent)
             .addAction(R.drawable.ic_stop, getString(R.string.notification_action_stop), stopPendingIntent)
             .setStyle(mediaStyle)

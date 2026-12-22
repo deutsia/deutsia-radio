@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">تمرکز صدا رد شد</string>
     <string name="notification_channel_name">پخش deutsia radio</string>
     <string name="notification_channel_description">وضعیت پخش رادیو را نمایش می‌دهد</string>
+    <string name="notification_action_play">پخش</string>
     <string name="notification_action_pause">توقف</string>
     <string name="notification_action_stop">متوقف کردن</string>
 

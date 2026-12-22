@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Audio-Fokus verweigert</string>
     <string name="notification_channel_name">deutsia radio Wiedergabe</string>
     <string name="notification_channel_description">Zeigt den Radiowiedergabe-Status</string>
+    <string name="notification_action_play">Wiedergabe</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Stopp</string>
 

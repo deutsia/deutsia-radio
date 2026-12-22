@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Focus audio refusé</string>
     <string name="notification_channel_name">Lecture deutsia radio</string>
     <string name="notification_channel_description">Affiche l\'état de lecture de la radio</string>
+    <string name="notification_action_play">Lecture</string>
     <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Arrêter</string>
 

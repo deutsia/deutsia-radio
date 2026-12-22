@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">音频焦点被拒绝</string>
     <string name="notification_channel_name">deutsia radio 播放</string>
     <string name="notification_channel_description">显示电台播放状态</string>
+    <string name="notification_action_play">播放</string>
     <string name="notification_action_pause">暂停</string>
     <string name="notification_action_stop">停止</string>
 

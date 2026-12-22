@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Focus audio negato</string>
     <string name="notification_channel_name">Riproduzione deutsia radio</string>
     <string name="notification_channel_description">Mostra lo stato della riproduzione radio</string>
+    <string name="notification_action_play">Riproduci</string>
     <string name="notification_action_pause">Pausa</string>
     <string name="notification_action_stop">Ferma</string>
 

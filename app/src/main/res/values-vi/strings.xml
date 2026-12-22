@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Từ chối lấy nét âm thanh</string>
     <string name="notification_channel_name">Phát deutsia radio</string>
     <string name="notification_channel_description">Hiển thị trạng thái phát radio</string>
+    <string name="notification_action_play">Phát</string>
     <string name="notification_action_pause">Tạm dừng</string>
     <string name="notification_action_stop">Dừng</string>
 

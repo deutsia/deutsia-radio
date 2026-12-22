@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">ऑडियो फ़ोकस अस्वीकृत</string>
     <string name="notification_channel_name">deutsia radio प्लेबैक</string>
     <string name="notification_channel_description">रेडियो प्लेबैक स्थिति दिखाता है</string>
+    <string name="notification_action_play">चलाएं</string>
     <string name="notification_action_pause">रोकें</string>
     <string name="notification_action_stop">बंद करें</string>
 

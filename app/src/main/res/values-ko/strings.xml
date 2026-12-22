@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">오디오 포커스 거부됨</string>
     <string name="notification_channel_name">deutsia radio 재생</string>
     <string name="notification_channel_description">라디오 재생 상태 표시</string>
+    <string name="notification_action_play">재생</string>
     <string name="notification_action_pause">일시정지</string>
     <string name="notification_action_stop">중지</string>
 

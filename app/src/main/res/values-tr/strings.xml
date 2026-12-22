@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Ses odağı reddedildi</string>
     <string name="notification_channel_name">deutsia radio Oynatma</string>
     <string name="notification_channel_description">Radyo oynatma durumunu gösterir</string>
+    <string name="notification_action_play">Oynat</string>
     <string name="notification_action_pause">Duraklat</string>
     <string name="notification_action_stop">Durdur</string>
 

@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">Отказано в аудио фокусе</string>
     <string name="notification_channel_name">Воспроизведение deutsia radio</string>
     <string name="notification_channel_description">Показывает статус воспроизведения радио</string>
+    <string name="notification_action_play">Воспроизвести</string>
     <string name="notification_action_pause">Пауза</string>
     <string name="notification_action_stop">Стоп</string>
 

@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">အသံ အာရုံစိုက်မှု ငြင်းပယ်ခံရသည်</string>
     <string name="notification_channel_name">deutsia radio ဖွင့်ခြင်း</string>
     <string name="notification_channel_description">ရေဒီယို ဖွင့်ခြင်း အခြေအနေကို ပြသည်</string>
+    <string name="notification_action_play">ဖွင့်ရန်</string>
     <string name="notification_action_pause">ခေတ္တရပ်ရန်</string>
     <string name="notification_action_stop">ရပ်ရန်</string>
 

@@ -127,6 +127,7 @@
     <string name="notification_audio_focus_denied">تم رفض تركيز الصوت</string>
     <string name="notification_channel_name">تشغيل deutsia radio</string>
     <string name="notification_channel_description">يعرض حالة تشغيل الراديو</string>
+    <string name="notification_action_play">تشغيل</string>
     <string name="notification_action_pause">إيقاف مؤقت</string>
     <string name="notification_action_stop">إيقاف</string>
 
