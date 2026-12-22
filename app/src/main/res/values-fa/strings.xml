@@ -613,7 +613,6 @@
     <string name="all_filters_applied">همه فیلترها از قبل اعمال شده‌اند</string>
 
     
-    <string name="password_change_rekey_failed">رمز عبور تغییر کرد اما رمزگذاری مجدد پایگاه داده ناموفق بود: %s</string>
 
     
     <string name="empty_state_title">ایستگاهی یافت نشد</string>

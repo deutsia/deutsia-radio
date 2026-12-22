@@ -612,7 +612,6 @@
     <string name="all_filters_applied">Tous les filtres sont déjà appliqués</string>
 
     
-    <string name="password_change_rekey_failed">Mot de passe modifié mais échec de la re-clé de la base de données : %s</string>
 
     
     <string name="empty_state_title">Aucune station trouvée</string>

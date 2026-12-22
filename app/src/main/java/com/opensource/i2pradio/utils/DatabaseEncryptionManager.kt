@@ -1,12 +1,16 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.opensource.i2pradio.data.RadioDatabase
 import net.sqlcipher.database.SQLiteDatabase
 import net.sqlcipher.database.SupportFactory
+import java.io.File
 import java.security.GeneralSecurityException
-import java.security.SecureRandom
 
 /**
  * Manager for optional database-level encryption using SQLCipher.
@@ -28,7 +32,11 @@ object DatabaseEncryptionManager {
     private const val ENCRYPTED_PREFS_NAME = "db_encryption_prefs"
     private const val KEY_DB_ENCRYPTION_ENABLED = "db_encryption_enabled"
     private const val KEY_DB_SALT = "db_salt"  // Changed from KEY_DB_PASSPHRASE
-    private const val PASSPHRASE_LENGTH = 32 // 256 bits
+
+    // What becomes valid together with a finished, converted database file
+    private const val KEY_PENDING = "pending_conversion"
+    private const val KEY_PENDING_SALT = "pending_salt"  // None: the new file is not encrypted
+    private const val KEY_PENDING_PASSWORD_HASH = "pending_password_hash"  // None: the password stays
 
     @Volatile
     private var sqlCipherInitialized = false
@@ -81,43 +89,6 @@ object DatabaseEncryptionManager {
     fun isDatabaseEncryptionEnabled(context: Context): Boolean {
         return getEncryptedPreferences(context)
             .getBoolean(KEY_DB_ENCRYPTION_ENABLED, false)
-    }
-
-    /**
-     * Enable database encryption with password-derived key
-     * Generates a new random salt and derives encryption key from password
-     *
-     * @param password The user's app password
-     * @return The derived passphrase for database encryption
-     */
-    fun enableDatabaseEncryption(context: Context, password: String): ByteArray {
-        // Generate a cryptographically secure random salt
-        val salt = PasswordHashUtil.generateSalt()
-
-        // Store salt securely in EncryptedSharedPreferences
-        val saltHex = salt.toHexString()
-        getEncryptedPreferences(context)
-            .edit()
-            .putString(KEY_DB_SALT, saltHex)
-            .putBoolean(KEY_DB_ENCRYPTION_ENABLED, true)
-            .apply()
-
-        // Derive encryption key from password + salt
-        return PasswordHashUtil.deriveKey(password, salt)
-    }
-
-    /**
-     * Disable database encryption
-     * WARNING: This should trigger database migration to unencrypted format
-     * Uses commit() instead of apply() to ensure preference is written synchronously
-     * before the process is killed
-     */
-    fun disableDatabaseEncryption(context: Context) {
-        getEncryptedPreferences(context)
-            .edit()
-            .remove(KEY_DB_SALT)
-            .putBoolean(KEY_DB_ENCRYPTION_ENABLED, false)
-            .commit()  // Synchronous - must complete before process kill
     }
 
     /**
@@ -197,241 +168,162 @@ object DatabaseEncryptionManager {
     }
 
     /**
-     * Check if database file is encrypted
-     * Reads the first 16 bytes of the database file to check for SQLite header
+     * Encrypt the database, decrypt it, or change its key.
      *
-     * @param dbPath Path to the database file
-     * @return true if database appears to be encrypted (no SQLite header)
+     * The file, its salt and the app password must always fit together, or nobody can open the
+     * library again. So the converted copy is written next to the original first. One write to the
+     * preferences then makes it valid, and [finishConversion] completes the change, at the next
+     * start of the app if this process dies. Until that write nothing has changed.
+     *
+     * Slow. Call it off the main thread.
+     *
+     * @param oldPassword the password of the database, null if it is not encrypted
+     * @param newPassword the password to encrypt it with, null to decrypt it
+     * @param newPasswordHash the app password to store with it, null to keep the current one
+     * @param onConverted runs before anything can open the database again. Should end the process,
+     *   because screens still hold the old database.
      */
-    fun isDatabaseFileEncrypted(dbPath: String): Boolean {
-        return try {
-            val file = java.io.File(dbPath)
-            if (!file.exists() || file.length() < 16) {
+    fun convertDatabase(
+        context: Context,
+        dbName: String,
+        oldPassword: String?,
+        newPassword: String?,
+        newPasswordHash: String? = null,
+        onConverted: () -> Unit
+    ) {
+        // Derive the keys first: this takes seconds on old phones
+        val oldKey = oldPassword?.let {
+            getDatabasePassphrase(context, it) ?: throw IllegalStateException("No encryption salt found")
+        }
+        val newSalt = newPassword?.let { PasswordHashUtil.generateSalt() }
+        val newKey = newSalt?.let { PasswordHashUtil.deriveKey(newPassword, it) }
+        try {
+            RadioDatabase.whileClosed {
+                prepareConversion(context, dbName, oldKey, newKey, newSalt, newPasswordHash)
+                check(finishConversion(context, dbName)) { "Failed to replace the database file" }
+                onConverted()
+            }
+        } finally {
+            oldKey?.fill(0)
+            newKey?.fill(0)
+        }
+    }
+
+    /** Write the converted copy and make it valid. If this fails, nothing has changed. */
+    internal fun prepareConversion(
+        context: Context,
+        dbName: String,
+        oldKey: ByteArray?,
+        newKey: ByteArray?,
+        newSalt: ByteArray?,
+        newPasswordHash: String?
+    ) {
+        val converted = convertedFile(context, dbName)
+        try {
+            deleteWithJournals(converted)
+            exportDatabase(context.getDatabasePath(dbName), oldKey, converted, newKey)
+            val isStored = getEncryptedPreferences(context)
+                .edit()
+                .putBoolean(KEY_PENDING, true)
+                .putString(KEY_PENDING_SALT, newSalt?.toHexString())
+                .putString(KEY_PENDING_PASSWORD_HASH, newPasswordHash)
+                .commit()
+            check(isStored) { "Failed to store the new encryption settings" }
+        } catch (e: Exception) {
+            android.util.Log.e("DatabaseEncryption", "Failed to convert database", e)
+            abandonConversion(context, converted)
+            throw e
+        }
+    }
+
+    /**
+     * Complete a conversion that [prepareConversion] has made valid, and remove what is left of one
+     * that never got that far. Call it at the start of the app, before anything opens the database.
+     *
+     * @return false if the file could not be replaced. The old file, key and password stay valid.
+     */
+    fun finishConversion(context: Context, dbName: String): Boolean {
+        val prefs = getEncryptedPreferences(context)
+        val dbFile = context.getDatabasePath(dbName)
+        val converted = convertedFile(context, dbName)
+        if (!prefs.getBoolean(KEY_PENDING, false)) {
+            deleteWithJournals(converted)
+            return true
+        }
+
+        // If the copy is gone, it has replaced the original already
+        if (converted.exists()) {
+            // Must not be applied to the new file
+            deleteWalFiles(dbFile.path)
+            if (!converted.renameTo(dbFile)) {
+                android.util.Log.e("DatabaseEncryption", "Failed to replace the database file")
+                abandonConversion(context, converted)
                 return false
             }
-
-            // Read first 16 bytes
-            val header = ByteArray(16)
-            file.inputStream().use { it.read(header) }
-
-            // SQLite database files start with "SQLite format 3\u0000"
-            val sqliteHeader = "SQLite format 3\u0000".toByteArray()
-
-            // If header doesn't match, database is likely encrypted
-            !header.contentEquals(sqliteHeader.copyOf(16))
-        } catch (e: Exception) {
-            android.util.Log.e("DatabaseEncryption", "Error checking database encryption", e)
-            false
+            syncDirectory(dbFile.parentFile!!)
         }
+
+        val salt = prefs.getString(KEY_PENDING_SALT, null)
+        val passwordHash = prefs.getString(KEY_PENDING_PASSWORD_HASH, null)
+        val isPasswordStored = passwordHash == null || BiometricAuthManager.storePasswordHash(context, passwordHash)
+        val editor = prefs.edit().putBoolean(KEY_DB_ENCRYPTION_ENABLED, salt != null)
+        if (salt != null) editor.putString(KEY_DB_SALT, salt) else editor.remove(KEY_DB_SALT)
+        // Otherwise the next start tries again. For now the values in memory are right.
+        if (isPasswordStored) editor.removePending()
+        editor.commit()
+        android.util.Log.i("DatabaseEncryption", "Database converted, encrypted: ${salt != null}")
+        return true
     }
 
-    /**
-     * Migrate database from unencrypted to encrypted format
-     * This is a destructive operation - backup recommended
-     *
-     * @param context Application context
-     * @param dbName Database name
-     * @param passphrase Passphrase for encryption
-     */
-    fun encryptDatabase(context: Context, dbName: String, passphrase: ByteArray) {
-        val dbPath = context.getDatabasePath(dbName).absolutePath
-        val tempDbPath = "$dbPath.encrypted"
+    private fun android.content.SharedPreferences.Editor.removePending() =
+        remove(KEY_PENDING).remove(KEY_PENDING_SALT).remove(KEY_PENDING_PASSWORD_HASH)
 
-        var unencryptedDb: SQLiteDatabase? = null
-        try {
-            // Clean up WAL and SHM files from Room's WAL mode
-            deleteWalFiles(dbPath)
-
-            // Open unencrypted database with empty key
-            // For plaintext databases, SQLCipher needs to be told explicitly
-            unencryptedDb = SQLiteDatabase.openOrCreateDatabase(dbPath, "", null, null)
-
-            // Set empty key for plaintext database
-            unencryptedDb.rawExecSQL("PRAGMA key = '';")
-
-            // Verify we can read the database
-            unencryptedDb.rawExecSQL("SELECT count(*) FROM sqlite_master;")
-
-            // Create hex string for the passphrase
-            val passphraseHex = passphrase.toHexString()
-
-            // Export to encrypted database using proper SQLCipher syntax
-            // The x'...' blob literal must NOT be quoted with double quotes
-            // Double quotes denote identifiers in SQL, not literals
-            // The blob literal x'hexstring' should be used directly as the KEY value
-            unencryptedDb.rawExecSQL("ATTACH DATABASE '$tempDbPath' AS encrypted KEY x'$passphraseHex';")
-            unencryptedDb.rawExecSQL("SELECT sqlcipher_export('encrypted');")
-            unencryptedDb.rawExecSQL("DETACH DATABASE encrypted;")
-            unencryptedDb.close()
-            unencryptedDb = null
-
-            // Replace original with encrypted version
-            val originalFile = java.io.File(dbPath)
-            val encryptedFile = java.io.File(tempDbPath)
-
-            if (!encryptedFile.exists()) {
-                throw IllegalStateException("Encrypted database file was not created")
-            }
-
-            originalFile.delete()
-            if (!encryptedFile.renameTo(originalFile)) {
-                throw IllegalStateException("Failed to rename encrypted database")
-            }
-
-            // Clean up any remaining WAL files
-            deleteWalFiles(dbPath)
-
-            android.util.Log.i("DatabaseEncryption", "Database encrypted successfully")
-        } catch (e: Exception) {
-            android.util.Log.e("DatabaseEncryption", "Failed to encrypt database", e)
-            // Clean up temporary files
-            java.io.File(tempDbPath).delete()
-            java.io.File("$tempDbPath-wal").delete()
-            java.io.File("$tempDbPath-shm").delete()
-            throw e
-        } finally {
-            unencryptedDb?.close()
-            passphrase.fill(0)
-        }
+    private fun abandonConversion(context: Context, converted: File) {
+        // If this cannot be written the copy may still be valid, so the next start decides
+        if (getEncryptedPreferences(context).edit().removePending().commit()) deleteWithJournals(converted)
     }
 
-    /**
-     * Migrate database from encrypted to unencrypted format
-     * This is a destructive operation - backup recommended
-     *
-     * @param context Application context
-     * @param dbName Database name
-     * @param passphrase Passphrase for decryption
-     */
-    fun decryptDatabase(context: Context, dbName: String, passphrase: ByteArray) {
-        val dbPath = context.getDatabasePath(dbName).absolutePath
-        val tempDbPath = "$dbPath.decrypted"
+    private fun convertedFile(context: Context, dbName: String) = File("${context.getDatabasePath(dbName)}.converted")
 
-        var encryptedDb: SQLiteDatabase? = null
-        // Make a copy of passphrase since we'll zero the original in finally block
-        val passphraseCopy = passphrase.copyOf()
-        try {
-            // Clean up WAL and SHM files from Room's WAL mode
-            deleteWalFiles(dbPath)
-
-            // Open encrypted database using raw bytes - same as SupportFactory/Room
-            // This ensures we use the exact same key derivation path as Room
-            encryptedDb = SQLiteDatabase.openOrCreateDatabase(dbPath, passphraseCopy, null, null)
-
-            // Verify we can read the encrypted database
-            encryptedDb.rawExecSQL("SELECT count(*) FROM sqlite_master;")
-
-            // Export to unencrypted database
-            encryptedDb.rawExecSQL("ATTACH DATABASE '$tempDbPath' AS plaintext KEY '';")
-            encryptedDb.rawExecSQL("SELECT sqlcipher_export('plaintext');")
-            encryptedDb.rawExecSQL("DETACH DATABASE plaintext;")
-            encryptedDb.close()
-            encryptedDb = null
-
-            // Replace original with unencrypted version
-            val originalFile = java.io.File(dbPath)
-            val decryptedFile = java.io.File(tempDbPath)
-
-            if (!decryptedFile.exists()) {
-                throw IllegalStateException("Decrypted database file was not created")
-            }
-
-            originalFile.delete()
-            if (!decryptedFile.renameTo(originalFile)) {
-                throw IllegalStateException("Failed to rename decrypted database")
-            }
-
-            // Clean up any remaining WAL files
-            deleteWalFiles(dbPath)
-
-            android.util.Log.i("DatabaseEncryption", "Database decrypted successfully")
-        } catch (e: Exception) {
-            android.util.Log.e("DatabaseEncryption", "Failed to decrypt database", e)
-            // Clean up temporary files
-            java.io.File(tempDbPath).delete()
-            java.io.File("$tempDbPath-wal").delete()
-            java.io.File("$tempDbPath-shm").delete()
-            throw e
-        } finally {
-            encryptedDb?.close()
-            passphrase.fill(0)
-            passphraseCopy.fill(0)
+    /** A null key stands for a file that is not encrypted. */
+    private fun exportDatabase(from: File, fromKey: ByteArray?, to: File, toKey: ByteArray?) {
+        val db = if (fromKey == null) {
+            SQLiteDatabase.openOrCreateDatabase(from.path, "", null, null)
+        } else {
+            // Raw bytes, as SupportFactory does it for Room
+            SQLiteDatabase.openOrCreateDatabase(from.path, fromKey, null, null)
         }
-    }
-
-    /**
-     * Re-key the database with a new password
-     * This is required when the user changes their app password
-     *
-     * @param context Application context
-     * @param dbName Database name
-     * @param oldPassword Old user password
-     * @param newPassword New user password
-     */
-    fun rekeyDatabase(context: Context, dbName: String, oldPassword: String, newPassword: String) {
-        val dbPath = context.getDatabasePath(dbName).absolutePath
-
-        var db: SQLiteDatabase? = null
-        var oldPassphraseCopy: ByteArray? = null
         try {
-            // Clean up WAL and SHM files from Room's WAL mode
-            deleteWalFiles(dbPath)
-
-            // Get old passphrase
-            val oldPassphrase = getDatabasePassphrase(context, oldPassword)
-                ?: throw IllegalStateException("No encryption salt found")
-            oldPassphraseCopy = oldPassphrase.copyOf()
-
-            // Open database with old passphrase using raw bytes - same as SupportFactory/Room
-            db = SQLiteDatabase.openOrCreateDatabase(dbPath, oldPassphraseCopy, null, null)
-
             // Verify we can read the database
             db.rawExecSQL("SELECT count(*) FROM sqlite_master;")
-
-            // Generate new salt and derive new passphrase
-            val newSalt = PasswordHashUtil.generateSalt()
-            val newPassphrase = PasswordHashUtil.deriveKey(newPassword, newSalt)
-
-            // Re-key requires using PRAGMA with the new passphrase
-            // SQLCipher's rekey with raw bytes isn't directly supported via PRAGMA,
-            // so we export to a new encrypted database instead
-            val tempDbPath = "$dbPath.rekeyed"
-            val newPassphraseHex = newPassphrase.toHexString()
-            db.rawExecSQL("ATTACH DATABASE '$tempDbPath' AS rekeyed KEY x'$newPassphraseHex';")
-            db.rawExecSQL("SELECT sqlcipher_export('rekeyed');")
-            db.rawExecSQL("DETACH DATABASE rekeyed;")
-            db.close()
-            db = null
-
-            // Replace original with rekeyed version
-            val originalFile = java.io.File(dbPath)
-            val rekeyedFile = java.io.File(tempDbPath)
-            originalFile.delete()
-            if (!rekeyedFile.renameTo(originalFile)) {
-                throw IllegalStateException("Failed to rename rekeyed database")
-            }
-
-            // Update stored salt
-            val newSaltHex = newSalt.toHexString()
-            getEncryptedPreferences(context)
-                .edit()
-                .putString(KEY_DB_SALT, newSaltHex)
-                .commit()  // Synchronous: the app is killed next, and without the salt the library is lost
-
-            // Clean up sensitive data
-            oldPassphrase.fill(0)
-            newPassphrase.fill(0)
-
-            android.util.Log.i("DatabaseEncryption", "Database re-keyed successfully")
-        } catch (e: Exception) {
-            android.util.Log.e("DatabaseEncryption", "Failed to re-key database", e)
-            // Clean up temp file on failure
-            java.io.File("$dbPath.rekeyed").delete()
-            throw e
+            // The blob literal must not be put in quotes
+            val key = if (toKey == null) "''" else "x'${toKey.toHexString()}'"
+            db.rawExecSQL("ATTACH DATABASE '${to.path}' AS converted KEY $key;")
+            db.rawExecSQL("SELECT sqlcipher_export('converted');")
+            db.rawExecSQL("DETACH DATABASE converted;")
         } finally {
-            db?.close()
-            oldPassphraseCopy?.fill(0)
+            db.close()
         }
+        check(to.exists()) { "Converted database file was not created" }
+    }
+
+    /** The new file must be on disk under its name before the preferences rely on it. */
+    private fun syncDirectory(directory: File) {
+        try {
+            val fd = Os.open(directory.path, OsConstants.O_RDONLY, 0)
+            try {
+                Os.fsync(fd)
+            } finally {
+                Os.close(fd)
+            }
+        } catch (e: ErrnoException) {
+            android.util.Log.w("DatabaseEncryption", "Failed to sync the database folder", e)
+        }
+    }
+
+    private fun deleteWithJournals(file: File) {
+        file.delete()
+        deleteWalFiles(file.path)
     }
 
     /**
@@ -440,9 +332,9 @@ object DatabaseEncryptionManager {
      */
     private fun deleteWalFiles(dbPath: String) {
         try {
-            java.io.File("$dbPath-wal").delete()
-            java.io.File("$dbPath-shm").delete()
-            java.io.File("$dbPath-journal").delete()
+            File("$dbPath-wal").delete()
+            File("$dbPath-shm").delete()
+            File("$dbPath-journal").delete()
         } catch (e: Exception) {
             android.util.Log.w("DatabaseEncryption", "Failed to delete WAL files", e)
         }

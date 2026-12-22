@@ -613,7 +613,6 @@
     <string name="all_filters_applied">Todos os filtros já estão aplicados</string>
 
     
-    <string name="password_change_rekey_failed">Senha alterada mas falha ao re-codificar banco de dados: %s</string>
 
     
     <string name="empty_state_title">Nenhuma estação encontrada</string>

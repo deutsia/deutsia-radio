@@ -612,7 +612,6 @@
     <string name="all_filters_applied">모든 필터가 이미 적용되었습니다</string>
 
     
-    <string name="password_change_rekey_failed">비밀번호는 변경되었지만 데이터베이스 재암호화에 실패했습니다: %s</string>
 
     
     <string name="empty_state_title">방송국을 찾을 수 없음</string>

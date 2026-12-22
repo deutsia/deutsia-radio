@@ -58,6 +58,7 @@ import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.PasswordHashUtil
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -2727,37 +2728,32 @@ class SettingsFragment : Fragment() {
         val texts = resources
         val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(app)
         val progress = showProgress(if (isEncrypted) R.string.auth_rekeying_database else R.string.auth_please_wait)
-        // The password and the key of the database must change together, whatever happens to this screen.
         appScope.launch(Dispatchers.Main) {
-            val changed = withContext(Dispatchers.Default) {
-                BiometricAuthManager.changePassword(app, currentPassword, newPassword)
-            }
-            if (!changed) {
-                progress.close()
-                showToast(app, texts.getString(R.string.auth_error_current_password_wrong))
-                return@launch
-            }
-            if (!isEncrypted) {
-                progress.close()
-                showToast(app, texts.getString(R.string.auth_password_changed))
-                return@launch
-            }
-            try {
-                withContext(Dispatchers.IO) {
-                    RadioDatabase.closeDatabase()
-                    // Give database time to fully close
-                    Thread.sleep(500)
-                    DatabaseEncryptionManager.rekeyDatabase(app, "radio_database", currentPassword, newPassword)
+            val error = withContext(Dispatchers.Default) {
+                try {
+                    if (!BiometricAuthManager.verifyPassword(app, currentPassword)) {
+                        R.string.auth_error_current_password_wrong
+                    } else {
+                        val hash = PasswordHashUtil.hashPassword(newPassword)
+                        if (isEncrypted) {
+                            // Stores the hash too: the password and the key must change together
+                            DatabaseEncryptionManager.convertDatabase(
+                                app, RadioDatabase.NAME, currentPassword, newPassword, hash
+                            ) { restartApp(app, texts.getString(R.string.auth_password_changed)) }
+                            null
+                        } else if (BiometricAuthManager.storePasswordHash(app, hash)) {
+                            null
+                        } else {
+                            R.string.auth_error_password_not_saved
+                        }
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SettingsFragment", "Failed to change the password", e)
+                    R.string.auth_error_password_not_saved
                 }
-                progress.close()
-                showToast(app, texts.getString(R.string.auth_password_changed))
-                // Restart app to apply changes
-                restartApp(app)
-            } catch (e: Exception) {
-                android.util.Log.e("SettingsFragment", "Failed to re-key database", e)
-                progress.close()
-                showToast(app, texts.getString(R.string.password_change_rekey_failed, e.message), Toast.LENGTH_LONG)
             }
+            progress.close()
+            showToast(app, texts.getString(error ?: R.string.auth_password_changed))
         }
     }
 
@@ -3093,14 +3089,17 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * Restart the app to apply database encryption changes
+     * Restart the app to apply database encryption changes. Called off the main thread, which may
+     * be waiting for the database.
      */
-    private fun restartApp(app: Context) {
+    private fun restartApp(app: Context, message: String) {
+        if (!PreferencesHelper.isToastMessagesDisabled(app)) {
+            Handler(Looper.getMainLooper()).post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
+        }
         val intent = app.packageManager.getLaunchIntentForPackage(app.packageName)
-        intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+        intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
         intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         intent?.let { app.startActivity(it) }
-        activity?.finish()
         android.os.Process.killProcess(android.os.Process.myPid())
     }
 
@@ -3134,7 +3133,7 @@ class SettingsFragment : Fragment() {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val password = passwordInput.text.toString()
 
-                encryptDatabase(password, switch)
+                setDatabaseEncrypted(true, password, switch)
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 resetEncryptionSwitch(switch, false)
@@ -3147,73 +3146,38 @@ class SettingsFragment : Fragment() {
         dialog.show()
     }
 
-    private fun encryptDatabase(password: String, switch: MaterialSwitch) {
+    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch) {
         val app = requireContext().applicationContext
         val texts = resources
-        val progress = showProgress(R.string.auth_encrypting_database)
-        // Must not stop halfway: the setting and the file have to match.
+        val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
         appScope.launch(Dispatchers.Main) {
-            if (!withContext(Dispatchers.Default) { BiometricAuthManager.verifyPassword(app, password) }) {
-                progress.close()
-                showToast(app, texts.getString(R.string.auth_error_wrong_password))
-                resetEncryptionSwitch(switch, false)
-                return@launch
-            }
-            try {
-                withContext(Dispatchers.IO) {
-                    // Enable database encryption with user password
-                    val passphrase = DatabaseEncryptionManager.enableDatabaseEncryption(app, password)
-                    RadioDatabase.closeDatabase()
-                    // Give database time to fully close and release file handles
-                    Thread.sleep(500)
-                    DatabaseEncryptionManager.encryptDatabase(app, "radio_database", passphrase)
+            val error = withContext(Dispatchers.Default) {
+                try {
+                    if (BiometricAuthManager.verifyPassword(app, password)) {
+                        DatabaseEncryptionManager.convertDatabase(
+                            app,
+                            RadioDatabase.NAME,
+                            oldPassword = password.takeUnless { encrypt },
+                            newPassword = password.takeIf { encrypt }
+                        ) {
+                            restartApp(app, texts.getString(
+                                if (encrypt) R.string.settings_database_encryption_enabled
+                                else R.string.settings_database_encryption_disabled
+                            ))
+                        }
+                        null
+                    } else {
+                        texts.getString(R.string.auth_error_wrong_password)
+                    }
+                } catch (e: Exception) {
+                    android.util.Log.e("SettingsFragment", "Failed to change the database encryption", e)
+                    "${texts.getString(R.string.settings_database_encryption_error)}: ${e.message}"
                 }
-                progress.close()
-                showToast(app, texts.getString(R.string.settings_database_encryption_enabled))
-                restartApp(app)
-            } catch (e: Exception) {
-                android.util.Log.e("SettingsFragment", "Failed to enable database encryption", e)
-                DatabaseEncryptionManager.disableDatabaseEncryption(app)
-                progress.close()
-                showToast(app, "${texts.getString(R.string.settings_database_encryption_error)}: ${e.message}", Toast.LENGTH_LONG)
-                resetEncryptionSwitch(switch, false)
             }
-        }
-    }
-
-    private fun decryptDatabase(password: String, switch: MaterialSwitch) {
-        val app = requireContext().applicationContext
-        val texts = resources
-        val progress = showProgress(R.string.auth_decrypting_database)
-        appScope.launch(Dispatchers.Main) {
-            if (!withContext(Dispatchers.Default) { BiometricAuthManager.verifyPassword(app, password) }) {
-                progress.close()
-                showToast(app, texts.getString(R.string.auth_error_wrong_password))
-                resetEncryptionSwitch(switch, true)
-                return@launch
-            }
-            try {
-                withContext(Dispatchers.IO) {
-                    // Get current passphrase using password
-                    val passphrase = DatabaseEncryptionManager.getDatabasePassphrase(app, password)
-                        ?: throw IllegalStateException("No encryption salt found")
-                    RadioDatabase.closeDatabase()
-                    // Give database time to fully close and release file handles
-                    Thread.sleep(500)
-                    DatabaseEncryptionManager.decryptDatabase(app, "radio_database", passphrase)
-                    DatabaseEncryptionManager.disableDatabaseEncryption(app)
-
-                    // Kill process immediately to prevent Room from trying to access
-                    // the decrypted database with the old encryption SupportFactory.
-                    // We can't switch to Main thread first because Room's background
-                    // threads would race and crash.
-                    android.os.Process.killProcess(android.os.Process.myPid())
-                }
-            } catch (e: Exception) {
-                android.util.Log.e("SettingsFragment", "Failed to disable database encryption", e)
-                progress.close()
-                showToast(app, "${texts.getString(R.string.settings_database_encryption_error)}: ${e.message}", Toast.LENGTH_LONG)
-                resetEncryptionSwitch(switch, true)
+            progress.close()
+            if (error != null) {
+                showToast(app, error, Toast.LENGTH_LONG)
+                resetEncryptionSwitch(switch, !encrypt)
             }
         }
     }
@@ -3255,7 +3219,7 @@ class SettingsFragment : Fragment() {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val password = passwordInput.text.toString()
 
-                decryptDatabase(password, switch)
+                setDatabaseEncrypted(false, password, switch)
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 resetEncryptionSwitch(switch, true)

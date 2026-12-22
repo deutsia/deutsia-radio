@@ -613,7 +613,6 @@
     <string name="all_filters_applied">စစ်ထုတ်မှု အားလုံး အသုံးပြုပြီးပြီ</string>
 
     
-    <string name="password_change_rekey_failed">စကားဝှက် ပြောင်းလဲပြီးပါပြီ သို့သော် ဒေတာဘေ့စ် ပြန်လည်ကုဒ်ဝှက်မှု မအောင်မြင်ပါ: %s</string>
 
     
     <string name="empty_state_title">ဘူတာရုံ မတွေ့ရှိပါ</string>

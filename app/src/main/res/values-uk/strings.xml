@@ -613,7 +613,6 @@
     <string name="all_filters_applied">Усі фільтри вже застосовано</string>
 
     
-    <string name="password_change_rekey_failed">Пароль змінено, але не вдалося перешифрувати базу даних: %s</string>
 
     
     <string name="empty_state_title">Станцій не знайдено</string>

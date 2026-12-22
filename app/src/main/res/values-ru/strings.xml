@@ -612,7 +612,6 @@
     <string name="all_filters_applied">Все фильтры уже применены</string>
 
     
-    <string name="password_change_rekey_failed">Пароль изменён, но не удалось перешифровать базу данных: %s</string>
 
     
     <string name="empty_state_title">Станции не найдены</string>

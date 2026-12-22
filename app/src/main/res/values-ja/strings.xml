@@ -612,7 +612,6 @@
     <string name="all_filters_applied">すべてのフィルターがすでに適用されています</string>
 
     
-    <string name="password_change_rekey_failed">パスワードは変更されましたが、データベースの再暗号化に失敗しました: %s</string>
 
     
     <string name="empty_state_title">ステーションが見つかりません</string>

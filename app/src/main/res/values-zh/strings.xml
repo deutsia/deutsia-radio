@@ -613,7 +613,6 @@
     <string name="all_filters_applied">所有筛选器已应用</string>
 
     
-    <string name="password_change_rekey_failed">密码已更改，但数据库重新加密失败：%s</string>
 
     
     <string name="empty_state_title">未找到电台</string>

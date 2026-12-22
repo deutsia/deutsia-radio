@@ -144,13 +144,14 @@ object BiometricAuthManager {
      */
     fun setPassword(context: Context, password: String): Boolean {
         // Use secure PBKDF2 hashing with automatic salt generation
-        val hash = PasswordHashUtil.hashPassword(password)
+        return storePasswordHash(context, PasswordHashUtil.hashPassword(password))
+    }
 
-        val prefs = getEncryptedPreferences(context)
-        return prefs.edit()
+    /** @return whether [hash], made by [PasswordHashUtil.hashPassword], is stored */
+    fun storePasswordHash(context: Context, hash: String): Boolean =
+        getEncryptedPreferences(context).edit()
             .putString(KEY_PASSWORD_HASH, hash)
             .commit()
-    }
 
     /**
      * Verify if the provided password matches the stored hash
@@ -184,7 +185,9 @@ object BiometricAuthManager {
     }
 
     /**
-     * Change the password (requires old password verification)
+     * Change the password (requires old password verification).
+     * If the database is encrypted, use [DatabaseEncryptionManager.convertDatabase] instead:
+     * its key depends on the password.
      */
     fun changePassword(context: Context, oldPassword: String, newPassword: String): Boolean {
         if (!verifyPassword(context, oldPassword)) {

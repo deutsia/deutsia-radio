@@ -612,7 +612,6 @@
     <string name="all_filters_applied">جميع الفلاتر مطبقة بالفعل</string>
 
     
-    <string name="password_change_rekey_failed">تم تغيير كلمة المرور لكن فشل إعادة تشفير قاعدة البيانات: %s</string>
 
     
     <string name="empty_state_title">لم يتم العثور على محطات</string>

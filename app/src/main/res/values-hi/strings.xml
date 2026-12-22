@@ -612,7 +612,6 @@
     <string name="all_filters_applied">सभी फ़िल्टर पहले से लागू हैं</string>
 
     
-    <string name="password_change_rekey_failed">पासवर्ड बदल गया लेकिन डेटाबेस पुन: एन्क्रिप्ट करने में विफल: %s</string>
 
     
     <string name="empty_state_title">कोई स्टेशन नहीं मिला</string>

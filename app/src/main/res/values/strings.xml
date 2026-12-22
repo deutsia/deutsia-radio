@@ -748,9 +748,6 @@
     <string name="notification_unsupported_codec">%1$s streams aren\'t supported</string>
     <string name="notification_playlist_unreadable">Couldn\'t read playlist</string>
 
-    <!-- Database Encryption -->
-    <string name="password_change_rekey_failed">Password changed but failed to re-key database: %s</string>
-
     <!-- Empty State -->
     <string name="empty_state_title">No Stations Found</string>
     <string name="empty_state_message">Tune in by adding your first station.\nClick the button below.</string>

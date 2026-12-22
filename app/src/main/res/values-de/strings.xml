@@ -632,7 +632,6 @@
     <string name="notification_playlist_unreadable">Playlist konnte nicht gelesen werden</string>
 
     
-    <string name="password_change_rekey_failed">Passwort geändert, aber Datenbank-Neucodierung fehlgeschlagen: %s</string>
 
     
     <string name="empty_state_title">Keine Sender gefunden</string>

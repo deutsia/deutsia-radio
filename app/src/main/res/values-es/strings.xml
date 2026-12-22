@@ -617,7 +617,6 @@
     <string name="all_filters_applied">Todos los filtros ya están aplicados</string>
 
     
-    <string name="password_change_rekey_failed">Contraseña cambiada pero fallo al renovar clave de base de datos: %s</string>
 
     
     <string name="empty_state_title">No se encontraron estaciones</string>

@@ -613,7 +613,6 @@
     <string name="all_filters_applied">Tüm filtreler zaten uygulanmış</string>
 
     
-    <string name="password_change_rekey_failed">Şifre değiştirildi ancak veritabanı yeniden şifrelenemedi: %s</string>
 
     
     <string name="empty_state_title">İstasyon Bulunamadı</string>

@@ -613,7 +613,6 @@
     <string name="all_filters_applied">Tất cả bộ lọc đã được áp dụng</string>
 
     
-    <string name="password_change_rekey_failed">Đã đổi mật khẩu nhưng không thể mã hóa lại cơ sở dữ liệu: %s</string>
 
     
     <string name="empty_state_title">Không tìm thấy đài nào</string>
