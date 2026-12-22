@@ -68,21 +68,18 @@ class RadioBrowserClient(private val context: Context) {
     private fun buildHttpClient(): OkHttpClient? {
         val builder = OkHttpClient.Builder()
 
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
+        val forceTor = PreferencesHelper.isForceTorActive(context)
         val forceCustomProxy = PreferencesHelper.isForceCustomProxy(context)
         val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
-        val customProxyAppliedToClearnet = PreferencesHelper.isCustomProxyAppliedToClearnet(context)
         val torConnected = TorManager.isConnected()
 
-        Log.d(TAG, "Building HTTP client - ForceTorAll: $forceTorAll, ForceTorExceptI2P: $forceTorExceptI2P, " +
+        Log.d(TAG, "Building HTTP client - ForceTor: $forceTor, " +
                 "ForceCustomProxy: $forceCustomProxy, ForceCustomProxyExceptTorI2P: $forceCustomProxyExceptTorI2P, " +
-                "TorEnabled: $torEnabled, TorConnected: $torConnected")
+                "TorConnected: $torConnected")
 
         // CRITICAL: Block all requests if Force Tor is enabled but Tor is not available
         // This prevents IP leaks when the user expects traffic to go through Tor
-        if (torEnabled && (forceTorAll || forceTorExceptI2P)) {
+        if (forceTor) {
             if (!torConnected) {
                 Log.e(TAG, "BLOCKING RadioBrowser API request: Force Tor enabled but Tor is NOT connected")
                 return null
@@ -664,22 +661,11 @@ class RadioBrowserClient(private val context: Context) {
      * Check if Force Tor is enabled but Tor is not connected
      * (used to warn users before making API calls)
      *
-     * IMPORTANT: Force Tor settings only matter if Tor integration itself is enabled.
-     * If Tor integration is disabled, Force Tor settings should be ignored.
+     * This does not look at the Tor integration setting. Playback blocks when Force
+     * Tor is on and the integration is off, and searches must not leak then either.
      */
     fun isTorRequiredButNotConnected(): Boolean {
-        // First check if Tor integration is even enabled
-        val torIntegrationEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        if (!torIntegrationEnabled) {
-            // If Tor integration is disabled, Force Tor settings don't apply
-            return false
-        }
-
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        val torConnected = TorManager.isConnected()
-
-        return (forceTorAll || forceTorExceptI2P) && !torConnected
+        return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }
 

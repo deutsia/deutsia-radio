@@ -214,6 +214,44 @@ class RadioBrowserServerManagerDnsLeakTest {
         )
     }
 
+    @Test
+    fun `test force Tor blocks clearnet DNS with the Tor integration off`() = runTest {
+        // Disconnecting from the quick control leaves exactly this state behind
+        for (mode in listOf<(Context) -> Boolean>(PreferencesHelper::isForceTorAll, PreferencesHelper::isForceTorExceptI2P)) {
+            RadioBrowserServerManager.reset()
+            clearMocks(TorManager, answers = false)
+            every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
+            every { mode(any()) } returns true
+            every { TorManager.isConnected() } returns false
+
+            val servers = RadioBrowserServerManager.getAllServers(mockContext)
+
+            // The hardcoded list, and only the proxied discovery asks for Tor
+            assertEquals(
+                setOf("de1.api.radio-browser.info", "de2.api.radio-browser.info", "fi1.api.radio-browser.info"),
+                servers.toSet()
+            )
+            verify { TorManager.isConnected() }
+            every { mode(any()) } returns false
+        }
+    }
+
+    @Test
+    fun `test force Tor with the integration off blocks the RadioBrowser client`() = runTest {
+        every { PreferencesHelper.isRadioBrowserApiDisabled(any()) } returns false
+        every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
+        every { PreferencesHelper.isForceTorAll(any()) } returns true
+        every { TorManager.isConnected() } returns false
+        mockkObject(RadioBrowserServerManager)
+
+        val client = RadioBrowserClient(mockContext)
+
+        assertTrue(client.isTorRequiredButNotConnected())
+        assertTrue(client.getTopVoted(1, 0) is RadioBrowserResult.Error)
+        // It never got as far as looking for a server
+        coVerify(exactly = 0) { RadioBrowserServerManager.getApiBaseUrl(any()) }
+    }
+
     // ========================================================================
     // DNS Leak Prevention Tests - Force Custom Proxy Mode
     // ========================================================================

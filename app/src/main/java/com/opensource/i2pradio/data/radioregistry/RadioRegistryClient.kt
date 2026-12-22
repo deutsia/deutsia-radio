@@ -80,19 +80,17 @@ class RadioRegistryClient(private val context: Context) {
         val builder = OkHttpClient.Builder()
         testInterceptor?.let { builder.addInterceptor(it) }
 
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
+        val forceTor = PreferencesHelper.isForceTorActive(context)
         val forceCustomProxy = PreferencesHelper.isForceCustomProxy(context)
         val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
         val torConnected = TorManager.isConnected()
 
-        Log.d(TAG, "Building HTTP client - ForceTorAll: $forceTorAll, ForceTorExceptI2P: $forceTorExceptI2P, " +
-                "ForceCustomProxy: $forceCustomProxy, TorEnabled: $torEnabled, TorConnected: $torConnected" +
+        Log.d(TAG, "Building HTTP client - ForceTor: $forceTor, " +
+                "ForceCustomProxy: $forceCustomProxy, TorConnected: $torConnected" +
                 if (useTorClearnetFallback) ", using clearnet fallback over Tor" else "")
 
         // Priority 1: Force Tor mode
-        if (torEnabled && (forceTorAll || forceTorExceptI2P)) {
+        if (forceTor) {
             if (!torConnected) {
                 Log.e(TAG, "BLOCKING Radio Registry API request: Force Tor enabled but Tor is NOT connected")
                 return Pair(null, CLEARNET_BASE_URL)
@@ -222,17 +220,6 @@ class RadioRegistryClient(private val context: Context) {
     }
 
     /**
-     * Check if Force Tor mode is currently active (used to determine
-     * whether .onion-to-clearnet fallback is applicable).
-     */
-    private fun isForceTorActive(): Boolean {
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        return torEnabled && (forceTorAll || forceTorExceptI2P)
-    }
-
-    /**
      * Execute an API request.
      *
      * In Force Tor mode, if the .onion URL fails, automatically retries using
@@ -268,7 +255,7 @@ class RadioRegistryClient(private val context: Context) {
                 }
 
                 // If we were using the .onion URL and it failed, fall back to clearnet over Tor
-                if (baseUrl == TOR_BASE_URL && isForceTorActive()) {
+                if (baseUrl == TOR_BASE_URL && PreferencesHelper.isForceTorActive(context)) {
                     Log.w(TAG, "Onion service request failed, falling back to clearnet URL over Tor")
                     val (fallbackClient, fallbackUrl) = buildHttpClient(useTorClearnetFallback = true)
                     if (fallbackClient != null) {
@@ -286,7 +273,7 @@ class RadioRegistryClient(private val context: Context) {
 
             } catch (e: Exception) {
                 // If the .onion request threw an exception, try clearnet fallback over Tor
-                if (isForceTorActive()) {
+                if (PreferencesHelper.isForceTorActive(context)) {
                     Log.w(TAG, "Onion service request threw exception (${e.message}), " +
                             "falling back to clearnet URL over Tor")
                     try {
@@ -520,18 +507,10 @@ class RadioRegistryClient(private val context: Context) {
     }
 
     /**
-     * Check if Force Tor is enabled but Tor is not connected
+     * Check if Force Tor is enabled but Tor is not connected, whether or not the
+     * Tor integration is on.
      */
     fun isTorRequiredButNotConnected(): Boolean {
-        val torIntegrationEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        if (!torIntegrationEnabled) {
-            return false
-        }
-
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        val torConnected = TorManager.isConnected()
-
-        return (forceTorAll || forceTorExceptI2P) && !torConnected
+        return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }

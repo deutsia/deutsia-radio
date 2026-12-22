@@ -365,6 +365,14 @@ object PreferencesHelper {
             .getBoolean(KEY_FORCE_TOR_EXCEPT_I2P, false)
     }
 
+    /**
+     * Whether either Force Tor mode is on. Never combine this with
+     * [isEmbeddedTorEnabled]: with the integration off there is no Tor to use,
+     * so everything Force Tor covers has to stay blocked, not go out directly.
+     */
+    fun isForceTorActive(context: Context): Boolean =
+        isForceTorAll(context) || isForceTorExceptI2P(context)
+
     // Record across stations setting
     // When disabled (default), switching stations while recording will stop and save the current recording
     // When enabled, recording continues across station switches (records the original stream)

@@ -78,9 +78,7 @@ object RadioBrowserServerManager {
      * Get the current API server to use.
      * If no servers are cached, discovers them first.
      *
-     * @param context Optional context for proxy-aware server discovery.
-     *                When provided and force proxy mode is enabled, server discovery
-     *                will respect proxy settings to prevent DNS/HTTP leaks.
+     * @param context For proxy-aware server discovery. Without it no discovery is done.
      */
     suspend fun getCurrentServer(context: Context? = null): String = mutex.withLock {
         if (cachedServers.isEmpty() || isCacheExpired()) {
@@ -114,7 +112,7 @@ object RadioBrowserServerManager {
     /**
      * Get the full API base URL for the current server.
      *
-     * @param context Optional context for proxy-aware server discovery.
+     * @param context For proxy-aware server discovery.
      */
     suspend fun getApiBaseUrl(context: Context? = null): String {
         return "https://${getCurrentServer(context)}/json"
@@ -123,7 +121,7 @@ object RadioBrowserServerManager {
     /**
      * Force refresh the server list.
      *
-     * @param context Optional context for proxy-aware server discovery.
+     * @param context For proxy-aware server discovery.
      */
     suspend fun forceRefresh(context: Context? = null) = mutex.withLock {
         refreshServerList(context)
@@ -132,7 +130,7 @@ object RadioBrowserServerManager {
     /**
      * Get all available servers (for debugging/display).
      *
-     * @param context Optional context for proxy-aware server discovery.
+     * @param context For proxy-aware server discovery.
      */
     suspend fun getAllServers(context: Context? = null): List<String> = mutex.withLock {
         if (cachedServers.isEmpty() || isCacheExpired()) {
@@ -152,27 +150,29 @@ object RadioBrowserServerManager {
      * DNS or HTTP requests are made. Discovery either uses the configured proxy
      * or falls back to hardcoded servers (no network request).
      *
-     * @param context Optional context for checking proxy settings.
+     * @param context For checking proxy settings.
      */
     private suspend fun refreshServerList(context: Context?) {
         Log.d(TAG, "Refreshing server list...")
 
-        // Check if force proxy mode is enabled
-        val torEnabled = context?.let { PreferencesHelper.isEmbeddedTorEnabled(it) } ?: false
-        val forceTorAll = context?.let { PreferencesHelper.isForceTorAll(it) } ?: false
-        val forceTorExceptI2P = context?.let { PreferencesHelper.isForceTorExceptI2P(it) } ?: false
-        val forceCustomProxy = context?.let { PreferencesHelper.isForceCustomProxy(it) } ?: false
-        val forceCustomProxyExceptTorI2P = context?.let { PreferencesHelper.isForceCustomProxyExceptTorI2P(it) } ?: false
+        if (context == null) {
+            // The proxy settings are unknown, so nothing may be sent
+            cachedServers = FALLBACK_SERVERS.shuffled(Random)
+            currentServerIndex = 0
+            return
+        }
 
-        val forceTorEnabled = torEnabled && (forceTorAll || forceTorExceptI2P)
-        val forceCustomProxyEnabled = forceCustomProxy || forceCustomProxyExceptTorI2P
+        // Check if force proxy mode is enabled
+        val forceTorEnabled = PreferencesHelper.isForceTorActive(context)
+        val forceCustomProxyEnabled = PreferencesHelper.isForceCustomProxy(context) ||
+            PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
         val forceProxyEnabled = forceTorEnabled || forceCustomProxyEnabled
 
         Log.d(TAG, "Force proxy mode: $forceProxyEnabled (ForceTor: $forceTorEnabled, ForceCustomProxy: $forceCustomProxyEnabled)")
 
         var servers: List<String> = emptyList()
 
-        if (forceProxyEnabled && context != null) {
+        if (forceProxyEnabled) {
             // SECURITY: Skip DNS discovery entirely in force proxy mode
             // Java's InetAddress.getAllByName() bypasses proxies and would leak DNS queries
             Log.d(TAG, "Force proxy mode enabled - skipping DNS discovery to prevent leaks")
