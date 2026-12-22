@@ -115,6 +115,7 @@
     <string name="browse_all_stations">All Stations</string>
     <string name="browse_no_results">No Stations Found</string>
     <string name="browse_no_results_hint">Try a different search or filter</string>
+    <string name="error_radio_browser_unavailable">Radio Browser is not available right now. Try again later.</string>
     <string name="filter_country">Country</string>
     <string name="filter_genre">Genre</string>
     <string name="filter_language">Language</string>

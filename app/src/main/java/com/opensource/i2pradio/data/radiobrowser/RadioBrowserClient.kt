@@ -2,6 +2,7 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
 import android.util.Log
+import com.opensource.i2pradio.R
 import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -10,6 +11,8 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
+import org.json.JSONException
+import java.io.IOException
 
 /**
  * Client for the RadioBrowser API (radio-browser.info)
@@ -101,31 +104,10 @@ class RadioBrowserClient(private val context: Context) {
                         .get()
                         .build()
 
-                    val response = client.newCall(request).execute()
-
-                    if (!response.isSuccessful) {
-                        Log.w(TAG, "API request failed with code: ${response.code}")
-                        response.close()
-                        if (attempt < retries) {
-                            cycleServer()
-                        }
-                        lastException = Exception("HTTP ${response.code}")
-                        return@repeat
+                    val stations = client.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) throw HttpStatusException(response.code)
+                        parseStationsJson(response.body?.string().orEmpty())
                     }
-
-                    val body = response.body?.string()
-                    response.close()
-
-                    if (body.isNullOrEmpty()) {
-                        Log.w(TAG, "Empty response body")
-                        lastException = Exception("Empty response")
-                        if (attempt < retries) {
-                            cycleServer()
-                        }
-                        return@repeat
-                    }
-
-                    val stations = parseStationsJson(body)
                     Log.d(TAG, "Successfully parsed ${stations.size} stations")
                     return@withContext RadioBrowserResult.Success(stations)
 
@@ -138,33 +120,40 @@ class RadioBrowserClient(private val context: Context) {
                 }
             }
 
-            RadioBrowserResult.Error(
-                lastException?.message ?: "Unknown error",
-                lastException
-            )
+            RadioBrowserResult.Error(describeFailure(lastException), lastException)
         }
     }
 
     /**
-     * Parse JSON array of stations
+     * A server error or an answer that is not a station list (an error page, a cut off
+     * array) means the directory is down. The raw exception text would not tell the user.
+     */
+    private fun describeFailure(e: Exception?): String =
+        if ((e is HttpStatusException && e.code >= 500) || e is JSONException) {
+            context.getString(R.string.error_radio_browser_unavailable)
+        } else {
+            e?.message ?: context.getString(R.string.error_unknown)
+        }
+
+    /**
+     * Parse JSON array of stations. Skips a bad entry.
+     *
+     * @throws JSONException if the body is not a complete JSON array. That is a failed
+     *         request, not a search without results.
      */
     private fun parseStationsJson(json: String): List<RadioBrowserStation> {
         val stations = mutableListOf<RadioBrowserStation>()
-        try {
-            val jsonArray = JSONArray(json)
-            for (i in 0 until jsonArray.length()) {
-                try {
-                    val station = RadioBrowserStation.fromJson(jsonArray.getJSONObject(i))
-                    // Filter out stations with empty names or URLs
-                    if (station.name.isNotEmpty() && station.getStreamUrl().isNotEmpty()) {
-                        stations.add(station)
-                    }
-                } catch (e: Exception) {
-                    Log.w(TAG, "Failed to parse station at index $i: ${e.message}")
+        val jsonArray = JSONArray(json)
+        for (i in 0 until jsonArray.length()) {
+            try {
+                val station = RadioBrowserStation.fromJson(jsonArray.getJSONObject(i))
+                // Filter out stations with empty names or URLs
+                if (station.name.isNotEmpty() && station.getStreamUrl().isNotEmpty()) {
+                    stations.add(station)
                 }
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to parse station at index $i: ${e.message}")
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to parse stations JSON: ${e.message}")
         }
         return stations
     }
@@ -545,6 +534,9 @@ class RadioBrowserClient(private val context: Context) {
         return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }
+
+/** The server answered with a status that is not a success. */
+class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
 /**
  * Country information from RadioBrowser

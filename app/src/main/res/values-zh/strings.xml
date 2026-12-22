@@ -79,6 +79,7 @@
     <string name="browse_history">历史</string>
     <string name="browse_no_results">未找到电台</string>
     <string name="browse_no_results_hint">尝试不同的搜索或筛选</string>
+    <string name="error_radio_browser_unavailable">Radio Browser 目前不可用，请稍后再试。</string>
     <string name="filter_country">国家</string>
     <string name="filter_genre">类型</string>
     <string name="filter_language">语言</string>

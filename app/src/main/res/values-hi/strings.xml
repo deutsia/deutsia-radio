@@ -79,6 +79,7 @@
     <string name="browse_history">इतिहास</string>
     <string name="browse_no_results">कोई स्टेशन नहीं मिला</string>
     <string name="browse_no_results_hint">एक अलग खोज या फ़िल्टर आज़माएं</string>
+    <string name="error_radio_browser_unavailable">Radio Browser अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="filter_country">देश</string>
     <string name="filter_genre">शैली</string>
     <string name="filter_language">भाषा</string>

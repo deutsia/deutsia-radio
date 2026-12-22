@@ -79,6 +79,7 @@
     <string name="browse_history">Cronologia</string>
     <string name="browse_no_results">Nessuna stazione trovata</string>
     <string name="browse_no_results_hint">Prova una ricerca o un filtro diverso</string>
+    <string name="error_radio_browser_unavailable">Radio Browser non è disponibile al momento. Riprova più tardi.</string>
     <string name="filter_country">Paese</string>
     <string name="filter_genre">Genere</string>
     <string name="filter_language">Lingua</string>

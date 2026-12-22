@@ -79,6 +79,7 @@
     <string name="browse_history">Historique</string>
     <string name="browse_no_results">Aucune station trouvée</string>
     <string name="browse_no_results_hint">Essayez une recherche ou un filtre différent</string>
+    <string name="error_radio_browser_unavailable">Radio Browser n\'est pas disponible pour le moment. Réessayez plus tard.</string>
     <string name="filter_country">Pays</string>
     <string name="filter_genre">Genre</string>
     <string name="filter_language">Langue</string>

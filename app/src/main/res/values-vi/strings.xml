@@ -79,6 +79,7 @@
     <string name="browse_history">Lịch sử</string>
     <string name="browse_no_results">Không tìm thấy trạm</string>
     <string name="browse_no_results_hint">Thử tìm kiếm hoặc lọc khác</string>
+    <string name="error_radio_browser_unavailable">Radio Browser hiện không khả dụng. Hãy thử lại sau.</string>
     <string name="filter_country">Quốc gia</string>
     <string name="filter_genre">Thể loại</string>
     <string name="filter_language">Ngôn ngữ</string>

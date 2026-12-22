@@ -79,6 +79,7 @@
     <string name="browse_history">Geçmiş</string>
     <string name="browse_no_results">İstasyon Bulunamadı</string>
     <string name="browse_no_results_hint">Farklı bir arama veya filtre deneyin</string>
+    <string name="error_radio_browser_unavailable">Radio Browser şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
     <string name="filter_country">Ülke</string>
     <string name="filter_genre">Tür</string>
     <string name="filter_language">Dil</string>

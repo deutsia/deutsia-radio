@@ -79,6 +79,7 @@
     <string name="browse_history">Verlauf</string>
     <string name="browse_no_results">Keine Sender gefunden</string>
     <string name="browse_no_results_hint">Versuchen Sie eine andere Suche oder Filter</string>
+    <string name="error_radio_browser_unavailable">Radio Browser ist gerade nicht erreichbar. Versuche es später noch einmal.</string>
     <string name="filter_country">Land</string>
     <string name="filter_genre">Genre</string>
     <string name="filter_language">Sprache</string>
