@@ -34,6 +34,7 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.StreamUserAgent
 import okhttp3.OkHttpClient
 import java.util.concurrent.Callable
 import java.util.concurrent.Executor
@@ -599,13 +600,9 @@ private class StationProxyDataSourceFactory(
 
     override fun createDataSource(): DataSource {
         return OkHttpDataSource.Factory(currentClient)
-            .setUserAgent(USER_AGENT)
+            .setUserAgent(StreamUserAgent.VALUE)
             .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
             .createDataSource()
-    }
-
-    companion object {
-        private const val USER_AGENT = "DeutsiaRadio/1.0 (AA)"
     }
 }
 
