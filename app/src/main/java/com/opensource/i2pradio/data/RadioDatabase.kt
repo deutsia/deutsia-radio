@@ -10,9 +10,10 @@ import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-@Database(entities = [RadioStation::class, BrowseHistory::class], version = 10, exportSchema = true)
+@Database(entities = [RadioStation::class, BrowseHistory::class, ScheduledRecording::class], version = 11, exportSchema = true)
 abstract class RadioDatabase : RoomDatabase() {
     abstract fun radioDao(): RadioDao
+    abstract fun scheduledRecordingDao(): ScheduledRecordingDao
 
     companion object {
         const val NAME = "radio_database"
@@ -205,6 +206,28 @@ abstract class RadioDatabase : RoomDatabase() {
             }
         }
 
+        // Migration from version 10 to 11: Add the scheduled recordings
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS scheduled_recordings (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        stationId INTEGER NOT NULL,
+                        stationName TEXT NOT NULL,
+                        isEnabled INTEGER NOT NULL,
+                        weekdays INTEGER NOT NULL,
+                        epochDay INTEGER NOT NULL,
+                        startMinute INTEGER NOT NULL,
+                        endMinute INTEGER NOT NULL,
+                        timeZone TEXT NOT NULL
+                    )
+                """)
+            }
+        }
+
+        /** All of them. A version without one loses the whole library, see [openDatabase]. */
+        internal val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+
         /**
          * Set the session password for database encryption
          * Must be called after successful authentication, before accessing database
@@ -273,7 +296,7 @@ abstract class RadioDatabase : RoomDatabase() {
                         RadioDatabase::class.java,
                         NAME
                     )
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                        .addMigrations(*MIGRATIONS)
                         .fallbackToDestructiveMigration()  // Handles both upgrades and downgrades if migration not found
 
                     // Apply SQLCipher encryption if enabled

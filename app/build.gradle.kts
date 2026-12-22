@@ -129,6 +129,8 @@ dependencies {
     implementation("net.zetetic:android-database-sqlcipher:4.5.4")
     implementation("androidx.sqlite:sqlite-ktx:2.6.2")
     androidTestImplementation("androidx.room:room-testing:2.8.4")
+    // What room-testing needs. Tests get the version of the app, where Navigation brings an older one.
+    debugRuntimeOnly("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 
     // Test dependencies
     testImplementation("io.mockk:mockk:1.14.7")
