@@ -3,6 +3,7 @@ package com.opensource.i2pradio.tor
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
@@ -103,6 +104,53 @@ class TorManagerTest {
     }
 
     @Test
+    fun `off or starting does not make a tor on another port replaceable`() {
+        for (spoofed in listOf("OFF", "STARTING")) {
+            TorManager.stop()
+            openPorts.clear()
+            openPorts += 9150
+            status("ON", port = 9150)
+            runAll()
+            assertEquals(9150, TorManager.getProxyPort())
+
+            // 9050 too: any app can open it when Tor listens elsewhere
+            openPorts += listOf(9050, 6666)
+            status(spoofed)
+            assertFalse(TorManager.isConnected())
+            status("ON", port = 6666)
+            runAll()
+            assertEquals(spoofed, 9150, TorManager.getProxyPort())
+
+            status(spoofed)
+            TorManager.requestTorStatus(context)
+            runAll()
+            assertEquals(spoofed, 9150, TorManager.getProxyPort())
+        }
+    }
+
+    @Test
+    fun `a report that is checked at the same time does not replace tor`() {
+        openPorts += listOf(9150, 6666)
+        status("ON", port = 9150)
+        status("ON", port = 6666)
+        runAll()
+        assertEquals(9150, TorManager.getProxyPort())
+    }
+
+    @Test
+    fun `tor may move to another port once the old one is closed`() {
+        openPorts += 9150
+        status("ON", port = 9150)
+        runAll()
+        openPorts.clear()
+        openPorts += 9160
+        status("OFF")
+        status("ON", port = 9160)
+        runAll()
+        assertEquals(9160, TorManager.getProxyPort())
+    }
+
+    @Test
     fun `off during a probe wins`() {
         openPorts += 9050
         status("ON")
@@ -141,6 +189,19 @@ class TorManagerTest {
         assertEquals(true, result)
         assertTrue(TorManager.isConnected())
         verify(exactly = 0) { context.startActivity(any()) }
+    }
+
+    @Test
+    fun `connecting again listens for the status again`() {
+        openPorts += 9050
+        TorManager.cleanup(context)
+        TorManager.stop()
+        clearMocks(context, answers = false)
+        TorManager.start(context)
+        runAll()
+        assertTrue(TorManager.isConnected())
+        // The three-argument form is for Android 13+, unit tests run as SDK 0
+        verify(exactly = 1) { context.registerReceiver(any(), any()) }
     }
 
     @Test
