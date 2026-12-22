@@ -183,6 +183,24 @@ interface RadioDao {
         stations.forEachIndexed { index, station -> insertRow(station.copy(displayOrder = first + index)) }
     }
 
+    @Query("SELECT streamUrl FROM radio_stations")
+    suspend fun getAllStreamUrls(): List<String>
+
+    /**
+     * Add the stations whose address is not in the library yet, or put them in the
+     * place of the library. If anything goes wrong the library stays as it was.
+     *
+     * @return how many were added
+     */
+    @Transaction
+    suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
+        require(stations.isNotEmpty()) { "Nothing to import" }
+        if (replaceExisting) deleteAllStations()
+        val added = stationsToAdd(stations, getAllStreamUrls())
+        insertStations(added)
+        return added.size
+    }
+
     // Update cached station's verification timestamp
     @Query("UPDATE radio_stations SET lastVerified = :timestamp WHERE id = :id")
     suspend fun updateLastVerified(id: Long, timestamp: Long)
@@ -224,4 +242,10 @@ interface RadioDao {
     // Clear all browse history
     @Query("DELETE FROM browse_history")
     suspend fun clearBrowseHistory()
+}
+
+/** The stations whose address is neither in the library nor earlier in the list. */
+internal fun stationsToAdd(stations: List<RadioStation>, existingUrls: Collection<String>): List<RadioStation> {
+    val known = existingUrls.toHashSet()
+    return stations.filter { known.add(it.streamUrl) }
 }

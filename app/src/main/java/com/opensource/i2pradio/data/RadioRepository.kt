@@ -116,6 +116,13 @@ class RadioRepository(context: Context) {
         }
     }
 
+    /** See [RadioDao.importStations]. */
+    suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
+        return withContext(Dispatchers.IO) {
+            radioDao.importStations(stations, replaceExisting)
+        }
+    }
+
     suspend fun updateStation(station: RadioStation) {
         withContext(Dispatchers.IO) {
             radioDao.updateStation(station)
@@ -131,12 +138,6 @@ class RadioRepository(context: Context) {
     suspend fun deleteStationsByIds(stationIds: List<Long>) {
         withContext(Dispatchers.IO) {
             radioDao.deleteStationsByIds(stationIds)
-        }
-    }
-
-    suspend fun deleteAllStations() {
-        withContext(Dispatchers.IO) {
-            radioDao.deleteAllStations()
         }
     }
 

@@ -53,11 +53,14 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment() {
@@ -1751,6 +1754,8 @@ class SettingsFragment : Fragment() {
 
                     showImportConfirmationDialog(message, result.stations)
                 }
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 withContext(Dispatchers.Main) {
                     // Check if Fragment is still attached before showing UI
@@ -1815,109 +1820,67 @@ class SettingsFragment : Fragment() {
     private fun performImport(
         stations: List<com.opensource.i2pradio.data.RadioStation>,
         replaceExisting: Boolean = false
-) {
-        val context = requireContext()
-        lifecycleScope.launch(Dispatchers.IO) {
-            if (replaceExisting) {
-            repository.deleteAllStations()
-        }
-
-            val existingUrls = if (replaceExisting) {
-                emptySet()
-            } else {
-                repository.getAllStationsSync().mapTo(HashSet()) { it.streamUrl }
-            }
-
-            var imported = 0
-            var skipped = 0
-            for (station in stations) {
-                if (station.streamUrl in existingUrls) {
-                skipped++
-                continue
-            }
-            try {
-                repository.insertStation(station)
-                imported++
-            } catch (e: Exception) {
-                skipped++
-            }
-        }
-
-        withContext(Dispatchers.Main) {
-            if (!isAdded) return@withContext
-            if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                val msg = if (skipped > 0) {
-                    getString(R.string.imported_stations_with_skipped, imported, skipped)
+    ) {
+        val app = requireContext().applicationContext
+        // The app's context does not have the language chosen in the app.
+        val texts = resources
+        val library = repository
+        appScope.launch {
+            val message = try {
+                val imported = library.importStations(stations, replaceExisting)
+                val skipped = stations.size - imported
+                if (skipped > 0) {
+                    texts.getString(R.string.imported_stations_with_skipped, imported, skipped)
                 } else {
-                    getString(R.string.imported_stations_success, imported)
+                    texts.getString(R.string.imported_stations_success, imported)
                 }
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.e("SettingsFragment", "Import failed, the library is unchanged", e)
+                texts.getString(R.string.import_error_message, e.message)
             }
+            showToast(app, message)
         }
     }
-}
+
+    /** Also after this screen is gone, so not with its context. */
+    private suspend fun showToast(app: Context, message: String, duration: Int = Toast.LENGTH_SHORT) {
+        if (PreferencesHelper.isToastMessagesDisabled(app)) return
+        withContext(Dispatchers.Main) { Toast.makeText(app, message, duration).show() }
+    }
 
     private fun exportStationsToUri(uri: Uri, format: StationImportExport.FileFormat) {
-        // Capture context early to avoid crashes if Fragment is destroyed during async operation
-        val context = requireContext()
-        lifecycleScope.launch(Dispatchers.IO) {
+        val app = requireContext().applicationContext
+        val texts = resources
+        val library = repository
+        appScope.launch(Dispatchers.IO) {
             try {
-                val stations = repository.getAllStationsSync()
-
+                // An import gives the stations the order they have in the file.
+                val stations = library.getStationsByCustomOrderSync()
                 if (stations.isEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        // Check if Fragment is still attached before showing UI
-                        if (!isAdded) return@withContext
-
-                        if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                            Toast.makeText(
-                                context,
-                                getString(R.string.no_stations_to_export),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                    }
+                    showToast(app, texts.getString(R.string.no_stations_to_export))
                     return@launch
                 }
 
-                context.contentResolver.openOutputStream(uri)?.use { outputStream ->
+                val output = app.contentResolver.openOutputStream(uri) ?: throw IOException("No access to the file")
+                output.use { outputStream ->
                     when (format) {
                         StationImportExport.FileFormat.CSV ->
-                            StationImportExport.exportToCsv(context, stations, outputStream)
+                            StationImportExport.exportToCsv(app, stations, outputStream)
                         StationImportExport.FileFormat.JSON ->
-                            StationImportExport.exportToJson(context, stations, outputStream)
+                            StationImportExport.exportToJson(app, stations, outputStream)
                         StationImportExport.FileFormat.M3U ->
-                            StationImportExport.exportToM3u(context, stations, outputStream)
+                            StationImportExport.exportToM3u(app, stations, outputStream)
                         StationImportExport.FileFormat.PLS ->
-                            StationImportExport.exportToPls(context, stations, outputStream)
+                            StationImportExport.exportToPls(app, stations, outputStream)
                     }
                 }
-
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                        Toast.makeText(
-                            context,
-                            getString(R.string.exported_stations_success, stations.size, format.displayName),
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                }
+                showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                withContext(Dispatchers.Main) {
-                    // Check if Fragment is still attached before showing UI
-                    if (!isAdded) return@withContext
-
-                    if (!PreferencesHelper.isToastMessagesDisabled(context)) {
-                        Toast.makeText(
-                            context,
-                            getString(R.string.export_error_message, e.message),
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
+                showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG)
             }
         }
     }

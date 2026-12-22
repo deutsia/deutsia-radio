@@ -17,6 +17,7 @@ android {
         targetSdk = 34
         versionCode = 10801
         versionName = "1.8.1"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Load keystore properties
