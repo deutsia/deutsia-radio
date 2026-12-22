@@ -77,32 +77,26 @@ import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
-import com.opensource.i2pradio.recording.RecordingConnection
+import com.opensource.i2pradio.recording.RecordingEngine
 import com.opensource.i2pradio.recording.RecordingError
-import com.opensource.i2pradio.recording.RecordingOutput
 import com.opensource.i2pradio.recording.RecordingResult
-import com.opensource.i2pradio.recording.RecordingRetry
 import com.opensource.i2pradio.recording.RecordingSession
 import com.opensource.i2pradio.recording.RecordingSource
-import com.opensource.i2pradio.recording.RecordingStorage
-import com.opensource.i2pradio.recording.RetrySettings
 import com.opensource.i2pradio.recording.SavedRecording
-import com.opensource.i2pradio.recording.StreamKind
-import com.opensource.i2pradio.recording.StreamRecorder
+import com.opensource.i2pradio.recording.isDashStream
+import com.opensource.i2pradio.recording.isHlsStream
+import com.opensource.i2pradio.recording.streamKind
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
+import com.opensource.i2pradio.util.StreamResolver
 import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.StreamUserAgent
 import android.net.ConnectivityManager
 import android.net.Network
-import android.net.Uri
 import java.io.IOException
 import java.net.InetSocketAddress
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -272,6 +266,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // file. Changed only on the main thread.
     private var recording: RecordingSession? = null
     private val isRecording: Boolean get() = recording != null
+    private val recordingEngine by lazy { RecordingEngine(this) }
 
     // From the station and not from the player, which is gone during an interruption.
     private val isLiveStream: Boolean
@@ -793,7 +788,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             url = streamUrl,
             kind = if (currentUrlIsResolved) streamKind(streamUrl, currentHlsHint) else null
         )
-        if (decideRecordingRoute(source) is StreamRoute.Blocked) {
+        if (recordingEngine.decideRoute(source) is StreamRoute.Blocked) {
             broadcastRecordingError(id, RecordingError(R.string.recording_error_proxy_blocked))
             return
         }
@@ -802,24 +797,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         recording = session
         android.util.Log.d("RadioService", "Starting recording ${session.id}")
 
-        val name = stationName.replace(Regex("[^a-zA-Z0-9\\s]"), "").replace(Regex("\\s+"), "_")
-        val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        val recorder = StreamRecorder(
-            session = session,
-            connection = RecordingConnection(session, ::decideRecordingRoute, BandwidthTrackingInterceptor(this)),
-            output = RecordingOutput("${name}_$timestamp", RecordingStorage(this)) {
-                handler.post { if (recording === session) refreshPlayingNotification() }
-            },
-            retry = RecordingRetry(::recordingRetrySettings, SystemClock::elapsedRealtime),
-            resolve = { resolveForRecording(session, it) }
+        recordingEngine.start(
+            session,
+            onFirstByte = { handler.post { if (recording === session) refreshPlayingNotification() } },
+            onEnded = { result -> handler.post { onRecordingEnded(session, result) } }
         )
-        Thread({
-            val result = recorder.run()
-            handler.post { onRecordingEnded(session, result) }
-        }, "Recording-${session.id}").apply {
-            priority = Thread.MIN_PRIORITY
-            start()
-        }
     }
 
     /** The recording has closed its files: the user stopped it or it ended by itself. */
@@ -831,34 +813,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         refreshPlayingNotification()
         // Playback was given up earlier and only the recording kept the service.
         if (!isRecording && currentStreamUrl == null && !isStopped) stopPlaybackAndSelf()
-    }
-
-    /** On the station's own route, whatever is playing. Also called by the recording thread. */
-    private fun decideRecordingRoute(source: RecordingSource): StreamRoute =
-        StreamRouteInputs.decide(this, source.station.type, source.station.proxy, source.url)
-
-    private fun recordingRetrySettings() = RetrySettings(
-        enabled = PreferencesHelper.isAutoReconnectEnabled(this),
-        windowMillis = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L,
-        intervalMillis = PreferencesHelper.getReconnectIntervalSeconds(this) * 1000L
-    )
-
-    private fun resolveForRecording(session: RecordingSession, source: RecordingSource): RecordingSource? {
-        val station = source.station
-        val resolved = resolveStreamUrlBlocking(
-            station.url, station.type, station.proxy, source.hlsHint, source.codecHint
-        ) { !session.isInterrupted }
-        if (resolved == null || !resolved.wasResolved) return null
-        return source.copy(
-            url = resolved.url,
-            kind = streamKind(resolved.url, source.hlsHint || resolved.hlsDetected)
-        )
-    }
-
-    private fun streamKind(url: String, hlsHint: Boolean): StreamKind = when {
-        isHlsStream(url) || hlsHint -> StreamKind.HLS
-        isDashStream(url) -> StreamKind.DASH
-        else -> StreamKind.PROGRESSIVE
     }
 
     private fun broadcastRecordingError(recordingId: Long, error: RecordingError) {
@@ -957,24 +911,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         showNotification(getString(R.string.notification_unsupported_codec, codecName))
     }
 
-    private fun isHlsStream(streamUrl: String): Boolean {
-        val path = try {
-            Uri.parse(streamUrl).path?.lowercase() ?: ""
-        } catch (e: Exception) {
-            streamUrl.substringBefore('?').lowercase()
-        }
-        return path.endsWith(".m3u8") || path.contains(".m3u8")
-    }
-
-    private fun isDashStream(streamUrl: String): Boolean {
-        val path = try {
-            Uri.parse(streamUrl).path?.lowercase() ?: ""
-        } catch (e: Exception) {
-            streamUrl.substringBefore('?').lowercase()
-        }
-        return path.endsWith(".mpd") || path.contains(".mpd")
-    }
-
     /** Returns at once. [onRecordingEnded] follows when the files are finished. */
     private fun stopRecording() {
         recording?.stop()
@@ -1009,8 +945,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     ) {
         val requestId = playRequests.begin()
         playJob = serviceScope.launch(Dispatchers.IO) {
-            val resolution = resolveStreamUrlBlocking(
-                streamUrl, proxyType, stationProxy, hlsHint, codecHint
+            val resolution = StreamResolver.resolveBlocking(
+                this@RadioService, streamUrl, proxyType, stationProxy, hlsHint, codecHint
             ) { isActive }
             // Not wanted any more: no need to contact the Tor port either.
             if (!isActive) return@launch
@@ -1064,88 +1000,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     stationProxy.authType, stationProxy.connectionTimeoutSeconds, effectiveHlsHint, codecHint
                 )
             }
-        }
-    }
-
-    /**
-     * Outcome of blocking URL resolution: the final direct URL plus whether
-     * the probe revealed HLS content. [hlsDetected] overrides a missing
-     * catalog hlsHint when the URL extension lied about the real format
-     * (classic case: .pls URLs that serve an HLS manifest directly).
-     * [wasResolved] is false if the route was blocked: [url] can then still be a
-     * playlist, which must be read before the next attempt to play it.
-     */
-    private data class ResolvedStream(
-        val url: String, val hlsDetected: Boolean, val wasResolved: Boolean = true
-    )
-
-    /**
-     * Resolve a playlist pointer over the same route playback will use.
-     * Returns [ResolvedStream] with the final URL and an HLS-detected flag, or
-     * null if the pointer couldn't be parsed/fetched.
-     *
-     * This runs BEFORE playStream's own check, so a blocked route must stop it
-     * here: the original URL is returned untouched, without opening a socket,
-     * and playStream then blocks and shows the right error.
-     *
-     * Runs on the caller's thread - callers must ensure they're off the
-     * main thread when invoking.
-     */
-    private fun resolveStreamUrlBlocking(
-        streamUrl: String,
-        proxyType: ProxyType,
-        stationProxy: ProxySettings,
-        hlsHint: Boolean = false,
-        codecHint: String = "",
-        stillWanted: () -> Boolean = { true }
-    ): ResolvedStream? {
-        // Fast path: if Radio Browser's catalog hints are authoritative for
-        // this URL (codec is a direct audio codec, or HLS flag is set), skip
-        // the probe entirely. This saves a full round-trip (painful over
-        // Tor/I2P) for the majority of extensionless Shoutcast/Icecast URLs
-        // that previously triggered a content-type probe.
-        //
-        // This does NOT bypass the proxy - it just skips OUR probe request.
-        // ExoPlayer's subsequent stream fetch still goes through the proper
-        // proxy pipeline in playStream().
-        if (com.opensource.i2pradio.util.PlaylistResolver
-                .canSkipWithHints(streamUrl, hlsHint, codecHint)) {
-            return ResolvedStream(streamUrl, hlsDetected = hlsHint)
-        }
-        return try {
-            val route = StreamRouteInputs.decide(this, proxyType, stationProxy, streamUrl)
-            if (route is StreamRoute.Blocked) {
-                android.util.Log.w("RadioService", "Resolver skipping: ${route.reason} - deferring to playStream")
-                return ResolvedStream(streamUrl, hlsDetected = false, wasResolved = false)
-            }
-
-            // Short timeouts on purpose: a slow pointer host shouldn't stall
-            // playback start for tens of seconds. ExoPlayer's own timeouts
-            // still govern the actual audio fetch downstream.
-            val builder = OkHttpClient.Builder()
-                .connectTimeout(6, TimeUnit.SECONDS)
-                .readTimeout(6, TimeUnit.SECONDS)
-                .retryOnConnectionFailure(true)
-
-            val client = StreamHttpClient.apply(builder, route).build()
-            when (val result = com.opensource.i2pradio.util.PlaylistResolver.resolve(streamUrl, client) { next ->
-                // Fails this resolution, which is never cached.
-                if (!stillWanted()) throw CancellationException("play request superseded")
-                // A playlist can point somewhere that needs another route, e.g. from
-                // a clearnet .pls to a .onion stream. playStream decides that one anew.
-                StreamRouteInputs.decide(this, proxyType, stationProxy, next) == route
-            }) {
-                is com.opensource.i2pradio.util.PlaylistResolver.Result.Resolved ->
-                    ResolvedStream(result.url, result.hlsDetected)
-                is com.opensource.i2pradio.util.PlaylistResolver.Result.Failed -> {
-                    android.util.Log.w("RadioService", "Playlist resolution failed: ${result.reason}")
-                    null
-                }
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("RadioService", "Unexpected error during playlist resolution: ${e.message}", e)
-            // Fall through - caller will treat null as a failure.
-            null
         }
     }
 
