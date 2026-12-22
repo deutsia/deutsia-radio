@@ -3,11 +3,15 @@ package com.opensource.i2pradio
 import android.app.Application
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.recording.UnfinishedRecordings
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.SecureImageLoader
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class I2PRadioApplication : Application() {
 
@@ -27,6 +31,8 @@ class I2PRadioApplication : Application() {
         // The app may have been killed while the library was being encrypted, decrypted or
         // given a new password
         DatabaseEncryptionManager.finishConversion(this, RadioDatabase.NAME)
+
+        appScope.launch(Dispatchers.IO) { UnfinishedRecordings.finishAll(this@I2PRadioApplication) }
 
         // Reconcile the Android Auto media library component with the stored
         // opt-in preference on every launch. Off by default — the component

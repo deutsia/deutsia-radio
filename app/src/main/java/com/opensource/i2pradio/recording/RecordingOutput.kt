@@ -119,7 +119,7 @@ class RecordingOutput(
         override fun close() = target.close()
     }
 
-    private companion object {
+    internal companion object {
         /** Less than this is not even a tenth of a second. */
         const val MIN_BYTES = 1024L
     }
