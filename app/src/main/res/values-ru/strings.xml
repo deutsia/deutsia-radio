@@ -8,12 +8,7 @@
     <string name="equalizer">Эквалайзер</string>
     <string name="equalizer_no_audio">Сначала запустите станцию</string>
     <string name="equalizer_not_found">Приложение эквалайзера не найдено. Установите эквалайзер, например Wavelet.</string>
-    <string name="equalizer_preset">Пресет</string>
-    <string name="equalizer_custom">Пользовательский</string>
-    <string name="equalizer_reset">Сбросить на плоский</string>
     <string name="equalizer_init_failed">Не удалось инициализировать эквалайзер</string>
-    <string name="equalizer_bass_boost">Усиление басов</string>
-    <string name="equalizer_surround_sound">Объёмный звук</string>
 
     
     <string name="sort_default">По умолчанию</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">Ошибка записи: %s</string>
-    <string name="recording_saved">Запись сохранена: %1$s (%2$dКБ)</string>
-    <string name="recording_saved_parts">Запись сохранена: %1$s (файлов: %2$d, %3$dКБ)</string>
-    <string name="recording_stopping">Остановка записи...</string>
-    <string name="recording_starting">Начало записи...</string>
-    <string name="recording_no_station">Станция не воспроизводится</string>
     <string name="recording_directory_updated">Каталог записи обновлён</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Нет</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 дБ</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">ПРЯМОЙ ЭФИР</string>
-    <string name="now_playing_no_station">Станция не воспроизводится</string>
-    <string name="now_playing_no_station_subtitle">Выберите станцию из списка</string>
-    <string name="now_playing_volume_title">Громкость радио</string>
-    <string name="now_playing_volume_description">Регулирует только поток радио</string>
 
     
     <string name="toast_session_bandwidth_reset">Трафик сеанса сброшен</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">Предпросмотр обложки</string>
     <string name="cd_custom_proxy_status">Статус пользовательского прокси</string>
     <string name="cd_like">Нравится</string>
-    <string name="cd_album_art">Обложка альбома</string>
-    <string name="cd_record">Запись</string>
-    <string name="cd_play_pause">Воспроизведение/Пауза</string>
     <string name="cd_volume">Громкость</string>
     <string name="cd_more_options">Дополнительные параметры</string>
     <string name="cd_tor_status">Статус Tor</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Пользовательский</string>
     <string name="equalizer_preset_flat">Плоский</string>
-    <string name="equalizer_preset_bass_boost">Усиление басов</string>
-    <string name="equalizer_preset_treble_boost">Усиление высоких</string>
     <string name="equalizer_preset_rock">Рок</string>
     <string name="equalizer_preset_pop">Поп</string>
     <string name="equalizer_preset_classical">Классика</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">Перейдите на вкладку «Библиотека» для воспроизведения уже сохранённых станций или импортируйте станции из файла.</string>
     <string name="browse_privacy_only_title">Приватное радио</string>
     <string name="browse_privacy_only_message">API RadioBrowser отключён. Отображаются только Tor и I2P станции.</string>
-    <string name="station_already_in_library">Станция уже в вашей библиотеке</string>
     <string name="button_close">Закрыть</string>
     <string name="button_got_it">Понятно</string>
     <string name="cd_drag_handle">Перетащите для изменения порядка</string>

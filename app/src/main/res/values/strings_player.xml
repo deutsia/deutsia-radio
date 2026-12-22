@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The player and its sheets. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <!-- The three things a station or proxy can see -->
+    <string name="player_hidden">The station cannot see your IP address</string>
+    <string name="player_proxy">The proxy can see your IP address</string>
+    <string name="player_direct">The station can see your IP address</string>
+    <string name="player_will_tor">Will use Tor</string>
+    <string name="player_will_i2p">Will use I2P</string>
+    <string name="player_will_proxy">Will use a proxy</string>
+    <string name="player_not_connected">Nothing is connected now</string>
+    <string name="player_nowhere_else">Nothing was sent anywhere else</string>
+    <string name="player_tor_cannot">Tor cannot open this address</string>
+    <!-- The name of a rule, such as route_all_tor -->
+    <string name="player_rule_waits">You chose “%1$s”, so this station waits.</string>
+    <string name="player_needs_i2p">This station needs I2P</string>
+    <!-- The name of a rule, such as route_all_tor -->
+    <string name="player_needs_i2p_detail">You chose “%1$s”, and Tor cannot open I2P addresses.</string>
+    <string name="player_i2p_missing">I2P is not answering</string>
+    <!-- Address and port -->
+    <string name="player_i2p_missing_detail">No I2P app answers at %1$s. Start it, then try again.</string>
+    <string name="player_waits_station">Waiting for the station.</string>
+    <string name="player_waits_tor">Waiting for Tor, then for the station.</string>
+    <string name="player_lost">Signal lost, reconnecting</string>
+    <!-- %1$s is a number, %2$s a time of day -->
+    <string name="player_try">Try %1$s. It keeps trying until %2$s.</string>
+    <string name="player_reconnecting">Reconnecting</string>
+    <!-- A length such as 03:27 -->
+    <string name="player_recording_same_file">The recording waits at %1$s and goes on in the same file.</string>
+    <string name="player_recording_second_file">The recording waits at %1$s and goes on in a second file.</string>
+    <string name="player_recording_waits_at">The recording waits at %1$s.</string>
+    <string name="player_recording_waits_tor">Recording waits for Tor</string>
+    <string name="player_recording_waits">Recording waits</string>
+    <string name="player_recording_other">Recording %1$s</string>
+    <string name="player_live">Live</string>
+    <!-- A length such as 1:16:04 -->
+    <string name="player_listening">Listening %1$s</string>
+    <string name="player_muted_here">Muted in this app</string>
+    <string name="player_no_song">No song information</string>
+    <string name="player_stopped">Stopped</string>
+    <!-- A length such as 1:16:04 -->
+    <string name="player_stopped_after">You stopped it after %1$s.</string>
+    <string name="player_timer_stopped_after">The sleep timer stopped it after %1$s.</string>
+    <string name="player_timer_stopped">The sleep timer stopped it.</string>
+    <string name="player_paused_system">Paused for a call or another app. It goes on afterwards.</string>
+    <string name="player_gave_up">The station did not come back</string>
+    <string name="player_no_answer">The station did not answer</string>
+    <!-- A codec such as FLV -->
+    <string name="player_bad_codec">This phone cannot play %1$s</string>
+    <string name="player_bad_playlist">The station’s playlist could not be read</string>
+    <string name="player_refused">Not available here, or from this exit</string>
+    <string name="player_wants_login">This station wants a login</string>
+    <string name="player_pick">Pick a station</string>
+    <string name="player_pick_detail">The last one you played waits here next time.</string>
+    <string name="player_find">Find a station</string>
+    <string name="player_next_station">Next station</string>
+    <string name="player_let_go">Let go to play</string>
+    <string name="player_let_go_keep">Let go to change nothing</string>
+    <string name="player_let_go_ask">Let go, then tap the centre</string>
+    <string name="player_tap_centre">Tap the centre to play</string>
+    <!-- 5 of 38 -->
+    <string name="player_position">%1$s of %2$s</string>
+    <!-- Shown once -->
+    <string name="player_hint">Turn the dial to change station</string>
+    <!-- Buttons of about 90 dp beside the dial -->
+    <string name="player_record">Record</string>
+    <string name="player_sleep">Sleep</string>
+    <string name="player_sound">Sound</string>
+    <string name="player_muted">Muted</string>
+    <string name="player_waiting">Waiting</string>
+    <string name="player_previous">Previous</string>
+    <string name="player_next">Next</string>
+    <!-- Station, route -->
+    <string name="player_next_said">Next station, %1$s, %2$s</string>
+    <string name="player_previous_said">Previous station, %1$s, %2$s</string>
+    <!-- Action, station, route, place in the list -->
+    <string name="player_dial_said">%1$s, %2$s, %3$s, station %4$s of %5$s</string>
+    <string name="player_liked">Liked</string>
+    <string name="player_more">More</string>
+    <string name="player_close">Close player</string>
+    <string name="player_copy_song">Copy the song</string>
+    <string name="player_whole_title">Show the whole title</string>
+    <string name="player_encrypted">Encrypted</string>
+    <string name="player_record_options">Recording options</string>
+    <string name="player_record_stop">End and save the recording</string>
+    <!-- A short unit -->
+    <string name="player_sleep_hours">%1$s h</string>
+    <string name="player_sleep_start">Start timer</string>
+    <string name="player_sleep_longer">Add 15 minutes</string>
+    <string name="player_volume_detail">Only this app. The phone volume stays as it is.</string>
+    <string name="player_mute">Mute</string>
+    <string name="player_unmute">Sound on</string>
+    <string name="player_bass">Bass</string>
+    <string name="player_surround">Surround</string>
+    <string name="player_reset">Reset</string>
+    <string name="player_equalizer_needs">Start a station to use the equalizer</string>
+    <!-- The frequency of one band of the equalizer -->
+    <string name="player_band">%1$s hertz</string>
+    <string name="player_record_station">Record %1$s</string>
+    <string name="player_record_now">Start recording now</string>
+    <string name="player_record_keep">Keep recording when I change station</string>
+    <string name="player_record_all">One file for all stations</string>
+    <string name="player_record_all_detail">It records whatever plays. Another format gets a new file.</string>
+    <string name="player_record_folder">Save in</string>
+    <string name="player_record_folder_usual">Use the usual folder</string>
+    <string name="player_record_nothing">Start a station to record it</string>
+    <!-- Station, length -->
+    <string name="player_record_saved">%1$s: recording saved, %2$s</string>
+    <!-- Station, length -->
+    <string name="player_record_cut_short">%1$s: the recording ended early, %2$s saved</string>
+</resources>

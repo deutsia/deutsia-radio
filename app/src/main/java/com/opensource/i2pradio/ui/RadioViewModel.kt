@@ -15,7 +15,7 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.recording.RecordingSession
-import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.RadioStates
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -217,6 +217,29 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(app, station)
     }
+
+    /**
+     * What the service says that it plays. A station without an id can come from Android Auto, and
+     * [syncCurrentStationById] cannot find it. The others are left to that, because it also decides
+     * what a recording does then.
+     */
+    fun follow(station: RadioStation) {
+        val current = _currentStation.value
+        if (current == null || station.id <= 0L && current.streamUrl != station.streamUrl) _currentStation.value = station
+    }
+
+    /** The current station came from a directory and is in the library now. It plays on as before. */
+    fun onStationSaved(station: RadioStation) {
+        if (_currentStation.value?.streamUrl != station.streamUrl) return
+        _currentStation.value = station
+        PreferencesHelper.saveCurrentStation(getApplication(), station)
+    }
+
+    // What had ended before this screen was opened is no news.
+    private var toldRecording = RadioStates.get(application).playback.value.lastRecording?.id
+
+    /** True once for every recording that ended, also when the screen is made again. */
+    fun isNewRecordingEnd(id: Long): Boolean = (id != toldRecording).also { toldRecording = id }
 
     /**
      * Update only the like state of the current station without triggering full UI refresh.

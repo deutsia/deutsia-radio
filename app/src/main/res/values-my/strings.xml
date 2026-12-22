@@ -8,12 +8,7 @@
     <string name="equalizer">အသံညှိစက်</string>
     <string name="equalizer_no_audio">ဦးစွာ စတေးရှင်းတစ်ခုကို ဖွင့်ပါ</string>
     <string name="equalizer_not_found">အသံညှိစက် အက်ပ်မတွေ့ပါ။ Wavelet ကဲ့သို့ အသံညှိစက်အက်ပ်ကို တပ်ဆင်ပါ။</string>
-    <string name="equalizer_preset">ကြိုတင်သတ်မှတ်ချက်</string>
-    <string name="equalizer_custom">စိတ်ကြိုက်</string>
-    <string name="equalizer_reset">ပုံမှန်သို့ ပြန်သတ်မှတ်ရန်</string>
     <string name="equalizer_init_failed">အသံညှိစက်ကို စတင်၍မရပါ</string>
-    <string name="equalizer_bass_boost">အသံနိမ့် မြှင့်တင်ရေး</string>
-    <string name="equalizer_surround_sound">ပတ်ဝန်းကျင် အသံ</string>
 
     
     <string name="sort_default">မူလ</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">ရိုက်ကူးမှု မအောင်မြင်ပါ: %s</string>
-    <string name="recording_saved">ရိုက်ကူးမှုကို သိမ်းဆည်းပြီးပါပြီ: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">ရိုက်ကူးမှုကို သိမ်းဆည်းပြီးပါပြီ: %1$s (ဖိုင်များ: %2$d, %3$dKB)</string>
-    <string name="recording_stopping">ရိုက်ကူးမှုကို ရပ်နေသည်...</string>
-    <string name="recording_starting">ရိုက်ကူးမှုကို စတင်နေသည်...</string>
-    <string name="recording_no_station">စတေးရှင်း မဖွင့်ထားပါ</string>
     <string name="recording_directory_updated">ရိုက်ကူးမှု ဖိုင်တွဲကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">မရှိပါ</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">တိုက်ရိုက်</string>
-    <string name="now_playing_no_station">စတေးရှင်း မဖွင့်ထားပါ</string>
-    <string name="now_playing_no_station_subtitle">စာရင်းမှ စတေးရှင်းတစ်ခုကို ရွေးချယ်ပါ</string>
-    <string name="now_playing_volume_title">ရေဒီယို အသံအတိုး</string>
-    <string name="now_playing_volume_description">ရေဒီယို ထုတ်လွှင့်မှုကိုသာ ညှိပါ</string>
 
     
     <string name="toast_session_bandwidth_reset">Session bandwidth ကို ပြန်လည်သတ်မှတ်ပြီးပါပြီ</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">အဖုံးပုံ အကြိုကြည့်ရှုခြင်း</string>
     <string name="cd_custom_proxy_status">စိတ်ကြိုက် ပရောက်စီ အခြေအနေ</string>
     <string name="cd_like">နှစ်သက်</string>
-    <string name="cd_album_art">အယ်လ်ဘမ် ပုံ</string>
-    <string name="cd_record">အသံဖမ်း</string>
-    <string name="cd_play_pause">ဖွင့်/ခေတ္တရပ်</string>
     <string name="cd_volume">အသံ</string>
     <string name="cd_more_options">နောက်ထပ် ရွေးချယ်စရာများ</string>
     <string name="cd_tor_status">Tor အခြေအနေ</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">စိတ်ကြိုက်</string>
     <string name="equalizer_preset_flat">ပုံမှန်</string>
-    <string name="equalizer_preset_bass_boost">အသံနိမ့် မြှင့်တင်ရေး</string>
-    <string name="equalizer_preset_treble_boost">အသံမြင့် မြှင့်တင်ရေး</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">ဂန္ထဝင်</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">သိမ်းဆည်းထားသော စတေးရှင်းများ ဖွင့်ရန် Library တက်ဘ်သို့သွားပါ သို့မဟုတ် ဖိုင်မှ တင်သွင်းပါ။</string>
     <string name="browse_privacy_only_title">ကိုယ်ရေးလုံခြုံရေး ရေဒီယို</string>
     <string name="browse_privacy_only_message">RadioBrowser API ပိတ်ထားသည်။ Tor နှင့် I2P စတေးရှင်းများသာ ပြသနေသည်။</string>
-    <string name="station_already_in_library">စတေးရှင်းသည် သင့် library တွင် ရှိပြီးသားဖြစ်သည်</string>
     <string name="button_close">ပိတ်ရန်</string>
     <string name="button_got_it">ရပါပြီ</string>
     <string name="cd_drag_handle">အစီအစဉ်ပြန်စီရန် ဆွဲပါ</string>

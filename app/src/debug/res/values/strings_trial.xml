@@ -1,68 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only in debug builds. The player package moves what it keeps to the translated strings. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<!-- Only in debug builds. -->
+<resources>
     <string name="trial_name" translatable="false">Dial trial</string>
-    <string name="trial_menu_list" translatable="false">%1$d stations</string>
+    <string name="trial_menu_list" translatable="false">%1$s stations</string>
     <string name="trial_menu_state" translatable="false">Show: %1$s</string>
     <string name="trial_menu_colours" translatable="false">Light or dark</string>
-    <string name="trial_menu_counts" translatable="false">Counted: %1$d stops, %2$d plays, %3$d questions, %4$d turns kept the station</string>
-
-    <string name="trial_through_tor">Through Tor</string>
-    <string name="trial_through_i2p">Through I2P</string>
-    <string name="trial_through_proxy">Through a proxy</string>
-    <string name="trial_direct">Direct</string>
-    <string name="trial_connecting">Connecting</string>
-    <string name="trial_hidden_detail">The station cannot see your IP address</string>
-    <string name="trial_proxy_detail">The proxy can see your IP address</string>
-    <string name="trial_direct_detail">The station can see your IP address</string>
-    <string name="trial_connecting_detail">Nothing plays yet</string>
-    <string name="trial_nothing_connected">Nothing is connected now</string>
-    <string name="trial_needs_i2p">Needs I2P</string>
-    <string name="trial_nothing_sent">Nothing was sent</string>
-
-    <string name="trial_will_tor">Will use Tor</string>
-    <string name="trial_will_i2p">Will use I2P</string>
-    <string name="trial_will_proxy">Will use a proxy</string>
-    <string name="trial_will_direct">Direct, your IP is visible</string>
-
-    <string name="trial_tor_required">Tor required, stream blocked</string>
-    <string name="trial_tor_down">Tor is not running</string>
-    <string name="trial_tor_down_detail">You chose Tor for everything, so this station waits.</string>
-    <string name="trial_start_tor">Start Tor</string>
-    <string name="trial_i2p_down">I2P is not answering</string>
-    <string name="trial_i2p_down_detail">No I2P app runs at 127.0.0.1:4444. Start it, then try again.</string>
-    <string name="trial_try_again">Try again</string>
-    <string name="trial_own_routes">Each station uses its own route</string>
-    <string name="trial_pick">Pick a station</string>
-    <string name="trial_pick_detail">The last one you played waits here next time.</string>
-    <string name="trial_find">Find a station</string>
-    <string name="trial_waiting">Waiting for the station.</string>
-    <string name="trial_you_stopped">You stopped it.</string>
-
-    <string name="trial_live">Live</string>
-    <string name="trial_listening">Listening %1$s</string>
-    <string name="trial_stopped">Stopped</string>
-    <string name="trial_blocked">Blocked</string>
-    <string name="trial_let_go">Let go to play</string>
-    <string name="trial_let_go_keep">Let go to change nothing</string>
-    <string name="trial_let_go_ask">Let go, then tap the centre</string>
-    <string name="trial_tap_centre">Tap the centre to play</string>
-    <string name="trial_position">%1$d of %2$d</string>
-    <string name="trial_hint">Turn the dial to change station</string>
-
-    <string name="trial_record">Record</string>
-    <string name="trial_sleep">Sleep</string>
-    <string name="trial_sound">Sound</string>
-    <string name="trial_previous">Previous</string>
-    <string name="trial_next">Next</string>
-    <string name="trial_liked">Liked</string>
-    <string name="trial_more">More</string>
-    <string name="trial_close">Close player</string>
-
-    <string name="trial_stop">Stop</string>
-    <string name="trial_play">Play</string>
-    <!-- Action, station, route, place in the list -->
-    <string name="trial_dial">%1$s, %2$s, %3$s, station %4$d of %5$d</string>
-    <!-- Next or Previous, station, route -->
-    <string name="trial_neighbour">%1$s station, %2$s, %3$s</string>
+    <string name="trial_menu_counts" translatable="false">Counted: %1$s stops, %2$s plays, %3$s questions, %4$s turns kept the station</string>
+    <string name="trial_tor_required" translatable="false">Tor required, stream blocked</string>
 </resources>

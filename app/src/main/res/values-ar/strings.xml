@@ -8,12 +8,7 @@
     <string name="equalizer">المعادل</string>
     <string name="equalizer_no_audio">قم بتشغيل محطة أولاً</string>
     <string name="equalizer_not_found">لم يتم العثور على تطبيق معادل. قم بتثبيت تطبيق معادل مثل Wavelet.</string>
-    <string name="equalizer_preset">إعداد مسبق</string>
-    <string name="equalizer_custom">مخصص</string>
-    <string name="equalizer_reset">إعادة تعيين إلى مسطح</string>
     <string name="equalizer_init_failed">تعذر تهيئة المعادل</string>
-    <string name="equalizer_bass_boost">معزز الجهير</string>
-    <string name="equalizer_surround_sound">صوت محيطي</string>
 
     
     <string name="sort_default">افتراضي</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">فشل التسجيل: %s</string>
-    <string name="recording_saved">تم حفظ التسجيل: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">تم حفظ التسجيل: %1$s (الملفات: %2$d، %3$dKB)</string>
-    <string name="recording_stopping">جارٍ إيقاف التسجيل...</string>
-    <string name="recording_starting">جارٍ بدء التسجيل...</string>
-    <string name="recording_no_station">لا توجد محطة قيد التشغيل</string>
     <string name="recording_directory_updated">تم تحديث دليل التسجيل</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">لا شيء</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">مباشر</string>
-    <string name="now_playing_no_station">لا توجد محطة قيد التشغيل</string>
-    <string name="now_playing_no_station_subtitle">اختر محطة من القائمة</string>
-    <string name="now_playing_volume_title">مستوى صوت الراديو</string>
-    <string name="now_playing_volume_description">يضبط بث الراديو فقط</string>
 
     
     <string name="toast_session_bandwidth_reset">تمت إعادة تعيين نطاق الجلسة الترددي</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">معاينة صورة الغلاف</string>
     <string name="cd_custom_proxy_status">حالة البروكسي المخصص</string>
     <string name="cd_like">إعجاب</string>
-    <string name="cd_album_art">صورة الألبوم</string>
-    <string name="cd_record">تسجيل</string>
-    <string name="cd_play_pause">تشغيل/إيقاف مؤقت</string>
     <string name="cd_volume">مستوى الصوت</string>
     <string name="cd_more_options">خيارات أخرى</string>
     <string name="cd_tor_status">حالة Tor</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">مخصص</string>
     <string name="equalizer_preset_flat">مسطح</string>
-    <string name="equalizer_preset_bass_boost">تعزيز الجهير</string>
-    <string name="equalizer_preset_treble_boost">تعزيز الطبقات العالية</string>
     <string name="equalizer_preset_rock">روك</string>
     <string name="equalizer_preset_pop">بوب</string>
     <string name="equalizer_preset_classical">كلاسيكي</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">انتقل إلى تبويب المكتبة لتشغيل المحطات التي حفظتها، أو استورد محطات من ملف.</string>
     <string name="browse_privacy_only_title">راديو الخصوصية</string>
     <string name="browse_privacy_only_message">واجهة RadioBrowser معطلة. يتم عرض محطات Tor وI2P فقط.</string>
-    <string name="station_already_in_library">المحطة موجودة بالفعل في مكتبتك</string>
     <string name="button_close">إغلاق</string>
     <string name="button_got_it">حسناً</string>
     <string name="cd_drag_handle">اسحب لإعادة الترتيب</string>

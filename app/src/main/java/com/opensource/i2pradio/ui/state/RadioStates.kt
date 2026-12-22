@@ -97,6 +97,7 @@ class RadioStates private constructor(private val context: Context) {
             addAction(RadioService.BROADCAST_STREAM_INFO_CHANGED)
             addAction(RadioService.BROADCAST_SLEEP_TIMER_STATE_CHANGED)
             addAction(RadioService.BROADCAST_STREAM_ERROR)
+            addAction(RadioService.BROADCAST_DETAILS_CHANGED)
             addAction(RadioService.BROADCAST_RECORDING_PROGRESS)
             addAction(RadioService.BROADCAST_RECORDING_ERROR)
             addAction(RadioService.BROADCAST_RECORDING_COMPLETE)

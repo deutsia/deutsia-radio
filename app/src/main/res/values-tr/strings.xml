@@ -8,12 +8,7 @@
     <string name="equalizer">Ekolayzır</string>
     <string name="equalizer_no_audio">Önce bir istasyon çalmaya başlayın</string>
     <string name="equalizer_not_found">Ekolayzır uygulaması bulunamadı. Wavelet gibi bir ekolayzır uygulaması yükleyin.</string>
-    <string name="equalizer_preset">Ön Ayar</string>
-    <string name="equalizer_custom">Özel</string>
-    <string name="equalizer_reset">Düze Sıfırla</string>
     <string name="equalizer_init_failed">Ekolayzır başlatılamadı</string>
-    <string name="equalizer_bass_boost">Bas Güçlendirici</string>
-    <string name="equalizer_surround_sound">Surround Ses</string>
 
     
     <string name="sort_default">Varsayılan</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">Kayıt başarısız: %s</string>
-    <string name="recording_saved">Kayıt kaydedildi: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">Kayıt kaydedildi: %1$s (dosya sayısı: %2$d, %3$dKB)</string>
-    <string name="recording_stopping">Kayıt durduruluyor...</string>
-    <string name="recording_starting">Kayıt başlatılıyor...</string>
-    <string name="recording_no_station">Çalan istasyon yok</string>
     <string name="recording_directory_updated">Kayıt dizini güncellendi</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Yok</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">CANLI</string>
-    <string name="now_playing_no_station">Çalan İstasyon Yok</string>
-    <string name="now_playing_no_station_subtitle">Listeden bir istasyon seçin</string>
-    <string name="now_playing_volume_title">Radyo Ses Seviyesi</string>
-    <string name="now_playing_volume_description">Yalnızca radyo yayınını ayarlar</string>
 
     
     <string name="toast_session_bandwidth_reset">Oturum bant genişliği sıfırlandı</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">Kapak resmi önizlemesi</string>
     <string name="cd_custom_proxy_status">Özel proxy durumu</string>
     <string name="cd_like">Beğen</string>
-    <string name="cd_album_art">Albüm kapağı</string>
-    <string name="cd_record">Kaydet</string>
-    <string name="cd_play_pause">Oynat/Duraklat</string>
     <string name="cd_volume">Ses</string>
     <string name="cd_more_options">Diğer seçenekler</string>
     <string name="cd_tor_status">Tor durumu</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Özel</string>
     <string name="equalizer_preset_flat">Düz</string>
-    <string name="equalizer_preset_bass_boost">Bas Güçlendirme</string>
-    <string name="equalizer_preset_treble_boost">Tiz Güçlendirme</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">Klasik</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">Zaten kaydettiğiniz istasyonları çalmak için Kütüphane sekmesine gidin veya bir dosyadan istasyon içe aktarın.</string>
     <string name="browse_privacy_only_title">Gizlilik Radyosu</string>
     <string name="browse_privacy_only_message">RadioBrowser API devre dışı. Yalnızca Tor ve I2P istasyonları gösteriliyor.</string>
-    <string name="station_already_in_library">İstasyon zaten kütüphanenizde</string>
     <string name="button_close">Kapat</string>
     <string name="button_got_it">Anladım</string>
     <string name="cd_drag_handle">Yeniden sıralamak için sürükleyin</string>

@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -43,6 +44,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.ui.player.RouteSignIcon
+import com.opensource.i2pradio.ui.shell.clock
+import com.opensource.i2pradio.ui.state.At
 import com.opensource.i2pradio.ui.state.RouteStrip
 import com.opensource.i2pradio.ui.state.Say
 import com.opensource.i2pradio.ui.state.StripAction
@@ -55,7 +58,13 @@ import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
 
 @Composable
-fun Say.text(): String = radioString(id, *args.map { if (it is Say) it.text() else foreign(it.toString()) }.toTypedArray())
+fun Say.text(): String = radioString(id, *args.map {
+    when (it) {
+        is Say -> it.text()
+        is At -> clock(LocalContext.current, it.millis)
+        else -> foreign(it.toString())
+    }
+}.toTypedArray())
 
 private val CELL = 50.dp
 private val TITLE = RadioType.label.copy(lineHeight = 19.sp)
@@ -68,7 +77,9 @@ private val DETAIL = RadioType.meta.copy(fontSize = 13.sp, lineHeight = 17.sp)
 @Composable
 fun RouteStripBar(
     strip: RouteStrip, onOpen: () -> Unit, onAction: (StripAction) -> Unit,
-    modifier: Modifier = Modifier, folded: Boolean = false
+    modifier: Modifier = Modifier, folded: Boolean = false,
+    /** In place of the arrow, or beside a button that then gets a row of its own. */
+    trailing: (@Composable () -> Unit)? = null
 ) {
     val c = RadioTheme.colors
     val look = strip.look
@@ -108,24 +119,27 @@ fun RouteStripBar(
             } else {
                 RouteSignIcon(strip.sign, 26.dp, if (strip.signHides) c.safeText else words, ground)
             }
-            Words(strip, folded, onAction, Modifier.weight(1f).padding(start = 13.dp))
-            if (!blocked) Glyph(RadioIcons.right, 19.dp)
+            Words(strip, folded, onAction, trailing, Modifier.weight(1f).padding(start = 13.dp))
+            if (!blocked && trailing == null) Glyph(RadioIcons.right, 19.dp)
         }
     }
 }
 
 @Composable
-private fun Words(strip: RouteStrip, folded: Boolean, onAction: (StripAction) -> Unit, modifier: Modifier) = BoxWithConstraints(modifier) {
+private fun Words(
+    strip: RouteStrip, folded: Boolean, onAction: (StripAction) -> Unit, trailing: (@Composable () -> Unit)?, modifier: Modifier
+) = BoxWithConstraints(modifier) {
     val title = strip.title.text()
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val label = strip.action?.let { radioString(it.label) }
-    val beside = label == null || remember(title, label, maxWidth, density) {
+    val blocked = strip.look == StripLook.BLOCKED
+    val beside = trailing == null && (label == null || remember(title, label, maxWidth, density) {
         with(density) {
             val button = measurer.measure(label, BUTTON).size.width + (16.dp * 2 + 13.dp).roundToPx()
             measurer.fits(title, TITLE, constraints.maxWidth - button)
         }
-    }
+    })
     val said = @Composable { m: Modifier ->
         Column(m.padding(vertical = 7.dp)) {
             RadioText(title, style = TITLE)
@@ -136,10 +150,10 @@ private fun Words(strip: RouteStrip, folded: Boolean, onAction: (StripAction) ->
     }
     val button = @Composable { m: Modifier ->
         if (label != null) Box(
-            m.clip(RadioShapes.round).background(Color.White).clickable(role = Role.Button) { onAction(strip.action!!) }
+            m.clip(RadioShapes.round).background(if (blocked) Color.White else RadioTheme.colors.ink).clickable(role = Role.Button) { onAction(strip.action!!) }
                 .heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 6.dp),
             Alignment.Center
-        ) { RadioText(label, style = BUTTON, color = RadioTheme.colors.onDial, align = TextAlign.Center) }
+        ) { RadioText(label, style = BUTTON, color = if (blocked) RadioTheme.colors.onDial else RadioTheme.colors.page, align = TextAlign.Center) }
     }
     if (beside) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(13.dp), Alignment.CenterVertically) {
@@ -147,7 +161,10 @@ private fun Words(strip: RouteStrip, folded: Boolean, onAction: (StripAction) ->
             button(Modifier.padding(vertical = 6.dp))
         }
     } else Column {
-        said(Modifier)
+        if (trailing == null) said(Modifier) else Row(verticalAlignment = Alignment.CenterVertically) {
+            said(Modifier.weight(1f))
+            trailing()
+        }
         button(Modifier.fillMaxWidth().padding(bottom = 8.dp, end = 5.dp))
     }
 }

@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/shell"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface"
-    android:orientation="vertical">
+    android:background="?attr/colorSurface">
 
-    <!-- Stands above the places and the player, and never hides -->
-    <androidx.compose.ui.platform.ComposeView
-        android:id="@+id/routeStrip"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        <!-- Stands above the places. The player has its own place for it -->
+        <androidx.compose.ui.platform.ComposeView
+            android:id="@+id/routeStrip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <LinearLayout
             android:id="@+id/places"
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
             android:orientation="vertical">
 
             <FrameLayout
@@ -48,15 +48,14 @@
 
         </LinearLayout>
 
-        <!-- Now Playing, over the places. Clickable, so that nothing under it can be touched -->
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/player"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="?attr/colorSurface"
-            android:clickable="true"
-            android:visibility="gone" />
+    </LinearLayout>
 
-    </FrameLayout>
+    <!-- Lies over everything while it is open -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/player"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clickable="true"
+        android:visibility="gone" />
 
-</LinearLayout>
+</FrameLayout>

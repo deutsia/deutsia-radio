@@ -56,9 +56,10 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.opensource.i2pradio.data.ProxyType
-import com.opensource.i2pradio.ui.trial.QUESTION_MS
-import com.opensource.i2pradio.ui.trial.TrialColors
+import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.theme.Mode
+import com.opensource.i2pradio.ui.theme.RadioColors
+import com.opensource.i2pradio.ui.theme.Scheme
 import com.opensource.i2pradio.ui.trial.TrialPhase
 import com.opensource.i2pradio.ui.trial.TrialPlayer
 import com.opensource.i2pradio.ui.trial.TrialScreen
@@ -231,7 +232,7 @@ class DialTest {
         show()
         turn(24)
         rule.runOnIdle {
-            assertEquals(ProxyType.NONE, player.stations[2].route)
+            assertEquals(Way.DIRECT, player.stations[2].route)
             assertEquals(2, player.pending)
             assertEquals(1, player.index)
             assertEquals(TrialPhase.PLAYING, player.phase)
@@ -272,7 +273,7 @@ class DialTest {
                 turn(by)
                 rule.runOnIdle {
                     val route = player.station.route
-                    assertEquals("$count by $by: $route", true, route == ProxyType.TOR || route == ProxyType.I2P)
+                    assertEquals("$count by $by: $route", true, route == Way.TOR || route == Way.I2P)
                 }
             }
         }
@@ -503,7 +504,7 @@ class DialTest {
     @Test
     fun largeTextNeverClaimsARouteThatIsNotUp() {
         val resize = showSized()
-        val green = TrialColors(false).hidden
+        val green = RadioColors.of(Scheme.CREAM, Mode.LIGHT).safeText
         val says = mapOf(
             TrialPhase.PLAYING to ("Through Tor" to "The station cannot see your IP address"),
             TrialPhase.CONNECTING to ("Connecting" to "Nothing plays yet"),

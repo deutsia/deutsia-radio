@@ -10,7 +10,6 @@
             android:name=".ui.trial.DialTrialActivity"
             android:exported="true"
             android:label="@string/trial_name"
-            android:screenOrientation="portrait"
             android:taskAffinity=".dialtrial"
             android:theme="@android:style/Theme.Material.Light.NoActionBar">
             <intent-filter>

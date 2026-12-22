@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
@@ -75,6 +76,9 @@ import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
+import com.opensource.i2pradio.ui.theme.leadingFor
+import com.opensource.i2pradio.ui.theme.scriptRuns
+import com.opensource.i2pradio.ui.theme.withScripts
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -117,7 +121,8 @@ data class DialWords(
     val action: String,
     /** Null when there is no other station. */
     val next: String?,
-    val previous: String?
+    val previous: String?,
+    val otherwise: String = action
 )
 
 @Stable
@@ -169,7 +174,9 @@ fun Dial(
     onPrevious: () -> Unit,
     modifier: Modifier = Modifier,
     state: DialState = rememberDialState(),
-    from: Int? = null
+    from: Int? = null,
+    /** What the centre does, as a play button, if the words of a [DialFace.Fix] do not fit into it. */
+    otherwise: (() -> Unit)? = null
 ) {
     val view = LocalView.current
     val scope = rememberCoroutineScope()
@@ -185,11 +192,13 @@ fun Dial(
         }
     }
     // Words that do not fit are left to the button on the route strip.
-    val centreWorks = face != DialFace.Empty && (face !is DialFace.Fix || fix != null)
+    val centreWorks = face != DialFace.Empty && (face !is DialFace.Fix || fix != null || otherwise != null)
+    val tapped = { if (face is DialFace.Fix && fix == null) otherwise?.invoke() ?: Unit else onCentre() }
+    val action = if (face is DialFace.Fix && fix == null && otherwise != null) words.otherwise else words.action
 
     val currentFace by rememberUpdatedState(face)
     val works by rememberUpdatedState(centreWorks)
-    val centre by rememberUpdatedState(onCentre)
+    val centre by rememberUpdatedState(tapped)
     val release by rememberUpdatedState(onRelease)
 
     // Counted, because a quick flick can begin and end between two frames, unseen by composition.
@@ -218,7 +227,7 @@ fun Dial(
             .onFocusChanged { focused = it.isFocused }
             .onKeyEvent { event ->
                 val action = when (event.key) {
-                    Key.Spacebar, Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> onCentre.takeIf { centreWorks }
+                    Key.Spacebar, Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> tapped.takeIf { centreWorks }
                     // The dial has no reading direction, so neither have its keys.
                     Key.DirectionRight -> onNext.takeIf { words.next != null }
                     Key.DirectionLeft -> onPrevious.takeIf { words.previous != null }
@@ -233,7 +242,7 @@ fun Dial(
                 role = Role.Button
                 contentDescription = words.description
                 liveRegion = LiveRegionMode.Polite
-                if (centreWorks) onClick(words.action) { onCentre(); true } else disabled()
+                if (centreWorks) onClick(action) { tapped(); true } else disabled()
                 customActions = listOfNotNull(
                     words.next?.let { CustomAccessibilityAction(it) { onNext(); true } },
                     words.previous?.let { CustomAccessibilityAction(it) { onPrevious(); true } }
@@ -379,13 +388,15 @@ private fun DrawScope.pill(color: Color, width: Float, top: Float, height: Float
 /** The largest size at which [text] fits into the circle on two lines, or null if even 14 sp is too large. */
 private fun fitFix(measurer: TextMeasurer, text: String, style: TextStyle, diameter: Float): TextLayoutResult? {
     val width = (diameter * 0.92f).toInt()
+    val runs = scriptRuns(text)
+    fun laid(what: String, style: TextStyle) = AnnotatedString(what).withScripts(style, scriptRuns(what))
     for (sp in 19 downTo 14) {
         val sized = style.copy(
             fontSize = sp.sp, lineHeight = (sp * 1.15f).sp, fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center
-        )
-        val wholeWords = text.split(' ').all { measurer.measure(it, sized, maxLines = 1).size.width <= width }
-        val layout = measurer.measure(text, sized, maxLines = 2, constraints = Constraints(maxWidth = width))
+        ).leadingFor(runs)
+        val wholeWords = text.split(' ').all { measurer.measure(laid(it, sized), sized, maxLines = 1).size.width <= width }
+        val layout = measurer.measure(laid(text, sized), sized, maxLines = 2, constraints = Constraints(maxWidth = width))
         // The corners of the block have to stay inside too. A line is taller than its letters.
         val widest = (0 until layout.lineCount).maxOf { layout.getLineRight(it) - layout.getLineLeft(it) }
         if (wholeWords && !layout.hasVisualOverflow && hypot(widest, layout.size.height * 0.8f) <= diameter) return layout

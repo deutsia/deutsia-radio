@@ -31,7 +31,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -63,6 +62,7 @@ import com.opensource.i2pradio.ui.parts.Glyph
 import com.opensource.i2pradio.ui.parts.LogoColors
 import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.parts.StationArt
+import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.parts.aboutStation
 import com.opensource.i2pradio.ui.parts.text
 import com.opensource.i2pradio.ui.parts.word
@@ -81,7 +81,6 @@ import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.numbers
 import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.ui.theme.strong
-import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 
 /** The three places, with the numbers that links into the app use. 2 was Now Playing. */
@@ -153,15 +152,6 @@ private fun FittedWord(text: String, style: TextStyle, color: Color) = BoxWithCo
     }
     RadioText(text, style = fitted, color = color, maxLines = 1, align = TextAlign.Center)
 }
-
-/** The wall clock, looked at again [every] so many milliseconds. */
-@Composable
-private fun wallClock(every: Long?): Long = produceState(System.currentTimeMillis(), every) {
-    while (true) {
-        value = System.currentTimeMillis()
-        delay(every ?: return@produceState)
-    }
-}.value
 
 @Composable
 fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniActions, modifier: Modifier = Modifier) {

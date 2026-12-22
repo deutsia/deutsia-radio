@@ -51,6 +51,8 @@ class RouteSheetTest {
                 StripAction.INSTALL_INVIZIBLE -> setOf(SheetAction.GET_INVIZIBLE)
                 StripAction.SET_UP_PROXY -> setOf(SheetAction.SET_UP_PROXY)
                 StripAction.EDIT_STATION -> setOf(SheetAction.EDIT_STATION)
+                // Only the player offers these. The strip never does.
+                StripAction.TRY_AGAIN, StripAction.NEXT_STATION -> throw AssertionError("$state")
                 null -> continue
             }
             assertTrue("$state", sheet.actions.first() in out)

@@ -1,6 +1,6 @@
 package com.opensource.i2pradio.ui.player
 
-import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.state.Way
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -139,19 +139,9 @@ enum class DialRelease {
     ASK
 }
 
-/** [playing] and [chosen] are the routes the stations really use, under the app rule. */
-fun releaseOf(sameStation: Boolean, playing: ProxyType, chosen: ProxyType): DialRelease = when {
+/** [playing] and [chosen] are the ways the stations really take, under the app rule. */
+fun releaseOf(sameStation: Boolean, playing: Way, chosen: Way): DialRelease = when {
     sameStation -> DialRelease.KEEP
     chosen.isLessProtectedThan(playing) -> DialRelease.ASK
     else -> DialRelease.PLAY
 }
-
-/** Tor and I2P hide the listener alike. A proxy hides the address from the station but sees it itself. */
-fun ProxyType.isLessProtectedThan(other: ProxyType) = protection < other.protection
-
-private val ProxyType.protection
-    get() = when (this) {
-        ProxyType.TOR, ProxyType.I2P -> 2
-        ProxyType.CUSTOM -> 1
-        ProxyType.NONE -> 0
-    }

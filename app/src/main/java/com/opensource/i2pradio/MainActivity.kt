@@ -15,6 +15,7 @@ import android.view.View
 import android.widget.ScrollView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -36,7 +37,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -52,7 +52,6 @@ import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.AddEditRadioDialog
 import com.opensource.i2pradio.ui.LibraryFragment
 import com.opensource.i2pradio.ui.LocaleHelper
-import com.opensource.i2pradio.ui.NowPlayingFragment
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
@@ -64,7 +63,9 @@ import com.opensource.i2pradio.ui.shell.MiniActions
 import com.opensource.i2pradio.ui.shell.Place
 import com.opensource.i2pradio.ui.shell.RouteSheetView
 import com.opensource.i2pradio.ui.shell.Tab
-import com.opensource.i2pradio.ui.shell.TimerSheet
+import com.opensource.i2pradio.ui.player.PlayerHost
+import com.opensource.i2pradio.ui.player.PlayerSheet
+import com.opensource.i2pradio.ui.player.PlayerShell
 import com.opensource.i2pradio.ui.state.MiniButton
 import com.opensource.i2pradio.ui.state.PlaybackError
 import com.opensource.i2pradio.ui.state.RadioStates
@@ -78,16 +79,18 @@ import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), PlayerShell {
     private lateinit var viewPager: ViewPager2
     private lateinit var places: View
-    private lateinit var player: View
+    private lateinit var shell: View
+    private lateinit var strip: ComposeView
+    private lateinit var player: ComposeView
     private lateinit var repository: RadioRepository
     private lateinit var radioBrowserRepository: RadioBrowserRepository
     private val viewModel: RadioViewModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
-    private var radioService: RadioService? = null
+    private var radioService by mutableStateOf<RadioService?>(null)
     private var isServiceBound = false
     private var isAuthenticated = false  // Track authentication state
     private var isFirstLaunch = true  // Track if this is the first launch
@@ -97,8 +100,9 @@ class MainActivity : AppCompatActivity() {
     private var playerOpen by mutableStateOf(false)
     private var stripFolded by mutableStateOf(false)
     private var routeSheetOpen by mutableStateOf(false)
-    /** The end of the timer whose sheet is open. A later timer has another one, so its sheet stays closed. */
-    private var timerSheet by mutableStateOf<Long?>(null)
+    /** The player is only there while it is seen. */
+    private var playerComposed by mutableStateOf(false)
+    private lateinit var host: PlayerHost
     private var keyboardOpen by mutableStateOf(false)
     private val stripFold = 48f
 
@@ -229,44 +233,61 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openPlayer(animate: Boolean = true) {
-        val fragments = supportFragmentManager
-        if (playerOpen || fragments.isStateSaved) return
+        if (playerOpen) return
         playerOpen = true
-        val shown = fragments.findFragmentById(R.id.player)
-        fragments.beginTransaction().apply {
-            if (shown == null) add(R.id.player, NowPlayingFragment()) else setMaxLifecycle(shown, Lifecycle.State.RESUMED)
-        }.commitNow()
+        playerComposed = true
         currentFocus?.clearFocus()
         player.animate().cancel()
         player.visibility = View.VISIBLE
         if (animate) {
-            player.translationY = places.height.toFloat()
+            player.translationY = shell.height.toFloat()
             player.animate().translationY(0f).setDuration(280).setInterpolator(FastOutSlowInInterpolator())
-                .withEndAction { if (playerOpen) places.visibility = View.INVISIBLE }
+                .withEndAction { if (playerOpen) showBehindPlayer(false) }
         } else {
             player.translationY = 0f
-            places.visibility = View.INVISIBLE
+            showBehindPlayer(false)
         }
         shellChanged()
     }
 
-    fun closePlayer() {
+    override fun closePlayer() {
         if (!playerOpen) return
         playerOpen = false
-        places.visibility = View.VISIBLE
+        showBehindPlayer(true)
         player.animate().cancel()
-        player.animate().translationY(player.height.toFloat()).setDuration(220).setInterpolator(FastOutSlowInInterpolator())
-            .withEndAction { if (!playerOpen) player.visibility = View.GONE }
-        restPlayer()
+        player.animate().translationY(shell.height.toFloat()).setDuration(220).setInterpolator(FastOutSlowInInterpolator())
+            .withEndAction {
+                if (playerOpen) return@withEndAction
+                player.visibility = View.GONE
+                // A closed player does nothing.
+                playerComposed = false
+            }
         shellChanged()
     }
 
-    /** A closed player keeps its view, but it does nothing while nobody sees it. */
-    private fun restPlayer() {
-        val shown = supportFragmentManager.findFragmentById(R.id.player) ?: return
-        if (!supportFragmentManager.isStateSaved) {
-            supportFragmentManager.beginTransaction().setMaxLifecycle(shown, Lifecycle.State.STARTED).commitNow()
-        }
+    /** What the player covers can neither be touched nor read aloud. */
+    private fun showBehindPlayer(shown: Boolean) {
+        places.visibility = if (shown) View.VISIBLE else View.INVISIBLE
+        strip.visibility = places.visibility
+    }
+
+    /** The sheets of the player also open from the mini player and the settings. */
+    fun openSheet(sheet: PlayerSheet) {
+        host.sheet = sheet
+    }
+
+    override val radio get() = radioService
+    override fun openRoute() { routeSheetOpen = true }
+    override fun find() = showTab(Tab.BROWSE)
+    override fun pickRecordingFolder() = recordingFolder.launch(null)
+
+    private val recordingFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri == null) return@registerForActivityResult
+        contentResolver.takePersistableUriPermission(
+            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        )
+        PreferencesHelper.setRecordingDirectoryUri(this, uri.toString())
+        host.folderChanged()
     }
 
     private fun shellChanged() {
@@ -308,7 +329,7 @@ class MainActivity : AppCompatActivity() {
         // Only once: turning the screen must not go there again.
         intent.removeExtra(EXTRA_SCROLL_TO_TAB)
         routeSheetOpen = false
-        timerSheet = null
+        host.sheet = null
         if (number == TAB_NOW_PLAYING) return openPlayer()
         showTab(Tab.entries.firstOrNull { it.number == number } ?: return)
         // If the place does not exist yet it reads the extra when it is created.
@@ -436,13 +457,14 @@ class MainActivity : AppCompatActivity() {
         viewPager = findViewById(R.id.viewPager)
         places = findViewById(R.id.places)
         player = findViewById(R.id.player)
+        strip = findViewById(R.id.routeStrip)
+        shell = findViewById(R.id.shell)
+        host = PlayerHost(this, viewModel, this)
         val look = Look.stored(this)
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
         val page = look.colors(this, dark).page.toArgb()
 
-        val shell = findViewById<View>(R.id.shell)
         shell.setBackgroundColor(page)
-        player.setBackgroundColor(page)
         findViewById<View>(R.id.dockFade).background =
             GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(page, 0), page))
         colorSystemBars(page)
@@ -460,13 +482,14 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, back)
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
-        timerSheet = state?.getLong(STATE_TIMER_SHEET)?.takeIf { it > 0 }
+        host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
         viewPager.setCurrentItem(tab.ordinal, false)
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
 
         val states = RadioStates.get(this)
-        findViewById<ComposeView>(R.id.routeStrip).setContent {
+        player.setContent { if (playerComposed) RadioTheme(look) { host.Content() } }
+        strip.setContent {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
@@ -486,21 +509,20 @@ class MainActivity : AppCompatActivity() {
                     },
                     onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false }
                 )
+                host.Sheets()
             }
         }
         findViewById<ComposeView>(R.id.dock).setContent {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
-                val endsAt = playback.sleepEndsAt
                 // A logo that had to wait for Tor or the proxy is asked for again when the route changes.
                 if (!keyboardOpen) CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
                     Dock(
                         playback, route, tab, showMini = true,
-                        MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { timerSheet = endsAt }), ::showTab
+                        MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { openSheet(PlayerSheet.SLEEP) }), ::showTab
                     )
                 }
-                if (endsAt != null && endsAt == timerSheet) TimerSheet(endsAt, ::cancelTimer) { timerSheet = null }
             }
         }
     }
@@ -523,7 +545,7 @@ class MainActivity : AppCompatActivity() {
         outState.putInt(STATE_TAB, tab.ordinal)
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
-        outState.putLong(STATE_TIMER_SHEET, timerSheet ?: 0)
+        outState.putString(STATE_SHEET, host.sheet?.name)
     }
 
     /** Show a section of the settings. */
@@ -532,14 +554,14 @@ class MainActivity : AppCompatActivity() {
         handleDeepLinkIntent(intent)
     }
 
-    private fun act(action: StripAction) = act(
-        when (action) {
-            StripAction.START_TOR -> SheetAction.START_TOR
-            StripAction.INSTALL_INVIZIBLE -> SheetAction.GET_INVIZIBLE
-            StripAction.SET_UP_PROXY -> SheetAction.SET_UP_PROXY
-            StripAction.EDIT_STATION -> SheetAction.EDIT_STATION
-        }
-    )
+    override fun act(action: StripAction) = when (action) {
+        StripAction.START_TOR -> startTor()
+        StripAction.INSTALL_INVIZIBLE -> act(SheetAction.GET_INVIZIBLE)
+        StripAction.SET_UP_PROXY -> act(SheetAction.SET_UP_PROXY)
+        StripAction.EDIT_STATION -> editStation()
+        // The player does these itself.
+        StripAction.TRY_AGAIN, StripAction.NEXT_STATION -> Unit
+    }
 
     private fun act(action: SheetAction) {
         when (action) {
@@ -577,6 +599,10 @@ class MainActivity : AppCompatActivity() {
         routeSheetOpen = false
         // Only a saved station can be edited. For another the player says what is wrong.
         if (station.id <= 0) return openPlayer()
+        edit(station)
+    }
+
+    override fun edit(station: RadioStation) {
         if (!supportFragmentManager.isStateSaved) {
             AddEditRadioDialog.newInstance(station).show(supportFragmentManager, "AddEditRadioDialog")
         }
@@ -597,19 +623,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** Stop, and take the station out of the mini player. */
-    private fun dismissRadio() {
+    override fun dismissRadio() {
+        closePlayer()
         tellRadio(RadioService.ACTION_STOP)
         viewModel.setCurrentStation(null)
         viewModel.setPlaying(false)
-    }
-
-    private fun cancelTimer() {
-        timerSheet = null
-        tellRadio(RadioService.ACTION_CANCEL_SLEEP_TIMER)
-        PreferencesHelper.setSleepTimerMinutes(this, 0)
-        if (!PreferencesHelper.isToastMessagesDisabled(this)) {
-            Toast.makeText(this, R.string.sleep_timer_cancelled, Toast.LENGTH_SHORT).show()
-        }
     }
 
     override fun onResume() {
@@ -703,10 +721,6 @@ class MainActivity : AppCompatActivity() {
         const val EXTRA_RADIO_BROWSER_UUID = "radio_browser_uuid"
         const val EXTRA_IS_LIKED = "is_liked"
 
-        // Broadcast action for saved/library state changes
-        const val BROADCAST_SAVED_STATE_CHANGED = "com.opensource.i2pradio.SAVED_STATE_CHANGED"
-        const val EXTRA_IS_SAVED = "is_saved"
-
         // Broadcast action for proxy mode changes
         const val BROADCAST_PROXY_MODE_CHANGED = "com.opensource.i2pradio.PROXY_MODE_CHANGED"
 
@@ -736,7 +750,7 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_TAB = "shell_tab"
         private const val STATE_PLAYER = "shell_player"
         private const val STATE_ROUTE_SHEET = "shell_route_sheet"
-        private const val STATE_TIMER_SHEET = "shell_timer_sheet"
+        private const val STATE_SHEET = "shell_sheet"
 
         // Stream error toast debounce to prevent spam
         private const val ERROR_TOAST_COOLDOWN_MS = 30_000L // 30 seconds

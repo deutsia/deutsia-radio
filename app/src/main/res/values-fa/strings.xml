@@ -8,12 +8,7 @@
     <string name="equalizer">اکولایزر</string>
     <string name="equalizer_no_audio">ابتدا یک ایستگاه را پخش کنید</string>
     <string name="equalizer_not_found">برنامه اکولایزر یافت نشد. برنامه‌ای مانند Wavelet را نصب کنید.</string>
-    <string name="equalizer_preset">پیش‌تنظیم</string>
-    <string name="equalizer_custom">سفارشی</string>
-    <string name="equalizer_reset">بازنشانی به حالت صاف</string>
     <string name="equalizer_init_failed">راه‌اندازی اکولایزر ناموفق بود</string>
-    <string name="equalizer_bass_boost">تقویت بیس</string>
-    <string name="equalizer_surround_sound">صدای فراگیر</string>
 
     
     <string name="sort_default">پیش‌فرض</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">ضبط ناموفق بود: %s</string>
-    <string name="recording_saved">ضبط ذخیره شد: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">ضبط ذخیره شد: %1$s (فایل‌ها: %2$d، %3$dKB)</string>
-    <string name="recording_stopping">در حال توقف ضبط...</string>
-    <string name="recording_starting">در حال شروع ضبط...</string>
-    <string name="recording_no_station">ایستگاهی در حال پخش نیست</string>
     <string name="recording_directory_updated">پوشه ضبط به‌روزرسانی شد</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">هیچ</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">زنده</string>
-    <string name="now_playing_no_station">ایستگاهی در حال پخش نیست</string>
-    <string name="now_playing_no_station_subtitle">ایستگاهی را از فهرست انتخاب کنید</string>
-    <string name="now_playing_volume_title">حجم صدای رادیو</string>
-    <string name="now_playing_volume_description">فقط جریان رادیو را تنظیم می‌کند</string>
 
     
     <string name="toast_session_bandwidth_reset">پهنای باند جلسه بازنشانی شد</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">پیش‌نمایش تصویر جلد</string>
     <string name="cd_custom_proxy_status">وضعیت پروکسی سفارشی</string>
     <string name="cd_like">پسندیدن</string>
-    <string name="cd_album_art">تصویر آلبوم</string>
-    <string name="cd_record">ضبط</string>
-    <string name="cd_play_pause">پخش/مکث</string>
     <string name="cd_volume">صدا</string>
     <string name="cd_more_options">گزینه‌های بیشتر</string>
     <string name="cd_tor_status">وضعیت Tor</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">سفارشی</string>
     <string name="equalizer_preset_flat">صاف</string>
-    <string name="equalizer_preset_bass_boost">تقویت بیس</string>
-    <string name="equalizer_preset_treble_boost">تقویت تربل</string>
     <string name="equalizer_preset_rock">راک</string>
     <string name="equalizer_preset_pop">پاپ</string>
     <string name="equalizer_preset_classical">کلاسیک</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">به زبانه کتابخانه بروید تا ایستگاه‌هایی که قبلاً ذخیره کرده‌اید را پخش کنید، یا ایستگاه‌ها را از یک فایل وارد کنید.</string>
     <string name="browse_privacy_only_title">رادیو حریم خصوصی</string>
     <string name="browse_privacy_only_message">API رادیو براوزر غیرفعال است. فقط ایستگاه‌های Tor و I2P نمایش داده می‌شوند.</string>
-    <string name="station_already_in_library">ایستگاه از قبل در کتابخانه شما موجود است</string>
     <string name="button_close">بستن</string>
     <string name="button_got_it">متوجه شدم</string>
     <string name="cd_drag_handle">برای مرتب‌سازی بکشید</string>

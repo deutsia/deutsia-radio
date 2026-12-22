@@ -32,6 +32,7 @@ object PreferencesHelper {
     private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
     private const val KEY_RECORDING_DIRECTORY_URI = "recording_directory_uri"
     private const val KEY_GENRE_FILTER = "genre_filter"
+    private const val KEY_DIAL_TURNED = "dial_turned"
     private const val KEY_FORCE_TOR_ALL = "force_tor_all"
     private const val KEY_FORCE_TOR_EXCEPT_I2P = "force_tor_except_i2p"
     private const val KEY_RECORD_ACROSS_STATIONS = "record_across_stations"
@@ -209,6 +210,14 @@ object PreferencesHelper {
     fun getSortOrder(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_SORT_ORDER, "DEFAULT") ?: "DEFAULT"
+    }
+
+    // The player says once that its dial can be turned
+    fun wasDialTurned(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_DIAL_TURNED, false)
+
+    fun setDialTurned(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_DIAL_TURNED, true).apply()
     }
 
     // One-time hint explaining how to reorder in Custom order

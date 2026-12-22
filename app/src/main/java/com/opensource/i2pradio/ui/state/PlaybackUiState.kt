@@ -72,9 +72,19 @@ internal data class ServiceReading(
     /** Wall clock. 0 once the connection is gone, but not while it only ran dry. */
     val playingSince: Long = 0,
     val recording: Recording? = null,
-    val lastRecording: RecordingEnd? = null
+    val lastRecording: RecordingEnd? = null,
+    /** Wall clock, 0 while it does not reconnect. */
+    val reconnectEndsAt: Long = 0,
+    val stopped: Stopped? = null,
+    val volume: Float = 1f,
+    val muted: Boolean = false,
+    /** Whether all requests of this player were encrypted. Null before the first one. */
+    val encrypted: Boolean? = null
 ) {
     data class Failure(val type: String, val codec: String? = null, val at: Long = 0)
+
+    /** How long the last connection had played, 0 if it did not. */
+    data class Stopped(val listenedMillis: Long, val byTimer: Boolean = false)
     data class Recording(
         val id: Long, val stationId: Long, val stationName: String, val stationUrl: String, val progress: RecordingProgress
     )
@@ -142,8 +152,21 @@ data class PlaybackUiState(
     /** Null as soon as the user stops it, although its file may not be finished then. */
     val recording: RecordingUiState? = null,
     /** The last one that ended. A screen that shows it as a message must remember its id. */
-    val lastRecording: RecordingEnd? = null
+    val lastRecording: RecordingEnd? = null,
+    /** Wall clock, null while it does not reconnect. */
+    val reconnectEndsAt: Long? = null,
+    /** While [phase] is STOPPED: how long it had played. Null if that is not known. */
+    val listenedMillis: Long? = null,
+    /** The sleep timer stopped it, not the user. */
+    val stoppedByTimer: Boolean = false,
+    /** Of this app only, from 0 to 1. It is kept while [muted]. */
+    val volume: Float = 1f,
+    val muted: Boolean = false,
+    /** Whether nobody on the way can read the stream. Null while nothing plays. */
+    val encrypted: Boolean? = null
 ) {
+    val silent get() = muted || volume == 0f
+
     /**
      * The state after the service, null if there is none, and the [stored] station were looked at
      * again. While the service is busy, its own station counts: it can change it by itself.
@@ -187,7 +210,13 @@ data class PlaybackUiState(
             failedAt = busy?.failure?.at ?: 0,
             // Also without a player: a recording can outlast it.
             recording = service?.recording?.let { it.shownBeside(station) },
-            lastRecording = service?.lastRecording ?: lastRecording
+            lastRecording = service?.lastRecording ?: lastRecording,
+            reconnectEndsAt = service?.reconnectEndsAt?.takeIf { it > 0 && next == Phase.RECONNECTING },
+            listenedMillis = service?.stopped?.listenedMillis?.takeIf { it > 0 && next == Phase.STOPPED },
+            stoppedByTimer = next == Phase.STOPPED && service?.stopped?.byTimer == true,
+            volume = service?.volume ?: 1f,
+            muted = service?.muted == true,
+            encrypted = service?.encrypted?.takeIf { next.onAir }
         )
     }
 

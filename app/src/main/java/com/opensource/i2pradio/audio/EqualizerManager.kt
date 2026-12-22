@@ -185,49 +185,7 @@ class EqualizerManager(private val context: Context) {
     /**
      * Check if equalizer is initialized and ready
      */
-    fun isInitialized(): Boolean = equalizer != null || isPreviewMode
-
-    // Preview mode flag - allows UI to show without active audio session
-    private var isPreviewMode: Boolean = false
-
-    /**
-     * Initialize for preview mode - shows UI with saved settings but no audio effect.
-     * Settings configured in preview mode are saved and applied when playback starts.
-     */
-    fun initializeForPreview() {
-        isPreviewMode = true
-
-        // Set default band level range for preview (typical Android values)
-        bandLevelRange = shortArrayOf(-1500, 1500)
-        numberOfBands = FIXED_BAND_COUNT.toShort()
-
-        // Create preset names for UI
-        presetNames = listOf(
-            context.getString(R.string.equalizer_preset_custom),
-            context.getString(R.string.equalizer_preset_flat),
-            context.getString(R.string.equalizer_preset_bass_boost),
-            context.getString(R.string.equalizer_preset_treble_boost),
-            context.getString(R.string.equalizer_preset_rock),
-            context.getString(R.string.equalizer_preset_pop),
-            context.getString(R.string.equalizer_preset_classical),
-            context.getString(R.string.equalizer_preset_jazz)
-        )
-
-        // Use fixed frequencies as center frequencies for preview
-        centerFrequencies = FIXED_BAND_FREQUENCIES
-
-        // Default band mapping (1:1 for preview)
-        fixedToNativeBandMap = IntArray(FIXED_BAND_COUNT) { it }
-
-        // Restore saved band levels for preview
-        loadSavedBandLevels()
-
-        // Mark bass boost and virtualizer as available for preview
-        isBassBoostSupported = true
-        isVirtualizerSupported = true
-
-        Log.d(TAG, "Initialized in preview mode - settings will be applied when playback starts")
-    }
+    fun isInitialized(): Boolean = equalizer != null
 
     /**
      * Check if equalizer is enabled
@@ -238,11 +196,11 @@ class EqualizerManager(private val context: Context) {
      * Enable or disable the equalizer and audio effects
      */
     fun setEnabled(enabled: Boolean) {
-        // Always save the preference (even in preview mode)
+        // Always save the preference
         PreferencesHelper.setEqualizerEnabled(context, enabled)
-        Log.d(TAG, "Equalizer enabled: $enabled (preview: $isPreviewMode)")
+        Log.d(TAG, "Equalizer enabled: $enabled")
 
-        // Apply to equalizer if active (not in preview mode)
+        // Apply to equalizer if active
         equalizer?.let { eq ->
             eq.enabled = enabled
         }
@@ -265,11 +223,11 @@ class EqualizerManager(private val context: Context) {
     fun setBandLevel(band: Short, level: Short) {
         if (band < 0 || band >= FIXED_BAND_COUNT) return
 
-        // Store the level for this fixed band (always, even in preview mode)
+        // Store the level for this fixed band
         fixedBandLevels[band.toInt()] = level
         saveFixedBandLevels()
 
-        // Apply to equalizer if active (not in preview mode)
+        // Apply to equalizer if active
         equalizer?.let { eq ->
             try {
                 val nativeBand = fixedToNativeBandMap[band.toInt()]
@@ -359,7 +317,7 @@ class EqualizerManager(private val context: Context) {
      * Reset all bands to flat (0 dB)
      */
     fun resetToFlat() {
-        // Reset fixed band levels (always, even in preview mode)
+        // Reset fixed band levels
         for (i in 0 until FIXED_BAND_COUNT) {
             fixedBandLevels[i] = 0
         }
@@ -473,9 +431,9 @@ class EqualizerManager(private val context: Context) {
      * Set bass boost strength (0-1000)
      */
     fun setBassBoostStrength(strength: Short) {
-        // Always save preference (even in preview mode)
+        // Always save preference
         PreferencesHelper.setBassBoostStrength(context, strength)
-        Log.d(TAG, "Bass boost strength set to: $strength (preview: $isPreviewMode)")
+        Log.d(TAG, "Bass boost strength set to: $strength")
 
         // Apply to bass boost if active
         bassBoost?.let { bb ->
@@ -509,9 +467,9 @@ class EqualizerManager(private val context: Context) {
      * Set virtualizer strength (0-1000)
      */
     fun setVirtualizerStrength(strength: Short) {
-        // Always save preference (even in preview mode)
+        // Always save preference
         PreferencesHelper.setVirtualizerStrength(context, strength)
-        Log.d(TAG, "Virtualizer strength set to: $strength (preview: $isPreviewMode)")
+        Log.d(TAG, "Virtualizer strength set to: $strength")
 
         // Apply to virtualizer if active
         virtualizer?.let { virt ->

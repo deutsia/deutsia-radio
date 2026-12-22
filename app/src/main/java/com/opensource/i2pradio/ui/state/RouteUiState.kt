@@ -25,6 +25,21 @@ enum class Way(val sign: RouteSign) {
     /** An .i2p address that a rule sends into Tor, which cannot open it. */
     NEEDS_I2P(RouteSign.BLOCKED);
 
+    /** What the aerial shows. A blocked way has no network, and the sign says no entry. */
+    val network
+        get() = when (this) {
+            TOR, BLOCKED -> ProxyType.TOR
+            I2P, NEEDS_I2P -> ProxyType.I2P
+            PROXY -> ProxyType.CUSTOM
+            DIRECT -> ProxyType.NONE
+        }
+
+    /** Tor and I2P hide the listener alike. A proxy hides the address from the station but sees it itself. */
+    fun isLessProtectedThan(other: Way) = protection < other.protection
+
+    // Nothing is sent on a way that does not work.
+    private val protection get() = if (hides || !works) 2 else if (this == PROXY) 1 else 0
+
     val hides get() = this == TOR || this == I2P
     val works get() = this != BLOCKED && this != NEEDS_I2P
 }
@@ -233,9 +248,13 @@ data class RouteUiState(
     )
 }
 
+/** A time of day in a [Say], on the wall clock. The screen writes it as the phone does. */
+@Immutable
+data class At(val millis: Long)
+
 /**
  * A sentence for the screen, chosen without a Context so that it can be tested. An argument is a
- * name or a number as text, or another sentence.
+ * name or a number as text, a time, or another sentence.
  */
 @Immutable
 data class Say(@param:StringRes val id: Int, val args: List<Any> = emptyList()) {
@@ -257,7 +276,10 @@ enum class StripAction(@param:StringRes val label: Int) {
     START_TOR(R.string.route_start_tor),
     INSTALL_INVIZIBLE(R.string.route_install),
     SET_UP_PROXY(R.string.route_set_up),
-    EDIT_STATION(R.string.route_edit)
+    EDIT_STATION(R.string.route_edit),
+    // Only on the player: what a station needs that could not be played.
+    TRY_AGAIN(R.string.sheet_try_again),
+    NEXT_STATION(R.string.player_next_station)
 }
 
 @Immutable

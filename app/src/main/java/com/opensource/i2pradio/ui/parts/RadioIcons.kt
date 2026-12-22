@@ -39,6 +39,9 @@ object RadioIcons {
         line = "M6 4v16M12 4v16M18 4v16",
         fill = dot(6f, 15f, 3.2f) + dot(12f, 8f, 3.2f) + dot(18f, 13f, 3.2f)
     )
+    val waiting by stroked(dot(12f, 12f, 8f) + "M12 7.5V12l3 2")
+    val volume by stroked("${SPEAKER}M15.5 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6")
+    val mute by stroked("${SPEAKER}M15.5 9.5l5 5M20.5 9.5l-5 5")
     val previous by filled("M5 5.5h2.6v13H5zM19.5 6.2v11.6a.8 .8 0 0 1-1.2 .7L9 12.7a.8 .8 0 0 1 0-1.4l9.3-5.8a.8 .8 0 0 1 1.2 .7z")
     val next by filled("M19 5.5h-2.6v13H19zM4.5 6.2v11.6a.8 .8 0 0 0 1.2 .7l9.3-5.8a.8 .8 0 0 0 0-1.4L5.7 5.5a.8 .8 0 0 0-1.2 .7z")
 
@@ -56,6 +59,8 @@ object RadioIcons {
     val settings by stroked("M4 7h8M18 7h2M4 17h2M12 17h8" + dot(15f, 7f, 2.6f) + dot(9f, 17f, 2.6f))
 
     private const val PADLOCK = "M8 10.5h8a3 3 0 0 1 3 3V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-3.5a3 3 0 0 1 3-3z"
+
+    private const val SPEAKER = "M3.5 9.5h3.2L11.5 5.5v13L6.7 14.5H3.5z"
 
     private fun dot(x: Float, y: Float, r: Float) =
         "M${x - r} ${y}a$r $r 0 1 0 ${2 * r} 0a$r $r 0 1 0 ${-2 * r} 0z"

@@ -243,4 +243,29 @@ class PlaybackUiStateTest {
         assertEquals(RouteNow("One", Way.DIRECT, Doing.PLAYING), playing.routeNow { tor })
         assertNull(PlaybackUiState().routeNow { tor })
     }
+
+    @Test
+    fun whatThePlayerSaysIsOnlyThereInItsPhase() {
+        val said = ServiceReading(
+            STATE_PLAYING, reconnectEndsAt = 9, stopped = ServiceReading.Stopped(76_000, byTimer = true), volume = 0.5f, encrypted = true, playingSince = 1
+        )
+        val playing = PlaybackUiState().after(said, one)
+        assertEquals(listOf(null, null, false, true), listOf(playing.reconnectEndsAt, playing.listenedMillis, playing.stoppedByTimer, playing.encrypted))
+        val lost = playing.after(said.copy(published = STATE_BUFFERING, reconnecting = true, playingSince = 0), one)
+        assertEquals(9L, lost.reconnectEndsAt)
+        // It says nothing about a stream that is not there.
+        assertNull(lost.encrypted)
+        val stopped = playing.after(said.copy(published = STATE_STOPPED), one)
+        assertEquals(76_000L, stopped.listenedMillis)
+        assertTrue(stopped.stoppedByTimer)
+        assertEquals(0.5f, stopped.volume)
+        assertNull(playing.after(said.copy(published = STATE_STOPPED, stopped = ServiceReading.Stopped(0)), one).listenedMillis)
+    }
+
+    @Test
+    fun silentIsMutedOrTurnedDown() {
+        assertTrue(PlaybackUiState(muted = true).silent)
+        assertTrue(PlaybackUiState(volume = 0f).silent)
+        assertEquals(false, PlaybackUiState(volume = 0.1f).silent)
+    }
 }

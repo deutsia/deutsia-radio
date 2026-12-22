@@ -127,7 +127,8 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
         StripAction.EDIT_STATION -> return base.copy(
             body = listOfNotNull(now?.let { Say(R.string.sheet_station_invalid, it.station) }), actions = listOf(SheetAction.EDIT_STATION)
         )
-        null -> Unit
+        // strip() never has the last two, which only the player offers.
+        null, StripAction.TRY_AGAIN, StripAction.NEXT_STATION -> Unit
     }
     // A Tor station also finds a Tor that this app does not follow. "Not connected" beside it would puzzle.
     val torOnItsOwn = tor != TorState.CONNECTED && now?.doing == Doing.PLAYING && now.way == Way.TOR

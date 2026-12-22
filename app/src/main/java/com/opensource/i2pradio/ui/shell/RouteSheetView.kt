@@ -151,13 +151,3 @@ private fun Others(state: RouteUiState) {
     )
     ListLine(radioString(R.string.sheet_others), detail = detail.joinToString("\n"))
 }
-
-/** What the timer in the mini player opens. */
-@Composable
-fun TimerSheet(endsAt: Long, onCancel: () -> Unit, onDismiss: () -> Unit) {
-    val context = LocalContext.current
-    RadioSheet(
-        radioString(R.string.timer_ends, clock(context, endsAt)), onDismiss,
-        leading = { Glyph(RadioIcons.sleep, 30.dp) }
-    ) { SecondaryButton(radioString(R.string.timer_cancel), onCancel, Modifier.fillMaxWidth()) }
-}

@@ -38,7 +38,6 @@ import com.google.android.material.textfield.TextInputEditText
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
-import com.opensource.i2pradio.audio.EqualizerManager
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
@@ -51,6 +50,7 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
@@ -454,7 +454,7 @@ class SettingsFragment : Fragment(), Place {
         // Equalizer button - opens built-in equalizer
         val equalizerButton = view.findViewById<MaterialButton>(R.id.equalizerButton)
         equalizerButton.setOnClickListener {
-            openBuiltInEqualizer()
+            (activity as? MainActivity)?.openSheet(PlayerSheet.SOUND)
         }
 
         // Recording directory
@@ -629,41 +629,6 @@ class SettingsFragment : Fragment(), Place {
         requireContext().bindService(serviceIntent, serviceConnection, android.content.Context.BIND_AUTO_CREATE)
 
         return view
-    }
-
-    /**
-     * Opens the built-in equalizer using the app's own UI.
-     * Uses Android's Equalizer API attached to the audio session.
-     * If no audio is playing, opens in preview mode where settings are saved
-     * and will be applied when playback starts.
-     */
-    private fun openBuiltInEqualizer() {
-        var equalizerManager = radioService?.getEqualizerManager()
-        val audioSessionId = radioService?.getAudioSessionId() ?: 0
-
-        // If we have an active audio session, try to initialize the real equalizer
-        if (equalizerManager != null && audioSessionId > 0) {
-            if (!equalizerManager.isInitialized()) {
-                val initialized = equalizerManager.initialize(audioSessionId)
-                if (!initialized) {
-                    // Fall back to preview mode if initialization fails
-                    equalizerManager.initializeForPreview()
-                }
-            }
-        } else {
-            // No active audio session - use preview mode
-            // Create a temporary EqualizerManager for preview if service isn't bound
-            if (equalizerManager == null) {
-                equalizerManager = EqualizerManager(requireContext())
-            }
-            if (!equalizerManager.isInitialized()) {
-                equalizerManager.initializeForPreview()
-            }
-        }
-
-        // Show the equalizer bottom sheet
-        val bottomSheet = EqualizerBottomSheet.newInstance(equalizerManager)
-        bottomSheet.show(parentFragmentManager, EqualizerBottomSheet.TAG)
     }
 
     private fun updateAutoReconnectButtonText(button: MaterialButton) {

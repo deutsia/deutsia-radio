@@ -8,12 +8,7 @@
     <string name="equalizer">Ecualizador</string>
     <string name="equalizer_no_audio">Primero inicia una estación</string>
     <string name="equalizer_not_found">No se encontró aplicación de ecualizador. Instala una aplicación de ecualizador como Wavelet.</string>
-    <string name="equalizer_preset">Preajuste</string>
-    <string name="equalizer_custom">Personalizado</string>
-    <string name="equalizer_reset">Restablecer a plano</string>
     <string name="equalizer_init_failed">No se pudo inicializar el ecualizador</string>
-    <string name="equalizer_bass_boost">Refuerzo de graves</string>
-    <string name="equalizer_surround_sound">Sonido envolvente</string>
 
     
     <string name="sort_default">Predeterminado</string>
@@ -134,11 +129,6 @@
 
     
     <string name="recording_failed">Grabación fallida: %s</string>
-    <string name="recording_saved">Grabación guardada: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">Grabación guardada: %1$s (archivos: %2$d, %3$dKB)</string>
-    <string name="recording_stopping">Deteniendo grabación...</string>
-    <string name="recording_starting">Iniciando grabación...</string>
-    <string name="recording_no_station">No hay estación reproduciéndose</string>
     <string name="recording_directory_updated">Directorio de grabación actualizado</string>
 
     
@@ -330,15 +320,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Ninguna</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">EN VIVO</string>
-    <string name="now_playing_no_station">No hay estación reproduciéndose</string>
-    <string name="now_playing_no_station_subtitle">Selecciona una estación de la lista</string>
-    <string name="now_playing_volume_title">Volumen de radio</string>
-    <string name="now_playing_volume_description">Ajusta solo la transmisión de radio</string>
 
     
     <string name="toast_session_bandwidth_reset">Ancho de banda de sesión restablecido</string>
@@ -601,9 +584,6 @@
     <string name="cd_cover_art_preview">Vista previa de portada</string>
     <string name="cd_custom_proxy_status">Estado del proxy personalizado</string>
     <string name="cd_like">Me gusta</string>
-    <string name="cd_album_art">Portada del álbum</string>
-    <string name="cd_record">Grabar</string>
-    <string name="cd_play_pause">Reproducir/Pausar</string>
     <string name="cd_volume">Volumen</string>
     <string name="cd_more_options">Más opciones</string>
     <string name="cd_tor_status">Estado de Tor</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">Personalizado</string>
     <string name="equalizer_preset_flat">Plano</string>
-    <string name="equalizer_preset_bass_boost">Refuerzo de graves</string>
-    <string name="equalizer_preset_treble_boost">Refuerzo de agudos</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">Clásica</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">Ve a la pestaña Biblioteca para reproducir emisoras que ya has guardado, o importa emisoras desde un archivo.</string>
     <string name="browse_privacy_only_title">Radio de Privacidad</string>
     <string name="browse_privacy_only_message">La API de RadioBrowser está desactivada. Mostrando solo emisoras Tor e I2P.</string>
-    <string name="station_already_in_library">La emisora ya está en tu biblioteca</string>
     <string name="button_close">Cerrar</string>
     <string name="button_got_it">Entendido</string>
     <string name="cd_drag_handle">Arrastra para reordenar</string>

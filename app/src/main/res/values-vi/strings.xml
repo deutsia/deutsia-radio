@@ -8,12 +8,7 @@
     <string name="equalizer">Bộ cân bằng</string>
     <string name="equalizer_no_audio">Vui lòng phát một trạm trước</string>
     <string name="equalizer_not_found">Không tìm thấy ứng dụng cân bằng. Hãy cài đặt ứng dụng cân bằng như Wavelet.</string>
-    <string name="equalizer_preset">Cài đặt sẵn</string>
-    <string name="equalizer_custom">Tùy chỉnh</string>
-    <string name="equalizer_reset">Đặt lại về phẳng</string>
     <string name="equalizer_init_failed">Không thể khởi tạo bộ cân bằng</string>
-    <string name="equalizer_bass_boost">Tăng bass</string>
-    <string name="equalizer_surround_sound">Âm thanh vòm</string>
 
     
     <string name="sort_default">Mặc định</string>
@@ -132,11 +127,6 @@
 
     
     <string name="recording_failed">Ghi thất bại: %s</string>
-    <string name="recording_saved">Đã lưu bản ghi: %1$s (%2$dKB)</string>
-    <string name="recording_saved_parts">Đã lưu bản ghi: %1$s (số tệp: %2$d, %3$dKB)</string>
-    <string name="recording_stopping">Đang dừng ghi...</string>
-    <string name="recording_starting">Đang bắt đầu ghi...</string>
-    <string name="recording_no_station">Không có trạm đang phát</string>
     <string name="recording_directory_updated">Đã cập nhật thư mục ghi</string>
 
     
@@ -326,15 +316,8 @@
     <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Không</string>
     <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">TRỰC TIẾP</string>
-    <string name="now_playing_no_station">Không có trạm đang phát</string>
-    <string name="now_playing_no_station_subtitle">Chọn trạm từ danh sách</string>
-    <string name="now_playing_volume_title">Âm lượng radio</string>
-    <string name="now_playing_volume_description">Chỉ điều chỉnh luồng radio</string>
 
     
     <string name="toast_session_bandwidth_reset">Đã đặt lại băng thông phiên</string>
@@ -597,9 +580,6 @@
     <string name="cd_cover_art_preview">Xem trước ảnh bìa</string>
     <string name="cd_custom_proxy_status">Trạng thái proxy tùy chỉnh</string>
     <string name="cd_like">Thích</string>
-    <string name="cd_album_art">Ảnh bìa album</string>
-    <string name="cd_record">Ghi âm</string>
-    <string name="cd_play_pause">Phát/Tạm dừng</string>
     <string name="cd_volume">Âm lượng</string>
     <string name="cd_more_options">Tùy chọn khác</string>
     <string name="cd_tor_status">Trạng thái Tor</string>
@@ -628,8 +608,6 @@
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Tùy chỉnh</string>
     <string name="equalizer_preset_flat">Phẳng</string>
-    <string name="equalizer_preset_bass_boost">Tăng Bass</string>
-    <string name="equalizer_preset_treble_boost">Tăng Treble</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">Cổ điển</string>
@@ -689,7 +667,6 @@
     <string name="browse_disabled_tip_message">Vào tab Thư viện để phát các đài bạn đã lưu, hoặc nhập đài từ tệp.</string>
     <string name="browse_privacy_only_title">Radio riêng tư</string>
     <string name="browse_privacy_only_message">API RadioBrowser đã tắt. Chỉ hiển thị các đài Tor và I2P.</string>
-    <string name="station_already_in_library">Đài đã có trong thư viện của bạn</string>
     <string name="button_close">Đóng</string>
     <string name="button_got_it">Đã hiểu</string>
     <string name="cd_drag_handle">Kéo để sắp xếp lại</string>

@@ -96,6 +96,7 @@ import com.opensource.i2pradio.ui.state.ServiceReading
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
+import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StreamUserAgent
 import android.net.ConnectivityManager
 import android.net.Network
@@ -217,8 +218,8 @@ class RadioService : Service() {
                 // of stopping, then restore it on AUDIOFOCUS_GAIN.
                 player?.let {
                     if (it.isPlaying) {
-                        it.volume = 0.2f
                         wasDuckedByFocusLoss = true
+                        applyVolume()
                     }
                 }
             }
@@ -226,8 +227,21 @@ class RadioService : Service() {
     }
 
     private fun endDucking() {
-        if (wasDuckedByFocusLoss) player?.volume = 1.0f
         wasDuckedByFocusLoss = false
+        applyVolume()
+    }
+
+    // Kept here, because every new connection has a new player.
+    private var volume = 1f
+    private var muted = false
+
+    private fun applyVolume() {
+        player?.volume = when {
+            muted -> 0f
+            // Quieter for the other sound, but never louder than the user wants it.
+            wasDuckedByFocusLoss -> minOf(volume, 0.2f)
+            else -> volume
+        }
     }
 
 // Broadcast receiver to pause playback when audio output device disconnects (e.g., Bluetooth)
@@ -298,6 +312,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var currentCodec: String? = null
 
     private var playbackStartTimeMillis: Long = 0L
+    /** How the last station ended, until another one is chosen. */
+    private var stopped: ServiceReading.Stopped? = null
+    /** What the requests of one player show. Written by the threads that send them. */
+    private class Requests {
+        /** Null before the first one. */
+        @Volatile var encrypted: Boolean? = null
+        @Volatile var proxyRefused = false
+    }
+
+    private var requests = Requests()
     private var playbackTimeUpdateRunnable: Runnable? = null
     private val playbackTimeUpdateInterval = 1000L // Update every second
 
@@ -355,9 +379,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val EXTRA_BUFFERED_POSITION_MS = "buffered_position_ms"
         const val EXTRA_CURRENT_POSITION_MS = "current_position_ms"
 
+        /** The volume, or whether the stream is encrypted. */
+        const val BROADCAST_DETAILS_CHANGED = "com.opensource.i2pradio.DETAILS_CHANGED"
+
         const val BROADCAST_SLEEP_TIMER_STATE_CHANGED = "com.opensource.i2pradio.SLEEP_TIMER_STATE_CHANGED"
         const val EXTRA_SLEEP_TIMER_REMAINING_MS = "sleep_timer_remaining_ms"
         const val EXTRA_SLEEP_TIMER_MINUTES = "sleep_timer_minutes"
+        /** The minutes are added to a timer that runs. */
+        const val EXTRA_SLEEP_TIMER_LONGER = "sleep_timer_longer"
 
         const val BROADCAST_STREAM_ERROR = "com.opensource.i2pradio.STREAM_ERROR"
         const val EXTRA_STREAM_ERROR_TYPE = "stream_error_type"
@@ -570,7 +599,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * startService: Android 8+ refuses that while the app is in the background.
      * Leaves the sleep timer alone.
      */
-    private fun stopPlaybackAndSelf() {
+    private fun stopPlaybackAndSelf(byTimer: Boolean = false) {
+        // A second stop has nothing to tell.
+        if (currentStreamUrl != null) stopped = ServiceReading.Stopped(
+            if (playbackStartTimeMillis > 0) System.currentTimeMillis() - playbackStartTimeMillis else 0, byTimer
+        )
         isStopped = true
         stopRecording()
         dropPlayback()
@@ -627,7 +660,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         ACTION_SET_SLEEP_TIMER -> {
             val minutes = intent.getIntExtra(EXTRA_SLEEP_TIMER_MINUTES, 0)
-            setSleepTimer(minutes)
+            setSleepTimer(minutes, intent.getBooleanExtra(EXTRA_SLEEP_TIMER_LONGER, false))
         }
         ACTION_CANCEL_SLEEP_TIMER -> {
             cancelSleepTimer()
@@ -677,6 +710,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             proxyType = proxyType.name, coverArtUri = coverArtUri
         )
         failure = null
+        stopped = null
         rememberQueue()
         hasPlayed = false
         endReconnectCycle()
@@ -744,14 +778,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
     }
 
-    private fun setSleepTimer(minutes: Int) {
+    /** [longer]: more time for the timer that runs, instead of a new one. */
+    private fun setSleepTimer(minutes: Int, longer: Boolean) {
+        val left = if (longer) getSleepTimerRemainingMillis() else 0L
         cancelSleepTimer(broadcastChange = false)
-        if (minutes <= 0) {
+        val millis = (left + minutes * 60_000L).coerceAtMost(SleepTimerUtils.MAX_DURATION_MINUTES * 60_000L)
+        // It ran out just before.
+        if (minutes <= 0 || longer && left == 0L) {
             broadcastSleepTimerState()
             return
         }
 
-        sleepTimerEndTime = System.currentTimeMillis() + (minutes * 60 * 1000L)
+        sleepTimerEndTime = System.currentTimeMillis() + millis
         sleepTimerRunnable = Runnable {
             android.util.Log.d("RadioService", "Sleep timer triggered, stopping playback")
             sleepTimerRunnable = null
@@ -760,10 +798,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // appears active after the timer has fired (fixes stale-state bug).
             PreferencesHelper.setSleepTimerMinutes(this, 0)
             broadcastSleepTimerState()
-            stopPlaybackAndSelf()
+            stopPlaybackAndSelf(byTimer = true)
         }
-        handler.postDelayed(sleepTimerRunnable!!, minutes * 60 * 1000L)
-        android.util.Log.d("RadioService", "Sleep timer set for $minutes minutes")
+        handler.postDelayed(sleepTimerRunnable!!, millis)
+        android.util.Log.d("RadioService", "Sleep timer set for ${millis / 60_000} minutes")
         broadcastSleepTimerState()
     }
 
@@ -1240,6 +1278,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stallTimeoutProxied = route is StreamRoute.Proxied
             connectedAtMs = SystemClock.elapsedRealtime()
 
+            val requests = requests
             val okHttpClient = synchronized(okHttpClientLock) {
                 val builder = OkHttpClient.Builder()
                     .addInterceptor(BandwidthTrackingInterceptor(this))
@@ -1252,13 +1291,23 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         val startTime = SystemClock.elapsedRealtime()
                         try {
                             chain.proceed(chain.request()).also {
+                                requests.proxyRefused = false
                                 android.util.Log.d("RadioService", "Proxied response: ${it.code} (${SystemClock.elapsedRealtime() - startTime}ms)")
                             }
                         } catch (e: java.io.IOException) {
+                            requests.proxyRefused = e is java.net.ConnectException
                             android.util.Log.e("RadioService", "Proxied request failed: ${e.javaClass.simpleName}")
                             throw e
                         }
                     }
+                }
+                // The address of a station does not say it: a playlist or a redirect can lead from https to http.
+                builder.addNetworkInterceptor { chain ->
+                    if (!chain.request().isHttps && !StreamRouter.isHiddenServiceHost(chain.request().url.host)) {
+                        if (requests.encrypted == true) handler.post(::broadcastDetails)
+                        requests.encrypted = false
+                    } else if (requests.encrypted == null) requests.encrypted = true
+                    chain.proceed(chain.request())
                 }
                 StreamHttpClient.apply(builder, route).build().also { currentOkHttpClient = it }
             }
@@ -1308,6 +1357,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 }
 
                 setMediaSource(mediaSource)
+                volume = if (muted) 0f else this@RadioService.volume
                 prepare()
                 playWhenReady = true
 
@@ -1675,6 +1725,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         reconnectIntervalMillis() + 60_000L +
             ReconnectPolicy.stallTimeoutMillis(proxied = true, connectTimeoutSeconds, networkChanged = false)
 
+    private fun reconnectBudgetMillis(): Long =
+        PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
+
     private fun reconnectIntervalMillis(): Long =
         PreferencesHelper.getReconnectIntervalSeconds(this).coerceAtLeast(1) * 1000L
 
@@ -1744,7 +1797,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun giveUpReconnecting() {
         // The last answer of the server says more than that nobody got through.
         val refusal = failure?.takeIf { refusalsInARow > 0 && it.type in HttpFailure.errorTypes }
-        failBeforeStart(ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed)
+        val noI2P = requests.proxyRefused && (playerRoute as? StreamRoute.Proxied)?.type == ProxyType.I2P
+        failBeforeStart(
+            if (noI2P) ERROR_TYPE_I2P_NOT_CONNECTED else ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed
+        )
         if (refusal != null) failure = refusal
     }
 
@@ -1771,7 +1827,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         // Total time budget for recovery. Once it elapses we stop hammering the
         // network and surface a failure. Only play starts a fresh attempt then, or
         // a network if there was none: then the station may be fine.
-        val budgetMs = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
+        val budgetMs = reconnectBudgetMillis()
         if (now - reconnectCycleStartMs > budgetMs) {
             android.util.Log.e("RadioService", "Reconnect window exhausted (${budgetMs}ms), giving up")
             giveUpReconnecting()
@@ -1955,6 +2011,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         // Stop playback time updates first
         stopPlaybackTimeUpdates()
         playerRoute = null
+        requests = Requests()
 
         // Cancel only these, not ALL callbacks
         // Using removeCallbacksAndMessages(null) is too aggressive and can
@@ -2310,13 +2367,24 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * This only affects the radio stream, not system-wide audio
      */
     fun setPlayerVolume(volume: Float) {
-        player?.volume = volume.coerceIn(0f, 1f)
+        this.volume = volume.coerceIn(0f, 1f)
+        muted = false
+        applyVolume()
+        broadcastDetails()
     }
 
-    /**
-     * Get the current player volume (0.0 to 1.0)
-     */
-    fun getPlayerVolume(): Float = player?.volume ?: 1f
+    /** Silent without losing the volume. */
+    fun setMuted(muted: Boolean) {
+        this.muted = muted
+        // Sound again must be heard.
+        if (!muted && volume == 0f) volume = 1f
+        applyVolume()
+        broadcastDetails()
+    }
+
+    private fun broadcastDetails() {
+        LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(BROADCAST_DETAILS_CHANGED))
+    }
 
     /**
      * Check if the player is currently playing
@@ -2354,7 +2422,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         recording = recording?.let {
             ServiceReading.Recording(it.id, it.source.stationId, it.source.stationName, it.source.station.url, it.progress)
         },
-        lastRecording = lastRecording
+        lastRecording = lastRecording,
+        reconnectEndsAt = if (!isReconnecting) 0 else {
+            val left = reconnectBudgetMillis() - (SystemClock.elapsedRealtime() - reconnectCycleStartMs)
+            // In whole seconds, or it would be another time at every look.
+            (System.currentTimeMillis() + left) / 1000 * 1000
+        },
+        stopped = stopped,
+        volume = volume,
+        muted = muted,
+        encrypted = requests.encrypted
     )
 
     /**

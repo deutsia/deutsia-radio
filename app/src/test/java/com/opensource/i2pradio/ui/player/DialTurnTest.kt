@@ -1,6 +1,6 @@
 package com.opensource.i2pradio.ui.player
 
-import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.state.Way
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -166,8 +166,8 @@ class DialTurnTest {
 
     @Test
     fun `letting go never drops to a less protected route by itself`() {
-        val rank = mapOf(ProxyType.TOR to 2, ProxyType.I2P to 2, ProxyType.CUSTOM to 1, ProxyType.NONE to 0)
-        for (playing in ProxyType.entries) for (chosen in ProxyType.entries) {
+        val rank = mapOf(Way.TOR to 2, Way.I2P to 2, Way.BLOCKED to 2, Way.NEEDS_I2P to 2, Way.PROXY to 1, Way.DIRECT to 0)
+        for (playing in Way.entries) for (chosen in Way.entries) {
             val expected = if (rank.getValue(chosen) < rank.getValue(playing)) DialRelease.ASK else DialRelease.PLAY
             assertEquals("$playing to $chosen", expected, releaseOf(false, playing, chosen))
             assertEquals(DialRelease.KEEP, releaseOf(true, playing, chosen))

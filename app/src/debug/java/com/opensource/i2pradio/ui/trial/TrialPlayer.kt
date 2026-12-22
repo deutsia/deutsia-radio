@@ -7,15 +7,15 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.setValue
-import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.ui.player.DialRelease
 import com.opensource.i2pradio.ui.player.releaseOf
+import com.opensource.i2pradio.ui.state.Way
 
 /** An invented station. Nothing here ever connects to anything. */
 data class TrialStation(
     val name: String,
     val about: String,
-    val route: ProxyType,
+    val route: Way,
     val title: String = "",
     val artist: String = "",
     val codec: String = "MP3 128",
@@ -108,7 +108,7 @@ class TrialPlayer(count: Int = 38, index: Int = 1, phase: TrialPhase = TrialPhas
 
     fun show(phase: TrialPhase, count: Int = stations.size) {
         if (count != stations.size) stations = trialStations(count)
-        index = if (phase == TrialPhase.I2P_DOWN) stations.indexOfFirst { it.route == ProxyType.I2P } else 1
+        index = if (phase == TrialPhase.I2P_DOWN) stations.indexOfFirst { it.route == Way.I2P } else 1
         pending = null
         this.phase = phase
     }
@@ -131,21 +131,21 @@ class TrialPlayer(count: Int = 38, index: Int = 1, phase: TrialPhase = TrialPhas
 }
 
 private val named = listOf(
-    TrialStation("Kanal 16", "Harbour radio", ProxyType.TOR, "Weather for the Outer Banks", "", initials = "16", cabinet = 5, pattern = 4),
-    TrialStation("Low Tide Radio", "Ambient, Faroe Islands", ProxyType.TOR, "Slow Light Over the Harbour", "Maren Holt & the Quiet Engines", initials = "Lt"),
-    TrialStation("Harbour FM 88.2", "News and talk, Ireland", ProxyType.NONE, "The Late Shipping Forecast", "with Aoife Brennan", "AAC 96", "88.2", 1, 2),
-    TrialStation("Nachtmusik aus der Alten Spinnerei", "Classical, Germany", ProxyType.TOR, "Notturno in Es", "", "MP3 192", "Nm", 1, 3),
-    TrialStation("Purple Static", "Drone, noise", ProxyType.I2P, "Room Tone for an Empty Exchange", "Halvard Null", "OGG 96", "Ps", 2, 1),
-    TrialStation("WKLM The Basement", "Funk, soul", ProxyType.CUSTOM, "Two Flights Down", "The Boiler Room Five", initials = "Wk", cabinet = 4, pattern = 2),
-    TrialStation("Kringkasting Bærum og Omegn", "Community, Norway", ProxyType.NONE, codec = "MP3 64", initials = "Kb", cabinet = 3, pattern = 3),
-    TrialStation("Onion Jazz Cellar", "Jazz", ProxyType.TOR, "Blue Peel", "", initials = "Oj", cabinet = 4, pattern = 2)
+    TrialStation("Kanal 16", "Harbour radio", Way.TOR, "Weather for the Outer Banks", "", initials = "16", cabinet = 5, pattern = 4),
+    TrialStation("Low Tide Radio", "Ambient, Faroe Islands", Way.TOR, "Slow Light Over the Harbour", "Maren Holt & the Quiet Engines", initials = "Lt"),
+    TrialStation("Harbour FM 88.2", "News and talk, Ireland", Way.DIRECT, "The Late Shipping Forecast", "with Aoife Brennan", "AAC 96", "88.2", 1, 2),
+    TrialStation("Nachtmusik aus der Alten Spinnerei", "Classical, Germany", Way.TOR, "Notturno in Es", "", "MP3 192", "Nm", 1, 3),
+    TrialStation("Purple Static", "Drone, noise", Way.I2P, "Room Tone for an Empty Exchange", "Halvard Null", "OGG 96", "Ps", 2, 1),
+    TrialStation("WKLM The Basement", "Funk, soul", Way.PROXY, "Two Flights Down", "The Boiler Room Five", initials = "Wk", cabinet = 4, pattern = 2),
+    TrialStation("Kringkasting Bærum og Omegn", "Community, Norway", Way.DIRECT, codec = "MP3 64", initials = "Kb", cabinet = 3, pattern = 3),
+    TrialStation("Onion Jazz Cellar", "Jazz", Way.TOR, "Blue Peel", "", initials = "Oj", cabinet = 4, pattern = 2)
 )
 
 private fun trialStations(count: Int) = List(count) { i ->
     named.getOrNull(i) ?: TrialStation(
         "Test Station ${i + 1}", "Invented",
         // Mostly hidden, with a few open ones to run into.
-        when (i % 9) { 4 -> ProxyType.NONE; 6 -> ProxyType.I2P; 7 -> ProxyType.CUSTOM; else -> ProxyType.TOR },
+        when (i % 9) { 4 -> Way.DIRECT; 6 -> Way.I2P; 7 -> Way.PROXY; else -> Way.TOR },
         initials = "${i + 1}", cabinet = i % 8, pattern = i % 5
     )
 }
