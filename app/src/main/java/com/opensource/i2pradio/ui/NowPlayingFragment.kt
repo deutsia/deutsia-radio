@@ -577,7 +577,7 @@ class NowPlayingFragment : Fragment() {
         // Back button
         val backButton = view.findViewById<MaterialButton>(R.id.backButton)
         backButton.setOnClickListener {
-            (activity as? MainActivity)?.switchToLibraryTab()
+            (activity as? MainActivity)?.closePlayer()
         }
 
         // Get references to containers

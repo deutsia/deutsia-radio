@@ -6,56 +6,80 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.content.res.Configuration
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.view.View
+import android.widget.ScrollView
 import android.widget.Toast
-import android.widget.FrameLayout
-import androidx.core.graphics.ColorUtils
-import androidx.core.view.WindowCompat
-import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.ColorUtils
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.Fragment
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.android.material.color.DynamicColors
-import com.opensource.i2pradio.ui.SettingsFragment
-import com.google.android.material.appbar.MaterialToolbar
-import com.google.android.material.tabs.TabLayout
-import com.google.android.material.tabs.TabLayoutMediator
 import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.tor.TorManager
-import com.opensource.i2pradio.ui.MiniPlayerView
+import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.ui.AddEditRadioDialog
+import com.opensource.i2pradio.ui.LibraryFragment
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.NowPlayingFragment
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
-import com.opensource.i2pradio.ui.StationActionHelper
-import com.opensource.i2pradio.ui.LibraryFragment
-import com.opensource.i2pradio.ui.TorQuickControlBottomSheet
-import com.opensource.i2pradio.ui.SleepTimerStatusView
-import com.opensource.i2pradio.ui.TorStatusView
-import com.opensource.i2pradio.ui.CustomProxyStatusView
-import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseContainerFragment
+import com.opensource.i2pradio.ui.parts.RouteStripBar
+import com.opensource.i2pradio.ui.shell.Dock
+import com.opensource.i2pradio.ui.shell.MiniActions
+import com.opensource.i2pradio.ui.shell.Place
+import com.opensource.i2pradio.ui.shell.RouteSheetView
+import com.opensource.i2pradio.ui.shell.Tab
+import com.opensource.i2pradio.ui.shell.TimerSheet
+import com.opensource.i2pradio.ui.state.MiniButton
+import com.opensource.i2pradio.ui.state.PlaybackError
+import com.opensource.i2pradio.ui.state.RadioStates
+import com.opensource.i2pradio.ui.state.SheetAction
+import com.opensource.i2pradio.ui.state.StripAction
+import com.opensource.i2pradio.ui.state.say
+import com.opensource.i2pradio.ui.state.text
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
     private lateinit var viewPager: ViewPager2
-    private lateinit var tabLayout: TabLayout
-    private lateinit var toolbar: MaterialToolbar
-    private lateinit var miniPlayerContainer: FrameLayout
-    private lateinit var miniPlayerView: MiniPlayerView
-    private lateinit var torStatusView: TorStatusView
-    private lateinit var customProxyStatusView: CustomProxyStatusView
-    private lateinit var sleepTimerStatusView: SleepTimerStatusView
+    private lateinit var places: View
+    private lateinit var player: View
     private lateinit var repository: RadioRepository
     private lateinit var radioBrowserRepository: RadioBrowserRepository
     private val viewModel: RadioViewModel by viewModels()
@@ -63,17 +87,29 @@ class MainActivity : AppCompatActivity() {
 
     private var radioService: RadioService? = null
     private var isServiceBound = false
-    private var miniPlayerManuallyClosed = false
-    private var lastStationId: Long? = null
-    private var lastStationUrl: String? = null  // Use URL to detect station changes for unsaved stations
     private var isAuthenticated = false  // Track authentication state
     private var isFirstLaunch = true  // Track if this is the first launch
+
+    // What the shell shows. The strip, the dock and the back button read it.
+    private var tab by mutableStateOf(Tab.LIBRARY)
+    private var playerOpen by mutableStateOf(false)
+    private var stripFolded by mutableStateOf(false)
+    private var routeSheetOpen by mutableStateOf(false)
+    private var timerSheetOpen by mutableStateOf(false)
+    private var keyboardOpen by mutableStateOf(false)
+    private val stripFold = 48f
+
+    /** Sheets close themselves. Then the player, results, and the library before the app is left. */
+    private val back = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() {
+            if (playerOpen) closePlayer()
+            else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
+        }
+    }
 
     // Tor state listener
     private val torStateListener: (TorManager.TorState) -> Unit = { state ->
         runOnUiThread {
-            torStatusView.updateState(state)
-
             // Sync preference when Tor becomes connected
             // This ensures the Settings toggle reflects the actual connection state
             // and prevents confusion where the status shows "Connected" but the toggle is off
@@ -98,7 +134,6 @@ class MainActivity : AppCompatActivity() {
                 RadioService.BROADCAST_COVER_ART_CHANGED -> {
                     val coverArtUri = intent.getStringExtra(RadioService.EXTRA_COVER_ART_URI)
                     val stationId = intent.getLongExtra(RadioService.EXTRA_STATION_ID, -1L)
-                    // Update ViewModel which will trigger MiniPlayer update
                     viewModel.updateCoverArt(coverArtUri, stationId)
                 }
                 RadioService.BROADCAST_CURRENT_STATION_CHANGED -> {
@@ -122,40 +157,16 @@ class MainActivity : AppCompatActivity() {
 
                         if (isCurrentStation) {
                             viewModel.updateCurrentStationLikeState(isLiked)
-                            miniPlayerView.updateLikeState(isLiked)
                         }
-                    }
-                }
-                BROADCAST_PROXY_MODE_CHANGED -> {
-                    // Update proxy status view visibility
-                    updateProxyStatusViewVisibility()
-                }
-                RadioService.BROADCAST_SLEEP_TIMER_STATE_CHANGED -> {
-                    val remainingMs = intent.getLongExtra(RadioService.EXTRA_SLEEP_TIMER_REMAINING_MS, 0L)
-                    if (::sleepTimerStatusView.isInitialized) {
-                        sleepTimerStatusView.updateRemaining(remainingMs)
                     }
                 }
                 RadioService.BROADCAST_STREAM_ERROR -> {
                     if (context != null) {
                         val errorType = intent.getStringExtra(RadioService.EXTRA_STREAM_ERROR_TYPE)
-                        val errorMessage = when (errorType) {
-                            RadioService.ERROR_TYPE_TOR_NOT_CONNECTED -> getString(R.string.error_tor_not_connected)
-                            RadioService.ERROR_TYPE_I2P_NOT_CONNECTED -> getString(R.string.error_i2p_not_connected)
-                            RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED -> getString(R.string.error_custom_proxy_not_configured)
-                            RadioService.ERROR_TYPE_STATION_PROXY_INVALID -> getString(R.string.error_station_proxy_invalid)
-                            RadioService.ERROR_TYPE_MAX_RETRIES -> getString(R.string.error_stream_max_retries)
-                            RadioService.ERROR_TYPE_STREAM_FAILED -> getString(R.string.error_stream_failed)
-                            RadioService.ERROR_TYPE_UNSUPPORTED_CODEC -> {
-                                val codecName = intent.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME) ?: "This"
-                                getString(R.string.error_unsupported_codec, codecName)
-                            }
-                            RadioService.ERROR_TYPE_PLAYLIST_UNREADABLE -> getString(R.string.error_playlist_unreadable)
-                            RadioService.ERROR_TYPE_STATION_GEOBLOCKED -> getString(R.string.error_station_geoblocked)
-                            RadioService.ERROR_TYPE_STATION_GONE -> getString(R.string.error_station_gone)
-                            RadioService.ERROR_TYPE_STATION_AUTH_REQUIRED -> getString(R.string.error_station_auth_required)
-                            else -> getString(R.string.error_stream_failed)
-                        }
+                        val error = PlaybackError.of(errorType)
+                        val errorMessage = getString(
+                            error.text, *error.say(intent.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME)).args.toTypedArray()
+                        )
                         // Privacy/security errors always show, others respect toast setting
                         // Use debounce to prevent spam (same error won't show again for 30 seconds)
                         val isPrivacyError = errorType in listOf(
@@ -186,12 +197,6 @@ class MainActivity : AppCompatActivity() {
                 viewModel.setPlaying(service.isPlaying())
                 viewModel.setBuffering(service.isBuffering())
 
-                // Sync the toolbar countdown with whatever timer the service is
-                // already running (e.g., after process recreation).
-                if (::sleepTimerStatusView.isInitialized) {
-                    sleepTimerStatusView.updateRemaining(service.getSleepTimerRemainingMillis())
-                }
-
                 // Restore the last-played station so the Now Playing view
                 // shows it again after a fresh launch, even if the service
                 // isn't currently playing. The mini player surfaces a play
@@ -211,8 +216,82 @@ class MainActivity : AppCompatActivity() {
             isServiceBound = false
         }
     }
-    fun switchToLibraryTab() {
-        viewPager.currentItem = 0
+    /** The fragment of the chosen place, null until it exists. */
+    private fun place(): Place? =
+        supportFragmentManager.fragments.firstOrNull {
+            it.isAdded && when (tab) {
+                Tab.LIBRARY -> it is LibraryFragment
+                Tab.BROWSE -> it is BrowseContainerFragment
+                Tab.SETTINGS -> it is SettingsFragment
+            }
+        } as? Place
+
+    /** Touching the place that is already shown takes it to its top. */
+    private fun showTab(to: Tab) {
+        if (to == tab && !playerOpen) when (val list = place()?.scroller) {
+            is RecyclerView -> list.scrollToPosition(0)
+            is NestedScrollView -> list.smoothScrollTo(0, 0)
+            is ScrollView -> list.smoothScrollTo(0, 0)
+        }
+        closePlayer()
+        tab = to
+        viewPager.setCurrentItem(to.ordinal, false)
+        shellChanged()
+    }
+
+    private fun openPlayer(animate: Boolean = true) {
+        val fragments = supportFragmentManager
+        if (playerOpen || fragments.isStateSaved) return
+        playerOpen = true
+        val shown = fragments.findFragmentById(R.id.player)
+        fragments.beginTransaction().apply {
+            if (shown == null) add(R.id.player, NowPlayingFragment()) else setMaxLifecycle(shown, Lifecycle.State.RESUMED)
+        }.commitNow()
+        currentFocus?.clearFocus()
+        player.animate().cancel()
+        player.visibility = View.VISIBLE
+        if (animate) {
+            player.translationY = places.height.toFloat()
+            player.animate().translationY(0f).setDuration(280).setInterpolator(FastOutSlowInInterpolator())
+                .withEndAction { if (playerOpen) places.visibility = View.INVISIBLE }
+        } else {
+            player.translationY = 0f
+            places.visibility = View.INVISIBLE
+        }
+        shellChanged()
+    }
+
+    fun closePlayer() {
+        if (!playerOpen) return
+        playerOpen = false
+        places.visibility = View.VISIBLE
+        player.animate().cancel()
+        player.animate().translationY(player.height.toFloat()).setDuration(220).setInterpolator(FastOutSlowInInterpolator())
+            .withEndAction { if (!playerOpen) player.visibility = View.GONE }
+        restPlayer()
+        shellChanged()
+    }
+
+    /** A closed player keeps its view, but it does nothing while nobody sees it. */
+    private fun restPlayer() {
+        val shown = supportFragmentManager.findFragmentById(R.id.player) ?: return
+        if (!supportFragmentManager.isStateSaved) {
+            supportFragmentManager.beginTransaction().setMaxLifecycle(shown, Lifecycle.State.STARTED).commitNow()
+        }
+    }
+
+    private fun shellChanged() {
+        back.isEnabled = playerOpen || tab != Tab.LIBRARY
+        foldStrip()
+    }
+
+    /** The second line of the strip folds away while the list under it is scrolled. */
+    private fun foldStrip() {
+        val list = if (playerOpen) null else place()?.scroller
+        val offset = if (list is RecyclerView) list.computeVerticalScrollOffset() else list?.scrollY ?: 0
+        // Two limits, because folding makes the list higher and could undo itself.
+        if (offset <= 0) stripFolded = false
+        else if (offset > stripFold * resources.displayMetrics.density) stripFolded = true
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -236,10 +315,15 @@ class MainActivity : AppCompatActivity() {
     private fun handleDeepLinkIntent(intent: Intent?) {
         if (intent == null) return
         if (!intent.hasExtra(EXTRA_SCROLL_TO_TAB)) return
-        val tab = intent.getIntExtra(EXTRA_SCROLL_TO_TAB, -1)
-        if (tab in 0..3) {
-            viewPager.currentItem = tab
-        }
+        val number = intent.getIntExtra(EXTRA_SCROLL_TO_TAB, -1)
+        // Only once: turning the screen must not go there again.
+        intent.removeExtra(EXTRA_SCROLL_TO_TAB)
+        routeSheetOpen = false
+        timerSheetOpen = false
+        if (number == TAB_NOW_PLAYING) return openPlayer()
+        showTab(Tab.entries.firstOrNull { it.number == number } ?: return)
+        // If the place does not exist yet it reads the extra when it is created.
+        if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.scrollToRequestedSection()
     }
 
     /**
@@ -316,13 +400,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Make status bar icon brightness follow the actual app surface
-        // colour, not just the system night-mode flag. Some color schemes
-        // produce a light-tinted surface even in dark mode (and vice-versa
-        // for Material You), and the system default would otherwise leave
-        // status-bar icons invisible against it.
-        applyStatusBarAppearance()
-
         // Preserve authentication state if we're recreating for UI changes (theme/color/language)
         // This prevents requiring re-authentication when the user changes visual settings
         if (savedInstanceState != null && preserveAuthOnRecreate) {
@@ -340,23 +417,11 @@ class MainActivity : AppCompatActivity() {
             initializeRepositories()
         }
 
-        toolbar = findViewById(R.id.toolbar)
-        setSupportActionBar(toolbar)
-
-        viewPager = findViewById(R.id.viewPager)
-        tabLayout = findViewById(R.id.tabLayout)
-        miniPlayerContainer = findViewById(R.id.miniPlayerContainer)
-
-        // Setup Tor status indicator in toolbar
-        setupTorStatusView()
-        setupSleepTimerStatusView()
-
-        setupViewPager()
-        setupMiniPlayer()
+        setupShell(savedInstanceState)
 
         // Handle launch-time deep links (e.g. tap on the Android Auto
         // first-connect notification posted by DeutsiaMediaLibraryService).
-        handleDeepLinkIntent(intent)
+        if (savedInstanceState == null) handleDeepLinkIntent(intent)
 
         Intent(this, RadioService::class.java).also { intent ->
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -373,341 +438,184 @@ class MainActivity : AppCompatActivity() {
             addAction(RadioService.BROADCAST_COVER_ART_CHANGED)
             addAction(RadioService.BROADCAST_CURRENT_STATION_CHANGED)
             addAction(RadioService.BROADCAST_STREAM_ERROR)
-            addAction(RadioService.BROADCAST_SLEEP_TIMER_STATE_CHANGED)
             addAction(BROADCAST_LIKE_STATE_CHANGED)
-            addAction(BROADCAST_PROXY_MODE_CHANGED)
         }
         LocalBroadcastManager.getInstance(this).registerReceiver(playbackStateReceiver, filter)
     }
 
-    /**
-     * Resolve the toolbar/surface colour we draw behind the status bar and
-     * flip the status bar icon brightness so the icons stay legible. Without
-     * this, light-tinted themes in dark mode (or dark Material You schemes
-     * over a forced-light app) leave the status bar icons washed out.
-     */
-    private fun applyStatusBarAppearance() {
-        val surfaceColor = com.google.android.material.color.MaterialColors.getColor(
-            this,
-            com.google.android.material.R.attr.colorSurface,
-            android.graphics.Color.BLACK
-        )
+    private fun setupShell(state: Bundle?) {
+        viewPager = findViewById(R.id.viewPager)
+        places = findViewById(R.id.places)
+        player = findViewById(R.id.player)
+        val look = Look.stored(this)
+        val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val page = look.colors(this, dark).page.toArgb()
 
-        val isLightSurface = ColorUtils.calculateLuminance(surfaceColor) > 0.5
+        val shell = findViewById<View>(R.id.shell)
+        shell.setBackgroundColor(page)
+        player.setBackgroundColor(page)
+        findViewById<View>(R.id.dockFade).background =
+            GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(ColorUtils.setAlphaComponent(page, 0), page))
+        colorSystemBars(page)
+
+        viewPager.adapter = Places(this)
+        // No swiping between places: lists and sliders in them move sideways themselves.
+        viewPager.isUserInputEnabled = false
+        viewPager.viewTreeObserver.addOnScrollChangedListener { foldStrip() }
+        // At the outermost view, which keeps the insets to itself.
+        ViewCompat.setOnApplyWindowInsetsListener(window.decorView) { decor, insets ->
+            keyboardOpen = insets.isVisible(WindowInsetsCompat.Type.ime())
+            ViewCompat.onApplyWindowInsets(decor, insets)
+        }
+
+        onBackPressedDispatcher.addCallback(this, back)
+        tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
+        routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
+        viewPager.setCurrentItem(tab.ordinal, false)
+        if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
+        shellChanged()
+
+        val states = RadioStates.get(this)
+        findViewById<ComposeView>(R.id.routeStrip).setContent {
+            RadioTheme(look) {
+                val route by states.route.collectAsStateWithLifecycle()
+                val playback by states.playback.collectAsStateWithLifecycle()
+                val browsing = remember(tab, playerOpen) {
+                    tab == Tab.BROWSE && !playerOpen &&
+                        !(PreferencesHelper.isRadioBrowserApiDisabled(this) && PreferencesHelper.isRadioRegistryApiDisabled(this))
+                }
+                RouteStripBar(
+                    route.strip(browsing), { routeSheetOpen = true }, ::act,
+                    Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), folded = stripFolded
+                )
+                if (routeSheetOpen) RouteSheetView(
+                    route, playback.phase.active,
+                    onAction = ::act, onStopTor = { alsoPlayback ->
+                        if (alsoPlayback) tellRadio(RadioService.ACTION_STOP)
+                        stopTor()
+                    },
+                    onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false }
+                )
+            }
+        }
+        findViewById<ComposeView>(R.id.dock).setContent {
+            RadioTheme(look) {
+                val route by states.route.collectAsStateWithLifecycle()
+                val playback by states.playback.collectAsStateWithLifecycle()
+                if (!keyboardOpen) Dock(
+                    playback, route, tab, showMini = true,
+                    MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { timerSheetOpen = true }), ::showTab
+                )
+                val endsAt = playback.sleepEndsAt
+                if (timerSheetOpen && endsAt != null) TimerSheet(endsAt, ::cancelTimer) { timerSheetOpen = false }
+            }
+        }
+    }
+
+    /** The bars of the system have the colour of the page, and signs that can be read on it. */
+    private fun colorSystemBars(page: Int) {
+        val light = ColorUtils.calculateLuminance(page) > 0.5
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        // isAppearanceLightStatusBars=true draws DARK icons (for use over a
-        // light background); false draws light icons.
-        controller.isAppearanceLightStatusBars = isLightSurface
+        window.statusBarColor = page
+        controller.isAppearanceLightStatusBars = light
+        // Before Android 8 the buttons are always white and need their dark ground.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            window.navigationBarColor = page
+            controller.isAppearanceLightNavigationBars = light
+        }
     }
 
-    private fun setupTorStatusView() {
-        torStatusView = findViewById(R.id.torStatusView)
-        customProxyStatusView = findViewById(R.id.customProxyStatusView)
-
-        // Set compact mode for toolbar (icon + short text)
-        torStatusView.setCompactMode(false)
-        customProxyStatusView.setCompactMode(false)
-
-        // Handle click to show quick control bottom sheet
-        torStatusView.setOnStatusClickListener {
-            showTorQuickControlBottomSheet()
-        }
-
-        // Handle click on custom proxy status to show settings
-        customProxyStatusView.setOnStatusClickListener {
-            // Check if Force Custom Proxy is enabled but proxy not configured
-            val isForceCustomProxy = PreferencesHelper.isForceCustomProxy(this) ||
-                                     PreferencesHelper.isForceCustomProxyExceptTorI2P(this)
-            val proxyHost = PreferencesHelper.getCustomProxyHost(this)
-
-            if (isForceCustomProxy && proxyHost.isEmpty()) {
-                // Show snackbar explaining no leak occurred before navigating to settings
-                com.google.android.material.snackbar.Snackbar.make(
-                    findViewById(android.R.id.content),
-                    R.string.custom_proxy_blocked_snackbar,
-                    com.google.android.material.snackbar.Snackbar.LENGTH_LONG
-                ).show()
-            }
-
-            // Navigate to settings tab (index 3)
-            viewPager.currentItem = 3
-        }
-
-        // Listen for Tor state changes
-        TorManager.addStateListener(torStateListener)
-
-        // Update initial state and switch visibility based on Force Custom Proxy setting
-        updateProxyStatusViewVisibility()
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt(STATE_TAB, tab.ordinal)
+        outState.putBoolean(STATE_PLAYER, playerOpen)
+        outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
     }
 
-    private fun setupSleepTimerStatusView() {
-        sleepTimerStatusView = findViewById(R.id.sleepTimerStatusView)
-        sleepTimerStatusView.setOnSleepTimerClickListener {
-            // Tap cancels the running timer.
-            val intent = Intent(this, RadioService::class.java).apply {
-                action = RadioService.ACTION_CANCEL_SLEEP_TIMER
-            }
-            startService(intent)
-            PreferencesHelper.setSleepTimerMinutes(this, 0)
-            if (!PreferencesHelper.isToastMessagesDisabled(this)) {
-                android.widget.Toast.makeText(
-                    this,
-                    getString(R.string.sleep_timer_cancelled),
-                    android.widget.Toast.LENGTH_SHORT
-                ).show()
-            }
+    /** Show a section of the settings. */
+    private fun openSettings(section: String) {
+        intent.putExtra(EXTRA_SETTINGS_SECTION, section).putExtra(EXTRA_SCROLL_TO_TAB, TAB_SETTINGS)
+        handleDeepLinkIntent(intent)
+    }
+
+    private fun act(action: StripAction) = act(
+        when (action) {
+            StripAction.START_TOR -> SheetAction.START_TOR
+            StripAction.INSTALL_INVIZIBLE -> SheetAction.GET_INVIZIBLE
+            StripAction.SET_UP_PROXY -> SheetAction.SET_UP_PROXY
+            StripAction.EDIT_STATION -> SheetAction.EDIT_STATION
         }
-        // Initial state — covers the case where the service was already
-        // running before this Activity was created.
-        radioService?.let {
-            sleepTimerStatusView.updateRemaining(it.getSleepTimerRemainingMillis())
+    )
+
+    private fun act(action: SheetAction) {
+        when (action) {
+            SheetAction.START_TOR, SheetAction.TRY_AGAIN -> startTor()
+            SheetAction.CANCEL, SheetAction.STOP_TOR -> stopTor()
+            SheetAction.GET_INVIZIBLE -> TorManager.openInviZibleInstallPage(this)
+            SheetAction.OPEN_INVIZIBLE -> TorManager.openInviZibleApp(this)
+            SheetAction.SET_UP_PROXY -> openSettings(SETTINGS_SECTION_PROXY)
+            SheetAction.EDIT_STATION -> editStation()
         }
+    }
+
+    private fun startTor() {
+        PreferencesHelper.setEmbeddedTorEnabled(this, true)
+        // A stream found nobody at the port, which TorManager has not noticed yet.
+        if (TorManager.isConnected()) TorManager.stop()
+        // The user just touched it, so InviZible may show itself.
+        TorService.start(this, openInviZible = true)
     }
 
     /**
-     * Update proxy status view visibility based on Force Custom Proxy and Tor Force Mode settings
+     * Starting Tor opens InviZible, and coming back from there is a resume too. Asking then would
+     * find nobody at the port yet and call it stopped, a few seconds after it was started.
      */
-    private fun updateProxyStatusViewVisibility() {
-        val isForceCustomProxy = PreferencesHelper.isForceCustomProxy(this)
-        val isForceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(this)
-        val isForceTorAll = PreferencesHelper.isForceTorAll(this)
-        val isForceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(this)
+    private fun torJustStarted() = TorManager.state == TorManager.TorState.STARTING &&
+        System.currentTimeMillis() - TorManager.startingSince < 60_000
 
-        if (isForceCustomProxy || isForceCustomProxyExceptTorI2P) {
-            // Show custom proxy status, hide Tor status
-            torStatusView.visibility = View.GONE
-            customProxyStatusView.visibility = View.VISIBLE
+    private fun stopTor() {
+        PreferencesHelper.setEmbeddedTorEnabled(this, false)
+        TorService.stop(this)
+    }
 
-            // Update custom proxy state
-            val proxyHost = PreferencesHelper.getCustomProxyHost(this)
-            val protocol = PreferencesHelper.getCustomProxyProtocol(this)
-            val port = PreferencesHelper.getCustomProxyPort(this)
-            customProxyStatusView.updateStateFromConfig(true, proxyHost, protocol, port)
-        } else {
-            // Show Tor status (always visible when Tor is enabled, including force mode)
-            // Hide custom proxy status
-            torStatusView.visibility = View.VISIBLE
-            customProxyStatusView.visibility = View.GONE
-
-            // Update Tor state
-            torStatusView.updateState(TorManager.state)
+    private fun editStation() {
+        val station = RadioStates.get(this).playback.value.station ?: return
+        routeSheetOpen = false
+        // Only a saved station can be edited. For another the player says what is wrong.
+        if (station.id <= 0) return openPlayer()
+        if (!supportFragmentManager.isStateSaved) {
+            AddEditRadioDialog.newInstance(station).show(supportFragmentManager, "AddEditRadioDialog")
         }
     }
 
-    /** Show the Tor section of the settings, where the Force Tor switches are. */
-    fun openTorSettings() {
-        intent.putExtra(EXTRA_SETTINGS_SECTION, SETTINGS_SECTION_TOR)
-        viewPager.currentItem = TAB_SETTINGS
-        // If the tab does not exist yet it reads the extra when it is created
-        supportFragmentManager.fragments.filterIsInstance<com.opensource.i2pradio.ui.SettingsFragment>()
-            .firstOrNull()?.scrollToRequestedSection()
+    private fun tellRadio(action: String) {
+        startService(Intent(this, RadioService::class.java).setAction(action))
     }
 
-    private fun showTorQuickControlBottomSheet() {
-        val bottomSheet = TorQuickControlBottomSheet.newInstance()
-        bottomSheet.show(supportFragmentManager, TorQuickControlBottomSheet.TAG)
-    }
-
-    private fun setupMiniPlayer() {
-        miniPlayerView = MiniPlayerView(this)
-        miniPlayerContainer.addView(miniPlayerView)
-
-        // Observe current station
-        viewModel.currentStation.observe(this) { station ->
-            if (station == null) {
-                // Station cleared - hide mini player
-                miniPlayerView.setStation(null)
-                miniPlayerContainer.visibility = View.GONE
-                viewModel.setMiniPlayerVisible(false)
-                miniPlayerManuallyClosed = false
-                lastStationId = null
-                lastStationUrl = null
-            } else {
-                // Check if this is a new station (user clicked a new radio)
-                // Use both ID and URL to detect changes - this handles unsaved browse stations
-                // which all have id=0 but different URLs
-                val isNewStation = if (station.id != 0L) {
-                    lastStationId != station.id
-                } else {
-                    // For unsaved stations (id=0), compare by stream URL
-                    lastStationUrl != station.streamUrl
-                }
-
-                if (isNewStation) {
-                    // Reset the manually closed flag when a new station is selected
-                    miniPlayerManuallyClosed = false
-                    lastStationId = station.id
-                    lastStationUrl = station.streamUrl
-
-                    miniPlayerView.setStation(station)
-                    // E.g. after a skip from the notification: it would cover Now Playing.
-                    val isOnNowPlaying = viewPager.currentItem == TAB_NOW_PLAYING
-                    if (isOnNowPlaying) miniPlayerView.hideForNowPlaying()
-                    miniPlayerContainer.visibility = if (isOnNowPlaying) View.INVISIBLE else View.VISIBLE
-                    viewModel.setMiniPlayerVisible(!isOnNowPlaying)
-                } else {
-                    // Same station, just update like state without animations
-                    miniPlayerView.refreshStation(station)
-                }
+    private fun press(button: MiniButton, station: RadioStation?) {
+        when (button) {
+            MiniButton.STOP -> tellRadio(RadioService.ACTION_STOP)
+            MiniButton.PLAY -> if (station != null) {
+                ContextCompat.startForegroundService(this, PlayIntentFactory.play(this, station))
             }
-        }
-
-        // Observe playing state
-        viewModel.isPlaying.observe(this) { isPlaying ->
-            miniPlayerView.setPlayingState(isPlaying)
-        }
-
-        // Observe buffering state to show/hide loading indicator
-        viewModel.isBuffering.observe(this) { isBuffering ->
-            miniPlayerView.setBufferingState(isBuffering)
-        }
-
-        // Observe cover art updates for real-time updates
-        viewModel.coverArtUpdate.observe(this) { update ->
-            update?.let {
-                miniPlayerView.updateCoverArt(it.coverArtUri)
-            }
-        }
-
-        // Click mini-player to go to Now Playing tab
-        miniPlayerView.setOnMiniPlayerClickListener {
-            viewPager.currentItem = 2  // Switch to Now Playing tab (index 2 now)
-        }
-
-        // Play/pause toggle - update ViewModel to sync state and trigger animation
-        miniPlayerView.setOnPlayPauseToggleListener { isPlaying ->
-            viewModel.setPlaying(isPlaying)
-        }
-
-        // Close button stops playback and hides the mini player
-        miniPlayerView.setOnCloseListener {
-            miniPlayerManuallyClosed = true
-            // Stop the radio service
-            val stopIntent = Intent(this, RadioService::class.java).apply {
-                action = RadioService.ACTION_STOP
-            }
-            startService(stopIntent)
-            // Clear the station from ViewModel
-            viewModel.setCurrentStation(null)
-            viewModel.setPlaying(false)
-            miniPlayerView.setStation(null)
-            miniPlayerContainer.visibility = View.GONE
-            viewModel.setMiniPlayerVisible(false)
-        }
-
-        // Like button toggles liked state in database
-        miniPlayerView.setOnLikeToggleListener { station ->
-            lifecycleScope.launch(Dispatchers.IO) {
-                // Check if this is a global radio (has radioBrowserUuid)
-                if (!station.radioBrowserUuid.isNullOrEmpty()) {
-                    // For global radios, use StationActionHelper for consistent behavior
-                    // This matches NowPlayingFragment and BrowseStationsFragment:
-                    // - Liking saves the station as liked (with proxy settings preserved)
-                    // - Unliking deletes the station entirely from the library
-                    val result = StationActionHelper.toggleLikeForGlobalRadio(
-                        radioBrowserRepository,
-                        station
-                    )
-
-                    withContext(Dispatchers.Main) {
-                        miniPlayerView.updateLikeState(result.isLiked)
-                        viewModel.updateCurrentStationLikeState(result.isLiked)
-
-                        // Broadcast and show toast using shared helper
-                        StationActionHelper.broadcastLikeStateChange(this@MainActivity, result)
-                        StationActionHelper.showLikeToast(this@MainActivity, station.name, result)
-                    }
-                } else {
-                    // For non-global radios (user stations, bundled stations), use regular toggle
-                    repository.toggleLike(station.id)
-                    val updatedStation = repository.getStationById(station.id)
-                    withContext(Dispatchers.Main) {
-                        updatedStation?.let {
-                            miniPlayerView.updateLikeState(it.isLiked)
-                            viewModel.updateCurrentStationLikeState(it.isLiked)
-
-                            // Broadcast like state change to all views
-                            val broadcastIntent = Intent(BROADCAST_LIKE_STATE_CHANGED).apply {
-                                putExtra(EXTRA_IS_LIKED, it.isLiked)
-                                putExtra(EXTRA_STATION_ID, it.id)
-                                putExtra(EXTRA_RADIO_BROWSER_UUID, station.radioBrowserUuid)
-                            }
-                            LocalBroadcastManager.getInstance(this@MainActivity).sendBroadcast(broadcastIntent)
-
-                            // Show toast message for both like and unlike
-                            if (!PreferencesHelper.isToastMessagesDisabled(this@MainActivity)) {
-                                if (it.isLiked) {
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        getString(R.string.station_saved, station.name),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                } else {
-                                    Toast.makeText(
-                                        this@MainActivity,
-                                        getString(R.string.station_removed, station.name),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+            MiniButton.START_TOR -> startTor()
         }
     }
 
-    private fun setupViewPager() {
-        val adapter = ViewPagerAdapter(this)
-        viewPager.adapter = adapter
+    /** Stop, and take the station out of the mini player. */
+    private fun dismissRadio() {
+        tellRadio(RadioService.ACTION_STOP)
+        viewModel.setCurrentStation(null)
+        viewModel.setPlaying(false)
+    }
 
-        // Enable horizontal swipe navigation between tabs
-        // Note: BrowseStationsFragment handles nested scrolling to prevent conflicts
-        // with horizontal carousels
-        viewPager.isUserInputEnabled = true
-
-        // Add smooth page transformation with fade and slight scale
-        viewPager.setPageTransformer { page, position ->
-            val absPosition = kotlin.math.abs(position)
-            // Fade effect
-            page.alpha = 1f - absPosition * 0.25f
-            // Slight scale effect
-            val scale = 1f - absPosition * 0.04f
-            page.scaleX = scale
-            page.scaleY = scale
+    private fun cancelTimer() {
+        timerSheetOpen = false
+        tellRadio(RadioService.ACTION_CANCEL_SLEEP_TIMER)
+        PreferencesHelper.setSleepTimerMinutes(this, 0)
+        if (!PreferencesHelper.isToastMessagesDisabled(this)) {
+            Toast.makeText(this, R.string.sleep_timer_cancelled, Toast.LENGTH_SHORT).show()
         }
-
-        TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-            tab.text = when (position) {
-                0 -> getString(R.string.tab_radios)
-                1 -> getString(R.string.tab_browse)
-                2 -> getString(R.string.tab_now_playing)
-                3 -> getString(R.string.tab_settings)
-                else -> ""
-            }
-        }.attach()
-
-        // Handle page changes to show/hide mini player
-        viewPager.registerOnPageChangeCallback(object : ViewPager2.OnPageChangeCallback() {
-            override fun onPageSelected(position: Int) {
-                super.onPageSelected(position)
-                if (position == 2) {
-                    // On Now Playing tab - keep mini player hidden
-                    miniPlayerView.hideForNowPlaying()
-                    miniPlayerContainer.visibility = View.INVISIBLE
-                    viewModel.setMiniPlayerVisible(false)
-                } else {
-                    // On other tabs - show mini player if station is playing
-                    if (viewModel.currentStation.value != null && !miniPlayerManuallyClosed) {
-                        miniPlayerContainer.visibility = View.VISIBLE
-                        miniPlayerView.showWithAnimation()
-                        viewModel.setMiniPlayerVisible(true)
-                    } else {
-                        viewModel.setMiniPlayerVisible(false)
-                    }
-                }
-            }
-        })
     }
 
     override fun onResume() {
@@ -745,7 +653,10 @@ class MainActivity : AppCompatActivity() {
 
         // Refresh Tor status when app comes to foreground (only if InviZible Pro integration is enabled)
         if (PreferencesHelper.isEmbeddedTorEnabled(this)) {
-            TorManager.requestTorStatus(this)
+            // InviZible may have been installed while this app was in the background.
+            if (TorManager.state == TorManager.TorState.INVIZIBLE_NOT_INSTALLED && TorManager.isInviZibleInstalled(this)) {
+                TorManager.initialize(this)
+            } else if (!torJustStarted()) TorManager.requestTorStatus(this)
         }
     }
 
@@ -808,7 +719,7 @@ class MainActivity : AppCompatActivity() {
         // Broadcast action for proxy mode changes
         const val BROADCAST_PROXY_MODE_CHANGED = "com.opensource.i2pradio.PROXY_MODE_CHANGED"
 
-        // Tab indices for the main ViewPager.
+        // The places that a link can name, see Tab. 2 opens the player.
         const val TAB_LIBRARY = 0
         const val TAB_BROWSE = 1
         const val TAB_NOW_PLAYING = 2
@@ -823,13 +734,17 @@ class MainActivity : AppCompatActivity() {
 
         /**
          * Intent extra: optional Settings section to scroll to after
-         * switching tabs. Currently only [SETTINGS_SECTION_ANDROID_AUTO]
-         * is recognized. Read by [com.opensource.i2pradio.ui.SettingsFragment]
+         * switching tabs, one of the SETTINGS_SECTION constants. Read by [com.opensource.i2pradio.ui.SettingsFragment]
          * via the activity intent.
          */
         const val EXTRA_SETTINGS_SECTION = "settings_section"
         const val SETTINGS_SECTION_ANDROID_AUTO = "android_auto"
         const val SETTINGS_SECTION_TOR = "tor"
+        const val SETTINGS_SECTION_PROXY = "proxy"
+
+        private const val STATE_TAB = "shell_tab"
+        private const val STATE_PLAYER = "shell_player"
+        private const val STATE_ROUTE_SHEET = "shell_route_sheet"
 
         // Stream error toast debounce to prevent spam
         private const val ERROR_TOAST_COOLDOWN_MS = 30_000L // 30 seconds
@@ -866,19 +781,17 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private inner class ViewPagerAdapter(activity: AppCompatActivity) :
-        FragmentStateAdapter(activity) {
+    private class Places(activity: AppCompatActivity) : FragmentStateAdapter(activity) {
+        override fun getItemCount() = Tab.entries.size
 
-        override fun getItemCount(): Int = 4
+        // The numbers from before, when Now Playing was one of the pages. Its saved state is dropped.
+        override fun getItemId(position: Int) = Tab.entries[position].number.toLong()
+        override fun containsItem(itemId: Long) = Tab.entries.any { it.number.toLong() == itemId }
 
-        override fun createFragment(position: Int): Fragment {
-            return when (position) {
-                0 -> LibraryFragment()
-                1 -> BrowseContainerFragment()
-                2 -> NowPlayingFragment()
-                3 -> SettingsFragment()
-                else -> LibraryFragment()  // Fallback
-            }
+        override fun createFragment(position: Int): Fragment = when (Tab.entries[position]) {
+            Tab.LIBRARY -> LibraryFragment()
+            Tab.BROWSE -> BrowseContainerFragment()
+            Tab.SETTINGS -> SettingsFragment()
         }
     }
 }

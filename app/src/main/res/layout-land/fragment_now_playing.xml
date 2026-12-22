@@ -19,7 +19,7 @@
         android:layout_width="48dp"
         android:layout_height="48dp"
         android:contentDescription="Back"
-        app:icon="@drawable/ic_arrow_back"
+        app:icon="@drawable/ic_keyboard_arrow_down"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />

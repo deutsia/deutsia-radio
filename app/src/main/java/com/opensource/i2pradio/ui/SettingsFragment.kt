@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui
 
+import com.opensource.i2pradio.ui.shell.Place
 import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -29,7 +30,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.documentfile.provider.DocumentFile
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.activityViewModels
 import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
@@ -60,7 +60,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.TimeUnit
 
-class SettingsFragment : Fragment() {
+class SettingsFragment : Fragment(), Place {
+
+    override val scroller get() = settingsScrollView
+
 
     // Tor UI elements
     private var embeddedTorSwitch: MaterialSwitch? = null
@@ -128,9 +131,6 @@ class SettingsFragment : Fragment() {
     private var torCard: View? = null
     private var settingsScrollView: android.widget.ScrollView? = null
 
-    // ViewModel for observing current station (for miniplayer padding)
-    private val radioViewModel: RadioViewModel by activityViewModels()
-
     // Radio Registry API repository for fetching I2P/Tor stations
     private val registryRepository: RadioRegistryRepository by lazy {
         RadioRegistryRepository(requireContext())
@@ -138,11 +138,6 @@ class SettingsFragment : Fragment() {
 
     // Temporary cache for pending station imports (cleared after use)
     private var pendingImportStations: List<RadioStation>? = null
-
-    // Miniplayer spacing for dynamic bottom padding
-    private var settingsContentContainer: LinearLayout? = null
-    private var miniplayerSpacing = 0
-    private var settingsBasePadding = 0
 
     // Bandwidth update broadcast receiver
     private val bandwidthUpdateReceiver = object : BroadcastReceiver() {
@@ -339,16 +334,6 @@ class SettingsFragment : Fragment() {
         forceTorExceptI2pSwitch = view.findViewById(R.id.forceTorExceptI2pSwitch)
         forceTorAllContainer = view.findViewById(R.id.forceTorAllContainer)
         forceTorExceptI2pContainer = view.findViewById(R.id.forceTorExceptI2pContainer)
-
-        // Miniplayer spacing for dynamic bottom padding
-        settingsContentContainer = view.findViewById(R.id.settingsContentContainer)
-        miniplayerSpacing = resources.getDimensionPixelSize(R.dimen.miniplayer_spacing)
-        settingsBasePadding = resources.getDimensionPixelSize(R.dimen.browse_base_padding)
-
-        // Observe current station to dynamically adjust bottom padding for miniplayer
-        radioViewModel.currentStation.observe(viewLifecycleOwner) { station ->
-            updateBottomPaddingForMiniplayer(station != null)
-        }
 
         // Show Material You option only on Android 12+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -3094,7 +3079,7 @@ class SettingsFragment : Fragment() {
      * If the activity's intent names a settings section — from the AA
      * first-connect notification posted by
      * [com.opensource.i2pradio.auto.DeutsiaMediaLibraryService], or from
-     * [MainActivity.openTorSettings] — scroll it into view and consume the extra so we don't
+     * [MainActivity] — scroll it into view and consume the extra so we don't
      * scroll again on the next config change or fragment recreation.
      */
     fun scrollToRequestedSection() {
@@ -3104,12 +3089,15 @@ class SettingsFragment : Fragment() {
         val card = when (section) {
             MainActivity.SETTINGS_SECTION_ANDROID_AUTO -> integrationsCard
             MainActivity.SETTINGS_SECTION_TOR -> torCard
+            MainActivity.SETTINGS_SECTION_PROXY -> enableCustomProxySwitch?.parent as? View
             else -> null
         } ?: return
         val scrollView = settingsScrollView ?: return
         // Defer until after layout so card.top is meaningful.
         scrollView.post {
-            scrollView.smoothScrollTo(0, card.top)
+            val place = android.graphics.Rect()
+            scrollView.offsetDescendantRectToMyCoords(card, place)
+            scrollView.smoothScrollTo(0, place.top)
         }
         // Consume the extra so we don't keep scrolling on rotation, etc.
         intent.removeExtra(MainActivity.EXTRA_SETTINGS_SECTION)
@@ -3329,22 +3317,6 @@ class SettingsFragment : Fragment() {
             .create()
 
         dialog.show()
-    }
-
-    /**
-     * Update bottom padding on settings container based on miniplayer visibility.
-     * When a station is playing, the miniplayer is visible and we need extra padding.
-     * When nothing is playing, we still apply a small base padding for visual spacing.
-     */
-    private fun updateBottomPaddingForMiniplayer(isMiniplayerVisible: Boolean) {
-        val bottomPadding = if (isMiniplayerVisible) miniplayerSpacing else settingsBasePadding
-
-        settingsContentContainer?.setPadding(
-            settingsContentContainer?.paddingLeft ?: 0,
-            settingsContentContainer?.paddingTop ?: 0,
-            settingsContentContainer?.paddingRight ?: 0,
-            bottomPadding
-        )
     }
 
     companion object {

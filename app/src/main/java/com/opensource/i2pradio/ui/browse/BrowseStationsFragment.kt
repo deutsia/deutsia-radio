@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.browse
 
+import com.opensource.i2pradio.ui.shell.Place
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -22,7 +23,6 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
-import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -53,7 +53,17 @@ import kotlinx.coroutines.launch
  * - Discovery mode: Visual browsing with genre chips and carousels
  * - Results mode: Search and filtered list view
  */
-class BrowseStationsFragment : Fragment() {
+class BrowseStationsFragment : Fragment(), Place {
+
+    override val scroller: View?
+        get() = view?.let { if (isInResultsMode) stationsRecyclerView else discoveryContainer }
+
+    override fun goBack(): Boolean {
+        if (view == null || !isInResultsMode) return false
+        switchToDiscoveryMode()
+        return true
+    }
+
 
     // Discovery mode views
     private lateinit var discoveryContainer: NestedScrollView
@@ -148,10 +158,6 @@ class BrowseStationsFragment : Fragment() {
     // Current results mode category (for display)
     private var currentResultsTitle = ""
 
-    // Miniplayer spacing for dynamic bottom padding
-    private var miniplayerSpacing = 0
-    private var browseBasePadding = 0
-
     // Genre chips data
     private data class GenreChipData(val tag: String, val displayName: Int)
     private val genreChipsRow1Data = listOf(
@@ -213,7 +219,6 @@ class BrowseStationsFragment : Fragment() {
         findViews(view)
         setupDiscoveryMode()
         setupResultsMode()
-        setupSharedViews()
         observeViewModel()
         observeDiscoveryData()
 
@@ -221,10 +226,6 @@ class BrowseStationsFragment : Fragment() {
     }
 
     private fun findViews(view: View) {
-        // Get miniplayer spacing dimensions
-        miniplayerSpacing = resources.getDimensionPixelSize(R.dimen.miniplayer_spacing)
-        browseBasePadding = resources.getDimensionPixelSize(R.dimen.browse_base_padding)
-
         // Discovery mode views
         discoveryContainer = view.findViewById(R.id.discoveryContainer)
         discoveryContentContainer = view.findViewById(R.id.discoveryContentContainer)
@@ -757,41 +758,6 @@ class BrowseStationsFragment : Fragment() {
         addFilterChip.setOnClickListener {
             showAddFilterMenu()
         }
-    }
-
-    private fun setupSharedViews() {
-        // Observe current station to dynamically adjust bottom padding for miniplayer
-        radioViewModel.currentStation.observe(viewLifecycleOwner) { station ->
-            updateBottomPaddingForMiniplayer(station != null)
-        }
-    }
-
-    /**
-     * Update bottom padding on scrollable containers based on miniplayer visibility.
-     * When a station is playing, the miniplayer is visible and we need extra padding.
-     * When nothing is playing, we still apply a small base padding for visual spacing.
-     */
-    private fun updateBottomPaddingForMiniplayer(isMiniplayerVisible: Boolean) {
-        val bottomPadding = if (isMiniplayerVisible) miniplayerSpacing else browseBasePadding
-
-        // Update discovery container padding
-        discoveryContentContainer.setPadding(
-            discoveryContentContainer.paddingLeft,
-            discoveryContentContainer.paddingTop,
-            discoveryContentContainer.paddingRight,
-            bottomPadding
-        )
-
-        // Update results list padding
-        stationsRecyclerView.setPadding(
-            stationsRecyclerView.paddingLeft,
-            stationsRecyclerView.paddingTop,
-            stationsRecyclerView.paddingRight,
-            bottomPadding
-        )
-
-        // The banner explains why nothing loads: it must not hide behind the miniplayer
-        torWarningBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bottomPadding }
     }
 
     private fun observeViewModel() {

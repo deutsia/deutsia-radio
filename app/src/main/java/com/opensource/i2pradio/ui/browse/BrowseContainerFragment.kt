@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.browse
 
+import com.opensource.i2pradio.ui.shell.Place
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,7 +19,12 @@ import com.opensource.i2pradio.ui.PreferencesHelper
  * - Radio Registry disabled only: Shows BrowseStationsFragment (hides Privacy Radio section)
  * - Both APIs disabled: Shows BrowseDisabledFragment
  */
-class BrowseContainerFragment : Fragment() {
+class BrowseContainerFragment : Fragment(), Place {
+
+    private val shown get() = if (isAdded) childFragmentManager.findFragmentById(R.id.browseFragmentContainer) as? Place else null
+    override val scroller get() = shown?.scroller
+    override fun goBack() = shown?.goBack() == true
+
 
     private var currentMode: BrowseMode? = null
 

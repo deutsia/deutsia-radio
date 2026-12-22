@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.browse
 
+import com.opensource.i2pradio.ui.shell.Place
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -47,7 +48,17 @@ import kotlinx.coroutines.launch
  * Fragment for browsing Privacy Radio stations only (Tor and I2P).
  * Displayed when RadioBrowser API is disabled but Radio Registry API is enabled.
  */
-class BrowseRadioRegistryOnlyFragment : Fragment() {
+class BrowseRadioRegistryOnlyFragment : Fragment(), Place {
+
+    override val scroller: View?
+        get() = view?.let { if (isInResultsMode) resultsRecyclerView else discoveryContainer }
+
+    override fun goBack(): Boolean {
+        if (view == null || !isInResultsMode) return false
+        switchToDiscoveryMode()
+        return true
+    }
+
 
     // Discovery mode views
     private lateinit var discoveryContainer: View
@@ -95,10 +106,6 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private var isSearchPending = false
     private var isManualSearchClear = false
 
-    // Miniplayer spacing for dynamic bottom padding
-    private var miniplayerSpacing = 0
-    private var browseBasePadding = 0
-
     private enum class StationType { TOR, I2P }
 
     // Broadcast receiver for like state changes
@@ -124,17 +131,12 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         setupAdapters()
         setupResultsMode()
         setupSearchAndFilters()
-        setupSharedViews()
         observeViewModel()
 
         return view
     }
 
     private fun findViews(view: View) {
-        // Get miniplayer spacing dimensions
-        miniplayerSpacing = resources.getDimensionPixelSize(R.dimen.miniplayer_spacing)
-        browseBasePadding = resources.getDimensionPixelSize(R.dimen.browse_base_padding)
-
         // Discovery views
         discoveryContainer = view.findViewById(R.id.discoveryContainer)
         discoveryContentContainer = view.findViewById(R.id.discoveryContentContainer)
@@ -588,38 +590,6 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private fun hideKeyboard() {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(resultsSearchInput.windowToken, 0)
-    }
-
-    private fun setupSharedViews() {
-        // Observe current station to dynamically adjust bottom padding for miniplayer
-        radioViewModel.currentStation.observe(viewLifecycleOwner) { station ->
-            updateBottomPaddingForMiniplayer(station != null)
-        }
-    }
-
-    /**
-     * Update bottom padding on scrollable containers based on miniplayer visibility.
-     * When a station is playing, the miniplayer is visible and we need extra padding.
-     * When nothing is playing, we still apply a small base padding for visual spacing.
-     */
-    private fun updateBottomPaddingForMiniplayer(isMiniplayerVisible: Boolean) {
-        val bottomPadding = if (isMiniplayerVisible) miniplayerSpacing else browseBasePadding
-
-        // Update discovery container padding
-        discoveryContentContainer.setPadding(
-            discoveryContentContainer.paddingLeft,
-            discoveryContentContainer.paddingTop,
-            discoveryContentContainer.paddingRight,
-            bottomPadding
-        )
-
-        // Update results list padding
-        resultsRecyclerView.setPadding(
-            resultsRecyclerView.paddingLeft,
-            resultsRecyclerView.paddingTop,
-            resultsRecyclerView.paddingRight,
-            bottomPadding
-        )
     }
 
     private fun showResultsMode(stationType: StationType) {

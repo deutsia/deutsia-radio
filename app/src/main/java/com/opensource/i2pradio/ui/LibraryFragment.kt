@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui
 
+import com.opensource.i2pradio.ui.shell.Place
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -50,7 +51,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-class LibraryFragment : Fragment() {
+class LibraryFragment : Fragment(), Place {
+
+    override val scroller get() = if (::recyclerView.isInitialized) recyclerView else null
+
     private lateinit var recyclerView: RecyclerView
     private lateinit var emptyStateContainer: View
     private lateinit var fabAddRadio: FloatingActionButton
@@ -332,11 +336,6 @@ class LibraryFragment : Fragment() {
 
         view.findViewById<MaterialButton>(R.id.emptyStateAddButton).setOnClickListener {
             showAddRadioDialog()
-        }
-
-        // Observe miniplayer visibility to adjust FAB margin dynamically
-        viewModel.isMiniPlayerVisible.observe(viewLifecycleOwner) { isVisible ->
-            adjustFabMarginForMiniPlayer(isVisible)
         }
 
         return view
@@ -1111,28 +1110,6 @@ class LibraryFragment : Fragment() {
             repository.setStationOrder(orderedIds)
             // The CUSTOM LiveData re-emits in the new order and the list animates.
         }
-    }
-
-    /**
-     * Adjusts the FAB bottom margin based on miniplayer visibility.
-     * When miniplayer is visible, adds extra margin to prevent overlap.
-     */
-    private fun adjustFabMarginForMiniPlayer(isMiniPlayerVisible: Boolean) {
-        val layoutParams = fabAddRadio.layoutParams as ViewGroup.MarginLayoutParams
-        val density = resources.displayMetrics.density
-
-        // Base margin: 24dp
-        // Miniplayer height with margins: ~100dp
-        val baseMargin = (24 * density).toInt()
-        val miniPlayerHeight = (100 * density).toInt()
-
-        layoutParams.bottomMargin = if (isMiniPlayerVisible) {
-            baseMargin + miniPlayerHeight  // 124dp total when miniplayer is visible
-        } else {
-            baseMargin  // 24dp when miniplayer is hidden
-        }
-
-        fabAddRadio.layoutParams = layoutParams
     }
 
     /**
