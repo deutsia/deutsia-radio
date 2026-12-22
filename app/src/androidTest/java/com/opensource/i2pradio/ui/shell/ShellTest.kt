@@ -23,6 +23,7 @@ import androidx.compose.ui.test.swipeUp
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
+import com.google.android.material.materialswitch.MaterialSwitch
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
@@ -320,6 +321,145 @@ class ShellTest {
         rule.onNode(hasContentDescription(far.name, substring = true) and isButton()).performTouchInput { swipeDown(durationMillis = 200) }
         phase(Phase.NOTHING)
         wait("No mini player") { !shown(hasContentDescription(far.name, substring = true)) }
+    }
+
+    private fun go(tab: Int) {
+        rule.onNode(hasText(text(tab)) and isSelectable()).performClick()
+        onTab(tab)
+    }
+
+    private fun theSettingsAreUntouched(torOn: Boolean) {
+        test.waitForIdleSync()
+        // A switch that acts does it at once, but its service answers later.
+        Thread.sleep(1_000)
+        assertTrue(PreferencesHelper.isForceTorAll(context))
+        assertEquals("10.9.8.7", PreferencesHelper.getCustomProxyHost(context))
+        assertEquals(1081, PreferencesHelper.getCustomProxyPort(context))
+        assertEquals(torOn, PreferencesHelper.isEmbeddedTorEnabled(context))
+        assertEquals(torOn, TorManager.isConnected())
+    }
+
+    private fun torSwitch() = screenValue { it.findViewById<MaterialSwitch>(R.id.embeddedTorSwitch).isChecked }
+
+    @Test
+    fun anOpenedSettingsPageFollowsTheSheetAndTouchesNothingWhenItComesBack() {
+        torRuns()
+        PreferencesHelper.setEmbeddedTorEnabled(context, true)
+        PreferencesHelper.setCustomProxyHost(context, "10.9.8.7")
+        PreferencesHelper.setCustomProxyPort(context, 1081)
+        rule(AppRule.TOR)
+        see(R.string.route_all_tor)
+        go(R.string.tab_settings)
+        assertTrue(torSwitch())
+
+        // Stopped from another place, the page still has the old switch.
+        go(R.string.tab_radios)
+        openSheet()
+        tap(R.string.cd_stop)
+        tap(R.string.sheet_stop_tor)
+        wait("Tor stopped") { !TorManager.isConnected() }
+        screen.recreate()
+        theSettingsAreUntouched(torOn = false)
+        go(R.string.tab_settings)
+        assertFalse(torSwitch())
+        theSettingsAreUntouched(torOn = false)
+
+        // The sheet is still open after the screen was made again.
+        go(R.string.tab_radios)
+        rule.onNode(hasText(text(R.string.route_start_tor)) and hasAnyAncestorSheet()).performClick()
+        wait("Tor again") { TorManager.isConnected() }
+        // Without making the screen again.
+        go(R.string.tab_settings)
+        assertTrue(torSwitch())
+        theSettingsAreUntouched(torOn = true)
+
+        go(R.string.tab_radios)
+        tap(R.string.cd_stop)
+        tap(R.string.sheet_stop_tor)
+        wait("Tor stopped") { !TorManager.isConnected() }
+        go(R.string.tab_settings)
+        assertFalse(torSwitch())
+        go(R.string.tab_radios)
+        rule.onNode(hasText(text(R.string.route_start_tor)) and hasAnyAncestorSheet()).performClick()
+        wait("Tor again") { TorManager.isConnected() }
+        screen.recreate()
+        theSettingsAreUntouched(torOn = true)
+    }
+
+    @Test
+    fun aQuestionThatLostItsTorIsNotAskedAgain() {
+        torRuns()
+        rule(AppRule.TOR)
+        see(R.string.route_all_tor)
+        openSheet()
+        tap(R.string.cd_stop)
+        see(R.string.sheet_stop_title)
+        torDies()
+        gone(R.string.sheet_stop_title)
+        torRuns()
+        see(R.string.sheet_all_tor)
+        assertFalse(shown(hasText(text(R.string.sheet_stop_title))))
+    }
+
+    @Test
+    fun theTimerSheetSurvivesANewScreenButNotItsTimer() {
+        fun timer() = main {
+            context.startService(
+                Intent(context, RadioService::class.java).setAction(RadioService.ACTION_SET_SLEEP_TIMER)
+                    .putExtra(RadioService.EXTRA_SLEEP_TIMER_MINUTES, 30)
+            )
+        }
+        play(near)
+        timer()
+        val chip = hasContentDescription(text(R.string.mini_timer_said, "30")) and isButton()
+        wait("The timer") { shown(chip) }
+        rule.onNode(chip).performClick()
+        see(R.string.timer_cancel)
+        screen.recreate()
+        see(R.string.timer_cancel)
+        // It ends while its sheet is open, as if the time had run out.
+        tell(RadioService.ACTION_CANCEL_SLEEP_TIMER)
+        gone(R.string.timer_cancel)
+        timer()
+        wait("The next timer") { shown(chip) }
+        assertFalse(shown(hasText(text(R.string.timer_cancel))))
+        tell(RadioService.ACTION_CANCEL_SLEEP_TIMER)
+    }
+
+    @Test
+    fun aLogoThatWaitedForTorIsAskedForWhenTorRuns() {
+        rule(AppRule.TOR)
+        val visits = server.visits.get()
+        play(far.copy(coverArtUri = "http://logo.invalid/${System.nanoTime()}.png"), until = Phase.BLOCKED)
+        see(R.string.route_tor_required)
+        torRuns()
+        see(R.string.route_all_tor)
+        wait("The logo") { "logo.invalid" in tor!!.asked }
+        assertTrue(server.visits.get() > visits)
+    }
+
+    @Test
+    fun aStationWithABrokenProxyIsRefusedAndCanBeEdited() {
+        val visits = server.visits.get()
+        play(near.copy(name = "Broken", proxyType = ProxyType.CUSTOM.name, useProxy = true, proxyHost = "", proxyPort = 0), until = Phase.BLOCKED)
+        see(R.string.route_station_invalid)
+        assertEquals(StripLook.BLOCKED, strip().look)
+        assertEquals(visits, server.visits.get())
+        openSheet()
+        see(R.string.sheet_station_invalid, "Broken")
+        tap(R.string.sheet_edit_station)
+        wait("The editor") { screenValue { it.supportFragmentManager.findFragmentByTag("AddEditRadioDialog")?.isResumed == true } }
+        gone(R.string.sheet_change)
+    }
+
+    @Test
+    fun anI2PStationUnderTheTorRuleIsNotOfferedTor() {
+        rule(AppRule.TOR)
+        play(far.copy(name = "Garlic", streamUrl = "http://garlic.i2p/live"), until = Phase.BLOCKED)
+        see(R.string.route_tor_required)
+        wait("Needs I2P") { shown(hasContentDescription(text(R.string.way_needs_i2p), substring = true)) }
+        assertFalse(shown(hasContentDescription(text(R.string.mini_tor_required), substring = true)))
+        assertFalse(shown(hasContentDescription(text(R.string.route_start_tor))))
     }
 
     private fun isButton() = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
