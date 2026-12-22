@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Registrazione fallita: %s</string>
     <string name="recording_saved">Registrazione salvata: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Registrazione salvata: %1$s (file: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Arresto registrazione...</string>
     <string name="recording_starting">Avvio registrazione...</string>
     <string name="recording_no_station">Nessuna stazione in riproduzione</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">Errore: %s</string>
     <string name="recording_error_hls_playlist">Impossibile recuperare la playlist HLS</string>
     <string name="recording_error_proxy_blocked">Registrazione bloccata: il proxy richiesto (Tor/personalizzato) non è disponibile</string>
+    <string name="recording_error_already_running">Una registrazione è già in corso</string>
+    <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizzato non configurato</string>

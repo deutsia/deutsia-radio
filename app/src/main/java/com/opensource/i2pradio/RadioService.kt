@@ -67,32 +67,32 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.recording.RecordingConnection
+import com.opensource.i2pradio.recording.RecordingError
+import com.opensource.i2pradio.recording.RecordingOutput
+import com.opensource.i2pradio.recording.RecordingResult
+import com.opensource.i2pradio.recording.RecordingRetry
+import com.opensource.i2pradio.recording.RecordingSession
+import com.opensource.i2pradio.recording.RecordingSource
+import com.opensource.i2pradio.recording.RecordingStorage
+import com.opensource.i2pradio.recording.RetrySettings
+import com.opensource.i2pradio.recording.SavedRecording
+import com.opensource.i2pradio.recording.StreamKind
+import com.opensource.i2pradio.recording.StreamRecorder
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.StreamUserAgent
-import okhttp3.Call
-import okhttp3.Request
-import okhttp3.Response
-import android.content.ContentValues
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
-import android.os.Environment
-import android.provider.MediaStore
-import androidx.documentfile.provider.DocumentFile
-import java.io.BufferedOutputStream
-import java.io.File
-import java.io.FileOutputStream
-import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.atomic.AtomicReference
 
 class RadioService : Service() {
     private var player: ExoPlayer? = null
@@ -220,7 +220,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // What the media session shows, and with it the play or pause button.
     private var publishedState = PlaybackStateCompat.STATE_NONE
 
-    private var isRecording = false
     private var currentStationName: String = "Unknown Station"
     // Id of the station currently playing, used to find neighbours in the
     // custom-order queue for skip next/previous. -1 when the station isn't
@@ -228,40 +227,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // disables skipping.
     @Volatile private var currentStationId: Long = -1L
     private val radioRepository by lazy { RadioRepository(this) }
-    private var recordingCall: Call? = null
-    private var recordingThread: Thread? = null
-    private var recordingOutputStream: OutputStream? = null
-    private val isRecordingActive = AtomicBoolean(false)
-    private var recordingFile: File? = null
-    private var recordingMediaStoreUri: Uri? = null  // For Android 10+ MediaStore recordings
+
+    // The recording the user can stop. An earlier one may still be finishing its
+    // file. Changed only on the main thread.
+    private var recording: RecordingSession? = null
+    private val isRecording: Boolean get() = recording != null
 
     // From the station and not from the player, which is gone during an interruption.
     private val isLiveStream: Boolean
         get() = currentStreamUrl?.let { !isHlsStream(it) && !currentHlsHint && !isDashStream(it) } ?: false
     // How the player connects. Its buffer must not be used on another route.
     private var playerRoute: StreamRoute? = null
-
-    /** A stream to record together with the proxy settings it must be reached through. */
-    private class RecordingSource(val url: String, val proxyType: ProxyType, val proxy: ProxySettings)
-
-    // What is being recorded. Playback can already be on another station, so its
-    // proxy must not be used here, nor the other way round.
-    @Volatile private var recordingSource: RecordingSource? = null
-    // The station the recording belongs to, or is about to be switched to.
-    private var recordedStationId = -1L
-    private var recordedStation: StationRoute? = null
-    private val pendingRecordingSource = AtomicReference<RecordingSource?>()
-    // Separate from playRequests: both requests are sent for the same tap.
-    private val recordingSwitches = RequestGuard()
-
-    /** Continue with the stream waiting in [pendingRecordingSource]. Returns its URL. */
-    private fun takePendingRecordingSource(): String? {
-        val next = pendingRecordingSource.getAndSet(null) ?: return null
-        recordingSource = next
-        return next.url
-    }
-
-    private val switchStreamRequested = AtomicBoolean(false)
 
     private var sleepTimerRunnable: Runnable? = null
     private var sleepTimerEndTime: Long = 0L
@@ -316,6 +292,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val EXTRA_ERROR_MESSAGE = "error_message"
         const val EXTRA_FILE_PATH = "file_path"
         const val EXTRA_FILE_SIZE = "file_size"
+        const val EXTRA_FILE_COUNT = "file_count"
+        const val EXTRA_RECORDING_ID = "recording_id"
+        const val EXTRA_RUNNING_RECORDING_ID = "running_recording_id"
+        const val EXTRA_RUNNING_RECORDING_SINCE = "running_recording_since"
 
         const val BROADCAST_COVER_ART_CHANGED = "com.opensource.i2pradio.COVER_ART_CHANGED"
         const val EXTRA_COVER_ART_URI = "cover_art_uri"
@@ -569,8 +549,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stopPlaybackAndSelf()
         }
         ACTION_START_RECORDING -> {
-            val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
-            startRecording(stationName)
+            startRecording(intent)
         }
         ACTION_STOP_RECORDING -> {
             stopRecording()
@@ -651,26 +630,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     private fun switchRecordingTo(intent: Intent) {
-        val newStreamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
-        val (newProxyType, newProxy) = PlayIntentFactory.routeFrom(intent, newStreamUrl)
-        val newStationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
-        val newHlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
-        val newCodecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
-
-        recordedStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
-        recordedStation = StationRoute(newStreamUrl, newProxyType, newProxy)
-        val requestId = recordingSwitches.begin()
-        serviceScope.launch(Dispatchers.IO) {
-            val resolution = resolveStreamUrlBlocking(
-                newStreamUrl, newProxyType, newProxy, newHlsHint, newCodecHint
+        val session = recording ?: return
+        val streamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
+        val (proxyType, proxy) = PlayIntentFactory.routeFrom(intent, streamUrl)
+        android.util.Log.d("RadioService", "Switching recording to another station")
+        session.switchTo(
+            RecordingSource(
+                stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L),
+                station = StationRoute(streamUrl, proxyType, proxy),
+                hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false),
+                codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
             )
-            val resolvedUrl = resolution?.url ?: newStreamUrl
-            handler.post {
-                if (recordingSwitches.finish(requestId)) {
-                    switchRecordingStream(resolvedUrl, newProxyType, newProxy, newStationName)
-                }
-            }
-        }
+        )
     }
 
     /**
@@ -683,7 +654,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val (proxyType, stationProxy) = PlayIntentFactory.routeFrom(intent, stationUrl)
         val edited = StationRoute(stationUrl, proxyType, stationProxy)
 
-        if (isRecording && recordedStationId == stationId && recordedStation?.connectsLike(edited) == false) {
+        val recorded = recording?.source
+        if (recorded != null && recorded.stationId == stationId && !recorded.station.connectsLike(edited)) {
             switchRecordingTo(intent)
         }
         if (currentStreamUrl == null || currentStationId != stationId || currentStation().connectsLike(edited)) return
@@ -743,666 +715,119 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
-    private fun startRecording(stationName: String) {
+    private fun startRecording(intent: Intent) {
+        val id = intent.getLongExtra(EXTRA_RECORDING_ID, 0L).takeIf { it > 0L } ?: RecordingSession.newId()
         if (isRecording) {
-            android.util.Log.w("RadioService", "Recording already in progress")
+            broadcastRecordingError(id, RecordingError(R.string.recording_error_already_running))
             return
         }
-
         // A paused live stream is disconnected, and a recording ends when playback does.
         val streamUrl = currentStreamUrl?.takeUnless { isLiveStream && isPaused() } ?: run {
-            android.util.Log.e("RadioService", "Cannot start recording: no stream URL")
-            broadcastRecordingError(getString(R.string.recording_error_no_stream))
+            broadcastRecordingError(id, RecordingError(R.string.recording_error_no_stream))
             return
         }
+        val source = RecordingSource(
+            stationId = currentStationId,
+            station = currentStation(),
+            hlsHint = currentHlsHint,
+            codecHint = currentCodecHint,
+            url = streamUrl,
+            kind = if (currentUrlIsResolved) streamKind(streamUrl, currentHlsHint) else null
+        )
+        if (decideRecordingRoute(source) is StreamRoute.Blocked) {
+            broadcastRecordingError(id, RecordingError(R.string.recording_error_proxy_blocked))
+            return
+        }
+        val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+        val session = RecordingSession(id, stationName, source)
+        recording = session
+        android.util.Log.d("RadioService", "Starting recording ${session.id}")
 
-        currentStationName = stationName
+        val name = stationName.replace(Regex("[^a-zA-Z0-9\\s]"), "").replace(Regex("\\s+"), "_")
         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-        // HLS / DASH detection combines URL extension signals with the hls
-        // hint from Radio Browser so extensionless HLS streams are captured
-        // with the correct container.
-        val isHls = isHlsStream(streamUrl) || currentHlsHint
-        val isDash = isDashStream(streamUrl)
-        // detectRecordingFormat uses codecHint first, URL extension as
-        // fallback. Content-Type from the HTTP response is applied inside
-        // the recording thread if the codec hint wasn't authoritative.
-        val initialFormat = when {
-            isHls -> "ts"
-            isDash -> "m4a"
-            else -> detectRecordingFormat(currentCodecHint, streamUrl)
-        }
-        val sanitizedName = stationName.replace(Regex("[^a-zA-Z0-9\\s]"), "").replace(Regex("\\s+"), "_")
-        val fileName = "${sanitizedName}_$timestamp.$initialFormat"
-        val format = initialFormat
-
-        android.util.Log.d("RadioService", "Starting recording for: $stationName, URL: $streamUrl (HLS=$isHls, DASH=$isDash, codecHint=$currentCodecHint, format=$format)")
-
-        val mimeType = when {
-            isHls -> HlsRecorder.mimeTypeForExtension(format)
-            isDash -> DashRecorder.mimeTypeForExtension()
-            else -> mimeTypeForFormat(format)
-        }
-
-        val customDirUri = PreferencesHelper.getRecordingDirectoryUri(this)
-        val useCustomDir = customDirUri != null
-        val useMediaStore = !useCustomDir && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-        var recordingsDir: File? = null
-
-        if (!useCustomDir && !useMediaStore) {
-            @Suppress("DEPRECATION")
-            val musicDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
-            recordingsDir = File(musicDir, "deutsia radio")
-            if (!recordingsDir.exists()) {
-                val created = recordingsDir.mkdirs()
-                android.util.Log.d("RadioService", "Created recordings directory: $created, path: ${recordingsDir.absolutePath}")
-                if (!created && !recordingsDir.exists()) {
-                    android.util.Log.e("RadioService", "Failed to create recordings directory")
-                    broadcastRecordingError(getString(R.string.recording_error_cannot_create_directory))
-                    return
-                }
-            }
-        }
-
-        android.util.Log.d("RadioService", "Recording will use custom dir: $useCustomDir, MediaStore: $useMediaStore, format: $format, mimeType: $mimeType")
-
-        recordingSource = RecordingSource(streamUrl, currentProxyType, currentStationProxy())
-        recordedStationId = currentStationId
-        recordedStation = currentStation()
-        pendingRecordingSource.set(null)
-        switchStreamRequested.set(false)
-        isRecordingActive.set(true)
-        isRecording = true
-
-        val initialCall: Call? = if (!isHls && !isDash) {
-            val recordingClient = buildRecordingHttpClient() ?: run {
-                android.util.Log.e("RadioService", "Recording refused: proxy requirement not met")
-                isRecordingActive.set(false)
-                isRecording = false
-                broadcastRecordingError(getString(R.string.recording_error_proxy_blocked))
-                return
-            }
-            val request = Request.Builder()
-                .url(streamUrl)
-                .header("User-Agent", StreamUserAgent.VALUE)
-                .header("Icy-MetaData", "0")
-                .header("Accept", "*/*")
-                .header("Connection", "keep-alive")
-                .build()
-            recordingClient.newCall(request).also { recordingCall = it }
-        } else {
-            // HLS/DASH: the provider-based path handles null internally.
-            // Verify up front so we surface a user-facing error before the
-            // recording thread starts, instead of silently ending with an
-            // empty output file.
-            if (buildRecordingHttpClient() == null) {
-                android.util.Log.e("RadioService", "Recording refused: proxy requirement not met")
-                isRecordingActive.set(false)
-                isRecording = false
-                broadcastRecordingError(getString(R.string.recording_error_proxy_blocked))
-                return
-            }
-            recordingCall = null
-            null
-        }
-
-        val finalFileName = fileName
-        val finalRecordingsDir = recordingsDir
-        val finalStreamUrl = streamUrl
-        val finalMimeType = mimeType
-        val finalUseMediaStore = useMediaStore
-        val finalUseCustomDir = useCustomDir
-        val finalCustomDirUri = customDirUri
-        val finalFormat = format
-        val finalCodecHint = currentCodecHint
-        val finalIsHls = isHls
-        val finalIsDash = isDash
-
-        recordingThread = Thread({
-            var response: Response? = null
-            var outputStream: BufferedOutputStream? = null
-            var totalBytesWritten = 0L
-            var lastFlushBytes = 0L
-            var lastLogTime = System.currentTimeMillis()
-            val flushInterval = 64 * 1024L
-            val logInterval = 10_000L
-            var file: File? = null
-            var mediaStoreUri: Uri? = null
-            var filePath: String? = null
-            var connectionRetries = 0
-            val maxConnectionRetries = 3
-
-            // These may be updated for HLS streams after format detection
-            var actualFileName = finalFileName
-            var actualMimeType = finalMimeType
-
-            try {
-                android.util.Log.d("RadioService", "Recording thread started, connecting to: $finalStreamUrl (HLS=$finalIsHls, DASH=$finalIsDash)")
-
-                if (!finalIsHls && !finalIsDash) {
-                    val call = initialCall!!
-                    while (connectionRetries < maxConnectionRetries && isRecordingActive.get()) {
-                        try {
-                            response = call.execute()
-                            break
-                        } catch (e: java.net.SocketTimeoutException) {
-                            connectionRetries++
-                            if (connectionRetries < maxConnectionRetries && isRecordingActive.get()) {
-                                android.util.Log.w("RadioService", "Recording connection timeout, retry $connectionRetries/$maxConnectionRetries")
-                                Thread.sleep(1000L * connectionRetries)
-                            } else {
-                                throw e
-                            }
-                        } catch (e: java.net.ConnectException) {
-                            connectionRetries++
-                            if (connectionRetries < maxConnectionRetries && isRecordingActive.get()) {
-                                android.util.Log.w("RadioService", "Recording connection failed, retry $connectionRetries/$maxConnectionRetries")
-                                Thread.sleep(1000L * connectionRetries)
-                            } else {
-                                throw e
-                            }
-                        }
-                    }
-
-                    if (response == null) {
-                        android.util.Log.e("RadioService", "Recording: no response after retries")
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_connection_failed))
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-
-                    android.util.Log.d("RadioService", "Recording response received: ${response!!.code}")
-
-                    if (!response!!.isSuccessful) {
-                        val errorMsg = "HTTP ${response!!.code}: ${response!!.message}"
-                        android.util.Log.e("RadioService", "Recording request failed: $errorMsg")
-                        handler.post {
-                            broadcastRecordingError(errorMsg)
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-
-                    val responseBody = response!!.body
-                    if (responseBody == null) {
-                        android.util.Log.e("RadioService", "Recording response has no body")
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_connection_failed))
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-
-                    // Refine extension / MIME from the Content-Type header
-                    // before the first byte is written. We only override the
-                    // URL-based guess if the server told us something more
-                    // specific; the codec hint (when present) has already
-                    // been applied via finalFormat/finalMimeType.
-                    val contentTypeHeader = response!!.header("Content-Type").orEmpty()
-                    val ctFormat = formatFromContentType(contentTypeHeader)
-                    if (ctFormat != null && ctFormat != finalFormat) {
-                        // Trust the server only when the codec hint didn't
-                        // already resolve the format (i.e. we fell through to
-                        // URL-extension detection).
-                        val hintResolved = detectRecordingFormatFromCodecHint(finalCodecHint) != null
-                        if (!hintResolved) {
-                            val baseName = actualFileName.substringBeforeLast('.', actualFileName)
-                            actualFileName = "$baseName.$ctFormat"
-                            actualMimeType = mimeTypeForFormat(ctFormat)
-                            android.util.Log.d(
-                                "RadioService",
-                                "Recording format upgraded from Content-Type '$contentTypeHeader' to $ctFormat"
-                            )
-                        }
-                    }
-                }
-
-                // Pre-detect fMP4/CMAF format for HLS streams before creating output file
-                if (finalIsHls && isRecordingActive.get()) {
-                    try {
-                        // If the required proxy disappeared between
-                        // startRecording's up-front check and now, abort
-                        // here rather than probe over a non-proxied client.
-                        // The provider path downstream also returns null,
-                        // so the recorder would halt either way - fail fast
-                        // with a user-visible error.
-                        val detectClient = buildRecordingHttpClient() ?: run {
-                            android.util.Log.e("RadioService", "HLS format detection aborted: proxy requirement not met")
-                            handler.post {
-                                broadcastRecordingError(getString(R.string.recording_error_proxy_blocked))
-                                cleanupRecording()
-                            }
-                            return@Thread
-                        }
-                        val detectRequest = Request.Builder()
-                            .url(finalStreamUrl)
-                            .header("User-Agent", StreamUserAgent.VALUE)
-                            .build()
-                        val detectCall = detectClient.newCall(detectRequest)
-                        val playlistText = detectCall.execute().use { r ->
-                            if (r.isSuccessful) r.body?.string() else null
-                        }
-                        if (playlistText != null) {
-                            var parsed = HlsRecorder.parsePlaylist(playlistText)
-                            // If master playlist, fetch the best variant's media playlist
-                            if (parsed.isMaster) {
-                                val variant = parsed.variants.maxByOrNull { it.bandwidth }
-                                if (variant != null) {
-                                    val mediaUrl = HlsRecorder.resolveUrl(finalStreamUrl, variant.uri)
-                                    val mediaRequest = Request.Builder()
-                                        .url(mediaUrl)
-                                        .header("User-Agent", StreamUserAgent.VALUE)
-                                        .build()
-                                    val mediaText = detectClient.newCall(mediaRequest).execute().use { r ->
-                                        if (r.isSuccessful) r.body?.string() else null
-                                    }
-                                    if (mediaText != null) {
-                                        parsed = HlsRecorder.parsePlaylist(mediaText)
-                                    }
-                                }
-                            }
-                            // Detect fMP4/CMAF by init segment or segment extension
-                            val isFmp4 = parsed.initSegmentUri != null ||
-                                parsed.segments.firstOrNull()?.let { seg ->
-                                    val ext = HlsRecorder.detectSegmentExtension(seg)
-                                    ext == "m4s" || ext == "mp4" || ext == "m4a"
-                                } == true
-                            if (isFmp4) {
-                                actualFileName = finalFileName.replace(".ts", ".m4a")
-                                actualMimeType = "audio/mp4"
-                                android.util.Log.d("RadioService", "HLS stream uses fMP4/CMAF, recording as: $actualFileName")
-                            }
-                        }
-                    } catch (e: Exception) {
-                        android.util.Log.w("RadioService", "HLS format detection failed, defaulting to .ts: ${e.message}")
-                    }
-                }
-
-                if (finalUseCustomDir && finalCustomDirUri != null) {
-                    try {
-                        val treeUri = Uri.parse(finalCustomDirUri)
-                        val docFile = DocumentFile.fromTreeUri(this@RadioService, treeUri)
-                        if (docFile == null || !docFile.canWrite()) {
-                            android.util.Log.e("RadioService", "Cannot write to custom directory")
-                            handler.post {
-                                broadcastRecordingError(getString(R.string.recording_error_cannot_write_directory))
-                                cleanupRecording()
-                            }
-                            return@Thread
-                        }
-
-                        val newFile = docFile.createFile(actualMimeType, actualFileName.substringBeforeLast("."))
-                        if (newFile == null) {
-                            android.util.Log.e("RadioService", "Failed to create file in custom directory")
-                            handler.post {
-                                broadcastRecordingError(getString(R.string.recording_error_cannot_create_file))
-                                cleanupRecording()
-                            }
-                            return@Thread
-                        }
-
-                        filePath = newFile.name ?: actualFileName
-                        android.util.Log.d("RadioService", "Recording stream connected, writing to custom dir: $filePath")
-
-                        val rawOutputStream = contentResolver.openOutputStream(newFile.uri)
-                        if (rawOutputStream == null) {
-                            android.util.Log.e("RadioService", "Failed to open custom directory output stream")
-                            newFile.delete()
-                            handler.post {
-                                broadcastRecordingError(getString(R.string.recording_error_cannot_open_file))
-                                cleanupRecording()
-                            }
-                            return@Thread
-                        }
-
-                        outputStream = BufferedOutputStream(rawOutputStream, 64 * 1024)
-                    } catch (e: Exception) {
-                        android.util.Log.e("RadioService", "Custom directory error: ${e.message}", e)
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_directory_access, e.message))
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-                } else if (finalUseMediaStore) {
-                    // HLS recordings (MPEG-TS containers) can't be inserted into
-                    // MediaStore.Audio because MediaProvider's audio MIME
-                    // allowlist doesn't include mp2t. Route HLS/DASH recordings
-                    // through MediaStore.Downloads instead, which accepts any
-                    // MIME type. Progressive audio still goes to Music/.
-                    val useDownloadsStore = finalIsHls || finalIsDash
-                    val collectionUri = if (useDownloadsStore) {
-                        MediaStore.Downloads.EXTERNAL_CONTENT_URI
-                    } else {
-                        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-                    }
-                    val relativePath = if (useDownloadsStore) {
-                        "Download/deutsia_radio"
-                    } else {
-                        "Music/deutsia radio"
-                    }
-                    val contentValues = ContentValues().apply {
-                        put(MediaStore.MediaColumns.DISPLAY_NAME, actualFileName)
-                        put(MediaStore.MediaColumns.MIME_TYPE, actualMimeType)
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
-                        put(MediaStore.MediaColumns.IS_PENDING, 1)
-                    }
-
-                    val resolver = contentResolver
-                    mediaStoreUri = resolver.insert(collectionUri, contentValues)
-
-                    if (mediaStoreUri == null) {
-                        android.util.Log.e("RadioService", "Failed to create MediaStore entry")
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_cannot_create_file))
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-
-                    recordingMediaStoreUri = mediaStoreUri
-                    filePath = "$relativePath/$actualFileName"
-                    android.util.Log.d("RadioService", "Recording stream connected, writing to MediaStore: $filePath (URI: $mediaStoreUri)")
-
-                    val rawOutputStream = resolver.openOutputStream(mediaStoreUri)
-                    if (rawOutputStream == null) {
-                        android.util.Log.e("RadioService", "Failed to open MediaStore output stream")
-                        resolver.delete(mediaStoreUri, null, null)
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_cannot_open_file))
-                            cleanupRecording()
-                        }
-                        return@Thread
-                    }
-
-                    outputStream = BufferedOutputStream(rawOutputStream, 64 * 1024)
-                } else {
-                    file = File(finalRecordingsDir!!, actualFileName)
-                    recordingFile = file
-                    filePath = file!!.absolutePath
-                    android.util.Log.d("RadioService", "Recording stream connected, writing to: $filePath")
-
-                    outputStream = BufferedOutputStream(
-                        FileOutputStream(file),
-                        64 * 1024
-                    )
-                }
-
-                recordingOutputStream = outputStream
-                handler.post { updateNotificationWithRecording() }
-
-                if (finalIsHls) {
-                    val hlsOutput = outputStream!!
-                    val hlsRecorder = HlsRecorder(
-                        httpClientProvider = { buildRecordingHttpClient() },
-                        isActive = isRecordingActive,
-                        switchRequested = switchStreamRequested,
-                        newStreamUrlProvider = { takePendingRecordingSource() },
-                        activeCallSetter = { c -> recordingCall = c },
-                    )
-                    val result = hlsRecorder.record(finalStreamUrl, hlsOutput) { bytes ->
-                        totalBytesWritten = bytes
-                        val now = System.currentTimeMillis()
-                        if (now - lastLogTime >= logInterval) {
-                            android.util.Log.d("RadioService", "Recording: ${totalBytesWritten / 1024}KB written to ${filePath ?: file?.name ?: "unknown"} (HLS)")
-                            lastLogTime = now
-                        }
-                    }
-                    totalBytesWritten = result.bytesWritten
-                    android.util.Log.d("RadioService", "HLS recording finished: ${totalBytesWritten / 1024}KB (ext=${result.segmentExtension}, normal=${result.completedNormally})")
-                    if (!result.completedNormally && result.bytesWritten == 0L && isRecordingActive.get()) {
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_hls_playlist))
-                        }
-                    }
-                } else if (finalIsDash) {
-                    val dashOutput = outputStream!!
-                    val dashRecorder = DashRecorder(
-                        httpClientProvider = { buildRecordingHttpClient() },
-                        isActive = isRecordingActive,
-                        switchRequested = switchStreamRequested,
-                        newStreamUrlProvider = { takePendingRecordingSource() },
-                        activeCallSetter = { c -> recordingCall = c },
-                    )
-                    val result = dashRecorder.record(finalStreamUrl, dashOutput) { bytes ->
-                        totalBytesWritten = bytes
-                        val now = System.currentTimeMillis()
-                        if (now - lastLogTime >= logInterval) {
-                            android.util.Log.d("RadioService", "Recording: ${totalBytesWritten / 1024}KB written to ${filePath ?: file?.name ?: "unknown"} (DASH)")
-                            lastLogTime = now
-                        }
-                    }
-                    totalBytesWritten = result.bytesWritten
-                    android.util.Log.d("RadioService", "DASH recording finished: ${totalBytesWritten / 1024}KB (ext=${result.segmentExtension}, normal=${result.completedNormally})")
-                    if (!result.completedNormally && result.bytesWritten == 0L && isRecordingActive.get()) {
-                        handler.post {
-                            broadcastRecordingError(getString(R.string.recording_error_hls_playlist))
-                        }
-                    }
-                } else {
-                    var currentInputStream = response!!.body!!.byteStream()
-                    var currentResponse: Response? = response
-                    val buffer = ByteArray(8192)
-
-                    outerLoop@ while (isRecordingActive.get() && !Thread.currentThread().isInterrupted) {
-                        while (isRecordingActive.get() && !Thread.currentThread().isInterrupted) {
-                            val bytesRead = try {
-                                currentInputStream.read(buffer)
-                            } catch (e: java.io.IOException) {
-                                if (switchStreamRequested.get()) {
-                                    android.util.Log.d("RadioService", "Recording read interrupted for stream switch")
-                                    -1
-                                } else if (isRecordingActive.get()) {
-                                    android.util.Log.e("RadioService", "Recording read error: ${e.message}")
-                                    -1
-                                } else {
-                                    -1
-                                }
-                            }
-
-                            if (bytesRead == -1) {
-                                if (switchStreamRequested.compareAndSet(true, false)) {
-                                    val newStreamUrl = takePendingRecordingSource()
-                                    if (newStreamUrl != null) {
-                                        android.util.Log.d("RadioService", "Switching recording to the new stream")
-
-                                        try {
-                                            outputStream.flush()
-                                        } catch (e: Exception) {
-                                            android.util.Log.w("RadioService", "Error flushing before stream switch: ${e.message}")
-                                        }
-
-                                        try {
-                                            currentResponse?.close()
-                                        } catch (e: Exception) {
-                                            android.util.Log.w("RadioService", "Error closing old response: ${e.message}")
-                                        }
-
-                                        val newRecordingClient = buildRecordingHttpClient()
-                                        if (newRecordingClient == null) {
-                                            android.util.Log.e("RadioService", "Stream-switch aborted: proxy requirement not met (fail-closed)")
-                                            handler.post {
-                                                broadcastRecordingError(getString(R.string.recording_error_proxy_blocked))
-                                            }
-                                            break@outerLoop
-                                        }
-                                        val newRequest = Request.Builder()
-                                            .url(newStreamUrl)
-                                            .header("User-Agent", StreamUserAgent.VALUE)
-                                            .header("Icy-MetaData", "0")
-                                            .header("Accept", "*/*")
-                                            .header("Connection", "keep-alive")
-                                            .build()
-
-                                        try {
-                                            val newCall = newRecordingClient.newCall(newRequest)
-                                            recordingCall = newCall
-                                            val newResponse = newCall.execute()
-
-                                            if (newResponse.isSuccessful && newResponse.body != null) {
-                                                currentResponse = newResponse
-                                                currentInputStream = newResponse.body!!.byteStream()
-                                                android.util.Log.d("RadioService", "Recording switched to new stream successfully")
-                                                continue@outerLoop
-                                            } else {
-                                                android.util.Log.e("RadioService", "Failed to connect to new stream: ${newResponse.code}")
-                                                newResponse.close()
-                                            }
-                                        } catch (e: Exception) {
-                                            android.util.Log.e("RadioService", "Error switching to new stream: ${e.message}")
-                                        }
-
-                                    }
-                                }
-
-                                android.util.Log.d("RadioService", "Recording stream ended (EOF)")
-                                break@outerLoop
-                            }
-
-                            if (bytesRead > 0) {
-                                try {
-                                    outputStream.write(buffer, 0, bytesRead)
-                                    totalBytesWritten += bytesRead
-
-                                    if (totalBytesWritten - lastFlushBytes >= flushInterval) {
-                                        outputStream.flush()
-                                        lastFlushBytes = totalBytesWritten
-                                    }
-
-                                    val now = System.currentTimeMillis()
-                                    if (now - lastLogTime >= logInterval) {
-                                        android.util.Log.d("RadioService", "Recording: ${totalBytesWritten / 1024}KB written to ${filePath ?: file?.name ?: "unknown"}")
-                                        lastLogTime = now
-                                    }
-                                } catch (e: java.io.IOException) {
-                                    android.util.Log.e("RadioService", "Recording write error: ${e.message}")
-                                    break@outerLoop
-                                }
-                            }
-                        }
-                    }
-
-                    try {
-                        outputStream.flush()
-                    } catch (e: Exception) {
-                        android.util.Log.w("RadioService", "Error during final flush: ${e.message}")
-                    }
-
-                    try {
-                        currentResponse?.close()
-                    } catch (e: Exception) {
-                        android.util.Log.w("RadioService", "Error closing final response: ${e.message}")
-                    }
-                }
-
-            } catch (e: java.net.SocketTimeoutException) {
-                android.util.Log.e("RadioService", "Recording connection timed out", e)
-                handler.post {
-                    broadcastRecordingError(getString(R.string.recording_error_connection_timeout))
-                    cleanupRecording()
-                }
-            } catch (e: java.net.ConnectException) {
-                android.util.Log.e("RadioService", "Recording connection refused", e)
-                handler.post {
-                    broadcastRecordingError(getString(R.string.recording_error_connection_refused))
-                    cleanupRecording()
-                }
-            } catch (e: java.io.IOException) {
-                if (isRecordingActive.get()) {
-                    android.util.Log.e("RadioService", "Recording I/O error: ${e.message}", e)
-                    handler.post { broadcastRecordingError(getString(R.string.recording_error_io, e.message)) }
-                } else {
-                    android.util.Log.d("RadioService", "Recording stopped normally (${totalBytesWritten / 1024}KB saved)")
-                }
-            } catch (e: InterruptedException) {
-                android.util.Log.d("RadioService", "Recording thread interrupted")
-            } catch (e: Exception) {
-                android.util.Log.e("RadioService", "Recording error: ${e.javaClass.simpleName}: ${e.message}", e)
-                handler.post { broadcastRecordingError(getString(R.string.recording_error_generic, e.message)) }
-            } finally {
-                try {
-                    outputStream?.flush()
-                    outputStream?.close()
-                } catch (e: Exception) {
-                    android.util.Log.w("RadioService", "Error closing output: ${e.message}")
-                }
-                try {
-                    response?.close()
-                } catch (e: Exception) {
-                    android.util.Log.w("RadioService", "Error closing response: ${e.message}")
-                }
-
-                recordingOutputStream = null
-
-                if (mediaStoreUri != null) {
-                    val resolver = contentResolver
-                    val sizeKB = totalBytesWritten / 1024
-                    if (sizeKB > 0) {
-                        val updateValues = ContentValues().apply {
-                            put(MediaStore.Audio.Media.IS_PENDING, 0)
-                        }
-                        resolver.update(mediaStoreUri, updateValues, null, null)
-                        android.util.Log.d("RadioService", "Recording saved to MediaStore: $filePath (${sizeKB}KB)")
-                        val savedPath = filePath ?: "Music/i2pradio/unknown"
-                        handler.post { broadcastRecordingComplete(savedPath, totalBytesWritten) }
-                    } else {
-                        android.util.Log.w("RadioService", "Recording is empty, deleting MediaStore entry: $filePath")
-                        resolver.delete(mediaStoreUri, null, null)
-                    }
-                    recordingMediaStoreUri = null
-                } else if (file != null) {
-                    file?.let { f ->
-                        if (f.exists()) {
-                            val sizeKB = f.length() / 1024
-                            if (sizeKB > 0) {
-                                android.util.Log.d("RadioService", "Recording saved: ${f.absolutePath} (${sizeKB}KB)")
-                                handler.post { broadcastRecordingComplete(f.absolutePath, totalBytesWritten) }
-                            } else {
-                                android.util.Log.w("RadioService", "Recording file is empty, deleting: ${f.absolutePath}")
-                                f.delete()
-                            }
-                        } else {
-                            android.util.Log.e("RadioService", "Recording file not found: ${f.absolutePath}")
-                        }
-                    }
-                } else if (finalUseCustomDir && filePath != null) {
-                    val sizeKB = totalBytesWritten / 1024
-                    if (sizeKB > 0) {
-                        android.util.Log.d("RadioService", "Recording saved to custom dir: $filePath (${sizeKB}KB)")
-                        handler.post { broadcastRecordingComplete(filePath!!, totalBytesWritten) }
-                    } else {
-                        android.util.Log.w("RadioService", "Recording is empty: $filePath")
-                    }
-                }
-            }
-        }, "RecordingThread-${System.currentTimeMillis()}").apply {
+        val recorder = StreamRecorder(
+            session = session,
+            connection = RecordingConnection(session, ::decideRecordingRoute, BandwidthTrackingInterceptor(this)),
+            output = RecordingOutput("${name}_$timestamp", RecordingStorage(this)) {
+                handler.post { if (recording === session) refreshPlayingNotification() }
+            },
+            retry = RecordingRetry(::recordingRetrySettings, SystemClock::elapsedRealtime),
+            resolve = { resolveForRecording(session, it) }
+        )
+        Thread({
+            val result = recorder.run()
+            handler.post { onRecordingEnded(session, result) }
+        }, "Recording-${session.id}").apply {
             priority = Thread.MIN_PRIORITY
-            isDaemon = false
+            start()
         }
-
-        recordingThread?.start()
-        android.util.Log.d("RadioService", "Recording thread started for: $stationName")
     }
 
-    private fun broadcastRecordingError(message: String) {
-        android.util.Log.e("RadioService", "Recording error: $message")
+    /** The recording has closed its files: the user stopped it or it ended by itself. */
+    private fun onRecordingEnded(session: RecordingSession, result: RecordingResult) {
+        android.util.Log.d("RadioService", "Recording ${session.id} ended with ${result.files.size} file(s)")
+        if (recording === session) recording = null
+        result.error?.let { broadcastRecordingError(session.id, it) }
+        if (result.files.isNotEmpty()) broadcastRecordingComplete(session.id, result.files)
+        refreshPlayingNotification()
+        // Playback was given up earlier and only the recording kept the service.
+        if (!isRecording && currentStreamUrl == null && !isStopped) stopPlaybackAndSelf()
+    }
+
+    /** On the station's own route, whatever is playing. Also called by the recording thread. */
+    private fun decideRecordingRoute(source: RecordingSource): StreamRoute =
+        StreamRouteInputs.decide(this, source.station.type, source.station.proxy, source.url)
+
+    private fun recordingRetrySettings() = RetrySettings(
+        enabled = PreferencesHelper.isAutoReconnectEnabled(this),
+        windowMillis = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L,
+        intervalMillis = PreferencesHelper.getReconnectIntervalSeconds(this) * 1000L
+    )
+
+    private fun resolveForRecording(session: RecordingSession, source: RecordingSource): RecordingSource? {
+        val station = source.station
+        val resolved = resolveStreamUrlBlocking(
+            station.url, station.type, station.proxy, source.hlsHint, source.codecHint
+        ) { !session.isInterrupted }
+        if (resolved == null || !resolved.wasResolved) return null
+        return source.copy(
+            url = resolved.url,
+            kind = streamKind(resolved.url, source.hlsHint || resolved.hlsDetected)
+        )
+    }
+
+    private fun streamKind(url: String, hlsHint: Boolean): StreamKind = when {
+        isHlsStream(url) || hlsHint -> StreamKind.HLS
+        isDashStream(url) -> StreamKind.DASH
+        else -> StreamKind.PROGRESSIVE
+    }
+
+    private fun broadcastRecordingError(recordingId: Long, error: RecordingError) {
+        val message = if (error.detail == null) getString(error.messageId) else getString(error.messageId, error.detail)
+        android.util.Log.e("RadioService", "Recording $recordingId: ${resources.getResourceEntryName(error.messageId)}")
         val intent = Intent(BROADCAST_RECORDING_ERROR).apply {
+            putExtra(EXTRA_RECORDING_ID, recordingId)
             putExtra(EXTRA_ERROR_MESSAGE, message)
+            // Lets a screen that did not know about the running recording show and stop it.
+            recording?.let {
+                putExtra(EXTRA_RUNNING_RECORDING_ID, it.id)
+                putExtra(EXTRA_RUNNING_RECORDING_SINCE, it.startedAtMillis)
+            }
         }
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
-    private fun broadcastRecordingComplete(filePath: String, fileSize: Long) {
-        android.util.Log.d("RadioService", "Recording complete: $filePath (${fileSize / 1024}KB)")
+    private fun broadcastRecordingComplete(recordingId: Long, files: List<SavedRecording>) {
         val intent = Intent(BROADCAST_RECORDING_COMPLETE).apply {
-            putExtra(EXTRA_FILE_PATH, filePath)
-            putExtra(EXTRA_FILE_SIZE, fileSize)
+            putExtra(EXTRA_RECORDING_ID, recordingId)
+            putExtra(EXTRA_FILE_PATH, files.first().path)
+            putExtra(EXTRA_FILE_COUNT, files.size)
+            putExtra(EXTRA_FILE_SIZE, files.sumOf { it.bytes })
         }
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
-    /** The proxy settings of the station that is playing or being recorded. */
+    /** The proxy settings of the station that is playing. */
     private fun currentStationProxy() = ProxySettings(
         host = currentProxyHost ?: "",
         port = currentProxyPort,
@@ -1416,139 +841,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun currentStation() = StationRoute(currentStationUrl, currentProxyType, currentStationProxy())
 
     /**
-     * Build an OkHttp client for recording traffic, on the route [StreamRouter]
-     * picks for [recordingSource], which need not be the station being played.
-     *
-     * Returns null when the route is blocked. Callers MUST treat null as a hard
-     * abort: this also runs for every HLS/DASH segment and reconnect, so any
-     * fallback here would leak.
-     */
-    private fun buildRecordingHttpClient(): OkHttpClient? {
-        val source = recordingSource ?: return null
-        val route = StreamRouteInputs.decide(
-            this, source.proxyType, source.proxy, source.url
-        )
-        if (route is StreamRoute.Blocked) {
-            android.util.Log.e("RadioService", "Recording refused: ${route.reason}")
-            return null
-        }
-        android.util.Log.d("RadioService", "Recording route: $route")
-
-        val recordingConnectionPool = okhttp3.ConnectionPool(
-            maxIdleConnections = 1,
-            keepAliveDuration = 30,
-            timeUnit = TimeUnit.SECONDS
-        )
-
-        val recordingDispatcher = okhttp3.Dispatcher().apply {
-            maxRequests = 1
-            maxRequestsPerHost = 1
-        }
-
-        val builder = OkHttpClient.Builder()
-            .connectionPool(recordingConnectionPool)
-            .dispatcher(recordingDispatcher)
-            .addInterceptor(BandwidthTrackingInterceptor(this))
-            .connectTimeout(60, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.SECONDS)
-            .writeTimeout(30, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
-        return StreamHttpClient.apply(builder, route).build()
-    }
-
-    private fun detectStreamFormat(streamUrl: String): String {
-        val urlLower = streamUrl.lowercase()
-        return when {
-            urlLower.contains(".ogg") || urlLower.contains("/ogg") || urlLower.contains("vorbis") -> "ogg"
-            urlLower.contains(".opus") || urlLower.contains("/opus") -> "opus"
-            urlLower.contains(".aac") || urlLower.contains("/aac") -> "aac"
-            urlLower.contains(".flac") || urlLower.contains("/flac") -> "flac"
-            urlLower.contains(".m4a") -> "m4a"
-            else -> "mp3"
-        }
-    }
-
-    /**
-     * Pick a recording file extension, preferring the Radio Browser codec
-     * hint (most reliable) and falling back to URL extension detection
-     * (the legacy behaviour). The content-type from the first HTTP response
-     * is applied in the recording thread as an additional refinement.
-     */
-    private fun detectRecordingFormat(codecHint: String, streamUrl: String): String {
-        return detectRecordingFormatFromCodecHint(codecHint) ?: detectStreamFormat(streamUrl)
-    }
-
-    /**
-     * Map a Radio Browser codec string to a file extension, or return null
-     * if the hint is missing / ambiguous ("UNKNOWN", empty). Video+audio
-     * containers are kept as their real container (.ts for MPEG-TS, .mp4 for
-     * MP4) so the file is actually playable; ExoPlayer's audio renderer can
-     * still decode audio-only playback from them.
-     */
-    private fun detectRecordingFormatFromCodecHint(codecHint: String): String? {
-        if (codecHint.isBlank()) return null
-        val upper = codecHint.uppercase()
-        // UNKNOWN alone (or UNKNOWN,H.264 etc.) means Radio Browser doesn't
-        // trust its own probe - fall through to other signals.
-        if (upper.startsWith("UNKNOWN")) return null
-        // Video+audio containers. Tokens split by ',' contain a video codec.
-        if (upper.contains("H.264") || upper.contains("H264") ||
-            upper.contains("HEVC") || upper.contains("H.265")) {
-            // AAC,H.264 → MPEG-TS (.ts); MP4,H.264 → .mp4
-            return if (upper.startsWith("MP4")) "mp4" else "ts"
-        }
-        return when (upper.substringBefore(',').trim()) {
-            "MP3" -> "mp3"
-            "AAC", "AAC+" -> "aac"
-            "OGG" -> "ogg"
-            "FLAC" -> "flac"
-            "MP4" -> "m4a"
-            "FLV" -> null  // FLV is rejected before recording can start
-            else -> null
-        }
-    }
-
-    /**
-     * Best-effort MIME type for a given file extension.
-     */
-    private fun mimeTypeForFormat(format: String): String {
-        return when (format) {
-            "ogg" -> "audio/ogg"
-            "opus" -> "audio/opus"
-            "aac" -> "audio/aac"
-            "flac" -> "audio/flac"
-            "m4a" -> "audio/mp4"
-            "mp4" -> "video/mp4"
-            "ts" -> "video/mp2t"
-            "webm" -> "audio/webm"
-            else -> "audio/mpeg"
-        }
-    }
-
-    /**
-     * Derive a file extension from a Content-Type response header. Returns
-     * null for unrecognised values so callers can keep their existing guess.
-     */
-    private fun formatFromContentType(contentType: String): String? {
-        if (contentType.isBlank()) return null
-        val ct = contentType.substringBefore(';').trim().lowercase()
-        return when (ct) {
-            "audio/mpeg", "audio/mp3" -> "mp3"
-            "audio/aac", "audio/aacp" -> "aac"
-            "audio/ogg", "application/ogg" -> "ogg"
-            "audio/opus" -> "opus"
-            "audio/flac", "audio/x-flac" -> "flac"
-            "audio/mp4", "audio/m4a", "audio/x-m4a" -> "m4a"
-            "audio/webm" -> "webm"
-            "video/mp4" -> "mp4"
-            "video/mp2t" -> "ts"
-            else -> null
-        }
-    }
-
-    /**
      * Whether a codec hint identifies an FLV stream (audio- or AV-container
-     * FLV). Checked before playback and recording - ExoPlayer's default
+     * FLV). Checked before playback - ExoPlayer's default
      * renderers cannot decode FLV so we surface a clear error to the user
      * instead of a generic decoder failure.
      */
@@ -1626,122 +920,20 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         return path.endsWith(".mpd") || path.contains(".mpd")
     }
 
-    private fun switchRecordingStream(
-        newStreamUrl: String,
-        newProxyType: ProxyType,
-        newProxy: ProxySettings,
-        newStationName: String
-    ) {
-        if (!isRecording) {
-            android.util.Log.d("RadioService", "switchRecordingStream called but not recording")
-            return
-        }
-
-        android.util.Log.d("RadioService", "Switching recording to station: $newStationName")
-
-        // The current* fields belong to playback and are left alone.
-        pendingRecordingSource.set(RecordingSource(newStreamUrl, newProxyType, newProxy))
-        switchStreamRequested.set(true)
-        recordingCall?.cancel()
-    }
-
+    /** Returns at once. [onRecordingEnded] follows when the files are finished. */
     private fun stopRecording() {
-        if (!isRecording) {
-            android.util.Log.d("RadioService", "stopRecording called but not recording")
-            return
-        }
-
-        android.util.Log.d("RadioService", "Stopping recording...")
-        recordingSwitches.cancel()
-
-        val currentCall = recordingCall
-        val currentThread = recordingThread
-        val currentFile = recordingFile
-
-        isRecordingActive.set(false)
-        isRecording = false
-
-        Thread({
-            try {
-                Thread.sleep(200)
-
-                try {
-                    currentCall?.cancel()
-                } catch (e: Exception) {
-                    android.util.Log.w("RadioService", "Error canceling recording call: ${e.message}")
-                }
-
-                currentThread?.let { thread ->
-                    try {
-                        thread.join(5000)
-                        if (thread.isAlive) {
-                            android.util.Log.w("RadioService", "Recording thread still alive after 5s, interrupting")
-                            thread.interrupt()
-                            thread.join(1000)
-                        }
-                    } catch (e: InterruptedException) {
-                        android.util.Log.w("RadioService", "Interrupted while waiting for recording thread")
-                        Thread.currentThread().interrupt()
-                    }
-                }
-
-                currentFile?.let { file ->
-                    if (file.exists()) {
-                        val sizeKB = file.length() / 1024
-                        if (sizeKB > 0) {
-                            android.util.Log.d("RadioService", "Recording complete: ${file.absolutePath} (${sizeKB}KB)")
-                        } else {
-                            android.util.Log.w("RadioService", "Recording file is empty: ${file.absolutePath}")
-                            file.delete()
-                        }
-                    } else {
-                        android.util.Log.e("RadioService", "Recording file not found: ${file.absolutePath}")
-                    }
-                }
-
-            } catch (e: Exception) {
-                android.util.Log.e("RadioService", "Error during recording cleanup: ${e.message}", e)
-            } finally {
-                handler.post {
-                    cleanupRecording()
-                    if (player?.isPlaying == true) {
-                        startForeground(NOTIFICATION_ID, createNotification("Playing"))
-                    }
-                    android.util.Log.d("RadioService", "Recording stopped and cleaned up")
-                }
-            }
-        }, "RecordingCleanup").start()
+        recording?.stop()
+        recording = null
     }
 
-    private fun cleanupRecording() {
-        try {
-            recordingOutputStream?.close()
-        } catch (e: Exception) {
-            android.util.Log.e("RadioService", "Error closing output stream", e)
-        }
-
-        recordingMediaStoreUri?.let { uri ->
-            try {
-                contentResolver.delete(uri, null, null)
-                android.util.Log.d("RadioService", "Deleted pending MediaStore entry: $uri")
-            } catch (e: Exception) {
-                android.util.Log.w("RadioService", "Error deleting MediaStore entry: ${e.message}")
-            }
-        }
-
-        recordingCall = null
-        recordingThread = null
-        recordingOutputStream = null
-        recordingMediaStoreUri = null
-        isRecording = false
-        isRecordingActive.set(false)
-    }
-
-    private fun updateNotificationWithRecording() {
+    private fun refreshPlayingNotification() {
         if (player?.isPlaying == true) {
-            startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_playing_recording)))
+            startForeground(NOTIFICATION_ID, createNotification(playingStatus()))
         }
     }
+
+    private fun playingStatus(): String =
+        getString(if (isRecording) R.string.notification_playing_recording else R.string.notification_playing)
 
     /**
      * Resolve a playlist pointer (if any) on a worker thread and then call
@@ -2078,8 +1270,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             // The only place that says "playing": here it is true.
                             updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
                             activateMediaSession()
-                            val status = if (isRecording) getString(R.string.notification_playing_recording) else getString(R.string.notification_playing)
-                            startForeground(NOTIFICATION_ID, createNotification(status))
+                            startForeground(NOTIFICATION_ID, createNotification(playingStatus()))
                             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
                             if (playbackStartTimeMillis == 0L) {
                                 startPlaybackTimeUpdates()

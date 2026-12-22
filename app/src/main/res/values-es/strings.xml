@@ -136,6 +136,7 @@
     
     <string name="recording_failed">Grabación fallida: %s</string>
     <string name="recording_saved">Grabación guardada: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Grabación guardada: %1$s (archivos: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Deteniendo grabación...</string>
     <string name="recording_starting">Iniciando grabación...</string>
     <string name="recording_no_station">No hay estación reproduciéndose</string>
@@ -584,6 +585,8 @@
     <string name="recording_error_generic">Error: %s</string>
     <string name="recording_error_hls_playlist">No se pudo obtener la lista de reproducción HLS</string>
     <string name="recording_error_proxy_blocked">Grabación bloqueada: el proxy requerido (Tor/personalizado) no está disponible</string>
+    <string name="recording_error_already_running">Ya hay una grabación en curso</string>
+    <string name="recording_error_nothing_recorded">No se ha grabado nada</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado no configurado</string>

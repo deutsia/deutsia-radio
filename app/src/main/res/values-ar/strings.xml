@@ -134,6 +134,7 @@
     
     <string name="recording_failed">فشل التسجيل: %s</string>
     <string name="recording_saved">تم حفظ التسجيل: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">تم حفظ التسجيل: %1$s (الملفات: %2$d، %3$dKB)</string>
     <string name="recording_stopping">جارٍ إيقاف التسجيل...</string>
     <string name="recording_starting">جارٍ بدء التسجيل...</string>
     <string name="recording_no_station">لا توجد محطة قيد التشغيل</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">خطأ: %s</string>
     <string name="recording_error_hls_playlist">تعذر جلب قائمة تشغيل HLS</string>
     <string name="recording_error_proxy_blocked">تم حظر التسجيل: البروكسي المطلوب (Tor/مخصص) غير متاح</string>
+    <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
+    <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
 
     
     <string name="custom_proxy_not_configured_notification">البروكسي المخصص غير مهيأ</string>

@@ -134,6 +134,7 @@
     
     <string name="recording_failed">रिकॉर्डिंग विफल: %s</string>
     <string name="recording_saved">रिकॉर्डिंग सहेजी गई: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">रिकॉर्डिंग सहेजी गई: %1$s (फ़ाइलें: %2$d, %3$dKB)</string>
     <string name="recording_stopping">रिकॉर्डिंग बंद हो रही है...</string>
     <string name="recording_starting">रिकॉर्डिंग शुरू हो रही है...</string>
     <string name="recording_no_station">कोई स्टेशन नहीं चल रहा</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">त्रुटि: %s</string>
     <string name="recording_error_hls_playlist">HLS प्लेलिस्ट प्राप्त करने में असमर्थ</string>
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
+    <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
+    <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
 
     
     <string name="custom_proxy_not_configured_notification">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है</string>

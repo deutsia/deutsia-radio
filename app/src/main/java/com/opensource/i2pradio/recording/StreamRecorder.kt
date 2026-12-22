@@ -1,0 +1,95 @@
+package com.opensource.i2pradio.recording
+
+import com.opensource.i2pradio.DashRecorder
+import com.opensource.i2pradio.HlsRecorder
+import com.opensource.i2pradio.R
+import java.io.IOException
+
+/** Reads one stream into a [RecordingOutput]. */
+interface StreamReader {
+    /**
+     * Returns when the stream is complete or the session was interrupted. Called
+     * again after an [IOException], to go on where it was.
+     */
+    @Throws(IOException::class)
+    fun read()
+}
+
+data class RecordingResult(val files: List<SavedRecording>, val error: RecordingError?)
+
+/** Records until it is stopped, the stream is complete or there is no hope left. */
+class StreamRecorder(
+    private val session: RecordingSession,
+    private val connection: RecordingConnection,
+    private val output: RecordingOutput,
+    private val retry: RecordingRetry,
+    /** Reads the station's playlist, if it is one. Null if that fails. */
+    private val resolve: (RecordingSource) -> RecordingSource?
+) {
+    fun run(): RecordingResult {
+        var error = guarded { recordAll() }
+        val closeError = guarded {
+            output.closeFile()
+            null
+        }
+        connection.close()
+        error = error ?: closeError
+        if (output.saved.isEmpty() && error == null) {
+            error = RecordingError(R.string.recording_error_nothing_recorded)
+        }
+        return RecordingResult(output.saved, error)
+    }
+
+    private fun guarded(block: () -> RecordingError?): RecordingError? = try {
+        block()
+    } catch (e: RecordingWriteException) {
+        android.util.Log.e(TAG, "Recording can't be written: ${e.cause?.javaClass?.simpleName}")
+        e.error
+    } catch (e: Exception) {
+        android.util.Log.e(TAG, "Recording failed", e)
+        RecordingError(R.string.recording_error_generic, e.message ?: e.javaClass.simpleName)
+    }
+
+    /** Null if it was stopped or everything was read. */
+    private fun recordAll(): RecordingError? {
+        while (session.isActive) {
+            retry.newStream()
+            record(session.takeSource())?.let { return it }
+            // Nobody interrupted, so the stream was read to its end.
+            if (!session.isInterrupted) return null
+        }
+        return null
+    }
+
+    private fun record(first: RecordingSource): RecordingError? {
+        var source = first
+        var reader: StreamReader? = null
+        while (!session.isInterrupted) {
+            try {
+                if (source.kind == null) {
+                    connection.requireRoute(source)
+                    source = resolve(source) ?: throw PlaylistException("Playlist can't be read")
+                }
+                val current = reader ?: readerFor(source).also { reader = it }
+                current.read()
+                return null
+            } catch (e: IOException) {
+                if (session.isInterrupted) return null
+                val wait = retry.afterFailure() ?: return RecordingError.of(e)
+                android.util.Log.w(TAG, "Recording lost its stream (${e.javaClass.simpleName}), next attempt in $wait ms")
+                session.pause(wait)
+            }
+        }
+        return null
+    }
+
+    private fun readerFor(source: RecordingSource): StreamReader = when (source.kind) {
+        StreamKind.HLS -> HlsRecorder(source, session, connection, output, retry)
+        StreamKind.DASH -> DashRecorder(source, session, connection, output, retry)
+        else -> ProgressiveRecorder(source, session, connection, output, retry)
+    }
+
+    private companion object {
+        const val TAG = "StreamRecorder"
+    }
+}

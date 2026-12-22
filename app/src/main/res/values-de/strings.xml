@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Aufnahme fehlgeschlagen: %s</string>
     <string name="recording_saved">Aufnahme gespeichert: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Aufnahme gespeichert: %1$s (Dateien: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Aufnahme wird gestoppt...</string>
     <string name="recording_starting">Aufnahme wird gestartet...</string>
     <string name="recording_no_station">Kein Sender wird abgespielt</string>
@@ -580,6 +581,8 @@
     <string name="recording_error_generic">Fehler: %s</string>
     <string name="recording_error_hls_playlist">HLS-Playlist konnte nicht abgerufen werden</string>
     <string name="recording_error_proxy_blocked">Aufnahme blockiert: Benötigter Proxy (Tor/Benutzerdefiniert) nicht verfügbar</string>
+    <string name="recording_error_already_running">Es läuft bereits eine Aufnahme</string>
+    <string name="recording_error_nothing_recorded">Es wurde nichts aufgenommen</string>
 
     
     <string name="custom_proxy_not_configured_notification">Benutzerdefinierter Proxy nicht konfiguriert</string>

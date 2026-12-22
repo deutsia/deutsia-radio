@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Kayıt başarısız: %s</string>
     <string name="recording_saved">Kayıt kaydedildi: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Kayıt kaydedildi: %1$s (dosya sayısı: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Kayıt durduruluyor...</string>
     <string name="recording_starting">Kayıt başlatılıyor...</string>
     <string name="recording_no_station">Çalan istasyon yok</string>
@@ -580,6 +581,8 @@
     <string name="recording_error_generic">Hata: %s</string>
     <string name="recording_error_hls_playlist">HLS çalma listesi alınamadı</string>
     <string name="recording_error_proxy_blocked">Kayıt engellendi: Gerekli proxy (Tor/özel) mevcut değil</string>
+    <string name="recording_error_already_running">Zaten devam eden bir kayıt var</string>
+    <string name="recording_error_nothing_recorded">Hiçbir şey kaydedilmedi</string>
 
     
     <string name="custom_proxy_not_configured_notification">Özel proxy yapılandırılmamış</string>

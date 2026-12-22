@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Ghi thất bại: %s</string>
     <string name="recording_saved">Đã lưu bản ghi: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Đã lưu bản ghi: %1$s (số tệp: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Đang dừng ghi...</string>
     <string name="recording_starting">Đang bắt đầu ghi...</string>
     <string name="recording_no_station">Không có trạm đang phát</string>
@@ -580,6 +581,8 @@
     <string name="recording_error_generic">Lỗi: %s</string>
     <string name="recording_error_hls_playlist">Không thể tải danh sách phát HLS</string>
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
+    <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
+    <string name="recording_error_nothing_recorded">Không ghi được gì</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy tùy chỉnh chưa được cấu hình</string>

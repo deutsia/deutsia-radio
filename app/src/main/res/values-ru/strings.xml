@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Ошибка записи: %s</string>
     <string name="recording_saved">Запись сохранена: %1$s (%2$dКБ)</string>
+    <string name="recording_saved_parts">Запись сохранена: %1$s (файлов: %2$d, %3$dКБ)</string>
     <string name="recording_stopping">Остановка записи...</string>
     <string name="recording_starting">Начало записи...</string>
     <string name="recording_no_station">Станция не воспроизводится</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">Ошибка: %s</string>
     <string name="recording_error_hls_playlist">Не удалось получить плейлист HLS</string>
     <string name="recording_error_proxy_blocked">Запись заблокирована: требуемый прокси (Tor/пользовательский) недоступен</string>
+    <string name="recording_error_already_running">Запись уже идёт</string>
+    <string name="recording_error_nothing_recorded">Ничего не записано</string>
 
     
     <string name="custom_proxy_not_configured_notification">Пользовательский прокси не настроен</string>

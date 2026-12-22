@@ -177,6 +177,7 @@
     <!-- Recording Messages -->
     <string name="recording_failed">Recording failed: %s</string>
     <string name="recording_saved">Recording saved: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Recording saved: %1$s (files: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Stopping recording...</string>
     <string name="recording_starting">Starting recording...</string>
     <string name="recording_no_station">No station playing</string>
@@ -694,6 +695,8 @@
     <string name="recording_error_generic">Error: %s</string>
     <string name="recording_error_hls_playlist">Unable to fetch HLS playlist</string>
     <string name="recording_error_proxy_blocked">Recording blocked: required proxy (Tor/custom) is not available</string>
+    <string name="recording_error_already_running">A recording is already running</string>
+    <string name="recording_error_nothing_recorded">Nothing was recorded</string>
 
     <!-- Custom Proxy Messages -->
     <string name="custom_proxy_not_configured_notification">Custom proxy not configured</string>
