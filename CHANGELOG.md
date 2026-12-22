@@ -6,6 +6,7 @@ All notable changes to deutsia radio will be documented in this file.
 
 ### Fixed
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
+- **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
 
 ## [1.8.1]
 
