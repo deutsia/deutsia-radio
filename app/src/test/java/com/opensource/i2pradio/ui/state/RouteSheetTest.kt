@@ -107,6 +107,18 @@ class RouteSheetTest {
     }
 
     @Test
+    fun theProxyRuleSaysWhoWaitsForWhat() {
+        val refused = RouteNow("S", Way.BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED)
+        for (tor in listOf(TorState.STOPPED, TorState.STARTING, TorState.INVIZIBLE_NOT_INSTALLED, TorState.ERROR)) {
+            val body = state(AppRule.PROXY_TOR_AND_I2P, tor, refused).sheet(here).body
+            assertEquals("$tor", listOf(Say(R.string.sheet_station_needs_tor, "S"), Say(R.string.sheet_no_fallback)), body.takeLast(2))
+            assertFalse("$tor", body.any { it.id == R.string.sheet_rule_waits_except })
+        }
+        val noProxy = state(AppRule.PROXY_TOR_AND_I2P, TorState.CONNECTED, global = null).sheet(here).body
+        assertEquals(listOf(R.string.sheet_rule_waits_except, R.string.sheet_no_fallback), noProxy.map { it.id })
+    }
+
+    @Test
     fun runningTorCanBeStoppedAndTheProxyRuleDoesNotSpeakOfIt() {
         val line = state(AppRule.TOR, TorState.CONNECTED, playing(Way.TOR)).sheet(here).tor
         assertEquals(SheetAction.STOP_TOR, line?.action)

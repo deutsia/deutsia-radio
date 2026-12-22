@@ -50,6 +50,8 @@ fun miniPlayer(playback: PlaybackUiState, route: RouteUiState): MiniPlayer? {
     val way = route.wayOf(station, current = true)
     val button = if (playback.phase.active) MiniButton.STOP else MiniButton.PLAY
     val refusal = route.now?.takeIf { it.doing == Doing.REFUSED }?.refusal
+    // Tor would not help an I2P station that the rule sends there, so "Start" is not offered.
+    if (refusal != null && way == Way.NEEDS_I2P) return MiniPlayer(name, null, way, button)
     if (refusal != null) return when (refusal) {
         BlockReason.TOR_NOT_CONNECTED -> MiniPlayer(
             Say(if (route.tor == TorState.STARTING) R.string.route_tor_starting else R.string.mini_tor_required),

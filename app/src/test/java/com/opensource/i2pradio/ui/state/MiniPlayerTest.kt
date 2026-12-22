@@ -50,6 +50,18 @@ class MiniPlayerTest {
     }
 
     @Test
+    fun torIsNotOfferedToAStationThatNeedsI2P() {
+        val i2p = station.copy(streamUrl = "http://harbour.i2p/", proxyType = "I2P")
+        for (tor in TorState.entries.filter { it != TorState.CONNECTED }) {
+            val mini = mini(playback(Phase.BLOCKED).copy(station = i2p), refused(tor))
+            assertEquals("$tor", listOf("Harbour"), mini.title.args)
+            assertEquals("$tor", Way.NEEDS_I2P, mini.way)
+            assertEquals("$tor", MiniButton.PLAY, mini.button)
+        }
+        assertEquals(MiniButton.STOP, mini(playback(Phase.RECONNECTING).copy(station = i2p), refused(TorState.STOPPED)).button)
+    }
+
+    @Test
     fun aLostStreamWaitsAndCanBeStopped() {
         val mini = mini(playback(Phase.RECONNECTING), refused(TorState.STOPPED))
         assertEquals(R.string.mini_waits_for_tor, mini.detail?.id)

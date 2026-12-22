@@ -76,13 +76,17 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
         ?.let { Say(if (it == Way.DIRECT) R.string.route_recording_direct else R.string.route_recording_on) }
     val base = RouteSheet(strip.sign, strip.title, emptyList(), recording = recordingApart)
 
+    val stationNeedsTor = listOfNotNull(now?.let { Say(R.string.sheet_station_needs_tor, it.station) })
     // Who waits because of the rule. Without one it is only the station.
     val waiting = when (rule) {
         AppRule.TOR, AppRule.PROXY -> listOf(Say(R.string.sheet_rule_waits, ruleName), Say(R.string.sheet_no_fallback))
         AppRule.TOR_AND_I2P -> listOf(Say(R.string.sheet_rule_waits_except, ruleName, "I2P"), Say(R.string.sheet_no_fallback))
-        AppRule.PROXY_TOR_AND_I2P ->
-            listOf(Say(R.string.sheet_rule_waits_except, ruleName, "Tor / I2P"), Say(R.string.sheet_no_fallback))
-        AppRule.NONE -> listOfNotNull(now?.let { Say(R.string.sheet_station_needs_tor, it.station) })
+        // Without the proxy the others wait. Without Tor it is the Tor station, and the others can play.
+        AppRule.PROXY_TOR_AND_I2P -> (
+            if (strip.action == StripAction.SET_UP_PROXY) listOf(Say(R.string.sheet_rule_waits_except, ruleName, "Tor / I2P"))
+            else stationNeedsTor
+        ) + Say(R.string.sheet_no_fallback)
+        AppRule.NONE -> stationNeedsTor
     }
     // The strip names what goes on although the rest is blocked. A recording has its own line.
     val goesOn = strip.detail?.takeIf {
