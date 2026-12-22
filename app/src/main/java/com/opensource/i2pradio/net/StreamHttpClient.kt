@@ -71,6 +71,16 @@ object StreamHttpClient {
             SocksLogin.install()
             builder.addInterceptor { chain -> SocksLogin.with(settings) { chain.proceed(chain.request()) } }
         } else {
+            // OkHttp keeps Proxy-Authorization when it follows a redirect. An https
+            // request travels in a tunnel, so the radio server would get the login
+            // and not the proxy. The CONNECT request is separate and unaffected.
+            builder.addNetworkInterceptor { chain ->
+                val request = chain.request()
+                chain.proceed(
+                    if (request.isHttps) request.newBuilder().removeHeader("Proxy-Authorization").build()
+                    else request
+                )
+            }
             builder.proxyAuthenticator { _, response ->
                 when {
                     // The login was already tried and refused.

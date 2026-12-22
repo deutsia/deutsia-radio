@@ -7,6 +7,7 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -17,7 +18,12 @@ import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.net.UnknownHostException
+import java.security.KeyStore
 import java.util.concurrent.CopyOnWriteArrayList
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import kotlin.concurrent.thread
 
 class StreamHttpClientTest {
@@ -67,6 +73,41 @@ class StreamHttpClientTest {
     }
 
     @Test
+    fun `http proxy login does not follow a redirect into a tunnel`() {
+        for (auth in listOf("BASIC" to "Basic realm=\"p\"", "DIGEST" to "Digest realm=\"p\", nonce=\"n\", qop=\"auth\"")) {
+            target.enqueue(MockResponse().setResponseCode(407).addHeader("Proxy-Authenticate", auth.second))
+            target.enqueue(MockResponse().setResponseCode(302).addHeader("Location", "https://cdn.example/live"))
+            withTlsOrigin { origin, proxy, trust ->
+                origin.enqueue(MockResponse().setBody("audio"))
+                val route = custom(proxy.port, "HTTP", "st", "secret", auth.first)
+                assertEquals(200 to "audio", trust(client(route)).fetch("http://radio.example/live"))
+                target.takeRequest()
+                assertNotNull(target.takeRequest().getHeader("Proxy-Authorization"))
+                assertNull(origin.takeRequest().getHeader("Proxy-Authorization"))
+            }
+        }
+    }
+
+    @Test
+    fun `https server cannot ask for the proxy login`() = withTlsOrigin { origin, proxy, trust ->
+        repeat(2) {
+            origin.enqueue(MockResponse().setResponseCode(407).addHeader("Proxy-Authenticate", "Basic realm=\"p\""))
+        }
+        val route = custom(proxy.port, "HTTP", "st", "secret")
+        assertEquals(407, trust(client(route)).fetch("https://cdn.example/live").first)
+        repeat(origin.requestCount) { assertNull(origin.takeRequest().getHeader("Proxy-Authorization")) }
+    }
+
+    @Test
+    fun `https stream still logs in to the proxy itself`() = withTlsOrigin(askForLogin = true) { origin, proxy, trust ->
+        origin.enqueue(MockResponse().setBody("audio"))
+        val route = custom(proxy.port, "HTTP", "st", "secret")
+        assertEquals(200 to "audio", trust(client(route)).fetch("https://cdn.example/live"))
+        assertEquals(listOf(okhttp3.Credentials.basic("st", "secret")), proxy.tunnelLogins)
+        assertNull(origin.takeRequest().getHeader("Proxy-Authorization"))
+    }
+
+    @Test
     fun `blocked route has no client`() {
         assertThrows(IllegalStateException::class.java) {
             client(StreamRoute.Blocked(BlockReason.TOR_NOT_CONNECTED))
@@ -82,6 +123,80 @@ class StreamHttpClientTest {
         assertThrows(UnknownHostException::class.java) { direct.fetch(target.url("/").toString()) }
         assertEquals(1, target.requestCount)
         assertThrows(UnknownHostException::class.java) { direct.dns.lookup("X.I2P.") }
+    }
+
+    private fun withTlsOrigin(
+        askForLogin: Boolean = false,
+        block: (MockWebServer, FakeHttpProxy, (OkHttpClient) -> OkHttpClient) -> Unit
+    ) {
+        val password = "testing".toCharArray()
+        val store = KeyStore.getInstance("PKCS12")
+        javaClass.getResourceAsStream("/cdn.example.p12").use { store.load(it, password) }
+        val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(store, password) }
+        val trusted = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(store) }
+        val tls = SSLContext.getInstance("TLS").apply { init(keys.keyManagers, trusted.trustManagers, null) }
+        val origin = MockWebServer().apply { useHttps(tls.socketFactory, false); start() }
+        try {
+            FakeHttpProxy(origin.port, askForLogin).use { proxy ->
+                block(origin, proxy) {
+                    it.newBuilder()
+                        .sslSocketFactory(tls.socketFactory, trusted.trustManagers[0] as X509TrustManager).build()
+                }
+            }
+        } finally {
+            origin.shutdown()
+        }
+    }
+
+    /** Tunnels CONNECT to [tlsPort], where the proxy cannot see the headers, and hands the rest to [target]. */
+    private inner class FakeHttpProxy(private val tlsPort: Int, private val askForLogin: Boolean) : AutoCloseable {
+        private val server = ServerSocket(0, 5, InetAddress.getByName("127.0.0.1"))
+        val port: Int get() = server.localPort
+        val tunnelLogins = CopyOnWriteArrayList<String>()
+
+        init {
+            thread(isDaemon = true) {
+                while (!server.isClosed) {
+                    val client = try { server.accept() } catch (e: IOException) { break }
+                    thread(isDaemon = true) { try { serve(client) } catch (e: IOException) { client.close() } }
+                }
+            }
+        }
+
+        private fun serve(client: Socket) {
+            val input = client.getInputStream()
+            fun head(): String {
+                val text = StringBuilder()
+                while (!text.endsWith("\r\n\r\n")) {
+                    val c = input.read()
+                    if (c < 0) throw IOException("closed")
+                    text.append(c.toChar())
+                }
+                return text.toString()
+            }
+            var head = head()
+            val tunnel = head.startsWith("CONNECT ")
+            if (tunnel) {
+                fun login() = Regex("(?i)proxy-authorization: (.*)\r").find(head)?.groupValues?.get(1)
+                if (askForLogin && login() == null) {
+                    client.getOutputStream().write(
+                        ("HTTP/1.1 407 Login\r\nProxy-Authenticate: Basic realm=\"p\"\r\n" +
+                            "Content-Length: 0\r\n\r\n").toByteArray()
+                    )
+                    head = head()
+                }
+                login()?.let { tunnelLogins += it }
+                client.getOutputStream().write("HTTP/1.1 200 OK\r\n\r\n".toByteArray())
+            }
+            val upstream = Socket("127.0.0.1", if (tunnel) tlsPort else target.port)
+            if (!tunnel) upstream.getOutputStream().write(head.toByteArray())
+            thread(isDaemon = true) {
+                try { upstream.getInputStream().copyTo(client.getOutputStream()) } catch (e: IOException) { }
+            }
+            input.copyTo(upstream.getOutputStream())
+        }
+
+        override fun close() = server.close()
     }
 
     /** Requires a login, records it and the requested host, and connects everything to [target]. */
