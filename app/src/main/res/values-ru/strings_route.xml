@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Сейчас играет через I2P</string>
     <string name="route_now_proxy">Сейчас играет через прокси</string>
     <string name="route_now_direct">Сейчас играет напрямую, ваш IP виден</string>
+    <string name="route_recording_direct">Запись идёт напрямую, ваш IP виден</string>
+    <string name="route_recording_on">Запись ещё идёт</string>
     <string name="route_others_own">Другие станции идут своим путём</string>
     <string name="route_searches_direct">Поиск подключается напрямую</string>
     <string name="route_proxy_detail">Прокси видит ваш IP, станция нет</string>

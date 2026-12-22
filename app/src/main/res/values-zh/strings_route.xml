@@ -20,6 +20,8 @@
     <string name="route_now_i2p">正在通过 I2P 播放</string>
     <string name="route_now_proxy">正在通过代理播放</string>
     <string name="route_now_direct">正在直接播放，您的 IP 可见</string>
+    <string name="route_recording_direct">正在直接录音，您的 IP 可见</string>
+    <string name="route_recording_on">录音仍在进行</string>
     <string name="route_others_own">其他电台使用各自的线路</string>
     <string name="route_searches_direct">搜索为直接连接</string>
     <string name="route_proxy_detail">代理能看到您的 IP，电台看不到</string>

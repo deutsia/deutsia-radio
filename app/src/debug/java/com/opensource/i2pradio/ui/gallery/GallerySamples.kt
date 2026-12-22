@@ -61,6 +61,15 @@ val stripSamples: List<Triple<String, RouteUiState, Boolean>> = listOf(
     Triple("The station's own proxy is not valid", ownRoutes.copy(now = refused(BlockReason.STATION_PROXY_INVALID)), false)
 )
 
+/** A recording has its own connection, which can differ from the player and from the rule. */
+val recordingSamples: List<Triple<String, RouteUiState, Boolean>> = listOf(
+    Triple("Plays through Tor, records another station directly", throughTor.copy(recording = Way.DIRECT), false),
+    Triple("The rule came later than the recording", rule(ForceFlags(torAll = true)).copy(now = throughTor.now, recording = Way.DIRECT), false),
+    Triple("Nothing plays, a recording runs directly", ownRoutes.copy(recording = Way.DIRECT), false),
+    Triple("Blocked, while a recording runs directly", torMissing.copy(recording = Way.DIRECT), false),
+    Triple("Blocked, while an I2P station is recorded", torMissing.copy(recording = Way.I2P), false)
+)
+
 private fun refused(why: BlockReason) = RouteNow("Low Tide Radio", Way.BLOCKED, Doing.REFUSED, why)
 private fun playing(name: String, way: Way) = ownRoutes.copy(now = RouteNow(name, way, Doing.PLAYING))
 private fun rule(force: ForceFlags) = RouteUiState(RouteInputs(force, torUp, true, myProxy), TorState.CONNECTED)

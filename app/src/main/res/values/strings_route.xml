@@ -24,6 +24,8 @@
     <string name="route_now_i2p">Now playing through I2P</string>
     <string name="route_now_proxy">Now playing through a proxy</string>
     <string name="route_now_direct">Now playing directly, your IP is visible</string>
+    <string name="route_recording_direct">Recording directly, your IP is visible</string>
+    <string name="route_recording_on">A recording is still running</string>
     <string name="route_others_own">Other stations use their own route</string>
     <string name="route_searches_direct">Searches connect directly</string>
     <string name="route_proxy_detail">The proxy sees your IP, the station does not</string>

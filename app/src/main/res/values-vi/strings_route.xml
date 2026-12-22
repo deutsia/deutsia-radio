@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Đang phát qua I2P</string>
     <string name="route_now_proxy">Đang phát qua proxy</string>
     <string name="route_now_direct">Đang phát trực tiếp, IP của bạn bị lộ</string>
+    <string name="route_recording_direct">Đang ghi trực tiếp, IP của bạn bị lộ</string>
+    <string name="route_recording_on">Một bản ghi vẫn đang chạy</string>
     <string name="route_others_own">Các đài khác dùng tuyến riêng</string>
     <string name="route_searches_direct">Tìm kiếm kết nối trực tiếp</string>
     <string name="route_proxy_detail">Proxy thấy IP của bạn, đài thì không</string>

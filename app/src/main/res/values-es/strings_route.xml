@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Sonando por I2P</string>
     <string name="route_now_proxy">Sonando por un proxy</string>
     <string name="route_now_direct">Sonando directamente, tu IP es visible</string>
+    <string name="route_recording_direct">Grabando directamente, tu IP es visible</string>
+    <string name="route_recording_on">Todavía hay una grabación en curso</string>
     <string name="route_others_own">Las demás emisoras usan su propia ruta</string>
     <string name="route_searches_direct">Las búsquedas se conectan directamente</string>
     <string name="route_proxy_detail">El proxy ve tu IP, la emisora no</string>

@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Lecture par I2P</string>
     <string name="route_now_proxy">Lecture par un proxy</string>
     <string name="route_now_direct">Lecture directe, votre IP est visible</string>
+    <string name="route_recording_direct">Enregistrement direct, votre IP est visible</string>
+    <string name="route_recording_on">Un enregistrement est encore en cours</string>
     <string name="route_others_own">Les autres stations suivent leur propre route</string>
     <string name="route_searches_direct">Les recherches se connectent directement</string>
     <string name="route_proxy_detail">Le proxy voit votre IP, la station non</string>

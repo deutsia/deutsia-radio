@@ -91,6 +91,7 @@ import com.opensource.i2pradio.recording.StreamKind
 import com.opensource.i2pradio.recording.StreamRecorder
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.RecordingEnd
 import com.opensource.i2pradio.ui.state.ServiceReading
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.QueueNavigator
@@ -263,6 +264,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // wrong since. currentStationId is already the next station while a skip is on its way.
     private var requestedStation: RadioStation? = null
     private var failure: ServiceReading.Failure? = null
+    private var lastRecording: RecordingEnd? = null
 
     private var currentStationName: String = "Unknown Station"
     // Id of the station currently playing, used to find its neighbours in the
@@ -322,6 +324,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val BROADCAST_STREAM_INFO_CHANGED = "com.opensource.i2pradio.STREAM_INFO_CHANGED"
         const val BROADCAST_PLAYBACK_STATE_CHANGED = "com.opensource.i2pradio.PLAYBACK_STATE_CHANGED"
         const val BROADCAST_CURRENT_STATION_CHANGED = "com.opensource.i2pradio.CURRENT_STATION_CHANGED"
+        // It started, lost its stream, found it again or switched to another station.
+        const val BROADCAST_RECORDING_PROGRESS = "com.opensource.i2pradio.RECORDING_PROGRESS"
         const val BROADCAST_RECORDING_ERROR = "com.opensource.i2pradio.RECORDING_ERROR"
         const val BROADCAST_RECORDING_COMPLETE = "com.opensource.i2pradio.RECORDING_COMPLETE"
         const val EXTRA_METADATA = "metadata"
@@ -707,7 +711,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L),
             station = StationRoute(streamUrl, proxyType, proxy),
             hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false),
-            codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
+            codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: "",
+            stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
         )
         // After a skip both the service and an open screen ask for the same station.
         if (session.source.stationId == source.stationId && session.source.station.connectsLike(source.station)) return
@@ -788,13 +793,19 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun startRecording(intent: Intent) {
         val id = intent.getLongExtra(EXTRA_RECORDING_ID, 0L).takeIf { it > 0L } ?: RecordingSession.newId()
+        val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
+        fun refuse(messageId: Int) {
+            val error = RecordingError(messageId)
+            lastRecording = RecordingEnd(id, stationName, error = error)
+            broadcastRecordingError(id, error)
+        }
         if (isRecording) {
-            broadcastRecordingError(id, RecordingError(R.string.recording_error_already_running))
+            refuse(R.string.recording_error_already_running)
             return
         }
         // A paused live stream is disconnected, and a recording ends when playback does.
         val streamUrl = currentStreamUrl?.takeUnless { isLiveStream && isPaused() } ?: run {
-            broadcastRecordingError(id, RecordingError(R.string.recording_error_no_stream))
+            refuse(R.string.recording_error_no_stream)
             return
         }
         val source = RecordingSource(
@@ -803,15 +814,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             hlsHint = currentHlsHint,
             codecHint = currentCodecHint,
             url = streamUrl,
-            kind = if (currentUrlIsResolved) streamKind(streamUrl, currentHlsHint) else null
+            kind = if (currentUrlIsResolved) streamKind(streamUrl, currentHlsHint) else null,
+            stationName = stationName
         )
         if (decideRecordingRoute(source) is StreamRoute.Blocked) {
-            broadcastRecordingError(id, RecordingError(R.string.recording_error_proxy_blocked))
+            refuse(R.string.recording_error_proxy_blocked)
             return
         }
-        val stationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: "Unknown Station"
-        val session = RecordingSession(id, stationName, source)
+        val session = RecordingSession(id, stationName, source) { handler.post { broadcastRecordingProgress() } }
         recording = session
+        broadcastRecordingProgress()
         android.util.Log.d("RadioService", "Starting recording ${session.id}")
 
         val name = stationName.replace(Regex("[^a-zA-Z0-9\\s]"), "").replace(Regex("\\s+"), "_")
@@ -838,6 +850,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun onRecordingEnded(session: RecordingSession, result: RecordingResult) {
         android.util.Log.d("RadioService", "Recording ${session.id} ended with ${result.files.size} file(s)")
         if (recording === session) recording = null
+        lastRecording = RecordingEnd(
+            session.id, session.source.stationName, session.recordedMillis(), result.files, result.error
+        )
         result.error?.let { broadcastRecordingError(session.id, it) }
         if (result.files.isNotEmpty()) broadcastRecordingComplete(session.id, result.files)
         refreshPlayingNotification()
@@ -886,6 +901,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
         }
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
+    }
+
+    private fun broadcastRecordingProgress() {
+        LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(BROADCAST_RECORDING_PROGRESS))
     }
 
     private fun broadcastRecordingComplete(recordingId: Long, files: List<SavedRecording>) {
@@ -989,8 +1008,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /** Returns at once. [onRecordingEnded] follows when the files are finished. */
     private fun stopRecording() {
-        recording?.stop()
+        recording?.stop() ?: return
         recording = null
+        broadcastRecordingProgress()
     }
 
     private fun refreshPlayingNotification() {
@@ -1721,8 +1741,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         reconnectLocks.release()
     }
 
-    private fun giveUpReconnecting() =
+    private fun giveUpReconnecting() {
+        // The last answer of the server says more than that nobody got through.
+        val refusal = failure?.takeIf { refusalsInARow > 0 && it.type in HttpFailure.errorTypes }
         failBeforeStart(ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed)
+        if (refusal != null) failure = refusal
+    }
 
     private fun scheduleReconnect(
         notificationText: Int = R.string.notification_reconnecting,
@@ -2326,7 +2350,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         bitrate = currentBitrate,
         codec = currentCodec,
         sleepEndsAt = sleepTimerEndTime,
-        playingSince = playbackStartTimeMillis
+        playingSince = playbackStartTimeMillis,
+        recording = recording?.let {
+            ServiceReading.Recording(it.id, it.source.stationId, it.source.stationName, it.source.station.url, it.progress)
+        },
+        lastRecording = lastRecording
     )
 
     /**

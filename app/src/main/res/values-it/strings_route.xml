@@ -20,6 +20,8 @@
     <string name="route_now_i2p">In riproduzione tramite I2P</string>
     <string name="route_now_proxy">In riproduzione tramite un proxy</string>
     <string name="route_now_direct">In riproduzione diretta, il tuo IP è visibile</string>
+    <string name="route_recording_direct">Registrazione diretta, il tuo IP è visibile</string>
+    <string name="route_recording_on">Una registrazione è ancora in corso</string>
     <string name="route_others_own">Le altre stazioni usano il proprio percorso</string>
     <string name="route_searches_direct">Le ricerche si connettono direttamente</string>
     <string name="route_proxy_detail">Il proxy vede il tuo IP, la stazione no</string>

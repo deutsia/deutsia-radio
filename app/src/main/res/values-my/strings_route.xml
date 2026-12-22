@@ -20,6 +20,8 @@
     <string name="route_now_i2p">ယခု I2P မှတဆင့် ဖွင့်နေသည်</string>
     <string name="route_now_proxy">ယခု ပရောက်စီမှတဆင့် ဖွင့်နေသည်</string>
     <string name="route_now_direct">ယခု တိုက်ရိုက် ဖွင့်နေသည်၊ သင့် IP ကို မြင်ရသည်</string>
+    <string name="route_recording_direct">ယခု တိုက်ရိုက် အသံဖမ်းနေသည်၊ သင့် IP ကို မြင်ရသည်</string>
+    <string name="route_recording_on">အသံဖမ်းခြင်း ဆက်လက်လုပ်ဆောင်နေသည်</string>
     <string name="route_others_own">အခြားဌာနများက ကိုယ်ပိုင်လမ်းကြောင်း သုံးသည်</string>
     <string name="route_searches_direct">ရှာဖွေမှုများ တိုက်ရိုက် ချိတ်ဆက်သည်</string>
     <string name="route_proxy_detail">ပရောက်စီက သင့် IP ကို မြင်ရပြီး ဌာနက မမြင်ရပါ</string>

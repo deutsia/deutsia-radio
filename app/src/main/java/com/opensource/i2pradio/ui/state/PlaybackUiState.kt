@@ -6,6 +6,10 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.recording.RecordingError
+import com.opensource.i2pradio.recording.RecordingPhase
+import com.opensource.i2pradio.recording.RecordingProgress
+import com.opensource.i2pradio.recording.SavedRecording
 
 enum class Phase {
     /** No station was ever chosen. */
@@ -66,15 +70,49 @@ internal data class ServiceReading(
     val codec: String? = null,
     val sleepEndsAt: Long = 0,
     /** Wall clock. 0 once the connection is gone, but not while it only ran dry. */
-    val playingSince: Long = 0
+    val playingSince: Long = 0,
+    val recording: Recording? = null,
+    val lastRecording: RecordingEnd? = null
 ) {
     data class Failure(val type: String, val codec: String? = null, val at: Long = 0)
+    data class Recording(
+        val id: Long, val stationId: Long, val stationName: String, val stationUrl: String, val progress: RecordingProgress
+    )
 }
 
-/**
- * All that the screens know about the radio. Recording is not in here yet: only the
- * RadioViewModel knows about it, until the service reports it itself.
- */
+/** The running recording. It has its own connection and can be of another station than the player. */
+@Immutable
+data class RecordingUiState(
+    val id: Long,
+    val stationName: String,
+    /** Whether it is of the station in [PlaybackUiState.station]. */
+    val ofThisStation: Boolean,
+    val phase: RecordingPhase,
+    /** Why it waits, if a route is missing. */
+    val waitsFor: BlockReason? = null,
+    /** While waiting. Null if that is not known. */
+    val goesOnInSameFile: Boolean? = null,
+    /** How it is connected. Null when it is not. */
+    val way: Way? = null,
+    private val lengthBefore: Long = 0,
+    private val since: Long = 0
+) {
+    /** Without the gaps, so it stands still while it waits. [now] is the wall clock. */
+    fun lengthAt(now: Long): Long =
+        if (phase == RecordingPhase.RECORDING) lengthBefore + (now - since).coerceAtLeast(0) else lengthBefore
+}
+
+/** How a recording ended, or that it was refused. With files and an [error] it was cut short. */
+@Immutable
+data class RecordingEnd(
+    val id: Long,
+    val stationName: String,
+    val lengthMillis: Long = 0,
+    val files: List<SavedRecording> = emptyList(),
+    val error: RecordingError? = null
+)
+
+/** All that the screens know about the radio. */
 @Immutable
 data class PlaybackUiState(
     val station: RadioStation? = null,
@@ -100,7 +138,11 @@ data class PlaybackUiState(
     val error: PlaybackError? = null,
     val badCodec: String? = null,
     /** When [error] came, wall clock. */
-    val failedAt: Long = 0
+    val failedAt: Long = 0,
+    /** Null as soon as the user stops it, although its file may not be finished then. */
+    val recording: RecordingUiState? = null,
+    /** The last one that ended. A screen that shows it as a message must remember its id. */
+    val lastRecording: RecordingEnd? = null
 ) {
     /**
      * The state after the service, null if there is none, and the [stored] station were looked at
@@ -136,24 +178,27 @@ data class PlaybackUiState(
             song = service?.song?.ifBlank { null },
             bitrate = service?.bitrate ?: 0,
             codec = service?.codec?.takeUnless { it.isBlank() || it == "Unknown" },
-            reconnectTry = if (next == Phase.RECONNECTING) service?.reconnectTry ?: 0 else 0,
+            reconnectTry = if (next == Phase.RECONNECTING) (service?.reconnectTry ?: 0).coerceAtLeast(1) else 0,
             waitsForSystem = next == Phase.PAUSED && service?.waitingForFocus == true,
             playingSince = service?.playingSince?.takeIf { it > 0 && next.onAir },
             sleepEndsAt = service?.sleepEndsAt?.takeIf { it > 0 },
             error = error,
             badCodec = busy?.failure?.codec,
-            failedAt = busy?.failure?.at ?: 0
+            failedAt = busy?.failure?.at ?: 0,
+            // Also without a player: a recording can outlast it.
+            recording = service?.recording?.let { it.shownBeside(station) },
+            lastRecording = service?.lastRecording ?: lastRecording
         )
     }
 
     /**
      * What the route strip needs. A refusal ends when its reason does, not only at the next start:
      * when [decide] finds a way again, or, if nothing answered at Tor's port, when Tor connected
-     * after that. [torSince] is [com.opensource.i2pradio.tor.TorManager.connectedSince].
+     * after that. The same goes for a stream that is lost and waits for its route. [torSince] is [com.opensource.i2pradio.tor.TorManager.connectedSince].
      */
     internal fun routeNow(torSince: Long = 0, decide: (RadioStation) -> StreamRoute): RouteNow? = station?.let {
         val route = if (way == null) decide(it) else null
-        val refusal = if (phase != Phase.BLOCKED) null else when {
+        val refusal = if (phase != Phase.BLOCKED && phase != Phase.RECONNECTING) null else when {
             route is StreamRoute.Blocked -> route.reason
             error == PlaybackError.TOR_NOT_CONNECTED && route?.way == Way.TOR && torSince <= failedAt ->
                 BlockReason.TOR_NOT_CONNECTED
@@ -161,13 +206,26 @@ data class PlaybackUiState(
         }
         val doing = when {
             phase.onAir -> Doing.PLAYING
-            phase.connecting -> Doing.CONNECTING
             refusal != null -> Doing.REFUSED
+            phase.connecting -> Doing.CONNECTING
             else -> Doing.NOTHING
         }
         RouteNow(it.name, if (refusal != null) Way.BLOCKED else way ?: route!!.way, doing, refusal)
     }
 }
+
+private fun ServiceReading.Recording.shownBeside(station: RadioStation?) = RecordingUiState(
+    id = id,
+    stationName = stationName,
+    ofThisStation = station != null &&
+        if (stationId > 0 && station.id > 0) stationId == station.id else stationUrl == station.streamUrl,
+    phase = progress.phase,
+    waitsFor = progress.waitsFor,
+    goesOnInSameFile = progress.goesOnInSameFile,
+    way = progress.route?.way,
+    lengthBefore = progress.lengthMillis,
+    since = progress.since
+)
 
 /** A saved station keeps its id when it is edited. One from a directory may not have one yet. */
 private fun RadioStation.isSameAs(other: RadioStation) =

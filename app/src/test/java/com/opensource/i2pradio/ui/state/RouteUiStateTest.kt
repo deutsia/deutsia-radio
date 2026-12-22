@@ -140,6 +140,33 @@ class RouteUiStateTest {
     }
 
     @Test
+    fun aRecordingOnAnotherRouteIsNeverHiddenByTheRule() {
+        val ways = listOf(TOR, I2P, PROXY, DIRECT)
+        for (rule in AppRule.entries) for (tor in TorState.entries) for (doing in Doing.entries) for (way in ways) for (recording in ways) {
+            val what = "$rule $tor $doing $way, recording $recording"
+            val strip = state(rule, tor == TorState.CONNECTED, RouteNow("S", way, doing), tor).copy(recording = recording).strip()
+            if (strip.look == StripLook.PROTECTED) assertTrue(what, rule.covers(recording) && recording.hides)
+            assertNotEquals(what, R.string.route_nothing_sent, strip.detail?.id)
+            if (recording == DIRECT) {
+                val said = listOf(strip.title.id, strip.detail?.id)
+                assertTrue(what, said.any { it == R.string.route_recording_direct || it == R.string.route_direct || it == R.string.route_now_direct })
+                assertEquals(what, false, strip.folds)
+            }
+        }
+    }
+
+    @Test
+    fun aRecordingOnTheRouteOfTheRuleChangesNothing() {
+        val now = RouteNow("S", TOR, Doing.PLAYING)
+        for (rule in listOf(AppRule.NONE, AppRule.TOR, AppRule.TOR_AND_I2P)) {
+            assertEquals(state(rule, true, now).strip(), state(rule, true, now).copy(recording = TOR).strip())
+        }
+        // The usual case: the station that plays is also recorded.
+        val direct = state(AppRule.NONE, true, RouteNow("S", DIRECT, Doing.PLAYING))
+        assertEquals(direct.strip(), direct.copy(recording = DIRECT).strip())
+    }
+
+    @Test
     fun nothingWasSentIsNotSaidWhileSomethingPlays() {
         val playing = state(AppRule.TOR_AND_I2P, torUp = false, RouteNow("S", I2P, Doing.PLAYING)).strip()
         assertEquals(StripLook.BLOCKED, playing.look)

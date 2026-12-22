@@ -5,6 +5,12 @@ import com.opensource.i2pradio.RadioService
 /** What to tell the user when a server answers a stream request with an error. */
 object HttpFailure {
 
+    /** What [errorType] can answer. */
+    val errorTypes = setOf(
+        RadioService.ERROR_TYPE_STATION_AUTH_REQUIRED, RadioService.ERROR_TYPE_STATION_GEOBLOCKED,
+        RadioService.ERROR_TYPE_STATION_GONE, RadioService.ERROR_TYPE_STREAM_FAILED
+    )
+
     /**
      * The [RadioService] error type to show, or null to show nothing (yet).
      *

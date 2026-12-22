@@ -21,8 +21,8 @@ import com.opensource.i2pradio.ui.theme.Scheme
  * The shared parts with invented stations, to hold them against the mockups. Except for "live"
  * it neither reads nor changes anything of the app, and it never uses the network.
  *
- * adb shell am start -n com.opensource.i2pradio/.ui.gallery.GalleryActivity
- *   --es section library|strips|parts|choices|filter|live
+ * adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.gallery.GalleryActivity
+ *   --es section library|strips|parts|choices|filter|recording|live
  *   --es scheme classic|blue|peach|green|purple|orange --es mode light|dark|black --ez wallpaper true
  */
 class GalleryActivity : ComponentActivity() {

@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Зараз грає через I2P</string>
     <string name="route_now_proxy">Зараз грає через проксі</string>
     <string name="route_now_direct">Зараз грає напряму, вашу IP видно</string>
+    <string name="route_recording_direct">Запис іде напряму, вашу IP видно</string>
+    <string name="route_recording_on">Запис ще триває</string>
     <string name="route_others_own">Інші станції йдуть своїм шляхом</string>
     <string name="route_searches_direct">Пошук підключається напряму</string>
     <string name="route_proxy_detail">Проксі бачить вашу IP, станція ні</string>

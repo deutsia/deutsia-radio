@@ -85,7 +85,9 @@ data class RouteUiState(
     val inputs: RouteInputs = RouteInputs(),
     val tor: TorState = TorState.STOPPED,
     /** Null while no station is chosen. */
-    val now: RouteNow? = null
+    val now: RouteNow? = null,
+    /** How a recording is connected. It can keep the route from before a rule was chosen. */
+    val recording: Way? = null
 ) {
     val rule = AppRule.of(inputs.force)
 
@@ -119,25 +121,34 @@ data class RouteUiState(
         val way = now?.way
         val playing = now?.takeIf { it.doing == Doing.PLAYING }
         val searches = if (browsing && directory == Way.DIRECT) Say(R.string.route_searches_direct) else null
+        val exposed = if (recording == Way.DIRECT) Say(R.string.route_recording_direct) else searches
+        // What goes on although new streams are blocked, the most visible first.
+        val running = when {
+            playing == null || recording == Way.DIRECT && playing.way != Way.DIRECT ->
+                recording?.let { exposed ?: Say(R.string.route_recording_on) }
+            else -> nowPlaying(playing)
+        }
 
         // What stops the whole app comes first, then the one station.
         when ((directoryRoute as? StreamRoute.Blocked)?.reason) {
             BlockReason.TOR_NOT_CONNECTED -> return torMissing(
-                if (playing == null) R.string.route_tor_required else R.string.route_tor_required_others,
-                playing?.let(::nowPlaying)
+                if (running == null) R.string.route_tor_required else R.string.route_tor_required_others, running
             )
             null -> Unit
             else -> return blocked(
-                if (playing == null) R.string.route_proxy_required else R.string.route_proxy_required_others,
-                playing?.let(::nowPlaying) ?: Say(R.string.route_nothing_sent), StripAction.SET_UP_PROXY
+                if (running == null) R.string.route_proxy_required else R.string.route_proxy_required_others,
+                running ?: Say(R.string.route_nothing_sent), StripAction.SET_UP_PROXY
             )
         }
         if (doing == Doing.REFUSED) return when (now?.refusal) {
             // Nothing answered at Tor's port, whatever TorManager still believes.
             BlockReason.TOR_NOT_CONNECTED ->
-                if (directory == Way.TOR) torMissing(R.string.route_tor_required) else torMissing(R.string.route_tor_failed, searches)
+                if (directory == Way.TOR) torMissing(
+                    if (running == null) R.string.route_tor_required else R.string.route_tor_required_others, running
+                )
+                else torMissing(R.string.route_tor_failed, exposed ?: running)
             // Not "Nothing was sent": without a rule the station's logo may have been loaded.
-            else -> blocked(R.string.route_station_invalid, searches, StripAction.EDIT_STATION)
+            else -> blocked(R.string.route_station_invalid, exposed, StripAction.EDIT_STATION)
         }
         if (doing == Doing.CONNECTING && way?.works == true) return RouteStrip(
             StripLook.CONNECTING, RouteSign.CONNECTING,
@@ -149,30 +160,33 @@ data class RouteUiState(
                     else -> R.string.route_connecting_direct
                 }
             ),
-            searches ?: Say(R.string.route_connecting_detail)
+            exposed ?: Say(R.string.route_connecting_detail)
         )
 
-        // A rule that was chosen while a station plays another way does not protect it yet.
-        val ruled = rule != AppRule.NONE && (playing == null || rule.covers(playing.way))
+        // A rule that was chosen while something runs another way does not protect it yet.
+        val ruled = rule != AppRule.NONE && listOfNotNull(playing?.way, recording).all(rule::covers)
         if (ruled) return ruleStrip()
 
         if (playing != null) {
-            val others = searches ?: Say(R.string.route_others_own)
+            val others = exposed ?: Say(R.string.route_others_own)
             return when (playing.way) {
                 Way.TOR, Way.I2P -> RouteStrip(StripLook.QUIET, playing.way.sign, nowPlaying(playing), others, signHides = true)
-                Way.PROXY -> RouteStrip(StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing), searches ?: Say(R.string.route_proxy_detail))
+                Way.PROXY -> RouteStrip(StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing), exposed ?: Say(R.string.route_proxy_detail))
                 else -> RouteStrip(
                     StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_direct),
                     searches ?: Say(R.string.route_direct_detail, playing.station)
                 )
             }
         }
+        if (recording == Way.DIRECT) return RouteStrip(
+            StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_recording_direct), Say(R.string.route_nothing_playing)
+        )
         // Without a rule Tor stations then try the usual port of any Tor app.
         if (tor == TorState.ERROR && inputs.torIntegrationEnabled) return RouteStrip(
-            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_tor_failed), searches ?: Say(R.string.route_tor_failed_detail)
+            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_tor_failed), exposed ?: Say(R.string.route_tor_failed_detail)
         )
         return RouteStrip(
-            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_own), searches ?: Say(R.string.route_nothing_playing)
+            StripLook.QUIET, RouteSign.OWN, Say(R.string.route_own), exposed ?: running ?: Say(R.string.route_nothing_playing)
         )
     }
 
@@ -245,5 +259,6 @@ data class RouteStrip(
     val signHides: Boolean = false
 ) {
     /** Whether the second line may fold away while a list scrolls. */
-    val folds get() = look == StripLook.QUIET && detail?.id != R.string.route_searches_direct
+    val folds get() = look == StripLook.QUIET &&
+        detail?.id != R.string.route_searches_direct && detail?.id != R.string.route_recording_direct
 }

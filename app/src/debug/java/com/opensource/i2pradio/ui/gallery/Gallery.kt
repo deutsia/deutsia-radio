@@ -69,6 +69,7 @@ fun Gallery(section: String, onSection: (String) -> Unit) = Column(
         "strips" -> Strips()
         "parts" -> Parts()
         "choices" -> Choices()
+        "recording" -> Strips(recordingSamples)
         "live" -> Live()
         "blocked" -> Library(torMissing)
         "filter" -> {
@@ -78,7 +79,7 @@ fun Gallery(section: String, onSection: (String) -> Unit) = Column(
         else -> Library(throughTor)
     }
     Row(Modifier.horizontalScroll(rememberScrollState()).padding(12.dp), Arrangement.spacedBy(8.dp)) {
-        listOf("library", "blocked", "strips", "parts", "choices", "filter", "live").forEach {
+        listOf("library", "blocked", "strips", "parts", "choices", "filter", "recording", "live").forEach {
             ChoiceChip(it, it == section, { onSection(it) })
         }
     }
@@ -116,8 +117,8 @@ private fun Library(route: RouteUiState) {
 }
 
 @Composable
-private fun Strips() = Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
-    stripSamples.forEach { (name, state, browsing) ->
+private fun Strips(samples: List<Triple<String, RouteUiState, Boolean>> = stripSamples) = Column(Modifier.padding(horizontal = 12.dp), Arrangement.spacedBy(6.dp)) {
+    samples.forEach { (name, state, browsing) ->
         RadioText(name, Modifier.padding(top = 8.dp, start = 4.dp), RadioType.meta, RadioTheme.colors.ink2)
         RouteStripBar(state.strip(browsing), {}, {})
     }
@@ -224,6 +225,7 @@ private fun Live() = Page {
     RadioText("Phase ${playback.phase}, way ${playback.way}, error ${playback.error}")
     RadioText("Song ${playback.artist} / ${playback.title} / ${playback.song}")
     RadioText("Codec ${playback.codec}, ${playback.bitrate} bit/s, since ${playback.playingSince}, sleep ${playback.sleepEndsAt}")
+    RadioText("Recording ${playback.recording}, last ${playback.lastRecording}")
     RadioText("Rule ${route.rule}, Tor ${route.tor}, directories ${route.directory}")
 }
 

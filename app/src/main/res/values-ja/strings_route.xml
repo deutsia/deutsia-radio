@@ -20,6 +20,8 @@
     <string name="route_now_i2p">I2P 経由で再生中</string>
     <string name="route_now_proxy">プロキシ経由で再生中</string>
     <string name="route_now_direct">直接再生中、IP アドレスが見えます</string>
+    <string name="route_recording_direct">直接録音中、IP アドレスが見えます</string>
+    <string name="route_recording_on">録音はまだ続いています</string>
     <string name="route_others_own">他の放送局はそれぞれの経路を使います</string>
     <string name="route_searches_direct">検索は直接接続します</string>
     <string name="route_proxy_detail">プロキシには IP が見え、放送局には見えません</string>

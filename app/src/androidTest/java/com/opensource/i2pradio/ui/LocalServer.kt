@@ -53,6 +53,39 @@ class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
             }
         }
 
+        /** [seconds] of silence as MP3, after which the station hangs up. */
+        fun shortRadio(seconds: Int) = LocalServer {
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n".toByteArray())
+            // 128 kbit/s at 44100 Hz. A frame of zeros after the header is silent.
+            val frame = ByteArray(417)
+            byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0).copyInto(frame)
+            repeat(seconds * 44_100 / 1152) { out.write(frame) }
+        }
+
+        /** An MP3 station that hangs up on the first listener and lets nobody in until [open]. */
+        fun droppingRadio(open: () -> Boolean): LocalServer {
+            val listeners = AtomicInteger()
+            return LocalServer {
+                val out = it.getOutputStream()
+                val first = listeners.getAndIncrement() == 0
+                if (!first && !open()) {
+                    out.write("HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+                    return@LocalServer
+                }
+                out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n".toByteArray())
+                // The recorder does not look into it.
+                repeat(if (first) 5 else Int.MAX_VALUE) {
+                    out.write(ByteArray(2_000))
+                    Thread.sleep(200)
+                }
+            }
+        }
+
+        fun status(code: Int) = LocalServer {
+            it.getOutputStream().write("HTTP/1.1 $code No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
+        }
+
         /** 8000 samples of 16 bits a second, one channel, and a length that is never reached. */
         private val WAV: ByteArray = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
             .put("RIFF".toByteArray()).putInt(Int.MAX_VALUE).put("WAVEfmt ".toByteArray())

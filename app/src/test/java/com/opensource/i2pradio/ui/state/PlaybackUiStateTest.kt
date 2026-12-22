@@ -13,6 +13,8 @@ import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.recording.RecordingPhase
+import com.opensource.i2pradio.recording.RecordingProgress
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -157,6 +159,72 @@ class PlaybackUiStateTest {
             assertEquals(Doing.REFUSED, doing(error, blocked(BlockReason.STATION_PROXY_INVALID)).doing)
             assertEquals(Doing.NOTHING, doing(error, tor).doing)
         }
+    }
+
+    @Test
+    fun aLostStreamThatWaitsForItsRouteIsRefusedAndStillTried() {
+        fun lost(error: PlaybackError?, route: StreamRoute? = null) = PlaybackUiState().after(
+            ServiceReading(
+                STATE_BUFFERING, reconnecting = true, reconnectTry = 2, route = route,
+                failure = error?.let { ServiceReading.Failure(it.type, at = 100) }
+            ), one
+        )
+        val blocked = StreamRoute.Blocked(BlockReason.TOR_NOT_CONNECTED)
+        val waiting = lost(PlaybackError.TOR_NOT_CONNECTED)
+        assertEquals(Phase.RECONNECTING, waiting.phase)
+        assertTrue("Stop ends it", waiting.phase.active)
+        assertEquals(RouteNow("One", Way.BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED), waiting.routeNow { blocked })
+        assertEquals("Tor is back", RouteNow("One", Way.TOR, Doing.CONNECTING), waiting.routeNow(torSince = 200) { tor })
+        assertEquals(Doing.CONNECTING, lost(null).routeNow { direct }?.doing)
+        assertEquals("It is connecting", Doing.CONNECTING, lost(PlaybackError.TOR_NOT_CONNECTED, tor).routeNow { blocked }?.doing)
+    }
+
+    @Test
+    fun aReconnectIsAtLeastTheFirstTry() {
+        // A network that came back starts the count again.
+        assertEquals(1, PlaybackUiState().after(ServiceReading(STATE_BUFFERING, reconnecting = true), one).reconnectTry)
+    }
+
+    private fun recording(station: RadioStation, progress: RecordingProgress = RecordingProgress()) =
+        ServiceReading.Recording(77, station.id, station.name, station.streamUrl, progress)
+
+    @Test
+    fun aRecordingKnowsWhetherItIsOfTheStationThatPlays() {
+        fun of(recorded: RadioStation, playing: RadioStation) = PlaybackUiState()
+            .after(ServiceReading(STATE_PLAYING, playing, recording = recording(recorded)), playing).recording!!
+        assertTrue(of(one, one).ofThisStation)
+        assertEquals(false, of(one, two).ofThisStation)
+        assertEquals("One", of(one, two).stationName)
+        // From a directory, without an id.
+        assertTrue(of(one.copy(id = 0), one).ofThisStation)
+        assertEquals(false, of(one.copy(id = -1), two.copy(id = 0)).ofThisStation)
+    }
+
+    @Test
+    fun aRecordingCountsOnlyWhileItReceives() {
+        fun shown(progress: RecordingProgress) =
+            PlaybackUiState().after(ServiceReading(STATE_PLAYING, one, recording = recording(one, progress)), one).recording!!
+        val running = shown(RecordingProgress(RecordingPhase.RECORDING, lengthMillis = 5_000, since = 100_000, route = direct))
+        assertEquals(7_000, running.lengthAt(102_000))
+        assertEquals("The clock was set back", 5_000, running.lengthAt(90_000))
+        assertEquals(Way.DIRECT, running.way)
+        val waiting = shown(RecordingProgress(RecordingPhase.WAITING, 207_000, 100_000, BlockReason.TOR_NOT_CONNECTED, true))
+        assertEquals(207_000, waiting.lengthAt(900_000))
+        assertEquals(BlockReason.TOR_NOT_CONNECTED, waiting.waitsFor)
+        assertEquals(true, waiting.goesOnInSameFile)
+        assertNull(waiting.way)
+    }
+
+    @Test
+    fun howTheLastRecordingEndedOutlivesTheService() {
+        val end = RecordingEnd(77, "One", 3_000)
+        val state = PlaybackUiState().after(ServiceReading(STATE_STOPPED, recording = recording(one), lastRecording = end), one)
+        assertEquals("It can outlast the player", 77L, state.recording?.id)
+        assertEquals(end, state.lastRecording)
+        val gone = state.after(null, one)
+        assertNull(gone.recording)
+        assertEquals(end, gone.lastRecording)
+        assertEquals(end, gone.after(ServiceReading(STATE_NONE), one).lastRecording)
     }
 
     @Test

@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.ui.state
 
 import android.content.Intent
+import android.provider.MediaStore
 import androidx.core.content.ContextCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,6 +12,7 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -25,9 +27,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicBoolean
 
 /** The two flows in front of the real service, with a radio station on this device. */
 class RadioStatesTest {
@@ -38,6 +42,7 @@ class RadioStatesTest {
     private val stationBefore = PreferencesHelper.getCurrentStation(context)
     private val portCheckBefore = TorManager.isPortOpen
     private val forceTorBefore = PreferencesHelper.isForceTorAll(context)
+    private val reconnectBefore = PreferencesHelper.isAutoReconnectEnabled(context)
     private lateinit var screen: ActivityScenario<GalleryActivity>
 
     @Before
@@ -52,6 +57,7 @@ class RadioStatesTest {
     fun tearDown() {
         send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP))
         PreferencesHelper.setForceTorAll(context, forceTorBefore)
+        PreferencesHelper.setAutoReconnectEnabled(context, reconnectBefore)
         TorManager.isPortOpen = portCheckBefore
         PreferencesHelper.saveCurrentStation(context, stationBefore)
         screen.close()
@@ -198,6 +204,90 @@ class RadioStatesTest {
         val route = states.route.wait("The direct route") { it.now?.doing == Doing.PLAYING }
         assertEquals(listOf(station.name), route.strip().detail?.args)
         log.cancel()
+    }
+
+    @Test
+    fun aLostStreamThatARuleHoldsBackSaysBlockedAndSendsNothing() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        PreferencesHelper.setAutoReconnectEnabled(context, true)
+        LocalServer.shortRadio(seconds = 4).use { short ->
+            val lost = station.copy(streamUrl = "${short.url}/live.mp3", codecHint = "MP3")
+            PreferencesHelper.saveCurrentStation(context, lost)
+            val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+            send(PlayIntentFactory.play(context, lost))
+            states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+            PreferencesHelper.setForceTorAll(context, true)
+            val visits = short.visits.get()
+            states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }
+            assertEquals(Phase.RECONNECTING, states.playback.value.phase)
+            assertEquals(PlaybackError.TOR_NOT_CONNECTED, states.playback.value.error)
+            assertEquals(StripLook.BLOCKED, states.route.value.strip().look)
+            delay(3_000)
+            assertEquals(visits, short.visits.get())
+            log.cancel()
+        }
+    }
+
+    @Test
+    fun theAnswerOfTheServerOutlivesGivingUp() = runBlocking(Dispatchers.Default) {
+        PreferencesHelper.setAutoReconnectEnabled(context, false)
+        LocalServer.status(404).use { gone ->
+            val station = station.copy(streamUrl = "${gone.url}/live.wav", codecHint = "MP3")
+            PreferencesHelper.saveCurrentStation(context, station)
+            val log = launch(Dispatchers.Main.immediate) { states.playback.collect {} }
+            send(PlayIntentFactory.play(context, station))
+            assertEquals(PlaybackError.GONE, states.playback.wait("Failed") { it.phase == Phase.FAILED }.error)
+            log.cancel()
+        }
+    }
+
+    @Test
+    fun aRecordingWaitsGoesOnAndIsSaved() = runBlocking(Dispatchers.Default) {
+        val open = AtomicBoolean()
+        LocalServer.droppingRadio(open::get).use { dropping ->
+            val other = station.copy(id = 4712, name = "Recording test", streamUrl = "${dropping.url}/live.mp3", codecHint = "MP3")
+            val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+            send(PlayIntentFactory.play(context, station))
+            states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+            val before = states.playback.value.lastRecording?.id
+            send(
+                Intent(context, RadioService::class.java).setAction(RadioService.ACTION_START_RECORDING)
+                    .putExtra(PlayIntentFactory.STATION_NAME, "Recording test")
+            )
+            val own = states.playback.wait("Recording") { it.recording?.phase == RecordingPhase.RECORDING }.recording!!
+            assertTrue(own.ofThisStation)
+            assertEquals(Way.DIRECT, states.route.value.recording)
+
+            send(PlayIntentFactory.switchRecording(context, other))
+            val waiting = states.playback.wait("Waiting") { it.recording?.phase == RecordingPhase.WAITING }
+            assertEquals(Phase.PLAYING, waiting.phase)
+            val gap = waiting.recording!!
+            assertEquals(own.id, gap.id)
+            assertEquals("Recording test", gap.stationName)
+            assertEquals(false, gap.ofThisStation)
+            assertEquals(true, gap.goesOnInSameFile)
+            val length = gap.lengthAt(System.currentTimeMillis())
+            assertTrue("$length", length in 1..20_000)
+
+            open.set(true)
+            val again = states.playback.wait("Going on") { it.recording?.phase == RecordingPhase.RECORDING }.recording!!
+            assertTrue(again.lengthAt(System.currentTimeMillis()) >= length)
+            delay(1_000)
+            send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP_RECORDING))
+            val end = states.playback.wait("Saved") { it.lastRecording != null && it.lastRecording?.id != before }
+            assertNull(end.recording)
+            assertEquals(own.id, end.lastRecording?.id)
+            assertNull(end.lastRecording?.error)
+            assertTrue(end.lastRecording!!.files.isNotEmpty() && end.lastRecording!!.lengthMillis > length)
+            end.lastRecording!!.files.forEach { saved ->
+                val name = saved.path.substringAfterLast('/')
+                val deleted = context.contentResolver.delete(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.MediaColumns.DISPLAY_NAME} = ?", arrayOf(name)
+                )
+                assertEquals(saved.path, 1, deleted)
+            }
+            log.cancel()
+        }
     }
 
     /** No activity of the app that could store the next station is there: only the gallery. */

@@ -48,7 +48,7 @@ class RadioStates private constructor(private val context: Context) {
     }.stateIn(scope, sharing, routeOf(readInputs(), TorManager.state, playback.value))
 
     private fun routeOf(inputs: RouteInputs, tor: TorManager.TorState, playback: PlaybackUiState) =
-        RouteUiState(inputs, tor, playback.routeNow(TorManager.connectedSince, inputs::decide))
+        RouteUiState(inputs, tor, playback.routeNow(TorManager.connectedSince, inputs::decide), playback.recording?.way)
 
     private fun readInputs() = StreamRouteInputs.read(context, withLogin = false)
 
@@ -95,6 +95,9 @@ class RadioStates private constructor(private val context: Context) {
             addAction(RadioService.BROADCAST_STREAM_INFO_CHANGED)
             addAction(RadioService.BROADCAST_SLEEP_TIMER_STATE_CHANGED)
             addAction(RadioService.BROADCAST_STREAM_ERROR)
+            addAction(RadioService.BROADCAST_RECORDING_PROGRESS)
+            addAction(RadioService.BROADCAST_RECORDING_ERROR)
+            addAction(RadioService.BROADCAST_RECORDING_COMPLETE)
         })
         asked = !context.bindService(Intent(context, RadioService::class.java), connection, Context.BIND_AUTO_CREATE)
         launch {

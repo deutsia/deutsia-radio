@@ -20,6 +20,8 @@
     <string name="route_now_i2p">التشغيل الآن عبر I2P</string>
     <string name="route_now_proxy">التشغيل الآن عبر وكيل</string>
     <string name="route_now_direct">التشغيل الآن مباشر، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_recording_direct">التسجيل الآن مباشر، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_recording_on">ما زال هناك تسجيل جارٍ</string>
     <string name="route_others_own">المحطات الأخرى تستخدم مسارها الخاص</string>
     <string name="route_searches_direct">عمليات البحث تتصل مباشرة</string>
     <string name="route_proxy_detail">الوكيل يرى عنوان IP الخاص بك، والمحطة لا تراه</string>

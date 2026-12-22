@@ -20,6 +20,8 @@
     <string name="route_now_i2p">I2P üzerinden çalıyor</string>
     <string name="route_now_proxy">Proxy üzerinden çalıyor</string>
     <string name="route_now_direct">Doğrudan çalıyor, IP adresiniz görünür</string>
+    <string name="route_recording_direct">Doğrudan kaydediliyor, IP adresiniz görünür</string>
+    <string name="route_recording_on">Bir kayıt hâlâ sürüyor</string>
     <string name="route_others_own">Diğer istasyonlar kendi yolunu kullanır</string>
     <string name="route_searches_direct">Aramalar doğrudan bağlanır</string>
     <string name="route_proxy_detail">Proxy IP adresinizi görür, istasyon görmez</string>

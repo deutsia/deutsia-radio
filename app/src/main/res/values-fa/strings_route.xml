@@ -20,6 +20,8 @@
     <string name="route_now_i2p">در حال پخش از راه I2P</string>
     <string name="route_now_proxy">در حال پخش از راه پروکسی</string>
     <string name="route_now_direct">در حال پخش مستقیم، IP شما دیده می‌شود</string>
+    <string name="route_recording_direct">در حال ضبط مستقیم، IP شما دیده می‌شود</string>
+    <string name="route_recording_on">ضبط هنوز ادامه دارد</string>
     <string name="route_others_own">ایستگاه‌های دیگر مسیر خودشان را دارند</string>
     <string name="route_searches_direct">جست‌وجوها مستقیم وصل می‌شوند</string>
     <string name="route_proxy_detail">پروکسی IP شما را می‌بیند، ایستگاه نه</string>

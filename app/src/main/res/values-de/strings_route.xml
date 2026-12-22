@@ -20,6 +20,8 @@
     <string name="route_now_i2p">Läuft gerade über I2P</string>
     <string name="route_now_proxy">Läuft gerade über einen Proxy</string>
     <string name="route_now_direct">Läuft gerade direkt, deine IP ist sichtbar</string>
+    <string name="route_recording_direct">Aufnahme läuft direkt, deine IP ist sichtbar</string>
+    <string name="route_recording_on">Eine Aufnahme läuft noch</string>
     <string name="route_others_own">Andere Sender nutzen ihren eigenen Weg</string>
     <string name="route_searches_direct">Suchen verbinden sich direkt</string>
     <string name="route_proxy_detail">Der Proxy sieht deine IP, der Sender nicht</string>

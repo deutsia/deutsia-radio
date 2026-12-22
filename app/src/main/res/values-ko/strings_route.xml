@@ -20,6 +20,8 @@
     <string name="route_now_i2p">I2P로 재생 중</string>
     <string name="route_now_proxy">프록시로 재생 중</string>
     <string name="route_now_direct">직접 재생 중, IP가 보입니다</string>
+    <string name="route_recording_direct">직접 녹음 중, IP가 보입니다</string>
+    <string name="route_recording_on">녹음이 아직 진행 중입니다</string>
     <string name="route_others_own">다른 방송국은 각자의 경로를 씁니다</string>
     <string name="route_searches_direct">검색은 직접 연결됩니다</string>
     <string name="route_proxy_detail">프록시는 내 IP를 보지만 방송국은 보지 못합니다</string>
