@@ -136,6 +136,7 @@
     
     <string name="recording_failed">Grabación fallida: %s</string>
     <string name="recording_saved">Grabación guardada: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Grabación guardada: %1$s (archivos: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Deteniendo grabación...</string>
     <string name="recording_starting">Iniciando grabación...</string>
     <string name="recording_no_station">No hay estación reproduciéndose</string>
@@ -262,7 +263,7 @@
     <string name="settings_record_across_stations">Grabar entre estaciones</string>
     <string name="settings_record_across_stations_description">Continuar grabación al cambiar de estación</string>
     <string name="settings_record_all_stations">Grabar todas las estaciones</string>
-    <string name="settings_record_all_stations_description">Cambiar a la transmisión de la nueva estación en el mismo archivo</string>
+    <string name="settings_record_all_stations_description">Continuar con la transmisión de la nueva estación. Otros formatos se guardan en un archivo nuevo.</string>
 
     
     <string name="settings_station_management">Gestión de estaciones</string>
@@ -584,6 +585,8 @@
     <string name="recording_error_generic">Error: %s</string>
     <string name="recording_error_hls_playlist">No se pudo obtener la lista de reproducción HLS</string>
     <string name="recording_error_proxy_blocked">Grabación bloqueada: el proxy requerido (Tor/personalizado) no está disponible</string>
+    <string name="recording_error_already_running">Ya hay una grabación en curso</string>
+    <string name="recording_error_nothing_recorded">No se ha grabado nada</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado no configurado</string>
@@ -631,8 +634,8 @@
     <string name="error_proxy_port_invalid">Introduce un puerto del 1 al 65535</string>
     <string name="error_unsupported_codec">Los flujos %1$s no son compatibles</string>
     <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción — la emisora puede estar fuera de línea</string>
-    <string name="error_station_geoblocked">Emisora bloqueada en tu región (o desde este nodo de salida)</string>
-    <string name="error_station_gone">La emisora ya no existe en esa URL</string>
+    <string name="error_station_geoblocked">El servidor rechazó el acceso, quizá por tu región o por el nodo de salida</string>
+    <string name="error_station_gone">El servidor no encuentra esta transmisión en este momento</string>
     <string name="error_station_auth_required">La emisora requiere autenticación</string>
     <string name="notification_unsupported_codec">Los flujos %1$s no son compatibles</string>
     <string name="notification_playlist_unreadable">No se pudo leer la lista de reproducción</string>

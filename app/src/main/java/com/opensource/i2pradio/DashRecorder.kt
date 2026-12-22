@@ -1,22 +1,22 @@
 package com.opensource.i2pradio
 
-import com.opensource.i2pradio.util.StreamUserAgent
-import okhttp3.Call
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import java.io.BufferedOutputStream
-import java.io.ByteArrayOutputStream
-import java.io.IOException
+import com.opensource.i2pradio.recording.HttpStatusException
+import com.opensource.i2pradio.recording.PlaylistException
+import com.opensource.i2pradio.recording.RecordingConnection
+import com.opensource.i2pradio.recording.RecordingOutput
+import com.opensource.i2pradio.recording.RecordingRetry
+import com.opensource.i2pradio.recording.RecordingSession
+import com.opensource.i2pradio.recording.RecordingSource
+import com.opensource.i2pradio.recording.StreamReader
 import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Locale
 import java.util.TimeZone
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Records a DASH (Dynamic Adaptive Streaming over HTTP) audio stream by
  * parsing MPD manifests and downloading fMP4/CMAF segments (init + media),
- * concatenating the raw segment bytes into the provided output stream.
+ * concatenating the raw segment bytes into the output.
  *
  * Supports:
  * - Static (VOD) and dynamic (live) MPD manifests.
@@ -24,21 +24,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  * - SegmentTemplate with SegmentTimeline.
  * - Initialization segments (init templates).
  * - Live segment number calculation from availabilityStartTime.
- * - Mid-recording stream switching via [switchRequested] / [newStreamUrlProvider].
- * - Cooperative cancellation via [isActive].
  *
  * Selects the highest-bandwidth audio AdaptationSet/Representation.
  */
 class DashRecorder(
-    // Returns null when the caller has fail-closed - e.g. a force-proxy
-    // mode is active but the required proxy isn't reachable. Null MUST
-    // stop the recording loop; it's not a transient failure to retry.
-    private val httpClientProvider: () -> OkHttpClient?,
-    private val isActive: AtomicBoolean,
-    private val switchRequested: AtomicBoolean,
-    private val newStreamUrlProvider: () -> String?,
-    private val activeCallSetter: (Call?) -> Unit,
-) {
+    private val source: RecordingSource,
+    private val session: RecordingSession,
+    private val connection: RecordingConnection,
+    private val output: RecordingOutput,
+    private val retry: RecordingRetry,
+) : StreamReader {
     data class Representation(
         val id: String,
         val bandwidth: Long,
@@ -72,301 +67,128 @@ class DashRecorder(
         val segmentTemplate: SegmentTemplateInfo?,
     )
 
-    data class RecordResult(
-        val bytesWritten: Long,
-        val segmentExtension: String,
-        val completedNormally: Boolean,
-    )
+    private var initSegmentWritten = false
+    private var nextNumber = -1L
+    private var nextTime = 0L
 
-    fun record(
-        initialUrl: String,
-        outputStream: BufferedOutputStream,
-        onProgress: (Long) -> Unit,
-    ): RecordResult {
-        var totalBytesWritten = 0L
-        var currentUrl = initialUrl
-        var client = httpClientProvider() ?: run {
-            android.util.Log.e(TAG, "DASH recording refused: no proxied client available (fail-closed)")
-            return RecordResult(0L, EXTENSION, false)
+    // How far the station's newest segments are behind what the clock says.
+    private var lag: Long? = null
+
+    override fun read() {
+        while (!session.isInterrupted) {
+            val mpd = parseMpd(connection.fetchPlaylist(source, source.url), source.url)
+            if (mpd.representation == null || mpd.segmentTemplate == null) {
+                throw PlaylistException("MPD has no usable audio representation or segment template")
+            }
+            if (!initSegmentWritten) {
+                output.begin(EXTENSION, segmented = true)
+                mpd.segmentTemplate.initTemplate?.let { append(mpd, it, 0, 0) }
+                initSegmentWritten = true
+            }
+
+            val added = if (mpd.segmentTemplate.timelineEntries.isNotEmpty()) {
+                appendFromTimeline(mpd, mpd.segmentTemplate)
+            } else {
+                appendByNumber(mpd, mpd.segmentTemplate)
+            }
+
+            // On demand, no more segments means that it is complete.
+            if (!mpd.isDynamic && added == 0) return
+            session.pause(
+                when {
+                    !mpd.isDynamic -> 1000L
+                    added == 0 -> (mpd.minUpdatePeriodSec * 1000).toLong().coerceIn(500L, 10_000L)
+                    else -> (mpd.minUpdatePeriodSec * 500).toLong().coerceIn(250L, 5_000L)
+                }
+            )
         }
-        var initSegmentWritten = false
-        var currentSegmentNumber = -1L
-        var currentSegmentTime = 0L
-        var lastFlushBytes = 0L
-        val flushInterval = 64 * 1024L
-        var consecutiveFailures = 0
-        val maxConsecutiveFailures = 5
+    }
 
-        try {
-            while (isActive.get() && !Thread.currentThread().isInterrupted) {
-                if (switchRequested.compareAndSet(true, false)) {
-                    val newUrl = newStreamUrlProvider()
-                    if (newUrl != null && newUrl.isNotEmpty()) {
-                        android.util.Log.d(TAG, "Switching DASH recording to: $newUrl")
-                        currentUrl = newUrl
-                        val newClient = httpClientProvider() ?: run {
-                            android.util.Log.e(TAG, "DASH recording aborted on switch: no proxied client available (fail-closed)")
-                            return RecordResult(totalBytesWritten, EXTENSION, false)
-                        }
-                        client = newClient
-                        initSegmentWritten = false
-                        currentSegmentNumber = -1L
-                        currentSegmentTime = 0L
-                        consecutiveFailures = 0
-                    }
-                }
-
-                val mpdText = fetchUrlAsText(client, currentUrl)
-                if (mpdText == null) {
-                    consecutiveFailures++
-                    if (consecutiveFailures >= maxConsecutiveFailures) {
-                        android.util.Log.e(TAG, "Giving up after $maxConsecutiveFailures MPD fetch failures")
-                        return RecordResult(totalBytesWritten, EXTENSION, false)
-                    }
-                    sleepInterruptibly(2000)
-                    continue
-                }
-                consecutiveFailures = 0
-
-                val parsed = parseMpd(mpdText, currentUrl)
-                if (parsed.representation == null || parsed.segmentTemplate == null) {
-                    android.util.Log.e(TAG, "MPD has no usable audio representation or segment template")
-                    return RecordResult(totalBytesWritten, EXTENSION, false)
-                }
-
-                val rep = parsed.representation
-                val template = parsed.segmentTemplate
-                val baseUrl = parsed.baseUrl ?: ""
-
-                // Download init segment
-                if (!initSegmentWritten && template.initTemplate != null) {
-                    val initPath = template.initTemplate
-                        .replace("\$RepresentationID\$", rep.id)
-                        .replace("\$Bandwidth\$", rep.bandwidth.toString())
-                    val initUrl = resolveUrl(currentUrl, baseUrl, initPath)
+    private fun appendFromTimeline(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
+        val media = template.mediaTemplate ?: return 0
+        var added = 0
+        var refusal: HttpStatusException? = null
+        var time = 0L
+        var number = template.startNumber
+        for (entry in template.timelineEntries) {
+            time = entry.time ?: time
+            for (r in 0..entry.repeatCount) {
+                if (session.isInterrupted) return added
+                if (time >= nextTime) {
                     try {
-                        val initBuffer = ByteArrayOutputStream()
-                        val initBytes = downloadSegment(client, initUrl, initBuffer)
-                        initBuffer.writeTo(outputStream)
-                        totalBytesWritten += initBytes
-                        initSegmentWritten = true
-                        android.util.Log.d(TAG, "Downloaded DASH init segment: $initBytes bytes from $initUrl")
-                        onProgress(totalBytesWritten)
-                    } catch (e: IOException) {
-                        android.util.Log.w(TAG, "Init segment download failed: ${e.message}")
-                        sleepInterruptibly(2000)
-                        continue
+                        append(mpd, media, number, time)
+                        added++
+                    } catch (e: HttpStatusException) {
+                        // Gone for good. After any other failure it is asked for again.
+                        if (!e.isRefusal) throw e
+                        android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                        refusal = e
+                        retry.refused()
                     }
+                    nextTime = time + entry.duration
                 }
-
-                // Calculate correct segment number for live streams
-                if (currentSegmentNumber < 0) {
-                    if (parsed.isDynamic && template.duration > 0) {
-                        // For live DASH, calculate segment number from wall clock time
-                        val nowMs = System.currentTimeMillis()
-                        val elapsedSec = (nowMs - parsed.availabilityStartTimeMs) / 1000.0
-                        val segDurationSec = template.duration.toDouble() / template.timescale.toDouble()
-                        val liveSegment = (elapsedSec / segDurationSec).toLong() + template.startNumber
-                        // Start a few segments behind the live edge for safety
-                        currentSegmentNumber = (liveSegment - 3).coerceAtLeast(template.startNumber)
-                        android.util.Log.d(TAG, "Live DASH: calculated segment number $currentSegmentNumber (live edge ~$liveSegment, segDur=${segDurationSec}s)")
-                    } else {
-                        currentSegmentNumber = template.startNumber
-                    }
-                }
-
-                // Download media segments
-                var newSegmentsDownloaded = 0
-
-                if (template.timelineEntries.isNotEmpty()) {
-                    // SegmentTimeline mode
-                    var timePos = 0L
-                    for (entry in template.timelineEntries) {
-                        val startTime = entry.time ?: timePos
-                        timePos = startTime
-                        for (r in 0..entry.repeatCount) {
-                            if (!isActive.get() || switchRequested.get() || Thread.currentThread().isInterrupted) break
-
-                            if (timePos < currentSegmentTime) {
-                                timePos += entry.duration
-                                continue
-                            }
-
-                            val mediaPath = template.mediaTemplate
-                                ?.replace("\$RepresentationID\$", rep.id)
-                                ?.replace("\$Bandwidth\$", rep.bandwidth.toString())
-                                ?.replace("\$Number\$", currentSegmentNumber.toString())
-                                ?.replace("\$Time\$", timePos.toString())
-                                ?: continue
-                            val segmentUrl = resolveUrl(currentUrl, baseUrl, mediaPath)
-
-                            try {
-                                val segBuffer = ByteArrayOutputStream()
-                                val bytes = downloadSegment(client, segmentUrl, segBuffer)
-                                segBuffer.writeTo(outputStream)
-                                totalBytesWritten += bytes
-                                newSegmentsDownloaded++
-                                onProgress(totalBytesWritten)
-                            } catch (e: IOException) {
-                                if (isActive.get() && !switchRequested.get()) {
-                                    android.util.Log.w(TAG, "Segment download failed: ${e.message}")
-                                }
-                            }
-
-                            currentSegmentTime = timePos + entry.duration
-                            currentSegmentNumber++
-                            timePos += entry.duration
-
-                            if (totalBytesWritten - lastFlushBytes >= flushInterval) {
-                                try { outputStream.flush() } catch (_: IOException) {}
-                                lastFlushBytes = totalBytesWritten
-                            }
-                        }
-                    }
-                } else if (template.mediaTemplate != null) {
-                    // Simple $Number$ mode - download a batch of segments
-                    val batchSize = 5
-                    for (i in 0 until batchSize) {
-                        if (!isActive.get() || switchRequested.get() || Thread.currentThread().isInterrupted) break
-
-                        val mediaPath = template.mediaTemplate
-                            .replace("\$RepresentationID\$", rep.id)
-                            .replace("\$Bandwidth\$", rep.bandwidth.toString())
-                            .replace("\$Number\$", currentSegmentNumber.toString())
-                            .replace("\$Time\$", currentSegmentTime.toString())
-                        val segmentUrl = resolveUrl(currentUrl, baseUrl, mediaPath)
-
-                        try {
-                            val segBuffer = ByteArrayOutputStream()
-                            val bytes = downloadSegment(client, segmentUrl, segBuffer)
-                            if (bytes == 0L) break // no more segments
-                            segBuffer.writeTo(outputStream)
-                            totalBytesWritten += bytes
-                            newSegmentsDownloaded++
-                            currentSegmentNumber++
-                            onProgress(totalBytesWritten)
-                        } catch (e: IOException) {
-                            if (isActive.get() && !switchRequested.get()) {
-                                android.util.Log.w(TAG, "Segment $currentSegmentNumber download failed: ${e.message}")
-                            }
-                            break
-                        }
-
-                        if (totalBytesWritten - lastFlushBytes >= flushInterval) {
-                            try { outputStream.flush() } catch (_: IOException) {}
-                            lastFlushBytes = totalBytesWritten
-                        }
-                    }
-                }
-
-                // Static (VOD) manifest - we're done when no new segments
-                if (!parsed.isDynamic && newSegmentsDownloaded == 0) {
-                    android.util.Log.d(TAG, "DASH static manifest completed")
-                    try { outputStream.flush() } catch (_: IOException) {}
-                    return RecordResult(totalBytesWritten, EXTENSION, true)
-                }
-
-                // For live manifests, wait before re-fetching MPD
-                val sleepMs = if (parsed.isDynamic) {
-                    if (newSegmentsDownloaded == 0) {
-                        (parsed.minUpdatePeriodSec * 1000).toLong().coerceIn(500L, 10_000L)
-                    } else {
-                        (parsed.minUpdatePeriodSec * 500).toLong().coerceIn(250L, 5_000L)
-                    }
-                } else {
-                    1000L
-                }
-                sleepInterruptibly(sleepMs)
-            }
-        } catch (e: InterruptedException) {
-            android.util.Log.d(TAG, "DASH recorder interrupted")
-            Thread.currentThread().interrupt()
-        } catch (e: Exception) {
-            android.util.Log.e(TAG, "DASH recorder error: ${e.javaClass.simpleName}: ${e.message}", e)
-        } finally {
-            try { outputStream.flush() } catch (_: IOException) {}
-            activeCallSetter(null)
-        }
-
-        return RecordResult(totalBytesWritten, EXTENSION, true)
-    }
-
-    private fun fetchUrlAsText(client: OkHttpClient, url: String): String? {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", StreamUserAgent.VALUE)
-            .header("Accept", "*/*")
-            .build()
-        val call = client.newCall(request)
-        activeCallSetter(call)
-        return try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) {
-                    android.util.Log.w(TAG, "MPD fetch HTTP ${response.code}: $url")
-                    return null
-                }
-                response.body?.string()
-            }
-        } catch (e: IOException) {
-            if (isActive.get() && !switchRequested.get()) {
-                android.util.Log.w(TAG, "MPD fetch error: ${e.message}")
-            }
-            null
-        }
-    }
-
-    private fun downloadSegment(
-        client: OkHttpClient,
-        url: String,
-        outputStream: java.io.OutputStream,
-    ): Long {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", StreamUserAgent.VALUE)
-            .header("Accept", "*/*")
-            .build()
-        val call = client.newCall(request)
-        activeCallSetter(call)
-        var bytesWritten = 0L
-        call.execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("Segment HTTP ${response.code}")
-            }
-            val body = response.body ?: throw IOException("Segment has no body")
-            body.byteStream().use { input ->
-                val buffer = ByteArray(8192)
-                while (isActive.get() && !switchRequested.get() && !Thread.currentThread().isInterrupted) {
-                    val read = input.read(buffer)
-                    if (read == -1) break
-                    if (read > 0) {
-                        outputStream.write(buffer, 0, read)
-                        bytesWritten += read
-                    }
-                }
+                time += entry.duration
+                number++
             }
         }
-        return bytesWritten
+        refusal?.let { if (retry.isRefusedForGood) throw it }
+        return added
     }
 
-    private fun sleepInterruptibly(ms: Long) {
-        if (ms <= 0) return
-        val end = System.currentTimeMillis() + ms
-        while (isActive.get() && !switchRequested.get() && !Thread.currentThread().isInterrupted) {
-            val remaining = end - System.currentTimeMillis()
-            if (remaining <= 0) break
+    /** Without a list of segments, the number says which one is next. */
+    private fun appendByNumber(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
+        val media = template.mediaTemplate ?: return 0
+        val oldest = firstNumber(mpd, template)
+        if (nextNumber < 0) nextNumber = oldest
+        var added = 0
+        var number = nextNumber
+        while (added < SEGMENTS_PER_MANIFEST && !session.isInterrupted) {
             try {
-                Thread.sleep(remaining.coerceAtMost(200L))
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                return
+                if (append(mpd, media, number, nextTime) == 0) break
+                lag = minOf(lag ?: Long.MAX_VALUE, (oldest - number).coerceAtLeast(0))
+                nextNumber = ++number
+                added++
+            } catch (e: HttpStatusException) {
+                if (!e.isRefusal) throw e
+                // Not there yet, or, after an outage, not there any more. Only a
+                // later one that is there tells, so until then this one stays next.
+                val later = oldest - (lag ?: break)
+                if (number != nextNumber || later <= number) break
+                number = later
             }
         }
+        return added
+    }
+
+    /** Where to start: for a live stream a few segments behind the newest. */
+    private fun firstNumber(mpd: ParsedMpd, template: SegmentTemplateInfo): Long {
+        if (!mpd.isDynamic || template.duration <= 0) return template.startNumber
+        val elapsedSec = (System.currentTimeMillis() - mpd.availabilityStartTimeMs) / 1000.0
+        val segmentSec = template.duration.toDouble() / template.timescale.toDouble()
+        val newest = (elapsedSec / segmentSec).toLong() + template.startNumber
+        return (newest - 3).coerceAtLeast(template.startNumber)
+    }
+
+    /** Returns the size of the segment. */
+    private fun append(mpd: ParsedMpd, template: String, number: Long, time: Long): Int {
+        val representation = mpd.representation!!
+        val path = template
+            .replace("\$RepresentationID\$", representation.id)
+            .replace("\$Bandwidth\$", representation.bandwidth.toString())
+            .replace("\$Number\$", number.toString())
+            .replace("\$Time\$", time.toString())
+        val url = resolveUrl(source.url, mpd.baseUrl ?: "", path)
+        val data = connection.fetchSegment(source, url)
+        output.write(data)
+        retry.received()
+        return data.size
     }
 
     companion object {
         private const val TAG = "DashRecorder"
         private const val EXTENSION = "m4a"
         private const val MAX_REPEAT_PER_ENTRY = 10_000
+        private const val SEGMENTS_PER_MANIFEST = 5
 
         fun resolveUrl(mpdUrl: String, baseUrl: String, path: String): String {
             if (path.startsWith("http://", ignoreCase = true) ||
@@ -571,7 +393,5 @@ class DashRecorder(
                 }
             }
         }
-
-        fun mimeTypeForExtension(): String = "audio/mp4"
     }
 }

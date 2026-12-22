@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Échec de l\'enregistrement : %s</string>
     <string name="recording_saved">Enregistrement sauvegardé : %1$s (%2$dKo)</string>
+    <string name="recording_saved_parts">Enregistrement sauvegardé : %1$s (fichiers : %2$d, %3$dKo)</string>
     <string name="recording_stopping">Arrêt de l\'enregistrement...</string>
     <string name="recording_starting">Démarrage de l\'enregistrement...</string>
     <string name="recording_no_station">Aucune station en lecture</string>
@@ -258,7 +259,7 @@
     <string name="settings_record_across_stations">Enregistrer entre les stations</string>
     <string name="settings_record_across_stations_description">Continuer l\'enregistrement lors du changement de station</string>
     <string name="settings_record_all_stations">Enregistrer toutes les stations</string>
-    <string name="settings_record_all_stations_description">Basculer vers le flux de la nouvelle station dans le même fichier</string>
+    <string name="settings_record_all_stations_description">Continuer avec le flux de la nouvelle station. Les autres formats sont enregistrés dans un nouveau fichier.</string>
 
     
     <string name="settings_station_management">Gestion des stations</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">Erreur : %s</string>
     <string name="recording_error_hls_playlist">Impossible de récupérer la liste de lecture HLS</string>
     <string name="recording_error_proxy_blocked">Enregistrement bloqué : le proxy requis (Tor/personnalisé) n\'est pas disponible</string>
+    <string name="recording_error_already_running">Un enregistrement est déjà en cours</string>
+    <string name="recording_error_nothing_recorded">Rien n\'a été enregistré</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personnalisé non configuré</string>
@@ -626,8 +629,8 @@
     <string name="error_proxy_port_invalid">Saisissez un port de 1 à 65535</string>
     <string name="error_unsupported_codec">Les flux %1$s ne sont pas pris en charge</string>
     <string name="error_playlist_unreadable">Impossible de lire la liste de lecture — la station est peut-être hors ligne</string>
-    <string name="error_station_geoblocked">Station bloquée dans votre région (ou depuis ce nœud de sortie)</string>
-    <string name="error_station_gone">La station n\'existe plus à cette URL</string>
+    <string name="error_station_geoblocked">Le serveur a refusé l\'accès, peut-être à cause de votre région ou du nœud de sortie</string>
+    <string name="error_station_gone">Le serveur ne trouve pas ce flux pour le moment</string>
     <string name="error_station_auth_required">La station requiert une authentification</string>
     <string name="notification_unsupported_codec">Les flux %1$s ne sont pas pris en charge</string>
     <string name="notification_playlist_unreadable">Impossible de lire la liste de lecture</string>

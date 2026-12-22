@@ -32,6 +32,21 @@ All notable changes to deutsia radio will be documented in this file.
 - **Play after pause**: A paused live station can be continued from the headset, the lock screen and the notification, which now shows a play button. It used to be stopped, and play did nothing. After five minutes on pause it is stopped as before
 - **Unplugging headphones**: This also pauses a station that is still loading or reconnecting, so it no longer starts on the speaker
 - **Skip buttons**: They are only shown for stations in your library, where they work
+- **Recordings survive a dropped connection**: They go on in the same MP3 or AAC file, other formats continue in a second file. They try again for as long as set in Settings > Playback > Auto-reconnect, also when a stream just falls silent. If Tor or the required proxy is gone, a recording waits for it without connecting
+- **Recordings no longer damage each other**: Starting a recording right after stopping one could delete the new file
+- **Record button**: It is reset when a recording ends by itself or cannot start, and a message says why
+- **Record all stations**: Switching between stations of different formats starts a new file instead of an unplayable mix
+- **Reconnecting with the screen off**: The phone stays awake while a dropped stream is being recovered, so the radio comes back by itself #490
+- **Silent streams**: A stream that has played and then sends nothing more is connected again after 30 seconds, or 90 through a proxy, and sooner after the network has changed
+- **Long time without a network**: If the reconnect time ran out while the phone was offline, the radio goes on when a network returns within an hour, unless something else is playing by then
+- **Tor interruptions**: When Tor is gone while a stream reconnects, the app keeps waiting for it for the set reconnect time instead of giving up at once. Nothing connects without Tor meanwhile, and the message is shown once
+- **Swiping the app away**: Playback and recordings go on, stop them from the notification. While paused, swiping ends the app's service as before #469
+- **Reopening the app**: It shows the station that is really playing after a skip from the notification, and a running recording with its time. A skip also stops or switches the recording as set in Settings while the app is closed
+- **Station errors**: A single refused request no longer says that a station does not exist or is blocked in your region. The message comes from the second failed attempt on and is less absolute #483
+- **Next and previous after removing a station**: They go on from the station's old place when its heart is removed or it is deleted while it plays, instead of doing nothing #489
+- **Song in the notification**: The notification and the system media controls follow the current song, and no longer show the last song of the station before. While a song is known, the notification shows it with the artist and station #488
+- **Logo in the media controls**: A logo that loads slowly no longer appears for the wrong station or song, and is not loaded again for every song
+- **Mini player over Now Playing**: It stays hidden there when you skip from the notification or headset
 
 ## [1.8.1]
 

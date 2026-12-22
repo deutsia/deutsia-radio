@@ -1,16 +1,22 @@
 package com.opensource.i2pradio.ui
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.recording.RecordingSession
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -22,8 +28,25 @@ import kotlinx.coroutines.withContext
  */
 data class RecordingState(
     val isRecording: Boolean = false,
-    val startTimeMillis: Long = 0L
-)
+    val startTimeMillis: Long = 0L,
+    /** Which recording this is about, see [RecordingSession.id]. */
+    val recordingId: Long = 0L
+) {
+    /**
+     * The service says that recording [endedId] is over, or was refused. It can be
+     * an earlier one that has just finished its file. If another recording is
+     * running that this screen does not know about, show that one.
+     */
+    fun afterEnd(endedId: Long, runningId: Long = 0L, runningSince: Long = 0L): RecordingState = when {
+        isRecording && endedId != recordingId -> this
+        runningId != 0L && runningId != endedId -> RecordingState(true, runningSince, runningId)
+        else -> RecordingState()
+    }
+
+    /** The service is making recording [runningId], perhaps since before this screen was opened. */
+    fun whileRunning(runningId: Long, runningSince: Long): RecordingState =
+        if (isRecording && recordingId == runningId) this else RecordingState(true, runningSince, runningId)
+}
 
 /**
  * Cover art update event - triggers UI refresh with cache invalidation
@@ -56,6 +79,30 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     val isMiniPlayerVisible: LiveData<Boolean> = _isMiniPlayerVisible
 
     private var syncJob: Job? = null
+
+    // Here and not in a screen, which may not exist when a recording ends by itself.
+    private val recordingReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val state = _recordingState.value ?: return
+            _recordingState.value = state.afterEnd(
+                endedId = intent?.getLongExtra(RadioService.EXTRA_RECORDING_ID, 0L) ?: return,
+                runningId = intent.getLongExtra(RadioService.EXTRA_RUNNING_RECORDING_ID, 0L),
+                runningSince = intent.getLongExtra(RadioService.EXTRA_RUNNING_RECORDING_SINCE, 0L)
+            )
+        }
+    }
+
+    init {
+        val filter = IntentFilter().apply {
+            addAction(RadioService.BROADCAST_RECORDING_ERROR)
+            addAction(RadioService.BROADCAST_RECORDING_COMPLETE)
+        }
+        LocalBroadcastManager.getInstance(application).registerReceiver(recordingReceiver, filter)
+    }
+
+    override fun onCleared() {
+        LocalBroadcastManager.getInstance(getApplication()).unregisterReceiver(recordingReceiver)
+    }
 
     fun setCurrentStation(station: RadioStation?) {
         syncJob?.cancel()
@@ -128,14 +175,39 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      * follows along.
      */
     fun syncCurrentStationById(stationId: Long) {
+        loadStation(stationId) { setCurrentStation(it) }
+    }
+
+    /**
+     * The app was opened while the service was already running, which may have gone on
+     * to another station or a recording meanwhile. Only the screen is brought up to
+     * date: unlike [setCurrentStation], this must not end or switch the recording.
+     */
+    fun syncWithService(stationId: Long, recording: RecordingSession?) {
+        recording?.let {
+            _recordingState.value = (_recordingState.value ?: RecordingState()).whileRunning(it.id, it.startedAtMillis)
+        }
+        loadStation(stationId) {
+            _currentStation.value = it
+            PreferencesHelper.saveCurrentStation(getApplication(), it)
+        }
+    }
+
+    private fun loadStation(stationId: Long, onLoaded: (RadioStation) -> Unit) {
         if (stationId <= 0L) return
         syncJob?.cancel()
         if (_currentStation.value?.id == stationId) return
         syncJob = viewModelScope.launch {
             val station = withContext(Dispatchers.IO) {
-                RadioRepository(getApplication()).getStationById(stationId)
+                try {
+                    RadioRepository(getApplication()).getStationById(stationId)
+                } catch (e: IllegalStateException) {
+                    // An encrypted library is locked until the user has logged in.
+                    if (e is CancellationException) throw e
+                    null
+                }
             }
-            station?.let { setCurrentStation(it) }
+            station?.let(onLoaded)
         }
     }
 
@@ -201,15 +273,18 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     fun startRecording(): Boolean {
         val station = _currentStation.value ?: return false
 
+        val id = RecordingSession.newId()
         _recordingState.value = RecordingState(
             isRecording = true,
-            startTimeMillis = System.currentTimeMillis()
+            startTimeMillis = System.currentTimeMillis(),
+            recordingId = id
         )
 
         // Send recording intent to service
         val intent = Intent(getApplication(), RadioService::class.java).apply {
             action = RadioService.ACTION_START_RECORDING
-            putExtra("station_name", station.name)
+            putExtra(PlayIntentFactory.STATION_NAME, station.name)
+            putExtra(RadioService.EXTRA_RECORDING_ID, id)
         }
         getApplication<Application>().startService(intent)
 
@@ -223,21 +298,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     fun stopRecording() {
         if (_recordingState.value?.isRecording != true) return
 
-        _recordingState.value = RecordingState(isRecording = false, startTimeMillis = 0L)
+        _recordingState.value = RecordingState()
 
         // Send stop recording intent to service
         val intent = Intent(getApplication(), RadioService::class.java).apply {
             action = RadioService.ACTION_STOP_RECORDING
         }
         getApplication<Application>().startService(intent)
-    }
-
-    /**
-     * Called when a recording error occurs (from service broadcast).
-     * Resets the recording state so the UI can update.
-     */
-    fun onRecordingError() {
-        _recordingState.value = RecordingState(isRecording = false, startTimeMillis = 0L)
     }
 
     /**

@@ -1,39 +1,34 @@
 package com.opensource.i2pradio
 
-import com.opensource.i2pradio.util.StreamUserAgent
-import okhttp3.Call
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import java.io.BufferedOutputStream
-import java.io.ByteArrayOutputStream
-import java.io.IOException
+import com.opensource.i2pradio.recording.HttpStatusException
+import com.opensource.i2pradio.recording.PlaylistException
+import com.opensource.i2pradio.recording.RecordingConnection
+import com.opensource.i2pradio.recording.RecordingOutput
+import com.opensource.i2pradio.recording.RecordingRetry
+import com.opensource.i2pradio.recording.RecordingSession
+import com.opensource.i2pradio.recording.RecordingSource
+import com.opensource.i2pradio.recording.StreamReader
 import java.net.URI
-import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Records an HLS (HTTP Live Streaming) audio stream by repeatedly fetching
  * the media playlist and downloading new segments, concatenating the raw
- * segment bytes into the provided output stream.
+ * segment bytes into the output.
  *
  * Supports:
  * - Master playlists (selects the highest-bandwidth variant).
  * - Media playlists, both VOD (#EXT-X-ENDLIST) and live.
- * - Mid-recording stream switching via [switchRequested] / [newStreamUrlProvider].
- * - Cooperative cancellation via [isActive].
  *
- * Segment deduplication uses the media sequence number so that re-polling a
- * live playlist only appends newly-added segments.
+ * Segments are recognised by their media sequence number and address, so that
+ * re-polling a live playlist, also after an outage, only appends new ones.
  */
 class HlsRecorder(
-    // Returns null when the caller has fail-closed - e.g. a force-proxy
-    // mode is active but the required proxy isn't reachable. Null MUST
-    // stop the recording loop; it's not a transient failure to retry.
-    private val httpClientProvider: () -> OkHttpClient?,
-    private val isActive: AtomicBoolean,
-    private val switchRequested: AtomicBoolean,
-    private val newStreamUrlProvider: () -> String?,
-    private val activeCallSetter: (Call?) -> Unit,
-) {
+    private val source: RecordingSource,
+    private val session: RecordingSession,
+    private val connection: RecordingConnection,
+    private val output: RecordingOutput,
+    private val retry: RecordingRetry,
+) : StreamReader {
     data class Variant(val uri: String, val bandwidth: Long)
 
     data class ParsedPlaylist(
@@ -46,266 +41,122 @@ class HlsRecorder(
         val initSegmentUri: String? = null,
     )
 
-    data class RecordResult(
-        val bytesWritten: Long,
-        val segmentExtension: String,
-        val completedNormally: Boolean,
-    )
+    private val knownSegments = LinkedHashSet<String>()
+    private var lastMediaSequence = 0L
+    private var newestSegment = -1L
+    private var format: String? = null
+    private var writtenInitSegment: String? = null
+
+    override fun read() {
+        while (!session.isInterrupted) {
+            val (playlistUrl, playlist) = fetchMediaPlaylist()
+            val newSegments = appendNewSegments(playlistUrl, playlist)
+            if (playlist.hasEndList) return
+
+            val halfTarget = (playlist.targetDurationSec * 500).toLong()
+            session.pause(if (newSegments == 0) halfTarget.coerceIn(500L, 10_000L) else halfTarget.coerceIn(250L, 5_000L))
+        }
+    }
+
+    private fun fetchMediaPlaylist(): Pair<String, ParsedPlaylist> {
+        val first = fetchPlaylist(source.url)
+        if (!first.isMaster) return source.url to first
+        val variant = first.variants.maxByOrNull { it.bandwidth }
+            ?: throw PlaylistException("Master playlist has no variants")
+        val url = resolveUrl(source.url, variant.uri)
+        return url to fetchPlaylist(url)
+    }
+
+    private fun fetchPlaylist(url: String): ParsedPlaylist {
+        // Anything else, e.g. an error page, would be read as a list of segments.
+        return parsePlaylist(connection.fetchPlaylist(source, url, startsWith = "#EXTM3U"))
+    }
+
+    /** Returns how many segments were added. */
+    private fun appendNewSegments(playlistUrl: String, playlist: ParsedPlaylist): Int {
+        if (playlist.segments.isEmpty()) return 0
+        if (playlist.mediaSequence < lastMediaSequence && hasStartedAgain(playlist)) {
+            knownSegments.clear()
+            newestSegment = -1
+            lastMediaSequence = 0
+        }
+        val isOlder = playlist.mediaSequence < lastMediaSequence
+        if (!isOlder) lastMediaSequence = playlist.mediaSequence
+        begin(playlist)
+        playlist.initSegmentUri?.let { appendInitSegment(resolveUrl(playlistUrl, it)) }
+
+        var added = 0
+        var refusal: HttpStatusException? = null
+        playlist.segments.forEachIndexed { index, uri ->
+            if (session.isInterrupted) return added
+            val number = playlist.mediaSequence + index
+            val key = "$number:$uri"
+            if (key in knownSegments) return@forEachIndexed
+            // From before the recording began.
+            if (isOlder && number <= newestSegment) return@forEachIndexed
+            try {
+                output.write(fetchSegment(resolveUrl(playlistUrl, uri)))
+                retry.received()
+                added++
+            } catch (e: HttpStatusException) {
+                // Gone for good: go on with the next one. After any other failure
+                // this one is asked for again first, to keep them in order.
+                if (!e.isRefusal) throw e
+                android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                refusal = e
+                retry.refused()
+            }
+            knownSegments.add(key)
+            newestSegment = maxOf(newestSegment, number)
+        }
+        forgetOldSegments(playlist.segments.size)
+        refusal?.let { if (retry.isRefusedForGood) throw it }
+        return added
+    }
 
     /**
-     * Runs the HLS recording loop until [isActive] is cleared, a switch fails,
-     * a VOD playlist ends, or an unrecoverable error occurs.
+     * Whether a playlist with a lower number than before comes from a station that
+     * has started again, maybe with the same names. If not, it is just an older
+     * copy of the same playlist, as some servers of a large station lag behind.
      */
-    fun record(
-        initialUrl: String,
-        outputStream: BufferedOutputStream,
-        onProgress: (Long) -> Unit,
-    ): RecordResult {
-        var totalBytesWritten = 0L
-        var currentUrl = initialUrl
-        var client = httpClientProvider() ?: run {
-            android.util.Log.e(TAG, "HLS recording refused: no proxied client available (fail-closed)")
-            return RecordResult(0L, DEFAULT_EXTENSION, false)
-        }
-        var segmentExtension: String? = null
-        val downloadedSegmentKeys = LinkedHashSet<String>()
-        var lastFlushBytes = 0L
-        val flushInterval = 64 * 1024L
-        var consecutivePlaylistFailures = 0
-        val maxConsecutivePlaylistFailures = 5
-        var initSegmentWritten = false
+    private fun hasStartedAgain(playlist: ParsedPlaylist): Boolean =
+        lastMediaSequence - playlist.mediaSequence > playlist.segments.size ||
+            playlist.segments.withIndex().none { (index, uri) -> "${playlist.mediaSequence + index}:$uri" in knownSegments }
 
-        try {
-            while (isActive.get() && !Thread.currentThread().isInterrupted) {
-                if (switchRequested.compareAndSet(true, false)) {
-                    val newUrl = newStreamUrlProvider()
-                    if (newUrl != null && newUrl.isNotEmpty()) {
-                        android.util.Log.d(TAG, "Switching HLS recording to: $newUrl")
-                        currentUrl = newUrl
-                        val newClient = httpClientProvider() ?: run {
-                            android.util.Log.e(TAG, "HLS recording aborted on switch: no proxied client available (fail-closed)")
-                            return RecordResult(totalBytesWritten, segmentExtension ?: DEFAULT_EXTENSION, false)
-                        }
-                        client = newClient
-                        downloadedSegmentKeys.clear()
-                        consecutivePlaylistFailures = 0
-                        initSegmentWritten = false
-                    }
-                }
-
-                val playlistText = fetchUrlAsText(client, currentUrl)
-                if (playlistText == null) {
-                    consecutivePlaylistFailures++
-                    if (consecutivePlaylistFailures >= maxConsecutivePlaylistFailures) {
-                        android.util.Log.e(TAG, "Giving up after $maxConsecutivePlaylistFailures playlist fetch failures")
-                        return RecordResult(totalBytesWritten, segmentExtension ?: DEFAULT_EXTENSION, false)
-                    }
-                    sleepInterruptibly(2000)
-                    continue
-                }
-                consecutivePlaylistFailures = 0
-
-                val parsed = parsePlaylist(playlistText)
-
-                val mediaPlaylistUrl: String
-                val mediaPlaylist: ParsedPlaylist
-                if (parsed.isMaster) {
-                    val variant = parsed.variants.maxByOrNull { it.bandwidth }
-                    if (variant == null) {
-                        android.util.Log.e(TAG, "Master playlist has no variants")
-                        return RecordResult(totalBytesWritten, segmentExtension ?: DEFAULT_EXTENSION, false)
-                    }
-                    mediaPlaylistUrl = resolveUrl(currentUrl, variant.uri)
-                    android.util.Log.d(TAG, "Selected HLS variant bw=${variant.bandwidth}: $mediaPlaylistUrl")
-                    val mediaText = fetchUrlAsText(client, mediaPlaylistUrl)
-                    if (mediaText == null) {
-                        sleepInterruptibly(2000)
-                        continue
-                    }
-                    mediaPlaylist = parsePlaylist(mediaText)
-                } else {
-                    mediaPlaylistUrl = currentUrl
-                    mediaPlaylist = parsed
-                }
-
-                // Download fMP4/CMAF init segment if present (#EXT-X-MAP)
-                if (mediaPlaylist.initSegmentUri != null && !initSegmentWritten) {
-                    val initUrl = resolveUrl(mediaPlaylistUrl, mediaPlaylist.initSegmentUri)
-                    try {
-                        val initBuffer = ByteArrayOutputStream()
-                        val initBytes = downloadSegment(client, initUrl, initBuffer)
-                        initBuffer.writeTo(outputStream)
-                        totalBytesWritten += initBytes
-                        initSegmentWritten = true
-                        android.util.Log.d(TAG, "Downloaded fMP4/CMAF init segment: $initBytes bytes")
-                        onProgress(totalBytesWritten)
-                    } catch (e: IOException) {
-                        android.util.Log.w(TAG, "Init segment download failed: ${e.message}")
-                    }
-                }
-
-                var segmentIndex = mediaPlaylist.mediaSequence
-                var newSegmentsDownloaded = 0
-                for (segmentUri in mediaPlaylist.segments) {
-                    if (!isActive.get() || switchRequested.get() || Thread.currentThread().isInterrupted) break
-
-                    val key = "$segmentIndex:$segmentUri"
-                    if (downloadedSegmentKeys.contains(key)) {
-                        segmentIndex++
-                        continue
-                    }
-
-                    if (segmentExtension == null) {
-                        segmentExtension = detectSegmentExtension(segmentUri)
-                        android.util.Log.d(TAG, "Detected HLS segment extension: $segmentExtension")
-                    }
-
-                    val segmentUrl = resolveUrl(mediaPlaylistUrl, segmentUri)
-                    try {
-                        val segmentBuffer = ByteArrayOutputStream()
-                        val bytes = downloadSegment(client, segmentUrl, segmentBuffer)
-                        segmentBuffer.writeTo(outputStream)
-                        totalBytesWritten += bytes
-                        newSegmentsDownloaded++
-                        downloadedSegmentKeys.add(key)
-                        onProgress(totalBytesWritten)
-
-                        if (totalBytesWritten - lastFlushBytes >= flushInterval) {
-                            try {
-                                outputStream.flush()
-                            } catch (e: IOException) {
-                                android.util.Log.w(TAG, "Flush error: ${e.message}")
-                            }
-                            lastFlushBytes = totalBytesWritten
-                        }
-                    } catch (e: IOException) {
-                        if (isActive.get() && !switchRequested.get()) {
-                            android.util.Log.w(TAG, "Segment download failed: ${e.message}")
-                        }
-                    }
-                    if (downloadedSegmentKeys.size > MAX_DEDUP_CACHE_SIZE) {
-                        val iter = downloadedSegmentKeys.iterator()
-                        val toRemove = downloadedSegmentKeys.size - MAX_DEDUP_CACHE_SIZE
-                        repeat(toRemove) {
-                            if (iter.hasNext()) {
-                                iter.next()
-                                iter.remove()
-                            }
-                        }
-                    }
-                    segmentIndex++
-                }
-
-                if (mediaPlaylist.hasEndList) {
-                    android.util.Log.d(TAG, "HLS VOD stream completed (#EXT-X-ENDLIST)")
-                    try {
-                        outputStream.flush()
-                    } catch (e: IOException) {
-                        android.util.Log.w(TAG, "Final flush error: ${e.message}")
-                    }
-                    return RecordResult(totalBytesWritten, segmentExtension ?: DEFAULT_EXTENSION, true)
-                }
-
-                val targetMs = (mediaPlaylist.targetDurationSec * 1000).toLong()
-                val sleepMs = if (newSegmentsDownloaded == 0) {
-                    (targetMs / 2).coerceIn(500L, 10_000L)
-                } else {
-                    (targetMs / 2).coerceIn(250L, 5_000L)
-                }
-                sleepInterruptibly(sleepMs)
-            }
-        } catch (e: InterruptedException) {
-            android.util.Log.d(TAG, "HLS recorder interrupted")
-            Thread.currentThread().interrupt()
-        } catch (e: Exception) {
-            android.util.Log.e(TAG, "HLS recorder error: ${e.javaClass.simpleName}: ${e.message}", e)
-        } finally {
-            try {
-                outputStream.flush()
-            } catch (e: IOException) {
-                android.util.Log.w(TAG, "Final flush error: ${e.message}")
-            }
-            activeCallSetter(null)
-        }
-
-        return RecordResult(totalBytesWritten, segmentExtension ?: DEFAULT_EXTENSION, true)
+    private fun begin(playlist: ParsedPlaylist) {
+        if (format != null) return
+        val isFmp4 = playlist.initSegmentUri != null ||
+            detectSegmentExtension(playlist.segments.first()) in listOf("m4s", "mp4", "m4a")
+        format = (if (isFmp4) "m4a" else DEFAULT_EXTENSION).also { output.begin(it, segmented = true) }
     }
 
-    private fun fetchUrlAsText(client: OkHttpClient, url: String): String? {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", StreamUserAgent.VALUE)
-            .header("Accept", "*/*")
-            .build()
-        val call = client.newCall(request)
-        activeCallSetter(call)
-        return try {
-            call.execute().use { response ->
-                if (!response.isSuccessful) {
-                    android.util.Log.w(TAG, "Playlist fetch HTTP ${response.code}: $url")
-                    return null
-                }
-                response.body?.string()
-            }
-        } catch (e: IOException) {
-            if (isActive.get() && !switchRequested.get()) {
-                android.util.Log.w(TAG, "Playlist fetch error: ${e.message}")
-            }
-            null
-        }
+    /** The start of an fMP4/CMAF stream (#EXT-X-MAP), without which nothing after it can be read. */
+    private fun appendInitSegment(url: String) {
+        // The part after the ? is often a token that changes each time.
+        val name = url.substringBefore('?')
+        if (name == writtenInitSegment) return
+        val data = fetchSegment(url)
+        // A new one means other codec settings, which don't fit into the same file.
+        if (writtenInitSegment != null) output.begin(format ?: "m4a", segmented = true, codecChanged = true)
+        output.write(data)
+        writtenInitSegment = name
     }
 
-    private fun downloadSegment(
-        client: OkHttpClient,
-        url: String,
-        outputStream: java.io.OutputStream,
-    ): Long {
-        val request = Request.Builder()
-            .url(url)
-            .header("User-Agent", StreamUserAgent.VALUE)
-            .header("Accept", "*/*")
-            .build()
-        val call = client.newCall(request)
-        activeCallSetter(call)
-        var bytesWritten = 0L
-        call.execute().use { response ->
-            if (!response.isSuccessful) {
-                throw IOException("Segment HTTP ${response.code}")
-            }
-            val body = response.body ?: throw IOException("Segment has no body")
-            body.byteStream().use { input ->
-                val buffer = ByteArray(8192)
-                while (isActive.get() && !switchRequested.get() && !Thread.currentThread().isInterrupted) {
-                    val read = input.read(buffer)
-                    if (read == -1) break
-                    if (read > 0) {
-                        outputStream.write(buffer, 0, read)
-                        bytesWritten += read
-                    }
-                }
-            }
-        }
-        return bytesWritten
-    }
+    private fun fetchSegment(url: String): ByteArray =
+        connection.fetchSegment(source, url)
 
-    private fun sleepInterruptibly(ms: Long) {
-        if (ms <= 0) return
-        val end = System.currentTimeMillis() + ms
-        while (isActive.get() && !switchRequested.get() && !Thread.currentThread().isInterrupted) {
-            val remaining = end - System.currentTimeMillis()
-            if (remaining <= 0) break
-            try {
-                Thread.sleep(remaining.coerceAtMost(200L))
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                return
-            }
+    private fun forgetOldSegments(inPlaylist: Int) {
+        var surplus = knownSegments.size - maxOf(MAX_KNOWN_SEGMENTS, inPlaylist)
+        val iterator = knownSegments.iterator()
+        while (surplus-- > 0) {
+            iterator.next()
+            iterator.remove()
         }
     }
 
     companion object {
         private const val TAG = "HlsRecorder"
-        private const val MAX_DEDUP_CACHE_SIZE = 1000
+        private const val MAX_KNOWN_SEGMENTS = 1000
         private const val DEFAULT_EXTENSION = "ts"
 
         fun parsePlaylist(text: String): ParsedPlaylist {
@@ -396,16 +247,6 @@ class HlsRecorder(
                 lower.endsWith(".mp4") -> "mp4"
                 lower.endsWith(".m4a") -> "m4a"
                 else -> DEFAULT_EXTENSION
-            }
-        }
-
-        fun mimeTypeForExtension(extension: String): String {
-            return when (extension.lowercase()) {
-                "ts" -> "video/mp2t"
-                "aac" -> "audio/aac"
-                "mp3" -> "audio/mpeg"
-                "m4s", "mp4", "m4a" -> "audio/mp4"
-                else -> "video/mp2t"
             }
         }
     }

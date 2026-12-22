@@ -134,6 +134,7 @@
     
     <string name="recording_failed">Registrazione fallita: %s</string>
     <string name="recording_saved">Registrazione salvata: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">Registrazione salvata: %1$s (file: %2$d, %3$dKB)</string>
     <string name="recording_stopping">Arresto registrazione...</string>
     <string name="recording_starting">Avvio registrazione...</string>
     <string name="recording_no_station">Nessuna stazione in riproduzione</string>
@@ -258,7 +259,7 @@
     <string name="settings_record_across_stations">Registra tra le stazioni</string>
     <string name="settings_record_across_stations_description">Continua la registrazione quando cambi stazione</string>
     <string name="settings_record_all_stations">Registra tutte le stazioni</string>
-    <string name="settings_record_all_stations_description">Passa allo stream della nuova stazione nello stesso file</string>
+    <string name="settings_record_all_stations_description">Continua con lo stream della nuova stazione. Gli altri formati vengono salvati in un nuovo file.</string>
 
     
     <string name="settings_station_management">Gestione stazioni</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">Errore: %s</string>
     <string name="recording_error_hls_playlist">Impossibile recuperare la playlist HLS</string>
     <string name="recording_error_proxy_blocked">Registrazione bloccata: il proxy richiesto (Tor/personalizzato) non è disponibile</string>
+    <string name="recording_error_already_running">Una registrazione è già in corso</string>
+    <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizzato non configurato</string>
@@ -626,8 +629,8 @@
     <string name="error_proxy_port_invalid">Inserisci una porta da 1 a 65535</string>
     <string name="error_unsupported_codec">I flussi %1$s non sono supportati</string>
     <string name="error_playlist_unreadable">Impossibile leggere la playlist — la stazione potrebbe essere offline</string>
-    <string name="error_station_geoblocked">Stazione bloccata nella tua regione (o da questo nodo di uscita)</string>
-    <string name="error_station_gone">La stazione non esiste più a questo URL</string>
+    <string name="error_station_geoblocked">Il server ha rifiutato l\'accesso, forse a causa della tua regione o del nodo di uscita</string>
+    <string name="error_station_gone">Al momento il server non trova questo flusso</string>
     <string name="error_station_auth_required">La stazione richiede l\'autenticazione</string>
     <string name="notification_unsupported_codec">I flussi %1$s non sono supportati</string>
     <string name="notification_playlist_unreadable">Impossibile leggere la playlist</string>

@@ -134,6 +134,7 @@
     
     <string name="recording_failed">录制失败：%s</string>
     <string name="recording_saved">录制已保存：%1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">录制已保存：%1$s（文件数：%2$d，%3$dKB）</string>
     <string name="recording_stopping">停止录制中...</string>
     <string name="recording_starting">开始录制中...</string>
     <string name="recording_no_station">无电台播放</string>
@@ -258,7 +259,7 @@
     <string name="settings_record_across_stations">跨电台录制</string>
     <string name="settings_record_across_stations_description">切换电台时保持录制</string>
     <string name="settings_record_all_stations">录制所有电台</string>
-    <string name="settings_record_all_stations_description">在同一文件中切换到新电台的流</string>
+    <string name="settings_record_all_stations_description">继续录制新电台的流。其他格式会保存到新文件。</string>
 
     
     <string name="settings_station_management">电台管理</string>
@@ -580,6 +581,8 @@
     <string name="recording_error_generic">错误：%s</string>
     <string name="recording_error_hls_playlist">无法获取HLS播放列表</string>
     <string name="recording_error_proxy_blocked">录制被阻止：所需的代理（Tor/自定义）不可用</string>
+    <string name="recording_error_already_running">已有录制正在进行</string>
+    <string name="recording_error_nothing_recorded">没有录到任何内容</string>
 
     
     <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>
@@ -627,8 +630,8 @@
     <string name="error_proxy_port_invalid">请输入 1 到 65535 之间的端口</string>
     <string name="error_unsupported_codec">不支持%1$s流</string>
     <string name="error_playlist_unreadable">无法读取播放列表 — 电台可能离线</string>
-    <string name="error_station_geoblocked">电台在您所在区域被阻止（或来自此出口节点）</string>
-    <string name="error_station_gone">该URL上的电台已不存在</string>
+    <string name="error_station_geoblocked">服务器拒绝访问，可能是由于您所在的地区或出口节点</string>
+    <string name="error_station_gone">服务器目前找不到此音频流</string>
     <string name="error_station_auth_required">电台需要身份验证</string>
     <string name="notification_unsupported_codec">不支持%1$s流</string>
     <string name="notification_playlist_unreadable">无法读取播放列表</string>

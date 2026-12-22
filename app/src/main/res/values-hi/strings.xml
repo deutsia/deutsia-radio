@@ -134,6 +134,7 @@
     
     <string name="recording_failed">रिकॉर्डिंग विफल: %s</string>
     <string name="recording_saved">रिकॉर्डिंग सहेजी गई: %1$s (%2$dKB)</string>
+    <string name="recording_saved_parts">रिकॉर्डिंग सहेजी गई: %1$s (फ़ाइलें: %2$d, %3$dKB)</string>
     <string name="recording_stopping">रिकॉर्डिंग बंद हो रही है...</string>
     <string name="recording_starting">रिकॉर्डिंग शुरू हो रही है...</string>
     <string name="recording_no_station">कोई स्टेशन नहीं चल रहा</string>
@@ -258,7 +259,7 @@
     <string name="settings_record_across_stations">स्टेशनों में रिकॉर्ड करें</string>
     <string name="settings_record_across_stations_description">स्टेशन बदलते समय रिकॉर्डिंग जारी रखें</string>
     <string name="settings_record_all_stations">सभी स्टेशन रिकॉर्ड करें</string>
-    <string name="settings_record_all_stations_description">एक ही फ़ाइल में नए स्टेशन की स्ट्रीम पर स्विच करें</string>
+    <string name="settings_record_all_stations_description">नए स्टेशन की स्ट्रीम के साथ जारी रखें। अन्य फ़ॉर्मैट नई फ़ाइल में सहेजे जाते हैं।</string>
 
     
     <string name="settings_station_management">स्टेशन प्रबंधन</string>
@@ -579,6 +580,8 @@
     <string name="recording_error_generic">त्रुटि: %s</string>
     <string name="recording_error_hls_playlist">HLS प्लेलिस्ट प्राप्त करने में असमर्थ</string>
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
+    <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
+    <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
 
     
     <string name="custom_proxy_not_configured_notification">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है</string>
@@ -626,8 +629,8 @@
     <string name="error_proxy_port_invalid">1 से 65535 तक का पोर्ट दर्ज करें</string>
     <string name="error_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
     <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी — स्टेशन ऑफ़लाइन हो सकता है</string>
-    <string name="error_station_geoblocked">आपके क्षेत्र में स्टेशन अवरुद्ध है (या इस एग्ज़िट नोड से)</string>
-    <string name="error_station_gone">स्टेशन अब उस URL पर मौजूद नहीं है</string>
+    <string name="error_station_geoblocked">सर्वर ने पहुँच अस्वीकार कर दी, संभवतः आपके क्षेत्र या एग्ज़िट नोड के कारण</string>
+    <string name="error_station_gone">सर्वर को अभी यह स्ट्रीम नहीं मिल रही है</string>
     <string name="error_station_auth_required">स्टेशन को प्रमाणीकरण की आवश्यकता है</string>
     <string name="notification_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
     <string name="notification_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी</string>

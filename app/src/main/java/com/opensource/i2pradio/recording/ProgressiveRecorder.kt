@@ -1,0 +1,78 @@
+package com.opensource.i2pradio.recording
+
+import okhttp3.Response
+import java.io.EOFException
+
+/** Records an ordinary stream: one response that goes on for as long as the station does. */
+class ProgressiveRecorder(
+    private val source: RecordingSource,
+    private val session: RecordingSession,
+    private val connection: RecordingConnection,
+    private val output: RecordingOutput,
+    private val retry: RecordingRetry
+) : StreamReader {
+
+    // How much of a file on demand was read, to ask only for the rest. 0 for live streams.
+    private var resumeAt = 0L
+    private var lastContentType: String? = null
+
+    override fun read() {
+        val headers = mutableMapOf("Icy-MetaData" to "0")
+        if (resumeAt > 0) headers["Range"] = "bytes=$resumeAt-"
+        val response = try {
+            connection.open(source, source.url, headers)
+        } catch (e: HttpStatusException) {
+            if (e.code == RANGE_NOT_SATISFIABLE) resumeAt = 0
+            throw e
+        }
+        response.use { copy(it) }
+    }
+
+    private fun copy(response: Response) {
+        val body = response.body ?: throw EOFException()
+        val isRest = resumeAt > 0 && response.code == PARTIAL_CONTENT
+        if (!isRest) {
+            resumeAt = 0
+            begin(response.header("Content-Type").orEmpty())
+        }
+        val isFile = body.contentLength() >= 0
+        val canResume = isRest || (isFile && response.header("Accept-Ranges").equals("bytes", ignoreCase = true))
+
+        retry.connected()
+        val input = body.byteStream()
+        val buffer = ByteArray(8192)
+        while (!session.isInterrupted) {
+            val count = input.read(buffer)
+            if (count == -1) {
+                // OkHttp has already failed if less than the announced length came.
+                if (isFile || isStoredFile(response)) return
+                throw EOFException()
+            }
+            output.write(buffer, count)
+            retry.received()
+            if (canResume) resumeAt += count
+        }
+    }
+
+    private fun begin(contentType: String) {
+        val before = lastContentType
+        if (before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)) {
+            throw NoStreamException("A web page instead of the stream")
+        }
+        lastContentType = contentType
+        output.begin(
+            RecordingFormat.choose(source.codecHint, contentType, source.url),
+            codecChanged = before != null &&
+                RecordingFormat.fromContentType(before) != RecordingFormat.fromContentType(contentType)
+        )
+    }
+
+    /** Sent without a length, but by headers that make no sense for a live stream. */
+    private fun isStoredFile(response: Response) =
+        response.header("ETag") != null || response.header("Last-Modified") != null
+
+    private companion object {
+        const val PARTIAL_CONTENT = 206
+        const val RANGE_NOT_SATISFIABLE = 416
+    }
+}
