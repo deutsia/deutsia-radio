@@ -5,11 +5,15 @@ import com.opensource.i2pradio.utils.PasswordHashUtil
 import io.mockk.every
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import io.mockk.unmockkStatic
 import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
 import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 /**
  * Comprehensive security tests for PasswordHashUtil.
@@ -73,6 +77,49 @@ class PasswordHashUtilTest {
             // Check that salt isn't all same value
             val uniqueBytes = salt.toSet()
             assertTrue("Salt should have diverse byte values", uniqueBytes.size > 1)
+        }
+    }
+
+    // ========================================================================
+    // Fallback for Android 7
+    // ========================================================================
+
+    private fun platformHash(password: String, salt: ByteArray, iterations: Int): ByteArray =
+        SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
+            .generateSecret(PBEKeySpec(password.toCharArray(), salt, iterations, 256)).encoded
+
+    @Test
+    fun `the fallback for Android 7 equals the platform's hash`() {
+        val salt = PasswordHashUtil.generateSalt()
+        // The last one is longer than an HMAC block of 64 bytes, which is hashed first.
+        for (password in listOf("test1234", "", "Grüße aus Köln", "пароль", "密码 パスワード", "\uD83D\uDD11 key", "ü".repeat(40))) {
+            for (iterations in listOf(1, 2, 1000)) {
+                assertArrayEquals(
+                    "$password, $iterations",
+                    platformHash(password, salt, iterations),
+                    PasswordHashUtil.pbkdf2HmacSha256(password.toCharArray(), salt, iterations)
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `a password set on Android 7 still works after an update to Android 8`() {
+        val storedByFallback = withoutPlatformPbkdf2 { PasswordHashUtil.hashPassword("Grüße 密码") }
+        assertTrue(PasswordHashUtil.verifyPassword("Grüße 密码", storedByFallback))
+
+        val stored = PasswordHashUtil.hashPassword("Grüße 密码")
+        assertTrue(withoutPlatformPbkdf2 { PasswordHashUtil.verifyPassword("Grüße 密码", stored) })
+        assertFalse(withoutPlatformPbkdf2 { PasswordHashUtil.verifyPassword("Grusse 密码", stored) })
+    }
+
+    private fun <T> withoutPlatformPbkdf2(block: () -> T): T {
+        mockkStatic(SecretKeyFactory::class)
+        every { SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256") } throws NoSuchAlgorithmException()
+        return try {
+            block()
+        } finally {
+            unmockkStatic(SecretKeyFactory::class)
         }
     }
 

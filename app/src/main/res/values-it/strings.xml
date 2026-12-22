@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">Cambia password</string>
     <string name="auth_error_passwords_dont_match">Le password non corrispondono</string>
     <string name="auth_error_password_too_short">La password deve essere di almeno 4 caratteri</string>
+    <string name="auth_error_password_not_saved">Impossibile salvare la password</string>
     <string name="auth_error_current_password_wrong">La password attuale non è corretta</string>
     <string name="auth_password_set">Password impostata con successo</string>
+    <string name="auth_please_wait">Un momento…</string>
     <string name="auth_password_changed">Password modificata con successo</string>
     <string name="auth_enter_password_to_encrypt">Verifica password app</string>
     <string name="auth_enter_password_to_decrypt">Verifica password app</string>

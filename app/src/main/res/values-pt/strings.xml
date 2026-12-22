@@ -464,8 +464,10 @@
     <string name="auth_dialog_change">Alterar senha</string>
     <string name="auth_error_passwords_dont_match">As senhas não coincidem</string>
     <string name="auth_error_password_too_short">A senha deve ter pelo menos 4 caracteres</string>
+    <string name="auth_error_password_not_saved">Não foi possível salvar a senha</string>
     <string name="auth_error_current_password_wrong">A senha atual está incorreta</string>
     <string name="auth_password_set">Senha definida com sucesso</string>
+    <string name="auth_please_wait">Um momento…</string>
     <string name="auth_password_changed">Senha alterada com sucesso</string>
     <string name="auth_enter_password_to_encrypt">Verifique sua senha do aplicativo</string>
     <string name="auth_enter_password_to_decrypt">Verifique sua senha do aplicativo</string>

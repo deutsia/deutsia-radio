@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">पासवर्ड बदलें</string>
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
+    <string name="auth_error_password_not_saved">पासवर्ड सहेजा नहीं जा सका</string>
     <string name="auth_error_current_password_wrong">वर्तमान पासवर्ड गलत है</string>
     <string name="auth_password_set">पासवर्ड सफलतापूर्वक सेट किया गया</string>
+    <string name="auth_please_wait">एक क्षण…</string>
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
     <string name="auth_enter_password_to_encrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
     <string name="auth_enter_password_to_decrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>

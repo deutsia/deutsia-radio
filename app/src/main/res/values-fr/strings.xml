@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">Changer le mot de passe</string>
     <string name="auth_error_passwords_dont_match">Les mots de passe ne correspondent pas</string>
     <string name="auth_error_password_too_short">Le mot de passe doit contenir au moins 4 caractères</string>
+    <string name="auth_error_password_not_saved">Impossible d\'enregistrer le mot de passe</string>
     <string name="auth_error_current_password_wrong">Le mot de passe actuel est incorrect</string>
     <string name="auth_password_set">Mot de passe défini avec succès</string>
+    <string name="auth_please_wait">Un instant…</string>
     <string name="auth_password_changed">Mot de passe modifié avec succès</string>
     <string name="auth_enter_password_to_encrypt">Vérifiez votre mot de passe d\'application</string>
     <string name="auth_enter_password_to_decrypt">Vérifiez votre mot de passe d\'application</string>

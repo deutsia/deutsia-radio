@@ -577,8 +577,10 @@
     <string name="auth_dialog_change">Change Password</string>
     <string name="auth_error_passwords_dont_match">Passwords don\'t match</string>
     <string name="auth_error_password_too_short">Password must be at least 4 characters</string>
+    <string name="auth_error_password_not_saved">The password could not be saved</string>
     <string name="auth_error_current_password_wrong">Current password is incorrect</string>
     <string name="auth_password_set">Password set successfully</string>
+    <string name="auth_please_wait">One moment…</string>
     <string name="auth_password_changed">Password changed successfully</string>
     <string name="auth_enter_password_to_encrypt">Verify Your App Password</string>
     <string name="auth_enter_password_to_decrypt">Verify Your App Password</string>

@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">パスワードを変更</string>
     <string name="auth_error_passwords_dont_match">パスワードが一致しません</string>
     <string name="auth_error_password_too_short">パスワードは少なくとも4文字である必要があります</string>
+    <string name="auth_error_password_not_saved">パスワードを保存できませんでした</string>
     <string name="auth_error_current_password_wrong">現在のパスワードが正しくありません</string>
     <string name="auth_password_set">パスワードを設定しました</string>
+    <string name="auth_please_wait">お待ちください…</string>
     <string name="auth_password_changed">パスワードを変更しました</string>
     <string name="auth_enter_password_to_encrypt">アプリパスワードを確認してください</string>
     <string name="auth_enter_password_to_decrypt">アプリパスワードを確認してください</string>

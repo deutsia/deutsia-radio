@@ -464,8 +464,10 @@
     <string name="auth_dialog_change">Thay đổi mật khẩu</string>
     <string name="auth_error_passwords_dont_match">Mật khẩu không khớp</string>
     <string name="auth_error_password_too_short">Mật khẩu phải có ít nhất 4 ký tự</string>
+    <string name="auth_error_password_not_saved">Không thể lưu mật khẩu</string>
     <string name="auth_error_current_password_wrong">Mật khẩu hiện tại không đúng</string>
     <string name="auth_password_set">Đã đặt mật khẩu thành công</string>
+    <string name="auth_please_wait">Vui lòng chờ…</string>
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
     <string name="auth_enter_password_to_encrypt">Xác minh mật khẩu ứng dụng của bạn</string>
     <string name="auth_enter_password_to_decrypt">Xác minh mật khẩu ứng dụng của bạn</string>

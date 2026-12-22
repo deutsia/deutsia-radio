@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">Изменить пароль</string>
     <string name="auth_error_passwords_dont_match">Пароли не совпадают</string>
     <string name="auth_error_password_too_short">Пароль должен содержать не менее 4 символов</string>
+    <string name="auth_error_password_not_saved">Не удалось сохранить пароль</string>
     <string name="auth_error_current_password_wrong">Текущий пароль неверный</string>
     <string name="auth_password_set">Пароль успешно установлен</string>
+    <string name="auth_please_wait">Одну минуту…</string>
     <string name="auth_password_changed">Пароль успешно изменён</string>
     <string name="auth_enter_password_to_encrypt">Подтвердите ваш пароль приложения</string>
     <string name="auth_enter_password_to_decrypt">Подтвердите ваш пароль приложения</string>

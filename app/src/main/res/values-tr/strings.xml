@@ -464,8 +464,10 @@
     <string name="auth_dialog_change">Şifre Değiştir</string>
     <string name="auth_error_passwords_dont_match">Şifreler eşleşmiyor</string>
     <string name="auth_error_password_too_short">Şifre en az 4 karakter olmalıdır</string>
+    <string name="auth_error_password_not_saved">Şifre kaydedilemedi</string>
     <string name="auth_error_current_password_wrong">Mevcut şifre yanlış</string>
     <string name="auth_password_set">Şifre başarıyla ayarlandı</string>
+    <string name="auth_please_wait">Bir dakika…</string>
     <string name="auth_password_changed">Şifre başarıyla değiştirildi</string>
     <string name="auth_enter_password_to_encrypt">Uygulama Şifrenizi Doğrulayın</string>
     <string name="auth_enter_password_to_decrypt">Uygulama Şifrenizi Doğrulayın</string>

@@ -12,8 +12,10 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.BiometricAuthManager
+import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -110,7 +112,10 @@ class AuthenticationActivity : AppCompatActivity() {
         // PBKDF2 with 600k iterations is CPU-intensive and would block UI
         lifecycleScope.launch {
             val isValid = withContext(Dispatchers.Default) {
-                BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password)
+                BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password) && run {
+                    openEncryptedDatabase(password)
+                    true
+                }
             }
 
             // Back on main thread
@@ -120,20 +125,26 @@ class AuthenticationActivity : AppCompatActivity() {
             progressBar?.visibility = View.GONE
 
             if (isValid) {
-                // Set session password for database decryption (only if encryption is enabled)
-                if (com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this@AuthenticationActivity)) {
-                    // SECURITY: Convert to CharArray for secure memory handling
-                    val passwordChars = password.toCharArray()
-                    com.opensource.i2pradio.data.RadioDatabase.setSessionPassword(passwordChars)
-                    // Zero out local CharArray copy (RadioDatabase made its own copy)
-                    passwordChars.fill(0.toChar())
-                }
                 unlockSuccess()
             } else {
                 showError(getString(R.string.auth_error_wrong_password))
                 passwordInput.text?.clear()
             }
         }
+    }
+
+    /**
+     * Set the session password if the database is encrypted, and derive its key now.
+     * Otherwise the first screen that needs the database would do so on the main thread.
+     */
+    private fun openEncryptedDatabase(password: String) {
+        if (!DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)) return
+        // SECURITY: Convert to CharArray for secure memory handling
+        val passwordChars = password.toCharArray()
+        RadioDatabase.setSessionPassword(passwordChars)
+        // Zero out local CharArray copy (RadioDatabase made its own copy)
+        passwordChars.fill(0.toChar())
+        RadioDatabase.getDatabase(this)
     }
 
     /**

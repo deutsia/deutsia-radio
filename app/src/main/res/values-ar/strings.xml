@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">تغيير كلمة المرور</string>
     <string name="auth_error_passwords_dont_match">كلمات المرور غير متطابقة</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور 4 أحرف على الأقل</string>
+    <string name="auth_error_password_not_saved">تعذّر حفظ كلمة المرور</string>
     <string name="auth_error_current_password_wrong">كلمة المرور الحالية غير صحيحة</string>
     <string name="auth_password_set">تم تعيين كلمة المرور بنجاح</string>
+    <string name="auth_please_wait">لحظة من فضلك…</string>
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
     <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
     <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>

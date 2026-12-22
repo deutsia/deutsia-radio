@@ -464,8 +464,10 @@
     <string name="auth_dialog_change">تغییر رمز عبور</string>
     <string name="auth_error_passwords_dont_match">رمزهای عبور مطابقت ندارند</string>
     <string name="auth_error_password_too_short">رمز عبور باید حداقل 4 کاراکتر باشد</string>
+    <string name="auth_error_password_not_saved">رمز عبور ذخیره نشد</string>
     <string name="auth_error_current_password_wrong">رمز عبور فعلی نادرست است</string>
     <string name="auth_password_set">رمز عبور با موفقیت تنظیم شد</string>
+    <string name="auth_please_wait">یک لحظه…</string>
     <string name="auth_password_changed">رمز عبور با موفقیت تغییر کرد</string>
     <string name="auth_enter_password_to_encrypt">تأیید رمز عبور برنامه خود</string>
     <string name="auth_enter_password_to_decrypt">تأیید رمز عبور برنامه خود</string>

@@ -464,8 +464,10 @@
     <string name="auth_dialog_change">更改密码</string>
     <string name="auth_error_passwords_dont_match">密码不匹配</string>
     <string name="auth_error_password_too_short">密码必须至少 4 个字符</string>
+    <string name="auth_error_password_not_saved">无法保存密码</string>
     <string name="auth_error_current_password_wrong">当前密码不正确</string>
     <string name="auth_password_set">密码设置成功</string>
+    <string name="auth_please_wait">请稍候…</string>
     <string name="auth_password_changed">密码更改成功</string>
     <string name="auth_enter_password_to_encrypt">验证您的应用密码</string>
     <string name="auth_enter_password_to_decrypt">验证您的应用密码</string>

@@ -1,10 +1,14 @@
 package com.opensource.i2pradio.utils
 
 import android.util.Base64
+import java.nio.CharBuffer
 import java.security.MessageDigest
+import java.security.NoSuchAlgorithmException
 import java.security.SecureRandom
+import javax.crypto.Mac
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * Secure password hashing utility using PBKDF2 with SHA-256.
@@ -39,14 +43,47 @@ object PasswordHashUtil {
      * @return The derived hash
      */
     private fun hashPassword(password: CharArray, salt: ByteArray): ByteArray {
+        val factory = try {
+            SecretKeyFactory.getInstance(PBKDF2_ALGORITHM)
+        } catch (e: NoSuchAlgorithmException) {
+            // Android 7 does not have it
+            return pbkdf2HmacSha256(password, salt, ITERATIONS)
+        }
         val spec = PBEKeySpec(password, salt, ITERATIONS, HASH_LENGTH * 8)
-        val factory = SecretKeyFactory.getInstance(PBKDF2_ALGORITHM)
 
         return try {
             factory.generateSecret(spec).encoded
         } finally {
             // Clear sensitive data from memory
             spec.clearPassword()
+        }
+    }
+
+    /**
+     * The same as PBKDF2WithHmacSHA256 (RFC 8018) for a 32-byte key, which is exactly
+     * one block. An update to Android 8 or later must not change the result.
+     */
+    internal fun pbkdf2HmacSha256(password: CharArray, salt: ByteArray, iterations: Int): ByteArray {
+        val encoded = Charsets.UTF_8.encode(CharBuffer.wrap(password))
+        // SecretKeySpec refuses an empty key. HMAC pads keys with zeros, so one zero is the same.
+        val key = ByteArray(maxOf(1, encoded.remaining()))
+        encoded.get(key, 0, encoded.remaining())
+        encoded.array().fill(0)
+        try {
+            val mac = Mac.getInstance("HmacSHA256")
+            mac.init(SecretKeySpec(key, "HmacSHA256"))
+            mac.update(salt)
+            val block = mac.doFinal(byteArrayOf(0, 0, 0, 1))
+            val result = block.copyOf()
+            repeat(iterations - 1) {
+                mac.update(block)
+                mac.doFinal(block, 0)
+                for (i in result.indices) result[i] = (result[i].toInt() xor block[i].toInt()).toByte()
+            }
+            block.fill(0)
+            return result
+        } finally {
+            key.fill(0)
         }
     }
 

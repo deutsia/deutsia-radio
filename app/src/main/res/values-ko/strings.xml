@@ -463,8 +463,10 @@
     <string name="auth_dialog_change">비밀번호 변경</string>
     <string name="auth_error_passwords_dont_match">비밀번호가 일치하지 않습니다</string>
     <string name="auth_error_password_too_short">비밀번호는 최소 4자 이상이어야 합니다</string>
+    <string name="auth_error_password_not_saved">비밀번호를 저장할 수 없습니다</string>
     <string name="auth_error_current_password_wrong">현재 비밀번호가 올바르지 않습니다</string>
     <string name="auth_password_set">비밀번호가 성공적으로 설정됨</string>
+    <string name="auth_please_wait">잠시만 기다려 주세요…</string>
     <string name="auth_password_changed">비밀번호가 성공적으로 변경됨</string>
     <string name="auth_enter_password_to_encrypt">앱 비밀번호 확인</string>
     <string name="auth_enter_password_to_decrypt">앱 비밀번호 확인</string>
