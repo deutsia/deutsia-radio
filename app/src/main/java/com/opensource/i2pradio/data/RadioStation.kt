@@ -92,13 +92,22 @@ enum class ProxyAuthType {
     DIGEST;
 
     companion object {
+        /**
+         * Store [name], never the text of a dropdown. Up to 1.8.1 that text was stored, in
+         * the language of the app, so those words are understood too.
+         */
         fun fromString(value: String?): ProxyAuthType {
-            return when (value?.uppercase()) {
-                "BASIC" -> BASIC
-                "DIGEST" -> DIGEST
+            val text = value?.trim() ?: return NONE
+            return when {
+                OLD_BASIC.any { it.equals(text, ignoreCase = true) } -> BASIC
+                OLD_DIGEST.any { it.equals(text, ignoreCase = true) } -> DIGEST
                 else -> NONE
             }
         }
+
+        // The other languages of the app say Basic and Digest.
+        private val OLD_BASIC = listOf("BASIC", "أساسي", "پایه", "기본", "အခြေခံ", "Temel", "Cơ bản", "基本")
+        private val OLD_DIGEST = listOf("DIGEST", "ملخص", "خلاصه", "다이제스트", "Özet", "Tóm tắt", "摘要")
     }
 }
 

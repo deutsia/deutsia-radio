@@ -197,7 +197,7 @@ class AddEditRadioDialog : DialogFragment() {
         customProxyProtocolInput?.setAdapter(protocolAdapter)
         customProxyProtocolInput?.setText(getString(R.string.default_protocol_http), false)
 
-        // Setup auth type dropdown
+        // Setup auth type dropdown, in the order of ProxyAuthType
         val authTypes = arrayOf(
             getString(R.string.default_proxy_none),
             getString(R.string.default_auth_basic),
@@ -295,7 +295,7 @@ class AddEditRadioDialog : DialogFragment() {
                             // Decrypt password for display
                             val decryptedPassword = RadioStationPasswordHelper.getDecryptedPassword(requireContext(), it)
                             proxyPasswordInput?.setText(decryptedPassword)
-                            proxyAuthTypeInput?.setText(it.proxyAuthType, false)
+                            proxyAuthTypeInput?.setText(authTypes[it.getProxyAuthTypeEnum().ordinal], false)
                             proxyConnectionTimeoutInput?.setText(it.proxyConnectionTimeout.toString())
                         } else {
                             // Show basic proxy settings for I2P or manual Tor
@@ -384,7 +384,7 @@ class AddEditRadioDialog : DialogFragment() {
                     ""
                 }
                 val proxyAuthType = if (proxyType == ProxyType.CUSTOM) {
-                    proxyAuthTypeInput?.text.toString().uppercase()
+                    ProxyAuthType.fromString(proxyAuthTypeInput?.text?.toString()).name
                 } else {
                     ProxyAuthType.NONE.name
                 }

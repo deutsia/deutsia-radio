@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.net
 
+import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.utils.DigestAuthenticator
@@ -102,7 +103,7 @@ object StreamHttpClient {
                 when {
                     // The login was already tried and refused.
                     response.request.header("Proxy-Authorization") != null -> null
-                    settings.authType.equals("DIGEST", ignoreCase = true) ->
+                    ProxyAuthType.fromString(settings.authType) == ProxyAuthType.DIGEST ->
                         DigestAuthenticator.authenticate(response, settings.username, settings.password)
                     else -> response.request.newBuilder()
                         .header("Proxy-Authorization", Credentials.basic(settings.username, settings.password))

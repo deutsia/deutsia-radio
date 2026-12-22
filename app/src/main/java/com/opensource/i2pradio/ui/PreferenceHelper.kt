@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
+import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import org.json.JSONObject
@@ -600,13 +601,15 @@ object PreferencesHelper {
     fun setCustomProxyAuthType(context: Context, authType: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, authType)
+            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(authType).name)
             .apply()
     }
 
     fun getCustomProxyAuthType(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, "NONE") ?: "NONE"
+        return ProxyAuthType.fromString(
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, null)
+        ).name
     }
 
     /**

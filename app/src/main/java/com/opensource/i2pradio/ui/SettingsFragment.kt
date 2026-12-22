@@ -41,6 +41,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.audio.EqualizerManager
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
@@ -1080,7 +1081,7 @@ class SettingsFragment : Fragment() {
                 PreferencesHelper.setCustomProxyProtocol(requireContext(), "HTTP")
                 PreferencesHelper.setCustomProxyUsername(requireContext(), "")
                 PreferencesHelper.setCustomProxyPassword(requireContext(), "")
-                PreferencesHelper.setCustomProxyAuthType(requireContext(), "None")
+                PreferencesHelper.setCustomProxyAuthType(requireContext(), ProxyAuthType.NONE.name)
                 PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), 30)
 
                 // Disable Force Custom Proxy switches
@@ -2141,6 +2142,7 @@ class SettingsFragment : Fragment() {
         val protocolAdapter = ArrayAdapter(requireContext(), R.layout.item_dropdown_text, protocols)
         protocolInput.setAdapter(protocolAdapter)
 
+        // In the order of ProxyAuthType
         val authTypes = arrayOf(
             getString(R.string.default_proxy_none),
             getString(R.string.default_auth_basic),
@@ -2155,7 +2157,8 @@ class SettingsFragment : Fragment() {
         protocolInput.setText(PreferencesHelper.getCustomProxyProtocol(requireContext()), false)
         usernameInput.setText(PreferencesHelper.getCustomProxyUsername(requireContext()))
         passwordInput.setText(PreferencesHelper.getCustomProxyPassword(requireContext()))
-        authTypeInput.setText(PreferencesHelper.getCustomProxyAuthType(requireContext()), false)
+        val savedAuthType = ProxyAuthType.fromString(PreferencesHelper.getCustomProxyAuthType(requireContext()))
+        authTypeInput.setText(authTypes[savedAuthType.ordinal], false)
         timeoutInput.setText(PreferencesHelper.getCustomProxyConnectionTimeout(requireContext()).toString())
 
         // Show SOCKS4 warning if currently selected
@@ -2174,7 +2177,7 @@ class SettingsFragment : Fragment() {
             val protocol = protocolInput.text?.toString()?.uppercase() ?: "HTTP"
             val username = usernameInput.text?.toString() ?: ""
             val password = passwordInput.text?.toString() ?: ""
-            val authType = authTypeInput.text?.toString()?.uppercase() ?: "NONE"
+            val authType = ProxyAuthType.fromString(authTypeInput.text?.toString()).name
 
             if (host.isEmpty()) {
                 testResultText.text = getString(R.string.validation_enter_proxy_host)
@@ -2215,7 +2218,7 @@ class SettingsFragment : Fragment() {
                 val protocol = protocolInput.text?.toString() ?: "HTTP"
                 val username = usernameInput.text?.toString() ?: ""
                 val password = passwordInput.text?.toString() ?: ""
-                val authType = authTypeInput.text?.toString() ?: "None"
+                val authType = ProxyAuthType.fromString(authTypeInput.text?.toString()).name
                 val timeout = timeoutInput.text?.toString()?.toIntOrNull() ?: 30
 
                 PreferencesHelper.setCustomProxyHost(requireContext(), host)
@@ -2275,7 +2278,7 @@ class SettingsFragment : Fragment() {
                 PreferencesHelper.setCustomProxyProtocol(requireContext(), "HTTP")
                 PreferencesHelper.setCustomProxyUsername(requireContext(), "")
                 PreferencesHelper.setCustomProxyPassword(requireContext(), "")
-                PreferencesHelper.setCustomProxyAuthType(requireContext(), "None")
+                PreferencesHelper.setCustomProxyAuthType(requireContext(), ProxyAuthType.NONE.name)
                 PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), 30)
 
                 // Disable Force Custom Proxy switches
