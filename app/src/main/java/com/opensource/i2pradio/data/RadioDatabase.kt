@@ -10,7 +10,7 @@ import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-@Database(entities = [RadioStation::class, BrowseHistory::class], version = 10, exportSchema = false)
+@Database(entities = [RadioStation::class, BrowseHistory::class], version = 10, exportSchema = true)
 abstract class RadioDatabase : RoomDatabase() {
     abstract fun radioDao(): RadioDao
 
