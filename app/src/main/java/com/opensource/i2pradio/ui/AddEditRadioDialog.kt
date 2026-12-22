@@ -421,6 +421,9 @@ class AddEditRadioDialog : DialogFragment() {
                         cachedAt = stationToEdit?.cachedAt ?: 0L,
                         bitrate = stationToEdit?.bitrate ?: 0,
                         codec = stationToEdit?.codec ?: "",
+                        // These describe the stream itself, so another address voids them.
+                        hlsHint = stationToEdit?.takeIf { it.streamUrl == url }?.hlsHint ?: false,
+                        codecHint = stationToEdit?.takeIf { it.streamUrl == url }?.codecHint ?: "",
                         country = stationToEdit?.country ?: "",
                         countryCode = stationToEdit?.countryCode ?: "",
                         homepage = stationToEdit?.homepage ?: "",
