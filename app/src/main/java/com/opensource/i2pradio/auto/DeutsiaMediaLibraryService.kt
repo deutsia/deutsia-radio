@@ -31,12 +31,13 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.StreamHttpClient
+import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
 import okhttp3.OkHttpClient
 import java.util.concurrent.Callable
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
-import java.util.concurrent.TimeUnit
 
 /**
  * Android Auto-facing media library service.
@@ -363,7 +364,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         val allowProxy = PreferencesHelper.isAndroidAutoProxyStationsAllowed(this)
         return stations
             .asSequence()
-            .filter { allowProxy || it.getProxyTypeEnum() == ProxyType.NONE }
+            .filter { allowProxy || !needsProxy(it) }
             .filter { !favoritesOnly || it.isLiked }
             .map { stationToMediaItem(it) }
             .toList()
@@ -381,7 +382,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         val stationId = mediaId.removePrefix(STATION_PREFIX).toLongOrNull() ?: return null
         val dao = RadioDatabase.getDatabase(this).radioDao()
         val station = kotlinx.coroutines.runBlocking { dao.getStationById(stationId) } ?: return null
-        if (station.getProxyTypeEnum() != ProxyType.NONE &&
+        if (needsProxy(station) &&
             !PreferencesHelper.isAndroidAutoProxyStationsAllowed(this)
         ) {
             return null
@@ -400,8 +401,12 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private fun queueStations(): List<RadioStation> {
         val dao = RadioDatabase.getDatabase(this).radioDao()
         val stations = kotlinx.coroutines.runBlocking { dao.getStationsByCustomOrderSync() }
-        return stations.filter { it.getProxyTypeEnum() == ProxyType.NONE }
+        return stations.filter { !needsProxy(it) }
     }
+
+    /** A .onion/.i2p stream needs its proxy even when the station's type says NONE. */
+    private fun needsProxy(station: RadioStation): Boolean =
+        station.getProxyTypeEnum() != ProxyType.NONE || StreamRouter.isHiddenServiceUrl(station.streamUrl)
 
     private fun stationToMediaItem(station: RadioStation): MediaItem {
         val metadataBuilder = MediaMetadata.Builder()
@@ -586,13 +591,11 @@ private class StationProxyDataSourceFactory(
 ) : DataSource.Factory {
 
     @Volatile
-    private var currentClient: OkHttpClient = OkHttpClient.Builder()
-        .connectTimeout(30, TimeUnit.SECONDS)
-        .readTimeout(0, TimeUnit.SECONDS)
-        .retryOnConnectionFailure(true)
-        .build()
+    private var currentClient: OkHttpClient = StreamHttpClient.blocked()
 
     fun setStation(station: RadioStation) {
+        // Never keep the previous station's route if building this one fails.
+        currentClient = StreamHttpClient.blocked()
         currentClient = AndroidAutoProxyHttp.buildClient(context, station)
     }
 
