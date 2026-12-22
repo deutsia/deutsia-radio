@@ -20,6 +20,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
@@ -88,6 +89,11 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private lateinit var repository: RadioBrowserRepository
 
     private var isInResultsMode = false
+
+    // System Back leaves the results before it leaves the app
+    private val backToDiscovery = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = switchToDiscoveryMode()
+    }
     private var currentStationType: StationType = StationType.TOR
     private var currentResultsTitle = ""
 
@@ -128,6 +134,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         setupSearchAndFilters()
         setupSharedViews()
         observeViewModel()
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backToDiscovery)
 
         return view
     }
@@ -670,6 +677,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
 
     private fun showResultsMode(stationType: StationType) {
         isInResultsMode = true
+        backToDiscovery.isEnabled = true
         currentStationType = stationType
         discoveryContainer.visibility = View.GONE
         resultsContainer.visibility = View.VISIBLE
@@ -696,6 +704,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
 
     private fun switchToDiscoveryMode() {
         isInResultsMode = false
+        backToDiscovery.isEnabled = false
         hideKeyboard()
         resultsContainer.visibility = View.GONE
         discoveryContainer.visibility = View.VISIBLE
@@ -931,6 +940,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         val filter = IntentFilter(MainActivity.BROADCAST_LIKE_STATE_CHANGED)
         LocalBroadcastManager.getInstance(requireContext()).registerReceiver(likeStateReceiver, filter)
 
+        backToDiscovery.isEnabled = isInResultsMode
         viewModel.refreshLikedAndSavedUuids()
         refreshCarouselLikeStates()
         viewModel.refreshTorWarning()
@@ -938,6 +948,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        backToDiscovery.isEnabled = false // the next tab stays started, and Back there is not for us
         LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(likeStateReceiver)
     }
 

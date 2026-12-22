@@ -20,6 +20,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
 import androidx.core.view.updateLayoutParams
@@ -152,6 +153,11 @@ class BrowseStationsFragment : Fragment() {
     private var isManualSearchClear = false
     private var isInResultsMode = false
 
+    // System Back leaves the results before it leaves the app
+    private val backToDiscovery = object : OnBackPressedCallback(false) {
+        override fun handleOnBackPressed() = switchToDiscoveryMode()
+    }
+
     // Current results mode category (for display)
     private var currentResultsTitle = ""
 
@@ -223,6 +229,7 @@ class BrowseStationsFragment : Fragment() {
         setupSharedViews()
         observeViewModel()
         observeDiscoveryData()
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, backToDiscovery)
 
         return view
     }
@@ -972,6 +979,7 @@ class BrowseStationsFragment : Fragment() {
 
     private fun switchToResultsMode(focusSearch: Boolean = false) {
         isInResultsMode = true
+        backToDiscovery.isEnabled = true
         discoveryContainer.visibility = View.GONE
         resultsContainer.visibility = View.VISIBLE
 
@@ -991,6 +999,7 @@ class BrowseStationsFragment : Fragment() {
 
     private fun switchToDiscoveryMode() {
         isInResultsMode = false
+        backToDiscovery.isEnabled = false
         hideKeyboard()
         resultsContainer.visibility = View.GONE
         discoveryContainer.visibility = View.VISIBLE
@@ -2191,6 +2200,7 @@ class BrowseStationsFragment : Fragment() {
 
         // Refresh saved/liked state when returning to this fragment
         // This catches changes made in other screens (e.g., deleting a station in library)
+        backToDiscovery.isEnabled = isInResultsMode
         viewModel.refreshLikedAndSavedUuids()
         refreshCarouselLikeStates()
 
@@ -2202,6 +2212,7 @@ class BrowseStationsFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
+        backToDiscovery.isEnabled = false // the next tab stays started, and Back there is not for us
         LocalBroadcastManager.getInstance(requireContext()).unregisterReceiver(likeStateReceiver)
     }
 
