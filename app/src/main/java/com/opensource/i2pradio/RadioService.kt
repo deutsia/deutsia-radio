@@ -67,6 +67,8 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.playback.ReconnectLocks
+import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.recording.RecordingConnection
 import com.opensource.i2pradio.recording.RecordingError
 import com.opensource.i2pradio.recording.RecordingOutput
@@ -122,6 +124,23 @@ class RadioService : Service() {
     // started. 0 means we're not currently recovering from an error, which also gates
     // the network-available callback so it never resurrects a deliberately stopped stream.
     private var reconnectCycleStartMs = 0L
+    private val isReconnecting: Boolean get() = reconnectCycleStartMs != 0L
+    private val reconnectLocks by lazy { ReconnectLocks(this) }
+    // The user was told that the proxy app is missing. Once is enough per cycle.
+    private var proxyWarningShown = false
+    // When a stream was given up without any network, which may then bring it back.
+    private var gaveUpOfflineAtMs = 0L
+
+    // The chosen station has already played, so a silent connection means it was lost.
+    private var hasPlayed = false
+    private var stallRunnable: Runnable? = null
+    private var stallTimeoutProxied = false
+    private var connectTimeoutSeconds = 0L
+    private var connectedAtMs = 0L
+
+    // Null while the phone is offline. Changed only on the main thread.
+    private var defaultNetwork: Network? = null
+    private var networkChangedAtMs = 0L
     private var connectivityManager: ConnectivityManager? = null
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var networkCallbackRegistered = false
@@ -205,7 +224,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
             android.util.Log.d("RadioService", "Audio becoming noisy - pausing playback")
             // Also before the sound starts or comes back: it must not come out of the speaker.
-            if (isTryingToPlay() || focusState.resumeOnGain) pausePlayback()
+            if (isTryingToPlay() || focusState.resumeOnGain || gaveUpOfflineAtMs != 0L) pausePlayback()
         }
     }
 }
@@ -606,6 +625,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
         currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        hasPlayed = false
         endReconnectCycle()
         onFocusEvent(FocusEvent.StationChosen)
 
@@ -891,6 +911,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     private fun rejectUnsupportedCodec(codecName: String) {
         android.util.Log.w("RadioService", "Rejecting stream with unsupported codec: $codecName")
+        endReconnectCycle()
         isStartingNewStream.set(false)
         stopStream()
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
@@ -971,7 +992,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 }
                 if (resolution == null) {
                     android.util.Log.e("RadioService", "Playlist pointer resolution failed (Tor missing: $torMissing)")
-                    if (torMissing) {
+                    if (isReconnecting) {
+                        // Tor or the playlist's server can be back at the next retry.
+                        if (torMissing) warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED)
+                        scheduleReconnect(if (torMissing) R.string.notification_tor_blocked else R.string.notification_reconnecting)
+                    } else if (torMissing) {
                         failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED, R.string.notification_tor_blocked)
                     } else {
                         failBeforeStart(ERROR_TYPE_PLAYLIST_UNREADABLE, R.string.notification_playlist_unreadable)
@@ -1130,7 +1155,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // (detection may fail for external proxies or unusual configurations).
             if (route is StreamRoute.Proxied && route.type == ProxyType.I2P && !I2PManager.isAvailable()) {
                 android.util.Log.w("RadioService", "I2P not detected - warning user but attempting stream anyway")
-                broadcastStreamError(ERROR_TYPE_I2P_NOT_CONNECTED)
+                warnProxyMissing(ERROR_TYPE_I2P_NOT_CONNECTED)
             }
             warnIfTorProxyUnreachable(route)
 
@@ -1140,13 +1165,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             releasePlayer()
             playerRoute = route
 
+            connectTimeoutSeconds = when {
+                route !is StreamRoute.Proxied -> 30L
+                route.type == ProxyType.CUSTOM && route.proxy.connectionTimeoutSeconds > 0 ->
+                    route.proxy.connectionTimeoutSeconds.toLong()
+                else -> 60L
+            }
+            stallTimeoutProxied = route is StreamRoute.Proxied
+            connectedAtMs = SystemClock.elapsedRealtime()
+
             val okHttpClient = synchronized(okHttpClientLock) {
-                val connectTimeoutSeconds = when {
-                    route !is StreamRoute.Proxied -> 30L
-                    route.type == ProxyType.CUSTOM && route.proxy.connectionTimeoutSeconds > 0 ->
-                        route.proxy.connectionTimeoutSeconds.toLong()
-                    else -> 60L
-                }
                 val builder = OkHttpClient.Builder()
                     .addInterceptor(BandwidthTrackingInterceptor(this))
                     .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
@@ -1224,11 +1252,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         android.util.Log.e("RadioService", "Playback error: ${error.message}")
                         // Loading ahead failed while paused. Play connects again.
                         if (!playWhenReady) return
-                        // Surface distinct errors for well-known HTTP status
-                        // codes so the UI can show something actionable
-                        // (geo-block vs station removed vs auth needed)
-                        // instead of the generic "stream failed" toast a
-                        // reconnect loop eventually yields.
                         classifyAndBroadcastHttpError(error)
                         scheduleReconnect()
                     }
@@ -1237,6 +1260,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         when (playbackState) {
                             Player.STATE_READY -> {
                                 endReconnectCycle()
+                                hasPlayed = true
                                 player?.audioSessionId?.let { sessionId ->
                                     if (sessionId != 0) {
                                         broadcastAudioSessionOpen(sessionId)
@@ -1250,6 +1274,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             // A paused player may go on loading, but stays paused.
                             Player.STATE_BUFFERING -> if (playWhenReady) {
                                 publishLoading(R.string.notification_buffering)
+                                watchForStall()
                                 android.util.Log.d("RadioService", "Buffering stream...")
                             }
                             Player.STATE_ENDED -> {
@@ -1258,7 +1283,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             }
                             Player.STATE_IDLE -> {
                                 android.util.Log.d("RadioService", "Player idle")
-                                if (!isStartingNewStream.get() && reconnectCycleStartMs == 0L) {
+                                if (!isStartingNewStream.get() && !isReconnecting) {
                                     broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
                                 }
                             }
@@ -1329,6 +1354,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 })
             }
 
+            // The listener came too late to hear that the player began to load.
+            watchForStall()
+
             // Note: startForeground is called in onStartCommand before playStream()
 
         } catch (e: Exception) {
@@ -1373,7 +1401,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             else -> FocusResult.FAILED
         }
         android.util.Log.d("RadioService", "Audio focus request: $result")
-        when (onFocusEvent(FocusEvent.Requested(result, reconnectCycleStartMs != 0L))) {
+        when (onFocusEvent(FocusEvent.Requested(result, isReconnecting))) {
             FocusAction.START -> return true
             FocusAction.WAIT -> waitForFocus()
             FocusAction.RETRY_LATER -> scheduleReconnect()
@@ -1395,7 +1423,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /** Playing, or on the way to it. False while paused, also by a call. */
     private fun isTryingToPlay(): Boolean =
-        resolutionInFlight || reconnectCycleStartMs != 0L || (player?.playWhenReady == true && isPlayerLoaded())
+        resolutionInFlight || isReconnecting || (player?.playWhenReady == true && isPlayerLoaded())
 
     /** Paused until the user presses play, not just until a call ends. */
     private fun isPaused(): Boolean =
@@ -1419,6 +1447,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun blockStream(reason: BlockReason) {
         android.util.Log.e("RadioService", "Stream blocked: $reason")
+        if (reason == BlockReason.TOR_NOT_CONNECTED && isReconnecting) {
+            // Still blocked, but Tor often needs longer than the network to come back.
+            releasePlayer()
+            warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED)
+            scheduleReconnect(R.string.notification_tor_blocked)
+            return
+        }
         val (errorType, notificationText) = when (reason) {
             BlockReason.TOR_NOT_CONNECTED ->
                 ERROR_TYPE_TOR_NOT_CONNECTED to R.string.notification_tor_blocked
@@ -1465,8 +1500,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun warnIfTorProxyUnreachable(route: StreamRoute) {
         if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return
         serviceScope.launch(Dispatchers.IO) {
-            if (isTorProxyUnreachable(route)) broadcastStreamError(ERROR_TYPE_TOR_NOT_CONNECTED)
+            if (isTorProxyUnreachable(route)) handler.post { warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED) }
         }
+    }
+
+    /** Every retry finds out again that the proxy app is not running. */
+    private fun warnProxyMissing(errorType: String) {
+        if (proxyWarningShown) return
+        proxyWarningShown = true
+        broadcastStreamError(errorType)
     }
 
     // Register a callback so that when connectivity is restored after a drop
@@ -1476,9 +1518,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (networkCallbackRegistered) return
         val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return
         connectivityManager = cm
+        defaultNetwork = cm.activeNetwork
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) {
-                handler.post { onNetworkAvailable() }
+                handler.post { onNetworkAvailable(network) }
+            }
+
+            override fun onLost(network: Network) {
+                handler.post { if (defaultNetwork == network) defaultNetwork = null }
             }
         }
         networkCallback = callback
@@ -1501,19 +1548,78 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         networkCallbackRegistered = false
     }
 
-    private fun onNetworkAvailable() {
-        if (!PreferencesHelper.isAutoReconnectEnabled(this)) return
-        // Only reconnect if we're mid-recovery (an error/stall set reconnectCycleStartMs)
-        // and still have a stream we were trying to play. Pause, stop and a call end
-        // the cycle, so this won't resume a silenced stream.
-        if (reconnectCycleStartMs == 0L || currentStreamUrl == null) return
+    private fun onNetworkAvailable(network: Network) {
+        // The callback starts with the network we already know.
+        if (network == defaultNetwork) return
+        defaultNetwork = network
+        networkChangedAtMs = SystemClock.elapsedRealtime()
+        val offlineForMs = gaveUpOfflineAtMs.takeIf { it != 0L }?.let { networkChangedAtMs - it }
+        gaveUpOfflineAtMs = 0L
+        if (!PreferencesHelper.isAutoReconnectEnabled(this) || currentStreamUrl == null) return
+        // Pause, stop and a call end the cycle, so this won't resume a silenced stream.
+        val revive = ReconnectPolicy.revives(offlineForMs, audioManager.isMusicActive)
+        if (!isReconnecting && !revive) {
+            // The player may be waiting for data on a connection of the old network.
+            watchForStall()
+            return
+        }
         if (player?.isPlaying == true) return
         android.util.Log.d("RadioService", "Network available - retrying stream immediately")
         // Connectivity is back, so grant a fresh retry window from now.
-        reconnectCycleStartMs = SystemClock.elapsedRealtime()
+        reconnectCycleStartMs = networkChangedAtMs
         reconnectAttempts = 0
-        reconnectRunnable?.let { handler.removeCallbacks(it) }
+        cancelRetry()
+        if (revive) {
+            activateMediaSession()
+            publishLoading(R.string.notification_reconnecting)
+        }
+        retryNow()
+    }
+
+    /** The next attempt of a reconnect cycle. */
+    private fun retryNow() {
+        reconnectLocks.hold(lockTimeoutMillis())
         playCurrentStream()
+    }
+
+    /** Longer than an attempt can take, or the wait for the next one. Each of them renews it. */
+    private fun lockTimeoutMillis(): Long =
+        reconnectIntervalMillis() + 60_000L +
+            ReconnectPolicy.stallTimeoutMillis(proxied = true, connectTimeoutSeconds, networkChanged = false)
+
+    private fun reconnectIntervalMillis(): Long =
+        PreferencesHelper.getReconnectIntervalSeconds(this).coerceAtLeast(1) * 1000L
+
+    /**
+     * Connect again if the player goes on loading for too long. The connection has no
+     * read timeout, so after a dead spot it could otherwise wait for ever.
+     */
+    private fun watchForStall() {
+        cancelStallWatch()
+        if (!isStalling() || !ReconnectPolicy.watchesForStall(hasPlayed, isReconnecting)) return
+        val timeoutMs = ReconnectPolicy.stallTimeoutMillis(
+            stallTimeoutProxied, connectTimeoutSeconds, networkChanged = connectedAtMs < networkChangedAtMs
+        )
+        stallRunnable = Runnable {
+            if (isStalling() && PreferencesHelper.isAutoReconnectEnabled(this)) {
+                android.util.Log.w("RadioService", "No data for ${timeoutMs}ms")
+                // The first time enough time was lost already.
+                scheduleReconnect(delayMs = if (isReconnecting) reconnectIntervalMillis() else 0L)
+            }
+        }.also { handler.postDelayed(it, timeoutMs) }
+    }
+
+    private fun isStalling(): Boolean =
+        player?.playbackState == Player.STATE_BUFFERING && player?.playWhenReady == true
+
+    private fun cancelStallWatch() {
+        stallRunnable?.let { handler.removeCallbacks(it) }
+        stallRunnable = null
+    }
+
+    private fun cancelRetry() {
+        reconnectRunnable?.let { handler.removeCallbacks(it) }
+        reconnectRunnable = null
     }
 
     private fun playCurrentStream() {
@@ -1530,20 +1636,30 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             currentHlsHint, currentCodecHint)
     }
 
-    /** No longer recovering: neither the timer nor a returning network may retry. */
+    /**
+     * No longer recovering: neither a timer nor a returning network may retry, and the
+     * phone may sleep. Not called by [releasePlayer], which every retry needs as well.
+     */
     private fun endReconnectCycle() {
-        reconnectRunnable?.let { handler.removeCallbacks(it) }
-        reconnectRunnable = null
+        cancelRetry()
+        cancelStallWatch()
         reconnectAttempts = 0
         reconnectCycleStartMs = 0L
+        proxyWarningShown = false
+        gaveUpOfflineAtMs = 0L
+        reconnectLocks.release()
     }
 
     private fun giveUpReconnecting() =
         failBeforeStart(ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed)
 
-    private fun scheduleReconnect() {
+    private fun scheduleReconnect(
+        notificationText: Int = R.string.notification_reconnecting,
+        delayMs: Long = reconnectIntervalMillis()
+    ) {
         if (currentStreamUrl == null) {
             android.util.Log.d("RadioService", "No stream to reconnect to")
+            endReconnectCycle()
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             return
         }
@@ -1555,33 +1671,31 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
 
         val now = SystemClock.elapsedRealtime()
-        if (reconnectCycleStartMs == 0L) {
-            reconnectCycleStartMs = now
-        }
+        if (!isReconnecting) reconnectCycleStartMs = now
 
         // Total time budget for recovery. Once it elapses we stop hammering the
-        // network and surface a failure. Only play starts a fresh attempt then.
+        // network and surface a failure. Only play starts a fresh attempt then, or
+        // a network if there was none: then the station may be fine.
         val budgetMs = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
         if (now - reconnectCycleStartMs > budgetMs) {
             android.util.Log.e("RadioService", "Reconnect window exhausted (${budgetMs}ms), giving up")
             giveUpReconnecting()
+            if (defaultNetwork == null) gaveUpOfflineAtMs = now
             return
         }
 
-        val intervalMs = PreferencesHelper.getReconnectIntervalSeconds(this).coerceAtLeast(1) * 1000L
         reconnectAttempts++
-
-        android.util.Log.d("RadioService", "Reconnecting in ${intervalMs}ms (attempt $reconnectAttempts)")
+        android.util.Log.d("RadioService", "Reconnecting in ${delayMs}ms (attempt $reconnectAttempts)")
+        reconnectLocks.hold(lockTimeoutMillis())
         // Keep buffering state while reconnecting
-        publishLoading(R.string.notification_reconnecting)
+        publishLoading(notificationText)
 
         // Cancel any pending reconnect before scheduling a new one
-        reconnectRunnable?.let { handler.removeCallbacks(it) }
-
-        reconnectRunnable = Runnable { playCurrentStream() }
-        handler.postDelayed(reconnectRunnable!!, intervalMs)
+        cancelRetry()
+        cancelStallWatch()
+        reconnectRunnable = Runnable { retryNow() }.also { handler.postDelayed(it, delayMs) }
     }
-    
+
     /**
      * Pause until the user presses play, without forgetting the station. Stopping
      * instead would leave the media keys and the notification with nothing to play.
@@ -1723,11 +1837,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         stopPlaybackTimeUpdates()
         playerRoute = null
 
-        // Cancel only the reconnect runnable, not ALL callbacks
+        // Cancel only these, not ALL callbacks
         // Using removeCallbacksAndMessages(null) is too aggressive and can
         // interfere with other pending operations
-        reconnectRunnable?.let { handler.removeCallbacks(it) }
-        reconnectRunnable = null
+        cancelRetry()
+        cancelStallWatch()
 
         // Clear metadata, bitrate, and codec when stopping stream
         // This prevents stale metadata from appearing when switching stations
@@ -2070,9 +2184,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     fun isPlaying(): Boolean = player?.isPlaying == true
 
     /**
-     * Check if the player is currently buffering
+     * Whether the user is waiting for sound: loading, or connecting again
      */
-    fun isBuffering(): Boolean = resolutionInFlight ||
+    fun isBuffering(): Boolean = resolutionInFlight || isReconnecting ||
         (player?.playbackState == Player.STATE_BUFFERING && player?.playWhenReady == true)
 
     /**
@@ -2113,6 +2227,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         super.onTaskRemoved(rootIntent)
         android.util.Log.d("RadioService", "App task removed, stopping playback")
         cancelPendingPlay()
+        endReconnectCycle()
         stopRecording()
         cancelSleepTimer()
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
@@ -2125,6 +2240,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     override fun onDestroy() {
         super.onDestroy()
         cancelPendingPlay()
+        endReconnectCycle()
         // Unregister audio becoming noisy receiver
         if (becomingNoisyReceiverRegistered) {
             unregisterReceiver(becomingNoisyReceiver)
