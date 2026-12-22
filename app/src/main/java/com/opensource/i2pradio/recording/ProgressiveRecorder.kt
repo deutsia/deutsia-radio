@@ -2,7 +2,6 @@ package com.opensource.i2pradio.recording
 
 import okhttp3.Response
 import java.io.EOFException
-import java.io.IOException
 
 /** Records an ordinary stream: one response that goes on for as long as the station does. */
 class ProgressiveRecorder(
@@ -58,7 +57,7 @@ class ProgressiveRecorder(
     private fun begin(contentType: String) {
         val before = lastContentType
         if (before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)) {
-            throw IOException("A web page instead of the stream")
+            throw NoStreamException("A web page instead of the stream")
         }
         lastContentType = contentType
         output.begin(

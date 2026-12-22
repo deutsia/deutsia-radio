@@ -38,7 +38,7 @@ class RecordingStorage(private val context: Context) : RecordingStore {
                 throw failure(R.string.recording_error_cannot_open_file)
             }
             return object : RecordingFile {
-                override val stream = raw.buffered(BUFFER_BYTES)
+                override val stream = raw
                 override fun keep() = document.name ?: "$name.$format"
                 override fun discard() {
                     document.delete()
@@ -82,7 +82,7 @@ class RecordingStorage(private val context: Context) : RecordingStore {
             throw failure(R.string.recording_error_cannot_create_file, e)
         }
         return object : RecordingFile {
-            override val stream = raw.buffered(BUFFER_BYTES)
+            override val stream = raw
 
             override fun keep(): String {
                 try {
@@ -121,7 +121,7 @@ class RecordingStorage(private val context: Context) : RecordingStore {
             throw failure(R.string.recording_error_cannot_create_file, e)
         }
         return object : RecordingFile {
-            override val stream = raw.buffered(BUFFER_BYTES)
+            override val stream = raw
             override fun keep(): String = file.absolutePath
             override fun discard() {
                 file.delete()
@@ -133,8 +133,6 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         RecordingWriteException(RecordingError(messageId), cause)
 
     companion object {
-        private const val BUFFER_BYTES = 64 * 1024
-
         /** Two recordings can start in the same second, which is all their names tell. */
         internal fun createUnique(folder: File, name: String, format: String): File =
             generateSequence(1) { it + 1 }

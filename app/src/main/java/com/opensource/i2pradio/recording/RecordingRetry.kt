@@ -16,10 +16,18 @@ class RecordingRetry(
     private var failures = 0
     private var outageSince = 0L
     private var connectedAt = 0L
+    private var refusals = 0
+
+    /**
+     * Whether the server refused so many segments that it is more than a gap. At
+     * once if nothing was ever recorded, as the user waits for an answer then.
+     */
+    val isRefusedForGood: Boolean get() = refusals > 0 && (!hasRecorded || refusals >= MAX_IN_A_ROW)
 
     /** Another station: the old one's failures don't count for it. */
     fun newStream() {
         failures = 0
+        refusals = 0
     }
 
     fun connected() {
@@ -32,11 +40,21 @@ class RecordingRetry(
      */
     fun received() {
         hasRecorded = true
+        refusals = 0
         if (failures > 0 && clock() - connectedAt >= STABLE_MILLIS) failures = 0
     }
 
-    /** The wait before the next attempt, or null to give up. */
-    fun afterFailure(): Long? {
+    /** A segment is missing, and the next one is asked for instead. */
+    fun refused() {
+        refusals++
+    }
+
+    /**
+     * The wait before the next attempt, or null to give up.
+     * @param segmented Made of many requests, where a failed one is not yet a lost
+     *   connection. The user's settings only count after a few of them in a row.
+     */
+    fun afterFailure(segmented: Boolean = false): Long? {
         val now = clock()
         if (failures == 0) outageSince = now
         failures++
@@ -45,13 +63,15 @@ class RecordingRetry(
 
         val settings = settings()
         val left = settings.windowMillis - (now - outageSince)
-        if (!settings.enabled || left <= 0) return null
-        val growing = firstWaitMillis shl (failures - 1).coerceAtMost(MAX_DOUBLINGS)
-        return growing.coerceAtMost(settings.intervalMillis.coerceAtLeast(firstWaitMillis)).coerceAtMost(left)
+        val growing = (firstWaitMillis shl (failures - 1).coerceAtMost(MAX_DOUBLINGS))
+            .coerceAtMost(settings.intervalMillis.coerceAtLeast(firstWaitMillis))
+        if (settings.enabled && left > 0) return growing.coerceAtMost(left)
+        return if (segmented && failures < MAX_IN_A_ROW) growing else null
     }
 
     private companion object {
         const val FIRST_ATTEMPTS = 3
+        const val MAX_IN_A_ROW = 5
         const val MAX_DOUBLINGS = 10
         const val STABLE_MILLIS = 10_000L
     }

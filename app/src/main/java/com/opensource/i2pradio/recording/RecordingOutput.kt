@@ -15,6 +15,7 @@ interface RecordingStore {
 }
 
 interface RecordingFile {
+    /** Not buffered: [RecordingOutput] does that. */
     val stream: OutputStream
 
     /** Make the closed file visible to the user. Returns its path or name. */
@@ -35,12 +36,12 @@ data class SavedRecording(val path: String, val bytes: Long)
 class RecordingOutput(
     private val baseName: String,
     private val store: RecordingStore,
+    private val bufferBytes: Int = 64 * 1024,
     private val onFirstByte: () -> Unit = {}
 ) {
     private var format = ""
     private var segmented = false
-    private var file: RecordingFile? = null
-    private var bytes = 0L
+    private var file: OpenFile? = null
     private var filesCreated = 0
     private val savedFiles = mutableListOf<SavedRecording>()
 
@@ -61,34 +62,61 @@ class RecordingOutput(
     fun write(data: ByteArray, length: Int = data.size) {
         if (length == 0) return
         try {
-            (file ?: createFile()).stream.write(data, 0, length)
+            (file ?: createFile()).buffer.write(data, 0, length)
         } catch (e: IOException) {
-            throw RecordingWriteException(RecordingError(R.string.recording_error_io, e.message ?: e.javaClass.simpleName), e)
+            throw writeError(e)
         }
-        bytes += length
     }
 
-    private fun createFile(): RecordingFile {
+    private fun writeError(e: IOException) =
+        RecordingWriteException(RecordingError(R.string.recording_error_io, e.message ?: e.javaClass.simpleName), e)
+
+    private fun createFile(): OpenFile {
         val name = if (filesCreated == 0) baseName else "${baseName}_part${filesCreated + 1}"
-        return store.create(name, format, segmented).also {
+        return OpenFile(store.create(name, format, segmented), bufferBytes).also {
             file = it
             if (++filesCreated == 1) onFirstByte()
         }
     }
 
-    /** Finish the current file. Nothing is lost if there is none. */
+    /**
+     * Finish the current file, if there is one.
+     * @throws RecordingWriteException if its end could not be written. What was
+     *   written before is still good, and kept.
+     */
     fun closeFile() {
         val closing = file ?: return
-        val size = bytes
         file = null
-        bytes = 0
-        try {
-            closing.stream.close()
+        val error = try {
+            closing.buffer.close()
+            null
         } catch (e: IOException) {
-            // The disk is full. What was written before is still good.
-            android.util.Log.w("RecordingOutput", "Error closing a recording: ${e.javaClass.simpleName}")
+            e
         }
-        if (size >= MIN_BYTES) savedFiles += SavedRecording(closing.keep(), size) else closing.discard()
+        val size = closing.written.count
+        if (size >= MIN_BYTES) savedFiles += SavedRecording(closing.file.keep(), size) else closing.file.discard()
+        if (error != null) throw writeError(error)
+    }
+
+    private class OpenFile(val file: RecordingFile, bufferBytes: Int) {
+        val written = CountingStream(file.stream)
+        val buffer = written.buffered(bufferBytes)
+    }
+
+    /** Knows what has really left the buffer. */
+    private class CountingStream(private val target: OutputStream) : OutputStream() {
+        var count = 0L
+            private set
+
+        override fun write(b: Int) = write(byteArrayOf(b.toByte()), 0, 1)
+
+        override fun write(b: ByteArray, off: Int, len: Int) {
+            target.write(b, off, len)
+            count += len
+        }
+
+        override fun flush() = target.flush()
+        override fun close() = target.close()
     }
 
     private companion object {

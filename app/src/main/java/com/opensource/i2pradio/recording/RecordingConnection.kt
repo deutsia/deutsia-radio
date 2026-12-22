@@ -8,6 +8,8 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody
+import java.io.EOFException
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -43,7 +45,7 @@ class RecordingConnection(
         val request = try {
             Request.Builder().url(url)
         } catch (e: IllegalArgumentException) {
-            throw IOException("Not a valid address")
+            throw NoStreamException("Not a valid address")
         }
         request.header("User-Agent", StreamUserAgent.VALUE)
             .header("Accept", "*/*")
@@ -56,6 +58,37 @@ class RecordingConnection(
             throw HttpStatusException(response.code)
         }
         return response
+    }
+
+    /** @param startsWith what every playlist of this kind begins with */
+    @Throws(IOException::class)
+    fun fetchPlaylist(source: RecordingSource, url: String, startsWith: String = ""): String =
+        open(source, url).use { response ->
+            val body = response.body ?: throw EOFException()
+            // Looked at first: an endless stream may take minutes to reach the limit.
+            val input = body.source()
+            input.request(PREFIX_BYTES)
+            val start = input.buffer.snapshot(minOf(input.buffer.size, PREFIX_BYTES).toInt()).utf8()
+            if (!start.trimStart('\uFEFF', ' ', '\r', '\n').startsWith(startsWith)) {
+                throw PlaylistException("Not a playlist")
+            }
+            requireSize(body, MAX_PLAYLIST_BYTES)
+            body.string()
+        }
+
+    @Throws(IOException::class)
+    fun fetchSegment(source: RecordingSource, url: String): ByteArray =
+        open(source, url).use { response ->
+            val body = response.body ?: throw EOFException()
+            requireSize(body, MAX_SEGMENT_BYTES)
+            body.bytes()
+        }
+
+    /** Whatever is held in memory must end, also if the server never does. */
+    private fun requireSize(body: ResponseBody, limit: Long) {
+        if (body.contentLength() > limit || body.source().request(limit + 1)) {
+            throw PlaylistException("More than $limit bytes")
+        }
     }
 
     private fun clientFor(route: StreamRoute): OkHttpClient {
@@ -83,6 +116,10 @@ class RecordingConnection(
     }
 
     companion object {
+        private const val PREFIX_BYTES = 64L
+        internal const val MAX_PLAYLIST_BYTES = 1024L * 1024
+        private const val MAX_SEGMENT_BYTES = 32L * 1024 * 1024
+
         /** How long a stream may be silent before it counts as lost. */
         fun readTimeoutSeconds(route: StreamRoute): Long = if (route is StreamRoute.Proxied) 90 else 30
     }

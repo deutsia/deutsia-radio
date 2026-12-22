@@ -75,13 +75,17 @@ class StreamRecorder(
                 return null
             } catch (e: IOException) {
                 if (session.isInterrupted) return null
-                val wait = retry.afterFailure() ?: return RecordingError.of(e)
+                val wait = retry.afterFailure(isSegmented(source, e)) ?: return RecordingError.of(e)
                 android.util.Log.w(TAG, "Recording lost its stream (${e.javaClass.simpleName}), next attempt in $wait ms")
                 session.pause(wait)
             }
         }
         return null
     }
+
+    /** Without its proxy a recording can't go on, however many requests it is made of. */
+    private fun isSegmented(source: RecordingSource, e: IOException) =
+        (source.kind == StreamKind.HLS || source.kind == StreamKind.DASH) && e !is RouteBlockedException
 
     private fun readerFor(source: RecordingSource): StreamReader = when (source.kind) {
         StreamKind.HLS -> HlsRecorder(source, session, connection, output, retry)

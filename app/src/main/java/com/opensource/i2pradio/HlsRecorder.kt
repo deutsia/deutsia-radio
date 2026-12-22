@@ -43,6 +43,7 @@ class HlsRecorder(
 
     private val knownSegments = LinkedHashSet<String>()
     private var lastMediaSequence = 0L
+    private var newestSegment = -1L
     private var format: String? = null
     private var writtenInitSegment: String? = null
 
@@ -67,21 +68,20 @@ class HlsRecorder(
     }
 
     private fun fetchPlaylist(url: String): ParsedPlaylist {
-        val text = connection.open(source, url).use { it.body?.string().orEmpty() }
         // Anything else, e.g. an error page, would be read as a list of segments.
-        if (!text.trimStart('\uFEFF', ' ', '\r', '\n').startsWith("#EXTM3U")) {
-            throw PlaylistException("Not an HLS playlist")
-        }
-        return parsePlaylist(text)
+        return parsePlaylist(connection.fetchPlaylist(source, url, startsWith = "#EXTM3U"))
     }
 
     /** Returns how many segments were added. */
     private fun appendNewSegments(playlistUrl: String, playlist: ParsedPlaylist): Int {
-        // It only goes back when the station has started again, maybe with the same names.
-        if (playlist.mediaSequence < lastMediaSequence) knownSegments.clear()
-        lastMediaSequence = playlist.mediaSequence
-
         if (playlist.segments.isEmpty()) return 0
+        if (playlist.mediaSequence < lastMediaSequence && hasStartedAgain(playlist)) {
+            knownSegments.clear()
+            newestSegment = -1
+            lastMediaSequence = 0
+        }
+        val isOlder = playlist.mediaSequence < lastMediaSequence
+        if (!isOlder) lastMediaSequence = playlist.mediaSequence
         begin(playlist)
         playlist.initSegmentUri?.let { appendInitSegment(resolveUrl(playlistUrl, it)) }
 
@@ -89,8 +89,11 @@ class HlsRecorder(
         var refusal: HttpStatusException? = null
         playlist.segments.forEachIndexed { index, uri ->
             if (session.isInterrupted) return added
-            val key = "${playlist.mediaSequence + index}:$uri"
+            val number = playlist.mediaSequence + index
+            val key = "$number:$uri"
             if (key in knownSegments) return@forEachIndexed
+            // From before the recording began.
+            if (isOlder && number <= newestSegment) return@forEachIndexed
             try {
                 output.write(fetchSegment(resolveUrl(playlistUrl, uri)))
                 retry.received()
@@ -101,13 +104,24 @@ class HlsRecorder(
                 if (!e.isRefusal) throw e
                 android.util.Log.w(TAG, "Segment left out: ${e.message}")
                 refusal = e
+                retry.refused()
             }
             knownSegments.add(key)
+            newestSegment = maxOf(newestSegment, number)
         }
         forgetOldSegments(playlist.segments.size)
-        refusal?.let { if (added == 0) throw it }
+        refusal?.let { if (retry.isRefusedForGood) throw it }
         return added
     }
+
+    /**
+     * Whether a playlist with a lower number than before comes from a station that
+     * has started again, maybe with the same names. If not, it is just an older
+     * copy of the same playlist, as some servers of a large station lag behind.
+     */
+    private fun hasStartedAgain(playlist: ParsedPlaylist): Boolean =
+        lastMediaSequence - playlist.mediaSequence > playlist.segments.size ||
+            playlist.segments.withIndex().none { (index, uri) -> "${playlist.mediaSequence + index}:$uri" in knownSegments }
 
     private fun begin(playlist: ParsedPlaylist) {
         if (format != null) return
@@ -129,7 +143,7 @@ class HlsRecorder(
     }
 
     private fun fetchSegment(url: String): ByteArray =
-        connection.open(source, url).use { it.body?.bytes() ?: ByteArray(0) }
+        connection.fetchSegment(source, url)
 
     private fun forgetOldSegments(inPlaylist: Int) {
         var surplus = knownSegments.size - maxOf(MAX_KNOWN_SEGMENTS, inPlaylist)

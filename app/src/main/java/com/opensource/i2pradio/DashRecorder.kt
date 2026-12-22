@@ -71,9 +71,12 @@ class DashRecorder(
     private var nextNumber = -1L
     private var nextTime = 0L
 
+    // How far the station's newest segments are behind what the clock says.
+    private var lag: Long? = null
+
     override fun read() {
         while (!session.isInterrupted) {
-            val mpd = parseMpd(connection.open(source, source.url).use { it.body?.string().orEmpty() }, source.url)
+            val mpd = parseMpd(connection.fetchPlaylist(source, source.url), source.url)
             if (mpd.representation == null || mpd.segmentTemplate == null) {
                 throw PlaylistException("MPD has no usable audio representation or segment template")
             }
@@ -104,6 +107,7 @@ class DashRecorder(
     private fun appendFromTimeline(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
         val media = template.mediaTemplate ?: return 0
         var added = 0
+        var refusal: HttpStatusException? = null
         var time = 0L
         var number = template.startNumber
         for (entry in template.timelineEntries) {
@@ -118,6 +122,8 @@ class DashRecorder(
                         // Gone for good. After any other failure it is asked for again.
                         if (!e.isRefusal) throw e
                         android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                        refusal = e
+                        retry.refused()
                     }
                     nextTime = time + entry.duration
                 }
@@ -125,6 +131,7 @@ class DashRecorder(
                 number++
             }
         }
+        refusal?.let { if (retry.isRefusedForGood) throw it }
         return added
     }
 
@@ -134,16 +141,20 @@ class DashRecorder(
         val oldest = firstNumber(mpd, template)
         if (nextNumber < 0) nextNumber = oldest
         var added = 0
+        var number = nextNumber
         while (added < SEGMENTS_PER_MANIFEST && !session.isInterrupted) {
             try {
-                if (append(mpd, media, nextNumber, nextTime) == 0) break
-                nextNumber++
+                if (append(mpd, media, number, nextTime) == 0) break
+                lag = minOf(lag ?: Long.MAX_VALUE, (oldest - number).coerceAtLeast(0))
+                nextNumber = ++number
                 added++
             } catch (e: HttpStatusException) {
                 if (!e.isRefusal) throw e
-                // Not there yet, or, after an outage, not there any more.
-                if (nextNumber >= oldest) break
-                nextNumber = oldest
+                // Not there yet, or, after an outage, not there any more. Only a
+                // later one that is there tells, so until then this one stays next.
+                val later = oldest - (lag ?: break)
+                if (number != nextNumber || later <= number) break
+                number = later
             }
         }
         return added
@@ -167,7 +178,7 @@ class DashRecorder(
             .replace("\$Number\$", number.toString())
             .replace("\$Time\$", time.toString())
         val url = resolveUrl(source.url, mpd.baseUrl ?: "", path)
-        val data = connection.open(source, url).use { it.body?.bytes() ?: ByteArray(0) }
+        val data = connection.fetchSegment(source, url)
         output.write(data)
         retry.received()
         return data.size

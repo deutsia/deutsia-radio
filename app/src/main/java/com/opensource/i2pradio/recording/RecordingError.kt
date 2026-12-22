@@ -17,7 +17,7 @@ data class RecordingError(@StringRes val messageId: Int, val detail: String? = n
             is PlaylistException -> RecordingError(R.string.recording_error_hls_playlist)
             is SocketTimeoutException -> RecordingError(R.string.recording_error_connection_timeout)
             is ConnectException -> RecordingError(R.string.recording_error_connection_refused)
-            is EOFException, is ProtocolException -> RecordingError(R.string.recording_error_connection_failed)
+            is NoStreamException, is EOFException, is ProtocolException -> RecordingError(R.string.recording_error_connection_failed)
             else -> e.message?.let { RecordingError(R.string.recording_error_io, it) }
                 ?: RecordingError(R.string.recording_error_connection_failed)
         }
@@ -31,6 +31,9 @@ class HttpStatusException(val code: Int) : IOException("HTTP $code") {
     /** The server is fine but won't give us this one. */
     val isRefusal: Boolean get() = code in 400..499
 }
+
+/** There is no stream at this address. The [message] is only for the log. */
+class NoStreamException(message: String) : IOException(message)
 
 /** The answer is not a playlist or manifest that can be recorded. */
 class PlaylistException(message: String) : IOException(message)
