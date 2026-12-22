@@ -254,7 +254,8 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
             privacyRadioNeedsTorRetry = false
             loadPrivacyRadioData(forceRefresh = true)
         }
-        refresh()
+        // Not refresh(): built-in stations stay usable until the answer comes through Tor
+        reloadCurrentView()
     }
 
     /**
@@ -417,10 +418,19 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
+     * The registry client refuses the request by itself, with an error. Remember it so
+     * that [refreshTorWarning] loads the list again.
+     */
+    private fun noteIfRegistryLoadIsRefused() {
+        loadRefused = registryRepository.isTorRequiredButNotConnected()
+    }
+
+    /**
      * Load all Tor stations from the API for results mode.
      * Sets privacy mode to TOR so search and filters use Radio Registry API.
      */
     fun loadApiTorStations() {
+        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.TOR
         // Clear RadioBrowser filters when switching to privacy mode
@@ -462,6 +472,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Sets privacy mode to I2P so search and filters use Radio Registry API.
      */
     fun loadApiI2pStations() {
+        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.I2P
         // Clear RadioBrowser filters when switching to privacy mode
@@ -522,6 +533,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Sets privacy mode to ALL_PRIVACY.
      */
     fun loadAllPrivacyStations() {
+        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         _privacyStationMode.value = PrivacyStationMode.ALL_PRIVACY
         // Clear RadioBrowser filters when switching to privacy mode
@@ -572,6 +584,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Load all privacy stations filtered by genre
      */
     private fun loadAllPrivacyStationsWithGenre(genre: String?) {
+        noteIfRegistryLoadIsRefused()
         _currentCategory.value = BrowseCategory.ALL_STATIONS
         currentOffset = 0
         _isLoading.value = true
@@ -762,6 +775,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Search privacy stations (Tor/I2P) using Radio Registry API
      */
     private fun searchPrivacyStations(query: String) {
+        noteIfRegistryLoadIsRefused()
         _isLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -989,15 +1003,26 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Context-aware: uses Radio Registry API when in privacy mode.
      */
     fun refresh() {
-        currentOffset = 0
         _stations.value = emptyList()
+        reloadCurrentView()
+    }
+
+    private fun reloadCurrentView() {
+        currentOffset = 0
         _errorMessage.value = null
+
+        // A privacy search that is still shown is repeated, not replaced by the whole list
+        val query = _searchQuery.value
+        if (isInPrivacyMode() && _currentCategory.value == BrowseCategory.SEARCH && !query.isNullOrBlank()) {
+            searchPrivacyStations(query)
+            return
+        }
 
         // Check if we're in privacy mode - reload from Radio Registry
         when (_privacyStationMode.value) {
             PrivacyStationMode.TOR -> loadApiTorStations()
             PrivacyStationMode.I2P -> loadApiI2pStations()
-            PrivacyStationMode.ALL_PRIVACY -> loadAllPrivacyStations()
+            PrivacyStationMode.ALL_PRIVACY -> loadAllPrivacyStationsWithGenre(_selectedRegistryGenre.value)
             else -> fetchStations()  // Clearnet - use RadioBrowser
         }
     }
