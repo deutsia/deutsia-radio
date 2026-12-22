@@ -4,6 +4,11 @@ All notable changes to deutsia radio will be documented in this file.
 
 ## [Unreleased]
 
+### Changed
+- **One line about the route**: A line at the top of every screen says how the app connects: directly, through Tor, I2P or a proxy, or blocked, with a button that solves it. It is filled green only when your rule sends everything through Tor, or through Tor and I2P. Touch it for the details and to start or stop Tor. Under a Force Tor mode the app asks before Tor stops. It replaces the Tor, proxy and timer signs in the toolbar
+- **Library, Browse and Settings at the bottom**: Now Playing opens from the mini player, and Back closes it. Swiping sideways no longer changes the screen. Touching the current place goes to its top
+- **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
+
 ### Fixed
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
