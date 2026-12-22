@@ -24,7 +24,7 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -155,7 +155,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     private val _isPrivacyRadioLoading = MutableLiveData(true)
     val isPrivacyRadioLoading: LiveData<Boolean> = _isPrivacyRadioLoading
 
-    // Privacy Radio error state
+    // Why a section of Privacy Radio could not be loaded. Null after a load without failures.
     private val _privacyRadioError = MutableLiveData<String?>(null)
     val privacyRadioError: LiveData<String?> = _privacyRadioError
 
@@ -171,28 +171,21 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
 
     // Track if privacy radio data has been loaded
     private var privacyRadioDataLoaded = false
+    private var privacyRadioJob: Job? = null
 
-    // Track if privacy radio loading failed due to Tor not being ready (race condition)
-    private var privacyRadioNeedsTorRetry = false
-
-    // TorManager state listener for retrying privacy radio load when Tor connects
-    private val torStateListener: (TorManager.TorState) -> Unit = { state ->
-        refreshTorWarning()
-        if (state == TorManager.TorState.CONNECTED && privacyRadioNeedsTorRetry) {
-            // Tor is now connected, retry loading privacy radio data
-            android.util.Log.d("BrowseViewModel", "Tor connected, retrying privacy radio data load")
-            privacyRadioNeedsTorRetry = false
-            privacyRadioDataLoaded = false // Reset to allow reload
-            loadPrivacyRadioData(forceRefresh = true)
-        }
-    }
+    private val torStateListener: (TorManager.TorState) -> Unit = { refreshTorWarning() }
 
     // Track if discovery data has been loaded
     private var discoveryDataLoaded = false
+    private var discoveryJob: Job? = null
 
     // Discovery loading state
     private val _isDiscoveryLoading = MutableLiveData(true)
     val isDiscoveryLoading: LiveData<Boolean> = _isDiscoveryLoading
+
+    // Why a discovery section could not be loaded. Null after a load without failures.
+    private val _discoveryError = MutableLiveData<String?>(null)
+    val discoveryError: LiveData<String?> = _discoveryError
 
     // Pagination
     private var currentOffset = 0
@@ -211,9 +204,11 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     // The load that fills the station list, from either directory. A new one cancels it.
     private var currentJob: Job? = null
 
+    // What the registry was asked for when it last filled the station list
+    private var registryView: List<Any?>? = null
+
     init {
-        // Register TorManager listener to retry privacy radio loading when Tor connects
-        // This handles the race condition where the ViewModel loads before Tor is ready
+        // Browse may open before Tor is ready. What was refused then is loaded once it connects.
         TorManager.addStateListener(torStateListener, notifyImmediately = false)
 
         // Check initial API status
@@ -251,82 +246,80 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * that is over. Call it whenever Tor's state or the Force Tor setting may have changed.
      */
     fun refreshTorWarning() {
-        val blocked = repository.isTorRequiredButNotConnected()
-        _showTorWarning.value = blocked
-        if (blocked || !loadRefused) return
+        if (checkBlocked() || !loadRefused) return
         loadRefused = false
+        // Not refresh(): built-in stations stay usable until the answer comes through Tor
+        reloadCurrentView()
+    }
 
+    /** @return whether Force Tor is on without Tor, so that no request may be sent */
+    private fun checkBlocked(): Boolean {
+        val blocked = repository.isTorRequiredButNotConnected()
+        val wasBlocked = _showTorWarning.value == true
+        _showTorWarning.value = blocked
+        if (wasBlocked && !blocked) {
+            loadMissingFilterLists()
+            if (_discoveryError.value != null) loadDiscoveryData(forceRefresh = true)
+            if (_privacyRadioError.value != null) loadPrivacyRadioData(forceRefresh = true)
+        }
+        return blocked
+    }
+
+    /** Load what discovery mode shows once more, after it failed. */
+    fun retryDiscovery() {
+        loadMissingFilterLists()
+        loadDiscoveryData(forceRefresh = true)
+        loadPrivacyRadioData(forceRefresh = true)
+    }
+
+    private fun loadMissingFilterLists() {
         if (_countries.value.isNullOrEmpty()) loadCountries()
         if (_tags.value.isNullOrEmpty()) loadTags()
         if (_languages.value.isNullOrEmpty()) loadLanguages()
         if (_registryGenres.value.isNullOrEmpty()) loadRegistryGenres()
-        if (_usaStations.value.isNullOrEmpty()) loadDiscoveryData(forceRefresh = true)
-        if (_privacyTorStations.value.isNullOrEmpty() && _privacyI2pStations.value.isNullOrEmpty()) {
-            privacyRadioNeedsTorRetry = false
-            loadPrivacyRadioData(forceRefresh = true)
-        }
-        // Not refresh(): built-in stations stay usable until the answer comes through Tor
-        reloadCurrentView()
     }
 
     /**
      * Load all discovery mode carousel data.
      * This is cached in the ViewModel to survive configuration changes.
+     * A section that could not be loaded keeps the stations it had.
      */
     fun loadDiscoveryData(forceRefresh: Boolean = false) {
         if (discoveryDataLoaded && !forceRefresh) return
         discoveryDataLoaded = true
         _isDiscoveryLoading.value = true
+        _discoveryError.value = null
 
-        viewModelScope.launch {
-            // Load USA stations
-            when (val result = repository.getByCountryCode("US", 10, 0)) {
-                is RadioBrowserResult.Success -> _usaStations.value = result.data
-                else -> {}
+        val sections = listOf<Pair<MutableLiveData<List<RadioBrowserStation>>, suspend () -> RadioBrowserResult<List<RadioBrowserStation>>>>(
+            _usaStations to { repository.getByCountryCode("US", 10, 0) },
+            _germanyStations to { repository.getByCountryCode("DE", 10, 0) },
+            _spanishStations to { repository.getByLanguage("spanish", 10, 0) },
+            _frenchStations to { repository.getByLanguage("french", 10, 0) },
+            _trendingStations to { repository.getRecentlyChanged(10, 0) },
+            _topVotedPreviewStations to { repository.getTopVoted(10, 0) },
+            _popularStations to { repository.getTopClicked(10, 0) },
+            // Also recently changed, with an offset to differ from trending
+            _newStations to { repository.getRecentlyChanged(10, 10) }
+        )
+        discoveryJob?.cancel()
+        discoveryJob = viewModelScope.launch {
+            var reachable = false
+            for ((stations, request) in sections) {
+                when (val result = request()) {
+                    is RadioBrowserResult.Success -> {
+                        stations.value = result.data
+                        reachable = true
+                    }
+                    is RadioBrowserResult.Error -> {
+                        if (_discoveryError.value == null) _discoveryError.value = result.message
+                        // Several servers were tried. When the first section or two in a row fail,
+                        // the directory is down, and waiting for all timeouts would take minutes.
+                        if (!reachable) break
+                        reachable = false
+                    }
+                    is RadioBrowserResult.Loading -> {}
+                }
             }
-
-            // Load Germany stations
-            when (val result = repository.getByCountryCode("DE", 10, 0)) {
-                is RadioBrowserResult.Success -> _germanyStations.value = result.data
-                else -> {}
-            }
-
-            // Load Spanish stations
-            when (val result = repository.getByLanguage("spanish", 10, 0)) {
-                is RadioBrowserResult.Success -> _spanishStations.value = result.data
-                else -> {}
-            }
-
-            // Load French stations
-            when (val result = repository.getByLanguage("french", 10, 0)) {
-                is RadioBrowserResult.Success -> _frenchStations.value = result.data
-                else -> {}
-            }
-
-            // Load trending (recently changed)
-            when (val result = repository.getRecentlyChanged(10, 0)) {
-                is RadioBrowserResult.Success -> _trendingStations.value = result.data
-                else -> {}
-            }
-
-            // Load top voted preview
-            when (val result = repository.getTopVoted(10, 0)) {
-                is RadioBrowserResult.Success -> _topVotedPreviewStations.value = result.data
-                else -> {}
-            }
-
-            // Load popular
-            when (val result = repository.getTopClicked(10, 0)) {
-                is RadioBrowserResult.Success -> _popularStations.value = result.data
-                else -> {}
-            }
-
-            // Load new stations (recently changed, different offset to get different results than trending)
-            when (val result = repository.getRecentlyChanged(10, 10)) {
-                is RadioBrowserResult.Success -> _newStations.value = result.data
-                else -> {}
-            }
-
             _isDiscoveryLoading.value = false
         }
     }
@@ -336,9 +329,8 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      * Loads both Tor and I2P stations for the Privacy Radio section.
      * API calls are made in parallel to reduce total loading time.
      *
-     * Handles the race condition where this is called before TorManager has
-     * completed its connection check. If loading fails because Tor is required
-     * but not connected, sets a flag to retry when Tor connects.
+     * A request that is refused because Tor is not connected fails, and is repeated by
+     * [checkBlocked] when Tor connects.
      */
     fun loadPrivacyRadioData(forceRefresh: Boolean = false) {
         if (privacyRadioDataLoaded && !forceRefresh) return
@@ -346,85 +338,25 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         _isPrivacyRadioLoading.value = true
         _privacyRadioError.value = null
 
-        // Check if Tor is required but not yet connected (race condition)
-        // If so, mark for retry when Tor connects
-        if (registryRepository.isTorRequiredButNotConnected()) {
-            android.util.Log.d("BrowseViewModel", "Tor required but not connected yet, will retry when Tor connects")
-            privacyRadioNeedsTorRetry = true
-            // Don't fail immediately - Tor might connect soon
-            // Keep loading state so skeleton shows while waiting
+        // Each section appears as soon as its data arrives, without waiting for the other
+        privacyRadioJob?.cancel()
+        privacyRadioJob = viewModelScope.launch {
+            coroutineScope {
+                launch { loadPrivacySection(_privacyTorStations) { registryRepository.getTorStations(limit = 20) } }
+                launch { loadPrivacySection(_privacyI2pStations) { registryRepository.getI2pStations(limit = 20) } }
+            }
+            _isPrivacyRadioLoading.value = false
         }
+    }
 
-        // Launch parallel requests for Tor and I2P stations
-        // Each updates its LiveData as soon as data arrives, not waiting for the other
-        viewModelScope.launch {
-            var torFailed = false
-            var i2pFailed = false
-            var torError: String? = null
-            var i2pError: String? = null
-
-            // Launch Tor stations fetch
-            val torJob = async {
-                try {
-                    when (val result = registryRepository.getTorStations(limit = 20)) {
-                        is RadioRegistryResult.Success -> {
-                            _privacyTorStations.postValue(result.data.take(10))
-                        }
-                        is RadioRegistryResult.Error -> {
-                            torFailed = true
-                            torError = result.message
-                            // Check if this is a Tor connection issue
-                            if (result.message?.contains("Tor") == true ||
-                                result.message?.contains("proxy") == true) {
-                                privacyRadioNeedsTorRetry = true
-                            }
-                        }
-                        is RadioRegistryResult.Loading -> {}
-                    }
-                } catch (e: Exception) {
-                    torFailed = true
-                    torError = e.message
-                }
-            }
-
-            // Launch I2P stations fetch in parallel
-            val i2pJob = async {
-                try {
-                    when (val result = registryRepository.getI2pStations(limit = 20)) {
-                        is RadioRegistryResult.Success -> {
-                            _privacyI2pStations.postValue(result.data.take(10))
-                        }
-                        is RadioRegistryResult.Error -> {
-                            i2pFailed = true
-                            i2pError = result.message
-                            // Check if this is a Tor connection issue
-                            if (result.message?.contains("Tor") == true ||
-                                result.message?.contains("proxy") == true) {
-                                privacyRadioNeedsTorRetry = true
-                            }
-                        }
-                        is RadioRegistryResult.Loading -> {}
-                    }
-                } catch (e: Exception) {
-                    i2pFailed = true
-                    i2pError = e.message
-                }
-            }
-
-            // Wait for both to complete before setting loading to false
-            torJob.await()
-            i2pJob.await()
-
-            // Set error if both failed
-            if (torFailed && i2pFailed) {
-                _privacyRadioError.postValue(torError ?: i2pError)
-            } else if (torFailed) {
-                _privacyRadioError.postValue(torError)
-            } else if (i2pFailed) {
-                _privacyRadioError.postValue(i2pError)
-            }
-
-            _isPrivacyRadioLoading.postValue(false)
+    private suspend fun loadPrivacySection(
+        stations: MutableLiveData<List<RadioRegistryStation>>,
+        request: suspend () -> RadioRegistryResult<List<RadioRegistryStation>>
+    ) {
+        when (val result = request()) {
+            is RadioRegistryResult.Success -> stations.value = result.data.take(10)
+            is RadioRegistryResult.Error -> _privacyRadioError.value = describeRegistryFailure(result)
+            is RadioRegistryResult.Loading -> {}
         }
     }
 
@@ -440,7 +372,8 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
 
     /**
      * Load the list from the Radio Registry. Replaces the load that still runs, so that a
-     * late answer to an older request cannot overwrite this one.
+     * late answer to an older request cannot overwrite this one. Stations of another view are
+     * removed at once, because they are not what the screen says it shows.
      *
      * @param fallback Stations to show when the registry cannot be reached
      */
@@ -450,8 +383,12 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     ) {
         // The registry client refuses the request by itself, with an error. Remember it so
         // that refreshTorWarning loads the list again.
-        loadRefused = registryRepository.isTorRequiredButNotConnected()
+        loadRefused = checkBlocked()
         currentJob?.cancel()
+        val query = _searchQuery.value.takeIf { _currentCategory.value == BrowseCategory.SEARCH }
+        val view = listOf(_privacyStationMode.value, _selectedRegistryGenre.value, query)
+        if (view != registryView) _stations.value = emptyList()
+        registryView = view
         startLoading()
         // On the main thread: after a cancelled wait nothing below runs
         currentJob = viewModelScope.launch {
@@ -688,6 +625,25 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
+     * Forget the results when the user goes back to discovery mode, together with the load
+     * that may still run for them.
+     */
+    fun closeResults() {
+        currentJob?.cancel()
+        loadRefused = false
+        _isLoading.value = false
+        _loadError.value = null
+        _selectedCountry.value = null
+        _selectedTag.value = null
+        _selectedLanguage.value = null
+        resetPrivacyMode()
+        _searchQuery.value = ""
+        _currentCategory.value = BrowseCategory.ALL_STATIONS
+        currentOffset = 0
+        _stations.value = emptyList()
+    }
+
+    /**
      * Load stations by country code (e.g., "US", "DE", "GB")
      */
     fun loadByCountryCode(countryCode: String) {
@@ -874,9 +830,15 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun clearCountryFilter() {
         _selectedCountry.value = null
+        leaveCategory(BrowseCategory.BY_COUNTRY)
         currentOffset = 0
         _stations.value = emptyList()
         fetchStations()
+    }
+
+    /** A list by country, genre or language has nothing to ask for without that filter. */
+    private fun leaveCategory(category: BrowseCategory) {
+        if (_currentCategory.value == category) _currentCategory.value = BrowseCategory.ALL_STATIONS
     }
 
     /**
@@ -884,6 +846,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun clearTagFilter() {
         _selectedTag.value = null
+        leaveCategory(BrowseCategory.BY_TAG)
         currentOffset = 0
         _stations.value = emptyList()
         fetchStations()
@@ -894,6 +857,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun clearLanguageFilter() {
         _selectedLanguage.value = null
+        leaveCategory(BrowseCategory.BY_LANGUAGE)
         currentOffset = 0
         _stations.value = emptyList()
         fetchStations()
@@ -1175,16 +1139,14 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
         // Cancel previous job
         currentJob?.cancel()
 
-        // Check Tor status
-        if (repository.isTorRequiredButNotConnected()) {
+        registryView = null
+
+        loadRefused = checkBlocked()
+        if (loadRefused) {
             _isLoading.value = false
-            loadRefused = true
             _loadError.value = null
-            _showTorWarning.value = true
             return
         }
-        loadRefused = false
-        _showTorWarning.value = false
 
         currentJob = viewModelScope.launch {
             startLoading()

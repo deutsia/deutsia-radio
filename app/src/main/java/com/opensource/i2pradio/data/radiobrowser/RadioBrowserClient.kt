@@ -6,7 +6,9 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -82,6 +84,7 @@ class RadioBrowserClient(private val context: Context) {
             var lastException: Exception? = null
 
             repeat(retries + 1) { attempt ->
+                ensureActive() // a newer load replaced this one while it waited
                 try {
                     val client = buildHttpClient()
                     if (client == null) {
@@ -108,6 +111,8 @@ class RadioBrowserClient(private val context: Context) {
                     Log.d(TAG, "Successfully parsed ${stations.size} stations")
                     return@withContext RadioBrowserResult.Success(stations)
 
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     Log.e(TAG, "API request failed (attempt ${attempt + 1}): ${e.message}")
                     lastException = e
