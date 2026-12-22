@@ -327,6 +327,15 @@ class StreamRecorderTest {
         assertEquals(1, result!!.files.size)
     }
 
+    @Test
+    fun `a silent stream is lost sooner on a direct connection`() {
+        assertEquals(30, RecordingConnection.readTimeoutSeconds(StreamRoute.Direct))
+        val proxied = StreamRouter.decide(
+            ForceFlags(), TorSnapshot(true, "127.0.0.1", 9050), true, ProxyType.TOR, ProxySettings(), "http://a.example/", null
+        )
+        assertEquals(90, RecordingConnection.readTimeoutSeconds(proxied))
+    }
+
     // ---- HLS and DASH ----
 
     private fun playlist(sequence: Int, segments: List<String>, end: Boolean = false, target: Double = 1.0, init: String? = null) =

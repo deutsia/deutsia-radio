@@ -65,7 +65,7 @@ class RecordingConnection(
         val builder = OkHttpClient.Builder()
             .connectionPool(ConnectionPool(1, 30, TimeUnit.SECONDS))
             .connectTimeout(60, TimeUnit.SECONDS)
-            .readTimeout(0, TimeUnit.SECONDS)
+            .readTimeout(readTimeoutSeconds(route), TimeUnit.SECONDS)
             .writeTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
         interceptor?.let { builder.addInterceptor(it) }
@@ -80,5 +80,10 @@ class RecordingConnection(
         client?.connectionPool?.evictAll()
         client = null
         route = null
+    }
+
+    companion object {
+        /** How long a stream may be silent before it counts as lost. */
+        fun readTimeoutSeconds(route: StreamRoute): Long = if (route is StreamRoute.Proxied) 90 else 30
     }
 }
