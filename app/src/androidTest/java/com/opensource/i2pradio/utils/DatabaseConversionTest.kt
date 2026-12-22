@@ -47,6 +47,8 @@ class DatabaseConversionTest {
         if (!isPrepared) return
         if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) convert(password(), null)
         BiometricAuthManager.clearPassword(context)
+        // Wait until it is on the disk: the process ends after the last test, and the next run would skip these
+        assertTrue(context.getSharedPreferences("encrypted_auth", 0).edit().commit())
         deleteFiles()
     }
 
