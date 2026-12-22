@@ -18,6 +18,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Tor status from other apps**: A status message from another app can no longer send Tor traffic to a different server. The app only uses a Tor port on this device, after checking that it answers
 - **InviZible**: It is found on Android 11 and later. The app uses a Tor proxy that already runs, and opens InviZible only after you tap Connect
 - **Crash on Android 12+**: The app no longer crashes when it is started in the background with Tor auto-start on
+- **SomaFM stations**: They play and record again. SomaFM refused the name the app gave itself, so streams now identify as Deutsia/1.0 #494
+- **Radio Browser outages**: When the station directory is down or sends an error page, Browse says that stations could not be loaded instead of "No Stations Found"
+- **Browse search field**: It stays visible and usable while results load
+- **Custom proxy login for searches**: Searches use the login type you set, so Digest works, and SOCKS5 logins work too. The proxy test in Settings uses the same code
 
 ## [1.8.1]
 
