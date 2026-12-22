@@ -205,26 +205,23 @@ class AddEditRadioDialog : DialogFragment() {
         proxyAuthTypeInput?.setAdapter(authTypeAdapter)
         proxyAuthTypeInput?.setText(getString(R.string.default_proxy_none), false)
 
+        fun showFieldsFor(proxyTypeText: String) {
+            val custom = proxyTypeText == getString(R.string.default_proxy_custom)
+            val integratedTor = proxyTypeText == getString(R.string.default_proxy_tor) && isEmbeddedTorEnabled
+            val none = proxyTypeText == getString(R.string.default_proxy_none)
+            embeddedTorInfoContainer?.visibility = if (integratedTor) View.VISIBLE else View.GONE
+            proxySettingsContainer.visibility = if (none || integratedTor) View.GONE else View.VISIBLE
+            customProxyContainer?.visibility = if (custom) View.VISIBLE else View.GONE
+        }
+
         // Toggle proxy settings visibility based on proxy type selection
         proxyTypeInput.setOnItemClickListener { _, _, position, _ ->
             val selectedType = proxyTypes[position]
+            showFieldsFor(selectedType)
             when {
-                selectedType == getString(R.string.default_proxy_none) -> {
-                    proxySettingsContainer.visibility = View.GONE
-                    embeddedTorInfoContainer?.visibility = View.GONE
-                    customProxyContainer?.visibility = View.GONE
-                }
-                selectedType == getString(R.string.default_proxy_tor) && isEmbeddedTorEnabled -> {
-                    // Show embedded Tor info, hide manual proxy settings
-                    embeddedTorInfoContainer?.visibility = View.VISIBLE
-                    proxySettingsContainer.visibility = View.GONE
-                    customProxyContainer?.visibility = View.GONE
-                }
+                selectedType == getString(R.string.default_proxy_none) -> Unit
+                selectedType == getString(R.string.default_proxy_tor) && isEmbeddedTorEnabled -> Unit
                 selectedType == getString(R.string.default_proxy_custom) -> {
-                    // Show both basic and custom proxy settings
-                    embeddedTorInfoContainer?.visibility = View.GONE
-                    proxySettingsContainer.visibility = View.VISIBLE
-                    customProxyContainer?.visibility = View.VISIBLE
                     // Set default values for custom proxy
                     proxyHostInput.setText("")
                     proxyPortInput.setText(getString(R.string.default_port_8080))
@@ -233,10 +230,7 @@ class AddEditRadioDialog : DialogFragment() {
                     proxyConnectionTimeoutInput?.setText(getString(R.string.default_timeout_30))
                 }
                 else -> {
-                    // Show manual proxy settings for I2P or when embedded Tor is disabled
-                    embeddedTorInfoContainer?.visibility = View.GONE
-                    proxySettingsContainer.visibility = View.VISIBLE
-                    customProxyContainer?.visibility = View.GONE
+                    // Presets for I2P, or for Tor when embedded Tor is disabled
                     val proxyType = ProxyType.fromString(selectedType)
                     proxyHostInput.setText(proxyType.getDefaultHost())
                     proxyPortInput.setText(proxyType.getDefaultPort().toString())
@@ -328,6 +322,8 @@ class AddEditRadioDialog : DialogFragment() {
 
         // Set here, not in the builder: that one closes the dialog whatever happens.
         dialog.setOnShowListener {
+            // After a rotation the texts are restored, but not which fields are visible.
+            showFieldsFor(proxyTypeInput.text.toString())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener save@{
                 val name = nameInput.text.toString()
                 val url = urlInput.text.toString()
@@ -344,9 +340,11 @@ class AddEditRadioDialog : DialogFragment() {
                 val useProxy = proxyType != ProxyType.NONE
                 var proxyHost = if (useProxy) proxyHostInput.text.toString().trim() else ""
                 var proxyPort = if (useProxy) proxyPortInput.text.toString().toIntOrNull() ?: proxyType.getDefaultPort() else proxyType.getDefaultPort()
-                if (proxyType == ProxyType.TOR && proxySettingsContainer.visibility != View.VISIBLE) {
-                    // The fields are hidden because Tor integration is on, and hold the
-                    // I2P preset from the layout. Keep what the station had, if anything.
+                if (proxyType == ProxyType.TOR &&
+                    (isEmbeddedTorEnabled || StreamRouter.isI2PPreset(proxyHost, proxyPort))
+                ) {
+                    // With Tor integration on the fields are hidden and hold the I2P
+                    // preset from the layout. Keep what the station had, if anything.
                     val saved = stationToEdit?.takeIf {
                         it.getProxyTypeEnum() == ProxyType.TOR && it.proxyHost.isNotBlank() &&
                             it.proxyPort in 1..65535 && !StreamRouter.isI2PPreset(it.proxyHost, it.proxyPort)
