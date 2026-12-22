@@ -97,4 +97,31 @@ class QueueNavigatorTest {
         assertEquals(8L, previous(7, 8, current = 1))
         assertEquals(7L, next(1, 7, 8, current = 1))
     }
+
+    private fun around(now: List<Long>, before: List<Long>, current: Long?) = queueAround(now, before, current) { it }
+
+    @Test
+    fun `the dial always has the current station`() {
+        assertEquals(listOf(1L, 2L, 3L), around(listOf(1, 2, 3), emptyList(), 2))
+        assertEquals(listOf(1L, 2L), around(listOf(1, 2), emptyList(), null))
+        // Its heart is gone and the list shows only liked ones: it stays between its old neighbours.
+        assertEquals(listOf(1L, 2L, 3L), around(listOf(1, 3), listOf(1, 2, 3), 2))
+        // One of them left too, and a new one came.
+        assertEquals(listOf(1L, 2L, 5L), around(listOf(1, 5), listOf(1, 2, 3), 2))
+        // Filtered out from the beginning.
+        assertEquals(listOf(9L, 1L, 2L), around(listOf(1, 2), emptyList(), 9))
+        // Not saved, so there is nothing before or after it.
+        assertEquals(listOf(0L), around(listOf(1, 2), listOf(1, 2), 0))
+    }
+
+    @Test
+    fun `the dial and the notification agree about the neighbours`() {
+        for (now in listOf(listOf(1L, 2L, 3L, 4L), listOf(1L, 3L, 4L), listOf(4L, 1L))) {
+            val shown = around(now, listOf(1, 2, 3, 4), 2)
+            val at = shown.indexOf(2L)
+            val service = QueueNavigator().apply { remember(listOf(1, 2, 3, 4), 2) }
+            assertEquals("$now", service.next(now, 2, 1), shown[(at + 1) % shown.size])
+            assertEquals("$now", service.next(now, 2, -1), shown[(at - 1).mod(shown.size)])
+        }
+    }
 }
