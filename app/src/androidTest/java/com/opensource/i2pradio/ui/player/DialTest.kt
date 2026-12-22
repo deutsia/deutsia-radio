@@ -1,10 +1,22 @@
 package com.opensource.i2pradio.ui.player
 
+import android.view.View
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.AccessibilityManager
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -15,23 +27,36 @@ import androidx.compose.ui.test.ForcedSize
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertContentDescriptionEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.then
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.trial.QUESTION_MS
+import com.opensource.i2pradio.ui.trial.TrialColors
 import com.opensource.i2pradio.ui.trial.TrialPhase
 import com.opensource.i2pradio.ui.trial.TrialPlayer
 import com.opensource.i2pradio.ui.trial.TrialScreen
@@ -348,5 +373,216 @@ class DialTest {
         rule.runOnIdle { assertEquals(0, player.index) }
         rule.onNodeWithTag("next").performClick()
         rule.runOnIdle { assertEquals(1, player.index) }
+    }
+
+    @Test
+    fun aFlickBetweenTwoFramesLeavesTheHandleAtRest() {
+        show(5)
+        val before = dial.captureToImage().toPixelMap().buffer
+        dial.performTouchInput {
+            fun at(degrees: Int) = center + Offset(sin(degrees * PI / 180).toFloat(), -cos(degrees * PI / 180).toFloat()) * (width * 0.36f)
+            down(at(200))
+            // Past the rest zone, but not half way to the neighbour, and lifted before the next frame.
+            moveTo(at(220), delayMillis = 0)
+            moveTo(at(245), delayMillis = 0)
+            up()
+        }
+        rule.waitForIdle()
+        assertUntouched()
+        assertEquals(1, player.kept)
+        assertTrue(before.contentEquals(dial.captureToImage().toPixelMap().buffer))
+    }
+
+    @Test
+    fun aQuickStartTicksForTheFirstStationToo() {
+        var ticks = 0
+        rule.setContent {
+            val context = LocalContext.current
+            val view = remember {
+                object : View(context) {
+                    override fun performHapticFeedback(feedbackConstant: Int) = true.also { ticks++ }
+                }
+            }
+            CompositionLocalProvider(LocalView provides view) {
+                Dial(
+                    38, 1, DialFace.Stop, DialWords("dial", "Stop", null, null),
+                    DialColors(Color.White, Color.Black, Color.Yellow, Color.Red), 180.dp, TextStyle.Default,
+                    {}, {}, {}, {}, Modifier.testTag("dial")
+                )
+            }
+        }
+        dial.performTouchInput {
+            fun at(degrees: Int) = center + Offset(sin(degrees * PI / 180).toFloat(), -cos(degrees * PI / 180).toFloat()) * (width * 0.36f)
+            down(at(200))
+            moveTo(at(222))
+        }
+        assertEquals(1, ticks)
+        dial.performTouchInput {
+            moveBy(Offset(-1f, 0f))
+            up()
+        }
+        assertEquals(1, ticks)
+    }
+
+    @Test
+    fun aQuestionEndsAfterTenSeconds() {
+        show()
+        turn(24)
+        assertEquals(2, player.pending)
+        rule.mainClock.advanceTimeBy(QUESTION_MS - 1000)
+        assertEquals(2, player.pending)
+        rule.mainClock.advanceTimeBy(1100)
+        rule.waitForIdle()
+        assertUntouched()
+    }
+
+    @Test
+    fun aQuestionWaitsForTheFingerThatTurnsOn() {
+        show()
+        turn(24)
+        rule.mainClock.advanceTimeBy(QUESTION_MS - 500)
+        // Down, but not yet turning, when the time would have ended.
+        dial.performTouchInput { down(center + Offset(0f, height * 0.36f)) }
+        rule.mainClock.advanceTimeBy(3000)
+        assertEquals(2, player.pending)
+        dial.performTouchInput { for (d in 0..24 step 3) moveTo(center + Offset(-sin(d * PI / 180).toFloat(), cos(d * PI / 180).toFloat()) * (height * 0.36f)) }
+        rule.mainClock.advanceTimeBy(QUESTION_MS * 2)
+        rule.onNodeWithTag("position").assertTextEquals("4 of 38")
+        dial.performTouchInput { up() }
+        rule.runOnIdle { assertEquals(3, player.index) }
+    }
+
+    @Test
+    fun aCancelledTurnGivesTheQuestionItsTimeAgain() {
+        show()
+        turn(24)
+        turn(60, lift = false)
+        rule.mainClock.advanceTimeBy(QUESTION_MS * 2)
+        dial.performTouchInput { cancel() }
+        rule.waitForIdle()
+        assertEquals(2, player.pending)
+        rule.mainClock.advanceTimeBy(QUESTION_MS + 100)
+        rule.waitForIdle()
+        assertUntouched()
+    }
+
+    @Test
+    fun aQuestionLastsLongerForPeopleWhoAskedForIt() {
+        val slow = object : AccessibilityManager {
+            override fun calculateRecommendedTimeoutMillis(
+                originalTimeoutMillis: Long, containsIcons: Boolean, containsText: Boolean, containsControls: Boolean
+            ) = 60_000L
+        }
+        rule.setContent {
+            CompositionLocalProvider(LocalAccessibilityManager provides slow) {
+                TrialScreen(player, dark = false, hint = false, onTurned = {}, onDark = {}, onClose = {})
+            }
+        }
+        turn(24)
+        rule.mainClock.advanceTimeBy(50_000)
+        assertEquals(2, player.pending)
+        rule.mainClock.advanceTimeBy(11_000)
+        rule.waitForIdle()
+        assertUntouched()
+    }
+
+    /** Shows the player on a screen of its own size. The returned function changes it. */
+    private fun showSized(onClose: () -> Unit = {}): (Int, Int, Float) -> Unit {
+        val shape = mutableStateOf(Triple(360, 800, 1f))
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(DpSize(shape.value.first.dp, shape.value.second.dp)) then
+                    DeviceConfigurationOverride.FontScale(shape.value.third)
+            ) { TrialScreen(player, dark = false, hint = false, onTurned = {}, onDark = {}, onClose = onClose) }
+        }
+        return { width, height, scale -> rule.runOnIdle { shape.value = Triple(width, height, scale) }; rule.waitForIdle() }
+    }
+
+    @Test
+    fun largeTextNeverClaimsARouteThatIsNotUp() {
+        val resize = showSized()
+        val green = TrialColors(false).hidden
+        val says = mapOf(
+            TrialPhase.PLAYING to ("Through Tor" to "The station cannot see your IP address"),
+            TrialPhase.CONNECTING to ("Connecting" to "Nothing plays yet"),
+            TrialPhase.STOPPED to ("Will use Tor" to "Nothing is connected now"),
+            TrialPhase.BLOCKED to ("Tor required, stream blocked" to "Nothing was sent"),
+            TrialPhase.I2P_DOWN to ("Needs I2P" to "Nothing was sent")
+        )
+        for (scale in listOf(1f, 1.3f, 1.5f, 2f)) for ((phase, words) in says) {
+            resize(360, 800, scale)
+            rule.runOnIdle { player.show(phase) }
+            val at = "$phase at $scale"
+            val header = hasAnyAncestor(hasTestTag("strip") or hasTestTag("header"))
+            rule.onNode(hasText(words.first) and header).assertExists(at)
+            rule.onNode(hasText(words.second) and header).assertExists(at)
+            if (phase != TrialPhase.PLAYING) for (claim in listOf("Through", "cannot see")) {
+                assertEquals(at, 0, rule.onAllNodesWithText(claim, substring = true).fetchSemanticsNodes().size)
+            }
+            if (scale >= 1.5f) {
+                val map = rule.onNodeWithTag("strip").captureToImage().toPixelMap()
+                val painted = (0 until map.width).any { x -> (0 until map.height).any { y -> map[x, y] == green } }
+                assertEquals(at, phase == TrialPhase.PLAYING, painted)
+            }
+        }
+    }
+
+    @Test
+    fun largeTextKeepsTheWayBackAndTheFix() {
+        var closed = 0
+        val resize = showSized { closed++ }
+        for (scale in listOf(1f, 1.3f, 1.5f, 2f)) for (phase in TrialPhase.entries) {
+            resize(360, 640, scale)
+            rule.runOnIdle { player.show(phase) }
+            val before = closed
+            rule.onNodeWithContentDescription("Close player").assertHeightIsAtLeast(48.dp).assertWidthIsAtLeast(48.dp).performClick()
+            assertEquals("$phase at $scale", before + 1, closed)
+        }
+        resize(360, 640, 2f)
+        for ((phase, fix) in listOf(TrialPhase.BLOCKED to "Start Tor", TrialPhase.I2P_DOWN to "Try again")) {
+            rule.runOnIdle { player.show(phase) }
+            rule.onNodeWithText(fix).performClick()
+            rule.runOnIdle { assertEquals(TrialPhase.CONNECTING, player.phase) }
+        }
+        rule.runOnIdle { player.show(TrialPhase.NOTHING) }
+        rule.onNodeWithText("Find a station").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals(TrialPhase.PLAYING, player.phase) }
+    }
+
+    @Test
+    fun theHeaderIsNeverCoveredByTheRadio() {
+        val resize = showSized()
+        for (size in listOf(360 to 640, 360 to 800, 412 to 732, 412 to 915)) for (scale in listOf(1f, 1.15f, 1.3f, 1.35f)) {
+            // On a low screen the strip comes earlier.
+            if (size.second < 720 && scale > 1.2f) continue
+            resize(size.first, size.second, scale)
+            val artist = rule.onNodeWithText("Maren Holt & the Quiet Engines").fetchSemanticsNode()
+            assertEquals("artist, $size at $scale", artist.size.height.toFloat(), artist.boundsInRoot.height, 1f)
+            assertTrue("artist, $size at $scale", artist.size.height >= with(rule.density) { (15 * scale).dp.toPx() } * 0.99f)
+            // Tor, direct, I2P and a proxy.
+            for (steps in listOf(0, 1, 2, 1)) {
+                rule.runOnIdle { repeat(steps) { player.skip(1) }; player.connected() }
+                val words = rule.onNodeWithTag("header", useUnmergedTree = true).fetchSemanticsNode()
+                val radio = rule.onNodeWithTag("radio", useUnmergedTree = true).fetchSemanticsNode()
+                assertEquals(words.size.height.toFloat(), words.boundsInRoot.height, 1f)
+                val at = "$size at $scale, ${player.station.route}"
+                assertTrue(at, words.boundsInRoot.bottom <= radio.boundsInRoot.top + 1)
+            }
+            rule.runOnIdle { player.show(TrialPhase.PLAYING) }
+        }
+    }
+
+    @Test
+    fun everythingToPressSaysWhatItIs() {
+        show()
+        val button = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Button)
+        for (name in listOf("Close player", "More")) rule.onNodeWithContentDescription(name).assert(button)
+        for (name in listOf("Record", "Sleep", "Sound")) rule.onNodeWithText(name).assert(button)
+        for (tag in listOf("previous", "next", "dial")) rule.onNodeWithTag(tag).assert(button)
+        rule.onNodeWithContentDescription("Liked").assertIsOn().performClick().assertIsOff()
+        rule.runOnIdle { player.show(TrialPhase.BLOCKED) }
+        rule.onNodeWithText("Start Tor").assert(button)
+        rule.runOnIdle { player.show(TrialPhase.NOTHING) }
+        rule.onNodeWithText("Find a station").assert(button)
     }
 }
