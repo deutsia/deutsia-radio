@@ -217,8 +217,6 @@ class NowPlayingFragment : Fragment() {
                 }
                 RadioService.BROADCAST_RECORDING_ERROR -> {
                     val errorMessage = intent.getStringExtra(RadioService.EXTRA_ERROR_MESSAGE) ?: getString(R.string.error_unknown)
-                    // Reset recording state in ViewModel
-                    viewModel.onRecordingError()
                     if (context != null && !PreferencesHelper.isToastMessagesDisabled(context!!)) {
                         Toast.makeText(context, getString(R.string.recording_failed, errorMessage), Toast.LENGTH_LONG).show()
                     }
@@ -229,7 +227,13 @@ class NowPlayingFragment : Fragment() {
                     val sizeKB = fileSize / 1024
                     val fileName = filePath.substringAfterLast("/")
                     if (context != null && !PreferencesHelper.isToastMessagesDisabled(context!!)) {
-                        Toast.makeText(context, getString(R.string.recording_saved, fileName, sizeKB), Toast.LENGTH_LONG).show()
+                        val fileCount = intent.getIntExtra(RadioService.EXTRA_FILE_COUNT, 1)
+                        val message = if (fileCount == 1) {
+                            getString(R.string.recording_saved, fileName, sizeKB)
+                        } else {
+                            getString(R.string.recording_saved_parts, fileName, fileCount, sizeKB)
+                        }
+                        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                     }
                 }
                 RadioService.BROADCAST_COVER_ART_CHANGED -> {
