@@ -661,15 +661,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val session = recording ?: return
         val streamUrl = intent.getStringExtra(PlayIntentFactory.STREAM_URL) ?: return
         val (proxyType, proxy) = PlayIntentFactory.routeFrom(intent, streamUrl)
-        android.util.Log.d("RadioService", "Switching recording to another station")
-        session.switchTo(
-            RecordingSource(
-                stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L),
-                station = StationRoute(streamUrl, proxyType, proxy),
-                hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false),
-                codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
-            )
+        val source = RecordingSource(
+            stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L),
+            station = StationRoute(streamUrl, proxyType, proxy),
+            hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false),
+            codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
         )
+        // After a skip both the service and an open screen ask for the same station.
+        if (session.source.stationId == source.stationId && session.source.station.connectsLike(source.station)) return
+        android.util.Log.d("RadioService", "Switching recording to another station")
+        session.switchTo(source)
     }
 
     /**
@@ -1773,14 +1774,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val n = stations.size
             val nextIndex = ((index + direction) % n + n) % n
             val next = stations[nextIndex]
+            val play = PlayIntentFactory.play(this@RadioService, next)
             try {
-                startService(PlayIntentFactory.play(this@RadioService, next))
+                startService(play)
             } catch (e: IllegalStateException) {
                 // Refused in the background, e.g. a skip key after playback was stopped.
                 android.util.Log.w("RadioService", "Skip not possible from the background")
                 return@launch
             }
+            when {
+                !isRecording -> Unit
+                PreferencesHelper.isRecordAllStationsEnabled(this@RadioService) -> switchRecordingTo(play)
+                !PreferencesHelper.isRecordAcrossStationsEnabled(this@RadioService) -> stopRecording()
+            }
             currentStationId = next.id
+            // No screen may be there to do it, and the next one starts with this station.
+            PreferencesHelper.saveCurrentStation(this@RadioService, next)
             broadcastCurrentStationChanged(next.id)
         }
     }
@@ -2209,6 +2218,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     fun isBuffering(): Boolean = resolutionInFlight || isReconnecting ||
         (player?.playbackState == Player.STATE_BUFFERING && player?.playWhenReady == true)
+
+    /** The library id of the station the service plays or has paused, -1 if there is none. */
+    fun getActiveStationId(): Long = if (currentStreamUrl != null) currentStationId else -1L
+
+    /** For a screen that opens while something is being recorded. */
+    fun getRunningRecording(): RecordingSession? = recording
 
     /**
      * Broadcast audio session open to allow equalizer apps to attach.

@@ -41,6 +41,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Long time without a network**: If the reconnect time ran out while the phone was offline, the radio goes on when a network returns within an hour, unless something else is playing by then
 - **Tor interruptions**: When Tor is gone while a stream reconnects, the app keeps waiting for it for the set reconnect time instead of giving up at once. Nothing connects without Tor meanwhile, and the message is shown once
 - **Swiping the app away**: Playback and recordings go on, stop them from the notification. While paused, swiping ends the app's service as before #469
+- **Reopening the app**: It shows the station that is really playing after a skip from the notification, and a running recording with its time. A skip also stops or switches the recording as set in Settings while the app is closed
 - **Station errors**: A single refused request no longer says that a station does not exist or is blocked in your region. The message comes from the second failed attempt on and is less absolute #483
 
 ## [1.8.1]

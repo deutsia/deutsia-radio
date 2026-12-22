@@ -16,6 +16,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.recording.RecordingSession
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -41,6 +42,10 @@ data class RecordingState(
         runningId != 0L && runningId != endedId -> RecordingState(true, runningSince, runningId)
         else -> RecordingState()
     }
+
+    /** The service is making recording [runningId], perhaps since before this screen was opened. */
+    fun whileRunning(runningId: Long, runningSince: Long): RecordingState =
+        if (isRecording && recordingId == runningId) this else RecordingState(true, runningSince, runningId)
 }
 
 /**
@@ -170,14 +175,39 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      * follows along.
      */
     fun syncCurrentStationById(stationId: Long) {
+        loadStation(stationId) { setCurrentStation(it) }
+    }
+
+    /**
+     * The app was opened while the service was already running, which may have gone on
+     * to another station or a recording meanwhile. Only the screen is brought up to
+     * date: unlike [setCurrentStation], this must not end or switch the recording.
+     */
+    fun syncWithService(stationId: Long, recording: RecordingSession?) {
+        recording?.let {
+            _recordingState.value = (_recordingState.value ?: RecordingState()).whileRunning(it.id, it.startedAtMillis)
+        }
+        loadStation(stationId) {
+            _currentStation.value = it
+            PreferencesHelper.saveCurrentStation(getApplication(), it)
+        }
+    }
+
+    private fun loadStation(stationId: Long, onLoaded: (RadioStation) -> Unit) {
         if (stationId <= 0L) return
         syncJob?.cancel()
         if (_currentStation.value?.id == stationId) return
         syncJob = viewModelScope.launch {
             val station = withContext(Dispatchers.IO) {
-                RadioRepository(getApplication()).getStationById(stationId)
+                try {
+                    RadioRepository(getApplication()).getStationById(stationId)
+                } catch (e: IllegalStateException) {
+                    // An encrypted library is locked until the user has logged in.
+                    if (e is CancellationException) throw e
+                    null
+                }
             }
-            station?.let { setCurrentStation(it) }
+            station?.let(onLoaded)
         }
     }
 

@@ -202,6 +202,7 @@ class MainActivity : AppCompatActivity() {
                         viewModel.setCurrentStation(savedStation)
                     }
                 }
+                viewModel.syncWithService(service.getActiveStationId(), service.getRunningRecording())
             }
         }
 
