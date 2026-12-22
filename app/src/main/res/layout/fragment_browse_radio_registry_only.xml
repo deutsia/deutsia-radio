@@ -188,6 +188,12 @@
                 android:orientation="horizontal"
                 app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+            <!-- Why there are no stations above -->
+            <include
+                android:id="@+id/discoveryState"
+                layout="@layout/view_browse_state"
+                android:visibility="gone" />
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
@@ -376,48 +382,27 @@
 
                 </FrameLayout>
 
-                <!-- Empty State Container -->
-                <LinearLayout
-                    android:id="@+id/emptyStateContainer"
+                <!-- Why there are no results -->
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/resultsStateScroll"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="32dp"
+                    android:clipToPadding="false"
+                    android:fillViewport="true"
                     android:visibility="gone">
 
-                    <ImageView
-                        android:layout_width="64dp"
-                        android:layout_height="64dp"
-                        android:alpha="0.5"
-                        android:src="@drawable/ic_radio"
-                        app:tint="?attr/colorOnSurface" />
+                    <include
+                        android:id="@+id/resultsState"
+                        layout="@layout/view_browse_state" />
 
-                    <TextView
-                        android:id="@+id/emptyStateTitle"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:text="@string/browse_no_results"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/emptyStateMessage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:text="@string/browse_no_results_hint"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="14sp" />
-
-                </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
 
             </FrameLayout>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
     </LinearLayout>
+
+    <!-- Shown while stations are listed. Without any, the state view says the same. -->
+    <include layout="@layout/view_tor_warning" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

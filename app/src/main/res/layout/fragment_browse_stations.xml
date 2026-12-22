@@ -123,6 +123,12 @@
 
             </HorizontalScrollView>
 
+            <!-- Why there are no stations below -->
+            <include
+                android:id="@+id/discoveryState"
+                layout="@layout/view_browse_state"
+                android:visibility="gone" />
+
             <!-- Popular in USA Section -->
             <LinearLayout
                 android:layout_width="match_parent"
@@ -754,6 +760,21 @@
                     android:scrollbars="vertical"
                     app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
+                <!-- Why there are no results -->
+                <androidx.core.widget.NestedScrollView
+                    android:id="@+id/resultsStateScroll"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clipToPadding="false"
+                    android:fillViewport="true"
+                    android:visibility="gone">
+
+                    <include
+                        android:id="@+id/resultsState"
+                        layout="@layout/view_browse_state" />
+
+                </androidx.core.widget.NestedScrollView>
+
                 <!-- Loading Indicator -->
                 <FrameLayout
                     android:id="@+id/loadingContainer"
@@ -777,84 +798,7 @@
 
     </LinearLayout>
 
-    <!-- ==================== SHARED OVERLAYS ==================== -->
-
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/emptyStateContainer"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/emptyStateIcon"
-            android:layout_width="96dp"
-            android:layout_height="96dp"
-            android:alpha="0.3"
-            android:src="@drawable/ic_radio"
-            app:tint="?attr/colorOnSurface" />
-
-        <TextView
-            android:id="@+id/emptyStateTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/browse_no_results"
-            android:textColor="?attr/colorOnSurface"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/emptyStateMessage"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center"
-            android:text="@string/browse_no_results_hint"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:textSize="14sp" />
-
-    </LinearLayout>
-
-    <!-- Tor Warning Banner -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/torWarningBanner"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:layout_margin="16dp"
-        android:visibility="gone"
-        app:cardBackgroundColor="?attr/colorErrorContainer"
-        app:cardCornerRadius="12dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:padding="12dp">
-
-            <ImageView
-                android:layout_width="24dp"
-                android:layout_height="24dp"
-                android:src="@drawable/ic_warning"
-                app:tint="?attr/colorOnErrorContainer" />
-
-            <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:layout_marginStart="12dp"
-                android:text="@string/tor_required_warning"
-                android:textColor="?attr/colorOnErrorContainer"
-                android:textSize="14sp" />
-
-        </LinearLayout>
-
-    </com.google.android.material.card.MaterialCardView>
+    <!-- Shown while stations are listed. Without any, the state view says the same. -->
+    <include layout="@layout/view_tor_warning" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

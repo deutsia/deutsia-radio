@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -70,9 +71,10 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private lateinit var resultsRecyclerView: RecyclerView
     private lateinit var loadingContainer: FrameLayout
-    private lateinit var emptyStateContainer: LinearLayout
-    private lateinit var emptyStateTitle: TextView
-    private lateinit var emptyStateMessage: TextView
+    private lateinit var resultsStateScroll: View
+    private lateinit var resultsState: BrowseStateView
+    private lateinit var discoveryState: BrowseStateView
+    private lateinit var torWarningBanner: View
 
     // Adapters
     private lateinit var torStationsAdapter: PrivacyRadioCarouselAdapter
@@ -156,9 +158,10 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         swipeRefresh = view.findViewById(R.id.swipeRefresh)
         resultsRecyclerView = view.findViewById(R.id.resultsRecyclerView)
         loadingContainer = view.findViewById(R.id.loadingContainer)
-        emptyStateContainer = view.findViewById(R.id.emptyStateContainer)
-        emptyStateTitle = view.findViewById(R.id.emptyStateTitle)
-        emptyStateMessage = view.findViewById(R.id.emptyStateMessage)
+        resultsStateScroll = view.findViewById(R.id.resultsStateScroll)
+        resultsState = BrowseStateView(resultsStateScroll, { viewModel.refresh() }, ::showTorSheet)
+        discoveryState = BrowseStateView(view.findViewById(R.id.discoveryState), viewModel::retryDiscovery, ::showTorSheet)
+        torWarningBanner = view.findViewById(R.id.torWarningBanner)
     }
 
     private fun setupAdapters() {
@@ -174,17 +177,11 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
             showRankBadge = false
         )
 
-        // Set up RecyclerViews with skeleton adapters initially
-        val skeletonTorAdapter = SkeletonCarouselAdapter(itemCount = 4)
-        val skeletonI2pAdapter = SkeletonCarouselAdapter(itemCount = 4)
-
-        torStationsRecyclerView.adapter = skeletonTorAdapter
         torStationsRecyclerView.layoutManager = LinearLayoutManager(
             requireContext(), LinearLayoutManager.HORIZONTAL, false
         )
         setupCarouselTouchHandling(torStationsRecyclerView)
 
-        i2pStationsRecyclerView.adapter = skeletonI2pAdapter
         i2pStationsRecyclerView.layoutManager = LinearLayoutManager(
             requireContext(), LinearLayoutManager.HORIZONTAL, false
         )
@@ -253,6 +250,11 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         swipeRefresh.setOnRefreshListener {
             viewModel.refresh()
         }
+        // Neither is a direct child, so the swipe has to be told when it can still scroll up
+        swipeRefresh.setOnChildScrollUpCallback { _, _ ->
+            val shown = if (resultsState.isShown) resultsStateScroll else resultsRecyclerView
+            shown.canScrollVertically(-1)
+        }
     }
 
     private fun setupSearchAndFilters() {
@@ -289,6 +291,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
                         updateCategoryChip()
                     }
                     isManualSearchClear = false
+                    renderResults()
                 }
                 resultsSearchInput.postDelayed(searchDebounceRunnable!!, searchDebounceDelay)
             }
@@ -343,8 +346,47 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         categoryFilterChip.text = currentResultsTitle.ifEmpty { getString(R.string.browse_all_stations) }
     }
 
-    private fun updateResultsCount(count: Int) {
-        resultsCount.text = getString(R.string.browse_results_format, count)
+    /** The only place that decides what the results show. */
+    private fun renderResults() {
+        val count = viewModel.stations.value.orEmpty().size
+        val loading = viewModel.isLoading.value == true
+        val error = viewModel.loadError.value
+        val state = browseState(count > 0, viewModel.showTorWarning.value == true, loading, error != null)
+
+        resultsRecyclerView.showIf(state == BrowseState.LIST)
+        loadingContainer.showIf(state == BrowseState.LOADING)
+        swipeRefresh.isRefreshing = loading && state == BrowseState.LIST
+        resultsState.show(state, error, isSearch = true)
+        if (!isSearchPending) resultsCount.text = resultsCountText(state, count)
+        renderTorBanner()
+    }
+
+    /**
+     * The only place that decides what discovery mode shows. The headers stay, because the
+     * lists behind "See all" have built-in stations when the directory cannot be reached.
+     */
+    private fun renderDiscovery() {
+        val blocked = viewModel.showTorWarning.value == true
+        val loading = viewModel.isPrivacyRadioLoading.value == true
+        val hasTor = !viewModel.privacyTorStations.value.isNullOrEmpty()
+        val hasI2p = !viewModel.privacyI2pStations.value.isNullOrEmpty()
+        fun show(list: RecyclerView, adapter: RecyclerView.Adapter<*>, hasStations: Boolean) {
+            val visible = hasStations || (loading && !blocked)
+            list.showIf(visible)
+            list.showCarousel(if (hasStations) adapter else null, loading = visible)
+        }
+        show(torStationsRecyclerView, torStationsAdapter, hasTor)
+        show(i2pStationsRecyclerView, i2pStationsAdapter, hasI2p)
+
+        val error = viewModel.privacyRadioError.value
+        discoveryState.show(browseState(hasTor || hasI2p, blocked, loading, error != null), error, isSearch = false)
+        renderTorBanner()
+    }
+
+    /** The banner says the same as the state view, so it is only needed over a list. */
+    private fun renderTorBanner() {
+        val stateIsShown = if (isInResultsMode) resultsState.isShown else discoveryState.isShown
+        torWarningBanner.showIf(viewModel.showTorWarning.value == true && !stateIsShown)
     }
 
     private fun showCategoryMenu() {
@@ -591,6 +633,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     }
 
     private fun setupSharedViews() {
+        torWarningBanner.setOnClickListener { showTorSheet() }
+
         // Observe current station to dynamically adjust bottom padding for miniplayer
         radioViewModel.currentStation.observe(viewLifecycleOwner) { station ->
             updateBottomPaddingForMiniplayer(station != null)
@@ -620,6 +664,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
             resultsRecyclerView.paddingRight,
             bottomPadding
         )
+        resultsStateScroll.setPadding(0, 0, 0, bottomPadding)
+        torWarningBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bottomPadding }
     }
 
     private fun showResultsMode(stationType: StationType) {
@@ -645,109 +691,83 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
             }
         }
         updateCategoryChip()
+        renderResults()
     }
 
     private fun switchToDiscoveryMode() {
         isInResultsMode = false
+        hideKeyboard()
         resultsContainer.visibility = View.GONE
         discoveryContainer.visibility = View.VISIBLE
 
         // Reset privacy mode and filters
-        viewModel.resetPrivacyMode()
+        viewModel.closeResults()
         clearSearch()
         genreFilterChip.visibility = View.GONE
         currentResultsTitle = ""
-    }
-
-    private fun updateEmptyState(isEmpty: Boolean) {
-        if (isEmpty && viewModel.isLoading.value != true) {
-            val error = viewModel.loadError.value
-            emptyStateTitle.setText(if (error != null) R.string.browse_load_failed else R.string.browse_no_results)
-            emptyStateMessage.text = error ?: getString(R.string.browse_no_results_hint)
-            emptyStateContainer.visibility = View.VISIBLE
-            resultsRecyclerView.visibility = View.GONE
-        } else {
-            emptyStateContainer.visibility = View.GONE
-            resultsRecyclerView.visibility = View.VISIBLE
-        }
+        renderDiscovery()
     }
 
     private fun observeViewModel() {
         // Observe Privacy Radio stations for discovery carousels
         viewModel.privacyTorStations.observe(viewLifecycleOwner) { stations ->
-            if (stations.isNotEmpty()) {
-                val currentAdapter = torStationsRecyclerView.adapter
-                if (currentAdapter is SkeletonCarouselAdapter) {
-                    currentAdapter.stopAllShimmers()
-                }
-                torStationsRecyclerView.adapter = torStationsAdapter
-                setupCarouselTouchHandling(torStationsRecyclerView)
-            }
             torStationsAdapter.submitList(stations)
+            renderDiscovery()
         }
-
         viewModel.privacyI2pStations.observe(viewLifecycleOwner) { stations ->
-            if (stations.isNotEmpty()) {
-                val currentAdapter = i2pStationsRecyclerView.adapter
-                if (currentAdapter is SkeletonCarouselAdapter) {
-                    currentAdapter.stopAllShimmers()
-                }
-                i2pStationsRecyclerView.adapter = i2pStationsAdapter
-                setupCarouselTouchHandling(i2pStationsRecyclerView)
-            }
             i2pStationsAdapter.submitList(stations)
+            renderDiscovery()
         }
+        viewModel.isPrivacyRadioLoading.observe(viewLifecycleOwner) { renderDiscovery() }
+        viewModel.privacyRadioError.observe(viewLifecycleOwner) { renderDiscovery() }
 
         // Observe stations for results mode (search/filter results)
         viewModel.stations.observe(viewLifecycleOwner) { browserStations ->
-            if (isInResultsMode && viewModel.isInPrivacyMode()) {
-                // Convert RadioBrowserStation back to RadioRegistryStation for the adapter
-                val registryStations = browserStations.mapNotNull { station ->
-                    // Create a RadioRegistryStation from the browser station
-                    RadioRegistryStation(
-                        id = station.stationuuid,
-                        name = station.name,
-                        streamUrl = station.urlResolved.takeIf { it.isNotEmpty() } ?: station.url,
-                        homepage = station.homepage.takeIf { it.isNotEmpty() },
-                        faviconUrl = station.favicon.takeIf { it.isNotEmpty() },
-                        genre = station.tags.takeIf { it.isNotEmpty() },
-                        codec = station.codec.takeIf { it.isNotEmpty() },
-                        bitrate = station.bitrate.takeIf { it > 0 },
-                        language = station.language.takeIf { it.isNotEmpty() },
-                        network = if (station.url.contains(".onion")) "tor" else if (station.url.contains(".i2p")) "i2p" else "unknown",
-                        country = station.country.takeIf { it.isNotEmpty() },
-                        countryCode = station.countrycode.takeIf { it.isNotEmpty() },
-                        isOnline = station.lastcheckok,
-                        lastCheckTime = null,
-                        status = "approved",
-                        checkCount = 0,
-                        checkOkCount = 0,
-                        submittedAt = null,
-                        createdAt = null,
-                        updatedAt = null
-                    )
-                }
-                resultsAdapter.submitList(registryStations)
-                updateEmptyState(registryStations.isEmpty())
-                updateResultsCount(registryStations.size)
-                swipeRefresh.isRefreshing = false
+            // Convert RadioBrowserStation back to RadioRegistryStation for the adapter
+            val registryStations = browserStations.mapNotNull { station ->
+                // Create a RadioRegistryStation from the browser station
+                RadioRegistryStation(
+                    id = station.stationuuid,
+                    name = station.name,
+                    streamUrl = station.urlResolved.takeIf { it.isNotEmpty() } ?: station.url,
+                    homepage = station.homepage.takeIf { it.isNotEmpty() },
+                    faviconUrl = station.favicon.takeIf { it.isNotEmpty() },
+                    genre = station.tags.takeIf { it.isNotEmpty() },
+                    codec = station.codec.takeIf { it.isNotEmpty() },
+                    bitrate = station.bitrate.takeIf { it > 0 },
+                    language = station.language.takeIf { it.isNotEmpty() },
+                    network = if (station.url.contains(".onion")) "tor" else if (station.url.contains(".i2p")) "i2p" else "unknown",
+                    country = station.country.takeIf { it.isNotEmpty() },
+                    countryCode = station.countrycode.takeIf { it.isNotEmpty() },
+                    isOnline = station.lastcheckok,
+                    lastCheckTime = null,
+                    status = "approved",
+                    checkCount = 0,
+                    checkOkCount = 0,
+                    submittedAt = null,
+                    createdAt = null,
+                    updatedAt = null
+                )
             }
+            resultsAdapter.submitList(registryStations)
+            renderResults()
+        }
+        viewModel.isLoading.observe(viewLifecycleOwner) { renderResults() }
+        viewModel.loadError.observe(viewLifecycleOwner) { renderResults() }
+        viewModel.showTorWarning.observe(viewLifecycleOwner) {
+            renderResults()
+            renderDiscovery()
         }
 
-        viewModel.isLoading.observe(viewLifecycleOwner) { isLoading ->
-            if (isInResultsMode) {
-                if (isLoading && resultsAdapter.itemCount == 0) {
-                    loadingContainer.visibility = View.VISIBLE
-                } else {
-                    loadingContainer.visibility = View.GONE
+        viewModel.errorMessage.observe(viewLifecycleOwner) { error ->
+            error?.let {
+                // Without stations the state view says it, and does not disappear
+                val hasStations = !viewModel.stations.value.isNullOrEmpty()
+                if (hasStations && !com.opensource.i2pradio.ui.PreferencesHelper.isToastMessagesDisabled(requireContext())) {
+                    Toast.makeText(requireContext(), it, Toast.LENGTH_SHORT).show()
                 }
-                swipeRefresh.isRefreshing = isLoading && resultsAdapter.itemCount > 0
-                updateEmptyState(viewModel.stations.value.isNullOrEmpty())
+                viewModel.clearError()
             }
-        }
-
-        viewModel.loadError.observe(viewLifecycleOwner) {
-            if (isInResultsMode) updateEmptyState(viewModel.stations.value.isNullOrEmpty())
         }
 
         // Observe selected registry genre to update chip
@@ -913,6 +933,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
 
         viewModel.refreshLikedAndSavedUuids()
         refreshCarouselLikeStates()
+        viewModel.refreshTorWarning()
     }
 
     override fun onPause() {
@@ -924,8 +945,7 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
         super.onDestroyView()
         // Clean up search debounce
         searchDebounceRunnable?.let { resultsSearchInput.removeCallbacks(it) }
-        // Clean up skeleton adapters
-        (torStationsRecyclerView.adapter as? SkeletonCarouselAdapter)?.stopAllShimmers()
-        (i2pStationsRecyclerView.adapter as? SkeletonCarouselAdapter)?.stopAllShimmers()
+        torStationsRecyclerView.showCarousel(null, loading = false)
+        i2pStationsRecyclerView.showCarousel(null, loading = false)
     }
 }
