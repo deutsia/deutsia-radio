@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.utils
 
+import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import net.sqlcipher.database.SQLiteDatabase
@@ -46,6 +47,8 @@ class DatabaseConversionTest {
         if (!isPrepared) return
         if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) convert(password(), null)
         BiometricAuthManager.clearPassword(context)
+        // The process of the last test ends at once, before that is on the disk.
+        context.getSharedPreferences("encrypted_auth", Context.MODE_PRIVATE).edit().commit()
         deleteFiles()
     }
 
@@ -139,6 +142,41 @@ class DatabaseConversionTest {
         copy.deleteRecursively()
         restart()
         assertOpensWith(OLD, isEncrypted = true)
+    }
+
+    /** The app dies before, between and after the two steps that make a change valid and complete it. */
+    @Test
+    fun noInterruptionOfAnyChangeLosesAStation() {
+        for ((from, to) in listOf(null to OLD, OLD to NEW, NEW to null)) {
+            fun prepare(): Unit = to?.let { PasswordHashUtil.generateSalt() }.let { salt ->
+                DatabaseEncryptionManager.prepareConversion(
+                    context, DB, from?.let { DatabaseEncryptionManager.getDatabasePassphrase(context, it) },
+                    salt?.let { PasswordHashUtil.deriveKey(to!!, it) }, salt, to?.let(PasswordHashUtil::hashPassword)
+                )
+            }
+            val before = password()
+            // While the copy is written.
+            copy.writeText("half a database")
+            File("$copy-journal").writeText("half a journal")
+            restart()
+            assertOpensWith(before, isEncrypted = from != null)
+
+            // The copy is valid, but not in its place yet.
+            prepare()
+            restart()
+            assertOpensWith(to ?: before, isEncrypted = to != null)
+
+            // Back, and once more until the copy is in its place but the settings are the old ones.
+            convert(to, from, from?.let(PasswordHashUtil::hashPassword))
+            assertOpensWith(from ?: password(), isEncrypted = from != null)
+            prepare()
+            assertTrue(copy.renameTo(file))
+            restart()
+            assertOpensWith(to ?: password(), isEncrypted = to != null)
+            // Nothing is left to do at the start after that.
+            restart()
+            assertOpensWith(to ?: password(), isEncrypted = to != null)
+        }
     }
 
     private companion object {
