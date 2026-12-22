@@ -37,7 +37,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import coil.load
 import coil.request.CachePolicy
 import com.opensource.i2pradio.util.loadSecure
-import com.opensource.i2pradio.util.loadSecurePrivacy
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -692,16 +691,13 @@ class NowPlayingFragment : Fragment() {
                 }
 
                 // Handle cover art update properly - switch scaleType based on content
-                // Use loadSecure to route remote URLs through Tor when Force Tor is enabled
-                // For privacy stations (Tor/I2P), use loadSecurePrivacy to route through Tor when available
+                // loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations
                 // When cover art is disabled, always show the default radio icon
                 // instead of attempting to load remote cover art (or leaving it empty).
                 if (station.coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(requireContext())) {
                     // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
                     coverArt.scaleType = ImageView.ScaleType.FIT_CENTER
-                    val isPrivacyStation = station.getProxyTypeEnum().let {
-                        it == ProxyType.TOR || it == ProxyType.I2P
-                    }
+                    val isHiddenStation = station.isHiddenService()
                     val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
                         crossfade(true)
                         memoryCachePolicy(CachePolicy.ENABLED)
@@ -722,11 +718,7 @@ class NowPlayingFragment : Fragment() {
                             }
                         )
                     }
-                    if (isPrivacyStation) {
-                        coverArt.loadSecurePrivacy(station.coverArtUri, imageLoadBuilder)
-                    } else {
-                        coverArt.loadSecure(station.coverArtUri, imageLoadBuilder)
-                    }
+                    coverArt.loadSecure(station.coverArtUri, isHiddenStation, imageLoadBuilder)
                 } else {
                     // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
                     coverArt.scaleType = ImageView.ScaleType.FIT_CENTER
@@ -1185,8 +1177,7 @@ class NowPlayingFragment : Fragment() {
 
     /**
      * Update the cover art image with cache invalidation for real-time updates.
-     * Uses loadSecure to route remote URLs through Tor when Force Tor is enabled.
-     * For privacy stations (Tor/I2P), uses loadSecurePrivacy to route through Tor when available.
+     * loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations.
      */
     private fun updateCoverArt(coverArtUri: String?) {
         // When cover art is disabled, always show the default radio icon
@@ -1194,10 +1185,8 @@ class NowPlayingFragment : Fragment() {
         if (coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(requireContext())) {
             // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
             coverArt.scaleType = ImageView.ScaleType.FIT_CENTER
-            // Check if current station is a privacy station (Tor/I2P)
-            val isPrivacyStation = viewModel.currentStation.value?.getProxyTypeEnum().let {
-                it == ProxyType.TOR || it == ProxyType.I2P
-            }
+            // An unknown station counts as Tor or I2P: better no logo than a leak
+            val isHiddenStation = viewModel.currentStation.value?.isHiddenService() ?: true
             val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
                 crossfade(true)
                 // Force refresh by disabling cache for this request
@@ -1220,11 +1209,7 @@ class NowPlayingFragment : Fragment() {
                     }
                 )
             }
-            if (isPrivacyStation) {
-                coverArt.loadSecurePrivacy(coverArtUri, imageLoadBuilder)
-            } else {
-                coverArt.loadSecure(coverArtUri, imageLoadBuilder)
-            }
+            coverArt.loadSecure(coverArtUri, isHiddenStation, imageLoadBuilder)
         } else {
             // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
             coverArt.scaleType = ImageView.ScaleType.FIT_CENTER

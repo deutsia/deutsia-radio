@@ -171,7 +171,7 @@ class BrowseStationsAdapter(
             imageLoadDisposable?.dispose()
             stationIcon.setImageResource(R.drawable.ic_radio)
             if (station.favicon.isNotEmpty()) {
-                imageLoadDisposable = stationIcon.loadSecure(station.favicon) {
+                imageLoadDisposable = stationIcon.loadSecure(station.favicon, station.isHiddenService()) {
                     crossfade(true)
                     placeholder(R.drawable.ic_radio)
                     error(R.drawable.ic_radio)

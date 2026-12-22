@@ -212,6 +212,10 @@ object StreamRouter {
         return isOnionHost(host) || isI2PHost(host)
     }
 
+    /** Whether a station belongs to Tor or I2P, by its type or by its URL alone. */
+    fun isHiddenServiceStation(type: ProxyType, streamUrl: String): Boolean =
+        type == ProxyType.TOR || type == ProxyType.I2P || isHiddenServiceUrl(streamUrl)
+
     /** Whether [host] only exists inside Tor or I2P and must never reach normal DNS. */
     fun isHiddenServiceHost(host: String): Boolean {
         val normalized = normalize(host)

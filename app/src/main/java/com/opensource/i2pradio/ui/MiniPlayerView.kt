@@ -14,7 +14,6 @@ import androidx.core.content.ContextCompat
 import coil.load
 import coil.request.CachePolicy
 import com.opensource.i2pradio.util.loadSecure
-import com.opensource.i2pradio.util.loadSecurePrivacy
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
@@ -105,8 +104,7 @@ class MiniPlayerView @JvmOverloads constructor(
 
     /**
      * Update cover art with cache invalidation for real-time updates.
-     * Uses loadSecure to route remote URLs through Tor when Force Tor is enabled.
-     * For privacy stations (Tor/I2P), uses loadSecurePrivacy to route through Tor when available.
+     * loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations.
      */
     fun updateCoverArt(coverArtUri: String?) {
         // When cover art is disabled, always show the default radio icon
@@ -114,10 +112,8 @@ class MiniPlayerView @JvmOverloads constructor(
         if (coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(context)) {
             // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
             coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-            // Use privacy loader for Tor/I2P stations to route cover art through Tor
-            val isPrivacyStation = currentStation?.getProxyTypeEnum().let {
-                it == ProxyType.TOR || it == ProxyType.I2P
-            }
+            // An unknown station counts as Tor or I2P: better no logo than a leak
+            val isHiddenStation = currentStation?.isHiddenService() ?: true
             val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
                 crossfade(true)
                 // Force refresh by disabling cache for this request
@@ -140,11 +136,7 @@ class MiniPlayerView @JvmOverloads constructor(
                     }
                 )
             }
-            if (isPrivacyStation) {
-                coverImage.loadSecurePrivacy(coverArtUri, imageLoadBuilder)
-            } else {
-                coverImage.loadSecure(coverArtUri, imageLoadBuilder)
-            }
+            coverImage.loadSecure(coverArtUri, isHiddenStation, imageLoadBuilder)
         } else {
             // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
             coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
@@ -209,16 +201,13 @@ class MiniPlayerView @JvmOverloads constructor(
         updateLikeState(station.isLiked)
 
         // Handle cover art update properly - clear old image when switching stations
-        // Use loadSecure to route remote URLs through Tor when Force Tor is enabled
-        // For privacy stations (Tor/I2P), use loadSecurePrivacy to route through Tor when available
+        // loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations
         // When cover art is disabled, always show the default radio icon
         // instead of attempting to load remote cover art (or leaving it empty).
         if (station.coverArtUri != null && !PreferencesHelper.isCoverArtDisabled(context)) {
             // Start with fitCenter for placeholder (scales vector up to fill container), switch to centerCrop on successful load
             coverImage.scaleType = ImageView.ScaleType.FIT_CENTER
-            val isPrivacyStation = station.getProxyTypeEnum().let {
-                it == ProxyType.TOR || it == ProxyType.I2P
-            }
+            val isHiddenStation = station.isHiddenService()
             val imageLoadBuilder: coil.request.ImageRequest.Builder.() -> Unit = {
                 crossfade(true)
                 placeholder(R.drawable.ic_radio)
@@ -238,11 +227,7 @@ class MiniPlayerView @JvmOverloads constructor(
                     }
                 )
             }
-            if (isPrivacyStation) {
-                coverImage.loadSecurePrivacy(station.coverArtUri, imageLoadBuilder)
-            } else {
-                coverImage.loadSecure(station.coverArtUri, imageLoadBuilder)
-            }
+            coverImage.loadSecure(station.coverArtUri, isHiddenStation, imageLoadBuilder)
         } else {
             // No cover art (or cover art disabled) - use fitCenter so vector placeholder fills container
             coverImage.scaleType = ImageView.ScaleType.FIT_CENTER

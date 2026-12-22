@@ -451,9 +451,9 @@ class AddEditRadioDialog : DialogFragment() {
     }
 
     private fun updateImagePreview(uri: String) {
-        // Use loadSecure to route remote URLs through Tor when Force Tor is enabled
-        // Local content URIs (file://, content://) bypass the proxy automatically
-        coverArtPreview?.loadSecure(uri) {
+        // loadSecure picks the route: Tor or nothing for the logos of Tor and I2P stations.
+        // Local content URIs (file://, content://) bypass the proxy automatically.
+        coverArtPreview?.loadSecure(uri, isHiddenStation = stationToEdit?.isHiddenService() ?: true) {
             crossfade(true)
             error(R.drawable.ic_radio)
         }

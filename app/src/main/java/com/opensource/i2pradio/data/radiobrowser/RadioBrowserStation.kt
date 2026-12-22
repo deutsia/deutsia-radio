@@ -1,7 +1,9 @@
 package com.opensource.i2pradio.data.radiobrowser
 
+import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
+import com.opensource.i2pradio.net.StreamRouter
 import org.json.JSONObject
 import java.util.UUID
 
@@ -170,6 +172,10 @@ data class RadioBrowserStation(
     fun getStreamUrl(): String {
         return urlResolved.takeIf { it.isNotEmpty() } ?: url
     }
+
+    /** Whether this is a Tor or I2P station, by its type or by its URL alone. */
+    fun isHiddenService(): Boolean =
+        StreamRouter.isHiddenServiceStation(ProxyType.fromString(proxyType), getStreamUrl())
 
     /**
      * Get the primary genre/tag from the tags list.

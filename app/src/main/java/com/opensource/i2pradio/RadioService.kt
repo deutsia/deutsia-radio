@@ -374,7 +374,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         mediaSession?.setPlaybackState(playbackStateBuilder.build())
     }
 
-    private fun updateMediaMetadata(stationName: String, coverArtUri: String?, isPrivacyStation: Boolean = false) {
+    private fun updateMediaMetadata(stationName: String, coverArtUri: String?, isHiddenStation: Boolean) {
         // Prefer the live ICY title/artist when we have one so the system
         // media controls match what the Now Playing view shows. Fall back to
         // the station name otherwise.
@@ -402,7 +402,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         .allowHardware(false)
                         .build()
 
-                    val result = SecureImageLoader.execute(this@RadioService, request, isPrivacyStation)
+                    val result = SecureImageLoader.execute(this@RadioService, request, isHiddenStation)
                     if (result is SuccessResult) {
                         val bitmap = (result.drawable as? BitmapDrawable)?.bitmap
                         if (bitmap != null) {
@@ -500,7 +500,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
             broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
             activateMediaSession()
-            updateMediaMetadata(stationName, coverArtUri, proxyType == ProxyType.TOR || proxyType == ProxyType.I2P)
+            updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
             updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
 
             // Reject FLV streams up front - ExoPlayer can't decode them and
@@ -2053,7 +2053,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                         updateMediaMetadata(
                                             currentStationName,
                                             currentCoverArtUri,
-                                            currentProxyType == ProxyType.TOR || currentProxyType == ProxyType.I2P
+                                            StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
                                         )
                                         android.util.Log.d("RadioService", "ICY metadata: $trimmedTitle (Artist: $artist, Title: $title)")
                                     }
@@ -2582,7 +2582,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Broadcast cover art changed: $coverArtUri")
 
         // Also update the media session with new cover art
-        updateMediaMetadata(currentStationName, coverArtUri, currentProxyType == ProxyType.TOR || currentProxyType == ProxyType.I2P)
+        updateMediaMetadata(
+            currentStationName,
+            coverArtUri,
+            StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
+        )
     }
 
     /**

@@ -3,6 +3,7 @@ package com.opensource.i2pradio.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.opensource.i2pradio.net.StreamRouter
 
 /**
  * Proxy type for radio streams
@@ -162,6 +163,9 @@ data class RadioStation(
      * Get the ProxyType enum from the stored string
      */
     fun getProxyTypeEnum(): ProxyType = ProxyType.fromString(proxyType)
+
+    /** Whether this is a Tor or I2P station, by its type or by its URL alone. */
+    fun isHiddenService(): Boolean = StreamRouter.isHiddenServiceStation(getProxyTypeEnum(), streamUrl)
 
     /**
      * Check if this station uses any proxy (I2P or Tor)

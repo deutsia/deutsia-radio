@@ -14,26 +14,41 @@ object StreamRouteInputs {
         stationProxy: ProxySettings,
         url: String
     ): StreamRoute {
-        val force = ForceFlags(
-            torAll = PreferencesHelper.isForceTorAll(context),
-            torExceptI2P = PreferencesHelper.isForceTorExceptI2P(context),
-            customProxy = PreferencesHelper.isForceCustomProxy(context),
-            customProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
-        )
+        val force = forceFlags(context)
         return StreamRouter.decide(
             force = force,
-            tor = TorSnapshot(TorManager.isConnected(), TorManager.getProxyHost(), TorManager.getProxyPort()),
+            tor = torSnapshot(),
             torIntegrationEnabled = PreferencesHelper.isEmbeddedTorEnabled(context),
             stationType = stationType,
             stationProxy = stationProxy,
             url = url,
-            globalCustomProxy = if (force.customProxy || force.customProxyExceptTorI2P) {
-                globalCustomProxy(context)
-            } else {
-                null
-            }
+            globalCustomProxy = forcedCustomProxy(context, force)
         )
     }
+
+    fun decideImage(context: Context, imageUrl: String, isHiddenStation: Boolean): StreamRoute {
+        val force = forceFlags(context)
+        return ImageRouter.decide(
+            force = force,
+            tor = torSnapshot(),
+            globalCustomProxy = forcedCustomProxy(context, force),
+            imageUrl = imageUrl,
+            isHiddenStation = isHiddenStation
+        )
+    }
+
+    fun forceFlags(context: Context) = ForceFlags(
+        torAll = PreferencesHelper.isForceTorAll(context),
+        torExceptI2P = PreferencesHelper.isForceTorExceptI2P(context),
+        customProxy = PreferencesHelper.isForceCustomProxy(context),
+        customProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
+    )
+
+    private fun torSnapshot() =
+        TorSnapshot(TorManager.isConnected(), TorManager.getProxyHost(), TorManager.getProxyPort())
+
+    private fun forcedCustomProxy(context: Context, force: ForceFlags): ProxySettings? =
+        if (force.customProxy || force.customProxyExceptTorI2P) globalCustomProxy(context) else null
 
     private fun globalCustomProxy(context: Context) = ProxySettings(
         host = PreferencesHelper.getCustomProxyHost(context),

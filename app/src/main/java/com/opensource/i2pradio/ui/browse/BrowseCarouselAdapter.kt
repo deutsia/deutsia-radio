@@ -86,7 +86,7 @@ class BrowseCarouselAdapter(
             imageLoadDisposable?.dispose()
             stationImage.setImageResource(R.drawable.ic_radio)
             if (station.favicon.isNotEmpty()) {
-                imageLoadDisposable = stationImage.loadSecure(station.favicon) {
+                imageLoadDisposable = stationImage.loadSecure(station.favicon, station.isHiddenService()) {
                     crossfade(true)
                     placeholder(R.drawable.ic_radio)
                     error(R.drawable.ic_radio)
