@@ -8,6 +8,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
 - **Equalizer rotation crash**: Rotating the screen with the equalizer open closes it instead of crashing
+- **Tor and I2P stations never connect directly**: Playback, recording, playlists and Android Auto now share one routing decision. With Tor integration off, Tor stations used to play over a direct connection, and .onion names were sent to normal DNS. They now stop with "Tor is not connected" until a Tor proxy runs (by default on 127.0.0.1:9050)
+- **Station proxies**: A station's own proxy is used for its playlist file too, with its own login and never the global one, and SOCKS5 logins now work. A station whose custom proxy has no valid host or port is blocked instead of playing directly
+- **Blocked stations**: The previous station no longer keeps playing under the name of a station that was blocked
+- **Station editor**: Tor stations are no longer saved with I2P's port 4444, and a custom proxy needs a host and a valid port
 
 ## [1.8.1]
 
