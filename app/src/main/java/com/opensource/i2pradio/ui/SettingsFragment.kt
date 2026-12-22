@@ -268,17 +268,7 @@ class SettingsFragment : Fragment(), Place {
     // Preference change listener to sync the Tor switch with preference updates from other sources
     private val preferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
         if (key == "embedded_tor_enabled") {
-            // Update the switch to match the preference value
-            // This ensures sync when the toolbar button changes the preference
-            val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(requireContext())
-            if (embeddedTorSwitch?.isChecked != torEnabled) {
-                // Temporarily remove listener to prevent infinite loop
-                embeddedTorSwitch?.setOnCheckedChangeListener(null)
-                embeddedTorSwitch?.isChecked = torEnabled
-                // Re-attach listener after update
-                setupTorSwitchListener()
-            }
-            updateTorContainerVisibility(torEnabled)
+            syncTorSwitch()
         }
 
         // Any change to a force-proxy preference needs to reconcile AA:
@@ -288,6 +278,17 @@ class SettingsFragment : Fragment(), Place {
             AndroidAutoComponentManager.applyStoredPreference(requireContext())
             setupAndroidAutoControls()
         }
+    }
+
+    /** The strip and its sheet change this setting too. Showing that must not act like a tap. */
+    private fun syncTorSwitch() {
+        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(requireContext())
+        if (embeddedTorSwitch?.isChecked != torEnabled) {
+            embeddedTorSwitch?.setOnCheckedChangeListener(null)
+            embeddedTorSwitch?.isChecked = torEnabled
+            setupTorSwitchListener()
+        }
+        updateTorContainerVisibility(torEnabled)
     }
 
     private val torStateListener: (TorManager.TorState) -> Unit = { state ->
@@ -616,6 +617,13 @@ class SettingsFragment : Fragment(), Place {
         // Setup Tor controls
         setupTorControls()
 
+        // These show the stored settings. A state that Android restores, which may be older, would
+        // run their listeners as if they had been tapped: change the rule, stop Tor or clear the proxy.
+        listOf(
+            embeddedTorSwitch, forceTorAllSwitch, forceTorExceptI2pSwitch,
+            enableCustomProxySwitch, forceCustomProxySwitch, forceCustomProxyExceptTorI2pSwitch
+        ).forEach { it?.isSaveEnabled = false }
+
         // Bind to RadioService to get audio session ID
         val serviceIntent = Intent(requireContext(), RadioService::class.java)
         requireContext().bindService(serviceIntent, serviceConnection, android.content.Context.BIND_AUTO_CREATE)
@@ -915,6 +923,8 @@ class SettingsFragment : Fragment(), Place {
         // Register preference change listener to sync Tor switch with preference updates
         requireContext().getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(preferenceChangeListener)
+        // It may have changed while another place was shown.
+        syncTorSwitch()
 
         // Register bandwidth update receiver for real-time updates
         val bandwidthFilter = IntentFilter(PreferencesHelper.BROADCAST_BANDWIDTH_UPDATED)
