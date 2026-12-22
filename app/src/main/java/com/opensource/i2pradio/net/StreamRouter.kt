@@ -239,6 +239,17 @@ object StreamRouter {
         return isOnionHost(normalized) || isI2PHost(normalized)
     }
 
+    /**
+     * Whether nobody on the way can read a request. Plain http is only covered by Tor and I2P
+     * themselves, and only up to their own hosts: a proxy that gets such a name reads everything.
+     */
+    fun isEncrypted(isHttps: Boolean, host: String, route: StreamRoute): Boolean = isHttps ||
+        route is StreamRoute.Proxied && when (route.type) {
+            ProxyType.TOR -> isOnionHost(normalize(host))
+            ProxyType.I2P -> isI2PHost(normalize(host))
+            else -> false
+        }
+
     private fun isOnionHost(host: String?) = host != null && host.endsWith(".onion")
     private fun isI2PHost(host: String?) = host != null && host.endsWith(".i2p")
 

@@ -1303,7 +1303,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 }
                 // The address of a station does not say it: a playlist or a redirect can lead from https to http.
                 builder.addNetworkInterceptor { chain ->
-                    if (!chain.request().isHttps && !StreamRouter.isHiddenServiceHost(chain.request().url.host)) {
+                    if (!StreamRouter.isEncrypted(chain.request().isHttps, chain.request().url.host, route)) {
                         if (requests.encrypted == true) handler.post(::broadcastDetails)
                         requests.encrypted = false
                     } else if (requests.encrypted == null) requests.encrypted = true

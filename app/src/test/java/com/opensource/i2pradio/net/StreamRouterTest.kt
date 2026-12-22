@@ -284,4 +284,19 @@ class StreamRouterTest {
         val text = decide(clearnet, ProxyType.CUSTOM, station).toString()
         assertFalse(text, text.contains("station-user") || text.contains("station-pass"))
     }
+
+    @Test
+    fun plainHttpIsOnlyEncryptedInsideTorOrI2P() {
+        val onion = "${"a".repeat(56)}.onion"
+        fun through(type: ProxyType) = StreamRoute.Proxied(type, ProxySettings("127.0.0.1", 9050, "SOCKS5"), SettingsSource.STATION)
+        assertTrue(StreamRouter.isEncrypted(false, onion, through(ProxyType.TOR)))
+        assertTrue(StreamRouter.isEncrypted(false, "radio.i2p", through(ProxyType.I2P)))
+        // The proxy gets the request as it is.
+        assertFalse(StreamRouter.isEncrypted(false, onion, through(ProxyType.CUSTOM)))
+        assertFalse(StreamRouter.isEncrypted(false, "radio.i2p", through(ProxyType.CUSTOM)))
+        assertFalse(StreamRouter.isEncrypted(false, onion, StreamRoute.Direct))
+        assertFalse(StreamRouter.isEncrypted(false, "radio.example", through(ProxyType.TOR)))
+        for (type in listOf(ProxyType.TOR, ProxyType.I2P, ProxyType.CUSTOM)) assertTrue(StreamRouter.isEncrypted(true, "radio.example", through(type)))
+        assertTrue(StreamRouter.isEncrypted(true, onion, StreamRoute.Direct))
+    }
 }
