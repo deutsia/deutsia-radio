@@ -13,6 +13,11 @@ All notable changes to deutsia radio will be documented in this file.
 - **Proxy login**: The login of an HTTP proxy is no longer sent on to a radio server when a stream redirects to https
 - **Blocked stations**: The previous station no longer keeps playing under the name of a station that was blocked or whose playlist could not be loaded
 - **Station editor**: Tor stations are no longer saved with I2P's port 4444, and a custom proxy needs a host and a valid port. Rotating the screen no longer hides the proxy fields or loses a Tor address
+- **Force Tor covers searches, station logos and server lookups**: With a Force Tor mode on and the Tor integration switched off, streams were blocked but Browse still connected directly. Everything is blocked now. The Tor sheet says so and links to the Force Tor switches, which stay visible in Settings, and Browse loads again by itself once Tor connects
+- **Logos of Tor and I2P stations**: They load through Tor or not at all, also when the logo is on an ordinary website. They used to load directly and could reveal which hidden services are in your library. Android Auto gets no remote logo for these stations. Stations with their own custom proxy still load ordinary logos directly; use Force custom proxy to cover them
+- **Tor status from other apps**: A status message from another app can no longer send Tor traffic to a different server. The app only uses a Tor port on this device, after checking that it answers
+- **InviZible**: It is found on Android 11 and later. The app uses a Tor proxy that already runs, and opens InviZible only after you tap Connect
+- **Crash on Android 12+**: The app no longer crashes when it is started in the background with Tor auto-start on
 
 ## [1.8.1]
 
