@@ -67,6 +67,12 @@ android {
         }
     }
 
+    // Google's encrypted dependency list in the signing block; F-Droid's scanner rejects it
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     lint {
         disable += "NullSafeMutableLiveData"
     }
