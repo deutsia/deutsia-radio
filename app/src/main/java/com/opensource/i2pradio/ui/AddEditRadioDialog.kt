@@ -13,6 +13,7 @@ import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import androidx.fragment.app.DialogFragment
 import coil.load
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.util.loadSecure
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
@@ -326,6 +327,8 @@ class AddEditRadioDialog : DialogFragment() {
             // After a rotation the texts are restored, but not which fields are visible.
             showFieldsFor(proxyTypeInput.text.toString())
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener save@{
+                // The station to edit is still being loaded. Saving would add a copy of it.
+                if (stationId != -1L && stationToEdit == null) return@save
                 val name = nameInput.text.toString()
                 val url = urlInput.text.toString()
                 val genre = genreInput.text.toString().ifEmpty { "Other" }
@@ -438,8 +441,10 @@ class AddEditRadioDialog : DialogFragment() {
                     // Encrypt password before storing
                     station = RadioStationPasswordHelper.withNewPassword(requireContext(), station, proxyPassword)
 
-                    lifecycleScope.launch(Dispatchers.IO) {
-                        if (stationToEdit == null) {
+                    val isNew = stationToEdit == null
+                    // Not in this dialog's scope: the dialog closes now.
+                    appScope.launch {
+                        if (isNew) {
                             repository.insertStation(station)
                         } else {
                             repository.updateStation(station)
