@@ -61,7 +61,7 @@ import com.opensource.i2pradio.ui.theme.radioString
 fun Say.text(): String = radioString(id, *args.map {
     when (it) {
         is Say -> it.text()
-        is At -> clock(LocalContext.current, it.millis)
+        is At -> foreign(clock(LocalContext.current, it.millis))
         else -> foreign(it.toString())
     }
 }.toTypedArray())

@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.ui.parts
 
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsEnabled
 import android.graphics.Bitmap
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -166,5 +168,16 @@ class PartsTest {
     private companion object {
         const val LOGO = 0xFFD02060.toInt()
         const val PLATE = 0xFF62B1D6.toInt()
+    }
+
+    @Test
+    fun aChipThatDoesNothingSaysSo() {
+        var taps = 0
+        val on = mutableStateOf(false)
+        rule.setContent { RadioTheme(Look()) { ChoiceChip("Rock", false, { taps++ }, enabled = on.value) } }
+        rule.onNodeWithText("Rock").assertIsNotEnabled().performClick()
+        on.value = true
+        rule.onNodeWithText("Rock").assertIsEnabled().performClick()
+        assertEquals(1, taps)
     }
 }

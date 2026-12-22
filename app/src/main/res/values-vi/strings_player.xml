@@ -61,6 +61,7 @@
     <string name="player_previous_said">Đài trước, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, đài %4$s trên %5$s</string>
     <string name="player_liked">Đã thích</string>
+    <string name="player_like">Thích</string>
     <string name="player_more">Thêm</string>
     <string name="player_close">Đóng trình phát</string>
     <string name="player_copy_song">Sao chép bài hát</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">Vòm</string>
     <string name="player_reset">Đặt lại</string>
     <string name="player_equalizer_needs">Phát một đài để dùng bộ cân bằng âm</string>
+    <string name="player_equalizer_missing">Bộ cân bằng âm không hoạt động trên điện thoại này</string>
     <string name="player_band">%1$s héc</string>
     <string name="player_record_station">Ghi %1$s</string>
     <string name="player_record_now">Bắt đầu ghi ngay</string>

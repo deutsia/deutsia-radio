@@ -61,6 +61,7 @@
     <string name="player_previous_said">上一个电台，%1$s，%2$s</string>
     <string name="player_dial_said">%1$s，%2$s，%3$s，第 %4$s 个电台，共 %5$s 个</string>
     <string name="player_liked">已喜欢</string>
+    <string name="player_like">喜欢</string>
     <string name="player_more">更多</string>
     <string name="player_close">关闭播放器</string>
     <string name="player_copy_song">复制歌曲</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">环绕</string>
     <string name="player_reset">重置</string>
     <string name="player_equalizer_needs">播放电台后即可使用均衡器</string>
+    <string name="player_equalizer_missing">均衡器在这部手机上无法使用</string>
     <string name="player_band">%1$s 赫兹</string>
     <string name="player_record_station">录制 %1$s</string>
     <string name="player_record_now">立即开始录音</string>

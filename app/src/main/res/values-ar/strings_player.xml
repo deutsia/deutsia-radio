@@ -61,6 +61,7 @@
     <string name="player_previous_said">المحطة السابقة، %1$s، %2$s</string>
     <string name="player_dial_said">%1$s، %2$s، %3$s، المحطة %4$s من %5$s</string>
     <string name="player_liked">أعجبتني</string>
+    <string name="player_like">إعجاب</string>
     <string name="player_more">المزيد</string>
     <string name="player_close">إغلاق المشغّل</string>
     <string name="player_copy_song">نسخ الأغنية</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">محيطي</string>
     <string name="player_reset">إعادة ضبط</string>
     <string name="player_equalizer_needs">شغّل محطة لاستخدام المعادل</string>
+    <string name="player_equalizer_missing">المعادل لا يعمل على هذا الهاتف</string>
     <string name="player_band">%1$s هرتز</string>
     <string name="player_record_station">تسجيل %1$s</string>
     <string name="player_record_now">ابدأ التسجيل الآن</string>

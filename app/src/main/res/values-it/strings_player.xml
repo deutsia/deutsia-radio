@@ -61,6 +61,7 @@
     <string name="player_previous_said">Stazione precedente, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, stazione %4$s di %5$s</string>
     <string name="player_liked">Preferita</string>
+    <string name="player_like">Aggiungi ai preferiti</string>
     <string name="player_more">Altro</string>
     <string name="player_close">Chiudi il lettore</string>
     <string name="player_copy_song">Copia il brano</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">Surround</string>
     <string name="player_reset">Ripristina</string>
     <string name="player_equalizer_needs">Avvia una stazione per usare l’equalizzatore</string>
+    <string name="player_equalizer_missing">L’equalizzatore non funziona su questo telefono</string>
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">Registra %1$s</string>
     <string name="player_record_now">Registra adesso</string>

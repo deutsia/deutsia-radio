@@ -102,11 +102,12 @@ fun ChoiceChip(
     text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier,
     /** For a filter that a tap takes away again. */
     removable: Boolean = false,
+    enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null
 ) = Chip(
     text, fill = if (selected) RadioTheme.colors.ink else RadioTheme.colors.panel, border = null,
     words = if (selected) RadioTheme.colors.page else RadioTheme.colors.ink,
-    modifier, Modifier.selectable(selected, role = if (removable) Role.Button else Role.RadioButton, onClick = onClick),
+    modifier, Modifier.selectable(selected, enabled, if (removable) Role.Button else Role.RadioButton, onClick = onClick),
     minHeight = 40.dp, leading, trailing = if (removable) RadioIcons.close else null
 )
 

@@ -78,6 +78,7 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity(), PlayerShell {
     private lateinit var viewPager: ViewPager2
@@ -109,8 +110,9 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     /** Sheets close themselves. Then the player, results, and the library before the app is left. */
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
-            if (playerOpen) closePlayer()
-            else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
+            if (playerOpen) {
+                if (!host.goBack()) closePlayer()
+            } else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
         }
     }
 
@@ -253,6 +255,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
     override fun closePlayer() {
         if (!playerOpen) return
         playerOpen = false
+        host.closed()
         showBehindPlayer(true)
         player.animate().cancel()
         player.animate().translationY(shell.height.toFloat()).setDuration(220).setInterpolator(FastOutSlowInInterpolator())
@@ -361,6 +364,8 @@ class MainActivity : AppCompatActivity(), PlayerShell {
                 radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
                 repositoriesInitialized = true
                 repository.initializePresetStations(this@MainActivity)
+                // The player may have asked while the library was locked.
+                withContext(Dispatchers.Main) { host.libraryChanged() }
             }
         } else {
             // Without encryption, initialization is fast enough for main thread
@@ -370,6 +375,7 @@ class MainActivity : AppCompatActivity(), PlayerShell {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 repository.initializePresetStations(this@MainActivity)
+                withContext(Dispatchers.Main) { host.libraryChanged() }
             }
         }
     }

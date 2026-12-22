@@ -61,6 +61,7 @@
     <string name="player_previous_said">पिछला स्टेशन, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, %5$s में से स्टेशन %4$s</string>
     <string name="player_liked">पसंदीदा</string>
+    <string name="player_like">पसंद करें</string>
     <string name="player_more">और</string>
     <string name="player_close">प्लेयर बंद करें</string>
     <string name="player_copy_song">गाना कॉपी करें</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">सराउंड</string>
     <string name="player_reset">रीसेट</string>
     <string name="player_equalizer_needs">इक्वलाइज़र के लिए कोई स्टेशन चलाएँ</string>
+    <string name="player_equalizer_missing">इक्वलाइज़र इस फ़ोन पर काम नहीं करता</string>
     <string name="player_band">%1$s हर्ट्ज़</string>
     <string name="player_record_station">%1$s रिकॉर्ड करें</string>
     <string name="player_record_now">अभी रिकॉर्डिंग शुरू करें</string>

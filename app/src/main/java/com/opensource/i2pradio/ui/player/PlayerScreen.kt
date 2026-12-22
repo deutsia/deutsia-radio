@@ -3,6 +3,7 @@ package com.opensource.i2pradio.ui.player
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,6 +49,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -165,14 +169,18 @@ class PlayerActions(
 )
 
 /** Sizes by screen, as in the layout functions of the mockups (player.py). [height] is that of the whole screen. */
-private class Sizes(val width: Dp, height: Dp, val z: Float, val landscape: Boolean, val top: Dp) {
+private class Sizes(
+    val width: Dp, private val height: Dp, val z: Float, val landscape: Boolean, val top: Dp,
+    /** The words of the header left the radio too little room. */
+    private val cramped: Boolean = false
+) {
     val narrow = width < 380.dp
     val tall = height >= 880.dp
     val low = if (landscape) height < 400.dp else height < 720.dp
     val large = z > 1.1f
 
-    /** From here the strip replaces the aerial, the dial is pinned and the rest scrolls. */
-    val huge = z >= if (low || landscape) 1.25f else 1.4f
+    /** A window beside another app can be lower than any phone. */
+    val short = height < 480.dp
 
     /** The height of the aerial. The header is taller if its words need it. */
     val header = when {
@@ -188,7 +196,23 @@ private class Sizes(val width: Dp, height: Dp, val z: Float, val landscape: Bool
         low || large -> 64.dp
         else -> 96.dp
     }
+    val neighbours = if (low) 50.dp else if (landscape) 56.dp else 58.dp
+    val bottom = if (landscape) (if (low) 16.dp else 22.dp) else if (tall) 26.dp else 20.dp
+
+    /** Above and below what stands on the radio. */
+    val inside = if (!landscape) pad else if (low) 12.dp else 16.dp
+
+    /** The lowest radio that shows everything at once: less leaves no room for the title, or for what is wrong. */
+    val least = inside * 2 + art + 28.dp + neighbours + 72.dp * z + if (landscape) 0.dp else 190.dp
+
+    /** From here the strip replaces the aerial. It has the words that do not fit elsewhere. */
+    val strip = z >= (if (low || landscape) 1.25f else 1.4f) || !landscape && height - top - header - bottom < least
+
+    /** The dial is pinned and the rest scrolls. */
+    val huge = strip || cramped
     val dial = when {
+        // Between the round buttons, and so low that something is left to scroll.
+        huge && !landscape -> minOf(168.dp, width - 24.dp - pad * 2 - ROUND * 2 - 8.dp, maxOf((height - top) * 0.3f, 144.dp))
         landscape -> minOf(if (low) 212.dp else 250.dp, height - top - header - 56.dp)
         large || (low && width < 400.dp) -> 168.dp
         width >= 400.dp && height < 800.dp -> 188.dp
@@ -196,14 +220,17 @@ private class Sizes(val width: Dp, height: Dp, val z: Float, val landscape: Bool
         else -> 180.dp
     }
     val gap = if (landscape) (if (huge) 8.dp else 24.dp) else if (dial > 190.dp) 16.dp else if (low) 7.dp else 11.dp
-    val neighbours = if (low) 50.dp else if (landscape) 56.dp else 58.dp
     val title = if (landscape) (if (low) 30 else 40) else if (tall) 56 else if (narrow) 46 else 48
 
     /** Under this there is no room for the artist. */
     val artist = !landscape || height >= 340.dp
     val margin = if (landscape) 16.dp else 12.dp
-    val bottom = if (landscape) (if (low) 16.dp else 22.dp) else if (tall) 26.dp else 20.dp
+
+    fun cramped() = Sizes(width, height, z, landscape, top, cramped = true)
 }
+
+/** Previous and Next beside the dial. */
+private val ROUND = 56.dp
 
 /**
  * The radio, over the whole screen. [outsideTop] and [outsideBottom] are the bars of the system
@@ -269,22 +296,22 @@ private fun Header(ui: PlayerUi, motion: AerialMotion, s: Sizes, actions: Player
     val c = RadioTheme.colors
     val strip = @Composable { modifier: Modifier, trailing: (@Composable () -> Unit)? ->
         // The dial does what the strip offers. Without room for the words there, the strip has to have them.
-        val route = if (ui.route.action != null || !s.huge) ui.route else ui.route.copy(action = ui.fix)
+        val route = if (ui.route.action != null || !s.strip) ui.route else ui.route.copy(action = ui.fix)
         Box(modifier.testTag("strip")) {
-            RouteStripBar(route, actions.route, actions.fix, folded = s.landscape && s.huge, trailing = trailing)
+            RouteStripBar(route, actions.route, actions.fix, folded = s.short && s.strip, trailing = trailing)
         }
     }
     val aerial = @Composable { height: Dp, modifier: Modifier ->
         Aerial(motion, ui.look.aerial, s.width, height, AerialColors(c.ink, c.safeText, c.badText, c.page), modifier, s.landscape)
     }
     val aside = Modifier.padding(start = if (s.landscape) 16.dp else if (s.narrow) 4.dp else 8.dp)
-    if (s.landscape && (s.huge || ui.showsStrip)) {
+    if (s.landscape && (s.strip || ui.showsStrip)) {
         return Row(Modifier.padding(end = s.margin, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Close(actions.close, aside)
             strip(Modifier.weight(1f).padding(start = 6.dp), null)
         }
     }
-    if (s.huge) {
+    if (s.strip) {
         strip(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { Close(actions.close, Modifier) }
         return
     }
@@ -343,7 +370,10 @@ private fun Close(onClose: () -> Unit, modifier: Modifier) =
     IconAction(RadioIcons.down, radioString(R.string.player_close), onClose, modifier, size = 26.dp)
 
 @Composable
-private fun Radio(view: PlayerView, actions: PlayerActions, state: DialState, s: Sizes, modifier: Modifier) {
+private fun Radio(
+    view: PlayerView, actions: PlayerActions, state: DialState, sizes: Sizes, modifier: Modifier
+) = BoxWithConstraints(modifier) {
+    val s = if (sizes.huge || maxHeight >= sizes.least) sizes else remember(sizes) { sizes.cramped() }
     val c = RadioTheme.colors
     val ui = view.ui
     val onAir = if (ui.look == PlayerLook.ON_AIR) c.onAir(view.color) else null
@@ -356,13 +386,17 @@ private fun Radio(view: PlayerView, actions: PlayerActions, state: DialState, s:
         else -> null
     }
     val shape = RoundedCornerShape(if (s.narrow) 40.dp else 44.dp)
-    val shown = state.preview ?: view.pending
+    // The list can get shorter under the finger. The dial then ends the turn, but only after this.
+    val turning = state.preview?.takeIf { it in view.queue.indices }
+    val shown = turning ?: view.pending
     // Everything but the text and the handle belongs to the station that plays, and waits.
     val waits = shown != null
     val dim = Modifier.alpha(if (waits) 0.38f else 1f)
-    val frame = modifier.padding(horizontal = s.margin).fillMaxWidth().clip(shape).drawBehind { drawRect(body.value) }
+    val frame = Modifier.padding(horizontal = s.margin).fillMaxSize().clip(shape).drawBehind { drawRect(body.value) }
         .then(if (edge != null) Modifier.border(4.dp, edge, shape) else Modifier)
         .testTag("radio")
+    val dial = if (s.landscape) minOf(s.dial, maxHeight - s.inside * 2) else s.dial
+    val scroll = rememberScrollState()
 
     val words = @Composable { box: Modifier ->
         Box(box, Alignment.CenterStart) {
@@ -379,38 +413,40 @@ private fun Radio(view: PlayerView, actions: PlayerActions, state: DialState, s:
     }
     CompositionLocalProvider(LocalContentColor provides (onAir?.on ?: c.offOn)) {
         if (s.huge) {
-            val scrolling = @Composable { box: Modifier -> Scrolling(view, actions, state, quiet, s, shown, box) }
-            if (s.landscape) Row(frame.padding(horizontal = 22.dp, vertical = 12.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            val scrolling = @Composable { box: Modifier -> Scrolling(view, actions, state, quiet, s, shown, turning, scroll, box) }
+            if (s.landscape) Row(frame.padding(horizontal = 22.dp, vertical = s.inside), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
                 scrolling(Modifier.weight(1f).fillMaxHeight())
-                Skips(view, actions, quiet, waits, dim) { TheDial(view, actions, state, s) }
+                Skips(view, actions, quiet, waits, dim, true) { TheDial(view, actions, state, s, dial) }
             } else Column(frame.padding(s.pad)) {
                 scrolling(Modifier.weight(1f).fillMaxWidth())
-                Skips(view, actions, quiet, waits, dim.padding(top = 12.dp), Modifier.fillMaxWidth()) {
-                    Box(Modifier.padding(top = 12.dp)) { TheDial(view, actions, state, s) }
+                Skips(view, actions, quiet, waits, dim.padding(top = 12.dp), false) {
+                    // In a low window a dial that does not turn leaves its room to the words. The strip has its button.
+                    if (!s.short || !s.strip || view.ui.fix == null || view.pending != null)
+                        Box(Modifier.padding(top = 12.dp)) { TheDial(view, actions, state, s, dial) }
                 }
             }
             return@CompositionLocalProvider
         }
         if (s.landscape) Row(
-            frame.padding(horizontal = 22.dp, vertical = if (s.low) 12.dp else 16.dp),
+            frame.padding(horizontal = 22.dp, vertical = s.inside),
             Arrangement.spacedBy(if (s.low) 16.dp else 24.dp)
         ) {
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 Station(view, actions, quiet, s, !waits, dim)
                 words(Modifier.weight(1f).fillMaxWidth())
-                Facts(view, state, quiet, s)
+                Facts(view, state, turning, quiet, s)
                 skips()
             }
             Bars(view, actions, quiet, s, !waits, dim.width(128.dp).align(Alignment.CenterVertically))
-            Box(Modifier.align(Alignment.CenterVertically)) { TheDial(view, actions, state, s) }
+            Box(Modifier.align(Alignment.CenterVertically)) { TheDial(view, actions, state, s, dial) }
         } else Column(frame.padding(s.pad)) {
             Station(view, actions, quiet, s, !waits, dim)
             words(Modifier.weight(1f).fillMaxWidth())
-            Facts(view, state, quiet, s)
+            Facts(view, state, turning, quiet, s)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
                 val left = s.width - 24.dp - s.pad * 2 - s.dial - if (s.large) 10.dp else if (s.narrow) 12.dp else 16.dp
                 Bars(view, actions, quiet, s, !waits, dim.width(minOf(left, 200.dp)))
-                TheDial(view, actions, state, s)
+                TheDial(view, actions, state, s, dial)
             }
             Spacer(Modifier.height(if (s.tall) 16.dp else 12.dp))
             skips()
@@ -421,19 +457,27 @@ private fun Radio(view: PlayerView, actions: PlayerActions, state: DialState, s:
 /** With large text everything but the dial is in one long list. */
 @Composable
 private fun Scrolling(
-    view: PlayerView, actions: PlayerActions, state: DialState, quiet: Color, s: Sizes, shown: Int?, modifier: Modifier
+    view: PlayerView, actions: PlayerActions, state: DialState, quiet: Color, s: Sizes, shown: Int?, turning: Int?,
+    scroll: ScrollState, modifier: Modifier
 ) {
     if (shown != null) return Column(modifier) {
         Box(Modifier.weight(1f), Alignment.CenterStart) { Tuning(view, shown, quiet) }
-        Facts(view, state, quiet, s)
+        Facts(view, state, turning, quiet, s)
     }
     val ui = view.ui
-    Column(modifier.verticalScroll(rememberScrollState())) {
+    // Says that there is more, also where the edge falls between two lines.
+    val edge = Modifier.drawWithContent {
+        drawContent()
+        val out = if (s.landscape) 0f else s.pad.toPx()
+        if (scroll.maxValue in 1..<Int.MAX_VALUE)
+            drawRect(quiet.copy(alpha = 0.4f), Offset(-out, size.height - 1.5.dp.toPx()), Size(size.width + 2 * out, 1.5.dp.toPx()))
+    }
+    Column(modifier.then(edge).verticalScroll(scroll)) {
         Station(view, actions, quiet, s, true, Modifier)
         Spacer(Modifier.height(16.dp))
         RadioText(ui.title.text(), Modifier.semantics { heading() }, RadioType.title.copy(fontSize = 26.sp, lineHeight = 1.05.em))
         ui.detail?.let { RadioText(it.text(), Modifier.padding(vertical = 8.dp), RadioType.body.copy(fontSize = 15.5.sp, lineHeight = 1.35.em), quiet) }
-        Facts(view, state, quiet, s)
+        Facts(view, state, turning, quiet, s)
         if (ui.look == PlayerLook.NOTHING) return@Column Find(actions.find)
         Column(verticalArrangement = Arrangement.spacedBy(s.gap)) {
             Like(view.liking, true, wide = true, Modifier.fillMaxWidth(), actions.like)
@@ -454,14 +498,15 @@ private fun Scrolling(
 /** The dial between two round buttons. */
 @Composable
 private fun Skips(
-    view: PlayerView, actions: PlayerActions, quiet: Color, waits: Boolean, dim: Modifier, modifier: Modifier = Modifier,
+    view: PlayerView, actions: PlayerActions, quiet: Color, waits: Boolean, dim: Modifier, landscape: Boolean,
     dial: @Composable () -> Unit
 ) = LtrRow {
     val skip = @Composable { by: Int ->
-        if (view.queue.size > 1 && view.ui.look != PlayerLook.NOTHING) Skip(view, by, quiet, !waits, dim.size(56.dp), true) { actions.skip(by) }
-        else Spacer(Modifier.size(56.dp))
+        if (view.queue.size > 1 && view.ui.look != PlayerLook.NOTHING) Skip(view, by, quiet, !waits, dim.size(ROUND), true) { actions.skip(by) }
+        else Spacer(Modifier.size(ROUND))
     }
-    Row(modifier, Arrangement.SpaceBetween, Alignment.CenterVertically) {
+    // In landscape nothing else keeps them apart, and a thumb on the ring must not start on a button.
+    Row(if (landscape) Modifier else Modifier.fillMaxWidth(), if (landscape) Arrangement.spacedBy(12.dp) else Arrangement.SpaceBetween, Alignment.CenterVertically) {
         skip(-1)
         dial()
         skip(1)
@@ -481,7 +526,7 @@ private fun LtrRow(content: @Composable () -> Unit) =
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr, content = content)
 
 @Composable
-private fun TheDial(view: PlayerView, actions: PlayerActions, state: DialState, s: Sizes) {
+private fun TheDial(view: PlayerView, actions: PlayerActions, state: DialState, s: Sizes, size: Dp) {
     val c = RadioTheme.colors
     val ui = view.ui
     val at = view.pending ?: view.index
@@ -508,7 +553,7 @@ private fun TheDial(view: PlayerView, actions: PlayerActions, state: DialState, 
         else -> station?.way?.willUse
     }
     // Two layouts have it on the strip as well. Elsewhere the centre can still play.
-    val otherwise = actions.centre.takeIf { fix != null && !ui.showsStrip && !s.huge }
+    val otherwise = actions.centre.takeIf { fix != null && !ui.showsStrip && !s.strip }
     Dial(
         stations = view.queue.size,
         index = at,
@@ -526,7 +571,7 @@ private fun TheDial(view: PlayerView, actions: PlayerActions, state: DialState, 
             play
         ),
         colors = DialColors(c.dial, c.onDial, c.mark, LocalContentColor.current),
-        size = s.dial,
+        size = size,
         textStyle = RadioType.label,
         onCentre = { if (fix != null) actions.fix(fix) else actions.centre() },
         onRelease = actions.release,
@@ -603,17 +648,19 @@ private fun Like(liking: Liking, enabled: Boolean, wide: Boolean, modifier: Modi
         else -> RadioIcons.heartEmpty
     }
     val label = radioString(if (liking == Liking.ADD) R.string.cd_add_to_library else R.string.player_liked)
+    val said = Modifier.semantics { contentDescription = label }
     val press = if (liking == Liking.ADD) Modifier.clickable(enabled, role = Role.Button, onClick = onLike)
     else Modifier.toggleable(liking == Liking.YES, enabled, Role.Checkbox) { onLike() }
     if (wide) Row(
-        modifier.clip(RadioShapes.round).background(RadioTheme.colors.dial).then(press)
+        modifier.clip(RadioShapes.round).background(RadioTheme.colors.dial).then(press).then(said)
             .heightIn(min = 54.dp).padding(horizontal = 16.dp, vertical = 6.dp),
         Arrangement.spacedBy(10.dp), Alignment.CenterVertically
     ) {
         Glyph(icon, 22.dp, RadioTheme.colors.onDial)
-        RadioText(label, style = RadioType.label, color = RadioTheme.colors.onDial)
+        // TalkBack hears "Liked" and whether that is so. The eye needs another word.
+        RadioText(if (liking == Liking.NO) radioString(R.string.player_like) else label, style = RadioType.label, color = RadioTheme.colors.onDial)
     } else Box(
-        modifier.size(48.dp).clip(RadioShapes.round).then(press).semantics { contentDescription = label }, Alignment.Center
+        modifier.size(48.dp).clip(RadioShapes.round).then(press).then(said), Alignment.Center
     ) { Glyph(icon, 26.dp) }
 }
 
@@ -633,23 +680,22 @@ private fun More(items: List<MenuItem>, enabled: Boolean) {
 }
 
 @Composable
-private fun Facts(view: PlayerView, state: DialState, quiet: Color, s: Sizes) {
+private fun Facts(view: PlayerView, state: DialState, turning: Int?, quiet: Color, s: Sizes) {
     val ui = view.ui
-    val shown = state.preview
     val pending = view.pending
     val live: String
     var facts = ""
     var end: String
     var lock: Boolean? = null
-    if (shown != null) {
+    if (turning != null) {
         live = radioString(
             when {
                 state.keeps -> R.string.player_let_go_keep
-                view.queue[shown].way.isLessProtectedThan(ui.way) -> R.string.player_let_go_ask
+                view.queue[turning].way.isLessProtectedThan(ui.way) -> R.string.player_let_go_ask
                 else -> R.string.player_let_go
             }
         )
-        end = position(view, shown)
+        end = position(view, turning)
     } else if (pending != null) {
         live = radioString(R.string.player_tap_centre)
         end = position(view, pending)
@@ -676,7 +722,7 @@ private fun Facts(view: PlayerView, state: DialState, quiet: Color, s: Sizes) {
             RadioText(end, Modifier.testTag("position"), style, quiet)
         }
     }
-    if (s.huge) {
+    if (s.huge && s.large) {
         Column(Modifier.padding(bottom = 10.dp)) {
             start()
             if (facts.isNotEmpty()) RadioText(facts, style = style, color = quiet)
@@ -709,7 +755,8 @@ private fun Tuning(view: PlayerView, shown: Int, quiet: Color) = BoxWithConstrai
             if (neighbours && other != null) RadioText(foreign(other.name), style = RadioType.rowName.copy(fontSize = 17.sp, lineHeight = 1.3.em), color = quiet, maxLines = 1)
         }
         neighbour(-1)
-        Box(Modifier.padding(vertical = 6.dp)) {
+        // What is left after the route.
+        Box(Modifier.weight(1f, fill = false).padding(vertical = 6.dp)) {
             Fitted(foreign(station.name), 40, minOf(86.dp, if (neighbours) left - line * 2 else left), "preview", 2)
         }
         Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
@@ -805,10 +852,11 @@ private fun Bars(view: PlayerView, actions: PlayerActions, quiet: Color, s: Size
         when (ui.record) {
             RecordLook.RUNNING -> Bar(
                 record, RadioIcons.stop, fit, enabled, c.rec, c.onRec, said = radioString(R.string.mini_recording_said, length),
-                options = actions.recordOptions, onClick = actions.record
+                does = radioString(R.string.player_record_stop), options = actions.recordOptions, onClick = actions.record
             )
             RecordLook.WAITING -> Bar(
                 record, RadioIcons.waiting, fit, enabled, c.onDial, c.dial, LocalContentColor.current,
+                said = radioString(R.string.player_recording_waits), does = radioString(R.string.player_record_stop),
                 options = actions.recordOptions, onClick = actions.record
             )
             RecordLook.READY -> Bar(
@@ -858,12 +906,12 @@ private fun barFit(said: List<String>, width: Dp, s: Sizes): BarFit {
 @Composable
 private fun Bar(
     text: String, icon: ImageVector, fit: BarFit, enabled: Boolean, fill: Color, words: Color, edge: Color? = null,
-    tint: Color = words, said: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit
+    tint: Color = words, said: String? = null, does: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit
 ) = Row(
     Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RadioShapes.round).background(fill)
         .then(if (edge != null) Modifier.border(1.5.dp, edge, RadioShapes.round) else Modifier)
         .combinedClickable(
-            enabled = enabled, role = Role.Button, onLongClick = options,
+            enabled = enabled, role = Role.Button, onClickLabel = does, onLongClick = options,
             onLongClickLabel = options?.let { radioString(R.string.player_record_options) }, onClick = onClick
         )
         .then(if (said != null) Modifier.semantics { contentDescription = said } else Modifier)

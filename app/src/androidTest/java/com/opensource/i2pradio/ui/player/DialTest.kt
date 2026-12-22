@@ -1,5 +1,16 @@
 package com.opensource.i2pradio.ui.player
 
+import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.state.StripLook
+import com.opensource.i2pradio.ui.state.Say
+import com.opensource.i2pradio.ui.state.RouteStrip
+import com.opensource.i2pradio.ui.state.RecordLook
+import com.opensource.i2pradio.ui.state.PlayerUi
+import com.opensource.i2pradio.ui.state.PlayerLook
+import com.opensource.i2pradio.R
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.hasScrollAction
 import android.view.View
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -603,5 +614,108 @@ class DialTest {
             fun left(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot.left
             assertTrue("at $z", left("previous") < left("next"))
         }
+    }
+
+    @Test
+    fun aListThatGetsShorterUnderTheFingerEndsTheTurn() {
+        show(count = 200, index = 100)
+        turn(60, lift = false)
+        rule.runOnIdle { player.show(TrialPhase.PLAYING, 5) }
+        rule.waitForIdle()
+        dial.performTouchInput { up() }
+        rule.onNodeWithTag("title", useUnmergedTree = true).assertExists()
+        rule.runOnIdle { assertEquals(1, player.index) }
+    }
+
+    @Test
+    fun aLowWindowKeepsEverythingInReach() {
+        val resize = showSized()
+        val sizes = listOf(360 to 380, 320 to 533, 440 to 412, 360 to 560, 360 to 640, 640 to 320, 800 to 360)
+        for (size in sizes) for (scale in listOf(1f, 1.3f)) for (phase in listOf(TrialPhase.PLAYING, TrialPhase.BLOCKED, TrialPhase.I2P_DOWN)) {
+            resize(size.first, size.second, scale)
+            rule.runOnIdle { player.show(phase) }
+            rule.waitForIdle()
+            val at = "$phase on $size at $scale"
+            fun whole(tag: String) = rule.onAllNodesWithTag(tag).fetchSemanticsNodes().onEach {
+                assertEquals("$tag, $at", it.size.height.toFloat(), it.boundsInRoot.height, 1f)
+                assertEquals("$tag, $at", it.size.width.toFloat(), it.boundsInRoot.width, 1f)
+            }
+            for (tag in listOf("previous", "next")) {
+                val button = whole(tag).single()
+                // Compared with the arrow beside it, because the density is that of the override.
+                val finger = rule.onNodeWithContentDescription("Close player").fetchSemanticsNode().size.height
+                assertTrue("$tag, $at", button.size.height >= finger)
+            }
+            whole("dial").forEach { assertEquals(at, it.size.width.toFloat(), it.size.height.toFloat(), 1f) }
+            // Without a dial the strip has the button.
+            if (phase != TrialPhase.PLAYING) assertTrue(at, rule.onAllNodesWithTag("dial").fetchSemanticsNodes().isNotEmpty() ||
+                rule.onAllNodesWithText(if (phase == TrialPhase.BLOCKED) "Start Tor" else "Try again").fetchSemanticsNodes().isNotEmpty())
+            else rule.onNodeWithTag("dial").assertExists(at)
+            val title = when (phase) {
+                TrialPhase.BLOCKED -> "Tor is not running"
+                TrialPhase.I2P_DOWN -> "I2P is not answering"
+                else -> "Slow Light Over the Harbour"
+            }
+            val words = rule.onNodeWithText(title)
+            // It scrolls where it does not fit.
+            if (rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty()) words.performScrollTo()
+            words.fetchSemanticsNode().let { assertEquals("title, $at", it.size.height.toFloat(), it.boundsInRoot.height, 1f) }
+        }
+    }
+
+    @Test
+    fun theProxyIsSaidToSeeTheAddressInEveryLayout() {
+        val resize = showSized()
+        rule.runOnIdle { player.show(TrialPhase.PLAYING); player.skip(1); player.skip(1); player.skip(1); player.skip(1); player.connected() }
+        assertEquals(Way.PROXY, player.station.route)
+        for (size in listOf(360 to 380, 360 to 640, 360 to 800, 800 to 360, 915 to 412)) for (scale in listOf(1f, 1.3f, 2f)) {
+            resize(size.first, size.second, scale)
+            rule.onNodeWithText("The proxy can see your IP address").assertExists("$size at $scale")
+        }
+    }
+
+    @Test
+    fun theWideHeartSaysWhatItDoes() {
+        val resize = showSized()
+        resize(360, 800, 2f)
+        val heart = rule.onNodeWithContentDescription("Liked").performScrollTo().assertIsOn().assertTextEquals("Liked")
+        heart.performClick().assertIsOff().assertTextEquals("Like")
+    }
+
+    @Test
+    fun inLandscapeTheRoundButtonsKeepAwayFromTheDial() {
+        val resize = showSized()
+        for (size in listOf(800 to 360, 915 to 412)) for (scale in listOf(1.3f, 2f)) {
+            resize(size.first, size.second, scale)
+            fun bounds(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+            // The buttons are 56 dp wide.
+            val gap = bounds("previous").width / 56 * 11
+            assertTrue("$size at $scale", bounds("dial").left - bounds("previous").right >= gap)
+            assertTrue("$size at $scale", bounds("next").left - bounds("dial").right >= gap)
+        }
+    }
+
+    @Test
+    fun theRecordBarSaysWhatATapDoes() {
+        val look = mutableStateOf(RecordLook.WAITING)
+        rule.setContent {
+            RadioTheme(Look()) {
+                PlayerScreen(
+                    PlayerView(
+                        PlayerUi(
+                            PlayerLook.ON_AIR, RouteStrip(StripLook.QUIET, RouteSign.TOR, Say(R.string.sheet_through_tor)), way = Way.TOR,
+                            title = Say(R.string.player_live), stops = true, record = look.value
+                        ),
+                        listOf(DialStation("One", Way.TOR)), 0
+                    ),
+                    PlayerActions({}, {}, {}, {}, {}, {}, {})
+                )
+            }
+        }
+        fun does(said: String) = rule.onNodeWithContentDescription(said, substring = true).fetchSemanticsNode().config[SemanticsActions.OnClick].label
+        assertEquals("End and save the recording", does("Recording waits"))
+        look.value = RecordLook.RUNNING
+        rule.waitForIdle()
+        assertEquals("End and save the recording", does("Recording"))
     }
 }

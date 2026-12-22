@@ -28,6 +28,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SliderState
 import androidx.compose.material3.VerticalSlider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -44,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -105,7 +108,8 @@ fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> U
         }
         var minutes by rememberSaveable { mutableIntStateOf(45) }
         val last = SleepTimerUtils.MAX_DURATION_MINUTES
-        Row(
+        // Hours stand before minutes in every language, as on the running timer.
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Row(
             Modifier.fillMaxWidth().padding(bottom = 14.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
         ) {
             Wheel(minutes / 60, 0..last / 60, 1, radioString(R.string.settings_sleep_timer_hours_label)) {
@@ -114,7 +118,7 @@ fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> U
             Wheel(minutes % 60, 0..55, 5, radioString(R.string.settings_sleep_timer_minutes_label)) {
                 minutes = (minutes / 60 * 60 + it).coerceAtMost(last)
             }
-        }
+        } }
         Stops(clock(context, wallClock(5000) + minutes * 60_000L))
         // Four beside each other, or as many as large words leave room for.
         val columns = if (LocalDensity.current.fontScale >= 1.3f) 2 else 4
@@ -144,7 +148,8 @@ fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> U
 
 @Composable
 private fun Stops(at: String) = RadioText(
-    radioString(R.string.timer_ends, at), Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 16.dp),
+    // The time is no word of the sentence: "10:43 AM" also from right to left.
+    radioString(R.string.timer_ends, foreign(at)), Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 16.dp),
     RadioType.body.numbers.copy(fontWeight = FontWeight.Medium), align = TextAlign.Center
 )
 
@@ -192,10 +197,10 @@ private fun Wheel(value: Int, range: IntRange, step: Int, label: String, onChang
     }
 }
 
-/** [equalizer] is null while there is no sound that it could change. */
+/** [equalizer] is null while there is no sound that it could change, or on a phone that [lacks] one. */
 @Composable
 fun SoundSheet(
-    volume: Float, muted: Boolean, equalizer: EqualizerManager?,
+    volume: Float, muted: Boolean, equalizer: EqualizerManager?, lacks: Boolean,
     onVolume: (Float) -> Unit, onMuted: (Boolean) -> Unit, onDismiss: () -> Unit
 ) = RadioSheet(radioString(R.string.player_sound), onDismiss) {
     val c = RadioTheme.colors
@@ -210,7 +215,7 @@ fun SoundSheet(
     Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.line))
     if (equalizer == null) {
         RadioText(radioString(R.string.equalizer), Modifier.padding(top = 14.dp, bottom = 8.dp), RadioType.section)
-        Note(radioString(R.string.player_equalizer_needs))
+        Note(radioString(if (lacks) R.string.player_equalizer_missing else R.string.player_equalizer_needs))
     } else key(equalizer) { Equalizer(equalizer) }
 }
 
@@ -259,15 +264,14 @@ private fun Equalizer(manager: EqualizerManager) {
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).selectableGroup().padding(bottom = 14.dp),
             Arrangement.spacedBy(7.dp)
         ) {
-            ChoiceChip(custom, preset !in manager.presetNames.indices, {})
+            // Says what the bands are. Moving one of them is the way to it.
+            ChoiceChip(custom, preset !in manager.presetNames.indices, {}, enabled = false)
             manager.presetNames.forEachIndexed { i, name ->
                 ChoiceChip(presetName(name), preset == i, {
-                    if (on) {
-                        manager.usePreset(i.toShort())
-                        preset = i
-                        bands = manager.getAllBandLevels().toList()
-                    }
-                })
+                    manager.usePreset(i.toShort())
+                    preset = i
+                    bands = manager.getAllBandLevels().toList()
+                }, enabled = on)
             }
         }
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {

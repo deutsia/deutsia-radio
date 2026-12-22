@@ -61,6 +61,7 @@
     <string name="player_previous_said">前の放送局、%1$s、%2$s</string>
     <string name="player_dial_said">%1$s、%2$s、%3$s、%5$s 局中 %4$s</string>
     <string name="player_liked">お気に入り</string>
+    <string name="player_like">お気に入りに追加</string>
     <string name="player_more">その他</string>
     <string name="player_close">プレーヤーを閉じる</string>
     <string name="player_copy_song">曲名をコピー</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">サラウンド</string>
     <string name="player_reset">リセット</string>
     <string name="player_equalizer_needs">イコライザーを使うには放送局を再生してください</string>
+    <string name="player_equalizer_missing">このスマートフォンではイコライザーを使えません</string>
     <string name="player_band">%1$s ヘルツ</string>
     <string name="player_record_station">%1$s を録音</string>
     <string name="player_record_now">今すぐ録音</string>

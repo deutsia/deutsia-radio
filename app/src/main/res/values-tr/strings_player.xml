@@ -61,6 +61,7 @@
     <string name="player_previous_said">Önceki istasyon, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, istasyon %4$s / %5$s</string>
     <string name="player_liked">Beğenildi</string>
+    <string name="player_like">Beğen</string>
     <string name="player_more">Daha fazla</string>
     <string name="player_close">Oynatıcıyı kapat</string>
     <string name="player_copy_song">Şarkıyı kopyala</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">Surround</string>
     <string name="player_reset">Sıfırla</string>
     <string name="player_equalizer_needs">Ekolayzer için bir istasyon başlatın</string>
+    <string name="player_equalizer_missing">Ekolayzer bu telefonda çalışmıyor</string>
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">%1$s kaydet</string>
     <string name="player_record_now">Kayda şimdi başla</string>

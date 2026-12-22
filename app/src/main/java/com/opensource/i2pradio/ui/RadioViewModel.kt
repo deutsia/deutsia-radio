@@ -5,6 +5,9 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -233,6 +236,19 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         if (_currentStation.value?.streamUrl != station.streamUrl) return
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(getApplication(), station)
+    }
+
+    /**
+     * The user started Tor to hear this station, by its address. It plays as soon as Tor runs, also
+     * when the screen was turned meanwhile or InviZible lay over it. See [com.opensource.i2pradio.ui.state.torWish].
+     */
+    var waitingForTor by mutableStateOf<String?>(null)
+        private set
+    var torWasStarting = false
+
+    fun waitForTor(streamUrl: String?) {
+        waitingForTor = streamUrl
+        torWasStarting = false
     }
 
     // What had ended before this screen was opened is no news.

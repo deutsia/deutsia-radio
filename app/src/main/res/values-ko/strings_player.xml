@@ -61,6 +61,7 @@
     <string name="player_previous_said">이전 방송국, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, 방송국 %5$s개 중 %4$s</string>
     <string name="player_liked">좋아요</string>
+    <string name="player_like">좋아요 표시하기</string>
     <string name="player_more">더보기</string>
     <string name="player_close">플레이어 닫기</string>
     <string name="player_copy_song">곡 복사</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">서라운드</string>
     <string name="player_reset">초기화</string>
     <string name="player_equalizer_needs">이퀄라이저를 쓰려면 방송국을 재생하세요</string>
+    <string name="player_equalizer_missing">이 휴대전화에서는 이퀄라이저가 작동하지 않습니다</string>
     <string name="player_band">%1$s 헤르츠</string>
     <string name="player_record_station">%1$s 녹음</string>
     <string name="player_record_now">지금 녹음 시작</string>

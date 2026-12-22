@@ -1,5 +1,14 @@
 package com.opensource.i2pradio.ui.player
 
+import kotlin.math.sin
+import kotlin.math.cos
+import kotlin.math.PI
+import com.opensource.i2pradio.ui.state.waitsForTor
+import com.opensource.i2pradio.tor.TorManager.TorState
+import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.data.ProxyType
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.geometry.Offset
 import android.provider.MediaStore
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -211,6 +220,103 @@ class PlayerTest : RealAppTest() {
         back()
         wait("Nothing of it") { !shown(hasTestTag("dial")) }
         assertFalse(playerShown())
+    }
+
+    /** The station of [from] plays through Tor, and the only other one is direct. */
+    private fun askForADirectStation() {
+        torRuns()
+        val list = listOf(hidden.copy(name = "A hidden"), near.copy(name = "B open")).map(::save)
+        PreferencesHelper.setSortOrder(context, "NAME")
+        PreferencesHelper.setGenreFilter(context, GENRE)
+        play(list[0])
+        open()
+        dialSays(text(R.string.cd_stop))
+        wait("The other one") { shown(hasTestTag("next")) }
+        turnToTheOther()
+        dialSays("B open")
+    }
+
+    private fun turnToTheOther() {
+        dial().performTouchInput {
+            fun at(degrees: Int) = center + Offset(sin(degrees * PI / 180).toFloat(), -cos(degrees * PI / 180).toFloat()) * (width * 0.36f)
+            down(at(200))
+            for (i in 1..50) moveTo(at(200 + 3 * i))
+            up()
+        }
+        see(R.string.player_tap_centre)
+    }
+
+    @Test
+    fun backOnlyTakesTheQuestionAway() {
+        askForADirectStation()
+        back()
+        gone(R.string.player_tap_centre)
+        dialSays(text(R.string.cd_stop))
+        assertTrue(playerShown())
+        assertEquals("A hidden", states.playback.value.station?.name)
+        back()
+        wait("A closed player") { !playerShown() }
+    }
+
+    @Test
+    fun aQuestionEndsWithThePlayer() {
+        askForADirectStation()
+        rule.onNode(hasContentDescription(text(R.string.player_close))).performClick()
+        wait("Nothing of it") { !shown(hasTestTag("dial")) }
+        open()
+        dialSays(text(R.string.cd_stop))
+        assertFalse(shown(hasText(text(R.string.player_tap_centre))))
+        dial().performClick()
+        phase(Phase.STOPPED)
+    }
+
+    /** Without InviZible Tor never says that it is starting, so it is said for it. Then the port is looked at as usual. */
+    private fun torIsStarting() = main {
+        TorManager::class.java.getDeclaredField("isShuttingDown").apply { isAccessible = true }.setBoolean(TorManager, false)
+        TorManager::class.java.getDeclaredMethod("notifyStateChange", TorState::class.java).apply { isAccessible = true }
+            .invoke(TorManager, TorState.STARTING)
+    }
+
+    private fun waitForTorWith(station: RadioStation) {
+        rule(AppRule.TOR)
+        play(station, until = Phase.BLOCKED)
+        open()
+        torIsStarting()
+        dialSays(text(R.string.notification_action_play))
+        dial().performClick()
+        see(R.string.player_waits_tor)
+    }
+
+    @Test
+    fun aTurnedPhoneStillPlaysWhenTorRuns() {
+        waitForTorWith(far)
+        screen.recreate()
+        see(R.string.player_waits_tor)
+        tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
+        phase(Phase.PLAYING)
+        assertEquals(Way.TOR, states.playback.value.way)
+    }
+
+    @Test
+    fun aRuleThatIsTakenBackWhileTorStartsPlaysNothing() {
+        waitForTorWith(near)
+        rule(AppRule.NONE)
+        wait("No refusal") { !states.route.value.waitsForTor() }
+        gone(R.string.player_waits_tor)
+        Thread.sleep(1_500)
+        assertFalse(states.playback.value.phase.active)
+        assertEquals(0, server.visits.get())
+    }
+
+    @Test
+    fun plainHttpToAHiddenHostThroughAProxyIsNotEncrypted() {
+        tor = FakeSocks(0, server.url.substringAfterLast(':').toInt())
+        val onion = "http://${"a".repeat(56)}.onion/live.wav"
+        play(far.copy(streamUrl = onion, proxyType = ProxyType.CUSTOM.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = tor!!.port, customProxyProtocol = "SOCKS5"))
+        assertEquals(Way.PROXY, states.playback.value.way)
+        wait("An open padlock") { states.playback.value.encrypted == false }
+        open()
+        wait("It is said") { shown(hasContentDescription(text(R.string.row_unencrypted))) }
     }
 
     private companion object {

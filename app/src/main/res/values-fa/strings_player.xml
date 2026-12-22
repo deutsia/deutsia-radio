@@ -61,6 +61,7 @@
     <string name="player_previous_said">ایستگاه قبلی، %1$s، %2$s</string>
     <string name="player_dial_said">%1$s، %2$s، %3$s، ایستگاه %4$s از %5$s</string>
     <string name="player_liked">پسندیده</string>
+    <string name="player_like">پسندیدن</string>
     <string name="player_more">بیشتر</string>
     <string name="player_close">بستن پخش‌کننده</string>
     <string name="player_copy_song">رونوشت آهنگ</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">فراگیر</string>
     <string name="player_reset">بازنشانی</string>
     <string name="player_equalizer_needs">برای اکولایزر یک ایستگاه را پخش کنید</string>
+    <string name="player_equalizer_missing">اکولایزر در این تلفن کار نمی‌کند</string>
     <string name="player_band">%1$s هرتز</string>
     <string name="player_record_station">ضبط %1$s</string>
     <string name="player_record_now">اکنون ضبط کن</string>

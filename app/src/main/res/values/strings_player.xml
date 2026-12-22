@@ -76,6 +76,7 @@
     <!-- Action, station, route, place in the list -->
     <string name="player_dial_said">%1$s, %2$s, %3$s, station %4$s of %5$s</string>
     <string name="player_liked">Liked</string>
+    <string name="player_like">Like</string>
     <string name="player_more">More</string>
     <string name="player_close">Close player</string>
     <string name="player_copy_song">Copy the song</string>
@@ -94,6 +95,7 @@
     <string name="player_surround">Surround</string>
     <string name="player_reset">Reset</string>
     <string name="player_equalizer_needs">Start a station to use the equalizer</string>
+    <string name="player_equalizer_missing">The equalizer does not work on this phone</string>
     <!-- The frequency of one band of the equalizer -->
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">Record %1$s</string>

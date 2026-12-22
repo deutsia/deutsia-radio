@@ -294,5 +294,7 @@ data class RouteStrip(
 ) {
     /** Whether the second line may fold away while a list scrolls. */
     val folds get() = look == StripLook.QUIET &&
-        detail?.id != R.string.route_searches_direct && detail?.id != R.string.route_recording_direct
+        detail?.id !in setOf(
+            R.string.route_searches_direct, R.string.route_recording_direct, R.string.route_recording_on, R.string.player_proxy
+        )
 }

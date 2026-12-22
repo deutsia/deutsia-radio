@@ -54,11 +54,30 @@ private fun plain(text: String) = Say(R.string.sheet_name, text)
 /** Whether the station can go on when Tor runs. False once the reason for its refusal has ended. */
 fun RouteUiState.waitsForTor() = now?.doing == Doing.REFUSED && now.refusal == BlockReason.TOR_NOT_CONNECTED
 
+/** What becomes of a station that should play when Tor runs. */
+enum class TorWish { WAITS, PLAYS, ENDS }
+
+/**
+ * The user started Tor in order to hear the station with the address [wanted]. Only that starts it:
+ * if its refusal ends in another way, such as a rule that was taken back, it would connect in a way
+ * that nobody asked for. [wasStarting]: Tor has begun to start since then.
+ */
+fun torWish(wanted: String, wasStarting: Boolean, playback: PlaybackUiState, route: RouteUiState): TorWish {
+    val station = playback.station
+    return when {
+        station?.streamUrl != wanted || playback.phase != Phase.BLOCKED || route.tor == TorState.INVIZIBLE_NOT_INSTALLED -> TorWish.ENDS
+        !route.waitsForTor() -> if (route.tor == TorState.CONNECTED && route.wayOf(station) == Way.TOR) TorWish.PLAYS else TorWish.ENDS
+        // The state is still that of before while Tor has not begun to start.
+        wasStarting && route.tor != TorState.STARTING -> TorWish.ENDS
+        else -> TorWish.WAITS
+    }
+}
+
 /**
  * The words of the player. [startsWithTor]: the user asked for Tor in order to hear this station,
- * so it begins by itself as soon as Tor runs.
+ * so it begins by itself as soon as Tor runs. [hasNext]: the list has another station.
  */
-fun playerUi(playback: PlaybackUiState, route: RouteUiState, startsWithTor: Boolean = false): PlayerUi {
+fun playerUi(playback: PlaybackUiState, route: RouteUiState, startsWithTor: Boolean = false, hasNext: Boolean = true): PlayerUi {
     val record = when (playback.recording?.phase) {
         null -> if (playback.phase.onAir) RecordLook.READY else RecordLook.NOT_NOW
         RecordingPhase.WAITING -> RecordLook.WAITING
@@ -126,7 +145,7 @@ fun playerUi(playback: PlaybackUiState, route: RouteUiState, startsWithTor: Bool
             live = Say(R.string.mini_paused), facts = others,
             detail = if (playback.waitsForSystem) Say(R.string.player_paused_system) else null
         )
-        Phase.FAILED -> failed(ui, playback, route, station)
+        Phase.FAILED -> failed(ui, playback, route, station, hasNext)
         // A refusal whose reason is gone is a station that waits to be played, like a stopped one.
         else -> ui.copy(
             live = Say(R.string.player_stopped), facts = others,
@@ -214,7 +233,7 @@ private fun refused(
     }
 }
 
-private fun failed(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState, station: RadioStation): PlayerUi {
+private fun failed(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState, station: RadioStation, hasNext: Boolean): PlayerUi {
     val error = playback.error ?: PlaybackError.FAILED
     val sorry = ui.copy(named = false, live = Say(R.string.player_stopped), facts = playback.recording?.let(::aside))
     if (error == PlaybackError.I2P_NOT_CONNECTED) return sorry.copy(
@@ -233,7 +252,7 @@ private fun failed(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState,
             else -> Say(R.string.player_no_answer)
         },
         fix = when (error) {
-            PlaybackError.UNSUPPORTED_CODEC -> StripAction.NEXT_STATION
+            PlaybackError.UNSUPPORTED_CODEC -> StripAction.NEXT_STATION.takeIf { hasNext }
             PlaybackError.GONE, PlaybackError.LOGIN_REQUIRED -> StripAction.EDIT_STATION
             else -> StripAction.TRY_AGAIN
         // Only a saved station can be edited, and only it has neighbours.

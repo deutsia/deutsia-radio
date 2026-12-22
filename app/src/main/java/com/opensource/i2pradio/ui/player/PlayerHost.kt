@@ -52,8 +52,10 @@ import com.opensource.i2pradio.ui.state.RecordLook
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.Say
 import com.opensource.i2pradio.ui.state.StripAction
+import com.opensource.i2pradio.ui.state.TorWish
 import com.opensource.i2pradio.ui.state.lengthText
 import com.opensource.i2pradio.ui.state.playerUi
+import com.opensource.i2pradio.ui.state.torWish
 import com.opensource.i2pradio.ui.state.waitsForTor
 import com.opensource.i2pradio.ui.theme.StationColor
 import com.opensource.i2pradio.util.queueAround
@@ -86,8 +88,6 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     /** What the dial turns through. The current station is always in it. */
     private var queue by mutableStateOf(emptyList<RadioStation>())
 
-    /** Asked for Tor to hear this station, by its address. It plays as soon as Tor runs. */
-    private var waitingForTor by mutableStateOf<String?>(null)
     private var changes by mutableIntStateOf(0)
 
     /** The question belongs to the station that plays, and goes with it. */
@@ -106,14 +106,14 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     private val repository get() = RadioRepository(activity)
 
     fun play(station: RadioStation) {
-        waitingForTor = null
+        viewModel.waitForTor(null)
         pending = null
         viewModel.setCurrentStation(station)
         ContextCompat.startForegroundService(activity, PlayIntentFactory.play(activity, station))
     }
 
     private fun stop() {
-        waitingForTor = null
+        viewModel.waitForTor(null)
         tell(RadioService.ACTION_STOP)
     }
 
@@ -127,7 +127,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         StripAction.NEXT_STATION -> skip(1)
         StripAction.START_TOR -> {
             shell.act(action)
-            if (station != null && states.route.value.waitsForTor()) waitingForTor = station.streamUrl
+            if (station != null && states.route.value.waitsForTor()) viewModel.waitForTor(station.streamUrl)
             Unit
         }
         else -> shell.act(action)
@@ -140,20 +140,13 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     }
 
     private suspend fun playWhenTorRuns() {
-        var starting = false
         combine(states.playback, states.route) { playback, route -> playback to route }.collect { (playback, route) ->
-            val wanted = waitingForTor
-            if (wanted == null) {
-                starting = false
-                return@collect
-            }
-            if (route.tor == TorState.STARTING) starting = true
-            val station = playback.station
-            when {
-                station?.streamUrl != wanted || playback.phase != Phase.BLOCKED || route.tor == TorState.INVIZIBLE_NOT_INSTALLED -> waitingForTor = null
-                // The state is still that of before while Tor has not begun to start.
-                !route.waitsForTor() -> play(station)
-                starting && route.tor != TorState.STARTING -> waitingForTor = null
+            val wanted = viewModel.waitingForTor ?: return@collect
+            if (route.tor == TorState.STARTING) viewModel.torWasStarting = true
+            when (torWish(wanted, viewModel.torWasStarting, playback, route)) {
+                TorWish.WAITS -> Unit
+                TorWish.PLAYS -> playback.station?.let(::play)
+                TorWish.ENDS -> viewModel.waitForTor(null)
             }
         }
     }
@@ -174,6 +167,21 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             else -> activity.getString(R.string.player_record_saved, end.stationName, length)
         }
         Toast.makeText(activity, text, Toast.LENGTH_LONG).show()
+    }
+
+    private fun question() = pending?.takeIf { (from, _) -> from.isSameAs(states.playback.value.station) }?.second
+
+    /** Back takes the question away before it closes the player. */
+    fun goBack(): Boolean = (question() != null).also { pending = null }
+
+    /** A question is not asked again when the player opens the next time. */
+    fun closed() {
+        pending = null
+    }
+
+    /** It can be read now, or has other stations. */
+    fun libraryChanged() {
+        changes++
     }
 
     private fun turned() {
@@ -293,8 +301,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         }
         val index = shown.indexOfFirst { it.isSameAs(station) }.coerceAtLeast(0)
         val question = pending?.takeIf { (from, _) -> from.isSameAs(station) }?.second
-        val ui = remember(playback, route, waitingForTor) {
-            playerUi(playback, route, startsWithTor = station != null && waitingForTor == station.streamUrl)
+        val waitingForTor = viewModel.waitingForTor
+        val ui = remember(playback, route, waitingForTor, shown.size) {
+            playerUi(playback, route, startsWithTor = station != null && waitingForTor == station.streamUrl, hasNext = shown.size > 1)
         }
         val view = PlayerView(
             ui = ui,
@@ -320,7 +329,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                     ui.stops -> stop()
                     station == null -> Unit
                     // It would only be refused again.
-                    route.waitsForTor() && route.tor == TorState.STARTING -> waitingForTor = station.streamUrl
+                    route.waitsForTor() && route.tor == TorState.STARTING -> viewModel.waitForTor(station.streamUrl)
                     else -> play(station)
                 }
             },
@@ -370,10 +379,18 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                 }
                 if (running || !was.value) SleepSheet(playback.sleepEndsAt, ::startTimer, ::moreTime, ::cancelTimer, close)
             }
-            PlayerSheet.SOUND -> SoundSheet(
-                playback.volume, playback.muted, equalizer(playback),
-                { shell.radio?.setPlayerVolume(it) }, { shell.radio?.setMuted(it) }, close
-            )
+            PlayerSheet.SOUND -> {
+                val radio = shell.radio?.takeIf { playback.phase.active || playback.phase == Phase.PAUSED }
+                val session = radio?.getAudioSessionId() ?: 0
+                // Asked once for every sound: a phone without an equalizer needs a while to say so.
+                val equalizer = remember(radio, session) {
+                    radio?.takeIf { session > 0 }?.getEqualizerManager()?.takeIf { it.initialize(session) }
+                }
+                SoundSheet(
+                    playback.volume, playback.muted, equalizer, lacks = equalizer == null && session > 0,
+                    { shell.radio?.setPlayerVolume(it) }, { shell.radio?.setMuted(it) }, close
+                )
+            }
             PlayerSheet.RECORD -> {
                 var keep by remember {
                     mutableStateOf(PreferencesHelper.isRecordAcrossStationsEnabled(activity) || PreferencesHelper.isRecordAllStationsEnabled(activity))
@@ -418,12 +435,6 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
 
     private fun folderName(uri: String): String =
         runCatching { DocumentFile.fromTreeUri(activity, Uri.parse(uri))?.name }.getOrNull() ?: activity.getString(R.string.folder_custom)
-
-    /** The one that changes what is heard now. Null while nothing can be heard. */
-    private fun equalizer(playback: PlaybackUiState) = shell.radio?.takeIf { playback.phase.active || playback.phase == Phase.PAUSED }?.run {
-        val session = getAudioSessionId()
-        getEqualizerManager()?.takeIf { session > 0 && it.initialize(session) }
-    }
 
     private fun startTimer(minutes: Int) {
         PreferencesHelper.setSleepTimerMinutes(activity, minutes)

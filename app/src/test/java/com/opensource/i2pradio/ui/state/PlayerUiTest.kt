@@ -169,6 +169,45 @@ class PlayerUiTest {
     }
 
     @Test
+    fun anUnplayableCodecLeadsToTheNextStationOnlyIfThereIsOne() {
+        val bad = PlaybackUiState(open, Phase.FAILED, error = PlaybackError.UNSUPPORTED_CODEC, badCodec = "FLV")
+        assertEquals(StripAction.NEXT_STATION, playerUi(bad, route(bad), hasNext = true).fix)
+        assertEquals(StripAction.TRY_AGAIN, playerUi(bad, route(bad), hasNext = false).fix)
+    }
+
+    @Test
+    fun startingTorPlaysTheStationOnlyThroughTor() {
+        val refused = PlaybackUiState(open, Phase.BLOCKED, error = PlaybackError.TOR_NOT_CONNECTED, failedAt = 1)
+        fun wish(rule: AppRule, tor: TorState, started: Boolean = true, playback: PlaybackUiState = refused, wanted: String = open.streamUrl) =
+            torWish(wanted, started, playback, route(playback, rule, tor))
+        assertEquals(TorWish.WAITS, wish(AppRule.TOR, TorState.STOPPED, started = false))
+        assertEquals(TorWish.WAITS, wish(AppRule.TOR, TorState.STARTING))
+        assertEquals(TorWish.PLAYS, wish(AppRule.TOR, TorState.CONNECTED))
+        assertEquals(TorWish.PLAYS, wish(AppRule.TOR_AND_I2P, TorState.CONNECTED))
+        for (tor in listOf(TorState.STOPPED, TorState.ERROR)) assertEquals(TorWish.ENDS, wish(AppRule.TOR, tor))
+        // The refusal ends with the rule too, but nobody asked for a direct connection.
+        for (tor in TorState.entries) for (rule in listOf(AppRule.NONE, AppRule.PROXY, AppRule.PROXY_TOR_AND_I2P))
+            assertEquals("$rule $tor", TorWish.ENDS, wish(rule, tor))
+        assertEquals(TorWish.ENDS, wish(AppRule.TOR, TorState.CONNECTED, wanted = "https://other.invalid/"))
+        assertEquals(TorWish.ENDS, wish(AppRule.TOR, TorState.STARTING, playback = PlaybackUiState(open, Phase.STOPPED)))
+        for ((playback, route) in every) if (playback.station != null && torWish(playback.station.streamUrl, true, playback, route) == TorWish.PLAYS)
+            assertEquals("$playback $route", Way.TOR, route.inputs.decide(playback.station).way)
+    }
+
+    @Test
+    fun whatOthersSeeNeverFolds() {
+        for ((playback, route) in every) {
+            val strip = playerUi(playback, route).route
+            val exposes = setOf(R.string.player_proxy, R.string.player_direct, R.string.route_recording_direct, R.string.route_recording_on)
+            if (strip.detail?.id in exposes) assertFalse("$playback $route", strip.folds)
+        }
+        val playing = PlaybackUiState(open, Phase.PLAYING, Way.TOR)
+        assertTrue(ui(playing).route.folds)
+        assertFalse(ui(playing.copy(way = Way.PROXY)).route.folds)
+        assertFalse(ui(playing.copy(recording = recording(RecordingPhase.RECORDING, Way.I2P))).route.folds)
+    }
+
+    @Test
     fun aLostStreamSaysHowLongItTriesAndWhatTheRecordingDoes() {
         val lost = PlaybackUiState(open, Phase.RECONNECTING, reconnectTry = 2, reconnectEndsAt = 5_000)
         assertEquals(Say(R.string.player_try, "2", At(5_000)), ui(lost).detail)

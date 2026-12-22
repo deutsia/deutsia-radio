@@ -61,6 +61,7 @@
     <string name="player_previous_said">ယခင်ဌာန၊ %1$s၊ %2$s</string>
     <string name="player_dial_said">%1$s၊ %2$s၊ %3$s၊ ဌာန %5$s ခုအနက် %4$s</string>
     <string name="player_liked">ကြိုက်သည်</string>
+    <string name="player_like">အကြိုက်ဆုံးထဲ ထည့်ပါ</string>
     <string name="player_more">နောက်ထပ်</string>
     <string name="player_close">ဖွင့်စက်ကို ပိတ်ရန်</string>
     <string name="player_copy_song">သီချင်းကို ကူးရန်</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">ဆာရောင်း</string>
     <string name="player_reset">ပြန်သတ်မှတ်ရန်</string>
     <string name="player_equalizer_needs">အီကွလိုက်ဇာသုံးရန် ဌာနတစ်ခု ဖွင့်ပါ</string>
+    <string name="player_equalizer_missing">အီကွလိုက်ဇာသည် ဤဖုန်းတွင် အလုပ်မလုပ်ပါ</string>
     <string name="player_band">%1$s ဟတ်ဇ်</string>
     <string name="player_record_station">%1$s ကို အသံသွင်းရန်</string>
     <string name="player_record_now">ယခု အသံသွင်းရန်</string>

@@ -61,6 +61,7 @@
     <string name="player_previous_said">Emisora anterior, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, emisora %4$s de %5$s</string>
     <string name="player_liked">Me gusta</string>
+    <string name="player_like">Añadir a favoritas</string>
     <string name="player_more">Más</string>
     <string name="player_close">Cerrar el reproductor</string>
     <string name="player_copy_song">Copiar la canción</string>
@@ -78,6 +79,7 @@
     <string name="player_surround">Envolvente</string>
     <string name="player_reset">Restablecer</string>
     <string name="player_equalizer_needs">Inicia una emisora para usar el ecualizador</string>
+    <string name="player_equalizer_missing">El ecualizador no funciona en este teléfono</string>
     <string name="player_band">%1$s hercios</string>
     <string name="player_record_station">Grabar %1$s</string>
     <string name="player_record_now">Empezar a grabar ahora</string>
