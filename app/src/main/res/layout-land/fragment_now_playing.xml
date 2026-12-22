@@ -18,7 +18,7 @@
         style="@style/Widget.Material3.Button.IconButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:contentDescription="Back"
+        android:contentDescription="@string/back"
         app:icon="@drawable/ic_arrow_back"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintStart_toStartOf="parent"
@@ -30,7 +30,7 @@
         style="@style/Widget.Material3.Button.IconButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:contentDescription="Equalizer"
+        android:contentDescription="@string/equalizer"
         app:icon="@drawable/ic_equalizer"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintStart_toEndOf="@id/backButton"
@@ -42,7 +42,7 @@
         style="@style/Widget.Material3.Button.IconButton"
         android:layout_width="48dp"
         android:layout_height="48dp"
-        android:contentDescription="Like"
+        android:contentDescription="@string/cd_like"
         app:icon="@drawable/ic_favorite_border"
         app:iconTint="?attr/colorOnSurface"
         app:layout_constraintEnd_toEndOf="parent"
@@ -59,7 +59,16 @@
         app:layout_constraintEnd_toStartOf="@id/likeButton"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- Recording Indicator - positioned on toolbar row, left of add to library button -->
+    <!-- The leftmost button on the right. addToLibraryButton is gone for stations of the library. -->
+    <androidx.constraintlayout.widget.Barrier
+        android:id="@+id/rightToolbarBarrier"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:barrierAllowsGoneWidgets="false"
+        app:barrierDirection="start"
+        app:constraint_referenced_ids="addToLibraryButton,likeButton" />
+
+    <!-- Recording Indicator - on the toolbar row, left of whichever button is visible -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/recordingIndicator"
         android:layout_width="wrap_content"
@@ -70,9 +79,9 @@
         app:cardCornerRadius="16dp"
         app:cardElevation="2dp"
         app:strokeWidth="0dp"
-        app:layout_constraintTop_toTopOf="@id/addToLibraryButton"
-        app:layout_constraintEnd_toStartOf="@id/addToLibraryButton"
-        app:layout_constraintBottom_toBottomOf="@id/addToLibraryButton">
+        app:layout_constraintTop_toTopOf="@id/likeButton"
+        app:layout_constraintEnd_toStartOf="@id/rightToolbarBarrier"
+        app:layout_constraintBottom_toBottomOf="@id/likeButton">
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -93,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:text="00:00"
+                android:text="@string/now_playing_time_placeholder"
                 android:textSize="14sp"
                 android:fontFamily="sans-serif-medium"
                 android:textColor="?attr/colorOnErrorContainer" />
@@ -124,7 +133,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:scaleType="centerInside"
-            android:contentDescription="Album art"
+            android:contentDescription="@string/cd_album_art"
             tools:src="@drawable/ic_radio" />
 
     </com.google.android.material.card.MaterialCardView>
@@ -237,7 +246,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="16dp"
-                android:contentDescription="Record"
+                android:contentDescription="@string/cd_record"
                 app:srcCompat="@drawable/ic_fiber_manual_record"
                 app:fabSize="auto"
                 app:fabCustomSize="56dp"
@@ -257,7 +266,7 @@
                 android:id="@+id/playPauseButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:contentDescription="Play/Pause"
+                android:contentDescription="@string/cd_play_pause"
                 app:srcCompat="@drawable/ic_pause"
                 app:fabSize="auto"
                 app:fabCustomSize="72dp"
@@ -291,7 +300,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:contentDescription="Volume"
+                android:contentDescription="@string/cd_volume"
                 app:srcCompat="@drawable/ic_volume"
                 app:fabSize="auto"
                 app:fabCustomSize="56dp"
@@ -334,7 +343,7 @@
                     android:id="@+id/playbackElapsedTime"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="00:00"
+                    android:text="@string/now_playing_time_placeholder"
                     android:textSize="12sp"
                     android:fontFamily="monospace"
                     android:textColor="?attr/colorOnSurfaceVariant" />
@@ -350,7 +359,7 @@
                     android:id="@+id/liveIndicator"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="LIVE"
+                    android:text="@string/now_playing_live"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:textColor="?attr/colorPrimary"
@@ -400,7 +409,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="No Station Playing"
+            android:text="@string/now_playing_no_station"
             android:textSize="18sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface" />
@@ -409,7 +418,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Select a station from the list"
+            android:text="@string/now_playing_no_station_subtitle"
             android:textSize="13sp"
             android:textColor="?attr/colorOnSurfaceVariant" />
 
