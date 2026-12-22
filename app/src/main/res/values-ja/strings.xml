@@ -629,8 +629,8 @@
     <string name="error_proxy_port_invalid">1～65535のポートを入力してください</string>
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
     <string name="error_playlist_unreadable">プレイリストを読み取れません — ステーションがオフラインの可能性があります</string>
-    <string name="error_station_geoblocked">このステーションはお住まいの地域 (またはこの出口ノード) ではブロックされています</string>
-    <string name="error_station_gone">このURLにステーションは存在しません</string>
+    <string name="error_station_geoblocked">サーバーがアクセスを拒否しました。お住まいの地域または出口ノードが原因かもしれません</string>
+    <string name="error_station_gone">サーバーは現在このストリームを見つけられません</string>
     <string name="error_station_auth_required">ステーションには認証が必要です</string>
     <string name="notification_unsupported_codec">%1$sストリームはサポートされていません</string>
     <string name="notification_playlist_unreadable">プレイリストを読み取れません</string>

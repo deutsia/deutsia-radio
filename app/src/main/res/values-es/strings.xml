@@ -634,8 +634,8 @@
     <string name="error_proxy_port_invalid">Introduce un puerto del 1 al 65535</string>
     <string name="error_unsupported_codec">Los flujos %1$s no son compatibles</string>
     <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción — la emisora puede estar fuera de línea</string>
-    <string name="error_station_geoblocked">Emisora bloqueada en tu región (o desde este nodo de salida)</string>
-    <string name="error_station_gone">La emisora ya no existe en esa URL</string>
+    <string name="error_station_geoblocked">El servidor rechazó el acceso, quizá por tu región o por el nodo de salida</string>
+    <string name="error_station_gone">El servidor no encuentra esta transmisión en este momento</string>
     <string name="error_station_auth_required">La emisora requiere autenticación</string>
     <string name="notification_unsupported_codec">Los flujos %1$s no son compatibles</string>
     <string name="notification_playlist_unreadable">No se pudo leer la lista de reproducción</string>

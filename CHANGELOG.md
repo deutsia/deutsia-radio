@@ -40,6 +40,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Silent streams**: A stream that has played and then sends nothing more is connected again after 30 seconds, or 90 through a proxy, and sooner after the network has changed
 - **Long time without a network**: If the reconnect time ran out while the phone was offline, the radio goes on when a network returns within an hour, unless something else is playing by then
 - **Tor interruptions**: When Tor is gone while a stream reconnects, the app keeps waiting for it for the set reconnect time instead of giving up at once. Nothing connects without Tor meanwhile, and the message is shown once
+- **Station errors**: A single refused request no longer says that a station does not exist or is blocked in your region. The message comes from the second failed attempt on and is less absolute #483
 
 ## [1.8.1]
 

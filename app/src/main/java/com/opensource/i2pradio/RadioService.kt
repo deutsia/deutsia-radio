@@ -30,6 +30,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
@@ -39,8 +40,11 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.metadata.icy.IcyInfo
@@ -67,6 +71,7 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.playback.HttpFailure
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.recording.RecordingConnection
@@ -89,6 +94,7 @@ import com.opensource.i2pradio.util.StreamUserAgent
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.Uri
+import java.io.IOException
 import java.net.InetSocketAddress
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -126,6 +132,8 @@ class RadioService : Service() {
     private var reconnectCycleStartMs = 0L
     private val isReconnecting: Boolean get() = reconnectCycleStartMs != 0L
     private val reconnectLocks by lazy { ReconnectLocks(this) }
+    // Attempts in a row that the server refused, see HttpFailure.
+    private var refusalsInARow = 0
     // The user was told that the proxy app is missing. Once is enough per cycle.
     private var proxyWarningShown = false
     // When a stream was given up without any network, which may then bring it back.
@@ -873,36 +881,34 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     /**
-     * Inspect a [PlaybackException] for a well-known HTTP status code and
-     * broadcast a targeted error type to the UI. Called on every
-     * onPlayerError so the user gets an accurate toast even during the
-     * reconnect loop (each attempt surfaces the same classification).
+     * Tell the user when the server itself refused the stream, if that is worth
+     * telling yet, see [HttpFailure].
      *
      * Walks the cause chain because ExoPlayer usually wraps the
      * InvalidResponseCodeException inside a higher-level PlaybackException.
+     *
+     * @param failedSegment the last error of a request for a piece of an HLS or DASH stream
      */
-    private fun classifyAndBroadcastHttpError(error: PlaybackException) {
-        var cause: Throwable? = error
-        var httpException: HttpDataSource.InvalidResponseCodeException? = null
-        while (cause != null) {
-            if (cause is HttpDataSource.InvalidResponseCodeException) {
-                httpException = cause
-                break
-            }
-            cause = cause.cause
+    private fun reportHttpError(error: PlaybackException, failedSegment: IOException?) {
+        val refusal = generateSequence<Throwable>(error) { it.cause }
+            .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
+            .firstOrNull()
+        if (refusal == null) {
+            refusalsInARow = 0
+            return
         }
-        val responseCode = httpException?.responseCode ?: return
-        val errorType = when (responseCode) {
-            401 -> ERROR_TYPE_STATION_AUTH_REQUIRED
-            403, 451 -> ERROR_TYPE_STATION_GEOBLOCKED
-            404, 410 -> ERROR_TYPE_STATION_GONE
-            else -> return
-        }
+        refusalsInARow++
+        val isSegment = refusal === failedSegment
+        val errorType = HttpFailure.errorType(
+            refusal.responseCode, isSegment, refusalsInARow,
+            retries = PreferencesHelper.isAutoReconnectEnabled(this)
+        )
         android.util.Log.w(
             "RadioService",
-            "HTTP $responseCode on stream - broadcasting $errorType"
+            "HTTP ${refusal.responseCode} for a ${if (isSegment) "segment" else "stream or playlist"}, " +
+                "$refusalsInARow in a row, showing: $errorType"
         )
-        broadcastStreamError(errorType)
+        errorType?.let { broadcastStreamError(it) }
     }
 
     /**
@@ -1247,12 +1253,26 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
                 isStartingNewStream.set(false)
 
+                // Which kind of request failed is only known here, not in onPlayerError.
+                var failedSegment: IOException? = null
+                if (useHls || useDash) addAnalyticsListener(object : AnalyticsListener {
+                    override fun onLoadError(
+                        eventTime: AnalyticsListener.EventTime,
+                        loadEventInfo: LoadEventInfo,
+                        mediaLoadData: MediaLoadData,
+                        error: IOException,
+                        wasCanceled: Boolean
+                    ) {
+                        if (mediaLoadData.dataType != C.DATA_TYPE_MANIFEST) failedSegment = error
+                    }
+                })
+
                 addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
                         android.util.Log.e("RadioService", "Playback error: ${error.message}")
                         // Loading ahead failed while paused. Play connects again.
                         if (!playWhenReady) return
-                        classifyAndBroadcastHttpError(error)
+                        reportHttpError(error, failedSegment)
                         scheduleReconnect()
                     }
 
@@ -1645,6 +1665,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         cancelStallWatch()
         reconnectAttempts = 0
         reconnectCycleStartMs = 0L
+        refusalsInARow = 0
         proxyWarningShown = false
         gaveUpOfflineAtMs = 0L
         reconnectLocks.release()

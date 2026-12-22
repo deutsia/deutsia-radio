@@ -630,8 +630,8 @@
     <string name="error_proxy_port_invalid">پورتی از 1 تا 65535 وارد کنید</string>
     <string name="error_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
     <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد — ممکن است ایستگاه آفلاین باشد</string>
-    <string name="error_station_geoblocked">ایستگاه در منطقه شما (یا از این گره خروجی) مسدود است</string>
-    <string name="error_station_gone">ایستگاه دیگر در این آدرس وجود ندارد</string>
+    <string name="error_station_geoblocked">سرور دسترسی را رد کرد؛ شاید به دلیل منطقه شما یا گره خروجی</string>
+    <string name="error_station_gone">سرور در حال حاضر این پخش را پیدا نمی‌کند</string>
     <string name="error_station_auth_required">ایستگاه نیاز به احراز هویت دارد</string>
     <string name="notification_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
     <string name="notification_playlist_unreadable">خواندن پلی‌لیست ممکن نشد</string>

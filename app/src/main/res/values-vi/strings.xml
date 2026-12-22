@@ -630,8 +630,8 @@
     <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
     <string name="error_playlist_unreadable">Không thể đọc danh sách phát — đài có thể đang ngoại tuyến</string>
-    <string name="error_station_geoblocked">Đài bị chặn tại khu vực của bạn (hoặc từ nút thoát này)</string>
-    <string name="error_station_gone">Đài không còn tồn tại tại URL đó</string>
+    <string name="error_station_geoblocked">Máy chủ từ chối truy cập, có thể do khu vực của bạn hoặc nút thoát</string>
+    <string name="error_station_gone">Hiện máy chủ không tìm thấy luồng phát này</string>
     <string name="error_station_auth_required">Đài yêu cầu xác thực</string>
     <string name="notification_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
     <string name="notification_playlist_unreadable">Không thể đọc danh sách phát</string>

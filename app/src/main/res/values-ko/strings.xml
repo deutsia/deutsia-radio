@@ -629,8 +629,8 @@
     <string name="error_proxy_port_invalid">1~65535 사이의 포트를 입력하세요</string>
     <string name="error_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
     <string name="error_playlist_unreadable">재생목록을 읽을 수 없음 — 스테이션이 오프라인일 수 있음</string>
-    <string name="error_station_geoblocked">해당 지역에서 스테이션이 차단됨 (또는 이 출구 노드에서)</string>
-    <string name="error_station_gone">해당 URL에 스테이션이 더 이상 존재하지 않음</string>
+    <string name="error_station_geoblocked">서버가 접근을 거부했습니다. 지역 또는 출구 노드 때문일 수 있습니다</string>
+    <string name="error_station_gone">현재 서버에서 이 스트림을 찾을 수 없습니다</string>
     <string name="error_station_auth_required">스테이션에 인증이 필요함</string>
     <string name="notification_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
     <string name="notification_playlist_unreadable">재생목록을 읽을 수 없음</string>

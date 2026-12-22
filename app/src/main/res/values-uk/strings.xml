@@ -630,8 +630,8 @@
     <string name="error_proxy_port_invalid">Введіть порт від 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не підтримуються</string>
     <string name="error_playlist_unreadable">Не вдалося прочитати плейлист — станція може бути офлайн</string>
-    <string name="error_station_geoblocked">Станцію заблоковано у вашому регіоні (або з цього вихідного вузла)</string>
-    <string name="error_station_gone">Станція більше не існує за цією URL-адресою</string>
+    <string name="error_station_geoblocked">Сервер відмовив у доступі, можливо, через ваш регіон або вихідний вузол</string>
+    <string name="error_station_gone">Сервер зараз не знаходить цей потік</string>
     <string name="error_station_auth_required">Станція вимагає автентифікації</string>
     <string name="notification_unsupported_codec">Потоки %1$s не підтримуються</string>
     <string name="notification_playlist_unreadable">Не вдалося прочитати плейлист</string>
