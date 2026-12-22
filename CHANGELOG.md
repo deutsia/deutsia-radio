@@ -32,6 +32,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Play after pause**: A paused live station can be continued from the headset, the lock screen and the notification, which now shows a play button. It used to be stopped, and play did nothing. After five minutes on pause it is stopped as before
 - **Unplugging headphones**: This also pauses a station that is still loading or reconnecting, so it no longer starts on the speaker
 - **Skip buttons**: They are only shown for stations in your library, where they work
+- **Recordings survive a dropped connection**: They go on in the same MP3 or AAC file, other formats continue in a second file. They try again for as long as set in Settings > Playback > Auto-reconnect, also when a stream just falls silent. If Tor or the required proxy is gone, a recording waits for it without connecting
+- **Recordings no longer damage each other**: Starting a recording right after stopping one could delete the new file
+- **Record button**: It is reset when a recording ends by itself or cannot start, and a message says why
+- **Record all stations**: Switching between stations of different formats starts a new file instead of an unplayable mix
 
 ## [1.8.1]
 
