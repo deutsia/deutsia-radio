@@ -1,9 +1,6 @@
 package com.opensource.i2pradio.recording
 
 import android.content.Context
-import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 
 /**
@@ -16,25 +13,27 @@ import org.json.JSONArray
  * is damaged, or whose key is gone, reads as empty and is made anew by the next write.
  * Slow at first use. Call it off the main thread.
  */
-class ScheduleStore internal constructor(private val context: Context, private val file: String) {
+class ScheduleStore internal constructor(context: Context, file: String) {
 
-    private var prefs: SharedPreferences? = null
+    private val file = DeviceKeyFile(context, file, SNAPSHOTS)
 
     /** The schedules that can be read. Never throws. */
-    @Synchronized
-    fun all(): List<ScheduleSnapshot> {
+    fun all(): List<ScheduleSnapshot> = allOrNull().orEmpty()
+
+    /** Null if the file can't be read, maybe only for now. */
+    internal fun allOrNull(): List<ScheduleSnapshot>? {
         val entries = try {
-            JSONArray(open().getString(SNAPSHOTS, null) ?: return emptyList())
+            JSONArray(file.read() ?: return emptyList())
         } catch (e: Exception) {
             // Kept as it is, because the key may only be out of reach for now.
-            log("The schedules can't be read", e)
-            return emptyList()
+            file.log("can't be read", e)
+            return null
         }
         return (0 until entries.length()).mapNotNull { index ->
             try {
                 ScheduleSnapshot.fromJson(entries.getString(index))
             } catch (e: Exception) {
-                log("A schedule can't be read", e)
+                file.log("has a schedule that can't be read", e)
                 null
             }
         }
@@ -46,39 +45,12 @@ class ScheduleStore internal constructor(private val context: Context, private v
      * Keep these and no others. Never throws.
      * @return false if they can't be saved. What is on the disk is then out of date or gone.
      */
-    @Synchronized
     fun replaceAll(snapshots: List<ScheduleSnapshot>): Boolean {
         val entries = JSONArray(snapshots.map { it.toJson() }).toString()
-        return try {
-            write(entries)
-        } catch (e: Exception) {
-            log("The file can't be written and is made anew", e)
-            try {
-                prefs = null
-                context.deleteSharedPreferences(file)
-                write(entries)
-            } catch (e: Exception) {
-                log("The schedules can't be saved", e)
-                false
-            }
-        }
+        // Most changes of the library, like a played station, are none for the schedules.
+        val isKnown = try { file.read() == entries } catch (e: Exception) { false }
+        return isKnown || file.write(entries)
     }
-
-    // All in one entry. Listing or clearing entries decrypts each of them, and fails if one is damaged.
-    private fun write(entries: String) = open().edit().putString(SNAPSHOTS, entries).commit()
-
-    // Not the message, it can quote the content.
-    private fun log(what: String, e: Exception) {
-        android.util.Log.e("ScheduleStore", "$what: ${e.javaClass.simpleName}")
-    }
-
-    private fun open(): SharedPreferences = prefs ?: EncryptedSharedPreferences.create(
-        context,
-        file,
-        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-    ).also { prefs = it }
 
     companion object {
         private const val FILE = "scheduled_recordings"
