@@ -46,10 +46,12 @@ class ApiHttpClientTest {
         proxy.shutdown()
     }
 
-    /** The login sent after the proxy asked for one with [challenge]. */
-    private fun loginFor(authType: String, challenge: String): String? {
+    /** The login sent after the proxy asked for one with [challenges]. */
+    private fun loginFor(authType: String, vararg challenges: String): String? {
         every { PreferencesHelper.getCustomProxyAuthType(any()) } returns authType
-        proxy.enqueue(MockResponse().setResponseCode(407).addHeader("Proxy-Authenticate", challenge))
+        val refusal = MockResponse().setResponseCode(407)
+        challenges.forEach { refusal.addHeader("Proxy-Authenticate", it) }
+        proxy.enqueue(refusal)
         proxy.enqueue(MockResponse().setBody("[]"))
         val url = "http://api.example/json"
         val client = ApiHttpClient.builder(context, url, 5, 5)!!.build()
@@ -62,6 +64,15 @@ class ApiHttpClientTest {
     fun `digest login`() {
         val login = loginFor("DIGEST", "Digest realm=\"p\", nonce=\"n\", qop=\"auth\"").orEmpty()
         assertTrue(login, login.startsWith("Digest username=\"me\""))
+    }
+
+    @Test
+    fun `digest login to a proxy that also accepts basic`() {
+        val digest = "Digest realm=\"p\", nonce=\"n\", qop=\"auth\""
+        for (challenges in listOf(arrayOf(digest, "Basic realm=\"p\""), arrayOf("Basic realm=\"p\"", digest))) {
+            val login = loginFor("DIGEST", *challenges).orEmpty()
+            assertTrue(login, login.startsWith("Digest username=\"me\""))
+        }
     }
 
     @Test

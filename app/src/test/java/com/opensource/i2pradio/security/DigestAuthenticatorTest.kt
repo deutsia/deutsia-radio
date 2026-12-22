@@ -402,9 +402,9 @@ class DigestAuthenticatorTest {
         val mockRequest = mockk<Request>()
         val mockBuilder = mockk<Request.Builder>()
 
-        every { mockResponse.header("Proxy-Authenticate") } returns null
-        every { mockResponse.header("WWW-Authenticate") } returns
-            """Digest realm="test", nonce="abc123""""
+        every { mockResponse.headers("Proxy-Authenticate") } returns emptyList()
+        every { mockResponse.headers("WWW-Authenticate") } returns
+            listOf("""Digest realm="test", nonce="abc123"""")
         every { mockResponse.request } returns mockRequest
         every { mockRequest.method } returns "GET"
         every { mockRequest.url } returns "http://example.com/test".toHttpUrl()
@@ -427,8 +427,8 @@ class DigestAuthenticatorTest {
         val mockBuilder = mockk<Request.Builder>()
         val resultRequest = mockk<Request>()
 
-        every { mockResponse.header("Proxy-Authenticate") } returns challenge
-        every { mockResponse.header("WWW-Authenticate") } returns null
+        every { mockResponse.headers("Proxy-Authenticate") } returns listOf(challenge)
+        every { mockResponse.headers("WWW-Authenticate") } returns emptyList()
         every { mockResponse.request } returns mockRequest
         every { mockRequest.method } returns "GET"
         every { mockRequest.url } returns "http://example.com$path".toHttpUrl()
@@ -451,8 +451,8 @@ class DigestAuthenticatorTest {
     private fun createMockResponseWithoutChallenge(): Response {
         val mockResponse = mockk<Response>()
 
-        every { mockResponse.header("Proxy-Authenticate") } returns null
-        every { mockResponse.header("WWW-Authenticate") } returns null
+        every { mockResponse.headers("Proxy-Authenticate") } returns emptyList()
+        every { mockResponse.headers("WWW-Authenticate") } returns emptyList()
 
         return mockResponse
     }

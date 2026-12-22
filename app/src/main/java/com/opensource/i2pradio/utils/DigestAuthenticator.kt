@@ -39,15 +39,11 @@ object DigestAuthenticator {
      * @return A new request with the Proxy-Authorization header, or null if digest parsing fails
      */
     fun authenticate(response: Response, username: String, password: String): Request? {
-        // Get the Proxy-Authenticate header
-        val challenge = response.header("Proxy-Authenticate")
-            ?: response.header("WWW-Authenticate")
+        // A proxy that accepts several login types sends one header for each, in any order
+        val challenge = response.headers("Proxy-Authenticate")
+            .ifEmpty { response.headers("WWW-Authenticate") }
+            .firstOrNull { it.startsWith("Digest", ignoreCase = true) }
             ?: return null
-
-        // Only handle Digest challenges
-        if (!challenge.startsWith("Digest", ignoreCase = true)) {
-            return null
-        }
 
         // Parse the challenge parameters
         val params = parseDigestChallenge(challenge)
