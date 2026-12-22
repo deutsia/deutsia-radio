@@ -19,6 +19,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,6 +58,7 @@ import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseContainerFragment
 import com.opensource.i2pradio.ui.parts.RouteStripBar
+import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.shell.Dock
 import com.opensource.i2pradio.ui.shell.MiniActions
 import com.opensource.i2pradio.ui.shell.Place
@@ -95,7 +97,8 @@ class MainActivity : AppCompatActivity() {
     private var playerOpen by mutableStateOf(false)
     private var stripFolded by mutableStateOf(false)
     private var routeSheetOpen by mutableStateOf(false)
-    private var timerSheetOpen by mutableStateOf(false)
+    /** The end of the timer whose sheet is open. A later timer has another one, so its sheet stays closed. */
+    private var timerSheet by mutableStateOf<Long?>(null)
     private var keyboardOpen by mutableStateOf(false)
     private val stripFold = 48f
 
@@ -104,20 +107,6 @@ class MainActivity : AppCompatActivity() {
         override fun handleOnBackPressed() {
             if (playerOpen) closePlayer()
             else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
-        }
-    }
-
-    // Tor state listener
-    private val torStateListener: (TorManager.TorState) -> Unit = { state ->
-        runOnUiThread {
-            // Sync preference when Tor becomes connected
-            // This ensures the Settings toggle reflects the actual connection state
-            // and prevents confusion where the status shows "Connected" but the toggle is off
-            if (state == TorManager.TorState.CONNECTED) {
-                if (!PreferencesHelper.isEmbeddedTorEnabled(this@MainActivity)) {
-                    PreferencesHelper.setEmbeddedTorEnabled(this@MainActivity, true)
-                }
-            }
         }
     }
 
@@ -319,7 +308,7 @@ class MainActivity : AppCompatActivity() {
         // Only once: turning the screen must not go there again.
         intent.removeExtra(EXTRA_SCROLL_TO_TAB)
         routeSheetOpen = false
-        timerSheetOpen = false
+        timerSheet = null
         if (number == TAB_NOW_PLAYING) return openPlayer()
         showTab(Tab.entries.firstOrNull { it.number == number } ?: return)
         // If the place does not exist yet it reads the extra when it is created.
@@ -471,6 +460,7 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, back)
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
+        timerSheet = state?.getLong(STATE_TIMER_SHEET)?.takeIf { it > 0 }
         viewPager.setCurrentItem(tab.ordinal, false)
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
@@ -502,12 +492,15 @@ class MainActivity : AppCompatActivity() {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
-                if (!keyboardOpen) Dock(
-                    playback, route, tab, showMini = true,
-                    MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { timerSheetOpen = true }), ::showTab
-                )
                 val endsAt = playback.sleepEndsAt
-                if (timerSheetOpen && endsAt != null) TimerSheet(endsAt, ::cancelTimer) { timerSheetOpen = false }
+                // A logo that had to wait for Tor or the proxy is asked for again when the route changes.
+                if (!keyboardOpen) CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
+                    Dock(
+                        playback, route, tab, showMini = true,
+                        MiniActions(::openPlayer, { press(it, playback.station) }, ::dismissRadio, { timerSheet = endsAt }), ::showTab
+                    )
+                }
+                if (endsAt != null && endsAt == timerSheet) TimerSheet(endsAt, ::cancelTimer) { timerSheet = null }
             }
         }
     }
@@ -530,6 +523,7 @@ class MainActivity : AppCompatActivity() {
         outState.putInt(STATE_TAB, tab.ordinal)
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
+        outState.putLong(STATE_TIMER_SHEET, timerSheet ?: 0)
     }
 
     /** Show a section of the settings. */
@@ -610,7 +604,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun cancelTimer() {
-        timerSheetOpen = false
+        timerSheet = null
         tellRadio(RadioService.ACTION_CANCEL_SLEEP_TIMER)
         PreferencesHelper.setSleepTimerMinutes(this, 0)
         if (!PreferencesHelper.isToastMessagesDisabled(this)) {
@@ -690,9 +684,6 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
-        // Remove Tor state listener
-        TorManager.removeStateListener(torStateListener)
-
         // Unregister playback state receiver
         LocalBroadcastManager.getInstance(this).unregisterReceiver(playbackStateReceiver)
 
@@ -745,6 +736,7 @@ class MainActivity : AppCompatActivity() {
         private const val STATE_TAB = "shell_tab"
         private const val STATE_PLAYER = "shell_player"
         private const val STATE_ROUTE_SHEET = "shell_route_sheet"
+        private const val STATE_TIMER_SHEET = "shell_timer_sheet"
 
         // Stream error toast debounce to prevent spam
         private const val ERROR_TOAST_COOLDOWN_MS = 30_000L // 30 seconds

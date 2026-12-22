@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -70,6 +71,8 @@ fun RouteSheetView(
     onChange: () -> Unit, onDismiss: () -> Unit, asksFirst: Boolean = false, facts: TorFacts? = null
 ) {
     var asks by rememberSaveable { mutableStateOf(asksFirst) }
+    // Tor that is gone answers the question. It must not come back with the next Tor.
+    LaunchedEffect(state.tor, state.needsTor) { if (!state.needsTor || state.tor != TorState.CONNECTED) asks = false }
     if (asks && state.needsTor && state.tor == TorState.CONNECTED) {
         val question = state.stopQuestion(playing)
         RouteSheetFrame(question, onDismiss) {
