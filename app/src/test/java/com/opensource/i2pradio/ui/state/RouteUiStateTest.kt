@@ -155,6 +155,31 @@ class RouteUiStateTest {
         }
     }
 
+    /** Its rule came later. New stations follow the rule, so nothing may say that they choose. */
+    @Test
+    fun underARuleARecordingOnAnotherRouteIsNamedAndNoStationHasItsOwnRoute() {
+        val ways = listOf(TOR, I2P, PROXY, DIRECT)
+        val own = listOf(R.string.route_own, R.string.route_others_own)
+        for (rule in AppRule.entries - AppRule.NONE) for (tor in TorState.entries) for (doing in Doing.entries) {
+            for (way in ways) for (recording in ways + null) for (browsing in listOf(true, false)) {
+                val what = "$rule $tor $doing $way, recording $recording"
+                val strip = state(rule, tor == TorState.CONNECTED, RouteNow("S", way, doing), tor).copy(recording = recording).strip(browsing)
+                assertTrue("$what: $strip", strip.title.id !in own && strip.detail?.id !in own)
+            }
+        }
+        val silent = state(AppRule.TOR, torUp = true).copy(recording = I2P).strip()
+        assertEquals(StripLook.QUIET, silent.look)
+        assertEquals(R.string.route_recording_on, silent.title.id)
+        assertEquals(I2P.sign, silent.sign)
+        val playing = state(AppRule.TOR, torUp = true, RouteNow("S", TOR, Doing.PLAYING)).copy(recording = PROXY).strip()
+        assertEquals(StripLook.QUIET, playing.look)
+        assertEquals(R.string.route_now_tor, playing.title.id)
+        assertEquals(R.string.route_recording_on, playing.detail?.id)
+        val proxied = state(AppRule.PROXY, torUp = true, RouteNow("S", PROXY, Doing.PLAYING)).copy(recording = TOR).strip()
+        assertEquals(R.string.route_now_proxy, proxied.title.id)
+        assertEquals(R.string.route_recording_on, proxied.detail?.id)
+    }
+
     @Test
     fun aRecordingOnTheRouteOfTheRuleChangesNothing() {
         val now = RouteNow("S", TOR, Doing.PLAYING)

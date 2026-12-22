@@ -67,7 +67,9 @@ class RadioStates private constructor(private val context: Context) {
         var asked = false
 
         fun update() {
-            if (!asked && last.phase != Phase.NOTHING && last.phase != Phase.STOPPED) return
+            // A recording can go on while the player is stopped.
+            val idle = last.recording == null && (last.phase == Phase.NOTHING || last.phase == Phase.STOPPED)
+            if (!asked && !idle) return
             last = last.after(service?.read(), station)
             trySend(last)
         }

@@ -279,14 +279,68 @@ class RadioStatesTest {
             assertEquals(own.id, end.lastRecording?.id)
             assertNull(end.lastRecording?.error)
             assertTrue(end.lastRecording!!.files.isNotEmpty() && end.lastRecording!!.lengthMillis > length)
-            end.lastRecording!!.files.forEach { saved ->
-                val name = saved.path.substringAfterLast('/')
-                val deleted = context.contentResolver.delete(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.MediaColumns.DISPLAY_NAME} = ?", arrayOf(name)
-                )
-                assertEquals(saved.path, 1, deleted)
-            }
+            delete(end.lastRecording!!)
             log.cancel()
+        }
+    }
+
+    private fun delete(recording: RecordingEnd) = recording.files.forEach { saved ->
+        val name = saved.path.substringAfterLast('/')
+        val deleted = context.contentResolver.delete(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, "${MediaStore.MediaColumns.DISPLAY_NAME} = ?", arrayOf(name)
+        )
+        assertEquals(saved.path, 1, deleted)
+    }
+
+    /** The rule came after a direct recording, so the strip must not be green for a moment either. */
+    @Test
+    fun aRecordingWithoutAPlayerIsNeverForgottenAfterAWhileAway() = runBlocking(Dispatchers.Default) {
+        // Stopping it first makes TorManager look at the port again.
+        tor(running = false)
+        tor(running = true)
+        PreferencesHelper.setAutoReconnectEnabled(context, false)
+        val across = PreferencesHelper.isRecordAcrossStationsEnabled(context)
+        PreferencesHelper.setRecordAcrossStations(context, true)
+        try {
+            LocalServer.status(404).use { gone ->
+                val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
+                send(PlayIntentFactory.play(context, station))
+                states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+                val before = states.playback.value.lastRecording?.id
+                send(
+                    Intent(context, RadioService::class.java).setAction(RadioService.ACTION_START_RECORDING)
+                        .putExtra(PlayIntentFactory.STATION_NAME, "Recording test")
+                )
+                states.playback.wait("Recording") { it.recording?.phase == RecordingPhase.RECORDING }
+                // A station that failed and is edited then leaves the player stopped, and the recording goes on.
+                val failing = station.copy(id = 4712, name = "Gone", streamUrl = "${gone.url}/live.wav")
+                PreferencesHelper.saveCurrentStation(context, failing)
+                send(PlayIntentFactory.play(context, failing))
+                states.playback.wait("Failed") { it.phase == Phase.FAILED }
+                send(PlayIntentFactory.stationEdited(context, failing.copy(streamUrl = "${gone.url}/other.wav")))
+                states.playback.wait("Stopped") { it.phase == Phase.STOPPED && it.recording != null }
+                PreferencesHelper.setForceTorAll(context, true)
+                val ruled = states.route.wait("The rule") { it.rule == AppRule.TOR && it.directory == Way.TOR }
+                assertEquals(R.string.route_recording_direct, ruled.strip().title.id)
+                log.cancel()
+
+                // Twice: the route goes on for a while, and only then the playback that it collects.
+                leaveTheApp()
+                leaveTheApp()
+                val strips = mutableListOf<RouteStrip>()
+                val watch = launch(Dispatchers.Main.immediate) { states.route.collect { strips += it.strip() } }
+                val seen = comeBack()
+                watch.cancel()
+                assertTrue("$seen", seen.isNotEmpty() && seen.all { it.phase == Phase.STOPPED && it.recording?.way == Way.DIRECT })
+                assertTrue("$strips", strips.isNotEmpty() && strips.all { it.title.id == R.string.route_recording_direct })
+
+                val end = launch(Dispatchers.Main.immediate) { states.playback.collect {} }
+                send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP_RECORDING))
+                delete(states.playback.wait("Saved") { it.lastRecording != null && it.lastRecording?.id != before }.lastRecording!!)
+                end.cancel()
+            }
+        } finally {
+            PreferencesHelper.setRecordAcrossStations(context, across)
         }
     }
 

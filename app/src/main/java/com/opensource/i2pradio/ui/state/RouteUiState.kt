@@ -167,11 +167,16 @@ data class RouteUiState(
         val ruled = rule != AppRule.NONE && listOfNotNull(playing?.way, recording).all(rule::covers)
         if (ruled) return ruleStrip()
 
+        // Under a rule new streams do not choose their own route. Then only what differs is named.
+        val apart = recording?.takeUnless { rule == AppRule.NONE || rule.covers(it) }?.let { Say(R.string.route_recording_on) }
         if (playing != null) {
-            val others = exposed ?: Say(R.string.route_others_own)
+            val others = exposed ?: apart ?: if (rule == AppRule.NONE) Say(R.string.route_others_own) else null
             return when (playing.way) {
                 Way.TOR, Way.I2P -> RouteStrip(StripLook.QUIET, playing.way.sign, nowPlaying(playing), others, signHides = true)
-                Way.PROXY -> RouteStrip(StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing), exposed ?: Say(R.string.route_proxy_detail))
+                Way.PROXY -> RouteStrip(
+                    StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing),
+                    exposed ?: apart ?: Say(R.string.route_proxy_detail)
+                )
                 else -> RouteStrip(
                     StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_direct),
                     searches ?: Say(R.string.route_direct_detail, playing.station)
@@ -180,6 +185,10 @@ data class RouteUiState(
         }
         if (recording == Way.DIRECT) return RouteStrip(
             StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_recording_direct), Say(R.string.route_nothing_playing)
+        )
+        // "Everything through Tor" would be false, and so would "Each station uses its own route".
+        if (rule != AppRule.NONE && recording != null) return RouteStrip(
+            StripLook.QUIET, recording.sign, Say(R.string.route_recording_on), Say(R.string.route_nothing_playing)
         )
         // Without a rule Tor stations then try the usual port of any Tor app.
         if (tor == TorState.ERROR && inputs.torIntegrationEnabled) return RouteStrip(

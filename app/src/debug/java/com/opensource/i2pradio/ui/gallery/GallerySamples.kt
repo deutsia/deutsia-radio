@@ -67,7 +67,9 @@ val recordingSamples: List<Triple<String, RouteUiState, Boolean>> = listOf(
     Triple("The rule came later than the recording", rule(ForceFlags(torAll = true)).copy(now = throughTor.now, recording = Way.DIRECT), false),
     Triple("Nothing plays, a recording runs directly", ownRoutes.copy(recording = Way.DIRECT), false),
     Triple("Blocked, while a recording runs directly", torMissing.copy(recording = Way.DIRECT), false),
-    Triple("Blocked, while an I2P station is recorded", torMissing.copy(recording = Way.I2P), false)
+    Triple("Blocked, while an I2P station is recorded", torMissing.copy(recording = Way.I2P), false),
+    Triple("The rule Tor came later than an I2P recording", rule(ForceFlags(torAll = true)).copy(now = throughTor.now, recording = Way.I2P), false),
+    Triple("The same, nothing plays", rule(ForceFlags(torAll = true)).copy(recording = Way.I2P), false)
 )
 
 private fun refused(why: BlockReason) = RouteNow("Low Tide Radio", Way.BLOCKED, Doing.REFUSED, why)
