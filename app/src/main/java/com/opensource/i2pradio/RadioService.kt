@@ -217,7 +217,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var currentStationName: String = "Unknown Station"
     // Id of the station currently playing, used to find neighbours in the
     // custom-order queue for skip next/previous. -1 when the station isn't
-    // from the library (e.g. played from Browse), which disables skipping.
+    // from the library (e.g. played from Browse without being saved), which
+    // disables skipping.
     @Volatile private var currentStationId: Long = -1L
     private val radioRepository by lazy { RadioRepository(this) }
     private var recordingCall: Call? = null

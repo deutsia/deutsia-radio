@@ -22,6 +22,11 @@ All notable changes to deutsia radio will be documented in this file.
 - **Radio Browser outages**: When the station directory is down or sends an error page, Browse says in your language that stations could not be loaded, instead of "No Stations Found" or a technical message
 - **Browse search field**: It stays visible and usable while results load. A slow answer to an earlier Tor or I2P list no longer replaces the results of a newer search
 - **Custom proxy login for searches**: Searches use the login type you set, so Digest works, also with a proxy that offers Basic as well, and SOCKS5 logins work too. If your proxy only accepts Basic, choose Basic: searches used to send it whatever was set. The proxy test in Settings uses the same code
+- **Last choice wins**: A station whose playlist answers slowly no longer starts after you pressed stop or pause, or chose another station. The previous station falls silent as soon as you choose a new one
+- **Resuming stations with their own proxy**: The mini player and Now Playing use the station's proxy type, login and timeout again, and the new settings after you edit a station
+- **Saved stations in Browse**: Next and previous work, and the proxy you set for the station is used
+- **Record all stations**: A slow station change can no longer pair one station's stream with the proxy of another
+- **Sleep timer crash**: The app no longer crashes when the timer ends in the background after playback was already stopped
 
 ## [1.8.1]
 
