@@ -95,6 +95,7 @@ class SettingsFragment : Fragment() {
     private var i2pStationsDescription: TextView? = null
     private var torStationsDescription: TextView? = null
     private lateinit var repository: RadioRepository
+    private var isResettingEncryptionSwitch = false
 
     // Custom Proxy UI elements
     private var enableCustomProxySwitch: MaterialSwitch? = null
@@ -2771,6 +2772,9 @@ class SettingsFragment : Fragment() {
         updateDatabaseEncryptionSwitchState()
 
         databaseEncryptionSwitch?.setOnCheckedChangeListener { switch, isChecked ->
+            // Otherwise a cancelled prompt would open the opposite one
+            if (isResettingEncryptionSwitch) return@setOnCheckedChangeListener
+
             // Prevent toggling during processing
             switch.isEnabled = false
 
@@ -3215,7 +3219,9 @@ class SettingsFragment : Fragment() {
     }
 
     private fun resetEncryptionSwitch(switch: MaterialSwitch, isChecked: Boolean) {
+        isResettingEncryptionSwitch = true
         switch.isChecked = isChecked
+        isResettingEncryptionSwitch = false
         switch.isEnabled = true
     }
 
