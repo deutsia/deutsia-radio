@@ -585,7 +585,7 @@
     <string name="recording_error_proxy_blocked">Registrazione bloccata: il proxy richiesto (Tor/personalizzato) non è disponibile</string>
     <string name="recording_error_already_running">Una registrazione è già in corso</string>
     <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
-    <string name="schedule_encrypted_library_note">La tua libreria è crittografata con la tua password. Le registrazioni programmate devono partire senza di essa, quindi l\'indirizzo e le credenziali del proxy di ogni stazione programmata vengono salvati anche fuori dalla libreria, crittografati con una chiave di questo dispositivo.</string>
+    <string name="schedule_encrypted_library_note">La tua libreria è crittografata con la tua password. Le registrazioni programmate devono partire senza di essa, quindi il nome, l\'indirizzo e le impostazioni del proxy (con le credenziali) di ogni stazione programmata e gli orari di registrazione vengono salvati anche fuori dalla libreria, crittografati con una chiave di questo dispositivo.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizzato non configurato</string>

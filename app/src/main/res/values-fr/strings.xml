@@ -585,7 +585,7 @@
     <string name="recording_error_proxy_blocked">Enregistrement bloqué : le proxy requis (Tor/personnalisé) n\'est pas disponible</string>
     <string name="recording_error_already_running">Un enregistrement est déjà en cours</string>
     <string name="recording_error_nothing_recorded">Rien n\'a été enregistré</string>
-    <string name="schedule_encrypted_library_note">Votre bibliothèque est chiffrée avec votre mot de passe. Les enregistrements programmés doivent démarrer sans lui. L\'adresse et les identifiants de proxy de chaque station programmée sont donc aussi stockés hors de la bibliothèque, chiffrés avec une clé de cet appareil.</string>
+    <string name="schedule_encrypted_library_note">Votre bibliothèque est chiffrée avec votre mot de passe. Les enregistrements programmés doivent démarrer sans lui. Le nom, l\'adresse et les paramètres de proxy (avec les identifiants) de chaque station programmée ainsi que les horaires d\'enregistrement sont donc aussi stockés hors de la bibliothèque, chiffrés avec une clé de cet appareil.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personnalisé non configuré</string>

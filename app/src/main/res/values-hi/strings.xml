@@ -585,7 +585,7 @@
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
     <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
     <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
-    <string name="schedule_encrypted_library_note">आपकी लाइब्रेरी आपके पासवर्ड से एन्क्रिप्टेड है। शेड्यूल की गई रिकॉर्डिंग को उसके बिना शुरू होना होता है, इसलिए हर शेड्यूल किए गए स्टेशन का पता और प्रॉक्सी लॉगिन लाइब्रेरी के बाहर भी सहेजा जाता है, इस डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+    <string name="schedule_encrypted_library_note">आपकी लाइब्रेरी आपके पासवर्ड से एन्क्रिप्टेड है। शेड्यूल की गई रिकॉर्डिंग को उसके बिना शुरू होना होता है, इसलिए हर शेड्यूल किए गए स्टेशन का नाम, पता और प्रॉक्सी सेटिंग (लॉगिन सहित) और रिकॉर्डिंग के समय लाइब्रेरी के बाहर भी सहेजे जाते हैं, इस डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
 
     
     <string name="custom_proxy_not_configured_notification">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है</string>

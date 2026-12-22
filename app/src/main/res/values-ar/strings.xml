@@ -585,7 +585,7 @@
     <string name="recording_error_proxy_blocked">تم حظر التسجيل: البروكسي المطلوب (Tor/مخصص) غير متاح</string>
     <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
     <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
-    <string name="schedule_encrypted_library_note">مكتبتك مشفرة بكلمة مرورك. يجب أن تبدأ التسجيلات المجدولة بدونها، لذلك يُحفظ عنوان كل محطة مجدولة وبيانات دخول الوكيل الخاصة بها خارج المكتبة أيضًا، مشفرة بمفتاح من هذا الجهاز.</string>
+    <string name="schedule_encrypted_library_note">مكتبتك مشفرة بكلمة مرورك. يجب أن تبدأ التسجيلات المجدولة بدونها، لذلك يُحفظ اسم كل محطة مجدولة وعنوانها وإعدادات الوكيل الخاصة بها (مع بيانات الدخول) وأوقات التسجيل خارج المكتبة أيضًا، مشفرة بمفتاح من هذا الجهاز.</string>
 
     
     <string name="custom_proxy_not_configured_notification">البروكسي المخصص غير مهيأ</string>

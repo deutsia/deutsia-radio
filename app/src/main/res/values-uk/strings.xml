@@ -586,7 +586,7 @@
     <string name="recording_error_proxy_blocked">Запис заблоковано: потрібний проксі (Tor/користувацький) недоступний</string>
     <string name="recording_error_already_running">Запис уже триває</string>
     <string name="recording_error_nothing_recorded">Нічого не записано</string>
-    <string name="schedule_encrypted_library_note">Ваша бібліотека зашифрована вашим паролем. Заплановані записи мають починатися без нього, тому адреса та дані входу до проксі кожної запланованої станції зберігаються також поза бібліотекою й зашифровані ключем цього пристрою.</string>
+    <string name="schedule_encrypted_library_note">Ваша бібліотека зашифрована вашим паролем. Заплановані записи мають починатися без нього, тому назва, адреса й налаштування проксі (з даними входу) кожної запланованої станції, а також час запису зберігаються ще й поза бібліотекою, зашифровані ключем цього пристрою.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Користувацький проксі не налаштовано</string>
