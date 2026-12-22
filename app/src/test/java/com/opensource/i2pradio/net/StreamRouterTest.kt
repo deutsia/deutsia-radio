@@ -239,6 +239,19 @@ class StreamRouterTest {
         )
     }
 
+    // ---- Pinning a station to its network ----
+
+    @Test
+    fun `hidden service station without a proxy type is pinned to its network`() {
+        val none = ProxyType.NONE
+        assertEquals(ProxyType.TOR to ProxySettings(), StreamRouter.pinToNetwork(none, station, "http://A.onion./x.pls"))
+        assertEquals(ProxyType.I2P to ProxySettings(), StreamRouter.pinToNetwork(none, station, "http://a.i2p/x.pls"))
+        assertEquals(none to station, StreamRouter.pinToNetwork(none, station, clearnet))
+        for (type in listOf(ProxyType.TOR, ProxyType.I2P, ProxyType.CUSTOM)) {
+            assertEquals(type to station, StreamRouter.pinToNetwork(type, station, "http://a.onion/x.pls"))
+        }
+    }
+
     // ---- Host matching ----
 
     @Test

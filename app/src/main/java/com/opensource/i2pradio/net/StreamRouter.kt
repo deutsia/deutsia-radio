@@ -110,6 +110,30 @@ object StreamRouter {
         }
     }
 
+    /**
+     * The proxy type and settings a station keeps for everything it leads to.
+     *
+     * A hidden service station saved with type NONE is known as one only by its
+     * URL. A playlist it serves can name an ordinary host, and asking [decide]
+     * about that host alone would connect directly and reveal the listener.
+     * Call this with the station's own URL, before resolving it.
+     */
+    fun pinToNetwork(
+        stationType: ProxyType,
+        stationProxy: ProxySettings,
+        stationUrl: String
+    ): Pair<ProxyType, ProxySettings> {
+        val host = hostOf(stationUrl)
+        val network = when {
+            stationType != ProxyType.NONE -> return stationType to stationProxy
+            isOnionHost(host) -> ProxyType.TOR
+            isI2PHost(host) -> ProxyType.I2P
+            else -> return stationType to stationProxy
+        }
+        // Type NONE: whatever proxy address is stored was not chosen for this network.
+        return network to ProxySettings()
+    }
+
     private fun connectedTor(tor: TorSnapshot): StreamRoute =
         if (tor.connected && isUsable(tor.host, tor.port)) {
             StreamRoute.Proxied(

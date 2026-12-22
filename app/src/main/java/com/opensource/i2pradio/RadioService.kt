@@ -467,19 +467,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     when (intent?.action) {
         ACTION_PLAY -> {
             val streamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
-            val proxyHost = intent.getStringExtra("proxy_host") ?: ""
-            val proxyPort = intent.getIntExtra("proxy_port", 4444)
-            val proxyTypeStr = intent.getStringExtra("proxy_type") ?: ProxyType.NONE.name
-            val proxyType = ProxyType.fromString(proxyTypeStr)
+            // Pinned here, so that reconnects and recordings keep the station's
+            // network after currentStreamUrl became the resolved URL.
+            val (proxyType, stationProxy) = stationRouteFrom(intent, streamUrl)
             val stationName = intent.getStringExtra("station_name") ?: "Unknown Station"
             val coverArtUri = intent.getStringExtra("cover_art_uri")
 
-            // Custom proxy fields
-            val customProxyProtocol = intent.getStringExtra("custom_proxy_protocol") ?: "HTTP"
-            val proxyUsername = intent.getStringExtra("proxy_username") ?: ""
-            val proxyPassword = intent.getStringExtra("proxy_password") ?: ""
-            val proxyAuthType = intent.getStringExtra("proxy_auth_type") ?: "NONE"
-            val proxyConnectionTimeout = intent.getIntExtra("proxy_connection_timeout", 30)
             // Hints from the station catalog. These are authoritative
             // signals from Radio Browser used to pick the media source
             // type and recording extension before we've seen any traffic.
@@ -487,14 +480,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val codecHint = intent.getStringExtra("codec_hint") ?: ""
 
             currentStreamUrl = streamUrl
-            currentProxyHost = proxyHost
-            currentProxyPort = proxyPort
+            currentProxyHost = stationProxy.host
+            currentProxyPort = stationProxy.port
             currentProxyType = proxyType
-            currentCustomProxyProtocol = customProxyProtocol
-            currentProxyUsername = proxyUsername
-            currentProxyPassword = proxyPassword
-            currentProxyAuthType = proxyAuthType
-            currentProxyConnectionTimeout = proxyConnectionTimeout
+            currentCustomProxyProtocol = stationProxy.protocol
+            currentProxyUsername = stationProxy.username
+            currentProxyPassword = stationProxy.password
+            currentProxyAuthType = stationProxy.authType
+            currentProxyConnectionTimeout = stationProxy.connectionTimeoutSeconds
             currentHlsHint = hlsHint
             currentCodecHint = codecHint
             currentStationName = stationName
@@ -517,12 +510,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 return START_STICKY
             }
 
-            startPlayAfterResolve(
-                streamUrl, proxyHost, proxyPort, proxyType,
-                customProxyProtocol, proxyUsername, proxyPassword,
-                proxyAuthType, proxyConnectionTimeout,
-                hlsHint, codecHint
-            )
+            startPlayAfterResolve(streamUrl, proxyType, stationProxy, hlsHint, codecHint)
         }
         ACTION_PAUSE -> {
             pauseOrStopForLive()
@@ -552,17 +540,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         ACTION_SWITCH_RECORDING_STREAM -> {
             val newStreamUrl = intent.getStringExtra("stream_url") ?: return START_NOT_STICKY
-            val newProxy = ProxySettings(
-                host = intent.getStringExtra("proxy_host") ?: "",
-                port = intent.getIntExtra("proxy_port", 4444),
-                protocol = intent.getStringExtra("custom_proxy_protocol") ?: "HTTP",
-                username = intent.getStringExtra("proxy_username") ?: "",
-                password = intent.getStringExtra("proxy_password") ?: "",
-                authType = intent.getStringExtra("proxy_auth_type") ?: "NONE",
-                connectionTimeoutSeconds = intent.getIntExtra("proxy_connection_timeout", 30)
-            )
-            val newProxyTypeStr = intent.getStringExtra("proxy_type") ?: ProxyType.NONE.name
-            val newProxyType = ProxyType.fromString(newProxyTypeStr)
+            val (newProxyType, newProxy) = stationRouteFrom(intent, newStreamUrl)
             val newStationName = intent.getStringExtra("station_name") ?: "Unknown Station"
             val newHlsHint = intent.getBooleanExtra("hls_hint", false)
             val newCodecHint = intent.getStringExtra("codec_hint") ?: ""
@@ -591,6 +569,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
     return START_STICKY
 }
+
+    /** The station's proxy type and settings, see [StreamRouter.pinToNetwork]. */
+    private fun stationRouteFrom(intent: Intent, stationUrl: String): Pair<ProxyType, ProxySettings> =
+        StreamRouter.pinToNetwork(
+            ProxyType.fromString(intent.getStringExtra("proxy_type") ?: ProxyType.NONE.name),
+            ProxySettings(
+                host = intent.getStringExtra("proxy_host") ?: "",
+                port = intent.getIntExtra("proxy_port", 4444),
+                protocol = intent.getStringExtra("custom_proxy_protocol") ?: "HTTP",
+                username = intent.getStringExtra("proxy_username") ?: "",
+                password = intent.getStringExtra("proxy_password") ?: "",
+                authType = intent.getStringExtra("proxy_auth_type") ?: "NONE",
+                connectionTimeoutSeconds = intent.getIntExtra("proxy_connection_timeout", 30)
+            ),
+            stationUrl
+        )
 
     private fun setSleepTimer(minutes: Int) {
         cancelSleepTimer(broadcastChange = false)
@@ -1671,22 +1665,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     private fun startPlayAfterResolve(
         streamUrl: String,
-        proxyHost: String,
-        proxyPort: Int,
         proxyType: ProxyType,
-        customProxyProtocol: String,
-        proxyUsername: String,
-        proxyPassword: String,
-        proxyAuthType: String,
-        proxyConnectionTimeout: Int,
+        stationProxy: ProxySettings,
         hlsHint: Boolean,
         codecHint: String
     ) {
         serviceScope.launch(Dispatchers.IO) {
-            val stationProxy = ProxySettings(
-                proxyHost, proxyPort, customProxyProtocol,
-                proxyUsername, proxyPassword, proxyAuthType, proxyConnectionTimeout
-            )
             val resolution = resolveStreamUrlBlocking(
                 streamUrl, proxyType, stationProxy, hlsHint, codecHint
             )
@@ -1726,9 +1710,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     currentHlsHint = true
                 }
                 playStream(
-                    resolved, proxyHost, proxyPort, proxyType,
-                    customProxyProtocol, proxyUsername, proxyPassword,
-                    proxyAuthType, proxyConnectionTimeout, effectiveHlsHint, codecHint
+                    resolved, stationProxy.host, stationProxy.port, proxyType,
+                    stationProxy.protocol, stationProxy.username, stationProxy.password,
+                    stationProxy.authType, stationProxy.connectionTimeoutSeconds, effectiveHlsHint, codecHint
                 )
             }
         }
@@ -2087,16 +2071,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             isStartingNewStream.set(false)  // Reset flag on exception
             // Broadcast failure to UI
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        failBeforeStart(errorType, notificationText)
-    }
-
-    /**
-     * Report a station that could not be started. Also releases the old player:
-     * otherwise the previous station keeps playing under the new station's name.
-     */
-    private fun failBeforeStart(errorType: String, notificationText: Int) {
-        isStartingNewStream.set(false)
-        stopStream()
             scheduleReconnect()
         }
     }
@@ -2113,6 +2087,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             BlockReason.MALFORMED_URL ->
                 ERROR_TYPE_STREAM_FAILED to R.string.error_stream_failed
         }
+        failBeforeStart(errorType, notificationText)
+    }
+
+    /**
+     * Report a station that could not be started. Also releases the old player:
+     * otherwise the previous station keeps playing under the new station's name.
+     */
+    private fun failBeforeStart(errorType: String, notificationText: Int) {
+        isStartingNewStream.set(false)
+        stopStream()
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(errorType)
