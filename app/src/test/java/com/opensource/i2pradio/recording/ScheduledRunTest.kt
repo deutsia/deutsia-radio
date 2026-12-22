@@ -42,6 +42,7 @@ class ScheduledRunTest {
         var isComplete = false
         val sessions = mutableListOf<RecordingSession>()
         var torStarts = 0
+        var isProxyThere = true
         val progress = mutableListOf<Long>()
 
         override fun now() = scope.currentTime
@@ -71,6 +72,7 @@ class ScheduledRunTest {
         private fun files(heard: Boolean) =
             if (heard) listOf(SavedRecording("Music/${sessions.size}.mp3", 5000)) else emptyList()
 
+        override suspend fun answers(route: StreamRoute.Proxied) = isProxyThere
         override fun startTor() { torStarts++ }
         override fun onChange() = Unit
         override fun onProgress(recordedMillis: Long) { progress += recordedMillis }
@@ -185,6 +187,22 @@ class ScheduledRunTest {
         val end = result.await()
         assertEquals(RunState.PARTLY to RunReason.NO_CONNECTION, end.state to end.reason)
         assertEquals(attempts + 1, tools.sessions.size)
+    }
+
+    /** The station's own Tor or I2P: no rule blocks it, but nothing listens there. */
+    @Test
+    fun aProxyThatIsDownIsNotTheStationsFault() = runTest {
+        val tools = FakeTools(this).apply {
+            route = tor.copy(source = SettingsSource.DEFAULT)
+            failure = RecordingError(R.string.recording_error_connection_refused)
+            isProxyThere = false
+        }
+        val run = run(tools)
+        val result = async { run.run() }
+        advanceTimeBy(10 * minute)
+        assertEquals(RunPhase.WAITING_FOR_ROUTE, run.phase)
+        assertEquals(RunReason.BLOCKED, result.await().reason)
+        assertTrue(tools.torStarts > 10)
     }
 
     @Test

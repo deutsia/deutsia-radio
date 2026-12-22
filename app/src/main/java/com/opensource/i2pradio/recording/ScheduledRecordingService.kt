@@ -26,6 +26,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import java.net.InetSocketAddress
+import java.net.Socket
 import kotlin.coroutines.resume
 
 /**
@@ -195,6 +197,15 @@ class ScheduledRecordingService : Service() {
         override suspend fun decideRoute(source: RecordingSource): StreamRoute =
             withContext(Dispatchers.IO) { engine.decideRoute(source) }
 
+        override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) {
+            try {
+                Socket().use { it.connect(InetSocketAddress(route.proxy.host, route.proxy.port), PROXY_TIMEOUT_MILLIS) }
+                true
+            } catch (e: Exception) {
+                false
+            }
+        }
+
         override suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult {
             val store = withContext(Dispatchers.IO) { WatchedStore(RecordingStorage(this@ScheduledRecordingService), onAudio) }
             return suspendCancellableCoroutine { waiting ->
@@ -240,6 +251,7 @@ class ScheduledRecordingService : Service() {
         /** Time to finish the files after the end. */
         private const val CLOSING_MILLIS = 60_000L
         private const val MAX_RETRY_MILLIS = 30_000L
+        private const val PROXY_TIMEOUT_MILLIS = 3000
         private const val STARTING_MILLIS = 20_000L
 
         private val _running = MutableStateFlow<Map<Long, RunStatus>>(emptyMap())

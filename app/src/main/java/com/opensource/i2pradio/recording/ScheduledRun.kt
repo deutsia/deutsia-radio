@@ -51,6 +51,8 @@ internal class ScheduledRun(
         /** Goes on evenly, for lengths. */
         fun elapsed(): Long
         suspend fun decideRoute(source: RecordingSource): StreamRoute
+        /** Whether the proxy of [route] accepts connections. Asks only the proxy itself. */
+        suspend fun answers(route: StreamRoute.Proxied): Boolean
         /** Returns when the files are finished. [onAudio] is called on any thread. */
         suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult
         fun startTor()
@@ -169,7 +171,7 @@ internal class ScheduledRun(
                     sleep(STORAGE_WAIT_MILLIS)
                 }
                 else -> {
-                    lost(RunReason.NO_CONNECTION, RunPhase.WAITING_FOR_STATION)
+                    lostConnection(route)
                     sleep((FIRST_WAIT_MILLIS shl (failures - 1).coerceIn(0, 4)).coerceAtMost(MAX_WAIT_MILLIS))
                 }
             }
@@ -208,7 +210,7 @@ internal class ScheduledRun(
                 if (route is StreamRoute.Blocked) {
                     lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
                 } else if (phase != RunPhase.CONNECTING || tools.elapsed() - lostAt > Coverage.MAX_SILENCE_MILLIS) {
-                    lost(RunReason.NO_CONNECTION, RunPhase.WAITING_FOR_STATION)
+                    lostConnection(route)
                 }
             }
             if (isHeard && reportedAt.let { it == null || tools.elapsed() - it >= REPORT_MILLIS }) {
@@ -216,6 +218,15 @@ internal class ScheduledRun(
                 // Never 0, which means that there is nothing.
                 tools.onProgress(recordedMillis.coerceAtLeast(1))
             }
+        }
+    }
+
+    /** Tor, I2P or a proxy that should be there by itself may be the one that does not answer. */
+    private suspend fun lostConnection(route: StreamRoute) {
+        if (route is StreamRoute.Proxied && !tools.answers(route)) {
+            lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+        } else {
+            lost(RunReason.NO_CONNECTION, RunPhase.WAITING_FOR_STATION)
         }
     }
 
