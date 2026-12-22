@@ -29,12 +29,18 @@ class TorService : Service() {
         const val ACTION_START = "com.opensource.i2pradio.tor.START"
         const val ACTION_STOP = "com.opensource.i2pradio.tor.STOP"
 
+        private const val EXTRA_OPEN_INVIZIBLE = "open_invizible"
+
         /**
          * Start the Tor service.
+         *
+         * @param openInviZible Whether InviZible's own screen may come up. Only true
+         *        when the user just tapped something, see [TorManager.start].
          */
-        fun start(context: Context) {
+        fun start(context: Context, openInviZible: Boolean = false) {
             val intent = Intent(context, TorService::class.java).apply {
                 action = ACTION_START
+                putExtra(EXTRA_OPEN_INVIZIBLE, openInviZible)
             }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.startForegroundService(intent)
@@ -79,7 +85,7 @@ class TorService : Service() {
             ACTION_START -> {
                 Log.d(TAG, "Starting Tor service...")
                 startForeground(NOTIFICATION_ID, createNotification(TorManager.TorState.STARTING))
-                TorManager.start(this) { success ->
+                TorManager.start(this, intent.getBooleanExtra(EXTRA_OPEN_INVIZIBLE, false)) { success ->
                     if (!success) {
                         Log.e(TAG, "Failed to start Tor: ${TorManager.errorMessage}")
                     }

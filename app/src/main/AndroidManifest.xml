@@ -15,6 +15,13 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
+    <!-- Without this, Android 11+ reports InviZible as not installed. -->
+    <queries>
+        <package android:name="pan.alexander.tordnscrypt.gp" />
+        <package android:name="pan.alexander.tordnscrypt" />
+        <package android:name="pan.alexander.tordnscrypt.lite" />
+    </queries>
+
     <application
         android:name=".I2PRadioApplication"
         android:allowBackup="false"

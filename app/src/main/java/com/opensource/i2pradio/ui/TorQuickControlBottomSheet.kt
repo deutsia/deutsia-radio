@@ -367,7 +367,7 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
             TorManager.TorState.STOPPED, TorManager.TorState.ERROR -> {
                 // Enable Tor in preferences and start
                 PreferencesHelper.setEmbeddedTorEnabled(requireContext(), true)
-                TorService.start(requireContext())
+                TorService.start(requireContext(), openInviZible = true)
             }
             TorManager.TorState.CONNECTED -> {
                 // Disable Tor in preferences and stop

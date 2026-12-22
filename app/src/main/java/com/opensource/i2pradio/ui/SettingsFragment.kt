@@ -1018,7 +1018,7 @@ class SettingsFragment : Fragment() {
         torActionButton?.setOnClickListener {
             when (TorManager.state) {
                 TorManager.TorState.STOPPED, TorManager.TorState.ERROR -> {
-                    TorService.start(requireContext())
+                    TorService.start(requireContext(), openInviZible = true)
                 }
                 TorManager.TorState.CONNECTED -> {
                     TorService.stop(requireContext())
@@ -1089,7 +1089,8 @@ class SettingsFragment : Fragment() {
                 TorManager.initialize(requireContext())
                 // Auto-start Tor when enabled
                 if (PreferencesHelper.isAutoStartTorEnabled(requireContext())) {
-                    TorService.start(requireContext())
+                    // isPressed: only a tap may open InviZible, not a restored switch state
+                    TorService.start(requireContext(), openInviZible = switch.isPressed)
                 }
             } else {
                 // Stop Tor when disabled
