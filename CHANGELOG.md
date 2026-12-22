@@ -67,8 +67,13 @@ All notable changes to deutsia radio will be documented in this file.
 - **Recordings cut off by a crash or force stop**: They become visible when the app starts the next time. On Android 10 and later they stayed hidden, and the system deleted them after a week. Empty leftovers are removed
 - **Updates of an encrypted library**: Switching encryption on or off, or changing the password, no longer loses the version number of the library, which an update of the app needs
 
+### Added
+- **Scheduled recordings**: A station can be recorded at a set time, once or every week, also with the app closed, on a phone that sleeps, and after a restart of the phone. The recording is independent of what is playing. It keeps trying until its end if the station or the connection fails, and a notification says whether it was saved, is incomplete or was missed. The screens for it follow with the new design #485
+- **Scheduled recordings and Tor**: They use the route of their station and the Force rules at that moment. If Tor or the required proxy is missing, they ask InviZible to start Tor and wait, but never connect without it. Switching on a Force rule ends a connection that breaks it. Editing or deleting a station applies to its schedules at once
+- **New permissions**: Exact alarms, to start on time (Android 12 and later, you are asked for it), and starting after a restart of the phone
+
 ### Changed
-- **Library format**: The library gets room for scheduled recordings, which are not in the app's screens yet. All stations are kept, with and without encryption
+- **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
 
 ## [1.8.1]
 
