@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
  * The alarm of [RecordingScheduler], and everything after which Android has forgotten it or
  * it rings at the wrong time: the start of the phone, an update of the app, a change of the
  * clock, the time zone or the permission. Not exported. Android itself can still call it.
+ * Only switched on while something is planned.
  */
 class ScheduleReceiver : BroadcastReceiver() {
 
@@ -20,7 +21,11 @@ class ScheduleReceiver : BroadcastReceiver() {
         val result = goAsync()
         appScope.launch(Dispatchers.IO) {
             try {
-                RecordingScheduler.update(app, isAlarm = intent.action == ACTION_ALARM)
+                RecordingScheduler.update(
+                    app,
+                    isAlarm = intent.action == ACTION_ALARM || intent.action == ACTION_QUICK_RETRY,
+                    retries = intent.getIntExtra(EXTRA_RETRIES, 0)
+                )
             } finally {
                 result.finish()
             }
@@ -29,8 +34,14 @@ class ScheduleReceiver : BroadcastReceiver() {
 
     internal companion object {
         const val ACTION_ALARM = "com.opensource.i2pradio.recording.ALARM"
+        /** The alarm rang, but what is planned could not be read. */
+        const val ACTION_QUICK_RETRY = "com.opensource.i2pradio.recording.QUICK_RETRY"
+        const val ACTION_RETRY = "com.opensource.i2pradio.recording.RETRY"
+        const val EXTRA_RETRIES = "retries"
         private val ACTIONS = setOf(
             ACTION_ALARM,
+            ACTION_QUICK_RETRY,
+            ACTION_RETRY,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,
             Intent.ACTION_TIME_CHANGED,

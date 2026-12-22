@@ -50,11 +50,15 @@ internal class ScheduledRun(
         fun now(): Long
         /** Goes on evenly, for lengths. */
         fun elapsed(): Long
+        /** May be [OUT_OF_DATE]. */
         suspend fun decideRoute(source: RecordingSource): StreamRoute
         /** Whether the proxy of [route] accepts connections. Asks only the proxy itself. */
         suspend fun answers(route: StreamRoute.Proxied): Boolean
-        /** Returns when the files are finished. [onAudio] is called on any thread. */
-        suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult
+        /**
+         * Returns when the files are finished. The callbacks come on any thread.
+         * @param onRoute called before each request, with the way it goes
+         */
+        suspend fun record(session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult
         fun startTor()
         fun onChange()
         /** Called with the first audio and then now and then, for the case that the app is cut off. */
@@ -72,7 +76,10 @@ internal class ScheduledRun(
 
     private var source = source
     private var session: RecordingSession? = null
-    /** The network [session] was sent to. Null if it has just been told to find its way anew. */
+    /** The way of the last request of [session]. Null if it has just been told to find it anew. */
+    @Volatile
+    private var openRoute: StreamRoute? = null
+    /** Where the stream belongs now. Null if the station was just changed. */
     var network: ProxyType? = null
         private set(value) {
             if (field == value) return
@@ -116,14 +123,20 @@ internal class ScheduledRun(
         val reconnects = !source.station.connectsLike(this.source.station)
         this.source = source
         if (reconnects) {
-            session?.switchTo(source)
-            // The old audio says nothing about the new route.
-            lostAt = tools.elapsed()
+            reconnect(source)
             phase = RunPhase.CONNECTING
             network = null
             news.trySend(Unit)
             look()
         }
+    }
+
+    private fun reconnect(source: RecordingSource) {
+        // First, so that it can't hide the new one.
+        openRoute = null
+        session?.switchTo(source)
+        // The old audio says nothing about the new route.
+        lostAt = tools.elapsed()
     }
 
     suspend fun run(): ScheduleRun = coroutineScope {
@@ -143,15 +156,16 @@ internal class ScheduledRun(
             if (isEnded || source !== this.source) continue
             wakeTorFor(route)
             if (route is StreamRoute.Blocked) {
-                lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                lost(reasonOf(route), RunPhase.WAITING_FOR_ROUTE)
                 sleep(LOOK_MILLIS)
                 continue
             }
             if (phase == RunPhase.WAITING_FOR_ROUTE) phase = RunPhase.CONNECTING
             val heardBefore = coverage.lastAudio
             network = networkOf(route)
+            openRoute = null
             val session = RecordingSession(RecordingSession.newId(), stationName, source).also { session = it }
-            val result = tools.record(session, coverage::audio)
+            val result = tools.record(session, { openRoute = it }, coverage::audio)
             this.session = null
             files += result.files.map { it.path }
             if (isEnded) return
@@ -162,7 +176,7 @@ internal class ScheduledRun(
                 // It was a file, and that is complete.
                 error == null -> return end(RunReason.STREAM_ENDED)
                 error.messageId == R.string.recording_error_proxy_blocked -> {
-                    lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                    lost(reasonOf(openRoute), RunPhase.WAITING_FOR_ROUTE)
                     sleep(LOOK_MILLIS)
                 }
                 // Once it has audio, a session gives up for no other reason.
@@ -193,14 +207,13 @@ internal class ScheduledRun(
             if (isEnded) return
             val route = tools.decideRoute(source)
             if (isEnded) return
-            val required = networkOf(route)
-            if (session != null && network != null && required != network) {
+            val open = openRoute
+            if (session != null && open != null && !mayStayOpen(open, route)) {
                 // Force Tor, or another rule, was switched on or off. An open connection would
                 // go on the old way, so it is cut. The same file goes on if the format allows it.
-                session?.switchTo(source)
-                lostAt = tools.elapsed()
+                reconnect(source)
             }
-            network = required
+            network = networkOf(route)
             val isHeard = !coverage.isSilent && (coverage.lastAudio ?: 0) > lostAt
             if (isHeard) {
                 phase = RunPhase.RECORDING
@@ -208,7 +221,7 @@ internal class ScheduledRun(
                 // The session waits for its route by itself. See to it that Tor comes back.
                 wakeTorFor(route)
                 if (route is StreamRoute.Blocked) {
-                    lost(RunReason.BLOCKED, RunPhase.WAITING_FOR_ROUTE)
+                    lost(reasonOf(route), RunPhase.WAITING_FOR_ROUTE)
                 } else if (phase != RunPhase.CONNECTING || tools.elapsed() - lostAt > Coverage.MAX_SILENCE_MILLIS) {
                     lostConnection(route)
                 }
@@ -236,8 +249,11 @@ internal class ScheduledRun(
         lostAt = tools.elapsed()
     }
 
+    private fun reasonOf(blocked: StreamRoute?) =
+        if (blocked === OUT_OF_DATE) RunReason.OUT_OF_DATE else RunReason.BLOCKED
+
     /** Where a stream belongs, also while that can't be reached. */
-    private fun networkOf(route: StreamRoute): ProxyType = when (route) {
+    private fun networkOf(route: StreamRoute): ProxyType = if (route === OUT_OF_DATE) source.station.type else when (route) {
         StreamRoute.Direct -> ProxyType.NONE
         is StreamRoute.Proxied -> route.type
         is StreamRoute.Blocked -> when (route.reason) {
@@ -266,8 +282,7 @@ internal class ScheduledRun(
 
     private fun result(): ScheduleRun {
         val recorded = recordedMillis
-        val length = window.endMillis - window.startMillis
-        val isWhole = length - recorded <= minOf(TOLERANCE_MILLIS, length / 10)
+        val isWhole = window.endMillis - window.startMillis - recorded <= toleranceOf(window)
         val state = when {
             files.isEmpty() && (earlier?.recordedMillis ?: 0) == 0L -> RunState.MISSED
             isWhole -> RunState.SAVED
@@ -301,14 +316,34 @@ internal class ScheduledRun(
         }
 
         companion object {
-            /** A slow stream needs that long to fill the buffer of the file. */
+            /** The pieces of HLS and DASH can be long, and Tor can stall for a while. */
             const val MAX_SILENCE_MILLIS = 60_000L
         }
     }
 
     internal companion object {
-        /** What may be missing from a recording that counts as whole. */
-        const val TOLERANCE_MILLIS = 60_000L
+        /** The stored way to the station may be an old one. Recognized by being this very object. */
+        val OUT_OF_DATE = StreamRoute.Blocked(BlockReason.STATION_PROXY_INVALID)
+
+        /** Whether what was opened on the way [open] is still allowed, now that [required] is the way to take. */
+        fun mayStayOpen(open: StreamRoute, required: StreamRoute): Boolean = when (open) {
+            // Then there is no connection.
+            is StreamRoute.Blocked -> true
+            StreamRoute.Direct -> required == StreamRoute.Direct
+            is StreamRoute.Proxied -> when (required) {
+                StreamRoute.Direct -> false
+                // Tor has gone away, so nothing can come any more except through it.
+                is StreamRoute.Blocked ->
+                    required.reason == BlockReason.TOR_NOT_CONNECTED && open.source == SettingsSource.TOR_MANAGER
+                // Who chose the proxy and how long it may take to answer makes no difference.
+                is StreamRoute.Proxied -> open.type == required.type &&
+                    open.proxy.copy(connectionTimeoutSeconds = 0) == required.proxy.copy(connectionTimeoutSeconds = 0)
+            }
+        }
+
+        /** What may be missing from a recording that counts as whole. One that begins later is late. */
+        fun toleranceOf(window: RecordingWindow): Long = minOf(60_000L, (window.endMillis - window.startMillis) / 10)
+
         const val LOOK_MILLIS = 5_000L
         const val REPORT_MILLIS = 30_000L
         const val TOR_MILLIS = 60_000L

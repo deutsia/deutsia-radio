@@ -11,6 +11,8 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.tor.TorManager
@@ -45,6 +47,8 @@ class ScheduledRecordingService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val active = mutableMapOf<Long, Active>()
+    /** Those that ended since [check] began to look what is due. */
+    private val justEnded = mutableSetOf<Long>()
     private val checks = Channel<Unit>(Channel.CONFLATED)
     private val engine by lazy { RecordingEngine(this) }
     private val locks by lazy { ReconnectLocks(this, "deutsia:schedule") }
@@ -95,13 +99,16 @@ class ScheduledRecordingService : Service() {
     /** Compare what runs with what should. */
     private suspend fun check() {
         val startId = lastStartId
-        val due = withContext(Dispatchers.IO) { RecordingScheduler.due(this@ScheduledRecordingService) }
+        val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
+            ?.associateBy { it.scheduleId }
         // If it can't be read just now, what runs goes on.
-        if (due != null) {
-            val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
-                ?.associateBy { it.scheduleId }
-            if (snapshots != null) for ((id, active) in active.toMap()) follow(active, snapshots[id])
-            due.forEach { if (it.snapshot.scheduleId !in active) begin(it) }
+        if (snapshots != null) {
+            for ((id, active) in active.toMap()) follow(active, snapshots[id])
+            // Last, with nothing between the answer and its use: a recording that the user stops
+            // meanwhile must not begin again. Each end leads to another check.
+            justEnded.clear()
+            val due = withContext(Dispatchers.IO) { RecordingScheduler.due(this@ScheduledRecordingService) }.orEmpty()
+            due.filter { it.snapshot.scheduleId !in active && it.snapshot.scheduleId !in justEnded }.forEach(::begin)
         }
         if (active.isEmpty()) {
             locks.release()
@@ -141,7 +148,7 @@ class ScheduledRecordingService : Service() {
         val (snapshot, window, history) = due
         val id = snapshot.scheduleId
         val earlier = history.run?.takeIf { it.state == RunState.RUNNING && it.window == window }
-        val isLate = System.currentTimeMillis() - window.startMillis > ScheduledRun.TOLERANCE_MILLIS
+        val isLate = System.currentTimeMillis() - window.startMillis > ScheduledRun.toleranceOf(window)
         val run = ScheduledRun(
             window, snapshot.stationName, snapshot.toSource(), earlier,
             lateReason = when {
@@ -168,6 +175,7 @@ class ScheduledRecordingService : Service() {
 
     private suspend fun ended(id: Long, entry: Active, result: ScheduleRun) {
         active.remove(id)
+        justEnded += id
         publish()
         val notificationId = ScheduleNotifications.runningId(id)
         // Another recording takes over the foreground, or check() ends it.
@@ -194,8 +202,23 @@ class ScheduledRecordingService : Service() {
         override fun now() = System.currentTimeMillis()
         override fun elapsed() = SystemClock.elapsedRealtime()
 
-        override suspend fun decideRoute(source: RecordingSource): StreamRoute =
-            withContext(Dispatchers.IO) { engine.decideRoute(source) }
+        override suspend fun decideRoute(source: RecordingSource): StreamRoute = withContext(Dispatchers.IO) { decide(source) }
+
+        /** Blocks. For each request, because the station may be moved to Tor at any time. */
+        private fun decide(source: RecordingSource): StreamRoute {
+            val route = engine.decideRoute(source)
+            val isAsStored = when (route) {
+                StreamRoute.Direct -> true
+                is StreamRoute.Proxied -> route.type == ProxyType.CUSTOM && route.source == SettingsSource.STATION
+                is StreamRoute.Blocked -> false
+            }
+            if (!isAsStored) return route
+            val context = this@ScheduledRecordingService
+            if (!ScheduleCopyMark.get(context).awaitCurrent(COPY_MILLIS)) return ScheduledRun.OUT_OF_DATE
+            // The store may just have learned of a change, and check() has not come to it yet.
+            val stored = ScheduleStore.get(context).get(id)?.station
+            return if (stored == null || stored.connectsLike(source.station)) route else ScheduledRun.OUT_OF_DATE
+        }
 
         override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) {
             try {
@@ -206,15 +229,17 @@ class ScheduledRecordingService : Service() {
             }
         }
 
-        override suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult {
-            val store = withContext(Dispatchers.IO) { WatchedStore(RecordingStorage(this@ScheduledRecordingService), onAudio) }
-            return suspendCancellableCoroutine { waiting ->
-                waiting.invokeOnCancellation { session.stop() }
+        override suspend fun record(
+            session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit
+        ): RecordingResult = suspendCancellableCoroutine { waiting ->
+            waiting.invokeOnCancellation { session.stop() }
+            engine.start(
+                session,
                 // Not as set for the radio: a schedule tries until its end.
-                engine.start(session, { RetrySettings(true, Long.MAX_VALUE, MAX_RETRY_MILLIS) }, store, onAudio) {
-                    if (waiting.isActive) waiting.resume(it)
-                }
-            }
+                retrySettings = { RetrySettings(true, Long.MAX_VALUE, MAX_RETRY_MILLIS) },
+                decide = { source -> decide(source).also(onRoute) },
+                onData = onAudio
+            ) { if (waiting.isActive) waiting.resume(it) }
         }
 
         override fun startTor() {
@@ -253,6 +278,8 @@ class ScheduledRecordingService : Service() {
         private const val MAX_RETRY_MILLIS = 30_000L
         private const val PROXY_TIMEOUT_MILLIS = 3000
         private const val STARTING_MILLIS = 20_000L
+        /** How long a change of the library may take to reach the store. */
+        private const val COPY_MILLIS = 3_000L
 
         private val _running = MutableStateFlow<Map<Long, RunStatus>>(emptyMap())
 
@@ -278,20 +305,5 @@ class ScheduledRecordingService : Service() {
 
         internal fun stopIntent(context: Context, scheduleId: Long): Intent =
             Intent(context, ScheduledRecordingService::class.java).setAction(ACTION_STOP).putExtra(EXTRA_ID, scheduleId)
-    }
-}
-
-/** Notices when something arrives. */
-internal class WatchedStore(private val store: RecordingStore, private val onAudio: () -> Unit) : RecordingStore {
-    override fun create(name: String, format: String, segmented: Boolean): RecordingFile {
-        val file = store.create(name, format, segmented)
-        return object : RecordingFile by file {
-            override val stream = object : java.io.FilterOutputStream(file.stream) {
-                override fun write(b: ByteArray, off: Int, len: Int) {
-                    out.write(b, off, len)
-                    onAudio()
-                }
-            }
-        }
     }
 }

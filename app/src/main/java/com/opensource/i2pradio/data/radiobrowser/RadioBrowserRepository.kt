@@ -8,6 +8,7 @@ import com.opensource.i2pradio.data.RadioDao
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
+import com.opensource.i2pradio.recording.ScheduleRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -20,7 +21,7 @@ import kotlinx.coroutines.withContext
  * - Converting between RadioBrowser and app station formats
  * - Deduplication when saving discovered stations
  */
-class RadioBrowserRepository(context: Context) {
+class RadioBrowserRepository(private val context: Context) {
 
     companion object {
         private const val TAG = "RadioBrowserRepository"
@@ -344,7 +345,7 @@ class RadioBrowserRepository(context: Context) {
         return withContext(Dispatchers.IO) {
             val station = radioDao.getStationByRadioBrowserUuid(radioBrowserUuid)
             if (station != null) {
-                radioDao.deleteStation(station)
+                ScheduleRepository.changingStations(context) { radioDao.deleteStation(station) }
                 Log.d(TAG, "Deleted station: ${station.name}")
                 true
             } else {

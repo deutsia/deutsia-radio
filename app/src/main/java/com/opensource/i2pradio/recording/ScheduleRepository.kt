@@ -5,14 +5,20 @@ import androidx.annotation.CheckResult
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.ScheduledRecording
+import com.opensource.i2pradio.data.StationName
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -32,6 +38,7 @@ class ScheduleRepository internal constructor(
     private val store: () -> ScheduleStore,
     /** Whether what was just read came from a library that was open all the time. */
     private val isOpen: (RadioDatabase) -> Boolean = { true },
+    private val mark: ScheduleCopyMark = ScheduleCopyMark.get(context),
     /** The store is written. Gets the ids of all schedules, also those that are switched off. */
     private val onSynced: (Set<Long>) -> Unit = {}
 ) {
@@ -42,6 +49,7 @@ class ScheduleRepository internal constructor(
         library,
         { ScheduleStore.get(context.applicationContext) },
         RadioDatabase::isOpen,
+        ScheduleCopyMark.get(context),
         { RecordingScheduler.schedulesChanged(context.applicationContext, it) }
     )
 
@@ -53,20 +61,36 @@ class ScheduleRepository internal constructor(
      * The list for a screen, with next run, last result and what is in the way. Emits again
      * after every change. Android doesn't tell when a permission was changed in its settings,
      * so call [RecordingScheduler.refresh] when the screen resumes.
+     *
+     * It belongs to the library that is open when it is collected. When that is closed, the
+     * plans and names stay as they were and only the recordings go on changing, or it ends.
+     * If the library is locked, it ends at once. So collect it again after the login. It never
+     * throws because of a library that is locked or closed.
      */
-    fun observeItems(): Flow<List<ScheduleItem>> = combine(
-        observeAll(), RecordingScheduler.changes, ScheduledRecordingService.running, isStoreCurrent
-    ) { schedules, _, running, isStoreCurrent ->
-        val stations = library().radioDao()
-        val names = schedules.map { it.stationId }.distinct()
-            .mapNotNull { id -> stations.getStationById(id)?.let { id to it.name } }.toMap()
-        ScheduleOverview.of(
-            schedules, names,
-            ScheduleConditions(
-                System.currentTimeMillis(), ScheduleAccess.missing(context), isStoreCurrent, running, ScheduleLog.get(context).all()
-            )
+    fun observeItems(): Flow<List<ScheduleItem>> = flow {
+        val library = try {
+            library()
+        } catch (e: IllegalStateException) {
+            return@flow
+        }
+        val dao = library.scheduledRecordingDao()
+        emitAll(
+            combine(
+                dao.observeAll(), dao.observeStationNames(), RecordingScheduler.changes, ScheduledRecordingService.running, isStoreCurrent
+            ) { schedules, names, _, running, isStoreCurrent ->
+                itemsOf(schedules, names, running, isStoreCurrent)
+            }.catch { if (isOpen(library)) throw it }
         )
     }.flowOn(Dispatchers.IO).distinctUntilChanged()
+
+    private fun itemsOf(
+        schedules: List<ScheduledRecording>, names: List<StationName>, running: Map<Long, RunStatus>, isStoreCurrent: Boolean
+    ) = ScheduleOverview.of(
+        schedules, names.associate { it.id to it.name },
+        ScheduleConditions(
+            System.currentTimeMillis(), ScheduleAccess.missing(context), isStoreCurrent, running, ScheduleLog.get(context).all()
+        )
+    )
 
     /** The schedules that would record at the same time as [draft], which need not be saved yet. */
     suspend fun overlaps(draft: ScheduledRecording): List<ScheduledRecording> =
@@ -85,7 +109,7 @@ class ScheduleRepository internal constructor(
     suspend fun save(schedule: ScheduledRecording): Saved {
         require(schedule.timing.isValid) { "Not a valid time" }
         return withContext(NonCancellable) {
-            val newId = dao.upsert(schedule)
+            val newId = mark.during { dao.upsert(schedule) }
             Saved(if (newId == -1L) schedule.id else newId, sync())
         }
     }
@@ -93,14 +117,14 @@ class ScheduleRepository internal constructor(
     /** @return false if the store could not be written */
     @CheckResult
     suspend fun setEnabled(id: Long, isEnabled: Boolean): Boolean = withContext(NonCancellable) {
-        dao.setEnabled(id, isEnabled)
+        mark.during { dao.setEnabled(id, isEnabled) }
         sync()
     }
 
     /** @return false if the store could not be written */
     @CheckResult
     suspend fun delete(id: Long): Boolean = withContext(NonCancellable) {
-        dao.delete(id)
+        mark.during { dao.delete(id) }
         sync()
     }
 
@@ -116,15 +140,23 @@ class ScheduleRepository internal constructor(
         lock.withLock {
             val library = library()
             val stations = library.radioDao()
+            val step = mark.beforeReading()
             val schedules = library.scheduledRecordingDao().getAll()
-            val snapshots = schedules.filter { it.isEnabled }.mapNotNull { schedule ->
-                stations.getStationById(schedule.stationId)?.let {
-                    ScheduleSnapshot.of(schedule, it, RadioStationPasswordHelper.getDecryptedPassword(context, it))
-                }
+            val planned = schedules.filter { it.isEnabled }
+                .mapNotNull { schedule -> stations.getStationById(schedule.stationId)?.let { schedule to it } }
+            // One that is being closed may answer that it is empty. What follows doesn't need it any more.
+            if (!isOpen(library)) {
+                isStoreCurrent.value = false
+                return@withLock false
             }
-            // One that is being closed may answer that it is empty.
-            if (!isOpen(library)) return@withLock false
-            store().replaceAll(snapshots).also { isStoreCurrent.value = it }.also { onSynced(schedules.map { it.id }.toSet()) }
+            val snapshots = planned.map { (schedule, station) ->
+                ScheduleSnapshot.of(schedule, station, RadioStationPasswordHelper.getDecryptedPassword(context, station))
+            }
+            val isSaved = store().replaceAll(snapshots)
+            if (isSaved) mark.clear(step) else mark.set()
+            isStoreCurrent.value = isSaved
+            onSynced(schedules.map { it.id }.toSet())
+            isSaved
         }
     }
 
@@ -139,9 +171,23 @@ class ScheduleRepository internal constructor(
             try {
                 ScheduleRepository(context, { library }).sync()
             } catch (e: Exception) {
-                // Closed meanwhile. It is done when the library is opened again.
+                isStoreCurrent.value = false
+                // If it was closed meanwhile, it is done when the library is opened again.
+                if (RadioDatabase.isOpen(library)) ScheduleCopyMark.get(context).set()
                 android.util.Log.w("ScheduleRepository", "Could not follow the library: ${e.javaClass.simpleName}")
             }
+        }
+
+        /**
+         * Wrap each change of the library that can move, add or remove a station with a schedule.
+         * Until the store has it, no schedule connects as the store says, unless that is through
+         * Tor or I2P. This also holds if the app ends or the library is closed right after [write].
+         */
+        suspend fun <T> changingStations(context: Context, write: suspend () -> T): T = try {
+            ScheduleCopyMark.get(context).during(write)
+        } finally {
+            val app = context.applicationContext
+            RadioDatabase.openOrNull()?.let { appScope.launch(Dispatchers.IO) { follow(app, it) } }
         }
 
         /**

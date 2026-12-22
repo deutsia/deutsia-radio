@@ -15,6 +15,8 @@ import androidx.security.crypto.MasterKey
 internal class DeviceKeyFile(private val context: Context, private val file: String, private val entry: String) {
 
     private var prefs: SharedPreferences? = null
+    /** Android changes its copy in memory first, and keeps that also if the file can't be written. */
+    private var isBehind = false
 
     /**
      * Null if nothing was ever written.
@@ -22,6 +24,13 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
      */
     @Synchronized
     fun read(): String? = open().getString(entry, null)
+
+    /**
+     * Whether [text] is what the file on the disk holds, as far as is known.
+     * @throws Exception as [read]
+     */
+    @Synchronized
+    fun holds(text: String): Boolean = !isBehind && read() == text
 
     /**
      * Never throws. A file that is damaged, or whose key is gone, is made anew.
@@ -43,7 +52,10 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
     }
 
     // All in one entry. Listing or clearing entries decrypts each of them, and fails if one is damaged.
-    private fun put(text: String) = open().edit().putString(entry, text).commit()
+    private fun put(text: String): Boolean {
+        isBehind = true
+        return open().edit().putString(entry, text).commit().also { isBehind = !it }
+    }
 
     // Not the message, it can quote the content.
     fun log(what: String, e: Exception) {

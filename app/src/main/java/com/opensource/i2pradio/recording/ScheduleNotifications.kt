@@ -13,9 +13,13 @@ import androidx.core.app.NotificationCompat
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import java.util.Date
 
-/** Private ones: on a locked screen nobody can read which station is recorded. */
+/**
+ * Private ones: a phone that is set to hide sensitive content doesn't show on its locked
+ * screen which station is recorded. If the library is encrypted they never name it.
+ */
 internal object ScheduleNotifications {
 
     private const val CHANNEL = "ScheduledRecordingChannel"
@@ -32,7 +36,9 @@ internal object ScheduleNotifications {
         running(texts, texts.getString(R.string.schedule_notification_title), texts.getString(R.string.notification_connecting)).build()
     }
 
-    fun running(context: Context, scheduleId: Long, stationName: String, phase: RunPhase, endMillis: Long): Notification {
+    fun running(
+        context: Context, scheduleId: Long, stationName: String, phase: RunPhase, endMillis: Long, hidesName: Boolean = hidesNames(context)
+    ): Notification {
         val texts = localized(context)
         val until = DateFormat.getTimeFormat(texts).format(Date(endMillis))
         val text = when (phase) {
@@ -46,7 +52,7 @@ internal object ScheduleNotifications {
             context, runningId(scheduleId), ScheduledRecordingService.stopIntent(context, scheduleId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-        return running(texts, stationName, text)
+        return running(texts, shown(texts, stationName, hidesName), text)
             .addAction(R.drawable.ic_stop, texts.getString(R.string.notification_action_stop), stop)
             .build()
     }
@@ -58,7 +64,9 @@ internal object ScheduleNotifications {
         .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
 
     /** Tell how it went. Not if the user has just ended it without a recording. */
-    fun showResult(context: Context, scheduleId: Long, stationName: String, run: ScheduleRun) {
+    fun showResult(
+        context: Context, scheduleId: Long, stationName: String, run: ScheduleRun, hidesName: Boolean = hidesNames(context)
+    ) {
         val isUsersChoice = run.reason == RunReason.STOPPED || run.reason == RunReason.CHANGED
         if (run.state == RunState.RUNNING || (run.state == RunState.MISSED && isUsersChoice)) return
         val texts = localized(context)
@@ -70,7 +78,7 @@ internal object ScheduleNotifications {
             }
         )
         val why = run.reason?.takeUnless { isUsersChoice }?.let { texts.getString(textOf(it)) }
-        val text = listOfNotNull(stationName, why).joinToString("\n")
+        val text = listOfNotNull(shown(texts, stationName, hidesName), why).joinToString("\n")
         createChannels(texts)
         manager(context).notify(
             RESULT_TAG, runningId(scheduleId),
@@ -80,6 +88,12 @@ internal object ScheduleNotifications {
                 .build()
         )
     }
+
+    /** A name from an encrypted library is only for those who can open it. */
+    private fun hidesNames(context: Context) = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+
+    private fun shown(texts: Context, stationName: String, hidesName: Boolean): String =
+        if (hidesName) texts.getString(R.string.schedule_notification_title) else stationName
 
     /** Also for the list of schedules. */
     @StringRes
@@ -92,6 +106,7 @@ internal object ScheduleNotifications {
         RunReason.NOT_STARTED -> R.string.schedule_reason_not_started
         RunReason.NOT_ALLOWED -> R.string.schedule_reason_not_allowed
         RunReason.APP_STOPPED -> R.string.schedule_reason_app_stopped
+        RunReason.OUT_OF_DATE -> R.string.schedule_sync_failed
         RunReason.STREAM_ENDED -> R.string.schedule_reason_stream_ended
     }
 

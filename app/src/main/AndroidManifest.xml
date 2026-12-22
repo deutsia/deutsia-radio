@@ -78,9 +78,11 @@
             android:exported="false"
             android:foregroundServiceType="dataSync" />
 
-        <!-- The system can send these although the receiver is not exported. -->
+        <!-- The system can send these although the receiver is not exported.
+             RecordingScheduler switches it on while something is planned. -->
         <receiver
             android:name=".recording.ScheduleReceiver"
+            android:enabled="false"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

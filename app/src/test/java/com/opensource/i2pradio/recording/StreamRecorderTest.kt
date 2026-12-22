@@ -229,6 +229,17 @@ class StreamRecorderTest {
         assertEquals("kept", store.files.single().state)
     }
 
+    /** Of a slow stream the buffer is not even full after a minute. */
+    @Test
+    fun `audio is noticed when it arrives and not when it is written`() {
+        var heard = 0
+        val output = RecordingOutput("rec", store, onData = { heard++ })
+        output.begin("mp3")
+        repeat(3) { output.write(ByteArray(100)) }
+        assertEquals(3, heard)
+        assertEquals(0, size())
+    }
+
     @Test
     fun `an error while the buffer is written at the end is reported`() {
         fun recordBuffered() = recorder(RecordingSession(1, "S", source("/song.mp3")), bufferBytes = 64 * 1024).run()

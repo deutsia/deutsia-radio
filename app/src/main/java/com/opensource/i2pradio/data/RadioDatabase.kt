@@ -330,6 +330,9 @@ abstract class RadioDatabase : RoomDatabase() {
 
         internal fun isOpen(database: RadioDatabase): Boolean = synchronized(this) { INSTANCE === database }
 
+        /** The library if it is open. Doesn't open it. */
+        internal fun openOrNull(): RadioDatabase? = INSTANCE
+
         /** Whether the library is encrypted and the user has to log in before it can be opened. */
         fun isLocked(context: Context): Boolean =
             INSTANCE == null && sessionPassword == null &&

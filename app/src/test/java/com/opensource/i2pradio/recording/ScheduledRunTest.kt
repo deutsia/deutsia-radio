@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -49,13 +50,15 @@ class ScheduledRunTest {
         override fun elapsed() = scope.currentTime
         override suspend fun decideRoute(source: RecordingSource) = route
 
-        override suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult {
+        override suspend fun record(session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult {
             sessions += session
             session.takeSource()
+            onRoute(route)
             var heard = false
             while (session.isActive) {
                 if (session.isInterrupted) {
                     session.takeSource()
+                    onRoute(route)
                     reconnects++
                 }
                 failure?.let { return RecordingResult(files(heard), it) }
@@ -166,6 +169,65 @@ class ScheduledRunTest {
             run.end(null)
             result.await()
         }
+    }
+
+    private fun proxied(host: String, source: SettingsSource, port: Int = 8080) =
+        StreamRoute.Proxied(ProxyType.CUSTOM, ProxySettings(host, port), source)
+
+    /** The type of the network stays the same here, but the rule allows only the other proxy, or none. */
+    @Test
+    fun aNewRuleAlsoCutsTheConnectionOfAnotherProxy() = runTest {
+        val own = proxied("own.example", SettingsSource.STATION)
+        val global = proxied("global.example", SettingsSource.GLOBAL)
+        val missing = StreamRoute.Blocked(BlockReason.GLOBAL_PROXY_NOT_CONFIGURED)
+        val changes = listOf(own to global, own to missing, global to proxied("global.example", SettingsSource.GLOBAL, 8081))
+        for ((before, after) in changes) {
+            val tools = FakeTools(this).apply { route = before }
+            val run = ScheduledRun(RecordingWindow(currentTime, currentTime + 60 * minute), "", source(), tools = tools)
+            val result = async { run.run() }
+            advanceTimeBy(10 * minute)
+            assertEquals(0, tools.reconnects)
+            tools.route = after
+            advanceTimeBy(7000)
+            assertEquals(1, tools.reconnects)
+            assertEquals(if (after == missing) RunPhase.WAITING_FOR_ROUTE else RunPhase.RECORDING, run.phase)
+            advanceTimeBy(5 * minute)
+            assertEquals(1, tools.reconnects)
+            run.end(null)
+            result.await()
+        }
+    }
+
+    @Test
+    fun onlyAnotherWayIsAReasonToCut() {
+        val direct = StreamRoute.Direct
+        val own = proxied("own.example", SettingsSource.STATION)
+        assertTrue(ScheduledRun.mayStayOpen(direct, direct))
+        assertTrue(ScheduledRun.mayStayOpen(tor, tor.copy(source = SettingsSource.DEFAULT)))
+        assertTrue(ScheduledRun.mayStayOpen(tor, blocked))
+        assertTrue(ScheduledRun.mayStayOpen(own, own.copy(proxy = own.proxy.copy(connectionTimeoutSeconds = 9))))
+        assertFalse(ScheduledRun.mayStayOpen(direct, tor))
+        assertFalse(ScheduledRun.mayStayOpen(tor, direct))
+        assertFalse(ScheduledRun.mayStayOpen(direct, ScheduledRun.OUT_OF_DATE))
+        assertFalse(ScheduledRun.mayStayOpen(own, own.copy(proxy = own.proxy.copy(username = "u", password = "p"))))
+        // A Tor of the station's own is not the one that Force Tor asks for
+        val ownTor = StreamRoute.Proxied(ProxyType.TOR, ProxySettings("tor.example", 9050), SettingsSource.STATION)
+        assertFalse(ScheduledRun.mayStayOpen(ownTor, tor))
+        assertFalse(ScheduledRun.mayStayOpen(ownTor, blocked))
+    }
+
+    /** The way that is stored may be from before the station was moved to Tor. */
+    @Test
+    fun anOldCopyIsNotFollowed() = runTest {
+        val tools = FakeTools(this).apply { route = ScheduledRun.OUT_OF_DATE }
+        val run = run(tools)
+        val result = async { run.run() }
+        advanceTimeBy(10 * minute)
+        assertEquals(RunPhase.WAITING_FOR_ROUTE, run.phase)
+        assertEquals(ProxyType.NONE, run.network)
+        assertEquals(ScheduleRun(window, RunState.MISSED, RunReason.OUT_OF_DATE), result.await())
+        assertTrue(tools.sessions.isEmpty())
+        assertEquals(0, tools.torStarts)
     }
 
     /** Without the integration the app doesn't see a Tor. Then it can only be asked for. */

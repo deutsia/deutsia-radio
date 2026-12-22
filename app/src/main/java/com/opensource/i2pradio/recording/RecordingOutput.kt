@@ -37,7 +37,9 @@ class RecordingOutput(
     private val baseName: String,
     private val store: RecordingStore,
     private val bufferBytes: Int = 64 * 1024,
-    private val onFirstByte: () -> Unit = {}
+    private val onFirstByte: () -> Unit = {},
+    /** Something arrived. It may stay in the buffer for a while. */
+    private val onData: () -> Unit = {}
 ) {
     private var format = ""
     private var segmented = false
@@ -66,6 +68,7 @@ class RecordingOutput(
         } catch (e: IOException) {
             throw writeError(e)
         }
+        onData()
     }
 
     private fun writeError(e: IOException) =

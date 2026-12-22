@@ -48,7 +48,7 @@ class ScheduleStore internal constructor(context: Context, file: String) {
     fun replaceAll(snapshots: List<ScheduleSnapshot>): Boolean {
         val entries = JSONArray(snapshots.map { it.toJson() }).toString()
         // Most changes of the library, like a played station, are none for the schedules.
-        val isKnown = try { file.read() == entries } catch (e: Exception) { false }
+        val isKnown = try { file.holds(entries) } catch (e: Exception) { false }
         return isKnown || file.write(entries)
     }
 

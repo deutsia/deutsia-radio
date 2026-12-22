@@ -2,6 +2,7 @@ package com.opensource.i2pradio.recording
 
 import android.content.Context
 import android.content.ContextWrapper
+import android.content.SharedPreferences
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,10 +12,14 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.ScheduledRecording
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,6 +41,10 @@ class ScheduleRepositoryTest {
     private lateinit var repository: ScheduleRepository
     private var stationId = 0L
     private var onStore = {}
+    private var library = { database }
+    private var isOpen = true
+    private val markFile by lazy { File(context.cacheDir, "schedule_mark_test") }
+    private lateinit var mark: ScheduleCopyMark
 
     private val station = RadioStation(
         name = "Kanal Ä", streamUrl = "http://radio.example/live", useProxy = true, proxyType = "CUSTOM",
@@ -49,7 +58,9 @@ class ScheduleRepositoryTest {
         context.deleteSharedPreferences(FILE)
         database = Room.inMemoryDatabaseBuilder(context, RadioDatabase::class.java).build()
         store = ScheduleStore(context, FILE)
-        repository = ScheduleRepository(context, { database }, { onStore(); store })
+        markFile.delete()
+        mark = ScheduleCopyMark(markFile)
+        repository = ScheduleRepository(context, { library() }, { onStore(); store }, { isOpen }, mark)
         stationId = database.radioDao()
             .insertStation(RadioStationPasswordHelper.withNewPassword(context, station, "geheim"))
     }
@@ -58,6 +69,8 @@ class ScheduleRepositoryTest {
     fun tearDown() {
         database.close()
         context.deleteSharedPreferences(FILE)
+        markFile.delete()
+        ScheduleRepository.isStoreCurrent.value = true
     }
 
     private fun schedule() = ScheduledRecording(stationId = stationId, stationName = station.name, timing = timing)
@@ -199,10 +212,130 @@ class ScheduleRepositoryTest {
         assertFalse(repository.setEnabled(second.id, false))
         assertFalse(repository.delete(id))
         assertNull(repository.getById(id))
+        // Also for the next start of the app
+        assertTrue(ScheduleCopyMark(markFile).isSet)
 
         isBroken = false
         assertTrue(repository.setEnabled(second.id, true))
+        assertFalse(ScheduleCopyMark(markFile).isSet)
         assertEquals(listOf(second.id), store.all().map { it.scheduleId })
+    }
+
+    /** Files whose disk can be full. Then only the copy in memory changes, as in Android. */
+    private class FakeDisk {
+        val saved = mutableMapOf<String, Map<String, Any?>>()
+        var isFull = false
+
+        /** What a new process sees. */
+        fun context(base: Context): Context {
+            val open = mutableMapOf<String, SharedPreferences>()
+            return object : ContextWrapper(base) {
+                override fun getApplicationContext() = this
+                override fun getSharedPreferences(name: String, mode: Int) = open.getOrPut(name) { Prefs(name) }
+                override fun deleteSharedPreferences(name: String): Boolean {
+                    open -= name
+                    saved -= name
+                    return true
+                }
+            }
+        }
+
+        private inner class Prefs(private val name: String) : SharedPreferences {
+            private val memory = saved[name].orEmpty().toMutableMap()
+
+            override fun getAll() = memory.toMap()
+            override fun getString(key: String, default: String?) = memory[key] as String? ?: default
+            override fun contains(key: String) = key in memory
+            override fun edit(): SharedPreferences.Editor = object : SharedPreferences.Editor {
+                private val changes = mutableListOf<() -> Unit>()
+                private fun add(change: () -> Unit) = apply { changes += change }
+                override fun putString(key: String, value: String?) = add { memory[key] = value }
+                override fun remove(key: String) = add { memory -= key }
+                override fun clear() = add { memory.clear() }
+                override fun commit(): Boolean {
+                    changes.forEach { it() }
+                    if (!isFull) saved[name] = memory.toMap()
+                    return !isFull
+                }
+                override fun apply() { commit() }
+                override fun putStringSet(key: String, values: Set<String>?) = throw UnsupportedOperationException()
+                override fun putInt(key: String, value: Int) = throw UnsupportedOperationException()
+                override fun putLong(key: String, value: Long) = throw UnsupportedOperationException()
+                override fun putFloat(key: String, value: Float) = throw UnsupportedOperationException()
+                override fun putBoolean(key: String, value: Boolean) = throw UnsupportedOperationException()
+            }
+            override fun getStringSet(key: String, default: Set<String>?) = throw UnsupportedOperationException()
+            override fun getInt(key: String, default: Int) = throw UnsupportedOperationException()
+            override fun getLong(key: String, default: Long) = throw UnsupportedOperationException()
+            override fun getFloat(key: String, default: Float) = throw UnsupportedOperationException()
+            override fun getBoolean(key: String, default: Boolean) = throw UnsupportedOperationException()
+            override fun registerOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+            override fun unregisterOnSharedPreferenceChangeListener(l: SharedPreferences.OnSharedPreferenceChangeListener) = Unit
+        }
+    }
+
+    /** Otherwise the old address and proxy come back with the next start of the app. */
+    @Test
+    fun aFailedWriteIsRepeatedAlthoughMemoryHasIt() = runBlocking {
+        val disk = FakeDisk()
+        store = ScheduleStore(disk.context(context), FILE)
+        val id = saved(schedule())
+        disk.isFull = true
+        val stored = database.radioDao().getStationById(stationId)!!
+        database.radioDao().updateStation(stored.copy(proxyType = "TOR"))
+        assertFalse(repository.sync())
+        assertEquals(ProxyType.TOR, store.get(id)!!.station.type)
+        assertFalse(repository.sync())
+        assertTrue(ScheduleCopyMark(markFile).isSet)
+        assertEquals(ProxyType.CUSTOM, ScheduleStore(disk.context(context), FILE).get(id)!!.station.type)
+
+        disk.isFull = false
+        assertTrue(repository.sync())
+        assertFalse(ScheduleCopyMark(markFile).isSet)
+        assertEquals(ProxyType.TOR, ScheduleStore(disk.context(context), FILE).get(id)!!.station.type)
+    }
+
+    /** As when the app is left right after an edit: the library closes before the store is written. */
+    @Test
+    fun aChangeThatDidNotReachTheStoreIsMarked() = runBlocking {
+        val id = saved(schedule())
+        assertFalse(mark.isSet)
+        isOpen = false
+        assertFalse(repository.setEnabled(id, false))
+        assertNotNull(store.get(id))
+        assertTrue(ScheduleCopyMark(markFile).isSet)
+        assertFalse(ScheduleRepository.isStoreCurrent.value)
+
+        isOpen = true
+        assertTrue(repository.sync())
+        assertNull(store.get(id))
+        assertFalse(mark.isSet)
+    }
+
+    /** Recordings go on while an encrypted library is locked, and so does a screen that still listens. */
+    @Test
+    fun theListForScreensOutlivesTheLibrary() = runBlocking {
+        val id = saved(schedule())
+        val items = Channel<List<ScheduleItem>>(Channel.UNLIMITED)
+        val screen = launch(Dispatchers.Default) { repository.observeItems().collect { items.send(it) } }
+        suspend fun next(isWanted: (ScheduleItem) -> Boolean) = withTimeout(10_000) {
+            var item: ScheduleItem
+            do item = items.receive().single() while (!isWanted(item))
+            item
+        }
+        assertEquals("Kanal Ä", next { true }.stationName)
+
+        database.close()
+        isOpen = false
+        library = { throw IllegalStateException("locked") }
+        RecordingScheduler.update(context)
+        ScheduleRepository.isStoreCurrent.value = false
+        val item = next { it.notArmed == NotArmed.NOT_SAVED }
+        assertEquals("Kanal Ä" to id, item.stationName to item.schedule.id)
+        assertTrue(screen.isActive)
+        screen.cancel()
+        // One that begins to listen now has nothing to show
+        assertTrue(withTimeout(10_000) { repository.observeItems().toList() }.isEmpty())
     }
 
     @Test

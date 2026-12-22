@@ -30,6 +30,8 @@ enum class RunReason {
     NOT_ALLOWED,
     /** The app was stopped during the recording. */
     APP_STOPPED,
+    /** A change had not reached the alarms, so nothing was sent on a way that may be the old one. */
+    OUT_OF_DATE,
     /** The station said that this was all. */
     STREAM_ENDED
 }
@@ -69,6 +71,7 @@ class ScheduleLog internal constructor(context: Context, file: String) {
 
     private val file = DeviceKeyFile(context, file, HISTORY)
     private var known: Map<Long, ScheduleHistory>? = null
+    private var isSaved = true
 
     /** By the id of the schedule. */
     @Synchronized
@@ -84,9 +87,9 @@ class ScheduleLog internal constructor(context: Context, file: String) {
     fun update(change: (Map<Long, ScheduleHistory>) -> Map<Long, ScheduleHistory>) {
         val before = all()
         val after = change(before)
-        if (after == before) return
+        if (after == before && isSaved) return
         known = after
-        file.write(JSONArray(after.map { (id, history) -> toJson(id, history) }).toString())
+        isSaved = file.write(JSONArray(after.map { (id, history) -> toJson(id, history) }).toString())
     }
 
     /**

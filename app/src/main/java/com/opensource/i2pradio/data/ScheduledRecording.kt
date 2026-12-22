@@ -28,10 +28,17 @@ data class ScheduledRecording(
     val isEnabled: Boolean = true
 )
 
+/** What a station is called now. */
+data class StationName(val id: Long, val name: String)
+
 @Dao
 interface ScheduledRecordingDao {
     @Query("SELECT * FROM scheduled_recordings ORDER BY startMinute, id")
     fun observeAll(): Flow<List<ScheduledRecording>>
+
+    /** Only of stations with a schedule. */
+    @Query("SELECT id, name FROM radio_stations WHERE id IN (SELECT stationId FROM scheduled_recordings)")
+    fun observeStationNames(): Flow<List<StationName>>
 
     @Query("SELECT * FROM scheduled_recordings")
     suspend fun getAll(): List<ScheduledRecording>
