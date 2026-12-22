@@ -63,6 +63,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Now Playing in landscape**: Its texts are translated, also for screen readers
 - **Light and dark mode with app lock**: Changing it, or switching cover art off or on, no longer asks for the password again. An encrypted library still does
 - **Digest login in other languages**: The login type of a proxy was saved as a translated word, so in Arabic, Persian, Korean, Turkish, Vietnamese and Chinese Digest was sent as Basic. It works now, also for proxies saved before, and stays right when you change the language
+- **Export and import of station proxies**: The protocol, login type and timeout of a station's own proxy are kept, so a SOCKS5 station no longer comes back as HTTP. The user name and password are left out because the file is not encrypted: enter them again after an import. Older files can still be imported
 
 ## [1.8.1]
 
