@@ -40,6 +40,7 @@ import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
 import com.opensource.i2pradio.ui.RadioViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /**
@@ -79,6 +80,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     private lateinit var resultsAdapter: PrivacyRadioListAdapter
 
     private val viewModel: BrowseViewModel by viewModels()
+    // The library is asked before a station starts. Only the last one tapped may start.
+    private var playJob: Job? = null
     private val radioViewModel: RadioViewModel by activityViewModels()
     private lateinit var repository: RadioBrowserRepository
 
@@ -778,7 +781,8 @@ class BrowseRadioRegistryOnlyFragment : Fragment() {
     }
 
     private fun playPrivacyStation(station: RadioRegistryStation) {
-        lifecycleScope.launch {
+        playJob?.cancel()
+        playJob = lifecycleScope.launch {
             // Convert to RadioBrowserStation to use shared like status checking
             val browserStation = RadioBrowserStation.fromRegistryStation(station)
             val radioStation = repository.convertToRadioStationWithLikeStatus(browserStation)

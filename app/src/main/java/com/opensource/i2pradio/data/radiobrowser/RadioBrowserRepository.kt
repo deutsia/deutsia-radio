@@ -3,6 +3,7 @@ package com.opensource.i2pradio.data.radiobrowser
 import android.content.Context
 import android.util.Log
 import com.opensource.i2pradio.data.BrowseHistory
+import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDao
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
@@ -276,45 +277,16 @@ class RadioBrowserRepository(context: Context) {
     }
 
     /**
-     * Convert a RadioBrowserStation to the app's RadioStation format,
-     * checking the database first to preserve existing liked status.
-     * Use this when playing a station to ensure the mini player shows correct liked state.
+     * Convert a RadioBrowserStation to the app's RadioStation format. If it is
+     * already in the library, it keeps the library's id, like state and proxy.
+     * Use this when playing a station.
      */
     suspend fun convertToRadioStationWithLikeStatus(
         station: RadioBrowserStation,
         asUserStation: Boolean = false
-    ): RadioStation {
-        return withContext(Dispatchers.IO) {
-            // Check if station already exists in database
-            val existingStation = radioDao.getStationByRadioBrowserUuid(station.stationuuid)
-            val isLiked = existingStation?.isLiked ?: false
-
-            val now = System.currentTimeMillis()
-            RadioStation(
-                name = station.name,
-                streamUrl = station.getStreamUrl(),
-                genre = station.getPrimaryGenre(),
-                coverArtUri = station.favicon.takeIf { it.isNotEmpty() },
-                source = if (asUserStation) StationSource.USER.name else StationSource.RADIOBROWSER.name,
-                radioBrowserUuid = station.stationuuid,
-                cachedAt = now,
-                lastVerified = if (station.lastcheckok) now else 0L,
-                bitrate = station.bitrate,
-                codec = station.codec,
-                hlsHint = station.hls,
-                codecHint = station.codec,
-                country = station.country,
-                countryCode = station.countrycode,
-                homepage = station.homepage,
-                addedTimestamp = now,
-                isLiked = isLiked,
-                // Use proxy settings from the station (for Tor/I2P curated stations)
-                useProxy = station.useProxy,
-                proxyType = station.proxyType,
-                proxyHost = station.proxyHost,
-                proxyPort = station.proxyPort
-            )
-        }
+    ): RadioStation = withContext(Dispatchers.IO) {
+        convertToRadioStation(station, asUserStation)
+            .withLibraryState(radioDao.getStationByRadioBrowserUuid(station.stationuuid))
     }
 
     /**
@@ -472,4 +444,30 @@ class RadioBrowserRepository(context: Context) {
             Log.d(TAG, "Cleared all browse history")
         }
     }
+}
+
+/**
+ * This catalog station with what the user's library knows about it: its id, so
+ * that next and previous work, its like state and its proxy.
+ *
+ * A saved station without a proxy never removes the Tor or I2P proxy that the
+ * catalog asks for.
+ */
+internal fun RadioStation.withLibraryState(saved: RadioStation?): RadioStation {
+    if (saved == null) return this
+    val known = copy(id = saved.id, isLiked = saved.isLiked)
+    if (saved.getProxyTypeEnum() == ProxyType.NONE) return known
+    return known.copy(
+        useProxy = saved.useProxy,
+        proxyType = saved.proxyType,
+        proxyHost = saved.proxyHost,
+        proxyPort = saved.proxyPort,
+        customProxyProtocol = saved.customProxyProtocol,
+        proxyUsername = saved.proxyUsername,
+        proxyPassword = saved.proxyPassword,
+        proxyAuthType = saved.proxyAuthType,
+        proxyDnsResolution = saved.proxyDnsResolution,
+        proxyConnectionTimeout = saved.proxyConnectionTimeout,
+        proxyBypassLocalAddresses = saved.proxyBypassLocalAddresses
+    )
 }
