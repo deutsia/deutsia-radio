@@ -42,10 +42,17 @@ class TorService : Service() {
                 action = ACTION_START
                 putExtra(EXTRA_OPEN_INVIZIBLE, openInviZible)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (e: IllegalStateException) {
+                // Android 8+ refuses background services, and 12+ also foreground ones,
+                // when the process was not started by the user (Android Auto, a receiver).
+                // Tor's state stays as it is: TorManager finds a running proxy by itself.
+                Log.w(TAG, "Not allowed to start the Tor service from the background", e)
             }
         }
 
