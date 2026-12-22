@@ -9,7 +9,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Library, Browse and Settings at the bottom**: Now Playing opens from the mini player, and Back closes it. Swiping sideways no longer changes the screen. Touching the current place goes to its top
 - **New player**: Now Playing looks like the radio of the app icon. Its aerial says how the station connects, and the dial turns through your library list. Turning to a station that is less protected than the one that plays asks first. Reconnecting, blocked and failed stations say what is wrong and the button in the middle solves it. If you start Tor there, the station plays as soon as Tor runs. The player stops instead of pausing
 - **Sleep, Sound and Record sheets**: The sleep timer can be made longer while it runs. The volume of the app and mute stay when the station changes. The equalizer opens while a station plays. A recording that waits for its station or for Tor says so, and says how long it was when it is saved
-- **Taking a heart away in the player keeps the station**: It used to delete stations from Browse
+- **New library**: Search it by name, genre or country, and show only Web, Tor or I2P stations, several genres or your liked ones. Every filter has a chip that takes it away again. Previous and Next follow the list you see. "Name" and "Recent" no longer put liked stations first, "Liked" is a tab now, and there is a random order. Change your own order by dragging or with the arrows. Touching the station that already plays opens the player
+- **Station menu**: The three dots show the route of a station and let you like, edit, move or delete it. Deleting one station can be undone for eight seconds, deleting several asks first
+- **Adding and editing stations**: This is a page of its own now. It picks Tor or I2P from the address, says what is missing beside the field, and asks before it throws away your changes. Files and the Tor and I2P lists can also be imported from the plus in the library
+- **Taking a heart away keeps the station**: In Browse and in the player it used to delete stations from the directory. Opening Settings also deleted such stations when they had no heart
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
 
 ### Fixed
@@ -46,6 +49,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Record all stations**: Switching between stations of different formats starts a new file instead of an unplayable mix
 - **Reconnecting with the screen off**: The phone stays awake while a dropped stream is being recovered, so the radio comes back by itself #490
 - **Silent streams**: A stream that has played and then sends nothing more is connected again after 30 seconds, or 90 through a proxy, and sooner after the network has changed
+- **WAV stations**: A live WAV stream that ends is connected again. The app used to stay on "Playing" in silence
 - **Long time without a network**: If the reconnect time ran out while the phone was offline, the radio goes on when a network returns within an hour, unless something else is playing by then
 - **Tor interruptions**: When Tor is gone while a stream reconnects, the app keeps waiting for it for the set reconnect time instead of giving up at once. Nothing connects without Tor meanwhile, and the message is shown once
 - **Swiping the app away**: Playback and recordings go on, stop them from the notification. While paused, swiping ends the app's service as before #469
