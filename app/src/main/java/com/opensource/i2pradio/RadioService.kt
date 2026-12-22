@@ -13,6 +13,11 @@ import android.graphics.drawable.BitmapDrawable
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import com.opensource.i2pradio.audio.EqualizerManager
+import com.opensource.i2pradio.audio.FocusAction
+import com.opensource.i2pradio.audio.FocusEvent
+import com.opensource.i2pradio.audio.FocusResult
+import com.opensource.i2pradio.audio.FocusState
+import com.opensource.i2pradio.audio.ResumeWay
 import android.os.Binder
 import android.os.Build
 import android.os.Handler
@@ -96,6 +101,8 @@ class RadioService : Service() {
     private var currentStreamUrl: String? = null
     // The station's own address. currentStreamUrl can be what its playlist led to.
     private var currentStationUrl: String = ""
+    // False while currentStreamUrl may still be a playlist nobody has read.
+    private var currentUrlIsResolved = false
     private var currentProxyHost: String? = null
     private var currentProxyPort: Int = 4444
     private var currentProxyType: ProxyType = ProxyType.NONE
@@ -147,47 +154,36 @@ class RadioService : Service() {
 
     private lateinit var audioManager: AudioManager
     private var audioFocusRequest: android.media.AudioFocusRequest? = null
-    @Volatile private var hasAudioFocus = false
-    // Set when we pause for a transient interruption (e.g. a phone call) so we know
-    // to resume once focus returns. wasDuckedByFocusLoss tracks a temporary volume duck.
-    @Volatile private var resumeOnFocusGain = false
-    @Volatile private var wasDuckedByFocusLoss = false
+    // Changed only on the main thread, where the system also delivers focus changes.
+    private var focusState = FocusState()
+    private var wasDuckedByFocusLoss = false
 
+    private fun onFocusEvent(event: FocusEvent): FocusAction {
+        val (next, action) = focusState.after(event)
+        focusState = next
+        return action
+    }
+
+    // Acts at once: posted to the handler, "resume" could overtake a stop.
     private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
+        android.util.Log.d("RadioService", "Audio focus change: $focusChange")
         when (focusChange) {
             AudioManager.AUDIOFOCUS_GAIN -> {
-                hasAudioFocus = true
-                android.util.Log.d("RadioService", "Audio focus gained")
-                if (wasDuckedByFocusLoss) {
-                    player?.volume = 1.0f
-                    wasDuckedByFocusLoss = false
-                }
-                if (resumeOnFocusGain) {
-                    resumeOnFocusGain = false
-                    handler.post { resumeFromInterruption() }
-                }
+                endDucking()
+                if (onFocusEvent(FocusEvent.Gained) == FocusAction.RESUME) resumePlayback()
             }
             AudioManager.AUDIOFOCUS_LOSS -> {
-                // Permanent loss (another media app took over). Stop for good.
-                hasAudioFocus = false
-                resumeOnFocusGain = false
-                wasDuckedByFocusLoss = false
-                android.util.Log.d("RadioService", "Audio focus lost permanently")
-                cancelPendingPlay()
-                handler.post {
-                    stopStream()
-                }
+                // Another media app took over. A recording goes on, it makes no sound.
+                if (onFocusEvent(FocusEvent.LostForGood) == FocusAction.PAUSE) silence()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                // e.g. an incoming phone call. Pause now; resume when focus returns.
-                hasAudioFocus = false
-                android.util.Log.d("RadioService", "Audio focus lost transiently")
-                handler.post { pauseForInterruption() }
+                // e.g. an incoming phone call. The request stays registered, so that
+                // the system tells us when it is over.
+                if (onFocusEvent(FocusEvent.LostTransiently(isTryingToPlay())) == FocusAction.WAIT) waitForFocus()
             }
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
                 // Brief interruption (e.g. a notification). Duck the volume instead
                 // of stopping, then restore it on AUDIOFOCUS_GAIN.
-                android.util.Log.d("RadioService", "Audio focus ducking")
                 player?.let {
                     if (it.isPlaying) {
                         it.volume = 0.2f
@@ -197,6 +193,12 @@ class RadioService : Service() {
             }
         }
     }
+
+    private fun endDucking() {
+        if (wasDuckedByFocusLoss) player?.volume = 1.0f
+        wasDuckedByFocusLoss = false
+    }
+
 // Broadcast receiver to pause playback when audio output device disconnects (e.g., Bluetooth)
 private val becomingNoisyReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
@@ -233,7 +235,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var recordingFile: File? = null
     private var recordingMediaStoreUri: Uri? = null  // For Android 10+ MediaStore recordings
 
-    @Volatile private var isLiveStream: Boolean = false
+    // From the station and not from the player, which is gone during an interruption.
+    private val isLiveStream: Boolean
+        get() = currentStreamUrl?.let { !isHlsStream(it) && !currentHlsHint && !isDashStream(it) } ?: false
+    // How the player connects. Its buffer must not be used on another route.
+    private var playerRoute: StreamRoute? = null
 
     /** A stream to record together with the proxy settings it must be reached through. */
     private class RecordingSource(val url: String, val proxyType: ProxyType, val proxy: ProxySettings)
@@ -379,8 +385,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
         setCallback(object : MediaSessionCompat.Callback() {
             override fun onPlay() {
-                player?.play()
-                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
+                resumePlayback()
             }
 
             override fun onPause() {
@@ -525,8 +530,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun dropPlayback() {
         cancelPendingPlay()
         currentStreamUrl = null
-        reconnectCycleStartMs = 0L
-        resumeOnFocusGain = false
+        endReconnectCycle()
         updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         stopStream()
@@ -595,6 +599,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         isStopped = false
         currentStationUrl = streamUrl
         currentStreamUrl = streamUrl
+        currentUrlIsResolved = false
         currentProxyHost = stationProxy.host
         currentProxyPort = stationProxy.port
         currentProxyType = proxyType
@@ -608,14 +613,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
         currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
-        reconnectAttempts = 0
-        reconnectCycleStartMs = 0L
-        resumeOnFocusGain = false
+        endReconnectCycle()
+        onFocusEvent(FocusEvent.StationChosen)
 
         startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connecting)))
         // The old station must not go on under the new name while the new one
         // is looked up, nor let its errors and pending retries start anything.
-        stopStream()
+        // Focus is kept, so that no other app starts to play in between.
+        releasePlayer()
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
         activateMediaSession()
         updateMediaMetadata(stationName, coverArtUri, StreamRouter.isHiddenServiceStation(proxyType, streamUrl))
@@ -669,11 +674,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         if (currentStreamUrl == null || currentStationId != stationId || currentStation().connectsLike(edited)) return
 
-        val playbackState = player?.takeIf { it.playWhenReady }?.playbackState
-        val wantsToPlay = !resumeOnFocusGain && (resolutionInFlight || reconnectCycleStartMs != 0L ||
-            playbackState == Player.STATE_BUFFERING || playbackState == Player.STATE_READY)
         when {
-            wantsToPlay -> startPlaying(intent)
+            !focusState.resumeOnGain && isTryingToPlay() -> startPlaying(intent)
             // Paused or failed. The next press on play sends the new settings.
             isRecording -> dropPlayback()
             else -> stopPlaybackAndSelf()
@@ -1581,6 +1583,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun rejectUnsupportedCodec(codecName: String) {
         android.util.Log.w("RadioService", "Rejecting stream with unsupported codec: $codecName")
         isStartingNewStream.set(false)
+        stopStream()
+        updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(ERROR_TYPE_UNSUPPORTED_CODEC, codecName)
         startForeground(
@@ -1768,6 +1772,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     return@post
                 }
                 val resolved = resolution.url
+                currentUrlIsResolved = true
                 // OR the catalog hlsHint with what the probe actually saw
                 // on the wire. This fixes URLs whose extension lies (.pls
                 // serving an HLS manifest, .m3u serving #EXTM3U, etc.).
@@ -1918,38 +1923,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
             warnIfTorProxyUnreachable(route)
 
-            val focusResult = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                audioFocusRequest = android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(
-                        android.media.AudioAttributes.Builder()
-                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
-                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
-                            .build()
-                    )
-                    .setAcceptsDelayedFocusGain(true)
-                    .setOnAudioFocusChangeListener(audioFocusChangeListener, handler)
-                    .build()
-                audioManager.requestAudioFocus(audioFocusRequest!!)
-            } else {
-                @Suppress("DEPRECATION")
-                audioManager.requestAudioFocus(
-                    audioFocusChangeListener,
-                    AudioManager.STREAM_MUSIC,
-                    AudioManager.AUDIOFOCUS_GAIN
-                )
-            }
-
-            if (focusResult != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                android.util.Log.w("RadioService", "Failed to gain audio focus")
-                isStartingNewStream.set(false)
-                broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_audio_focus_denied)))
-                return
-            }
-            hasAudioFocus = true
+            if (!gainAudioFocus()) return
             isStartingNewStream.set(true)
 
-            stopStream()
+            releasePlayer()
+            playerRoute = route
 
             val okHttpClient = synchronized(okHttpClientLock) {
                 val connectTimeoutSeconds = when {
@@ -2008,8 +1986,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 // truthfully what they are even when the URL doesn't.
                 val useHls = isHlsStream(streamUrl) || hlsHint
                 val useDash = isDashStream(streamUrl)
-                isLiveStream = !useHls && !useDash
-                
+
                 val mediaSource: MediaSource = when {
                     useHls -> {
                         HlsMediaSource.Factory(dataSourceFactory)
@@ -2034,7 +2011,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
                         android.util.Log.e("RadioService", "Playback error: ${error.message}")
-                        updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
+                        // Loading ahead failed while paused. Play connects again.
+                        if (!playWhenReady) return
                         // Surface distinct errors for well-known HTTP status
                         // codes so the UI can show something actionable
                         // (geo-block vs station removed vs auth needed)
@@ -2047,12 +2025,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     override fun onPlaybackStateChanged(playbackState: Int) {
                         when (playbackState) {
                             Player.STATE_READY -> {
-                                reconnectAttempts = 0
-                                reconnectCycleStartMs = 0L
-                                val status = if (isRecording) getString(R.string.notification_playing_recording) else getString(R.string.notification_playing)
-                                startForeground(NOTIFICATION_ID, createNotification(status))
-                                updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
-                                activateMediaSession()
+                                endReconnectCycle()
                                 player?.audioSessionId?.let { sessionId ->
                                     if (sessionId != 0) {
                                         broadcastAudioSessionOpen(sessionId)
@@ -2060,25 +2033,21 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                     }
                                 }
                                 extractStreamInfo()
-                                startPlaybackTimeUpdates()
-                                broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
-                                android.util.Log.d("RadioService", "Stream playing successfully")
+                                if (playWhenReady) startPlaybackTimeUpdates()
+                                android.util.Log.d("RadioService", "Stream ready")
                             }
-                            Player.STATE_BUFFERING -> {
-                                startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_buffering)))
-                                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
-                                broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
+                            // A paused player may go on loading, but stays paused.
+                            Player.STATE_BUFFERING -> if (playWhenReady) {
+                                publishLoading(R.string.notification_buffering)
                                 android.util.Log.d("RadioService", "Buffering stream...")
                             }
                             Player.STATE_ENDED -> {
                                 android.util.Log.d("RadioService", "Stream ended, reconnecting...")
-                                updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
-                                broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
                                 scheduleReconnect()
                             }
                             Player.STATE_IDLE -> {
                                 android.util.Log.d("RadioService", "Player idle")
-                                if (!isStartingNewStream.get()) {
+                                if (!isStartingNewStream.get() && reconnectCycleStartMs == 0L) {
                                     broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
                                 }
                             }
@@ -2087,10 +2056,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
                         if (isPlaying) {
+                            // The only place that says "playing": here it is true.
                             updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
-                            cancelSessionDeactivation()
+                            activateMediaSession()
+                            val status = if (isRecording) getString(R.string.notification_playing_recording) else getString(R.string.notification_playing)
+                            startForeground(NOTIFICATION_ID, createNotification(status))
                             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
-                            if (playbackStartTimeMillis > 0 && playbackTimeUpdateRunnable == null) {
+                            if (playbackStartTimeMillis == 0L) {
+                                startPlaybackTimeUpdates()
+                            } else if ( playbackTimeUpdateRunnable == null) {
                                 playbackTimeUpdateRunnable = object : Runnable {
                                     override fun run() {
                                         if (player?.isPlaying == true) {
@@ -2150,10 +2124,83 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         } catch (e: Exception) {
             android.util.Log.e("RadioService", "Error playing stream", e)
             isStartingNewStream.set(false)  // Reset flag on exception
-            // Broadcast failure to UI
-            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             scheduleReconnect()
         }
+    }
+
+    /**
+     * Ask for audio focus unless we still hold it. True if playback may start;
+     * otherwise everything is done that the answer asks for.
+     */
+    private fun gainAudioFocus(): Boolean {
+        if (focusState.focus == FocusState.Focus.HELD) return true
+        val answer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            // One request for good: asking again with it renews it.
+            val request = audioFocusRequest
+                ?: android.media.AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(
+                        android.media.AudioAttributes.Builder()
+                            .setUsage(android.media.AudioAttributes.USAGE_MEDIA)
+                            .setContentType(android.media.AudioAttributes.CONTENT_TYPE_MUSIC)
+                            .build()
+                    )
+                    .setAcceptsDelayedFocusGain(true)
+                    .setOnAudioFocusChangeListener(audioFocusChangeListener, handler)
+                    .build()
+                    .also { audioFocusRequest = it }
+            audioManager.requestAudioFocus(request)
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.requestAudioFocus(
+                audioFocusChangeListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN
+            )
+        }
+        val result = when (answer) {
+            AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> FocusResult.GRANTED
+            AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> FocusResult.DELAYED
+            else -> FocusResult.FAILED
+        }
+        android.util.Log.d("RadioService", "Audio focus request: $result")
+        when (onFocusEvent(FocusEvent.Requested(result, reconnectCycleStartMs != 0L))) {
+            FocusAction.START -> return true
+            FocusAction.WAIT -> waitForFocus()
+            FocusAction.RETRY_LATER -> scheduleReconnect()
+            else -> silence(R.string.notification_audio_focus_denied)
+        }
+        return false
+    }
+
+    private fun abandonFocus() {
+        endDucking()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            audioFocusRequest?.let { audioManager.abandonAudioFocusRequest(it) }
+        } else {
+            @Suppress("DEPRECATION")
+            audioManager.abandonAudioFocus(audioFocusChangeListener)
+        }
+        onFocusEvent(FocusEvent.Released)
+    }
+
+    /** Playing, or on the way to it. False while paused, also by a call. */
+    private fun isTryingToPlay(): Boolean =
+        resolutionInFlight || reconnectCycleStartMs != 0L || (player?.playWhenReady == true && isPlayerLoaded())
+
+    /** The player holds the stream: it is neither missing, failed nor at the end. */
+    private fun isPlayerLoaded(): Boolean =
+        player?.playbackState.let { it == Player.STATE_BUFFERING || it == Player.STATE_READY }
+
+    private fun publishPaused(notificationText: Int = R.string.notification_paused) {
+        updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
+        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
+        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
+    }
+
+    private fun publishLoading(notificationText: Int) {
+        updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
+        broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
+        startForeground(NOTIFICATION_ID, createNotification(getString(notificationText)))
     }
 
     private fun blockStream(reason: BlockReason) {
@@ -2250,12 +2297,28 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         reconnectCycleStartMs = SystemClock.elapsedRealtime()
         reconnectAttempts = 0
         reconnectRunnable?.let { handler.removeCallbacks(it) }
-        currentStreamUrl?.let { url ->
-            playStream(url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
-                currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
-                currentProxyAuthType, currentProxyConnectionTimeout,
-                currentHlsHint, currentCodecHint)
-        }
+        playCurrentStream()
+    }
+
+    private fun playCurrentStream() {
+        val url = currentStreamUrl ?: return
+        playStream(url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
+            currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
+            currentProxyAuthType, currentProxyConnectionTimeout,
+            currentHlsHint, currentCodecHint)
+    }
+
+    /** No longer recovering: neither the timer nor a returning network may retry. */
+    private fun endReconnectCycle() {
+        reconnectRunnable?.let { handler.removeCallbacks(it) }
+        reconnectRunnable = null
+        reconnectAttempts = 0
+        reconnectCycleStartMs = 0L
+    }
+
+    private fun giveUpReconnecting() {
+        endReconnectCycle()
+        failBeforeStart(ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed)
     }
 
     private fun scheduleReconnect() {
@@ -2267,9 +2330,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
         if (!PreferencesHelper.isAutoReconnectEnabled(this)) {
             android.util.Log.d("RadioService", "Auto-reconnect disabled, giving up")
-            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-            broadcastStreamError(ERROR_TYPE_MAX_RETRIES)
-            startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connection_failed)))
+            giveUpReconnecting()
             return
         }
 
@@ -2284,10 +2345,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val budgetMs = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
         if (now - reconnectCycleStartMs > budgetMs) {
             android.util.Log.e("RadioService", "Reconnect window exhausted (${budgetMs}ms), giving up")
-            reconnectCycleStartMs = 0L
-            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-            broadcastStreamError(ERROR_TYPE_MAX_RETRIES)
-            startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_connection_failed)))
+            giveUpReconnecting()
             return
         }
 
@@ -2296,20 +2354,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
         android.util.Log.d("RadioService", "Reconnecting in ${intervalMs}ms (attempt $reconnectAttempts)")
         // Keep buffering state while reconnecting
-        broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
-        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_reconnecting)))
+        publishLoading(R.string.notification_reconnecting)
 
         // Cancel any pending reconnect before scheduling a new one
         reconnectRunnable?.let { handler.removeCallbacks(it) }
 
-        reconnectRunnable = Runnable {
-            currentStreamUrl?.let { url ->
-                playStream(url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
-                    currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
-                    currentProxyAuthType, currentProxyConnectionTimeout,
-                    currentHlsHint, currentCodecHint)
-            }
-        }
+        reconnectRunnable = Runnable { playCurrentStream() }
         handler.postDelayed(reconnectRunnable!!, intervalMs)
     }
     
@@ -2382,52 +2432,74 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
     }
 
-    // Pause for a transient interruption (phone call, navigation prompt, etc.).
-    // For a live (Icecast/Shoutcast) stream we fully release the network connection
-    // so we don't keep pulling audio nobody can hear; for on-demand/HLS content a
-    // normal pause preserves position. We deliberately keep our audio-focus request
-    // (do NOT abandon it) so the system still delivers AUDIOFOCUS_GAIN to resume.
-    private fun pauseForInterruption() {
-        val p = player ?: return
-        if (!p.isPlaying &&
-            p.playbackState != Player.STATE_BUFFERING &&
-            p.playbackState != Player.STATE_READY
-        ) {
+    // Fall silent for an interruption (phone call, navigation prompt, etc.) and go
+    // on when it is over. Our focus request stays registered for that. A live stream
+    // is disconnected, so that we don't load audio nobody can hear; other content
+    // keeps its position.
+    private fun waitForFocus() {
+        cancelPendingPlay()
+        endReconnectCycle()
+        if (isLiveStream || !isPlayerLoaded()) releasePlayer() else player?.pause()
+        publishPaused()
+    }
+
+    /** Fall silent until the user presses play. The station stays loaded for that. */
+    private fun silence(notificationText: Int = R.string.notification_paused) {
+        cancelPendingPlay()
+        endReconnectCycle()
+        stopStream()
+        publishPaused(notificationText)
+    }
+
+    /** Play was pressed, or an interruption ended. */
+    private fun resumePlayback() {
+        if (currentStreamUrl == null) {
+            updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
+            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             return
         }
-        resumeOnFocusGain = true
-        if (isLiveStream) {
-            p.stop()
-        } else {
-            p.pause()
+        if (resolutionInFlight) return
+        val route = StreamRouteInputs.decide(
+            this, currentProxyType, currentStationProxy(), currentStreamUrl.orEmpty()
+        )
+        when (ResumeWay.of(
+            loaded = isPlayerLoaded(),
+            playing = player?.playWhenReady == true,
+            live = isLiveStream,
+            sameRoute = route == playerRoute
+        )) {
+            ResumeWay.NOTHING -> return
+            ResumeWay.CONTINUE -> if (gainAudioFocus()) {
+                activateMediaSession()
+                if (player?.playbackState == Player.STATE_BUFFERING) publishLoading(R.string.notification_buffering)
+                player?.play()
+            }
+            // Live streams go on at the live edge instead of in an old buffer.
+            ResumeWay.RECONNECT -> {
+                activateMediaSession()
+                publishLoading(R.string.notification_connecting)
+                if (currentUrlIsResolved) {
+                    playCurrentStream()
+                } else {
+                    startPlayAfterResolve(
+                        currentStationUrl, currentProxyType, currentStationProxy(), currentHlsHint, currentCodecHint
+                    )
+                }
+            }
         }
-        updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
-        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        startForeground(NOTIFICATION_ID, createNotification(getString(R.string.notification_paused)))
     }
 
-    // Resume after a transient interruption ends. Live streams reconnect fresh to the
-    // live edge (avoiding the stale-buffer-then-stall problem); other content just plays.
-    private fun resumeFromInterruption() {
-        if (isLiveStream) {
-            val url = currentStreamUrl ?: return
-            playStream(
-                url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
-                currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
-                currentProxyAuthType, currentProxyConnectionTimeout,
-                currentHlsHint, currentCodecHint
-            )
-        } else {
-            player?.play()
-            updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
-            broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
-        }
-    }
-
+    /** End playback for good, or until play is pressed. */
     private fun stopStream() {
+        releasePlayer()
+        abandonFocus()
+    }
+
+    /** Let go of the player but keep audio focus, e.g. to connect again. */
+    private fun releasePlayer() {
         // Stop playback time updates first
         stopPlaybackTimeUpdates()
-        isLiveStream = false
+        playerRoute = null
 
         // Cancel only the reconnect runnable, not ALL callbacks
         // Using removeCallbacksAndMessages(null) is too aggressive and can
@@ -2475,18 +2547,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
             currentOkHttpClient = null
         }
-
-        // Properly abandon audio focus with the correct listener/request
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            audioFocusRequest?.let { request ->
-                audioManager.abandonAudioFocusRequest(request)
-            }
-            audioFocusRequest = null
-        } else {
-            @Suppress("DEPRECATION")
-            audioManager.abandonAudioFocus(audioFocusChangeListener)
-        }
-        hasAudioFocus = false
     }
 
     private fun createNotificationChannel() {
@@ -2778,7 +2838,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /**
      * Check if the player is currently buffering
      */
-    fun isBuffering(): Boolean = resolutionInFlight || player?.playbackState == Player.STATE_BUFFERING
+    fun isBuffering(): Boolean = resolutionInFlight ||
+        (player?.playbackState == Player.STATE_BUFFERING && player?.playWhenReady == true)
 
     /**
      * Broadcast audio session open to allow equalizer apps to attach.
