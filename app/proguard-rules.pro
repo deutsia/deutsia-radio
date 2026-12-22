@@ -37,7 +37,8 @@
 -dontwarn androidx.media3.**
 
 # Keep Room database classes
--keep class * extends androidx.room.RoomDatabase
+# (Room creates the database by reflection; AGP 9 no longer keeps constructors by itself)
+-keep class * extends androidx.room.RoomDatabase { <init>(); }
 -keep @androidx.room.Entity class *
 -keepclassmembers class * extends androidx.room.RoomDatabase {
     public static ** Companion;
@@ -50,9 +51,7 @@
     volatile <fields>;
 }
 
-# Keep Coil image loader
--keep class coil.** { *; }
--dontwarn coil.**
+# Coil needs no keep rule. One would also keep all of Compose through coil-compose.
 
 # Keep SQLCipher classes - required for JNI native library access
 # The native libsqlcipher.so accesses fields like mNativeHandle via JNI
