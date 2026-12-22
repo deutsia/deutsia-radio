@@ -256,7 +256,8 @@ class RadioStatesTest {
             )
             val own = states.playback.wait("Recording") { it.recording?.phase == RecordingPhase.RECORDING }.recording!!
             assertTrue(own.ofThisStation)
-            assertEquals(Way.DIRECT, states.route.value.recording)
+            // It is worked out from the state above, a moment later.
+            assertEquals(Way.DIRECT, states.route.wait("Way of the recording") { it.recording != null }.recording)
 
             send(PlayIntentFactory.switchRecording(context, other))
             val waiting = states.playback.wait("Waiting") { it.recording?.phase == RecordingPhase.WAITING }
