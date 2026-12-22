@@ -37,10 +37,19 @@
         <item name="colorSurfaceContainerHighest">@color/md_theme_classic_light_surfaceContainerHighest</item>
     </style>
 
-    <style name="Theme.I2PRadio" parent="Base.Theme.I2PRadio" />
+    <style name="Theme.I2PRadio" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_cream</item>
+        <item name="android:colorBackground">@color/shell_page_cream</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_cream</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_cream</item>
+    </style>
 
     <!-- Peach Color Scheme Theme -->
     <style name="Theme.I2PRadio.Peach" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_peach</item>
+        <item name="android:colorBackground">@color/shell_page_peach</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_peach</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_peach</item>
         <item name="colorPrimary">@color/md_theme_peach_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_peach_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_peach_light_primaryContainer</item>
@@ -53,6 +62,10 @@
 
     <!-- Green Color Scheme Theme -->
     <style name="Theme.I2PRadio.Green" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_green</item>
+        <item name="android:colorBackground">@color/shell_page_green</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_green</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_green</item>
         <item name="colorPrimary">@color/md_theme_green_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_green_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_green_light_primaryContainer</item>
@@ -65,6 +78,10 @@
 
     <!-- Purple Color Scheme Theme -->
     <style name="Theme.I2PRadio.Purple" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_purple</item>
+        <item name="android:colorBackground">@color/shell_page_purple</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_purple</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_purple</item>
         <item name="colorPrimary">@color/md_theme_purple_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_purple_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_purple_light_primaryContainer</item>
@@ -77,6 +94,10 @@
 
     <!-- Orange Color Scheme Theme -->
     <style name="Theme.I2PRadio.Orange" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_orange</item>
+        <item name="android:colorBackground">@color/shell_page_orange</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_orange</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_orange</item>
         <item name="colorPrimary">@color/md_theme_orange_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_orange_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_orange_light_primaryContainer</item>
@@ -89,6 +110,10 @@
 
     <!-- Blue Color Scheme Theme -->
     <style name="Theme.I2PRadio.Blue" parent="Base.Theme.I2PRadio">
+        <item name="colorSurface">@color/shell_page_blue</item>
+        <item name="android:colorBackground">@color/shell_page_blue</item>
+        <item name="colorSurfaceContainer">@color/shell_panel_blue</item>
+        <item name="colorSurfaceContainerHigh">@color/shell_panel_blue</item>
         <item name="colorPrimary">@color/md_theme_blue_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_blue_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_blue_light_primaryContainer</item>
@@ -99,12 +124,4 @@
         <item name="colorOnSecondaryContainer">@color/md_theme_blue_light_onSecondaryContainer</item>
     </style>
 
-    <!-- Mini Player rounded top corners -->
-    <style name="ShapeAppearance.MiniPlayer" parent="">
-        <item name="cornerFamily">rounded</item>
-        <item name="cornerSizeTopLeft">20dp</item>
-        <item name="cornerSizeTopRight">20dp</item>
-        <item name="cornerSizeBottomLeft">0dp</item>
-        <item name="cornerSizeBottomRight">0dp</item>
-    </style>
 </resources>
