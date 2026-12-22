@@ -8,10 +8,11 @@ All notable changes to deutsia radio will be documented in this file.
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
 - **Equalizer rotation crash**: Rotating the screen with the equalizer open closes it instead of crashing
-- **Tor and I2P stations never connect directly**: Playback, recording, playlists and Android Auto now share one routing decision. With Tor integration off, Tor stations used to play over a direct connection, and .onion names were sent to normal DNS. They now stop with "Tor is not connected" until a Tor proxy runs (by default on 127.0.0.1:9050)
+- **Tor and I2P stations never connect directly**: Playback, recording, playlists and Android Auto now share one routing decision. With Tor integration off, Tor stations used to play over a direct connection, and .onion names were sent to normal DNS. They now stop with "Tor is not connected" until a Tor proxy runs (by default on 127.0.0.1:9050). A playlist on a .onion or .i2p site cannot lead out of Tor or I2P either
 - **Station proxies**: A station's own proxy is used for its playlist file too, with its own login and never the global one, and SOCKS5 logins now work. A station whose custom proxy has no valid host or port is blocked instead of playing directly
-- **Blocked stations**: The previous station no longer keeps playing under the name of a station that was blocked
-- **Station editor**: Tor stations are no longer saved with I2P's port 4444, and a custom proxy needs a host and a valid port
+- **Proxy login**: The login of an HTTP proxy is no longer sent on to a radio server when a stream redirects to https
+- **Blocked stations**: The previous station no longer keeps playing under the name of a station that was blocked or whose playlist could not be loaded
+- **Station editor**: Tor stations are no longer saved with I2P's port 4444, and a custom proxy needs a host and a valid port. Rotating the screen no longer hides the proxy fields or loses a Tor address
 
 ## [1.8.1]
 
