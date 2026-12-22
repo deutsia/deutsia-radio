@@ -252,6 +252,16 @@
             android:textSize="14sp"
             app:cornerRadius="24dp" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/forceSettingsButton"
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="8dp"
+            android:text="@string/tor_control_button_force_settings"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
     </LinearLayout>
 
     <!-- Bottom padding for navigation gestures -->

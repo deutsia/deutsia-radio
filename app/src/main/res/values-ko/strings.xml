@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor 필요</string>
     <string name="tor_status_tor_required_description">Tor가 재연결될 때까지 스트림이 차단되었습니다. 탭하여 재연결하세요.</string>
     <string name="tor_control_title_blocked">스트림 차단됨</string>
-    <string name="tor_control_subtitle_blocked">강제 Tor 모드가 개인정보를 보호하고 있습니다. Tor가 재연결될 때까지 모든 스트림이 차단되었습니다 — 데이터가 유출되지 않았습니다.</string>
+    <string name="tor_control_subtitle_blocked">강제 Tor가 켜져 있습니다. Tor가 필요한 스트림, 검색, 로고는 Tor가 연결되거나 설정에서 강제 Tor를 끌 때까지 차단됩니다. 데이터가 유출되지 않았습니다.</string>
 
     <string name="tor_status_connecting_message">Tor에 연결 중...</string>
     <string name="tor_status_connected_message">Tor를 통해 연결됨</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">InviZible Lite 설치</string>
     <string name="tor_control_button_open_invizible">InviZible Pro 열기</string>
     <string name="tor_control_button_open_app">%s 열기</string>
+    <string name="tor_control_button_force_settings">강제 Tor 설정</string>
 
     
     <string name="add_edit_tor_info">내장 Tor 사용 - 프록시 구성 불필요</string>

@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor gerekli</string>
     <string name="tor_status_tor_required_description">Tor yeniden bağlanana kadar akışlar engellendi. Yeniden bağlanmak için dokunun.</string>
     <string name="tor_control_title_blocked">Akışlar engellendi</string>
-    <string name="tor_control_subtitle_blocked">Zorunlu Tor modu gizliliğinizi koruyor. Tor yeniden bağlanana kadar tüm akışlar engellendi — hiçbir veri sızmadı.</string>
+    <string name="tor_control_subtitle_blocked">Tor Zorlama açık. Tor gerektiren akışlar, aramalar ve logolar, Tor bağlanana veya ayarlardan Tor Zorlama\'yı kapatana kadar engelli kalır. Hiçbir veri sızmadı.</string>
 
     <string name="tor_status_connecting_message">Tor\'a bağlanıyor...</string>
     <string name="tor_status_connected_message">Tor üzerinden bağlandı</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">InviZible Lite\'ı Yükle</string>
     <string name="tor_control_button_open_invizible">InviZible Pro\'yu Aç</string>
     <string name="tor_control_button_open_app">%s\'i Aç</string>
+    <string name="tor_control_button_force_settings">Tor Zorlama ayarları</string>
 
 
     

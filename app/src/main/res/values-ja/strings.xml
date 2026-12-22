@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Torが必要です</string>
     <string name="tor_status_tor_required_description">Torが再接続するまでストリームはブロックされています。タップして再接続します。</string>
     <string name="tor_control_title_blocked">ストリームがブロックされています</string>
-    <string name="tor_control_subtitle_blocked">強制Torモードがプライバシーを保護しています。Torが再接続するまですべてのストリームがブロックされています — データは漏洩していません。</string>
+    <string name="tor_control_subtitle_blocked">強制Torがオンです。Torが必要なストリーム、検索、ロゴは、Torが接続されるか、設定で強制Torをオフにするまでブロックされます。データは漏洩していません。</string>
 
     <string name="tor_status_connecting_message">Torに接続中...</string>
     <string name="tor_status_connected_message">Tor経由で接続済み</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">InviZible Liteをインストール</string>
     <string name="tor_control_button_open_invizible">InviZible Proを開く</string>
     <string name="tor_control_button_open_app">%sを開く</string>
+    <string name="tor_control_button_force_settings">強制Torの設定</string>
 
     
     <string name="add_edit_tor_info">埋め込みTorを使用 - プロキシ設定は不要</string>

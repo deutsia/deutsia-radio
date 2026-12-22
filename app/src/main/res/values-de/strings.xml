@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor erforderlich</string>
     <string name="tor_status_tor_required_description">Streams sind blockiert, bis Tor sich wieder verbindet. Tippen zum Erneut verbinden.</string>
     <string name="tor_control_title_blocked">Streams blockiert</string>
-    <string name="tor_control_subtitle_blocked">Tor-Zwangsmodus schützt Ihre Privatsphäre. Alle Streams sind blockiert, bis Tor sich wieder verbindet — keine Daten sind durchgesickert.</string>
+    <string name="tor_control_subtitle_blocked">Tor-Zwang ist aktiv. Streams, Suchen und Logos, die Tor benötigen, bleiben blockiert, bis Tor verbunden ist oder Sie den Tor-Zwang in den Einstellungen ausschalten. Es sind keine Daten durchgesickert.</string>
 
     <string name="tor_status_connecting_message">Verbinde mit Tor...</string>
     <string name="tor_status_connected_message">Über Tor verbunden</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">InviZible Lite installieren</string>
     <string name="tor_control_button_open_invizible">InviZible Pro öffnen</string>
     <string name="tor_control_button_open_app">%s öffnen</string>
+    <string name="tor_control_button_force_settings">Einstellungen zum Tor-Zwang</string>
 
 
     

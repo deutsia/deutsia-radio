@@ -493,6 +493,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Show the Tor section of the settings, where the Force Tor switches are. */
+    fun openTorSettings() {
+        intent.putExtra(EXTRA_SETTINGS_SECTION, SETTINGS_SECTION_TOR)
+        viewPager.currentItem = TAB_SETTINGS
+        // If the tab does not exist yet it reads the extra when it is created
+        supportFragmentManager.fragments.filterIsInstance<com.opensource.i2pradio.ui.SettingsFragment>()
+            .firstOrNull()?.scrollToRequestedSection()
+    }
+
     private fun showTorQuickControlBottomSheet() {
         val bottomSheet = TorQuickControlBottomSheet.newInstance()
         bottomSheet.show(supportFragmentManager, TorQuickControlBottomSheet.TAG)
@@ -819,6 +828,7 @@ class MainActivity : AppCompatActivity() {
          */
         const val EXTRA_SETTINGS_SECTION = "settings_section"
         const val SETTINGS_SECTION_ANDROID_AUTO = "android_auto"
+        const val SETTINGS_SECTION_TOR = "tor"
 
         // Stream error toast debounce to prevent spam
         private const val ERROR_TOAST_COOLDOWN_MS = 30_000L // 30 seconds

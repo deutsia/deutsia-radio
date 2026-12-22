@@ -22,6 +22,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.widget.NestedScrollView
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -779,6 +780,9 @@ class BrowseStationsFragment : Fragment() {
             stationsRecyclerView.paddingRight,
             bottomPadding
         )
+
+        // The banner explains why nothing loads: it must not hide behind the miniplayer
+        torWarningBanner.updateLayoutParams<ViewGroup.MarginLayoutParams> { bottomMargin = bottomPadding }
     }
 
     private fun observeViewModel() {
@@ -2237,6 +2241,7 @@ class BrowseStationsFragment : Fragment() {
         // Refresh API disabled status when returning from settings
         // This ensures UI adapts if user changed Network & API settings
         viewModel.refreshApiDisabledStatus()
+        viewModel.refreshTorWarning()
     }
 
     override fun onPause() {

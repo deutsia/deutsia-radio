@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">需要Tor</string>
     <string name="tor_status_tor_required_description">在Tor重新连接之前，流被阻止。点击以重新连接。</string>
     <string name="tor_control_title_blocked">流已被阻止</string>
-    <string name="tor_control_subtitle_blocked">强制Tor模式正在保护您的隐私。在Tor重新连接之前，所有流都被阻止——没有数据泄漏。</string>
+    <string name="tor_control_subtitle_blocked">强制Tor已开启。需要Tor的流、搜索和台标会一直被阻止，直到Tor连接，或您在设置中关闭强制Tor。没有数据泄漏。</string>
 
     <string name="tor_status_connecting_message">正在连接到Tor...</string>
     <string name="tor_status_connected_message">已通过Tor连接</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">安装InviZible Lite</string>
     <string name="tor_control_button_open_invizible">打开InviZible Pro</string>
     <string name="tor_control_button_open_app">打开 %s</string>
+    <string name="tor_control_button_force_settings">强制Tor设置</string>
 
 
     

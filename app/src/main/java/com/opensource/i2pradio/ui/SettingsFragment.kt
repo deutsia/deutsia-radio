@@ -123,6 +123,7 @@ class SettingsFragment : Fragment() {
     private var aaProxyStationsRow: View? = null
     private var aaAllowProxyStationsSwitch: MaterialSwitch? = null
     private var integrationsCard: View? = null
+    private var torCard: View? = null
     private var settingsScrollView: android.widget.ScrollView? = null
 
     // ViewModel for observing current station (for miniplayer padding)
@@ -602,6 +603,7 @@ class SettingsFragment : Fragment() {
         aaProxyStationsRow = view.findViewById(R.id.aaProxyStationsRow)
         aaAllowProxyStationsSwitch = view.findViewById(R.id.aaAllowProxyStationsSwitch)
         integrationsCard = view.findViewById(R.id.integrationsCard)
+        torCard = view.findViewById(R.id.torCard)
         settingsScrollView = view.findViewById(R.id.settingsScrollView)
 
         // Setup authentication controls
@@ -616,7 +618,7 @@ class SettingsFragment : Fragment() {
 
         // If we got here from the AA first-connect notification, scroll the
         // integrations card into view so the user lands on the right place.
-        maybeScrollToDeepLinkSection()
+        scrollToRequestedSection()
 
         // Setup custom proxy controls
         setupCustomProxyControls()
@@ -1131,12 +1133,8 @@ class SettingsFragment : Fragment() {
             if (isChecked) {
                 forceTorExceptI2pSwitch?.isChecked = false
                 forceCustomProxySwitch?.isChecked = false
-
-                // Broadcast proxy mode change to update MainActivity UI
-                val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                    .sendBroadcast(broadcastIntent)
             }
+            onForceTorChanged()
 
             // SECURITY: Stop any currently playing stream when proxy settings change
             // The stream was routed using the OLD settings and must be stopped immediately
@@ -1181,12 +1179,8 @@ class SettingsFragment : Fragment() {
             if (isChecked) {
                 forceTorAllSwitch?.isChecked = false
                 forceCustomProxySwitch?.isChecked = false
-
-                // Broadcast proxy mode change to update MainActivity UI
-                val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                    .sendBroadcast(broadcastIntent)
             }
+            onForceTorChanged()
 
             // SECURITY: Stop any currently playing stream when proxy settings change
             // The stream was routed using the OLD settings and must be stopped immediately
@@ -1218,6 +1212,14 @@ class SettingsFragment : Fragment() {
         isInitializing = false
     }
 
+    /** Also when a mode goes off: the toolbar and the Tor card explain the blocking. */
+    private fun onForceTorChanged() {
+        updateForceTorContainersVisibility(embeddedTorSwitch?.isChecked == true)
+        updateTorStatusUI(TorManager.state)
+        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
+            .sendBroadcast(Intent(MainActivity.BROADCAST_PROXY_MODE_CHANGED))
+    }
+
     /**
      * Stops the current stream when proxy routing settings change.
      * This is CRITICAL for privacy/security: when the user changes how traffic is routed,
@@ -1237,8 +1239,11 @@ class SettingsFragment : Fragment() {
     }
 
     private fun updateForceTorContainersVisibility(show: Boolean) {
-        forceTorAllContainer?.visibility = if (show) View.VISIBLE else View.GONE
-        forceTorExceptI2pContainer?.visibility = if (show) View.VISIBLE else View.GONE
+        // Also while a mode is on without the integration: everything is blocked then,
+        // and these switches are the only way out.
+        val visible = show || PreferencesHelper.isForceTorActive(requireContext())
+        forceTorAllContainer?.visibility = if (visible) View.VISIBLE else View.GONE
+        forceTorExceptI2pContainer?.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     private fun updateTorContainerVisibility(show: Boolean) {
@@ -3122,19 +3127,21 @@ class SettingsFragment : Fragment() {
     }
 
     /**
-     * If the activity was launched (or re-entered via onNewIntent) with a
-     * deep-link extra pointing at the Android Auto section — for example,
-     * the tap target on the AA first-connect notification posted by
-     * [com.opensource.i2pradio.auto.DeutsiaMediaLibraryService] — scroll
-     * the integrations card into view and consume the extra so we don't
+     * If the activity's intent names a settings section — from the AA
+     * first-connect notification posted by
+     * [com.opensource.i2pradio.auto.DeutsiaMediaLibraryService], or from
+     * [MainActivity.openTorSettings] — scroll it into view and consume the extra so we don't
      * scroll again on the next config change or fragment recreation.
      */
-    private fun maybeScrollToDeepLinkSection() {
+    fun scrollToRequestedSection() {
         val activity = activity ?: return
         val intent = activity.intent ?: return
         val section = intent.getStringExtra(MainActivity.EXTRA_SETTINGS_SECTION) ?: return
-        if (section != MainActivity.SETTINGS_SECTION_ANDROID_AUTO) return
-        val card = integrationsCard ?: return
+        val card = when (section) {
+            MainActivity.SETTINGS_SECTION_ANDROID_AUTO -> integrationsCard
+            MainActivity.SETTINGS_SECTION_TOR -> torCard
+            else -> null
+        } ?: return
         val scrollView = settingsScrollView ?: return
         // Defer until after layout so card.top is meaningful.
         scrollView.post {

@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor مطلوب</string>
     <string name="tor_status_tor_required_description">البث محظور حتى إعادة اتصال Tor. اضغط لإعادة الاتصال.</string>
     <string name="tor_control_title_blocked">البث محظور</string>
-    <string name="tor_control_subtitle_blocked">وضع إجبار Tor يحمي خصوصيتك. جميع البث محظور حتى إعادة اتصال Tor — لم تتسرب أي بيانات.</string>
+    <string name="tor_control_subtitle_blocked">وضع فرض Tor مفعّل. يظل البث وعمليات البحث والشعارات التي تحتاج إلى Tor محظورة حتى يتصل Tor أو توقف فرض Tor في الإعدادات. لم تتسرب أي بيانات.</string>
 
     <string name="tor_status_connecting_message">جارٍ الاتصال بـ Tor...</string>
     <string name="tor_status_connected_message">متصل عبر Tor</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">تثبيت InviZible Lite</string>
     <string name="tor_control_button_open_invizible">فتح InviZible Pro</string>
     <string name="tor_control_button_open_app">فتح %s</string>
+    <string name="tor_control_button_force_settings">إعدادات فرض Tor</string>
 
     
     <string name="add_edit_tor_info">استخدام Tor المضمن - لا حاجة لتكوين الوكيل</string>

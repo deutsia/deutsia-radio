@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor requis</string>
     <string name="tor_status_tor_required_description">Les flux sont bloqués jusqu\'à ce que Tor se reconnecte. Appuyez pour reconnecter.</string>
     <string name="tor_control_title_blocked">Flux bloqués</string>
-    <string name="tor_control_subtitle_blocked">Le mode Tor forcé protège votre vie privée. Tous les flux sont bloqués jusqu\'à ce que Tor se reconnecte — aucune donnée n\'a été divulguée.</string>
+    <string name="tor_control_subtitle_blocked">Forcer Tor est activé. Les flux, les recherches et les logos qui ont besoin de Tor restent bloqués jusqu\'à ce que Tor se connecte ou que vous désactiviez Forcer Tor dans les paramètres. Aucune donnée n\'a été divulguée.</string>
 
     <string name="tor_status_connecting_message">Connexion à Tor...</string>
     <string name="tor_status_connected_message">Connecté via Tor</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">Installer InviZible Lite</string>
     <string name="tor_control_button_open_invizible">Ouvrir InviZible Pro</string>
     <string name="tor_control_button_open_app">Ouvrir %s</string>
+    <string name="tor_control_button_force_settings">Paramètres de Forcer Tor</string>
 
     
     <string name="add_edit_tor_info">Utilisation de Tor intégré - aucune configuration de proxy nécessaire</string>

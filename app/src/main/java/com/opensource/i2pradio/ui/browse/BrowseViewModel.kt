@@ -58,6 +58,9 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     private val _errorMessage = MutableLiveData<String?>(null)
     val errorMessage: LiveData<String?> = _errorMessage
 
+    // Whether a load was refused because of the state that showTorWarning explains
+    private var loadRefused = false
+
     // Tor warning (when Force Tor enabled but not connected)
     private val _showTorWarning = MutableLiveData(false)
     val showTorWarning: LiveData<Boolean> = _showTorWarning
@@ -163,6 +166,7 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
 
     // TorManager state listener for retrying privacy radio load when Tor connects
     private val torStateListener: (TorManager.TorState) -> Unit = { state ->
+        refreshTorWarning()
         if (state == TorManager.TorState.CONNECTED && privacyRadioNeedsTorRetry) {
             // Tor is now connected, retry loading privacy radio data
             android.util.Log.d("BrowseViewModel", "Tor connected, retrying privacy radio data load")
@@ -229,6 +233,28 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
 
         android.util.Log.d("BrowseViewModel", "API status refreshed - RadioBrowser disabled: $radioBrowserDisabled, " +
                 "RadioRegistry disabled: $radioRegistryDisabled, Offline mode: $offlineMode")
+    }
+
+    /**
+     * Show or hide the explanation why nothing loads, and load what was refused once
+     * that is over. Call it whenever Tor's state or the Force Tor setting may have changed.
+     */
+    fun refreshTorWarning() {
+        val blocked = repository.isTorRequiredButNotConnected()
+        _showTorWarning.value = blocked
+        if (blocked || !loadRefused) return
+        loadRefused = false
+
+        if (_countries.value.isNullOrEmpty()) loadCountries()
+        if (_tags.value.isNullOrEmpty()) loadTags()
+        if (_languages.value.isNullOrEmpty()) loadLanguages()
+        if (_registryGenres.value.isNullOrEmpty()) loadRegistryGenres()
+        if (_usaStations.value.isNullOrEmpty()) loadDiscoveryData(forceRefresh = true)
+        if (_privacyTorStations.value.isNullOrEmpty() && _privacyI2pStations.value.isNullOrEmpty()) {
+            privacyRadioNeedsTorRetry = false
+            loadPrivacyRadioData(forceRefresh = true)
+        }
+        refresh()
     }
 
     /**
@@ -1213,9 +1239,11 @@ class BrowseViewModel(application: Application) : AndroidViewModel(application) 
     private fun fetchStations(append: Boolean = false) {
         // Check Tor status
         if (repository.isTorRequiredButNotConnected()) {
+            loadRefused = true
             _showTorWarning.value = true
             return
         }
+        loadRefused = false
         _showTorWarning.value = false
 
         // Cancel previous job

@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor مورد نیاز است</string>
     <string name="tor_status_tor_required_description">جریان‌ها مسدود هستند تا Tor دوباره متصل شود. برای اتصال مجدد ضربه بزنید.</string>
     <string name="tor_control_title_blocked">جریان‌ها مسدود شده</string>
-    <string name="tor_control_subtitle_blocked">حالت اجباری Tor از حریم خصوصی شما محافظت می‌کند. تمام جریان‌ها مسدود هستند تا Tor دوباره متصل شود — هیچ داده‌ای درز نکرده است.</string>
+    <string name="tor_control_subtitle_blocked">اجبار Tor روشن است. جریان‌ها، جستجوها و لوگوهایی که به Tor نیاز دارند مسدود می‌مانند تا Tor متصل شود یا اجبار Tor را در تنظیمات خاموش کنید. هیچ داده‌ای درز نکرده است.</string>
 
     <string name="tor_status_connecting_message">در حال اتصال به Tor...</string>
     <string name="tor_status_connected_message">از طریق Tor متصل شد</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">نصب InviZible Lite</string>
     <string name="tor_control_button_open_invizible">باز کردن InviZible Pro</string>
     <string name="tor_control_button_open_app">باز کردن %s</string>
+    <string name="tor_control_button_force_settings">تنظیمات اجبار Tor</string>
 
 
     

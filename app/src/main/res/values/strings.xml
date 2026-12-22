@@ -430,7 +430,7 @@
     <string name="tor_control_title_invizible_required">InviZible Pro Required</string>
     <string name="tor_control_subtitle_invizible_required">Install InviZible Pro to connect to the Tor network</string>
     <string name="tor_control_title_blocked">Streams Blocked</string>
-    <string name="tor_control_subtitle_blocked">Force Tor mode is protecting your privacy. All streams are blocked until Tor reconnects — no data has leaked.</string>
+    <string name="tor_control_subtitle_blocked">Force Tor is on. Streams, searches and logos that need Tor stay blocked until Tor connects or you turn Force Tor off in the settings. No data has leaked.</string>
     <string name="tor_control_button_connecting">Connecting...</string>
     <string name="tor_control_button_disconnect">Disconnect</string>
     <string name="tor_control_button_cancel">Cancel</string>
@@ -439,6 +439,7 @@
     <string name="tor_control_button_install_lite">Install InviZible Lite</string>
     <string name="tor_control_button_open_invizible">Open InviZible Pro</string>
     <string name="tor_control_button_open_app">Open %s</string>
+    <string name="tor_control_button_force_settings">Force Tor settings</string>
 
     <!-- Add/Edit Radio Dialog -->
     <string name="add_edit_tor_info">Using embedded Tor - no proxy config needed</string>

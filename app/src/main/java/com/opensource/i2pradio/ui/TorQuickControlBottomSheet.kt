@@ -11,6 +11,7 @@ import android.widget.TextView
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
@@ -31,6 +32,7 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
     private lateinit var connectionProgress: ProgressBar
     private lateinit var primaryActionButton: MaterialButton
     private lateinit var secondaryActionButton: MaterialButton
+    private lateinit var forceSettingsButton: MaterialButton
     private lateinit var invizibleInfoCard: MaterialCardView
     private lateinit var connectionDetailsContainer: MaterialCardView
     private lateinit var proxyHostText: TextView
@@ -60,6 +62,7 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
         connectionProgress = view.findViewById(R.id.connectionProgress)
         primaryActionButton = view.findViewById(R.id.primaryActionButton)
         secondaryActionButton = view.findViewById(R.id.secondaryActionButton)
+        forceSettingsButton = view.findViewById(R.id.forceSettingsButton)
         invizibleInfoCard = view.findViewById(R.id.invizibleInfoCard)
         connectionDetailsContainer = view.findViewById(R.id.connectionDetailsContainer)
         proxyHostText = view.findViewById(R.id.proxyHostText)
@@ -72,6 +75,12 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
 
         secondaryActionButton.setOnClickListener {
             handleSecondaryAction()
+        }
+
+        // Force Tor is never switched off from here, only where its effect is explained
+        forceSettingsButton.setOnClickListener {
+            (activity as? MainActivity)?.openTorSettings()
+            dismiss()
         }
 
         // Setup InviZible Pro info card click
@@ -98,8 +107,8 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
 
     private fun updateUI(state: TorManager.TorState) {
         // Check if Force Tor mode is enabled
-        val isForceTorEnabled = PreferencesHelper.isForceTorAll(requireContext()) ||
-                                PreferencesHelper.isForceTorExceptI2P(requireContext())
+        val isForceTorEnabled = PreferencesHelper.isForceTorActive(requireContext())
+        forceSettingsButton.visibility = if (isForceTorEnabled) View.VISIBLE else View.GONE
 
         when (state) {
             TorManager.TorState.STOPPED -> {
@@ -194,8 +203,7 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
         statusIcon.alpha = 1f
 
         // Check if force Tor mode is enabled
-        val isForceTorEnabled = PreferencesHelper.isForceTorAll(requireContext()) ||
-                                PreferencesHelper.isForceTorExceptI2P(requireContext())
+        val isForceTorEnabled = PreferencesHelper.isForceTorActive(requireContext())
 
         if (isForceTorEnabled) {
             statusTitle.text = getString(R.string.tor_control_title_connected_force)
@@ -332,9 +340,16 @@ class TorQuickControlBottomSheet : BottomSheetDialogFragment() {
             }
             .start()
 
-        primaryActionButton.text = getString(R.string.tor_connect)
-        primaryActionButton.setIconResource(R.drawable.ic_tor_on)
+        // In this state the button opens the store, see handlePrimaryAction
+        if (TorManager.state == TorManager.TorState.INVIZIBLE_NOT_INSTALLED) {
+            primaryActionButton.text = getString(R.string.tor_control_button_install)
+            primaryActionButton.setIconResource(R.drawable.ic_download)
+        } else {
+            primaryActionButton.text = getString(R.string.tor_connect)
+            primaryActionButton.setIconResource(R.drawable.ic_tor_on)
+        }
         primaryActionButton.isEnabled = true
+        primaryActionButton.alpha = 1f
         primaryActionButton.visibility = View.VISIBLE
 
         val installedPkg = TorManager.getInstalledInviZiblePackage(requireContext())

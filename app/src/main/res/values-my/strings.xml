@@ -308,7 +308,7 @@
     <string name="tor_status_tor_required">Tor လိုအပ်သည်</string>
     <string name="tor_status_tor_required_description">Tor ပြန်လည်ချိတ်ဆက်သည်အထိ streams များကို ပိတ်ဆို့ထားသည်။ ပြန်လည်ချိတ်ဆက်ရန် တို့ပါ။</string>
     <string name="tor_control_title_blocked">Streams များ ပိတ်ဆို့ထားသည်</string>
-    <string name="tor_control_subtitle_blocked">Force Tor mode သည် သင်၏ ကိုယ်ရေးကိုယ်တာကို ကာကွယ်ပေးနေသည်။ Tor ပြန်လည်ချိတ်ဆက်သည်အထိ streams အားလုံးကို ပိတ်ဆို့ထားသည် — ဒေတာများ ယိုစိမ့်ခြင်း မရှိပါ။</string>
+    <string name="tor_control_subtitle_blocked">အတင်းအဓမ္မ Tor ဖွင့်ထားသည်။ Tor လိုအပ်သော streams၊ ရှာဖွေမှုများနှင့် လိုဂိုများကို Tor ချိတ်ဆက်သည်အထိ သို့မဟုတ် ဆက်တင်များတွင် အတင်းအဓမ္မ Tor ကို ပိတ်သည်အထိ ပိတ်ဆို့ထားမည်။ ဒေတာများ ယိုစိမ့်ခြင်း မရှိပါ။</string>
 
     <string name="tor_status_connecting_message">Tor သို့ ချိတ်ဆက်နေသည်...</string>
     <string name="tor_status_connected_message">Tor မှတစ်ဆင့် ချိတ်ဆက်ပြီးပါပြီ</string>
@@ -332,6 +332,7 @@
     <string name="tor_control_button_install_lite">InviZible Lite ကို တပ်ဆင်ပါ</string>
     <string name="tor_control_button_open_invizible">InviZible Pro ကို ဖွင့်ပါ</string>
     <string name="tor_control_button_open_app">%s ကို ဖွင့်ပါ</string>
+    <string name="tor_control_button_force_settings">အတင်းအဓမ္မ Tor ဆက်တင်များ</string>
 
 
     
