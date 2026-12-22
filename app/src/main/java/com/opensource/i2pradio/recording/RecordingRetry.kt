@@ -43,7 +43,11 @@ class RecordingRetry(
         // The user has just pressed record and wants to know whether it works.
         if (!hasRecorded) return if (failures < FIRST_ATTEMPTS) failures * firstWaitMillis else null
 
-        return null
+        val settings = settings()
+        val left = settings.windowMillis - (now - outageSince)
+        if (!settings.enabled || left <= 0) return null
+        val growing = firstWaitMillis shl (failures - 1).coerceAtMost(MAX_DOUBLINGS)
+        return growing.coerceAtMost(settings.intervalMillis.coerceAtLeast(firstWaitMillis)).coerceAtMost(left)
     }
 
     private companion object {

@@ -122,6 +122,36 @@ class StreamRecorderTest {
     }
 
     @Test
+    fun `mp3 goes on in the same file after a drop`() {
+        server.enqueue(live(audio('a')))
+        // Announced, but the connection breaks in the middle.
+        server.enqueue(file(audio('b', 200_000)).setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
+        server.enqueue(MockResponse().setResponseCode(503))
+        server.enqueue(file(audio('c')))
+        val result = record(source("/live"))
+        assertNull(result.error)
+        val text = store.kept().getValue("rec.mp3")
+        assertTrue(text.startsWith(audio('a') + "b") && text.endsWith("b" + audio('c')))
+    }
+
+    @Test
+    fun `ogg goes on in a new file after a drop`() {
+        server.enqueue(live(audio('a'), "application/ogg"))
+        server.enqueue(file(audio('b'), "application/ogg"))
+        val result = record(source("/live"))
+        assertEquals(mapOf("rec.ogg" to audio('a'), "rec_part2.ogg" to audio('b')), store.kept())
+        assertEquals(listOf("rec.ogg", "rec_part2.ogg"), result.files.map { it.path })
+    }
+
+    @Test
+    fun `a changed codec gets a new file`() {
+        server.enqueue(live(audio('a')))
+        server.enqueue(file(audio('b'), "audio/aac"))
+        record(source("/live"))
+        assertEquals(mapOf("rec.mp3" to audio('a'), "rec_part2.aac" to audio('b')), store.kept())
+    }
+
+    @Test
     fun `a complete file is not fetched twice`() {
         for (response in listOf(file(audio('a')), live(audio('a')).setHeader("ETag", "\"1\""))) {
             server.enqueue(response)
@@ -130,6 +160,34 @@ class StreamRecorderTest {
             assertNull(result.error)
             assertEquals(1, server.requestCount - before)
         }
+    }
+
+    @Test
+    fun `only the rest of a file is asked for after a drop`() {
+        val whole = audio('a', 100_000) + audio('b', 100_000)
+        server.enqueue(
+            file(whole, "audio/mp4").setHeader("Accept-Ranges", "bytes")
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY)
+        )
+        server.dispatcher = object : Dispatcher() {
+            private val first = server.dispatcher
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val range = request.getHeader("Range") ?: return first.dispatch(request)
+                val rest = whole.substring(range.removePrefix("bytes=").removeSuffix("-").toInt())
+                return file(rest, "audio/mp4").setResponseCode(206)
+            }
+        }
+        assertNull(record(source("/song.m4a")).error)
+        assertEquals(mapOf("rec.m4a" to whole), store.kept())
+    }
+
+    @Test
+    fun `a web page after a drop does not end up in the recording`() {
+        server.enqueue(live(audio('a')))
+        server.enqueue(file("<html>" + audio('x'), "text/html"))
+        server.enqueue(file(audio('b')))
+        record(source("/live"))
+        assertEquals(mapOf("rec.mp3" to audio('a') + audio('b')), store.kept())
     }
 
     @Test
@@ -167,6 +225,25 @@ class StreamRecorderTest {
     }
 
     @Test
+    fun `stop interrupts the wait for the next attempt`() {
+        settings = settings.copy(windowMillis = 600_000, intervalMillis = 600_000)
+        server.enqueue(live(audio('a')))
+        server.dispatcher = object : Dispatcher() {
+            private val first = server.dispatcher
+            override fun dispatch(request: RecordedRequest) =
+                if (server.requestCount == 1) first.dispatch(request) else MockResponse().setResponseCode(503)
+        }
+        val session = RecordingSession(1, "S", source("/live"))
+        var result: RecordingResult? = null
+        val worker = thread { result = recorder(session).run() }
+        waitUntil("some failures") { server.requestCount > 5 }
+        session.stop()
+        worker.join(1000)
+        assertNull(result!!.error)
+        assertEquals(1, result!!.files.size)
+    }
+
+    @Test
     fun `switches to the newest station and reads its playlist first`() {
         server.enqueue(openStream(audio('a')))
         server.enqueue(file(audio('b')))
@@ -189,6 +266,40 @@ class StreamRecorderTest {
     /** What the app asks for: the recorded station, live settings and nothing about playback. */
     private fun router(force: () -> ForceFlags, tor: () -> TorSnapshot): (RecordingSource) -> StreamRoute = {
         StreamRouter.decide(force(), tor(), true, it.station.type, it.station.proxy, it.url, null)
+    }
+
+    @Test
+    fun `a tor recording waits without a request while tor is gone, and never connects directly`() {
+        FakeSocks(server.port).use { socks ->
+            settings = settings.copy(windowMillis = 60_000)
+            server.enqueue(live(audio('a')))
+            server.enqueue(file(audio('b')))
+            var tor = TorSnapshot(true, "127.0.0.1", socks.port)
+            val session = RecordingSession(1, "S", source("/live", ProxyType.TOR))
+            val routes = CopyOnWriteArrayList<StreamRoute>()
+            // A clearnet station is playing: its route would be Direct.
+            val decide = router({ ForceFlags(torExceptI2P = true) }, { tor })
+            var result: RecordingResult? = null
+            val worker = thread {
+                result = recorder(session, route = { s ->
+                    decide(s).also {
+                        routes += it
+                        // Tor goes away as soon as the first connection stands.
+                        if (it is StreamRoute.Proxied && socks.connections == 0) tor = tor.copy(connected = false)
+                    }
+                }).run()
+            }
+            waitUntil("several blocked attempts") {
+                routes.count { it == StreamRoute.Blocked(BlockReason.TOR_NOT_CONNECTED) } > 5
+            }
+            assertEquals(1, server.requestCount)
+            tor = tor.copy(connected = true)
+            worker.join(5000)
+            assertNull(result!!.error)
+            assertEquals(2, socks.connections)
+            assertTrue(routes.none { it is StreamRoute.Direct })
+            assertEquals(mapOf("rec.mp3" to audio('a') + audio('b')), store.kept())
+        }
     }
 
     @Test
@@ -233,6 +344,22 @@ class StreamRecorderTest {
                 if (list.size > 1) list.removeAt(0) else list[0]
             }
         }
+    }
+
+    @Test
+    fun `hls goes on in order after an outage`() {
+        serve(
+            "/live.m3u8" to listOf(
+                playlist(0, listOf("a.ts", "b.ts")), MockResponse().setResponseCode(503),
+                file("<html>login</html>", "text/html"), playlist(0, listOf("a.ts", "b.ts", "c.ts", "gone.ts", "d.ts"), end = true)
+            ),
+            "/a.ts" to listOf(file(audio('a'))),
+            "/b.ts" to listOf(MockResponse().setResponseCode(500), file(audio('b'))),
+            "/c.ts" to listOf(file(audio('c'))),
+            "/d.ts" to listOf(file(audio('d')))
+        )
+        assertNull(record(source("/live.m3u8", kind = StreamKind.HLS)).error)
+        assertEquals(mapOf("rec.ts" to audio('a') + audio('b') + audio('c') + audio('d')), store.kept())
     }
 
     @Test
@@ -282,6 +409,37 @@ class StreamRecorderTest {
         """<MPD type="$type" minimumUpdatePeriod="PT0.5S"><AdaptationSet mimeType="audio/mp4">$template
            <Representation id="r" bandwidth="1"/></AdaptationSet></MPD>"""
     )
+
+    @Test
+    fun `dash by number retries a failed segment and ends when there are no more`() {
+        serve(
+            "/a.mpd" to listOf(mpd("static", """<SegmentTemplate initialization="i" media="s${'$'}Number${'$'}" startNumber="1" duration="1"/>""")),
+            "/i" to listOf(file("INIT")), "/s1" to listOf(file(audio('a'))),
+            "/s2" to listOf(MockResponse().setResponseCode(500), file(audio('b')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals(mapOf("rec.m4a" to "INIT" + audio('a') + audio('b')), store.kept())
+    }
+
+    @Test
+    fun `dash by timeline keeps segments and numbers in step after an outage`() {
+        fun timeline(start: Int, entries: String) = mpd(
+            if (start < 9) "dynamic" else "static",
+            """<SegmentTemplate initialization="i" media="s${'$'}Number${'$'}" startNumber="$start"><SegmentTimeline>$entries</SegmentTimeline></SegmentTemplate>"""
+        )
+        serve(
+            "/a.mpd" to listOf(
+                timeline(7, """<S t="0" d="10" r="1"/>"""), MockResponse().setResponseCode(503),
+                timeline(9, """<S t="20" d="10"/>""")
+            ),
+            "/i" to listOf(file("INIT")), "/s7" to listOf(file(audio('a'))),
+            "/s8" to listOf(MockResponse().setResponseCode(500), file(audio('b'))),
+            "/s9" to listOf(file(audio('c')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        // s8 was lost with the outage: the manifest had moved on by then.
+        assertEquals(mapOf("rec.m4a" to "INIT" + audio('a') + audio('c')), store.kept())
+    }
 
     /** SOCKS5 without a login. Connects to the mock server, whatever name is asked for. */
     private class FakeSocks(private val target: Int) : AutoCloseable {
