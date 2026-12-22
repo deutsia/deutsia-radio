@@ -410,15 +410,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 }
     private fun updatePlaybackState(state: Int) {
         publishedState = state
-        val playbackStateBuilder = PlaybackStateCompat.Builder()
-            .setActions(
-                PlaybackStateCompat.ACTION_PLAY or
-                PlaybackStateCompat.ACTION_PAUSE or
-                PlaybackStateCompat.ACTION_STOP or
-                PlaybackStateCompat.ACTION_PLAY_PAUSE or
+        var actions = PlaybackStateCompat.ACTION_PLAY or
+            PlaybackStateCompat.ACTION_PAUSE or
+            PlaybackStateCompat.ACTION_STOP or
+            PlaybackStateCompat.ACTION_PLAY_PAUSE
+        if (canSkip()) {
+            actions = actions or
                 PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
                 PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
-            )
+        }
+        val playbackStateBuilder = PlaybackStateCompat.Builder()
+            .setActions(actions)
             .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
 
         mediaSession?.setPlaybackState(playbackStateBuilder.build())
@@ -2401,13 +2403,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
     }
 
+    /** Only a station in the library has neighbours. */
+    private fun canSkip() = currentStationId > 0L
+
     // ---- Skip / queue (custom-order library) ----
     // The queue is the library in Custom order. Skipping replays the neighbouring
     // station through the normal ACTION_PLAY path, so each station's proxy is set
     // up exactly as a manual play would. No-ops when the current station isn't in
     // the library or there's nothing to skip to. Wraps around at the ends.
     private fun skipToStation(direction: Int) {
-        if (currentStationId <= 0L) return
+        if (!canSkip()) return
         val requestedAt = playRequests.snapshot()
         serviceScope.launch {
             // The queue follows the current library view: its persisted sort order
@@ -2621,9 +2626,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         )
 
         // Build media style with session token for Now Playing card integration.
-        // Compact view shows previous / play-pause / next (action indices 0,1,2).
+        // Compact view shows previous / play-pause / next, or play-pause / stop
+        // for a station outside the library, which has no neighbours to skip to.
+        val canSkip = canSkip()
         val mediaStyle = MediaNotificationCompat.MediaStyle()
-            .setShowActionsInCompactView(0, 1, 2)
+            .setShowActionsInCompactView(*(if (canSkip) intArrayOf(0, 1, 2) else intArrayOf(0, 1)))
 
         // Set session token for media notification integration
         mediaSession?.sessionToken?.let { token ->
@@ -2635,13 +2642,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             .setContentText(status)
             .setSmallIcon(R.drawable.ic_radio)
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_skip_previous, getString(R.string.notification_action_previous), previousPendingIntent)
+            .apply {
+                if (canSkip) addAction(R.drawable.ic_skip_previous, getString(R.string.notification_action_previous), previousPendingIntent)
+            }
             .addAction(
                 if (canPlay) R.drawable.ic_play else R.drawable.ic_pause,
                 getString(if (canPlay) R.string.notification_action_play else R.string.notification_action_pause),
                 playPausePendingIntent
             )
-            .addAction(R.drawable.ic_skip_next, getString(R.string.notification_action_next), nextPendingIntent)
+            .apply {
+                if (canSkip) addAction(R.drawable.ic_skip_next, getString(R.string.notification_action_next), nextPendingIntent)
+            }
             .addAction(R.drawable.ic_stop, getString(R.string.notification_action_stop), stopPendingIntent)
             .setStyle(mediaStyle)
             .setOngoing(true)

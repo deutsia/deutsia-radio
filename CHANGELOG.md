@@ -28,6 +28,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Saved stations in Browse**: Next and previous work, and the proxy you set for the station is used
 - **Record all stations**: A slow station change can no longer pair one station's stream with the proxy of another
 - **Sleep timer crash**: The app no longer crashes when the timer ends in the background after playback was already stopped
+- **Calls and other players**: Playback pauses for a call and goes on afterwards, also when the stream was just reconnecting or when you press play during the call. When another app takes over the audio, the station pauses. Nothing starts again if you stopped or paused in the meantime
+- **Play after pause**: A paused live station can be continued from the headset, the lock screen and the notification, which now shows a play button. It used to be stopped, and play did nothing. After five minutes on pause it is stopped as before
+- **Unplugging headphones**: This also pauses a station that is still loading or reconnecting, so it no longer starts on the speaker
+- **Skip buttons**: They are only shown for stations in your library, where they work
 
 ## [1.8.1]
 
