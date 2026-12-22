@@ -41,6 +41,8 @@ class HlsRecorder(
         val initSegmentUri: String? = null,
     )
 
+    override val goesOnInSameFile = true
+
     private val knownSegments = LinkedHashSet<String>()
     private var lastMediaSequence = 0L
     private var newestSegment = -1L
@@ -97,6 +99,7 @@ class HlsRecorder(
             try {
                 output.write(fetchSegment(resolveUrl(playlistUrl, uri)))
                 retry.received()
+                session.received()
                 added++
             } catch (e: HttpStatusException) {
                 // Gone for good: go on with the next one. After any other failure

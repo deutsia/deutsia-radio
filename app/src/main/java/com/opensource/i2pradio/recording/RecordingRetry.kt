@@ -13,7 +13,9 @@ class RecordingRetry(
     private val firstWaitMillis: Long = 1000L
 ) {
     private var hasRecorded = false
-    private var failures = 0
+    /** In a row, since the stream was last stable. */
+    var failures = 0
+        private set
     private var outageSince = 0L
     private var connectedAt = 0L
     private var refusals = 0

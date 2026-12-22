@@ -30,7 +30,7 @@ class RecordingConnection(
         val decided = decide(source)
         if (decided is StreamRoute.Blocked) {
             close()
-            throw RouteBlockedException()
+            throw RouteBlockedException(decided.reason)
         }
         return decided
     }
@@ -41,7 +41,9 @@ class RecordingConnection(
      */
     @Throws(IOException::class)
     fun open(source: RecordingSource, url: String, headers: Map<String, String> = emptyMap()): Response {
-        val client = clientFor(requireRoute(source))
+        val route = requireRoute(source)
+        val client = clientFor(route)
+        session.connects(route)
         val request = try {
             Request.Builder().url(url)
         } catch (e: IllegalArgumentException) {
@@ -113,6 +115,7 @@ class RecordingConnection(
         client?.connectionPool?.evictAll()
         client = null
         route = null
+        session.connects(null)
     }
 
     companion object {

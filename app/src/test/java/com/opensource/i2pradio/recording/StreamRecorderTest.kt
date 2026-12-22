@@ -298,6 +298,102 @@ class StreamRecorderTest {
         assertEquals(mapOf("rec.mp3" to audio('a') + audio('b')), store.kept())
     }
 
+    // ---- What the screens are told ----
+
+    /** A session that notes each phase it goes through. */
+    private fun watched(source: RecordingSource, seen: MutableList<RecordingProgress>): RecordingSession {
+        lateinit var session: RecordingSession
+        session = RecordingSession(1, "S", source) { seen += session.progress }
+        return session
+    }
+
+    private fun List<RecordingProgress>.phases() = map { it.phase }.filterIndexed { i, phase -> i == 0 || this[i - 1].phase != phase }
+
+    @Test
+    fun `a lost stream waits and says whether the file goes on`() {
+        for ((type, sameFile) in listOf("audio/mpeg" to true, "application/ogg" to false)) {
+            server.enqueue(live(audio('a'), type))
+            server.enqueue(MockResponse().setResponseCode(503))
+            server.enqueue(file(audio('b'), type))
+            val seen = CopyOnWriteArrayList<RecordingProgress>()
+            recorder(watched(source("/live"), seen)).run()
+            assertEquals(
+                listOf(RecordingPhase.STARTING, RecordingPhase.RECORDING, RecordingPhase.WAITING, RecordingPhase.RECORDING), seen.phases()
+            )
+            val waiting = seen.filter { it.phase == RecordingPhase.WAITING }
+            assertEquals(setOf(sameFile), waiting.map { it.goesOnInSameFile }.toSet())
+            assertEquals(StreamRoute.Direct, seen.first().route)
+            assertNull(seen.last { it.phase == RecordingPhase.RECORDING }.goesOnInSameFile)
+        }
+    }
+
+    @Test
+    fun `before the first audio nothing waits`() {
+        repeat(3) { server.enqueue(MockResponse().setResponseCode(404)) }
+        val seen = CopyOnWriteArrayList<RecordingProgress>()
+        recorder(watched(source("/live"), seen)).run()
+        assertEquals(listOf(RecordingPhase.STARTING), seen.phases())
+    }
+
+    @Test
+    fun `one failed segment is not a gap`() {
+        serve(
+            "/live.m3u8" to listOf(playlist(0, listOf("a.ts", "b.ts"), end = true)),
+            "/a.ts" to listOf(file(audio('a'))),
+            "/b.ts" to listOf(MockResponse().setResponseCode(500), file(audio('b')))
+        )
+        val seen = CopyOnWriteArrayList<RecordingProgress>()
+        recorder(watched(source("/live.m3u8", kind = StreamKind.HLS), seen)).run()
+        assertEquals(listOf(RecordingPhase.STARTING, RecordingPhase.RECORDING), seen.phases())
+    }
+
+    @Test
+    fun `a missing route is named and nothing is connected`() {
+        server.enqueue(live(audio('a')))
+        var force = ForceFlags()
+        settings = settings.copy(windowMillis = 200)
+        val seen = CopyOnWriteArrayList<RecordingProgress>()
+        lateinit var session: RecordingSession
+        session = RecordingSession(1, "S", source("/live")) {
+            seen += session.progress
+            // Chosen while it records: the old connection stays, and the screens must know.
+            if (session.progress.phase == RecordingPhase.RECORDING) force = ForceFlags(torAll = true)
+        }
+        recorder(session, route = router({ force }, { TorSnapshot(false, "", -1) })).run()
+        assertEquals(StreamRoute.Direct, seen.last { it.phase == RecordingPhase.RECORDING }.route)
+        val waiting = seen.last { it.phase == RecordingPhase.WAITING }
+        assertEquals(BlockReason.TOR_NOT_CONNECTED, waiting.waitsFor)
+        assertNull(waiting.route)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun `the length leaves out the gaps and the silence before a loss`() {
+        var now = 1_000L
+        val session = RecordingSession(1, "S", source("/one"), clock = { now })
+        session.takeSource()
+        session.lost(null, null)
+        assertEquals(RecordingPhase.STARTING, session.progress.phase)
+        now = 5_000; session.received()
+        now = 8_000; session.received()
+        now = 38_000; session.lost(null, true)
+        assertEquals(3_000, session.progress.lengthMillis)
+        now = 50_000; session.received()
+        assertEquals(RecordingProgress(RecordingPhase.RECORDING, 3_000, 50_000), session.progress)
+        now = 52_000; session.received()
+        assertEquals(5_000, session.recordedMillis())
+
+        session.switchTo(source("/two"))
+        assertEquals(RecordingProgress(RecordingPhase.STARTING, 5_000, 50_000), session.progress)
+        // The rest of the first station, on a thread that has not noticed yet.
+        now = 53_000; session.received()
+        assertEquals(RecordingPhase.STARTING, session.progress.phase)
+        session.takeSource()
+        session.lost(BlockReason.TOR_NOT_CONNECTED, null)
+        assertEquals(RecordingPhase.WAITING, session.progress.phase)
+        assertEquals(5_000, session.recordedMillis())
+    }
+
     // ---- Routes ----
 
     /** What the app asks for: the recorded station, live settings and nothing about playback. */

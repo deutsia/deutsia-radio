@@ -67,6 +67,8 @@ class DashRecorder(
         val segmentTemplate: SegmentTemplateInfo?,
     )
 
+    override val goesOnInSameFile = true
+
     private var initSegmentWritten = false
     private var nextNumber = -1L
     private var nextTime = 0L
@@ -181,6 +183,7 @@ class DashRecorder(
         val data = connection.fetchSegment(source, url)
         output.write(data)
         retry.received()
+        session.received()
         return data.size
     }
 

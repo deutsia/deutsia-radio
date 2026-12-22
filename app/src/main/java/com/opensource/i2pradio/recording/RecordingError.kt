@@ -2,6 +2,7 @@ package com.opensource.i2pradio.recording
 
 import androidx.annotation.StringRes
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.net.BlockReason
 import java.io.EOFException
 import java.io.IOException
 import java.net.ConnectException
@@ -25,7 +26,7 @@ data class RecordingError(@StringRes val messageId: Int, val detail: String? = n
 }
 
 /** The required proxy is missing, so nothing was sent. */
-class RouteBlockedException : IOException("No permitted route")
+class RouteBlockedException(val reason: BlockReason) : IOException("No permitted route")
 
 class HttpStatusException(val code: Int) : IOException("HTTP $code") {
     /** The server is fine but won't give us this one. */

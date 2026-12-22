@@ -7,6 +7,9 @@ import java.io.IOException
 
 /** Reads one stream into a [RecordingOutput]. */
 interface StreamReader {
+    /** Whether what [read] adds after an [IOException] can follow what is there. */
+    val goesOnInSameFile: Boolean
+
     /**
      * Returns when the stream is complete or the session was interrupted. Called
      * again after an [IOException], to go on where it was.
@@ -75,7 +78,12 @@ class StreamRecorder(
                 return null
             } catch (e: IOException) {
                 if (session.isInterrupted) return null
-                val wait = retry.afterFailure(isSegmented(source, e)) ?: return RecordingError.of(e)
+                val segmented = isSegmented(source, e)
+                val wait = retry.afterFailure(segmented) ?: return RecordingError.of(e)
+                // One failed request of many is not yet a gap in the recording.
+                if (!segmented || retry.failures > 1) {
+                    session.lost((e as? RouteBlockedException)?.reason, reader?.goesOnInSameFile)
+                }
                 android.util.Log.w(TAG, "Recording lost its stream (${e.javaClass.simpleName}), next attempt in $wait ms")
                 session.pause(wait)
             }

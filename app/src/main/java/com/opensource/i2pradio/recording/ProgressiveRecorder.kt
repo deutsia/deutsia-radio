@@ -15,6 +15,9 @@ class ProgressiveRecorder(
     // How much of a file on demand was read, to ask only for the rest. 0 for live streams.
     private var resumeAt = 0L
     private var lastContentType: String? = null
+    private var format = ""
+
+    override val goesOnInSameFile get() = resumeAt > 0 || RecordingFormat.canBeAppended(format)
 
     override fun read() {
         val headers = mutableMapOf("Icy-MetaData" to "0")
@@ -50,6 +53,7 @@ class ProgressiveRecorder(
             }
             output.write(buffer, count)
             retry.received()
+            session.received()
             if (canResume) resumeAt += count
         }
     }
@@ -60,8 +64,9 @@ class ProgressiveRecorder(
             throw NoStreamException("A web page instead of the stream")
         }
         lastContentType = contentType
+        format = RecordingFormat.choose(source.codecHint, contentType, source.url)
         output.begin(
-            RecordingFormat.choose(source.codecHint, contentType, source.url),
+            format,
             codecChanged = before != null &&
                 RecordingFormat.fromContentType(before) != RecordingFormat.fromContentType(contentType)
         )
