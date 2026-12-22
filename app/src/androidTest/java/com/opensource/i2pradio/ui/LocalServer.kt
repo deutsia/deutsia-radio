@@ -1,0 +1,62 @@
+package com.opensource.i2pradio.ui
+
+import java.io.Closeable
+import java.io.IOException
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.concurrent.thread
+
+/** A web server on this device that counts who comes. [answer] writes everything after the request. */
+class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
+    private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+    val visits = AtomicInteger()
+    val url = "http://127.0.0.1:${socket.localPort}"
+
+    init {
+        thread(isDaemon = true) {
+            while (!socket.isClosed) {
+                val client = try { socket.accept() } catch (_: IOException) { break }
+                visits.incrementAndGet()
+                thread(isDaemon = true) {
+                    try {
+                        client.use {
+                            val lines = it.getInputStream().bufferedReader()
+                            while (!lines.readLine().isNullOrEmpty()) Unit
+                            answer(it)
+                        }
+                    } catch (_: IOException) {
+                        // The app hung up.
+                    }
+                }
+            }
+        }
+    }
+
+    override fun close() = socket.close()
+
+    companion object {
+        fun bytes(type: String, body: ByteArray) = LocalServer {
+            it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Type: $type\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray() + body)
+        }
+
+        /** Silence without an end, as a WAV file. */
+        fun radio() = LocalServer {
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nConnection: close\r\n\r\n".toByteArray())
+            out.write(WAV)
+            val second = ByteArray(16_000)
+            while (true) {
+                out.write(second)
+                Thread.sleep(200)
+            }
+        }
+
+        /** 8000 samples of 16 bits a second, one channel, and a length that is never reached. */
+        private val WAV: ByteArray = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+            .put("RIFF".toByteArray()).putInt(Int.MAX_VALUE).put("WAVEfmt ".toByteArray())
+            .putInt(16).putShort(1).putShort(1).putInt(8000).putInt(16_000).putShort(2).putShort(16)
+            .put("data".toByteArray()).putInt(Int.MAX_VALUE - 36).array()
+    }
+}

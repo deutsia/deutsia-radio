@@ -1,0 +1,164 @@
+package com.opensource.i2pradio.ui.parts
+
+import android.graphics.Bitmap
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.RouteInputs
+import com.opensource.i2pradio.ui.LocalServer
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.RouteUiState
+import com.opensource.i2pradio.ui.state.StripAction
+import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.ui.theme.StationColor
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+
+class PartsTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val station = RadioStation(id = 1, name = "Low Tide", streamUrl = "http://a.invalid/", genre = "Ambient", country = "Norway")
+
+    @Test
+    fun aRowIsOneStopWithItsButtonsAsActions() {
+        var played = 0
+        var liked = 0
+        rule.setContent {
+            RadioTheme(Look()) {
+                StationRow(station, Way.DIRECT, { played++ }, now = RowNow.PLAYING, actions = listOf(RowAction("Like", null) { liked++ }))
+            }
+        }
+        val row = rule.onNodeWithContentDescription("Low Tide, Playing, Direct, Not encrypted, Ambient, Norway")
+        row.assertHeightIsAtLeast(68.dp).performClick()
+        rule.runOnIdle { assertEquals(1, played) }
+        val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
+        rule.runOnIdle { actions.single { it.label == "Like" }.action() }
+        assertEquals(1, liked)
+    }
+
+    @Test
+    fun theFixOfABlockedStripIsReachableAtEveryTextSize() {
+        val strip = RouteUiState(RouteInputs(ForceFlags(torAll = true))).strip()
+        var action: StripAction? = null
+        var opened = 0
+        var font by mutableStateOf(1f)
+        rule.setContent {
+            CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, font)) {
+                RadioTheme(Look()) { RouteStripBar(strip, { opened++ }, { action = it }, Modifier.width(336.dp)) }
+            }
+        }
+        for (scale in listOf(1f, 2f)) {
+            rule.runOnIdle { font = scale; action = null }
+            rule.onNodeWithText("Start Tor").assertHeightIsAtLeast(48.dp).performClick()
+            rule.runOnIdle { assertEquals(StripAction.START_TOR, action) }
+            rule.onNodeWithText("Tor required, streams blocked", substring = true).assertExists()
+        }
+        assertEquals(0, opened)
+    }
+
+    @Test
+    fun choicesSayWhatIsSelected() {
+        rule.setContent {
+            RadioTheme(Look()) {
+                Column {
+                    ListChoice("One", true, {})
+                    ListChoice("Two", false, {})
+                    ChoiceChip("Chip", true, {})
+                    SwitchLine("Switch", true, {})
+                    RadioField("Port", "0", {}, error = "Too low")
+                }
+            }
+        }
+        rule.onNodeWithText("One").assertIsSelected()
+        rule.onNodeWithText("Two").assertIsNotSelected()
+        rule.onNodeWithText("Chip").assertIsSelected().assertHeightIsAtLeast(40.dp)
+        rule.onNodeWithText("Switch").assertIsOn()
+        assertEquals("Too low", rule.onNodeWithContentDescription("Port").fetchSemanticsNode().config[SemanticsProperties.Error])
+    }
+
+    private fun logo(side: Int): ByteArray = ByteArrayOutputStream().also {
+        Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888).apply { eraseColor(LOGO) }.compress(Bitmap.CompressFormat.PNG, 100, it)
+    }.toByteArray()
+
+    private fun show(url: String, hidden: Boolean) = rule.setContent {
+        RadioTheme(Look()) {
+            StationArt(url, hidden, PlateLook("Lt", StationColor.TIDE, PlatePattern.DISC), 56.dp, Modifier.testTag("art"))
+        }
+    }
+
+    /** Left of the letters and below the pattern. */
+    private fun shown() = rule.onNodeWithTag("art", useUnmergedTree = true).captureToImage().asAndroidBitmap().let { it.getPixel(it.width / 12, it.height / 3) }
+
+    @Test
+    fun anOrdinaryLogoIsShown() = LocalServer.bytes("image/png", logo(200)).use { server ->
+        show("${server.url}/logo.png", hidden = false)
+        rule.waitUntil(10_000) { shown() == LOGO }
+        assertEquals(1, server.visits.get())
+    }
+
+    @Test
+    fun aLogoThatIsTooSmallLeavesThePlate() = LocalServer.bytes("image/png", logo(64)).use { server ->
+        show("${server.url}/logo.png", hidden = false)
+        rule.waitUntil(10_000) { server.visits.get() > 0 }
+        Thread.sleep(1_000)
+        assertEquals(PLATE, shown())
+    }
+
+    @Test
+    fun theLogoOfAHiddenStationIsNeverFetchedDirectly() = LocalServer.bytes("image/png", logo(200)).use { server ->
+        show("${server.url}/logo.png", hidden = true)
+        Thread.sleep(3_000)
+        assertEquals(0, server.visits.get())
+        assertEquals(PLATE, shown())
+    }
+
+    @Test
+    fun aTorRuleStopsOrdinaryLogosToo() = LocalServer.bytes("image/png", logo(200)).use { server ->
+        val before = PreferencesHelper.isForceTorAll(context)
+        PreferencesHelper.setForceTorAll(context, true)
+        try {
+            show("${server.url}/logo.png", hidden = false)
+            Thread.sleep(3_000)
+            assertEquals(0, server.visits.get())
+            assertTrue(shown() == PLATE)
+        } finally {
+            PreferencesHelper.setForceTorAll(context, before)
+        }
+    }
+
+    private companion object {
+        const val LOGO = 0xFFD02060.toInt()
+        const val PLATE = 0xFF62B1D6.toInt()
+    }
+}
