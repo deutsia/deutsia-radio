@@ -65,6 +65,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Digest login in other languages**: The login type of a proxy was saved as a translated word, so in Arabic, Persian, Korean, Turkish, Vietnamese and Chinese Digest was sent as Basic. It works now, also for proxies saved before, and stays right when you change the language
 - **Export and import of station proxies**: The protocol, login type and timeout of a station's own proxy are kept, so a SOCKS5 station no longer comes back as HTTP. The user name and password are left out because the file is not encrypted: enter them again after an import. Older files can still be imported
 - **Recordings cut off by a crash or force stop**: They become visible when the app starts the next time. On Android 10 and later they stayed hidden, and the system deleted them after a week. Empty leftovers are removed
+- **Updates of an encrypted library**: Switching encryption on or off, or changing the password, no longer loses the version number of the library, which an update of the app needs
+
+### Changed
+- **Library format**: The library gets room for scheduled recordings, which are not in the app's screens yet. All stations are kept, with and without encryption
 
 ## [1.8.1]
 
