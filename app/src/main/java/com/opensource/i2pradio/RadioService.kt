@@ -1787,7 +1787,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     return@post
                 }
                 val resolved = resolution.url
-                currentUrlIsResolved = true
+                currentUrlIsResolved = resolution.wasResolved
                 // OR the catalog hlsHint with what the probe actually saw
                 // on the wire. This fixes URLs whose extension lies (.pls
                 // serving an HLS manifest, .m3u serving #EXTM3U, etc.).
@@ -1821,8 +1821,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * the probe revealed HLS content. [hlsDetected] overrides a missing
      * catalog hlsHint when the URL extension lied about the real format
      * (classic case: .pls URLs that serve an HLS manifest directly).
+     * [wasResolved] is false if the route was blocked: [url] can then still be a
+     * playlist, which must be read before the next attempt to play it.
      */
-    private data class ResolvedStream(val url: String, val hlsDetected: Boolean)
+    private data class ResolvedStream(
+        val url: String, val hlsDetected: Boolean, val wasResolved: Boolean = true
+    )
 
     /**
      * Resolve a playlist pointer over the same route playback will use.
@@ -1861,7 +1865,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val route = StreamRouteInputs.decide(this, proxyType, stationProxy, streamUrl)
             if (route is StreamRoute.Blocked) {
                 android.util.Log.w("RadioService", "Resolver skipping: ${route.reason} - deferring to playStream")
-                return ResolvedStream(streamUrl, hlsDetected = false)
+                return ResolvedStream(streamUrl, hlsDetected = false, wasResolved = false)
             }
 
             // Short timeouts on purpose: a slow pointer host shouldn't stall
@@ -2240,8 +2244,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /**
      * Report a station that could not be started. Also releases the old player:
      * otherwise the previous station keeps playing under the new station's name.
+     * Ends a reconnect cycle too: nothing retries any more once this is shown.
      */
     private fun failBeforeStart(errorType: String, notificationText: Int) {
+        endReconnectCycle()
         isStartingNewStream.set(false)
         stopStream()
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
@@ -2321,6 +2327,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun playCurrentStream() {
         val url = currentStreamUrl ?: return
+        if (!currentUrlIsResolved) {
+            startPlayAfterResolve(
+                currentStationUrl, currentProxyType, currentStationProxy(), currentHlsHint, currentCodecHint
+            )
+            return
+        }
         playStream(url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
             currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
             currentProxyAuthType, currentProxyConnectionTimeout,
@@ -2335,10 +2347,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         reconnectCycleStartMs = 0L
     }
 
-    private fun giveUpReconnecting() {
-        endReconnectCycle()
+    private fun giveUpReconnecting() =
         failBeforeStart(ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed)
-    }
 
     private fun scheduleReconnect() {
         if (currentStreamUrl == null) {
@@ -2359,8 +2369,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
 
         // Total time budget for recovery. Once it elapses we stop hammering the
-        // network and surface a failure; the network-available callback can still
-        // kick off a fresh attempt later if connectivity returns.
+        // network and surface a failure. Only play starts a fresh attempt then.
         val budgetMs = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
         if (now - reconnectCycleStartMs > budgetMs) {
             android.util.Log.e("RadioService", "Reconnect window exhausted (${budgetMs}ms), giving up")
@@ -2387,6 +2396,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * instead would leave the media keys and the notification with nothing to play.
      */
     private fun pausePlayback() {
+        // Also drops a skip whose queue is still loading, which can happen while paused.
+        cancelPendingPlay()
         if (currentStreamUrl == null || isPaused()) return
         if (isLiveStream || !PreferencesHelper.isRecordAcrossStationsEnabled(this)) {
             stopRecording()
@@ -2394,7 +2405,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (isLiveStream || !isPlayerLoaded()) {
             silence()
         } else {
-            cancelPendingPlay()
             endReconnectCycle()
             player?.pause()
             abandonFocus()
@@ -2501,15 +2511,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             }
             // Live streams go on at the live edge instead of in an old buffer.
             ResumeWay.RECONNECT -> {
+                // The user's press gets the whole retry time, not the rest of an old one.
+                endReconnectCycle()
                 activateMediaSession()
                 publishLoading(R.string.notification_connecting)
-                if (currentUrlIsResolved) {
-                    playCurrentStream()
-                } else {
-                    startPlayAfterResolve(
-                        currentStationUrl, currentProxyType, currentStationProxy(), currentHlsHint, currentCodecHint
-                    )
-                }
+                playCurrentStream()
             }
         }
     }
