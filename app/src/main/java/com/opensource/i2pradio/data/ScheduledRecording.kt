@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * What the user planned. How the recordings went is not kept here: they run while an
- * encrypted library is locked, see [com.opensource.i2pradio.recording.ScheduleStore].
+ * encrypted library is locked, see [com.opensource.i2pradio.recording.ScheduleLog].
  *
  * There is no foreign key on purpose. An import that replaces the library, or a
  * station that is deleted and brought back, must not take the plans along.
@@ -33,8 +33,8 @@ interface ScheduledRecordingDao {
     @Query("SELECT * FROM scheduled_recordings ORDER BY startMinute, id")
     fun observeAll(): Flow<List<ScheduledRecording>>
 
-    @Query("SELECT * FROM scheduled_recordings WHERE isEnabled = 1")
-    suspend fun getEnabled(): List<ScheduledRecording>
+    @Query("SELECT * FROM scheduled_recordings")
+    suspend fun getAll(): List<ScheduledRecording>
 
     @Query("SELECT * FROM scheduled_recordings WHERE id = :id")
     suspend fun getById(id: Long): ScheduledRecording?

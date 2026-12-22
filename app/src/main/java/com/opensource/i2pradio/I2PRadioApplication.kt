@@ -3,6 +3,7 @@ package com.opensource.i2pradio
 import android.app.Application
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.recording.UnfinishedRecordings
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
@@ -33,6 +34,8 @@ class I2PRadioApplication : Application() {
         DatabaseEncryptionManager.finishConversion(this, RadioDatabase.NAME)
 
         appScope.launch(Dispatchers.IO) { UnfinishedRecordings.finishAll(this@I2PRadioApplication) }
+        // After a force stop or an update there is no alarm any more
+        RecordingScheduler.refresh(this)
 
         // Reconcile the Android Auto media library component with the stored
         // opt-in preference on every launch. Off by default — the component

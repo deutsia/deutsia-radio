@@ -1,0 +1,285 @@
+package com.opensource.i2pradio.recording
+
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import android.os.SystemClock
+import android.util.Log
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.playback.ReconnectLocks
+import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
+
+/**
+ * Records what [RecordingScheduler] says is due, apart from the radio: it has no player, no
+ * audio focus and no media session, so neither disturbs the other. Several schedules can
+ * run at the same time.
+ *
+ * It keeps no state that a restart would lose. What is due, and until when, is worked out
+ * from the clock each time, so it also goes on after the app was killed.
+ */
+class ScheduledRecordingService : Service() {
+
+    /** Main thread only. */
+    private class Active(val run: ScheduledRun, var snapshot: ScheduleSnapshot)
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val active = mutableMapOf<Long, Active>()
+    private val checks = Channel<Unit>(Channel.CONFLATED)
+    private val engine by lazy { RecordingEngine(this) }
+    private val locks by lazy { ReconnectLocks(this, "deutsia:schedule") }
+    private var lastStartId = 0
+    /** The notification that keeps the service in the foreground. */
+    private var foregroundId = 0
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        ScheduleNotifications.createChannels(this)
+        scope.launch { for (check in checks) check() }
+        scope.launch { RecordingScheduler.changes.collect { checks.trySend(Unit) } }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        lastStartId = startId
+        if (!showForeground()) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        if (intent?.action == ACTION_STOP) active[intent.getLongExtra(EXTRA_ID, 0)]?.run?.end(RunReason.STOPPED)
+        checks.trySend(Unit)
+        return START_STICKY
+    }
+
+    /** Must happen at once after each start. */
+    private fun showForeground(): Boolean {
+        val shown = active.entries.firstOrNull { ScheduleNotifications.runningId(it.key) == foregroundId } ?: active.entries.firstOrNull()
+        return try {
+            val id = shown?.let { ScheduleNotifications.runningId(it.key) } ?: ScheduleNotifications.STARTING_ID
+            val notification = shown?.let { notificationOf(it.key, it.value) } ?: ScheduleNotifications.starting(this)
+            ServiceCompat.startForeground(
+                this, id, notification,
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
+            )
+            foregroundId = id
+            true
+        } catch (e: IllegalStateException) {
+            // Android restarted the service by itself and doesn't let it work. An exact alarm may.
+            Log.w(TAG, "Not allowed to run in the foreground")
+            RecordingScheduler.refresh(this)
+            false
+        }
+    }
+
+    /** Compare what runs with what should. */
+    private suspend fun check() {
+        val startId = lastStartId
+        val due = withContext(Dispatchers.IO) { RecordingScheduler.due(this@ScheduledRecordingService) }
+        // If it can't be read just now, what runs goes on.
+        if (due != null) {
+            val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
+                ?.associateBy { it.scheduleId }
+            if (snapshots != null) for ((id, active) in active.toMap()) follow(active, snapshots[id])
+            due.forEach { if (it.snapshot.scheduleId !in active) begin(it) }
+        }
+        if (active.isEmpty()) {
+            locks.release()
+            // Not if it was started again since: that start is checked next.
+            if (stopSelfResult(startId)) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+            return
+        }
+        active.values.forEach { it.run.look() }
+        val now = System.currentTimeMillis()
+        val end = active.values.maxOf { it.run.window.endMillis }
+        locks.hold((end - now).coerceAtLeast(0) + CLOSING_MILLIS)
+        showForeground()
+    }
+
+    /** The schedule or its station may have been edited. */
+    private suspend fun follow(active: Active, snapshot: ScheduleSnapshot?) {
+        if (snapshot == active.snapshot) return
+        val now = System.currentTimeMillis()
+        val window = snapshot?.timing?.let { timing ->
+            active.run.window.takeIf { timing.nextWindow(it.startMillis) == it } ?: timing.nextWindow(now)
+        }
+        if (snapshot == null || window == null || (window != active.run.window && window.startMillis > now)) {
+            active.run.end(RunReason.CHANGED)
+        } else {
+            active.snapshot = snapshot
+            active.run.change(window, snapshot.toSource())
+            // So that a restart of the app recognizes it.
+            withContext(Dispatchers.IO) {
+                ScheduleLog.get(this@ScheduledRecordingService).updateRun(snapshot.scheduleId) { run ->
+                    run?.takeIf { it.state == RunState.RUNNING }?.copy(window = window)
+                }
+            }
+        }
+    }
+
+    private fun begin(due: DueRecording) {
+        val (snapshot, window, history) = due
+        val id = snapshot.scheduleId
+        val earlier = history.run?.takeIf { it.state == RunState.RUNNING && it.window == window }
+        val isLate = System.currentTimeMillis() - window.startMillis > ScheduledRun.TOLERANCE_MILLIS
+        val run = ScheduledRun(
+            window, snapshot.stationName, snapshot.toSource(), earlier,
+            lateReason = when {
+                earlier != null -> RunReason.APP_STOPPED
+                // One that was planned after its start is late by the user's choice.
+                isLate && history.plannedAt <= window.startMillis -> RunReason.NOT_STARTED
+                else -> null
+            },
+            tools = Tools(id)
+        )
+        val entry = Active(run, snapshot)
+        active[id] = entry
+        publish()
+        scope.launch {
+            val log = ScheduleLog.get(this@ScheduledRecordingService)
+            withContext(Dispatchers.IO) { log.updateRun(id) { earlier ?: ScheduleRun(window) } }
+            Log.d(TAG, "Recording schedule $id")
+            val result = run.run()
+            Log.d(TAG, "Schedule $id ended: ${result.state} ${result.reason}, ${result.recordedMillis} ms, ${result.files.size} file(s)")
+            withContext(Dispatchers.IO) { log.updateRun(id) { result } }
+            ended(id, entry, result)
+        }
+    }
+
+    private suspend fun ended(id: Long, entry: Active, result: ScheduleRun) {
+        active.remove(id)
+        publish()
+        val notificationId = ScheduleNotifications.runningId(id)
+        // Another recording takes over the foreground, or check() ends it.
+        if (active.isNotEmpty() && foregroundId == notificationId) showForeground()
+        if (foregroundId != notificationId) ScheduleNotifications.manager(this).cancel(notificationId)
+        ScheduleNotifications.showResult(this, id, entry.snapshot.stationName, result)
+        // Sets the next alarm. The change makes check() look whether anything is left to do.
+        withContext(Dispatchers.IO) { RecordingScheduler.update(this@ScheduledRecordingService) }
+    }
+
+    private fun notificationOf(id: Long, entry: Active) = ScheduleNotifications.running(
+        this, id, entry.snapshot.stationName, entry.run.phase, entry.run.window.endMillis
+    )
+
+    /** Tell screens and the notifications how the recordings are doing. */
+    private fun publish() {
+        _running.value = active.mapValues { RunStatus(it.value.run.phase, it.value.run.network) }
+        for ((id, entry) in active) {
+            ScheduleNotifications.manager(this).notify(ScheduleNotifications.runningId(id), notificationOf(id, entry))
+        }
+    }
+
+    private inner class Tools(private val id: Long) : ScheduledRun.Tools {
+        override fun now() = System.currentTimeMillis()
+        override fun elapsed() = SystemClock.elapsedRealtime()
+
+        override suspend fun decideRoute(source: RecordingSource): StreamRoute =
+            withContext(Dispatchers.IO) { engine.decideRoute(source) }
+
+        override suspend fun record(session: RecordingSession, onAudio: () -> Unit): RecordingResult {
+            val store = withContext(Dispatchers.IO) { WatchedStore(RecordingStorage(this@ScheduledRecordingService), onAudio) }
+            return suspendCancellableCoroutine { waiting ->
+                waiting.invokeOnCancellation { session.stop() }
+                // Not as set for the radio: a schedule tries until its end.
+                engine.start(session, { RetrySettings(true, Long.MAX_VALUE, MAX_RETRY_MILLIS) }, store, onAudio) {
+                    if (waiting.isActive) waiting.resume(it)
+                }
+            }
+        }
+
+        override fun startTor() {
+            // Without the integration the app has nothing to do with Tor. Never opens InviZible's screen.
+            if (PreferencesHelper.isEmbeddedTorEnabled(this@ScheduledRecordingService)) {
+                TorManager.start(this@ScheduledRecordingService)
+            }
+        }
+
+        override fun onChange() = publish()
+
+        override fun onProgress(recordedMillis: Long) {
+            scope.launch(Dispatchers.IO) {
+                ScheduleLog.get(this@ScheduledRecordingService).updateRun(id) { run ->
+                    run?.takeIf { it.state == RunState.RUNNING }?.copy(recordedMillis = recordedMillis)
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        active.values.forEach { it.run.end(RunReason.APP_STOPPED) }
+        active.clear()
+        _running.value = emptyMap()
+        scope.cancel()
+        locks.release()
+        super.onDestroy()
+    }
+
+    companion object {
+        private const val TAG = "ScheduledRecording"
+        private const val ACTION_STOP = "com.opensource.i2pradio.recording.STOP_SCHEDULED"
+        private const val EXTRA_ID = "schedule_id"
+        /** Time to finish the files after the end. */
+        private const val CLOSING_MILLIS = 60_000L
+        private const val MAX_RETRY_MILLIS = 30_000L
+        private const val STARTING_MILLIS = 20_000L
+
+        private val _running = MutableStateFlow<Map<Long, RunStatus>>(emptyMap())
+
+        /** The schedules that are being recorded, by their id. */
+        val running: StateFlow<Map<Long, RunStatus>> = _running.asStateFlow()
+
+        /** @return false if Android doesn't allow it now */
+        internal fun start(context: Context): Boolean = try {
+            // The phone could fall asleep before the service has a lock of its own.
+            (context.getSystemService(POWER_SERVICE) as PowerManager)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "deutsia:schedule-start").acquire(STARTING_MILLIS)
+            ContextCompat.startForegroundService(context, Intent(context, ScheduledRecordingService::class.java))
+            true
+        } catch (e: IllegalStateException) {
+            Log.w(TAG, "Not allowed to start from the background")
+            false
+        }
+
+        /** End a running recording and keep its file. The next one of the schedule is not affected. */
+        fun stop(context: Context, scheduleId: Long) {
+            if (scheduleId in running.value) context.startService(stopIntent(context, scheduleId))
+        }
+
+        internal fun stopIntent(context: Context, scheduleId: Long): Intent =
+            Intent(context, ScheduledRecordingService::class.java).setAction(ACTION_STOP).putExtra(EXTRA_ID, scheduleId)
+    }
+}
+
+/** Notices when something arrives. */
+internal class WatchedStore(private val store: RecordingStore, private val onAudio: () -> Unit) : RecordingStore {
+    override fun create(name: String, format: String, segmented: Boolean): RecordingFile {
+        val file = store.create(name, format, segmented)
+        return object : RecordingFile by file {
+            override val stream = object : java.io.FilterOutputStream(file.stream) {
+                override fun write(b: ByteArray, off: Int, len: Int) {
+                    out.write(b, off, len)
+                    onAudio()
+                }
+            }
+        }
+    }
+}

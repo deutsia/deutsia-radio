@@ -6,7 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.opensource.i2pradio.recording.ScheduleRepository
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -23,6 +29,8 @@ abstract class RadioDatabase : RoomDatabase() {
 
         @Volatile
         private var sessionPassword: CharArray? = null  // Stores password during session for encrypted databases (CharArray for security)
+
+        private var scheduleSync: Job? = null
 
         // Held while the database file is replaced. Not the monitor of this object, which
         // closeDatabase() needs on the main thread. Always take this one first.
@@ -304,9 +312,23 @@ abstract class RadioDatabase : RoomDatabase() {
                         builder.openHelperFactory(supportFactory)
                     }
 
-                    builder.build()
+                    builder.build().also { scheduleSync = keepSchedulesInStep(context.applicationContext, it) }
                 }.also { INSTANCE = it }
             }
+
+        /**
+         * Alarms can't open the library, so they have a copy of what they need. It follows
+         * every change of a station, whoever makes it: a station that was moved to Tor must
+         * not be recorded directly later.
+         */
+        private fun keepSchedulesInStep(context: Context, database: RadioDatabase): Job =
+            appScope.launch(Dispatchers.IO) {
+                database.invalidationTracker.createFlow("radio_stations", "scheduled_recordings").conflate().collect {
+                    ScheduleRepository.follow(context, database)
+                }
+            }
+
+        internal fun isOpen(database: RadioDatabase): Boolean = synchronized(this) { INSTANCE === database }
 
         /** Whether the library is encrypted and the user has to log in before it can be opened. */
         fun isLocked(context: Context): Boolean =
@@ -324,6 +346,8 @@ abstract class RadioDatabase : RoomDatabase() {
         /** Close and clear the database instance */
         fun closeDatabase() {
             synchronized(this) {
+                scheduleSync?.cancel()
+                scheduleSync = null
                 try {
                     // Checkpoint WAL to ensure all data is written to main database file
                     INSTANCE?.openHelper?.writableDatabase?.let { db ->
