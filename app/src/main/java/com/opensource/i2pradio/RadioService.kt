@@ -1696,18 +1696,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             handler.post {
                 if (resolution == null) {
                     android.util.Log.e("RadioService", "Playlist pointer resolution failed (Tor missing: $torMissing)")
-                    isStartingNewStream.set(false)
-                    broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-                    broadcastStreamError(
-                        if (torMissing) ERROR_TYPE_TOR_NOT_CONNECTED else ERROR_TYPE_PLAYLIST_UNREADABLE
-                    )
-                    startForeground(
-                        NOTIFICATION_ID,
-                        createNotification(getString(
-                            if (torMissing) R.string.notification_tor_blocked
-                            else R.string.notification_playlist_unreadable
-                        ))
-                    )
+                    // The user stopped or chose another station meanwhile: that one must not be stopped.
+                    if (currentStreamUrl != streamUrl) return@post
+                    if (torMissing) {
+                        failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED, R.string.notification_tor_blocked)
+                    } else {
+                        failBeforeStart(ERROR_TYPE_PLAYLIST_UNREADABLE, R.string.notification_playlist_unreadable)
+                    }
                     return@post
                 }
                 val resolved = resolution.url
@@ -2092,18 +2087,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             isStartingNewStream.set(false)  // Reset flag on exception
             // Broadcast failure to UI
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
+        failBeforeStart(errorType, notificationText)
+    }
+
+    /**
+     * Report a station that could not be started. Also releases the old player:
+     * otherwise the previous station keeps playing under the new station's name.
+     */
+    private fun failBeforeStart(errorType: String, notificationText: Int) {
+        isStartingNewStream.set(false)
+        stopStream()
             scheduleReconnect()
         }
     }
 
-    /**
-     * Refuse to play. Also releases the old player: otherwise the previous
-     * station keeps playing under the new station's name.
-     */
     private fun blockStream(reason: BlockReason) {
         android.util.Log.e("RadioService", "Stream blocked: $reason")
-        isStartingNewStream.set(false)
-        stopStream()
         val (errorType, notificationText) = when (reason) {
             BlockReason.TOR_NOT_CONNECTED ->
                 ERROR_TYPE_TOR_NOT_CONNECTED to R.string.notification_tor_blocked
