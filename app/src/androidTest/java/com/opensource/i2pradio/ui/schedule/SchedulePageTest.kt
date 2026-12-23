@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.schedule
 
+import android.view.View
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
@@ -16,6 +17,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.ScheduledRecording
@@ -23,11 +25,17 @@ import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.recording.ScheduleTiming
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.StripLook
 import com.opensource.i2pradio.data.LibraryView
 import java.util.TimeZone
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -157,6 +165,44 @@ class SchedulePageTest : RealAppTest() {
         tap(R.string.edit_discard)
         onTab(R.string.tab_browse)
         assertTrue(all().isEmpty())
+    }
+
+    /** Turned while the library is written, which takes a while on a slow phone. */
+    @Test
+    fun aScreenMadeAnewWhileSavingShowsThePlacesAgain() {
+        link(MainActivity.TAB_BROWSE)
+        onTab(R.string.tab_browse)
+        open(station)
+        val busy = CountDownLatch(1)
+        val done = CountDownLatch(1)
+        val writer = thread { RadioDatabase.getDatabase(context).runInTransaction { busy.countDown(); done.await(30, TimeUnit.SECONDS) } }
+        try {
+            assertTrue(busy.await(10, TimeUnit.SECONDS))
+            save()
+            screen.recreate()
+            see(R.string.sch_next_title)
+        } finally {
+            done.countDown()
+            writer.join()
+        }
+        wait("One in the library") { all().size == 1 }
+        gone(R.string.sch_next_title)
+        wait("The places") { screenValue { it.findViewById<View>(R.id.places).visibility == View.VISIBLE && it.findViewById<View>(R.id.page).visibility == View.GONE } }
+        onTab(R.string.tab_browse)
+        // The next one can be planned and left as ever.
+        open(other)
+        back()
+        gone(R.string.sch_next_title)
+        assertEquals(1, all().size)
+    }
+
+    @Test
+    fun aPlannedOneOnlyWillUseTor() {
+        rule(AppRule.TOR)
+        open(station)
+        wait("The blocked strip") { strip().look == StripLook.BLOCKED }
+        see(R.string.player_will_tor)
+        assertFalse(shown(hasText(text(R.string.sheet_through_tor))))
     }
 
     @Test

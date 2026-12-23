@@ -65,6 +65,7 @@ import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.player.Wheel
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.state.willUse
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -245,13 +246,11 @@ private fun Next(form: ScheduleForm, station: RadioStation?, route: RouteUiState
         )
         if (station != null) RadioText(
             radioString(
-                when (route.wayOf(station)) {
-                    Way.TOR -> R.string.sheet_through_tor
-                    Way.I2P -> R.string.sheet_through_i2p
-                    Way.PROXY -> R.string.sheet_through_proxy
-                    Way.DIRECT -> R.string.route_direct
+                when (val way = route.wayOf(station)) {
                     Way.BLOCKED -> R.string.route_station_invalid
                     Way.NEEDS_I2P -> R.string.player_needs_i2p
+                    // Also while Tor or the proxy is not there: it waits for them.
+                    else -> way.willUse.id
                 }
             ), style = RadioType.meta, color = c.offOn2
         )

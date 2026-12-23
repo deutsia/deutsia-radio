@@ -70,6 +70,13 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
     private var comparing: Job? = null
     private var saving: Job? = null
 
+    private val saved = MutableStateFlow(false)
+    /** The page was closed because it is saved. For the screen that is there then, which can be another one than began it. */
+    val isSaved: StateFlow<Boolean> = saved.asStateFlow()
+
+    /** Something was open since the app started, so an older state of the screen knows less than this. */
+    private var wasOpen = false
+
     /** What waits for the answer to the question about changes. Null: back to where the user came from. */
     var onward: Onward? = null
 
@@ -97,6 +104,7 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
     fun open(form: ScheduleForm, fromPlayer: Boolean = false) {
         this.form = form
         this.fromPlayer = fromPlayer
+        wasOpen = true
         began = form
         errors = emptyMap()
         asksToDiscard = false
@@ -106,7 +114,7 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
 
     /** After the app was ended behind another one. */
     fun restore(saved: List<String>?, fromPlayer: Boolean) {
-        if (form != null || saved == null) return
+        if (wasOpen || saved == null) return
         open(ScheduleForm.restored(saved) ?: return, fromPlayer)
         // Nobody knows any more whether it was changed.
         began = null
@@ -166,18 +174,23 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
         asksToDiscard = false
     }
 
-    /** Closes the page once it is saved. Then the user is asked for what is still missing. */
-    fun save(onSaved: () -> Unit) {
+    /** Closes the page once it is saved, see [isSaved]. Then the user is asked for what is still missing. */
+    fun save() {
         val form = form ?: return
         errors = form.errors(System.currentTimeMillis())
         if (errors.isNotEmpty() || saving?.isActive == true) return
         saving = viewModelScope.launch {
             // Locked meanwhile: the page is still there after the login.
-            val saved = attempt { repository.save(form.recording()) } ?: return@launch
+            val done = attempt { repository.save(form.recording()) } ?: return@launch
             close()
-            onSaved()
-            after(saved.isSynced, asks = form.isEnabled)
+            saved.value = true
+            after(done.isSynced, asks = form.isEnabled)
         }
+    }
+
+    /** The screen has shown that it is saved. */
+    fun savedSeen() {
+        saved.value = false
     }
 
     fun setEnabled(id: Long, isEnabled: Boolean) = run(asks = isEnabled) { repository.setEnabled(id, isEnabled) }

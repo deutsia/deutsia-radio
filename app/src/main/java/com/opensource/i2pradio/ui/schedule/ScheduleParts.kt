@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -56,6 +57,8 @@ import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.SwitchMark
 import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.shell.clock
+import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.state.willUse
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -83,10 +86,18 @@ internal fun told(item: ScheduleItem): ScheduleTold = when (item.state) {
         }
         val way = if (item.phase == RunPhase.WAITING_FOR_ROUTE) null else when (item.status?.network) {
             null -> null
-            ProxyType.NONE -> R.string.route_direct
-            ProxyType.TOR -> R.string.sheet_through_tor
-            ProxyType.I2P -> R.string.sheet_through_i2p
-            ProxyType.CUSTOM -> R.string.sheet_through_proxy
+            ProxyType.NONE -> Way.DIRECT
+            ProxyType.TOR -> Way.TOR
+            ProxyType.I2P -> Way.I2P
+            ProxyType.CUSTOM -> Way.PROXY
+        }?.let {
+            // Not "through" before anything comes from there.
+            if (item.phase != RunPhase.RECORDING) it.willUse.id else when (it) {
+                Way.TOR -> R.string.sheet_through_tor
+                Way.I2P -> R.string.sheet_through_i2p
+                Way.PROXY -> R.string.sheet_through_proxy
+                else -> R.string.route_direct
+            }
         }
         ScheduleTold(listOfNotNull(doing, way?.let { radioString(it) }).joinToString("\n"))
     }
@@ -280,14 +291,20 @@ fun ScheduleSheets(model: ScheduleModel, shell: ScheduleShell) {
             model.syncAgain()
         }, Modifier.fillMaxWidth())
     }
-    else model.asks.firstOrNull()?.let { need ->
-        RadioSheet(radioString(need.toAllow), model::asked) {
+    else ScheduleQuestion(model.asks.firstOrNull(), model::asked, shell::allow)
+}
+
+@Composable
+internal fun ScheduleQuestion(need: ScheduleNeed?, onAsked: () -> Unit, onAllow: (ScheduleNeed) -> Unit) {
+    // Every question gets its own sheet. One that was swiped away stays hidden, and would lie unseen over the app.
+    if (need != null) key(need) {
+        RadioSheet(radioString(need.toAllow), onAsked) {
             RadioText(radioString(need.why), Modifier.padding(bottom = 18.dp))
             PrimaryButton(radioString(R.string.sch_allow), {
-                model.asked()
-                shell.allow(need)
+                onAsked()
+                onAllow(need)
             }, Modifier.fillMaxWidth().padding(bottom = 10.dp))
-            SecondaryButton(radioString(R.string.sch_not_now), model::asked, Modifier.fillMaxWidth())
+            SecondaryButton(radioString(R.string.sch_not_now), onAsked, Modifier.fillMaxWidth())
         }
     }
 }

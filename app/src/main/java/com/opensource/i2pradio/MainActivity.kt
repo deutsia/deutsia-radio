@@ -733,6 +733,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 if (routeSheetOpen) RouteSheetView(
                     route, playback.phase.active,
                     onAction = ::act, onStopTor = { alsoPlayback ->
+        // Saving can outlive the screen that began it.
+        lifecycleScope.launch {
+            schedules.isSaved.collect {
+                if (!it) return@collect
+                schedules.savedSeen()
+                editorClosed()
+            }
+        }
                         if (alsoPlayback) tellRadio(RadioService.ACTION_STOP)
                         stopTor()
                     },
@@ -753,7 +761,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 val route by states.route.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
                     if (schedules.form != null) SchedulePage(
-                        schedules, route, library.page?.stations, this@MainActivity, { leaveEditor() }, { schedules.save(::editorClosed) }, ::editorClosed
+                        schedules, route, library.page?.stations, this@MainActivity, { leaveEditor() }, schedules::save, ::editorClosed
                     )
                     else EditorPage(
                         editor, library.page?.genres.orEmpty(), route.inputs.torIntegrationEnabled, { leaveEditor() }, ::saveEditor, ::pickCover, ::editorClosed
