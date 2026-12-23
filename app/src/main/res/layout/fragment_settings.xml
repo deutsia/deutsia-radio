@@ -93,6 +93,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/appLockSwitch"
+                        android:contentDescription="@string/settings_app_lock"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -145,6 +146,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/biometricSwitch"
+                        android:contentDescription="@string/settings_biometric_auth"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -186,6 +188,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/requireAuthSwitch"
+                        android:contentDescription="@string/settings_require_auth_on_launch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -225,6 +228,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/databaseEncryptionSwitch"
+                        android:contentDescription="@string/settings_database_encryption"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -293,6 +297,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/disableRadioBrowserApiSwitch"
+                        android:contentDescription="@string/settings_disable_radiobrowser_api"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -332,6 +337,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/disableRadioRegistryApiSwitch"
+                        android:contentDescription="@string/settings_disable_radio_registry_api"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -371,6 +377,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/disableCoverArtSwitch"
+                        android:contentDescription="@string/settings_disable_cover_art"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
@@ -410,6 +417,7 @@
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/songPicturesSwitch"
+                        android:contentDescription="@string/set_song_pictures"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content" />
 
