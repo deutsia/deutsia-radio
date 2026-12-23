@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import com.opensource.i2pradio.audio.EqualizerManager
@@ -50,8 +49,6 @@ import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.metadata.icy.IcyInfo
-import coil.request.ImageRequest
-import coil.request.SuccessResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -105,6 +102,23 @@ import java.io.IOException
 import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import android.content.res.Configuration
+import android.os.Bundle
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import com.opensource.i2pradio.playback.LockScreenNames
+import com.opensource.i2pradio.playback.PhoneLock
+import com.opensource.i2pradio.playback.StationPictures
+import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.parts.text
+import com.opensource.i2pradio.ui.state.MediaButton
+import com.opensource.i2pradio.ui.state.PlaybackUiState
+import com.opensource.i2pradio.ui.state.RouteUiState
+import com.opensource.i2pradio.ui.state.TorWish
+import com.opensource.i2pradio.ui.state.mediaWords
+import com.opensource.i2pradio.ui.state.torWish
+import kotlin.math.abs
 
 class RadioService : Service() {
     private var player: ExoPlayer? = null
@@ -256,16 +270,34 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var mediaSession: MediaSessionCompat? = null
     private var currentCoverArtUri: String? = null
 
-    /** What the media session shows. System media controls prefer it to the notification. */
-    private data class SessionTrack(val station: String, val title: String?, val artist: String?, val artwork: Bitmap?)
-    private var publishedTrack: SessionTrack? = null
+    /** What the media session and the notification show. The media controls of the system read both. */
+    private data class Shown(
+        val title: String, val detail: String, val station: String, val picture: Bitmap?, val buttons: List<MediaButton>,
+        /** Wall clock, 0 while nothing is recorded. */
+        val recordingSince: Long
+    )
+    private var shown: Shown? = null
+    private val refresh = Runnable { if (isForeground && currentStreamUrl != null) publish() }
+    private var isForeground = false
+    private var texts: Context? = null
+    private var plate: Pair<Any, Bitmap>? = null
+    private val nameless by lazy { StationPictures.nameless(this) }
+    private val phoneLock = PhoneLock(this) { checkNames() }
+    private var hidesNames = true
+    /** Whether the station has a heart. Null if that is not known, and for one that is not in the library. */
+    private var liked: Boolean? = null
+    /** The address of the station that the user started Tor for, from the notification. */
+    private var waitingForTor: String? = null
+    private var torWasStarting = false
+    private val torListener: (TorManager.TorState) -> Unit = { changed() }
+    private val likeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) = lookUpLike()
+    }
     private val artworkSlot = ArtworkSlot<Artwork, Bitmap>()
     private data class Artwork(val uri: String, val isHiddenStation: Boolean)
     private var artworkJob: Job? = null
     // The picture of the song. It takes the place of the logo while there is one.
-    private val trackPictures = TrackPictures(this, serviceScope) { if (currentStreamUrl != null) publishTrack() }
-    // The notification shows it unless a song is playing.
-    private var notificationStatus = ""
+    private val trackPictures = TrackPictures(this, serviceScope) { changed() }
 
     private val sessionDeactivateHandler = Handler(Looper.getMainLooper())
     private var sessionDeactivateRunnable: Runnable? = null
@@ -287,6 +319,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     @Volatile private var currentStationId: Long = -1L
     private val queue = QueueNavigator()
     private var queueJob: Job? = null
+    private var likeJob: Job? = null
 
     // The recording the user can stop. An earlier one may still be finishing its
     // file. Changed only on the main thread.
@@ -329,6 +362,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     companion object {
         const val ACTION_PLAY = "com.opensource.i2pradio.PLAY"
+        const val ACTION_LIKE = "com.opensource.i2pradio.LIKE"
+        const val ACTION_UNLIKE = "com.opensource.i2pradio.UNLIKE"
+        const val ACTION_START_TOR = "com.opensource.i2pradio.START_TOR"
+        private val STANDARD_BUTTONS = setOf(MediaButton.PREVIOUS, MediaButton.STOP, MediaButton.PLAY, MediaButton.NEXT)
         const val ACTION_PAUSE = "com.opensource.i2pradio.PAUSE"
         // Continue with the station the service already has.
         const val ACTION_RESUME = "com.opensource.i2pradio.RESUME"
@@ -418,6 +455,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         equalizerManager = EqualizerManager(this)
         initializeMediaSession()
         trackPictures.start()
+        phoneLock.start()
+        TorManager.addStateListener(torListener, notifyImmediately = false)
+        LocalBroadcastManager.getInstance(this)
+            .registerReceiver(likeReceiver, IntentFilter(MainActivity.BROADCAST_LIKE_STATE_CHANGED))
+        serviceScope.launch {
+            PreferencesHelper.changes(this@RadioService).collect {
+                texts = null
+                checkNames()
+            }
+        }
 
         // Initialize I2P proxy availability monitoring (background health checks)
         I2PManager.initialize()
@@ -464,12 +511,26 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             override fun onSkipToPrevious() {
                 skipToStation(-1)
             }
+
+            override fun onCustomAction(action: String?, extras: Bundle?) {
+                when (action) {
+                    ACTION_LIKE -> like(currentStationId, true)
+                    ACTION_UNLIKE -> like(currentStationId, false)
+                    ACTION_STOP_RECORDING -> stopRecording()
+                    ACTION_START_TOR -> startTor()
+                    ACTION_STOP -> stopPlaybackAndSelf()
+                }
+            }
         })
     }
 }
     private fun updatePlaybackState(state: Int) {
         publishedState = state
         if (state == PlaybackStateCompat.STATE_PLAYING || state == PlaybackStateCompat.STATE_STOPPED) failure = null
+        sendPlaybackState()
+    }
+
+    private fun sendPlaybackState() {
         var actions = PlaybackStateCompat.ACTION_PLAY or
             PlaybackStateCompat.ACTION_PAUSE or
             PlaybackStateCompat.ACTION_STOP or
@@ -481,43 +542,149 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         val playbackStateBuilder = PlaybackStateCompat.Builder()
             .setActions(actions)
-            .setState(state, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
+            .setState(publishedState, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
+        // Since Android 13 the system draws the buttons from this and not from the notification.
+        // The others it makes from the actions above, with a pause sign for the one that stops.
+        shown?.buttons?.forEach { button ->
+            val face = face(button)
+            if (button !in STANDARD_BUTTONS) playbackStateBuilder.addCustomAction(face.action, words().getString(face.label), face.icon)
+        }
 
         mediaSession?.setPlaybackState(playbackStateBuilder.build())
     }
 
+    /** Say what is shown anew, once everything that belongs to the change is done. */
+    private fun changed() {
+        handler.removeCallbacks(refresh)
+        handler.post(refresh)
+    }
+
+    /** Also at every lock, because encryption can have been switched on in the meantime. */
+    private fun checkNames() {
+        changed()
+        serviceScope.launch {
+            hidesNames = withContext(Dispatchers.IO) { LockScreenNames.areHidden(this@RadioService) }
+            changed()
+        }
+    }
+
+    /** In the language that was chosen in the app. */
+    private fun words(): Context = texts ?: LocaleHelper.applyLanguage(applicationContext).also { texts = it }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        texts = null
+        changed()
+    }
+
     /**
-     * Bring the media session up to date with the station, song and logo. The text
-     * never waits for the logo.
+     * Bring the media session and the notification up to date with the station, song, state and
+     * picture. The words never wait for the picture. True if that changed anything.
      */
-    private fun publishTrack() {
+    private fun publish(): Boolean {
         loadArtwork()
-        val track = SessionTrack(
-            currentStationName, currentTitle?.ifBlank { null }, currentArtist?.ifBlank { null },
-            TrackPictures.current.value?.bitmap ?: artworkSlot.artwork
+        val playback = PlaybackUiState().after(read(), null)
+        val inputs = StreamRouteInputs.read(this, withLogin = false)
+        val route = RouteUiState(inputs, TorManager.state, playback.routeNow(TorManager.connectedSince, inputs::decide))
+        playWhenTorRuns(playback, route)
+        val said = mediaWords(playback, route, canSkip(), liked, hidden = phoneLock.isLocked && hidesNames)
+        val texts = words()
+        val next = Shown(
+            title = said?.title?.text(texts) ?: texts.getString(R.string.app_name),
+            detail = said?.detail?.text(texts).orEmpty(),
+            station = if (said == null || said.hidden) "" else currentStationName,
+            picture = if (said == null || said.hidden) nameless
+                else TrackPictures.current.value?.bitmap ?: artworkSlot.artwork ?: plateOf(playback.station),
+            buttons = said?.buttons ?: listOf(MediaButton.CLOSE),
+            // Not to the millisecond, or it would be another time at every look.
+            recordingSince = said?.recording?.let { now -> System.currentTimeMillis().let { it - now.lengthAt(it) } / 1000 * 1000 } ?: 0
         )
-        if (track == publishedTrack) return
-        publishedTrack = track
-        // Prefer the live ICY title/artist when we have one so the system
-        // media controls match what the Now Playing view shows. Fall back to
-        // the station name otherwise.
-        val title = track.title ?: track.station
+        val before = shown
+        if (next.copy(recordingSince = 0) == before?.copy(recordingSince = 0) &&
+            abs(next.recordingSince - before.recordingSince) <= 1000
+        ) return false
+        shown = next
         val metadata = MediaMetadataCompat.Builder()
-            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, title)
-            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, track.artist ?: track.station)
-            // Always keep the station name visible as the subtitle/album so the
-            // user still knows which station is playing on the lockscreen.
-            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, track.station)
-            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, track.station)
+            .putString(MediaMetadataCompat.METADATA_KEY_TITLE, next.title)
+            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_TITLE, next.title)
+            // The only second line that the media controls show.
+            .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, next.detail)
+            .putString(MediaMetadataCompat.METADATA_KEY_DISPLAY_SUBTITLE, next.detail)
+            .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, next.station)
         // Only ever the image and never its address, which the system would load
         // itself: past Tor and every proxy.
-        track.artwork?.let {
+        next.picture?.let {
             metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_ALBUM_ART, it)
             metadata.putBitmap(MediaMetadataCompat.METADATA_KEY_DISPLAY_ICON, it)
         }
         mediaSession?.setMetadata(metadata.build())
-        refreshNotification()
+        sendPlaybackState()
+        // The media controls read the session again only when the notification is posted.
+        if (isForeground) getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(next))
+        return true
+    }
+
+    /** Drawn anew only for another station or other colours. */
+    private fun plateOf(station: RadioStation?): Bitmap? {
+        if (station == null) return null
+        val key = StationPictures.plateKey(this, station)
+        plate?.let { (of, picture) -> if (of == key) return picture }
+        return StationPictures.plate(this, station).also { plate = key to it }
+    }
+
+    /** The user started Tor from the notification to hear this station. The same rules as in the player. */
+    private fun playWhenTorRuns(playback: PlaybackUiState, route: RouteUiState) {
+        val wanted = waitingForTor ?: return
+        if (route.tor == TorManager.TorState.STARTING) torWasStarting = true
+        when (torWish(wanted, torWasStarting, playback, route)) {
+            TorWish.WAITS -> Unit
+            TorWish.PLAYS -> {
+                waitingForTor = null
+                handler.post(::resumePlayback)
+            }
+            TorWish.ENDS -> waitingForTor = null
+        }
+    }
+
+    private fun startTor() {
+        if (currentStreamUrl == null) return
+        waitingForTor = currentStationUrl
+        torWasStarting = false
+        PreferencesHelper.setEmbeddedTorEnabled(this, true)
+        // The stream found nobody at the port, which TorManager may not have noticed yet.
+        if (TorManager.isConnected()) TorManager.stop()
+        // InviZible's own screen cannot come up from here. The app opens it if Tor does not start.
+        TorService.start(this)
+        changed()
+    }
+
+    /** Whether the station is liked is only known while the library is open. */
+    private fun lookUpLike() {
+        val id = currentStationId
+        likeJob?.cancel()
+        if (id <= 0) return
+        likeJob = serviceScope.launch {
+            val now = fromLibrary { it.getStationById(id)?.isLiked }
+            if (currentStationId != id) return@launch
+            liked = now
+            changed()
+        }
+    }
+
+    private fun like(id: Long, wanted: Boolean) {
+        if (id <= 0) return
+        serviceScope.launch {
+            val done = fromLibrary {
+                if (it.getStationById(id)?.isLiked != wanted) it.toggleLike(id)
+                it.getStationById(id)
+            }
+            // Screens that are open show it too. This also comes back here.
+            if (done != null) LocalBroadcastManager.getInstance(this@RadioService).sendBroadcast(
+                Intent(MainActivity.BROADCAST_LIKE_STATE_CHANGED).putExtra(MainActivity.EXTRA_IS_LIKED, done.isLiked)
+                    .putExtra(MainActivity.EXTRA_STATION_ID, done.id)
+                    .putExtra(MainActivity.EXTRA_RADIO_BROWSER_UUID, done.radioBrowserUuid)
+            ) else lookUpLike()
+        }
     }
 
     private fun loadArtwork() {
@@ -533,23 +700,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (artwork == null || loadId != null) artworkJob?.cancel()
         if (artwork == null || loadId == null) return
         artworkJob = serviceScope.launch {
-            val bitmap = withContext(Dispatchers.IO) { loadBitmap(artwork) }
-            if (artworkSlot.finish(loadId, bitmap)) publishTrack()
+            val bitmap = withContext(Dispatchers.IO) { StationPictures.logo(this@RadioService, artwork.uri, artwork.isHiddenStation) }
+            if (artworkSlot.finish(loadId, bitmap)) changed()
         }
-    }
-
-    private suspend fun loadBitmap(artwork: Artwork): Bitmap? = try {
-        val request = ImageRequest.Builder(this)
-            .data(artwork.uri)
-            .allowHardware(false)
-            .build()
-        val result = SecureImageLoader.execute(this, request, artwork.isHiddenStation)
-        ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        android.util.Log.e("RadioService", "Failed to load cover art for media session: ${e.javaClass.simpleName}")
-        null
     }
 
     private fun dropArtwork() {
@@ -610,6 +763,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         stopRecording()
         dropPlayback()
         deactivateMediaSession()
+        isForeground = false
         stopForeground(true)
         // With the id, a play request that is already on its way keeps the service.
         stopSelf(lastStartId)
@@ -617,6 +771,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /** End playback and forget its stream, but leave a recording and the service alone. */
     private fun dropPlayback() {
+        waitingForTor = null
         cancelSessionDeactivation()
         cancelPendingPlay()
         currentStreamUrl = null
@@ -647,6 +802,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         ACTION_STOP -> {
             stopPlaybackAndSelf()
+        }
+        ACTION_LIKE, ACTION_UNLIKE -> {
+            like(intent.getLongExtra(EXTRA_STATION_ID, -1L), wanted = intent.action == ACTION_LIKE)
+        }
+        ACTION_START_TOR -> {
+            startTor()
         }
         ACTION_START_RECORDING -> {
             startRecording(intent)
@@ -709,8 +870,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         requestedStation = RadioStation(
             id = currentStationId.coerceAtLeast(0), name = stationName, streamUrl = streamUrl,
             proxyHost = stationProxy.host, proxyPort = stationProxy.port, useProxy = stationProxy.host.isNotEmpty(),
-            proxyType = proxyType.name, coverArtUri = coverArtUri
+            proxyType = proxyType.name, coverArtUri = coverArtUri,
+            radioBrowserUuid = intent.getStringExtra(PlayIntentFactory.RADIO_BROWSER_UUID)
         )
+        waitingForTor = null
+        liked = null
+        lookUpLike()
         failure = null
         stopped = null
         rememberQueue()
@@ -725,7 +890,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         // Also puts the new station into the media session, which the system reads
         // when the notification is posted.
         releasePlayer()
-        showNotification(getString(R.string.notification_connecting))
+        showNotification()
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
         activateMediaSession()
 
@@ -865,7 +1030,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
         recordingEngine.start(
             session,
-            onFirstByte = { handler.post { if (recording === session) refreshPlayingNotification() } },
+            onFirstByte = { handler.post { if (recording === session) changed() } },
             onEnded = { result -> handler.post { onRecordingEnded(session, result) } }
         )
     }
@@ -879,7 +1044,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         )
         result.error?.let { broadcastRecordingError(session.id, it) }
         if (result.files.isNotEmpty()) broadcastRecordingComplete(session.id, result.files)
-        refreshPlayingNotification()
+        changed()
         // Playback was given up earlier and only the recording kept the service.
         if (!isRecording && currentStreamUrl == null && !isStopped) stopPlaybackAndSelf()
     }
@@ -900,6 +1065,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     private fun broadcastRecordingProgress() {
+        changed()
         LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(BROADCAST_RECORDING_PROGRESS))
     }
 
@@ -981,7 +1147,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(ERROR_TYPE_UNSUPPORTED_CODEC, codecName)
-        showNotification(getString(R.string.notification_unsupported_codec, codecName))
+        showNotification()
     }
 
     /** Returns at once. [onRecordingEnded] follows when the files are finished. */
@@ -990,15 +1156,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         recording = null
         broadcastRecordingProgress()
     }
-
-    private fun refreshPlayingNotification() {
-        if (player?.isPlaying == true) {
-            showNotification(playingStatus())
-        }
-    }
-
-    private fun playingStatus(): String =
-        getString(if (isRecording) R.string.notification_playing_recording else R.string.notification_playing)
 
     /**
      * Resolve a playlist pointer (if any) on a worker thread and then call
@@ -1039,11 +1196,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     if (isReconnecting) {
                         // Tor or the playlist's server can be back at the next retry.
                         if (torMissing) warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED)
-                        scheduleReconnect(if (torMissing) R.string.notification_tor_blocked else R.string.notification_reconnecting)
+                        scheduleReconnect()
                     } else if (torMissing) {
-                        failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED, R.string.notification_tor_blocked)
+                        failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED)
                     } else {
-                        failBeforeStart(ERROR_TYPE_PLAYLIST_UNREADABLE, R.string.notification_playlist_unreadable)
+                        failBeforeStart(ERROR_TYPE_PLAYLIST_UNREADABLE)
                     }
                     return@post
                 }
@@ -1262,7 +1419,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             }
                             // A paused player may go on loading, but stays paused.
                             Player.STATE_BUFFERING -> if (playWhenReady) {
-                                publishLoading(R.string.notification_buffering)
+                                publishLoading()
                                 watchForStall()
                                 android.util.Log.d("RadioService", "Buffering stream...")
                             }
@@ -1284,7 +1441,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             // The only place that says "playing": here it is true.
                             updatePlaybackState(PlaybackStateCompat.STATE_PLAYING)
                             activateMediaSession()
-                            showNotification(playingStatus())
+                            showNotification()
                             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = true)
                             if (playbackStartTimeMillis == 0L) {
                                 startPlaybackTimeUpdates()
@@ -1333,7 +1490,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                         // system media panel / lockscreen / Bluetooth
                                         // controls show the current track, not just the
                                         // station name.
-                                        publishTrack()
+                                        changed()
                                         android.util.Log.d("RadioService", "ICY metadata: $trimmedTitle (Artist: $artist, Title: $title)")
                                     }
                                 }
@@ -1394,7 +1551,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             FocusAction.START -> return true
             FocusAction.WAIT -> waitForFocus()
             FocusAction.RETRY_LATER -> scheduleReconnect()
-            else -> silence(R.string.notification_audio_focus_denied)
+            else -> silence()
         }
         return false
     }
@@ -1422,16 +1579,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun isPlayerLoaded(): Boolean =
         player?.playbackState.let { it == Player.STATE_BUFFERING || it == Player.STATE_READY }
 
-    private fun publishPaused(notificationText: Int = R.string.notification_paused) {
+    private fun publishPaused() {
         updatePlaybackState(PlaybackStateCompat.STATE_PAUSED)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
-        showNotification(getString(notificationText))
+        showNotification()
     }
 
-    private fun publishLoading(notificationText: Int) {
+    private fun publishLoading() {
         updatePlaybackState(PlaybackStateCompat.STATE_BUFFERING)
         broadcastPlaybackStateChanged(isBuffering = true, isPlaying = false)
-        showNotification(getString(notificationText))
+        showNotification()
     }
 
     private fun blockStream(reason: BlockReason) {
@@ -1440,20 +1597,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // Still blocked, but Tor often needs longer than the network to come back.
             releasePlayer()
             warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED)
-            scheduleReconnect(R.string.notification_tor_blocked)
+            scheduleReconnect()
             return
         }
-        val (errorType, notificationText) = when (reason) {
-            BlockReason.TOR_NOT_CONNECTED ->
-                ERROR_TYPE_TOR_NOT_CONNECTED to R.string.notification_tor_blocked
-            BlockReason.GLOBAL_PROXY_NOT_CONFIGURED ->
-                ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED to R.string.custom_proxy_not_configured_notification
-            BlockReason.STATION_PROXY_INVALID ->
-                ERROR_TYPE_STATION_PROXY_INVALID to R.string.notification_station_proxy_invalid
-            BlockReason.MALFORMED_URL ->
-                ERROR_TYPE_STREAM_FAILED to R.string.error_stream_failed
-        }
-        failBeforeStart(errorType, notificationText)
+        failBeforeStart(
+            when (reason) {
+                BlockReason.TOR_NOT_CONNECTED -> ERROR_TYPE_TOR_NOT_CONNECTED
+                BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED
+                BlockReason.STATION_PROXY_INVALID -> ERROR_TYPE_STATION_PROXY_INVALID
+                BlockReason.MALFORMED_URL -> ERROR_TYPE_STREAM_FAILED
+            }
+        )
     }
 
     /**
@@ -1461,14 +1615,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * otherwise the previous station keeps playing under the new station's name.
      * Ends a reconnect cycle too: nothing retries any more once this is shown.
      */
-    private fun failBeforeStart(errorType: String, notificationText: Int) {
+    private fun failBeforeStart(errorType: String) {
         endReconnectCycle()
         isStartingNewStream.set(false)
         stopStream()
         updatePlaybackState(PlaybackStateCompat.STATE_ERROR)
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         broadcastStreamError(errorType)
-        showNotification(getString(notificationText))
+        showNotification()
     }
 
     /**
@@ -1568,7 +1722,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (revive) {
             failure = null
             activateMediaSession()
-            publishLoading(R.string.notification_reconnecting)
+            publishLoading()
         }
         retryNow()
     }
@@ -1661,16 +1815,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         // The last answer of the server says more than that nobody got through.
         val refusal = failure?.takeIf { refusalsInARow > 0 && it.type in HttpFailure.errorTypes }
         val noI2P = requests.proxyRefused && (playerRoute as? StreamRoute.Proxied)?.type == ProxyType.I2P
-        failBeforeStart(
-            if (noI2P) ERROR_TYPE_I2P_NOT_CONNECTED else ERROR_TYPE_MAX_RETRIES, R.string.notification_connection_failed
-        )
-        if (refusal != null) failure = refusal
+        failBeforeStart(if (noI2P) ERROR_TYPE_I2P_NOT_CONNECTED else ERROR_TYPE_MAX_RETRIES)
+        if (refusal != null) {
+            failure = refusal
+            changed()
+        }
     }
 
-    private fun scheduleReconnect(
-        notificationText: Int = R.string.notification_reconnecting,
-        delayMs: Long = reconnectIntervalMillis()
-    ) {
+    private fun scheduleReconnect(delayMs: Long = reconnectIntervalMillis()) {
         if (currentStreamUrl == null) {
             android.util.Log.d("RadioService", "No stream to reconnect to")
             endReconnectCycle()
@@ -1702,7 +1854,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Reconnecting in ${delayMs}ms (attempt $reconnectAttempts)")
         reconnectLocks.hold(lockTimeoutMillis())
         // Keep buffering state while reconnecting
-        publishLoading(notificationText)
+        publishLoading()
 
         // Cancel any pending reconnect before scheduling a new one
         cancelRetry()
@@ -1740,11 +1892,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     // Skipping replays the neighbouring station through the normal ACTION_PLAY path,
     // so each station's proxy is set up exactly as a manual play would.
 
+    private suspend fun loadQueue(): List<RadioStation>? =
+        fromLibrary { it.getQueueStations(LibraryChoice.get(this@RadioService)) }
+
     /** Null if the library cannot be read, e.g. because it is encrypted and locked. */
-    private suspend fun loadQueue(): List<RadioStation>? = withContext(Dispatchers.IO) {
+    private suspend fun <T> fromLibrary(read: suspend (RadioRepository) -> T): T? = withContext(Dispatchers.IO) {
         try {
             // Not kept: locking an encrypted library closes its database.
-            RadioRepository(this@RadioService).getQueueStations(LibraryChoice.get(this@RadioService))
+            read(RadioRepository(this@RadioService))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -1812,11 +1967,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     /** Disconnect until the user presses play. The station is kept for that, but not for ever. */
-    private fun silence(notificationText: Int = R.string.notification_paused) {
+    private fun silence() {
         cancelPendingPlay()
         endReconnectCycle()
         stopStream()
-        publishPaused(notificationText)
+        publishPaused()
         scheduleSessionDeactivation()
     }
 
@@ -1840,7 +1995,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             ResumeWay.NOTHING -> return
             ResumeWay.CONTINUE -> if (gainAudioFocus()) {
                 activateMediaSession()
-                if (player?.playbackState == Player.STATE_BUFFERING) publishLoading(R.string.notification_buffering)
+                if (player?.playbackState == Player.STATE_BUFFERING) publishLoading()
                 player?.play()
                 // A player that was loading all along does not report that again.
                 watchForStall()
@@ -1851,7 +2006,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 // The user's press gets the whole retry time, not the rest of an old one.
                 endReconnectCycle()
                 activateMediaSession()
-                publishLoading(R.string.notification_connecting)
+                publishLoading()
                 playCurrentStream()
             }
         }
@@ -1899,7 +2054,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         player = null
         trackPictures.clear()
         // The song is over. After stop there is no station to show either.
-        if (currentStreamUrl != null) publishTrack()
+        changed()
 
         // Clean up OkHttp client resources to prevent memory leaks
         // Synchronized to prevent race conditions when rapidly switching streams
@@ -1936,95 +2091,67 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
     }
 
-    private fun showNotification(status: String) {
-        notificationStatus = status
-        startForeground(NOTIFICATION_ID, createNotification())
+    private fun showNotification() {
+        // Without it publish() does not post, which startForeground does here.
+        isForeground = false
+        publish()
+        isForeground = true
+        startForeground(NOTIFICATION_ID, createNotification(shown!!))
     }
 
-    /**
-     * Post the notification again because the song or logo changed. The system's media
-     * controls read the media session only then. Not without a player: a late post
-     * after stop would leave a notification that nobody removes.
-     */
-    private fun refreshNotification() {
-        if (player == null || currentStreamUrl == null) return
-        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification())
+    private class ButtonFace(val action: String, @DrawableRes val icon: Int, @StringRes val label: Int, val requestCode: Int)
+
+    private fun face(button: MediaButton) = when (button) {
+        MediaButton.PREVIOUS -> ButtonFace(ACTION_SKIP_TO_PREVIOUS, R.drawable.ic_media_previous, R.string.notification_action_previous, 3)
+        MediaButton.STOP -> ButtonFace(ACTION_STOP, R.drawable.ic_media_stop, R.string.notification_action_stop, 2)
+        MediaButton.PLAY -> ButtonFace(ACTION_RESUME, R.drawable.ic_media_play, R.string.notification_action_play, 5)
+        MediaButton.NEXT -> ButtonFace(ACTION_SKIP_TO_NEXT, R.drawable.ic_media_next, R.string.notification_action_next, 4)
+        MediaButton.LIKE -> ButtonFace(ACTION_LIKE, R.drawable.ic_media_like, R.string.player_like, 6)
+        MediaButton.UNLIKE -> ButtonFace(ACTION_UNLIKE, R.drawable.ic_media_liked, R.string.lib_unlike, 7)
+        MediaButton.STOP_RECORDING -> ButtonFace(ACTION_STOP_RECORDING, R.drawable.ic_media_record, R.string.player_record_stop, 8)
+        MediaButton.START_TOR -> ButtonFace(ACTION_START_TOR, R.drawable.ic_route_tor, R.string.route_start_tor, 9)
+        MediaButton.CLOSE -> ButtonFace(ACTION_STOP, R.drawable.ic_media_close, R.string.mini_close, 2)
     }
 
-    private fun createNotification(): Notification {
-        val song = currentTitle?.ifBlank { null }?.takeIf { publishedState == PlaybackStateCompat.STATE_PLAYING }
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, notificationIntent,
+    private fun createNotification(shown: Shown): Notification {
+        val texts = words()
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-
-        val canPlay = when (publishedState) {
-            PlaybackStateCompat.STATE_PLAYING, PlaybackStateCompat.STATE_BUFFERING -> false
-            else -> true
-        }
-        val playPausePendingIntent = PendingIntent.getService(
-            this, if (canPlay) 5 else 1,
-            Intent(this, RadioService::class.java).apply { action = if (canPlay) ACTION_RESUME else ACTION_PAUSE },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val stopIntent = Intent(this, RadioService::class.java).apply {
-            action = ACTION_STOP
-        }
-        val stopPendingIntent = PendingIntent.getService(
-            this, 2, stopIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val previousPendingIntent = PendingIntent.getService(
-            this, 3,
-            Intent(this, RadioService::class.java).apply { action = ACTION_SKIP_TO_PREVIOUS },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val nextPendingIntent = PendingIntent.getService(
-            this, 4,
-            Intent(this, RadioService::class.java).apply { action = ACTION_SKIP_TO_NEXT },
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        // Build media style with session token for Now Playing card integration.
-        // Compact view shows previous / play-pause / next, or play-pause / stop
-        // for a station outside the library, which has no neighbours to skip to.
-        val canSkip = canSkip()
         val mediaStyle = MediaNotificationCompat.MediaStyle()
-            .setShowActionsInCompactView(*(if (canSkip) intArrayOf(0, 1, 2) else intArrayOf(0, 1)))
-
-        // Set session token for media notification integration
-        mediaSession?.sessionToken?.let { token ->
-            mediaStyle.setMediaSession(token)
-        }
+            .setShowActionsInCompactView(*IntArray(minOf(3, shown.buttons.size)) { it })
+        mediaSession?.sessionToken?.let { mediaStyle.setMediaSession(it) }
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(song ?: currentStationName)
-            .setContentText(
-                if (song == null) notificationStatus
-                else listOfNotNull(currentArtist?.ifBlank { null }, currentStationName).joinToString(" • ")
-            )
-            // The song takes the place of the status, but a recording stays visible.
-            .setSubText(notificationStatus.takeIf { song != null && isRecording })
+            .setContentTitle(shown.title)
+            .setContentText(shown.detail)
+            .setLargeIcon(shown.picture)
             .setOnlyAlertOnce(true)
-            .setSmallIcon(R.drawable.ic_radio)
-            .setContentIntent(pendingIntent)
+            .setSmallIcon(R.drawable.ic_media_radio)
+            .setContentIntent(open)
             .apply {
-                if (canSkip) addAction(R.drawable.ic_skip_previous, getString(R.string.notification_action_previous), previousPendingIntent)
+                shown.buttons.forEach { button ->
+                    val face = face(button)
+                    val intent = Intent(this@RadioService, RadioService::class.java).setAction(face.action)
+                    // The notification can be older than the station.
+                    if (button == MediaButton.LIKE || button == MediaButton.UNLIKE) intent.putExtra(EXTRA_STATION_ID, currentStationId)
+                    addAction(
+                        face.icon, texts.getString(face.label),
+                        PendingIntent.getService(
+                            this@RadioService, face.requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+                        )
+                    )
+                }
+                if (shown.recordingSince > 0) {
+                    setSubText(texts.getString(R.string.set_recording_now))
+                    setUsesChronometer(true)
+                    setWhen(shown.recordingSince)
+                } else setShowWhen(false)
             }
-            .addAction(
-                if (canPlay) R.drawable.ic_play else R.drawable.ic_pause,
-                getString(if (canPlay) R.string.notification_action_play else R.string.notification_action_pause),
-                playPausePendingIntent
-            )
-            .apply {
-                if (canSkip) addAction(R.drawable.ic_skip_next, getString(R.string.notification_action_next), nextPendingIntent)
-            }
-            .addAction(R.drawable.ic_stop, getString(R.string.notification_action_stop), stopPendingIntent)
             .setStyle(mediaStyle)
             .setOngoing(true)
+            // What must not be read while the phone is locked is not in it then, see PhoneLock.
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .build()
     }
@@ -2098,6 +2225,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * Broadcast playback state change to UI (buffering, playing, etc.)
      */
     private fun broadcastPlaybackStateChanged(isBuffering: Boolean, isPlaying: Boolean) {
+        changed()
         val intent = Intent(BROADCAST_PLAYBACK_STATE_CHANGED).apply {
             putExtra(EXTRA_IS_BUFFERING, isBuffering)
             putExtra(EXTRA_IS_PLAYING, isPlaying)
@@ -2118,7 +2246,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Broadcast cover art changed: $coverArtUri")
 
         // Also update the media session with new cover art
-        publishTrack()
+        changed()
     }
 
     /**
@@ -2145,6 +2273,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      */
     private fun broadcastStreamError(errorType: String, codecName: String? = null) {
         failure = ServiceReading.Failure(errorType, codecName, System.currentTimeMillis())
+        changed()
         val intent = Intent(BROADCAST_STREAM_ERROR).apply {
             putExtra(EXTRA_STREAM_ERROR_TYPE, errorType)
             if (codecName != null) {
@@ -2241,6 +2370,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     private fun broadcastDetails() {
+        changed()
         LocalBroadcastManager.getInstance(this).sendBroadcast(Intent(BROADCAST_DETAILS_CHANGED))
     }
 
@@ -2355,6 +2485,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         stopStream()
         dropArtwork()
         trackPictures.release()
+        isForeground = false
+        handler.removeCallbacks(refresh)
+        phoneLock.stop()
+        TorManager.removeStateListener(torListener)
+        LocalBroadcastManager.getInstance(this).unregisterReceiver(likeReceiver)
         cancelSessionDeactivation()
         mediaSession?.apply {
             isActive = false

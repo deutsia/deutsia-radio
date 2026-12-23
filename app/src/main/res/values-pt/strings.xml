@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Conectando...</string>
-    <string name="notification_paused">Pausado</string>
-    <string name="notification_playing">Reproduzindo</string>
-    <string name="notification_playing_recording">Reproduzindo • Gravando</string>
-    <string name="notification_buffering">Armazenando...</string>
-    <string name="notification_reconnecting">Reconectando...</string>
-    <string name="notification_connection_failed">Falha na conexão</string>
-    <string name="notification_tor_blocked">Tor não conectado - transmissão bloqueada</string>
-    <string name="notification_audio_focus_denied">Foco de áudio negado</string>
     <string name="notification_channel_name">Reprodução deutsia radio</string>
     <string name="notification_channel_description">Mostra o status de reprodução do rádio</string>
     <string name="notification_action_play">Reproduzir</string>
-    <string name="notification_action_pause">Pausar</string>
     <string name="notification_action_stop">Parar</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Conexão Tor</string>
     <string name="tor_channel_description">Mostra status da conexão Tor</string>
-    <string name="tor_notification_disconnected">Tor desconectado</string>
-    <string name="tor_notification_tap_to_open">Toque para abrir o aplicativo</string>
-    <string name="tor_notification_connecting">Conectando via InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Por favor aguarde</string>
-    <string name="tor_notification_connected">Tor conectado</string>
-    <string name="tor_notification_error">Erro do Tor</string>
-    <string name="tor_notification_connection_failed">Falha na conexão</string>
-    <string name="tor_notification_invizible_required">InviZible Pro necessário</string>
-    <string name="tor_notification_install_invizible">Por favor instale InviZible Pro para suporte Tor</string>
-    <string name="tor_notification_action_stop">Parar Tor</string>
 
     
     <string name="folder_custom">Pasta personalizada</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">A alteração foi salva, mas não foi possível atualizar os alarmes. As gravações podem não ocorrer como mostrado.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Proxy personalizado não configurado</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P não está em execução. Inicie o I2P (ex. InviZible Pro) para reproduzir este stream.</string>
     <string name="error_custom_proxy_not_configured">Proxy personalizado não configurado. Configure-o nas Configurações.</string>
     <string name="error_station_proxy_invalid">O proxy desta estação não tem um host ou porta válidos. Edite a estação para reproduzi-la.</string>
-    <string name="notification_station_proxy_invalid">Proxy da estação não configurado</string>
     <string name="error_proxy_host_required">Digite o host do proxy</string>
     <string name="error_proxy_port_invalid">Digite uma porta de 1 a 65535</string>
     <string name="error_unsupported_codec">Streams %1$s não são suportados</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">O servidor recusou o acesso, possivelmente por causa da sua região ou do nó de saída</string>
     <string name="error_station_gone">O servidor não encontra este stream no momento</string>
     <string name="error_station_auth_required">A estação requer autenticação</string>
-    <string name="notification_unsupported_codec">Streams %1$s não são suportados</string>
-    <string name="notification_playlist_unreadable">Não foi possível ler a lista de reprodução</string>
 
     
     <string name="cd_volume">Volume</string>
     <string name="cd_add_to_library">Adicionar à biblioteca</string>
     <string name="cd_stop">Parar</string>
     <string name="failed_to_fetch_stations">Falha ao buscar estações %s do servidor</string>
-    <string name="notification_i2p_not_connected">I2P não está em execução - transmissão bloqueada</string>
     <string name="now_playing_connecting">Conectando…</string>
     <string name="settings_color_classic">Creme</string>
 

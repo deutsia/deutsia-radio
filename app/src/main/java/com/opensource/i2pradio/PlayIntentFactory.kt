@@ -23,6 +23,8 @@ object PlayIntentFactory {
     const val COVER_ART_URI = "cover_art_uri"
     const val HLS_HINT = "hls_hint"
     const val CODEC_HINT = "codec_hint"
+    /** Only for the colour of the drawn plate, which goes by it. */
+    const val RADIO_BROWSER_UUID = "radio_browser_uuid"
     private const val PROXY_TYPE = "proxy_type"
     private const val PROXY_HOST = "proxy_host"
     private const val PROXY_PORT = "proxy_port"
@@ -62,6 +64,7 @@ object PlayIntentFactory {
         STREAM_URL to station.streamUrl,
         STATION_NAME to station.name,
         COVER_ART_URI to station.coverArtUri,
+        RADIO_BROWSER_UUID to station.radioBrowserUuid,
         HLS_HINT to station.hlsHint,
         CODEC_HINT to station.codecHint,
         RadioService.EXTRA_STATION_ID to station.id,

@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.ui.parts
 
+import android.content.Context
+import android.text.BidiFormatter
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -43,6 +45,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.player.RouteSignIcon
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.At
@@ -56,6 +59,7 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
+import java.util.Locale
 
 @Composable
 fun Say.text(): String = radioString(id, *args.map {
@@ -63,6 +67,16 @@ fun Say.text(): String = radioString(id, *args.map {
         is Say -> it.text()
         is At -> foreign(clock(LocalContext.current, it.millis))
         else -> foreign(it.toString())
+    }
+}.toTypedArray())
+
+/** For places outside the screens, such as a notification. [context] has the language of the app. */
+fun Say.text(context: Context): String = String.format(Locale.ROOT, context.getString(id), *args.map {
+    when (it) {
+        is Say -> it.text(context)
+        is At -> clock(context, it.millis)
+        // The plain name is not marked: displays in cars and headsets would show the marks.
+        else -> if (id == R.string.sheet_name) it else BidiFormatter.getInstance(context.resources.configuration.locales[0]).unicodeWrap(it.toString())
     }
 }.toTypedArray())
 

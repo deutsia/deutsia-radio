@@ -14,6 +14,16 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.net.StreamRouteInputs
+import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.parts.text
+import com.opensource.i2pradio.ui.shell.torFacts
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.RouteUiState
+import com.opensource.i2pradio.ui.state.needsTor
+import com.opensource.i2pradio.ui.state.torLine
 
 /**
  * Foreground service that manages Tor connectivity via Orbot.
@@ -28,6 +38,8 @@ class TorService : Service() {
 
         const val ACTION_START = "com.opensource.i2pradio.tor.START"
         const val ACTION_STOP = "com.opensource.i2pradio.tor.STOP"
+
+        private const val ACTION_STOP_BY_USER = "com.opensource.i2pradio.tor.STOP_BY_USER"
 
         private const val EXTRA_OPEN_INVIZIBLE = "open_invizible"
 
@@ -68,6 +80,8 @@ class TorService : Service() {
     }
 
     private val binder = TorBinder()
+    private var isShown = false
+    private var isStopping = false
 
     inner class TorBinder : Binder() {
         fun getService(): TorService = this@TorService
@@ -91,6 +105,8 @@ class TorService : Service() {
         when (intent?.action) {
             ACTION_START -> {
                 Log.d(TAG, "Starting Tor service...")
+                isStopping = false
+                isShown = true
                 startForeground(NOTIFICATION_ID, createNotification(TorManager.TorState.STARTING))
                 TorManager.start(this, intent.getBooleanExtra(EXTRA_OPEN_INVIZIBLE, false)) { success ->
                     if (!success) {
@@ -99,11 +115,9 @@ class TorService : Service() {
                 }
             }
             ACTION_STOP -> {
-                Log.d(TAG, "Stopping Tor service...")
-                TorManager.stop()
-                stopForeground(true)
-                stopSelf()
+                stopTor()
             }
+            ACTION_STOP_BY_USER -> stopByUser()
         }
         return START_STICKY
     }
@@ -124,47 +138,68 @@ class TorService : Service() {
         }
     }
 
+    /** The words of the route sheet, so that the two never say different things. */
     private fun createNotification(state: TorManager.TorState): Notification {
-        val notificationIntent = Intent(this, MainActivity::class.java)
-        val pendingIntent = PendingIntent.getActivity(
-            this, 0, notificationIntent,
+        val texts = LocaleHelper.applyLanguage(applicationContext)
+        val route = RouteUiState(StreamRouteInputs.read(this, withLogin = false), state)
+        val line = route.torLine(torFacts(texts))
+        val open = PendingIntent.getActivity(
+            this, 0,
+            Intent(this, MainActivity::class.java)
+                .putExtra(MainActivity.EXTRA_SCROLL_TO_TAB, MainActivity.TAB_SETTINGS)
+                .putExtra(MainActivity.EXTRA_SETTINGS_SECTION, MainActivity.SETTINGS_SECTION_TOR),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-
-        val stopIntent = Intent(this, TorService::class.java).apply {
-            action = ACTION_STOP
+        // Under a rule that needs Tor nothing may go on without it. The button says so, because nothing asks here.
+        val stopsAll = route.needsTor && state == TorManager.TorState.CONNECTED
+        val label = when {
+            stopsAll -> R.string.sheet_stop_tor_and_playback
+            state == TorManager.TorState.CONNECTED -> R.string.sheet_stop_tor
+            state == TorManager.TorState.STARTING -> R.string.button_cancel
+            else -> R.string.button_close
         }
-        val stopPendingIntent = PendingIntent.getService(
-            this, 0, stopIntent,
+        val closes = label == R.string.button_close
+        val stop = PendingIntent.getService(
+            this, 0, Intent(this, TorService::class.java).setAction(if (closes) ACTION_STOP else ACTION_STOP_BY_USER),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
-
-        val (title, text, icon) = when (state) {
-            TorManager.TorState.STOPPED -> Triple(getString(R.string.tor_notification_disconnected), getString(R.string.tor_notification_tap_to_open), R.drawable.ic_tor_off)
-            TorManager.TorState.STARTING -> Triple(getString(R.string.tor_notification_connecting), getString(R.string.tor_notification_please_wait), R.drawable.ic_tor_connecting)
-            TorManager.TorState.CONNECTED -> Triple(getString(R.string.tor_notification_connected), "SOCKS port: ${TorManager.socksPort}", R.drawable.ic_tor_on)
-            TorManager.TorState.ERROR -> Triple(getString(R.string.tor_notification_error), TorManager.errorMessage ?: getString(R.string.tor_notification_connection_failed), R.drawable.ic_tor_off)
-            TorManager.TorState.INVIZIBLE_NOT_INSTALLED -> Triple(getString(R.string.tor_notification_invizible_required), getString(R.string.tor_notification_install_invizible), R.drawable.ic_tor_off)
-        }
-
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle(title)
-            .setContentText(text)
-            .setSmallIcon(icon)
-            .setContentIntent(pendingIntent)
+            .setContentTitle(line.title.text(texts))
+            .setContentText(line.detail?.text(texts))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(line.detail?.text(texts)))
+            .setSmallIcon(if (state == TorManager.TorState.CONNECTED) R.drawable.ic_route_tor else R.drawable.ic_media_radio)
+            .setContentIntent(open)
             .setOngoing(true)
+            .setShowWhen(false)
             .setPriority(NotificationCompat.PRIORITY_LOW)
-            .apply {
-                if (state != TorManager.TorState.STARTING) {
-                    addAction(R.drawable.ic_stop, getString(R.string.tor_notification_action_stop), stopPendingIntent)
-                }
-            }
+            .addAction(if (closes) R.drawable.ic_media_close else R.drawable.ic_media_stop, texts.getString(label), stop)
             .build()
     }
 
+    /** The button of the notification. The same as stopping Tor in the app, after its question. */
+    private fun stopByUser() {
+        val needsTor = AppRule.of(PreferencesHelper.getForceFlags(this)).needsTor
+        if (needsTor && TorManager.isConnected()) {
+            startService(Intent(this, RadioService::class.java).setAction(RadioService.ACTION_STOP))
+        }
+        PreferencesHelper.setEmbeddedTorEnabled(this, false)
+        stopTor()
+    }
+
+    private fun stopTor() {
+        Log.d(TAG, "Stopping Tor service...")
+        isStopping = true
+        TorManager.stop()
+        stopForeground(true)
+        // One that was made only to stop Tor was never in the foreground.
+        getSystemService(NotificationManager::class.java).cancel(NOTIFICATION_ID)
+        stopSelf()
+    }
+
     private fun updateNotification(state: TorManager.TorState) {
-        val notificationManager = getSystemService(NotificationManager::class.java)
-        notificationManager.notify(NOTIFICATION_ID, createNotification(state))
+        // Only while it stands there: one that is posted later would stay for ever.
+        if (!isShown || isStopping) return
+        getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(state))
     }
 
     override fun onDestroy() {

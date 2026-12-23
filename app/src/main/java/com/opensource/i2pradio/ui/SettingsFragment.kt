@@ -132,6 +132,7 @@ class SettingsFragment : Fragment(), Place {
     private var requireAuthContainer: View? = null
     private var requireAuthSwitch: MaterialSwitch? = null
     private var databaseEncryptionSwitch: MaterialSwitch? = null
+    private var hideNamesSwitch: MaterialSwitch? = null
 
     // Network & API UI elements
     private var disableRadioBrowserApiSwitch: MaterialSwitch? = null
@@ -153,6 +154,7 @@ class SettingsFragment : Fragment(), Place {
         requireAuthContainer = view.findViewById(R.id.requireAuthContainer)
         requireAuthSwitch = view.findViewById(R.id.requireAuthSwitch)
         databaseEncryptionSwitch = view.findViewById(R.id.databaseEncryptionSwitch)
+        hideNamesSwitch = view.findViewById(R.id.hideNamesSwitch)
 
         disableRadioBrowserApiSwitch = view.findViewById(R.id.disableRadioBrowserApiSwitch)
         disableRadioRegistryApiSwitch = view.findViewById(R.id.disableRadioRegistryApiSwitch)
@@ -526,6 +528,11 @@ class SettingsFragment : Fragment(), Place {
     private fun setupDatabaseEncryptionControls() {
         val isEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(requireContext())
         databaseEncryptionSwitch?.isChecked = isEncryptionEnabled
+
+        // The names of an encrypted library are always hidden there, see LockScreenNames.
+        hideNamesSwitch?.isChecked = isEncryptionEnabled || PreferencesHelper.hidesNamesOnLockScreen(requireContext())
+        hideNamesSwitch?.isEnabled = !isEncryptionEnabled
+        hideNamesSwitch?.setOnCheckedChangeListener { _, hides -> PreferencesHelper.setHidesNamesOnLockScreen(requireContext(), hides) }
 
         // Update switch enabled state based on whether password is set
         updateDatabaseEncryptionSwitchState()

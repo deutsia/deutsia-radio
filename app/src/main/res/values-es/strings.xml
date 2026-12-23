@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Conectando...</string>
-    <string name="notification_paused">Pausado</string>
-    <string name="notification_playing">Reproduciendo</string>
-    <string name="notification_playing_recording">Reproduciendo • Grabando</string>
-    <string name="notification_buffering">Almacenando...</string>
-    <string name="notification_reconnecting">Reconectando...</string>
-    <string name="notification_connection_failed">Conexión fallida</string>
-    <string name="notification_tor_blocked">Tor no conectado - transmisión bloqueada</string>
-    <string name="notification_audio_focus_denied">Enfoque de audio denegado</string>
     <string name="notification_channel_name">Reproducción de deutsia radio</string>
     <string name="notification_channel_description">Muestra el estado de reproducción de radio</string>
     <string name="notification_action_play">Reproducir</string>
-    <string name="notification_action_pause">Pausar</string>
     <string name="notification_action_stop">Detener</string>
 
     
@@ -191,16 +182,6 @@
     
     <string name="tor_channel_name">Conexión Tor</string>
     <string name="tor_channel_description">Muestra el estado de conexión Tor</string>
-    <string name="tor_notification_disconnected">Tor desconectado</string>
-    <string name="tor_notification_tap_to_open">Toca para abrir la aplicación</string>
-    <string name="tor_notification_connecting">Conectando vía InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Por favor espera</string>
-    <string name="tor_notification_connected">Tor conectado</string>
-    <string name="tor_notification_error">Error de Tor</string>
-    <string name="tor_notification_connection_failed">Conexión fallida</string>
-    <string name="tor_notification_invizible_required">InviZible Pro requerido</string>
-    <string name="tor_notification_install_invizible">Por favor instala InviZible Pro para soporte Tor</string>
-    <string name="tor_notification_action_stop">Detener Tor</string>
 
     
     <string name="folder_custom">Carpeta personalizada</string>
@@ -357,7 +338,6 @@
     <string name="schedule_sync_failed">El cambio se guardó, pero no se pudieron actualizar las alarmas. Es posible que las grabaciones no se realicen como se muestra.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Proxy personalizado no configurado</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -385,7 +365,6 @@
     <string name="error_i2p_not_connected">I2P no está ejecutándose. Inicia I2P (ej. InviZible Pro) para reproducir esta transmisión.</string>
     <string name="error_custom_proxy_not_configured">Proxy personalizado no configurado. Configúralo en Ajustes.</string>
     <string name="error_station_proxy_invalid">El proxy de esta emisora no tiene un host o puerto válido. Edita la emisora para reproducirla.</string>
-    <string name="notification_station_proxy_invalid">Proxy de la emisora no configurado</string>
     <string name="error_proxy_host_required">Introduce el host del proxy</string>
     <string name="error_proxy_port_invalid">Introduce un puerto del 1 al 65535</string>
     <string name="error_unsupported_codec">Los flujos %1$s no son compatibles</string>
@@ -393,15 +372,12 @@
     <string name="error_station_geoblocked">El servidor rechazó el acceso, quizá por tu región o por el nodo de salida</string>
     <string name="error_station_gone">El servidor no encuentra esta transmisión en este momento</string>
     <string name="error_station_auth_required">La emisora requiere autenticación</string>
-    <string name="notification_unsupported_codec">Los flujos %1$s no son compatibles</string>
-    <string name="notification_playlist_unreadable">No se pudo leer la lista de reproducción</string>
 
     
     <string name="cd_volume">Volumen</string>
     <string name="cd_add_to_library">Añadir a la biblioteca</string>
     <string name="cd_stop">Detener</string>
     <string name="failed_to_fetch_stations">Error al obtener estaciones %s del servidor</string>
-    <string name="notification_i2p_not_connected">I2P no está en ejecución - transmisión bloqueada</string>
     <string name="now_playing_connecting">Conectando…</string>
 
     <!-- Equalizer presets -->

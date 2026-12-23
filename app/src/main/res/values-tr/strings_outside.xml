@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">Radyo çalıyor</string>
+    <string name="media_hidden">İstasyonu görmek için kilidi açın</string>
+    <string name="set_hide_names">Kilit ekranında istasyon adlarını gizle</string>
+    <string name="set_hide_names_detail">Şarkılar da gizlenir. Telefon kilitliyken araç ve kulaklık ekranları da onları göstermez. Android Auto yine de gösterir. Kitaplık şifreli olduğu sürece her zaman açıktır.</string>
+    <string name="lock_title">Kilitli</string>
+    <string name="lock_encrypted">İstasyon listeniz şifreli.</string>
+    <string name="lock_wrong">Bu şifre doğru değil. Yeniden deneyin.</string>
+    <string name="lock_show">Göster</string>
+    <string name="lock_hide">Gizle</string>
+    <string name="lock_fingerprint">Parmak izi</string>
+    <string name="lock_checking">İstasyonlarınızın kilidi açılıyor</string>
+</resources>

@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">연결 중...</string>
-    <string name="notification_paused">일시정지됨</string>
-    <string name="notification_playing">재생 중</string>
-    <string name="notification_playing_recording">재생 중 • 녹음 중</string>
-    <string name="notification_buffering">버퍼링 중...</string>
-    <string name="notification_reconnecting">재연결 중...</string>
-    <string name="notification_connection_failed">연결 실패</string>
-    <string name="notification_tor_blocked">Tor 연결 안 됨 - 스트림 차단됨</string>
-    <string name="notification_audio_focus_denied">오디오 포커스 거부됨</string>
     <string name="notification_channel_name">deutsia radio 재생</string>
     <string name="notification_channel_description">라디오 재생 상태 표시</string>
     <string name="notification_action_play">재생</string>
-    <string name="notification_action_pause">일시정지</string>
     <string name="notification_action_stop">중지</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Tor 연결</string>
     <string name="tor_channel_description">Tor 연결 상태 표시</string>
-    <string name="tor_notification_disconnected">Tor 연결 끊김</string>
-    <string name="tor_notification_tap_to_open">탭하여 앱 열기</string>
-    <string name="tor_notification_connecting">InviZible Pro를 통해 연결 중...</string>
-    <string name="tor_notification_please_wait">잠시 기다려주세요</string>
-    <string name="tor_notification_connected">Tor 연결됨</string>
-    <string name="tor_notification_error">Tor 오류</string>
-    <string name="tor_notification_connection_failed">연결 실패</string>
-    <string name="tor_notification_invizible_required">InviZible Pro 필요</string>
-    <string name="tor_notification_install_invizible">Tor 지원을 위해 InviZible Pro를 설치하세요</string>
-    <string name="tor_notification_action_stop">Tor 중지</string>
 
     
     <string name="folder_custom">사용자 지정 폴더</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">변경 사항은 저장되었지만 알람을 업데이트할 수 없습니다. 녹음이 표시된 대로 진행되지 않을 수 있습니다.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">사용자 지정 프록시가 구성되지 않음</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P가 실행되지 않습니다. 이 스트림을 재생하려면 I2P(예: InviZible Pro)를 시작하세요.</string>
     <string name="error_custom_proxy_not_configured">사용자 지정 프록시가 구성되지 않았습니다. 설정에서 구성하세요.</string>
     <string name="error_station_proxy_invalid">이 방송국의 프록시에 유효한 호스트 또는 포트가 없습니다. 재생하려면 방송국을 편집하세요.</string>
-    <string name="notification_station_proxy_invalid">방송국 프록시가 구성되지 않음</string>
     <string name="error_proxy_host_required">프록시 호스트를 입력하세요</string>
     <string name="error_proxy_port_invalid">1~65535 사이의 포트를 입력하세요</string>
     <string name="error_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">서버가 접근을 거부했습니다. 지역 또는 출구 노드 때문일 수 있습니다</string>
     <string name="error_station_gone">현재 서버에서 이 스트림을 찾을 수 없습니다</string>
     <string name="error_station_auth_required">스테이션에 인증이 필요함</string>
-    <string name="notification_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
-    <string name="notification_playlist_unreadable">재생목록을 읽을 수 없음</string>
 
     
     <string name="cd_volume">볼륨</string>
     <string name="cd_add_to_library">라이브러리에 추가</string>
     <string name="cd_stop">중지</string>
     <string name="failed_to_fetch_stations">서버에서 %s 방송국을 가져오지 못했습니다</string>
-    <string name="notification_i2p_not_connected">I2P가 실행되고 있지 않음 - 스트림 차단됨</string>
     <string name="now_playing_connecting">연결 중…</string>
     <string name="settings_color_classic">크림</string>
 

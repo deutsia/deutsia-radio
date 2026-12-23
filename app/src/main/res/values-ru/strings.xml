@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Подключение...</string>
-    <string name="notification_paused">Приостановлено</string>
-    <string name="notification_playing">Воспроизведение</string>
-    <string name="notification_playing_recording">Воспроизведение • Запись</string>
-    <string name="notification_buffering">Буферизация...</string>
-    <string name="notification_reconnecting">Переподключение...</string>
-    <string name="notification_connection_failed">Ошибка подключения</string>
-    <string name="notification_tor_blocked">Tor не подключён - поток заблокирован</string>
-    <string name="notification_audio_focus_denied">Отказано в аудио фокусе</string>
     <string name="notification_channel_name">Воспроизведение deutsia radio</string>
     <string name="notification_channel_description">Показывает статус воспроизведения радио</string>
     <string name="notification_action_play">Воспроизвести</string>
-    <string name="notification_action_pause">Пауза</string>
     <string name="notification_action_stop">Стоп</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Соединение Tor</string>
     <string name="tor_channel_description">Показывает статус соединения Tor</string>
-    <string name="tor_notification_disconnected">Tor отключён</string>
-    <string name="tor_notification_tap_to_open">Нажмите, чтобы открыть приложение</string>
-    <string name="tor_notification_connecting">Подключение через InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Пожалуйста, подождите</string>
-    <string name="tor_notification_connected">Tor подключён</string>
-    <string name="tor_notification_error">Ошибка Tor</string>
-    <string name="tor_notification_connection_failed">Ошибка подключения</string>
-    <string name="tor_notification_invizible_required">Требуется InviZible Pro</string>
-    <string name="tor_notification_install_invizible">Пожалуйста, установите InviZible Pro для поддержки Tor</string>
-    <string name="tor_notification_action_stop">Остановить Tor</string>
 
     
     <string name="folder_custom">Пользовательская папка</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">Изменение сохранено, но не удалось обновить будильники. Записи могут идти не так, как показано.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Пользовательский прокси не настроен</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P не запущен. Запустите I2P (напр. InviZible Pro) для воспроизведения этого потока.</string>
     <string name="error_custom_proxy_not_configured">Пользовательский прокси не настроен. Настройте его в Настройках.</string>
     <string name="error_station_proxy_invalid">У прокси этой станции нет правильного хоста или порта. Измените станцию, чтобы слушать её.</string>
-    <string name="notification_station_proxy_invalid">Прокси станции не настроен</string>
     <string name="error_proxy_host_required">Введите хост прокси</string>
     <string name="error_proxy_port_invalid">Введите порт от 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не поддерживаются</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходной ноды</string>
     <string name="error_station_gone">Сервер сейчас не находит этот поток</string>
     <string name="error_station_auth_required">Станция требует аутентификации</string>
-    <string name="notification_unsupported_codec">Потоки %1$s не поддерживаются</string>
-    <string name="notification_playlist_unreadable">Не удалось прочитать плейлист</string>
 
     
     <string name="cd_volume">Громкость</string>
     <string name="cd_add_to_library">Добавить в библиотеку</string>
     <string name="cd_stop">Остановить</string>
     <string name="failed_to_fetch_stations">Не удалось получить станции %s с сервера</string>
-    <string name="notification_i2p_not_connected">I2P не запущен - поток заблокирован</string>
     <string name="now_playing_connecting">Подключение…</string>
     <string name="settings_color_classic">Кремовый</string>
 

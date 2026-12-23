@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">رادیو در حال پخش است</string>
+    <string name="media_hidden">برای دیدن ایستگاه قفل را باز کنید</string>
+    <string name="set_hide_names">پنهان کردن نام ایستگاه‌ها در صفحهٔ قفل</string>
+    <string name="set_hide_names_detail">آهنگ‌ها هم پنهان می‌شوند. تا وقتی گوشی قفل است، نمایشگر خودرو و هدفون هم آن‌ها را نشان نمی‌دهد. اما Android Auto آن‌ها را نشان می‌دهد. تا وقتی کتابخانه رمزگذاری شده باشد همیشه روشن است.</string>
+    <string name="lock_title">قفل است</string>
+    <string name="lock_encrypted">فهرست ایستگاه‌های شما رمزگذاری شده است.</string>
+    <string name="lock_wrong">این رمز عبور درست نیست. دوباره امتحان کنید.</string>
+    <string name="lock_show">نمایش</string>
+    <string name="lock_hide">پنهان</string>
+    <string name="lock_fingerprint">اثر انگشت</string>
+    <string name="lock_checking">در حال باز کردن ایستگاه‌های شما</string>
+</resources>

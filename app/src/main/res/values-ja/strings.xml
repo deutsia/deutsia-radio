@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">接続中...</string>
-    <string name="notification_paused">一時停止</string>
-    <string name="notification_playing">再生中</string>
-    <string name="notification_playing_recording">再生中 • 録音中</string>
-    <string name="notification_buffering">バッファリング中...</string>
-    <string name="notification_reconnecting">再接続中...</string>
-    <string name="notification_connection_failed">接続に失敗しました</string>
-    <string name="notification_tor_blocked">Tor未接続 - ストリームがブロックされました</string>
-    <string name="notification_audio_focus_denied">オーディオフォーカスが拒否されました</string>
     <string name="notification_channel_name">deutsia radio再生</string>
     <string name="notification_channel_description">ラジオ再生ステータスを表示</string>
     <string name="notification_action_play">再生</string>
-    <string name="notification_action_pause">一時停止</string>
     <string name="notification_action_stop">停止</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Tor接続</string>
     <string name="tor_channel_description">Tor接続ステータスを表示</string>
-    <string name="tor_notification_disconnected">Tor切断</string>
-    <string name="tor_notification_tap_to_open">タップしてアプリを開く</string>
-    <string name="tor_notification_connecting">InviZible Pro経由で接続中...</string>
-    <string name="tor_notification_please_wait">お待ちください</string>
-    <string name="tor_notification_connected">Tor接続済み</string>
-    <string name="tor_notification_error">Torエラー</string>
-    <string name="tor_notification_connection_failed">接続に失敗しました</string>
-    <string name="tor_notification_invizible_required">InviZible Proが必要です</string>
-    <string name="tor_notification_install_invizible">Torサポートのため、InviZible Proをインストールしてください</string>
-    <string name="tor_notification_action_stop">Torを停止</string>
 
     
     <string name="folder_custom">カスタムフォルダ</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">変更は保存されましたが、アラームを更新できませんでした。表示どおりに録音されない可能性があります。</string>
 
     
-    <string name="custom_proxy_not_configured_notification">カスタムプロキシが設定されていません</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2Pが実行されていません。このストリームを再生するにはI2P（例：InviZible Pro）を起動してください。</string>
     <string name="error_custom_proxy_not_configured">カスタムプロキシが設定されていません。設定で構成してください。</string>
     <string name="error_station_proxy_invalid">この局のプロキシには有効なホストまたはポートがありません。再生するには局を編集してください。</string>
-    <string name="notification_station_proxy_invalid">局のプロキシが設定されていません</string>
     <string name="error_proxy_host_required">プロキシのホストを入力してください</string>
     <string name="error_proxy_port_invalid">1～65535のポートを入力してください</string>
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">サーバーがアクセスを拒否しました。お住まいの地域または出口ノードが原因かもしれません</string>
     <string name="error_station_gone">サーバーは現在このストリームを見つけられません</string>
     <string name="error_station_auth_required">ステーションには認証が必要です</string>
-    <string name="notification_unsupported_codec">%1$sストリームはサポートされていません</string>
-    <string name="notification_playlist_unreadable">プレイリストを読み取れません</string>
 
     
     <string name="cd_volume">音量</string>
     <string name="cd_add_to_library">ライブラリに追加</string>
     <string name="cd_stop">停止</string>
     <string name="failed_to_fetch_stations">サーバーから%sステーションの取得に失敗しました</string>
-    <string name="notification_i2p_not_connected">I2Pが実行されていません - ストリームがブロックされました</string>
     <string name="now_playing_connecting">接続中…</string>
     <string name="settings_color_classic">クリーム</string>
 

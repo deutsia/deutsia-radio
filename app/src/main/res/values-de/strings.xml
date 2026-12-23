@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Verbinden...</string>
-    <string name="notification_paused">Pausiert</string>
-    <string name="notification_playing">Wiedergabe</string>
-    <string name="notification_playing_recording">Wiedergabe • Aufnahme</string>
-    <string name="notification_buffering">Puffern...</string>
-    <string name="notification_reconnecting">Wiederverbinden...</string>
-    <string name="notification_connection_failed">Verbindung fehlgeschlagen</string>
-    <string name="notification_tor_blocked">Tor nicht verbunden - Stream blockiert</string>
-    <string name="notification_audio_focus_denied">Audio-Fokus verweigert</string>
     <string name="notification_channel_name">deutsia radio Wiedergabe</string>
     <string name="notification_channel_description">Zeigt den Radiowiedergabe-Status</string>
     <string name="notification_action_play">Wiedergabe</string>
-    <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Stopp</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Tor-Verbindung</string>
     <string name="tor_channel_description">Zeigt Tor-Verbindungsstatus</string>
-    <string name="tor_notification_disconnected">Tor getrennt</string>
-    <string name="tor_notification_tap_to_open">Tippen, um App zu öffnen</string>
-    <string name="tor_notification_connecting">Verbinden über InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Bitte warten</string>
-    <string name="tor_notification_connected">Tor verbunden</string>
-    <string name="tor_notification_error">Tor-Fehler</string>
-    <string name="tor_notification_connection_failed">Verbindung fehlgeschlagen</string>
-    <string name="tor_notification_invizible_required">InviZible Pro erforderlich</string>
-    <string name="tor_notification_install_invizible">Bitte installieren Sie InviZible Pro für Tor-Unterstützung</string>
-    <string name="tor_notification_action_stop">Tor stoppen</string>
 
     
     <string name="folder_custom">Benutzerdefinierter Ordner</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">Die Änderung wurde gespeichert, aber die Alarme konnten nicht angepasst werden. Aufnahmen laufen möglicherweise nicht wie angezeigt.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Benutzerdefinierter Proxy nicht konfiguriert</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -380,7 +360,6 @@
     <string name="error_i2p_not_connected">I2P läuft nicht. Starten Sie I2P (z.B. InviZible Pro), um diesen Stream abzuspielen.</string>
     <string name="error_custom_proxy_not_configured">Benutzerdefinierter Proxy nicht konfiguriert. Konfigurieren Sie ihn in den Einstellungen.</string>
     <string name="error_station_proxy_invalid">Der Proxy dieses Radiosenders hat keinen gültigen Host oder Port. Bearbeiten Sie den Sender, um ihn abzuspielen.</string>
-    <string name="notification_station_proxy_invalid">Proxy des Senders nicht konfiguriert</string>
     <string name="error_proxy_host_required">Geben Sie den Proxy-Host ein</string>
     <string name="error_proxy_port_invalid">Geben Sie einen Port von 1 bis 65535 ein</string>
     <string name="error_unsupported_codec">%1$s-Streams werden nicht unterstützt</string>
@@ -388,8 +367,6 @@
     <string name="error_station_geoblocked">Der Server verweigert den Zugriff, möglicherweise wegen Ihrer Region oder des Exit-Nodes</string>
     <string name="error_station_gone">Der Server findet diesen Stream gerade nicht</string>
     <string name="error_station_auth_required">Sender erfordert Authentifizierung</string>
-    <string name="notification_unsupported_codec">%1$s-Streams werden nicht unterstützt</string>
-    <string name="notification_playlist_unreadable">Playlist konnte nicht gelesen werden</string>
 
     
 
@@ -400,7 +377,6 @@
     <string name="cd_add_to_library">Zur Bibliothek hinzufügen</string>
     <string name="cd_stop">Stopp</string>
     <string name="failed_to_fetch_stations">Fehler beim Abrufen von %s-Sendern vom Server</string>
-    <string name="notification_i2p_not_connected">I2P läuft nicht - Stream blockiert</string>
     <string name="now_playing_connecting">Verbinde…</string>
     <string name="settings_color_classic">Creme</string>
 

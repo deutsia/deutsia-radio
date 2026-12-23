@@ -81,19 +81,9 @@
 
     <!-- Notification and Status Messages -->
     <string name="notification_connecting">Connecting...</string>
-    <string name="notification_paused">Paused</string>
-    <string name="notification_playing">Playing</string>
-    <string name="notification_playing_recording">Playing • Recording</string>
-    <string name="notification_buffering">Buffering...</string>
-    <string name="notification_reconnecting">Reconnecting...</string>
-    <string name="notification_connection_failed">Connection failed</string>
-    <string name="notification_tor_blocked">Tor not connected - stream blocked</string>
-    <string name="notification_i2p_not_connected">I2P not running - stream blocked</string>
-    <string name="notification_audio_focus_denied">Audio focus denied</string>
     <string name="notification_channel_name">deutsia radio Playback</string>
     <string name="notification_channel_description">Shows radio playback status</string>
     <string name="notification_action_play">Play</string>
-    <string name="notification_action_pause">Pause</string>
     <string name="notification_action_stop">Stop</string>
     <string name="notification_action_previous">Previous</string>
     <string name="notification_action_next">Next</string>
@@ -238,16 +228,6 @@
     <!-- Tor Service Notification Messages -->
     <string name="tor_channel_name">Tor Connection</string>
     <string name="tor_channel_description">Shows Tor connection status</string>
-    <string name="tor_notification_disconnected">Tor Disconnected</string>
-    <string name="tor_notification_tap_to_open">Tap to open app</string>
-    <string name="tor_notification_connecting">Connecting via InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Please wait</string>
-    <string name="tor_notification_connected">Tor Connected</string>
-    <string name="tor_notification_error">Tor Error</string>
-    <string name="tor_notification_connection_failed">Connection failed</string>
-    <string name="tor_notification_invizible_required">InviZible Pro Required</string>
-    <string name="tor_notification_install_invizible">Please install InviZible Pro for Tor support</string>
-    <string name="tor_notification_action_stop">Stop Tor</string>
 
     <!-- Other Error Messages -->
     <string name="error_import_image_failed">Couldn\'t import image</string>
@@ -406,7 +386,6 @@
     <string name="schedule_sync_failed">The change was saved, but the alarms could not be updated. Recordings may not run as shown.</string>
 
     <!-- Custom Proxy Messages -->
-    <string name="custom_proxy_not_configured_notification">Custom proxy not configured</string>
 
     <!-- Proxy Configuration Dialog -->
     <string name="protocol_http_caps">HTTP</string>
@@ -428,7 +407,6 @@
     <string name="error_i2p_not_connected">I2P is not running. Start I2P (e.g., InviZible Pro) to play this stream.</string>
     <string name="error_custom_proxy_not_configured">Custom proxy is not configured. Configure it in Settings to play.</string>
     <string name="error_station_proxy_invalid">This station\'s proxy has no valid host or port. Edit the station to play it.</string>
-    <string name="notification_station_proxy_invalid">Station proxy not configured</string>
     <string name="error_proxy_host_required">Enter the proxy host</string>
     <string name="error_proxy_port_invalid">Enter a port from 1 to 65535</string>
     <string name="error_unsupported_codec">%1$s streams aren\'t supported</string>
@@ -436,8 +414,6 @@
     <string name="error_station_geoblocked">The server refused access, possibly because of your region or exit node</string>
     <string name="error_station_gone">The server cannot find this stream right now</string>
     <string name="error_station_auth_required">Station requires authentication</string>
-    <string name="notification_unsupported_codec">%1$s streams aren\'t supported</string>
-    <string name="notification_playlist_unreadable">Couldn\'t read playlist</string>
 
     <!-- Content Descriptions (Accessibility) -->
     <string name="cd_volume">Volume</string>

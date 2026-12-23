@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Підключення...</string>
-    <string name="notification_paused">Призупинено</string>
-    <string name="notification_playing">Відтворення</string>
-    <string name="notification_playing_recording">Відтворення • Запис</string>
-    <string name="notification_buffering">Буферизація...</string>
-    <string name="notification_reconnecting">Перепідключення...</string>
-    <string name="notification_connection_failed">Помилка підключення</string>
-    <string name="notification_tor_blocked">Tor не підключено - потік заблоковано</string>
-    <string name="notification_audio_focus_denied">Відмовлено в аудіо фокусі</string>
     <string name="notification_channel_name">Відтворення deutsia radio</string>
     <string name="notification_channel_description">Показує статус відтворення радіо</string>
     <string name="notification_action_play">Відтворити</string>
-    <string name="notification_action_pause">Пауза</string>
     <string name="notification_action_stop">Стоп</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">З\'єднання Tor</string>
     <string name="tor_channel_description">Показує статус з\'єднання Tor</string>
-    <string name="tor_notification_disconnected">Tor відключено</string>
-    <string name="tor_notification_tap_to_open">Натисніть, щоб відкрити додаток</string>
-    <string name="tor_notification_connecting">Підключення через InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Будь ласка, зачекайте</string>
-    <string name="tor_notification_connected">Tor підключено</string>
-    <string name="tor_notification_error">Помилка Tor</string>
-    <string name="tor_notification_connection_failed">Помилка підключення</string>
-    <string name="tor_notification_invizible_required">Потрібен InviZible Pro</string>
-    <string name="tor_notification_install_invizible">Будь ласка, встановіть InviZible Pro для підтримки Tor</string>
-    <string name="tor_notification_action_stop">Зупинити Tor</string>
 
     
     <string name="folder_custom">Власна папка</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">Зміну збережено, але не вдалося оновити будильники. Записи можуть відбуватися не так, як показано.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Користувацький проксі не налаштовано</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P не запущено. Запустіть I2P (напр. InviZible Pro) для відтворення цього потоку.</string>
     <string name="error_custom_proxy_not_configured">Користувацький проксі не налаштовано. Налаштуйте його в Налаштуваннях.</string>
     <string name="error_station_proxy_invalid">Проксі цієї станції не має правильного хоста або порту. Змініть станцію, щоб слухати її.</string>
-    <string name="notification_station_proxy_invalid">Проксі станції не налаштовано</string>
     <string name="error_proxy_host_required">Введіть хост проксі</string>
     <string name="error_proxy_port_invalid">Введіть порт від 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не підтримуються</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">Сервер відмовив у доступі, можливо, через ваш регіон або вихідний вузол</string>
     <string name="error_station_gone">Сервер зараз не знаходить цей потік</string>
     <string name="error_station_auth_required">Станція вимагає автентифікації</string>
-    <string name="notification_unsupported_codec">Потоки %1$s не підтримуються</string>
-    <string name="notification_playlist_unreadable">Не вдалося прочитати плейлист</string>
 
     
     <string name="cd_volume">Гучність</string>
     <string name="cd_add_to_library">Додати до бібліотеки</string>
     <string name="cd_stop">Зупинити</string>
     <string name="failed_to_fetch_stations">Не вдалося отримати станції %s із сервера</string>
-    <string name="notification_i2p_not_connected">I2P не запущено - потік заблоковано</string>
     <string name="now_playing_connecting">Підключення…</string>
     <string name="settings_color_classic">Кремовий</string>
 

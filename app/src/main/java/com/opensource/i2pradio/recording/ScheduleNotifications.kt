@@ -12,8 +12,8 @@ import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.ui.LocaleHelper
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import java.util.Date
 
 /**
@@ -53,7 +53,7 @@ internal object ScheduleNotifications {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         return running(texts, shown(texts, stationName, hidesName), text)
-            .addAction(R.drawable.ic_stop, texts.getString(R.string.notification_action_stop), stop)
+            .addAction(R.drawable.ic_media_stop, texts.getString(R.string.notification_action_stop), stop)
             .build()
     }
 
@@ -89,8 +89,8 @@ internal object ScheduleNotifications {
         )
     }
 
-    /** A name from an encrypted library is only for those who can open it. */
-    private fun hidesNames(context: Context) = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+    /** These stay as they are when the phone is locked later, so the name is never in them then. */
+    private fun hidesNames(context: Context) = LockScreenNames.areHidden(context)
 
     private fun shown(texts: Context, stationName: String, hidesName: Boolean): String =
         if (hidesName) texts.getString(R.string.schedule_notification_title) else stationName
@@ -117,12 +117,12 @@ internal object ScheduleNotifications {
         )
         val public = NotificationCompat.Builder(texts, channel)
             .setContentTitle(texts.getString(R.string.schedule_notification_title))
-            .setSmallIcon(R.drawable.ic_radio)
+            .setSmallIcon(R.drawable.ic_media_radio)
             .build()
         return NotificationCompat.Builder(texts, channel)
             .setContentTitle(title)
             .setContentText(text)
-            .setSmallIcon(R.drawable.ic_radio)
+            .setSmallIcon(R.drawable.ic_media_radio)
             .setContentIntent(open)
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(public)

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">الراديو يعمل</string>
+    <string name="media_hidden">افتح القفل لرؤية المحطة</string>
+    <string name="set_hide_names">إخفاء أسماء المحطات على شاشة القفل</string>
+    <string name="set_hide_names_detail">تُخفى الأغاني أيضًا. وما دام الهاتف مقفلًا، لا تعرضها شاشات السيارة وسماعات الرأس أيضًا. لكن Android Auto يعرضها. يعمل هذا دائمًا ما دامت المكتبة مشفّرة.</string>
+    <string name="lock_title">مقفل</string>
+    <string name="lock_encrypted">قائمة محطاتك مشفّرة.</string>
+    <string name="lock_wrong">كلمة المرور هذه غير صحيحة. حاول مرة أخرى.</string>
+    <string name="lock_show">إظهار</string>
+    <string name="lock_hide">إخفاء</string>
+    <string name="lock_fingerprint">بصمة الإصبع</string>
+    <string name="lock_checking">جارٍ فتح محطاتك</string>
+</resources>

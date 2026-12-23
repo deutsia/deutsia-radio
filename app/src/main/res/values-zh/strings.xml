@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">连接中...</string>
-    <string name="notification_paused">已暂停</string>
-    <string name="notification_playing">播放中</string>
-    <string name="notification_playing_recording">播放中 • 录制中</string>
-    <string name="notification_buffering">缓冲中...</string>
-    <string name="notification_reconnecting">重新连接中...</string>
-    <string name="notification_connection_failed">连接失败</string>
-    <string name="notification_tor_blocked">Tor 未连接 - 流已阻止</string>
-    <string name="notification_audio_focus_denied">音频焦点被拒绝</string>
     <string name="notification_channel_name">deutsia radio 播放</string>
     <string name="notification_channel_description">显示电台播放状态</string>
     <string name="notification_action_play">播放</string>
-    <string name="notification_action_pause">暂停</string>
     <string name="notification_action_stop">停止</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Tor 连接</string>
     <string name="tor_channel_description">显示 Tor 连接状态</string>
-    <string name="tor_notification_disconnected">Tor 已断开</string>
-    <string name="tor_notification_tap_to_open">点击打开应用</string>
-    <string name="tor_notification_connecting">通过 InviZible Pro 连接中...</string>
-    <string name="tor_notification_please_wait">请稍候</string>
-    <string name="tor_notification_connected">Tor 已连接</string>
-    <string name="tor_notification_error">Tor 错误</string>
-    <string name="tor_notification_connection_failed">连接失败</string>
-    <string name="tor_notification_invizible_required">需要 InviZible Pro</string>
-    <string name="tor_notification_install_invizible">请安装 InviZible Pro 以获得 Tor 支持</string>
-    <string name="tor_notification_action_stop">停止 Tor</string>
 
     
     <string name="folder_custom">自定义文件夹</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">更改已保存，但无法更新闹钟。录制可能不会按显示的时间进行。</string>
 
     
-    <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P 未运行。启动 I2P（如 InviZible Pro）以播放此流。</string>
     <string name="error_custom_proxy_not_configured">自定义代理未配置。请在设置中配置。</string>
     <string name="error_station_proxy_invalid">此电台的代理没有有效的主机或端口。请编辑电台后再播放。</string>
-    <string name="notification_station_proxy_invalid">电台代理未配置</string>
     <string name="error_proxy_host_required">请输入代理主机</string>
     <string name="error_proxy_port_invalid">请输入 1 到 65535 之间的端口</string>
     <string name="error_unsupported_codec">不支持%1$s流</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">服务器拒绝访问，可能是由于您所在的地区或出口节点</string>
     <string name="error_station_gone">服务器目前找不到此音频流</string>
     <string name="error_station_auth_required">电台需要身份验证</string>
-    <string name="notification_unsupported_codec">不支持%1$s流</string>
-    <string name="notification_playlist_unreadable">无法读取播放列表</string>
 
     
     <string name="cd_volume">音量</string>
     <string name="cd_add_to_library">添加到媒体库</string>
     <string name="cd_stop">停止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
-    <string name="notification_i2p_not_connected">I2P 未运行 - 流已被阻止</string>
     <string name="now_playing_connecting">正在连接…</string>
     <string name="settings_color_classic">奶油色</string>
 

@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">در حال اتصال...</string>
-    <string name="notification_paused">متوقف شده</string>
-    <string name="notification_playing">در حال پخش</string>
-    <string name="notification_playing_recording">در حال پخش • ضبط</string>
-    <string name="notification_buffering">در حال بافرکردن...</string>
-    <string name="notification_reconnecting">در حال اتصال مجدد...</string>
-    <string name="notification_connection_failed">اتصال ناموفق بود</string>
-    <string name="notification_tor_blocked">Tor متصل نیست - جریان مسدود شد</string>
-    <string name="notification_audio_focus_denied">تمرکز صدا رد شد</string>
     <string name="notification_channel_name">پخش deutsia radio</string>
     <string name="notification_channel_description">وضعیت پخش رادیو را نمایش می‌دهد</string>
     <string name="notification_action_play">پخش</string>
-    <string name="notification_action_pause">توقف</string>
     <string name="notification_action_stop">متوقف کردن</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">اتصال Tor</string>
     <string name="tor_channel_description">وضعیت اتصال Tor را نمایش می‌دهد</string>
-    <string name="tor_notification_disconnected">Tor قطع شد</string>
-    <string name="tor_notification_tap_to_open">برای باز کردن برنامه ضربه بزنید</string>
-    <string name="tor_notification_connecting">در حال اتصال از طریق InviZible Pro...</string>
-    <string name="tor_notification_please_wait">لطفاً صبر کنید</string>
-    <string name="tor_notification_connected">Tor متصل شد</string>
-    <string name="tor_notification_error">خطای Tor</string>
-    <string name="tor_notification_connection_failed">اتصال ناموفق بود</string>
-    <string name="tor_notification_invizible_required">InviZible Pro لازم است</string>
-    <string name="tor_notification_install_invizible">لطفاً InviZible Pro را برای پشتیبانی Tor نصب کنید</string>
-    <string name="tor_notification_action_stop">توقف Tor</string>
 
     
     <string name="folder_custom">پوشه سفارشی</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">تغییر ذخیره شد، اما هشدارها به‌روز نشدند. ممکن است ضبط‌ها مطابق آنچه نشان داده شده انجام نشوند.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">پروکسی سفارشی پیکربندی نشده است</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P در حال اجرا نیست. I2P را راه‌اندازی کنید (مثلاً InviZible Pro) تا این پخش را اجرا کنید.</string>
     <string name="error_custom_proxy_not_configured">پروکسی سفارشی پیکربندی نشده است. آن را در تنظیمات پیکربندی کنید.</string>
     <string name="error_station_proxy_invalid">پروکسی این ایستگاه میزبان یا پورت معتبری ندارد. برای پخش، ایستگاه را ویرایش کنید.</string>
-    <string name="notification_station_proxy_invalid">پروکسی ایستگاه پیکربندی نشده است</string>
     <string name="error_proxy_host_required">میزبان پروکسی را وارد کنید</string>
     <string name="error_proxy_port_invalid">پورتی از 1 تا 65535 وارد کنید</string>
     <string name="error_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">سرور دسترسی را رد کرد؛ شاید به دلیل منطقه شما یا گره خروجی</string>
     <string name="error_station_gone">سرور در حال حاضر این پخش را پیدا نمی‌کند</string>
     <string name="error_station_auth_required">ایستگاه نیاز به احراز هویت دارد</string>
-    <string name="notification_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
-    <string name="notification_playlist_unreadable">خواندن پلی‌لیست ممکن نشد</string>
 
     
     <string name="cd_volume">صدا</string>
     <string name="cd_add_to_library">افزودن به کتابخانه</string>
     <string name="cd_stop">توقف</string>
     <string name="failed_to_fetch_stations">دریافت ایستگاه‌های %s از سرور ناموفق بود</string>
-    <string name="notification_i2p_not_connected">I2P در حال اجرا نیست - پخش مسدود شد</string>
     <string name="now_playing_connecting">در حال اتصال…</string>
     <string name="settings_color_classic">کرم</string>
 

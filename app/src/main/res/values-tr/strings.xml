@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Bağlanıyor...</string>
-    <string name="notification_paused">Duraklatıldı</string>
-    <string name="notification_playing">Çalıyor</string>
-    <string name="notification_playing_recording">Çalıyor • Kaydediliyor</string>
-    <string name="notification_buffering">Arabelleğe alınıyor...</string>
-    <string name="notification_reconnecting">Yeniden bağlanıyor...</string>
-    <string name="notification_connection_failed">Bağlantı başarısız</string>
-    <string name="notification_tor_blocked">Tor bağlı değil - yayın engellendi</string>
-    <string name="notification_audio_focus_denied">Ses odağı reddedildi</string>
     <string name="notification_channel_name">deutsia radio Oynatma</string>
     <string name="notification_channel_description">Radyo oynatma durumunu gösterir</string>
     <string name="notification_action_play">Oynat</string>
-    <string name="notification_action_pause">Duraklat</string>
     <string name="notification_action_stop">Durdur</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Tor Bağlantısı</string>
     <string name="tor_channel_description">Tor bağlantı durumunu gösterir</string>
-    <string name="tor_notification_disconnected">Tor Bağlantısı Kesildi</string>
-    <string name="tor_notification_tap_to_open">Uygulamayı açmak için dokunun</string>
-    <string name="tor_notification_connecting">InviZible Pro üzerinden bağlanıyor...</string>
-    <string name="tor_notification_please_wait">Lütfen bekleyin</string>
-    <string name="tor_notification_connected">Tor Bağlandı</string>
-    <string name="tor_notification_error">Tor Hatası</string>
-    <string name="tor_notification_connection_failed">Bağlantı başarısız</string>
-    <string name="tor_notification_invizible_required">InviZible Pro Gerekli</string>
-    <string name="tor_notification_install_invizible">Tor desteği için lütfen InviZible Pro\'yu yükleyin</string>
-    <string name="tor_notification_action_stop">Tor\'u Durdur</string>
 
     
     <string name="folder_custom">Özel klasör</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">Değişiklik kaydedildi, ancak alarmlar güncellenemedi. Kayıtlar gösterildiği gibi yapılmayabilir.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Özel proxy yapılandırılmamış</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P çalışmıyor. Bu yayını oynatmak için I2P\'yi başlatın (örn. InviZible Pro).</string>
     <string name="error_custom_proxy_not_configured">Özel proxy yapılandırılmamış. Ayarlar\'da yapılandırın.</string>
     <string name="error_station_proxy_invalid">Bu istasyonun proxy\'sinde geçerli bir ana bilgisayar veya port yok. Çalmak için istasyonu düzenleyin.</string>
-    <string name="notification_station_proxy_invalid">İstasyon proxy\'si yapılandırılmamış</string>
     <string name="error_proxy_host_required">Proxy ana bilgisayarını girin</string>
     <string name="error_proxy_port_invalid">1 ile 65535 arasında bir port girin</string>
     <string name="error_unsupported_codec">%1$s akışları desteklenmiyor</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">Sunucu erişimi reddetti; nedeni bölgeniz veya çıkış düğümü olabilir</string>
     <string name="error_station_gone">Sunucu şu anda bu yayını bulamıyor</string>
     <string name="error_station_auth_required">İstasyon kimlik doğrulama gerektiriyor</string>
-    <string name="notification_unsupported_codec">%1$s akışları desteklenmiyor</string>
-    <string name="notification_playlist_unreadable">Çalma listesi okunamadı</string>
 
     
     <string name="cd_volume">Ses</string>
     <string name="cd_add_to_library">Kütüphaneye ekle</string>
     <string name="cd_stop">Durdur</string>
     <string name="failed_to_fetch_stations">Sunucudan %s istasyonları alınamadı</string>
-    <string name="notification_i2p_not_connected">I2P çalışmıyor - yayın engellendi</string>
     <string name="now_playing_connecting">Bağlanıyor…</string>
     <string name="settings_color_classic">Krem</string>
 

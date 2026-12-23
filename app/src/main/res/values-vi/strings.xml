@@ -67,18 +67,9 @@
 
     
     <string name="notification_connecting">Đang kết nối...</string>
-    <string name="notification_paused">Đã tạm dừng</string>
-    <string name="notification_playing">Đang phát</string>
-    <string name="notification_playing_recording">Đang phát • Đang ghi</string>
-    <string name="notification_buffering">Đang lưu trữ...</string>
-    <string name="notification_reconnecting">Đang kết nối lại...</string>
-    <string name="notification_connection_failed">Kết nối thất bại</string>
-    <string name="notification_tor_blocked">Tor chưa kết nối - luồng bị chặn</string>
-    <string name="notification_audio_focus_denied">Từ chối lấy nét âm thanh</string>
     <string name="notification_channel_name">Phát deutsia radio</string>
     <string name="notification_channel_description">Hiển thị trạng thái phát radio</string>
     <string name="notification_action_play">Phát</string>
-    <string name="notification_action_pause">Tạm dừng</string>
     <string name="notification_action_stop">Dừng</string>
 
     
@@ -190,16 +181,6 @@
     
     <string name="tor_channel_name">Kết nối Tor</string>
     <string name="tor_channel_description">Hiển thị trạng thái kết nối Tor</string>
-    <string name="tor_notification_disconnected">Đã ngắt kết nối Tor</string>
-    <string name="tor_notification_tap_to_open">Nhấn để mở ứng dụng</string>
-    <string name="tor_notification_connecting">Đang kết nối qua InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Vui lòng đợi</string>
-    <string name="tor_notification_connected">Đã kết nối Tor</string>
-    <string name="tor_notification_error">Lỗi Tor</string>
-    <string name="tor_notification_connection_failed">Kết nối thất bại</string>
-    <string name="tor_notification_invizible_required">Yêu cầu InviZible Pro</string>
-    <string name="tor_notification_install_invizible">Vui lòng cài đặt InviZible Pro để hỗ trợ Tor</string>
-    <string name="tor_notification_action_stop">Dừng Tor</string>
 
     
     <string name="folder_custom">Thư mục tùy chỉnh</string>
@@ -356,7 +337,6 @@
     <string name="schedule_sync_failed">Thay đổi đã được lưu, nhưng không thể cập nhật báo thức. Việc ghi âm có thể không diễn ra như hiển thị.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Proxy tùy chỉnh chưa được cấu hình</string>
 
     
     <string name="protocol_http_caps">HTTP</string>
@@ -384,7 +364,6 @@
     <string name="error_i2p_not_connected">I2P chưa chạy. Khởi động I2P (ví dụ: InviZible Pro) để phát luồng này.</string>
     <string name="error_custom_proxy_not_configured">Proxy tùy chỉnh chưa được cấu hình. Cấu hình trong Cài đặt.</string>
     <string name="error_station_proxy_invalid">Proxy của đài này không có máy chủ hoặc cổng hợp lệ. Hãy chỉnh sửa đài để phát.</string>
-    <string name="notification_station_proxy_invalid">Proxy của đài chưa được cấu hình</string>
     <string name="error_proxy_host_required">Nhập máy chủ proxy</string>
     <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
@@ -392,15 +371,12 @@
     <string name="error_station_geoblocked">Máy chủ từ chối truy cập, có thể do khu vực của bạn hoặc nút thoát</string>
     <string name="error_station_gone">Hiện máy chủ không tìm thấy luồng phát này</string>
     <string name="error_station_auth_required">Đài yêu cầu xác thực</string>
-    <string name="notification_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
-    <string name="notification_playlist_unreadable">Không thể đọc danh sách phát</string>
 
     
     <string name="cd_volume">Âm lượng</string>
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
-    <string name="notification_i2p_not_connected">I2P không chạy - luồng bị chặn</string>
     <string name="now_playing_connecting">Đang kết nối…</string>
     <string name="settings_color_classic">Kem</string>
 

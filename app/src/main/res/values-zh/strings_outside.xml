@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">正在播放电台</string>
+    <string name="media_hidden">解锁后可查看电台</string>
+    <string name="set_hide_names">在锁定屏幕上隐藏电台名称</string>
+    <string name="set_hide_names_detail">歌曲也会隐藏。手机锁定时，车载和耳机显示屏也不会显示。Android Auto 仍会显示。电台库加密期间始终开启。</string>
+    <string name="lock_title">已锁定</string>
+    <string name="lock_encrypted">您的电台列表已加密。</string>
+    <string name="lock_wrong">密码不正确，请重试。</string>
+    <string name="lock_show">显示</string>
+    <string name="lock_hide">隐藏</string>
+    <string name="lock_fingerprint">指纹</string>
+    <string name="lock_checking">正在解锁您的电台</string>
+</resources>

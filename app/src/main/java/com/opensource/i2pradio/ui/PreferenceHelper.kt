@@ -75,6 +75,7 @@ object PreferencesHelper {
 
     // Authentication settings
     private const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
+    private const val KEY_HIDE_NAMES = "hide_names_on_lock_screen"
     private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
     private const val KEY_REQUIRE_AUTH_ON_LAUNCH = "require_auth_on_launch"
 
@@ -776,6 +777,13 @@ object PreferencesHelper {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_APP_LOCK_ENABLED, false)
     }
+
+    /** Whether the user wants no names of stations and songs on the locked phone. See LockScreenNames for the encrypted library. */
+    fun hidesNamesOnLockScreen(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_HIDE_NAMES, false)
+
+    fun setHidesNamesOnLockScreen(context: Context, hides: Boolean) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_HIDE_NAMES, hides).apply()
 
     /**
      * Enable or disable biometric authentication
