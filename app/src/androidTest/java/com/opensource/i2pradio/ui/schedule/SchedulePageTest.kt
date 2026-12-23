@@ -1,7 +1,10 @@
 package com.opensource.i2pradio.ui.schedule
 
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -85,12 +88,13 @@ class SchedulePageTest : RealAppTest() {
         assertTrue(saved.isEnabled)
 
         openRecordings()
-        wait("Its card") { shown(hasText("Pier nine") and isToggleable()) }
+        wait("Its card") { shown(hasContentDescription("Pier nine") and isToggleable()) }
         // Switched off here, and it is not lost.
-        rule.onNode(hasText("Pier nine") and isToggleable()).performScrollTo().performClick()
-        wait("Off") { !all().single().isEnabled && shown(hasText("Pier nine") and isOff()) }
+        rule.onNode(hasContentDescription("Pier nine") and isToggleable()).performScrollTo().performClick()
+        wait("Off") { !all().single().isEnabled && shown(hasContentDescription("Pier nine") and isOff()) }
 
-        screen.onActivity { main -> main.edit(main.schedules.items.value!!.first { it.schedule.id == saved.id }) }
+        // A touch beside the switch opens the page, and does not switch.
+        rule.onNode(hasTestTag("schedule") and hasText("Pier nine")).performScrollTo().performTouchInput { click(Offset(60f, 60f)) }
         see(R.string.sch_edit)
         rule.onNode(hasText(text(R.string.sch_on)) and isToggleable()).performScrollTo().performClick()
         save()

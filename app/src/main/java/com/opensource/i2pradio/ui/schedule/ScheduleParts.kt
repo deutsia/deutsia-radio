@@ -11,9 +11,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -25,6 +27,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -49,7 +53,7 @@ import com.opensource.i2pradio.ui.parts.PrimaryButton
 import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.parts.RadioSheet
 import com.opensource.i2pradio.ui.parts.SecondaryButton
-import com.opensource.i2pradio.ui.parts.SwitchLine
+import com.opensource.i2pradio.ui.parts.SwitchMark
 import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.theme.RadioShapes
@@ -156,12 +160,21 @@ internal fun ScheduleCard(item: ScheduleItem, items: List<ScheduleItem>, model: 
         Modifier.fillMaxWidth().clip(RadioShapes.card).background(c.panel).clickable(onClickLabel = radioString(R.string.button_edit), role = Role.Button) { shell.edit(item) }
             .padding(horizontal = 12.dp, vertical = 8.dp).testTag("schedule")
     ) {
-        // What is over cannot be switched on again, only planned anew.
-        if (item.state == ScheduleState.FINISHED) Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp)) {
-            RadioText(foreign(item.stationName), style = RadioType.rowName)
-            RadioText(whenText(schedule.timing), style = RadioType.meta, color = c.ink2)
+        Row(Modifier.fillMaxWidth().heightIn(min = 62.dp), Arrangement.spacedBy(16.dp), Alignment.CenterVertically) {
+            Column(Modifier.weight(1f).padding(start = 6.dp, top = 8.dp, bottom = 8.dp)) {
+                RadioText(foreign(item.stationName), style = RadioType.rowName)
+                RadioText(whenText(schedule.timing), Modifier.padding(top = 1.dp), RadioType.meta, c.ink2)
+            }
+            // What is over cannot be switched on again, only planned anew. A touch beside the switch opens the page.
+            if (item.state != ScheduleState.FINISHED) {
+                val name = foreign(item.stationName)
+                Box(
+                    Modifier.clip(RadioShapes.field).toggleable(schedule.isEnabled, role = Role.Switch) { model.setEnabled(schedule.id, it) }
+                        .size(64.dp, 48.dp).semantics { contentDescription = name },
+                    Alignment.Center
+                ) { SwitchMark(schedule.isEnabled) }
+            }
         }
-        else SwitchLine(foreign(item.stationName), schedule.isEnabled, { model.setEnabled(schedule.id, it) }, detail = whenText(schedule.timing))
         Column(Modifier.padding(start = 6.dp, end = 6.dp, bottom = 8.dp), Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                 Told(told(item), Modifier.weight(1f))

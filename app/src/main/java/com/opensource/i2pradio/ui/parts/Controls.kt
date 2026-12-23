@@ -230,6 +230,12 @@ fun SwitchLine(title: String, on: Boolean, onChange: (Boolean) -> Unit, modifier
     Arrangement.spacedBy(16.dp), Alignment.CenterVertically
 ) {
     LineWords(title, detail, Modifier.weight(1f))
+    SwitchMark(on)
+}
+
+/** How a switch looks. What is around it has to be the switch. */
+@Composable
+fun SwitchMark(on: Boolean) {
     val c = RadioTheme.colors
     Box(
         Modifier.size(52.dp, 32.dp).then(
