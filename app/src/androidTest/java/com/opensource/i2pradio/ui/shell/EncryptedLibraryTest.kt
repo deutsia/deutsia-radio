@@ -10,6 +10,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.view.View
+import android.view.WindowManager
 import android.widget.CompoundButton
 import android.widget.EditText
 import androidx.compose.ui.semantics.SemanticsActions
@@ -511,6 +512,81 @@ class EncryptedLibraryTest {
         onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
         wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
         assertFalse(LibraryLock.isEncrypted(context))
+    }
+
+    /** Whoever opens the app next must not find a password in the questions of the settings, nor in a picture of them. */
+    @Test
+    fun noPasswordWaitsInTheSettings() {
+        own.setEncrypted(PASSWORD, false)
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The button") { onScreen { it.findViewById<View>(R.id.setPasswordButton) != null } }
+        fun leaveAndComeBack() {
+            val left = onScreen { it }
+            test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            wait("The end") { stageOf(left) == Stage.STOPPED }
+            open()
+            onScreen { }
+        }
+        val isSecret = ViewAssertion { view, _ ->
+            val flags = (view.rootView.layoutParams as WindowManager.LayoutParams).flags
+            assertTrue("It can be photographed", flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        }
+        onScreen { it.findViewById<View>(R.id.setPasswordButton).performClick() }
+        val hints = listOf(R.string.auth_dialog_current_password, R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password)
+        hints.forEach { field(it).perform(replaceText(PASSWORD)).check(isSecret) }
+        leaveAndComeBack()
+        hints.forEach { field(it).check(has("", null)) }
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+
+        // Two questions, one behind the other. The first one comes back, and is empty too.
+        onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        field(R.string.auth_password_hint).perform(replaceText("kurz")).check(isSecret)
+        onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+        field(R.string.auth_dialog_new_password).perform(replaceText(NEXT))
+        leaveAndComeBack()
+        field(R.string.auth_password_hint).check(has("", null))
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        assertFalse(LibraryLock.isEncrypted(context))
+    }
+
+    /** What the encryption does not cover is said before the password is asked for. */
+    @Test
+    fun anOpenCopyIsAskedAboutBeforeTheEncryption() {
+        own.setEncrypted(PASSWORD, false)
+        val copy = File("${own.file.path}.decrypted").apply { writeText("http://a.example") }
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The switch") { onScreen { it.findViewById<View>(R.id.databaseEncryptionSwitch) != null } }
+        fun turnOn() = onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        fun answer(text: Int) = wait(context.getString(text)) {
+            runCatching { onView(withText(text)).inRoot(isDialog()).perform(click()) }.isSuccess
+        }
+        turnOn()
+        answer(android.R.string.cancel)
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        turnOn()
+        answer(R.string.library_open_copy_keep)
+        field(R.string.auth_password_hint).check(has("", null))
+        assertTrue(copy.exists())
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        turnOn()
+        answer(R.string.library_open_copy_delete)
+        wait("The password") { runCatching { field(R.string.auth_password_hint).check(has("", null)) }.isSuccess }
+        assertFalse(copy.exists())
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+    }
+
+    /** One that was there before, or that came with the update. */
+    @Test
+    fun anOpenCopyIsSaidAfterTheLogin() {
+        val copy = File("${own.file.path}.decrypted").apply { writeText("http://a.example") }
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        wait("The question") { runCatching { onView(withText(R.string.library_open_copy_delete)).inRoot(isDialog()).perform(click()) }.isSuccess }
+        wait("The end of the copy") { !copy.exists() }
+        libraryIsShown()
     }
 
     /** Why export and import must not take every CancellationException for their own end. */

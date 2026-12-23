@@ -38,4 +38,10 @@
     <string name="library_new_lock_removed">The app lock is removed. You can set it again in the settings.</string>
     <string name="encrypt_new_password">Your password is too short for an encrypted library. Choose a new one with at least 8 characters. It also becomes the password of the app.</string>
     <string name="library_found_settings">The copy has stations that you already have, but with a proxy, a login or a like that is missing in your library. If you add them, such a station can appear twice.</string>
+    <!-- Asked when encryption is turned on, or afterwards -->
+    <string name="library_open_copy_title">An old copy is not encrypted</string>
+    <string name="library_open_copy_message">This phone still has an older copy of your library that is not encrypted. It was kept when a new library was started or a change was interrupted. The encryption does not cover it: whoever gets at the files of the app can read the stations in it. If you delete the copy, it is gone for good.</string>
+    <string name="library_open_copy_delete">Delete the copy</string>
+    <string name="library_open_copy_keep">Keep the copy</string>
+    <string name="encrypt_schedules_note">Scheduled recordings must start without your password. The name, address and proxy settings (with login) of each scheduled station and the recording times are therefore also stored outside the library, encrypted with a key of this device.</string>
 </resources>

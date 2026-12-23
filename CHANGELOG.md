@@ -21,6 +21,8 @@ All notable changes to deutsia radio will be documented in this file.
 - **Export your stations before you update**: Going back to an older version is not supported. An older version may refuse your password, and it can delete a library that the new one has changed
 - **When the library can't be opened**: You can start a new one, and the old one is kept. If only the data of the app lock is lost, you can remove the lock with the screen lock of your phone
 - **Leaving during the login**: The library stays locked, and the password is no longer in the field
+- **Old copies without encryption**: If an older copy of your library on the phone is not encrypted, the app says so when you turn encryption on or log in, and offers to delete it
+- **Password questions in Settings are private**: No screenshot or picture in the list of recent apps shows them, and the fields are empty when you come back to the app
 
 ### Fixed
 - **Your library is never deleted by itself**: A damaged file, an older app or a problem with the key store of the phone could end in an empty library. The file now stays as it is, and the app says why it can't be opened and lets you try again. With an encrypted library, a problem of the key store no longer looks like a wrong password, and the key that everything depends on is never replaced

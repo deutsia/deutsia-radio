@@ -21,8 +21,9 @@ internal object Leftovers {
 
     private val CONTEXT = "deutsia-keys/1/leftover".toByteArray()
 
-    fun of(library: File): List<File> =
-        listOf(DECRYPTED, ENCRYPTED, REKEYED).map { File(library.path + it) }.filter { it.length() > 0 }
+    fun namesOf(library: File): List<String> = listOf(DECRYPTED, ENCRYPTED, REKEYED).map { library.name + it }
+
+    fun of(library: File): List<File> = namesOf(library).map { File(library.parentFile, it) }.filter { it.length() > 0 }
 
     /** Keep [key] of [file] in the key file, closed with the key of the library. */
     fun close(file: File, key: ByteArray, libraryKey: ByteArray): LeftoverKey {

@@ -26,6 +26,7 @@ import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.LoginModel
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.passwordField
+import com.opensource.i2pradio.ui.passwordOf
 import com.opensource.i2pradio.ui.showChoices
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.LibraryLock
@@ -233,12 +234,6 @@ class AuthenticationActivity : AppCompatActivity() {
         model.unlock(password)
     }
 
-    /** Not as a String, which stays in memory. Whoever takes it wipes it. */
-    private fun passwordOf(input: TextInputEditText): CharArray {
-        val text = input.text ?: return CharArray(0)
-        return CharArray(text.length) { text[it] }
-    }
-
     private fun take(answer: LoginModel.Answer) {
         when (answer) {
             is LoginModel.Answer.Right -> {
@@ -313,8 +308,8 @@ class AuthenticationActivity : AppCompatActivity() {
                 if (hasLock) confirmWithPhone(R.string.library_new_title, phoneUnlockedForNew) { model.startNew(null) } else model.startNew(null)
                 return@ask
             }
-            val chosen = passwordOf(password.editText as TextInputEditText)
-            val repeated = passwordOf(again.editText as TextInputEditText)
+            val chosen = passwordOf(password.editText)
+            val repeated = passwordOf(again.editText)
             password.error = getString(R.string.auth_error_password_too_short_encrypted).takeIf { chosen.size < LibraryLock.MIN_LENGTH_ENCRYPTED }
             again.error = getString(R.string.auth_error_passwords_dont_match).takeIf { password.error == null && !chosen.contentEquals(repeated) }
             repeated.fill('\u0000')

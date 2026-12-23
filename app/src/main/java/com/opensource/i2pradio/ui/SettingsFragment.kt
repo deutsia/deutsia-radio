@@ -49,6 +49,7 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.player.PlayerSheet
@@ -57,6 +58,7 @@ import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.OpenCopies
 import com.opensource.i2pradio.utils.Refusal
 import com.opensource.i2pradio.utils.RefusedException
 import androidx.lifecycle.lifecycleScope
@@ -2187,28 +2189,52 @@ class SettingsFragment : Fragment(), Place {
         }
     }
 
-    /** @param onAnswer gets what was typed. It sets an error on a field, or closes the dialog. */
+    /** The fields of the open questions. */
+    private val passwordFields = mutableSetOf<TextInputLayout>()
+
+    /** Closes the second of two questions, and shows the first one again. */
+    private var backToFirstQuestion: (() -> Unit)? = null
+
+    /** Whoever comes next must not find a password. */
+    override fun onStop() {
+        super.onStop()
+        if (requireActivity().isChangingConfigurations) return
+        passwordFields.forEach { it.editText?.text?.clear() }
+        backToFirstQuestion?.invoke()
+    }
+
+    /**
+     * @param onAnswer gets what was typed, and wipes it when it is not needed any more. It sets an error on a field, or closes the dialog.
+     * @param onCancel also has to undo what the question was for
+     */
     private fun askForPasswords(
-        title: Int, message: Int?, yes: Int, hints: List<Int>, onCancel: () -> Unit = {}, onAnswer: (AlertDialog, List<TextInputLayout>, List<String>) -> Unit
-    ) {
+        title: Int, message: String, yes: Int, hints: List<Int>, onCancel: () -> Unit = {}, onAnswer: (AlertDialog, List<TextInputLayout>, List<CharArray>) -> Unit
+    ): AlertDialog {
         val fields = hints.map { passwordField(requireContext(), it) }
-        showChoices(requireContext(), title, message?.let(::getString).orEmpty(), listOf(
+        passwordFields += fields
+        return showChoices(requireContext(), title, message, listOf(
             Choice(yes) { dialog ->
                 fields.forEach { it.error = null }
-                onAnswer(dialog, fields, fields.map { it.editText?.text.toString() })
+                onAnswer(dialog, fields, fields.map { passwordOf(it.editText) })
             },
             Choice(android.R.string.cancel) { it.cancel() }
-        ), fields).setOnCancelListener { onCancel() }
+        ), fields, isSecret = true).apply {
+            setOnCancelListener { onCancel() }
+            setOnDismissListener {
+                passwordFields -= fields.toSet()
+                fields.forEach { it.editText?.text?.clear() }
+            }
+        }
     }
 
     /** Whether the last two of [typed] are a new password. If not, its field says why. */
-    private fun isNewPassword(fields: List<TextInputLayout>, typed: List<String>, forEncrypted: Boolean): Boolean {
+    private fun isNewPassword(fields: List<TextInputLayout>, typed: List<CharArray>, forEncrypted: Boolean): Boolean {
         val (field, again) = fields.takeLast(2)
         val (password, repeated) = typed.takeLast(2)
         when {
-            password.length < (if (forEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else 4) ->
+            password.size < (if (forEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else 4) ->
                 field.error = getString(if (forEncrypted) R.string.auth_error_password_too_short_encrypted else R.string.auth_error_password_too_short)
-            password != repeated -> again.error = getString(R.string.auth_error_passwords_dont_match)
+            !password.contentEquals(repeated) -> again.error = getString(R.string.auth_error_passwords_dont_match)
             else -> return true
         }
         return false
@@ -2219,10 +2245,10 @@ class SettingsFragment : Fragment(), Place {
     /**
      * Show dialog to set password for the first time
      */
-    private fun showSetPasswordDialog() = askForPasswords(
-        R.string.auth_dialog_title, null, R.string.auth_dialog_set, newPasswordHints, onCancel = { appLockSwitch?.isChecked = false }
+    private fun showSetPasswordDialog(): AlertDialog = askForPasswords(
+        R.string.auth_dialog_title, "", R.string.auth_dialog_set, newPasswordHints, onCancel = { appLockSwitch?.isChecked = false }
     ) { dialog, fields, typed ->
-        if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(Question(dialog, fields[0]), typed[0])
+        if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(Question(dialog, fields[0]), typed) else typed.wipe()
     }
 
     /** An open question. It stays there, with all that was typed, until the password in [field] was accepted. */
@@ -2248,8 +2274,8 @@ class SettingsFragment : Fragment(), Place {
         if (isAdded) dismiss()
     }
 
-    /** Null if it worked. */
-    private fun refusalOf(work: () -> Unit): Refusal? = try {
+    /** Null if it worked. Afterwards nothing is left of the [passwords]. */
+    private fun refusalOf(passwords: List<CharArray>, work: () -> Unit): Refusal? = try {
         work()
         null
     } catch (e: RefusedException) {
@@ -2257,6 +2283,8 @@ class SettingsFragment : Fragment(), Place {
     } catch (e: Exception) {
         android.util.Log.e("SettingsFragment", "The lock can't be changed", e)
         Refusal.FAILED
+    } finally {
+        passwords.wipe()
     }
 
     private fun textOf(refusal: Refusal): Int = when (refusal) {
@@ -2264,12 +2292,12 @@ class SettingsFragment : Fragment(), Place {
         else -> refusal.text
     }
 
-    private fun setPassword(question: Question, password: String) {
+    private fun setPassword(question: Question, typed: List<CharArray>) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
-            val refusal = withContext(Dispatchers.Default) { refusalOf { LibraryLock.setPassword(app, password.toCharArray()) } }
+            val refusal = withContext(Dispatchers.Default) { refusalOf(typed) { LibraryLock.setPassword(app, typed[0]) } }
             progress.close()
             if (refusal != null) return@launch question.refuse(textOf(refusal))
             // Only now: nobody could open a lock without a password.
@@ -2287,23 +2315,24 @@ class SettingsFragment : Fragment(), Place {
      * Show dialog to change existing password
      */
     private fun showChangePasswordDialog() = askForPasswords(
-        R.string.auth_dialog_change_title, R.string.auth_dialog_change_message, R.string.auth_dialog_change,
+        R.string.auth_dialog_change_title, getString(R.string.auth_dialog_change_message), R.string.auth_dialog_change,
         listOf(R.string.auth_dialog_current_password) + newPasswordHints
     ) { dialog, fields, typed ->
         if (isNewPassword(fields, typed, forEncrypted = LibraryLock.isEncrypted(requireContext()))) {
-            changePassword(Question(dialog, fields[0]), typed[0], typed[1])
-        }
+            changePassword(Question(dialog, fields[0]), typed)
+        } else typed.wipe()
     }
 
-    private fun changePassword(question: Question, currentPassword: String, newPassword: String) {
+    /** @param typed the current one, and the new one twice */
+    private fun changePassword(question: Question, typed: List<CharArray>) {
         val app = requireContext().applicationContext
         val texts = resources
         val isEncrypted = LibraryLock.isEncrypted(app)
         val progress = showProgress(if (isEncrypted) R.string.auth_rekeying_database else R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
             val error = withContext(Dispatchers.Default) {
-                refusalOf {
-                    LibraryLock.changePassword(app, currentPassword.toCharArray(), newPassword.toCharArray()) {
+                refusalOf(typed) {
+                    LibraryLock.changePassword(app, typed[0], typed[1]) {
                         restartApp(app, texts.getString(R.string.auth_password_changed))
                     }
                 }?.let { if (it == Refusal.WRONG_PASSWORD) R.string.auth_error_current_password_wrong else textOf(it) }
@@ -2351,8 +2380,7 @@ class SettingsFragment : Fragment(), Place {
                     return@setOnCheckedChangeListener
                 }
 
-                // Show password prompt for enabling encryption
-                showPasswordPromptForEncryption(switch as MaterialSwitch)
+                prepareEncryption(switch as MaterialSwitch)
             } else {
                 // Show password prompt for disabling encryption
                 showPasswordPromptForDecryption(switch as MaterialSwitch)
@@ -2661,47 +2689,84 @@ class SettingsFragment : Fragment(), Place {
         restartApp(app)
     }
 
+    /** First what the encryption will not cover, then the password. */
+    private fun prepareEncryption(switch: MaterialSwitch) {
+        val app = requireContext().applicationContext
+        viewLifecycleOwner.lifecycleScope.launch {
+            val copies = if (OpenCopies.mayExist(app)) withContext(Dispatchers.IO) { OpenCopies.find(app) } else emptyList()
+            val hasSchedules = withContext(Dispatchers.IO) {
+                // If nobody can tell, the note is right too
+                try { ScheduleRepository.hasSchedules(app) } catch (e: IllegalStateException) { true }
+            }
+            if (copies.isEmpty()) {
+                showPasswordPromptForEncryption(switch, hasSchedules)
+                return@launch
+            }
+            showOpenCopies(requireContext(), onDelete = {
+                viewLifecycleOwner.lifecycleScope.launch {
+                    withContext(Dispatchers.IO) { OpenCopies.delete(app, copies) }
+                    // Asks again if one is still there
+                    prepareEncryption(switch)
+                }
+            }, onKeep = {
+                OpenCopies.keep(app, copies)
+                showPasswordPromptForEncryption(switch, hasSchedules)
+            }, onCancel = { resetEncryptionSwitch(switch, false) })
+        }
+    }
+
     /**
      * Show password prompt for enabling database encryption
      */
-    private fun showPasswordPromptForEncryption(switch: MaterialSwitch) = askForPasswords(
-        R.string.auth_enter_password_to_encrypt, R.string.auth_password_for_encryption, android.R.string.ok, listOf(R.string.auth_password_hint),
-        onCancel = { resetEncryptionSwitch(switch, false) }
-    ) { dialog, fields, (password) ->
+    private fun showPasswordPromptForEncryption(switch: MaterialSwitch, hasSchedules: Boolean) = askForPasswords(
+        R.string.auth_enter_password_to_encrypt,
+        listOfNotNull(R.string.auth_password_for_encryption, R.string.encrypt_schedules_note.takeIf { hasSchedules }).joinToString("\n\n", transform = ::getString),
+        android.R.string.ok, listOf(R.string.auth_password_hint), onCancel = { resetEncryptionSwitch(switch, false) }
+    ) { dialog, fields, typed ->
         val question = Question(dialog, fields[0])
-        if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, question)
-        else setDatabaseEncrypted(true, password) { question.refuse(it.text) }
+        if (typed[0].size < LibraryLock.MIN_LENGTH_ENCRYPTED) {
+            typed.wipe()
+            showNewPasswordForEncryption(fields[0], question)
+        } else setDatabaseEncrypted(true, typed) { question.refuse(it.text) }
     }
 
     /**
      * The password of the app is too short for an encrypted library. It gets a new one in the same step.
-     * @param before asked for the current one, and comes back if that was wrong
+     * @param before asked for the current one, and comes back if that was wrong or the app was left
+     * @param current its field, which keeps what was typed
      */
-    private fun showNewPasswordForEncryption(currentPassword: String, before: Question) {
+    private fun showNewPasswordForEncryption(current: TextInputLayout, before: Question) {
         before.dialog.hide()
-        askForPasswords(
-            R.string.auth_dialog_change_title, R.string.encrypt_new_password, android.R.string.ok, newPasswordHints,
-            onCancel = { before.dialog.cancel() }
+        lateinit var second: AlertDialog
+        fun goBack() {
+            backToFirstQuestion = null
+            second.close()
+            if (isAdded) before.dialog.show()
+        }
+        second = askForPasswords(
+            R.string.auth_dialog_change_title, getString(R.string.encrypt_new_password), android.R.string.ok, newPasswordHints,
+            onCancel = { backToFirstQuestion = null; before.dialog.cancel() }
         ) { dialog, fields, typed ->
             val question = Question(dialog, fields[0])
-            if (isNewPassword(fields, typed, forEncrypted = true)) setDatabaseEncrypted(true, currentPassword, typed[0]) {
+            if (isNewPassword(fields, typed, forEncrypted = true)) setDatabaseEncrypted(true, listOf(passwordOf(current.editText)) + typed) {
                 if (it == Refusal.WRONG_PASSWORD) {
-                    dialog.close()
-                    if (isAdded) before.dialog.show()
+                    goBack()
                     before.refuse(it.text)
                 } else question.refuse(it.text)
-            }
+            } else typed.wipe()
         }
+        backToFirstQuestion = ::goBack
     }
 
-    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, newPassword: String? = null, onRefused: (Refusal) -> Unit) {
+    /** @param typed the current password, and after it the new one if there is one */
+    private fun setDatabaseEncrypted(encrypt: Boolean, typed: List<CharArray>, onRefused: (Refusal) -> Unit) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
         appScope.launch(Dispatchers.Main) {
             val refusal = withContext(Dispatchers.Default) {
-                refusalOf {
-                    LibraryLock.setEncrypted(app, password.toCharArray(), encrypt, newPassword?.toCharArray()) {
+                refusalOf(typed) {
+                    LibraryLock.setEncrypted(app, typed[0], encrypt, typed.getOrNull(1)) {
                         restartApp(app, texts.getString(
                             if (encrypt) R.string.settings_database_encryption_enabled
                             else R.string.settings_database_encryption_disabled
@@ -2725,11 +2790,11 @@ class SettingsFragment : Fragment(), Place {
      * Show password prompt for disabling database encryption
      */
     private fun showPasswordPromptForDecryption(switch: MaterialSwitch) = askForPasswords(
-        R.string.auth_enter_password_to_decrypt, R.string.auth_password_for_decryption, android.R.string.ok, listOf(R.string.auth_password_hint),
+        R.string.auth_enter_password_to_decrypt, getString(R.string.auth_password_for_decryption), android.R.string.ok, listOf(R.string.auth_password_hint),
         onCancel = { resetEncryptionSwitch(switch, true) }
-    ) { dialog, fields, (password) ->
+    ) { dialog, fields, typed ->
         val question = Question(dialog, fields[0])
-        setDatabaseEncrypted(false, password) { question.refuse(it.text) }
+        setDatabaseEncrypted(false, typed) { question.refuse(it.text) }
     }
 
     companion object {

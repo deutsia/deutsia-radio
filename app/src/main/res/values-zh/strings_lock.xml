@@ -35,4 +35,9 @@
     <string name="library_new_lock_removed">应用锁会被移除。你可以在设置中重新启用。</string>
     <string name="encrypt_new_password">你的密码对加密的资料库来说太短。请选择至少 8 个字符的新密码。它也会成为应用的密码。</string>
     <string name="library_found_settings">副本中有你已有的电台，但带有你的资料库里没有的代理、登录信息或喜欢标记。如果添加，这样的电台可能会出现两次。</string>
+    <string name="library_open_copy_title">有一份旧副本未加密</string>
+    <string name="library_open_copy_message">这部手机上还有一份未加密的旧资料库副本。它是在新建资料库或更改中断时保留下来的。加密不会保护它：任何能访问应用文件的人都能读取其中的电台。删除副本后将无法恢复。</string>
+    <string name="library_open_copy_delete">删除副本</string>
+    <string name="library_open_copy_keep">保留副本</string>
+    <string name="encrypt_schedules_note">预定录制必须在没有密码的情况下开始。因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录制时间也会保存在资料库之外，并用本设备的密钥加密。</string>
 </resources>

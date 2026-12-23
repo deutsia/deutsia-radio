@@ -36,4 +36,9 @@
     <string name="library_new_lock_removed">Die App-Sperre wird entfernt. Du kannst sie in den Einstellungen wieder einrichten.</string>
     <string name="encrypt_new_password">Dein Passwort ist zu kurz für eine verschlüsselte Bibliothek. Wähle ein neues mit mindestens 8 Zeichen. Es wird auch das Passwort der App.</string>
     <string name="library_found_settings">Die Kopie enthält Sender, die du schon hast, aber mit einem Proxy, einer Anmeldung oder einem Like, die in deiner Bibliothek fehlen. Wenn du sie hinzufügst, kann ein solcher Sender doppelt erscheinen.</string>
+    <string name="library_open_copy_title">Eine alte Kopie ist nicht verschlüsselt</string>
+    <string name="library_open_copy_message">Auf diesem Handy liegt noch eine ältere Kopie deiner Bibliothek, die nicht verschlüsselt ist. Sie wurde aufgehoben, als eine neue Bibliothek begonnen oder eine Änderung unterbrochen wurde. Die Verschlüsselung gilt nicht für sie: Wer an die Dateien der App kommt, kann die Sender darin lesen. Wenn du die Kopie löschst, ist sie endgültig weg.</string>
+    <string name="library_open_copy_delete">Kopie löschen</string>
+    <string name="library_open_copy_keep">Kopie behalten</string>
+    <string name="encrypt_schedules_note">Geplante Aufnahmen müssen ohne dein Passwort starten. Deshalb werden Name, Adresse und Proxy-Einstellungen (mit Anmeldung) jedes geplanten Senders sowie die Aufnahmezeiten auch außerhalb der Bibliothek gespeichert, verschlüsselt mit einem Schlüssel dieses Geräts.</string>
 </resources>

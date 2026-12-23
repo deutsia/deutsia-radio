@@ -198,5 +198,9 @@ class ScheduleRepository internal constructor(
          */
         fun needsEncryptionNote(context: Context): Boolean =
             LibraryLock.isEncrypted(context)
+
+        /** Whether [needsEncryptionNote] will matter once the library, which is open now, is encrypted. */
+        suspend fun hasSchedules(context: Context): Boolean =
+            RadioDatabase.getDatabase(context).scheduledRecordingDao().getAll().isNotEmpty()
     }
 }

@@ -5,6 +5,7 @@ import android.graphics.Typeface
 import android.text.InputType
 import android.view.View
 import android.view.WindowManager
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -94,6 +95,14 @@ internal fun passwordField(context: Context, @StringRes hint: Int) = TextInputLa
         typeface = Typeface.DEFAULT
     })
 }
+
+/** What was typed. Not as a String, which stays in memory. Whoever takes it wipes it. */
+internal fun passwordOf(input: EditText?): CharArray {
+    val text = input?.text ?: return CharArray(0)
+    return CharArray(text.length) { text[it] }
+}
+
+internal fun List<CharArray>.wipe() = forEach { it.fill('\u0000') }
 
 private fun TextView.wrap() {
     isSingleLine = false

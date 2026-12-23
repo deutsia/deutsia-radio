@@ -37,4 +37,9 @@
     <string name="library_new_lock_removed">O bloqueio do app é removido. Você pode ativá-lo de novo nas configurações.</string>
     <string name="encrypt_new_password">Sua senha é curta demais para uma biblioteca criptografada. Escolha uma nova com pelo menos 8 caracteres. Ela também passa a ser a senha do app.</string>
     <string name="library_found_settings">A cópia tem estações que você já tem, mas com um proxy, um login ou uma curtida que falta na sua biblioteca. Se você as adicionar, uma estação dessas pode aparecer duas vezes.</string>
+    <string name="library_open_copy_title">Uma cópia antiga não está criptografada</string>
+    <string name="library_open_copy_message">Este telefone ainda tem uma cópia antiga da sua biblioteca que não está criptografada. Ela foi guardada quando uma nova biblioteca foi iniciada ou uma alteração foi interrompida. A criptografia não a protege: quem tiver acesso aos arquivos do app pode ler as estações que estão nela. Se você apagar a cópia, ela se perde para sempre.</string>
+    <string name="library_open_copy_delete">Apagar a cópia</string>
+    <string name="library_open_copy_keep">Manter a cópia</string>
+    <string name="encrypt_schedules_note">As gravações agendadas precisam começar sem a sua senha. Por isso o nome, o endereço e as configurações de proxy (com login) de cada estação agendada, bem como os horários de gravação, também são guardados fora da biblioteca, criptografados com uma chave deste dispositivo.</string>
 </resources>

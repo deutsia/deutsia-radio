@@ -35,4 +35,9 @@
     <string name="library_new_lock_removed">Khóa ứng dụng sẽ bị gỡ bỏ. Bạn có thể đặt lại trong phần cài đặt.</string>
     <string name="encrypt_new_password">Mật khẩu của bạn quá ngắn cho một thư viện được mã hóa. Hãy chọn mật khẩu mới có ít nhất 8 ký tự. Nó cũng trở thành mật khẩu của ứng dụng.</string>
     <string name="library_found_settings">Bản sao có những đài bạn đã có, nhưng kèm proxy, thông tin đăng nhập hoặc lượt thích mà thư viện của bạn không có. Nếu bạn thêm chúng, một đài như vậy có thể xuất hiện hai lần.</string>
+    <string name="library_open_copy_title">Một bản sao cũ chưa được mã hóa</string>
+    <string name="library_open_copy_message">Điện thoại này vẫn còn một bản sao cũ của thư viện chưa được mã hóa. Bản sao được giữ lại khi một thư viện mới được bắt đầu hoặc một thay đổi bị gián đoạn. Mã hóa không bảo vệ bản sao này: ai truy cập được các tệp của ứng dụng đều có thể đọc các đài trong đó. Nếu bạn xóa bản sao, nó sẽ mất vĩnh viễn.</string>
+    <string name="library_open_copy_delete">Xóa bản sao</string>
+    <string name="library_open_copy_keep">Giữ bản sao</string>
+    <string name="encrypt_schedules_note">Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu của bạn. Vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa của thiết bị này.</string>
 </resources>
