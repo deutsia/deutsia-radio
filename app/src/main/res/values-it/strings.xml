@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">Registrazione bloccata: il proxy richiesto (Tor/personalizzato) non è disponibile</string>
     <string name="recording_error_already_running">Una registrazione è già in corso</string>
     <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
+    <string name="schedule_encrypted_library_note">La tua libreria è crittografata con la tua password. Le registrazioni programmate devono partire senza di essa, quindi il nome, l\'indirizzo e le impostazioni del proxy (con le credenziali) di ogni stazione programmata e gli orari di registrazione vengono salvati anche fuori dalla libreria, crittografati con una chiave di questo dispositivo.</string>
+    <string name="schedule_channel_name">Registrazioni programmate</string>
+    <string name="schedule_channel_description">Mostra le registrazioni programmate mentre sono in corso</string>
+    <string name="schedule_results_channel_name">Risultati delle registrazioni programmate</string>
+    <string name="schedule_results_channel_description">Ti dice se una registrazione programmata è stata salvata o persa</string>
+    <string name="schedule_notification_title">Registrazione programmata</string>
+    <string name="schedule_recording_until">Registrazione fino alle %s</string>
+    <string name="schedule_waiting_for_route">In attesa di Tor o del proxy richiesto. Senza di esso non viene inviato nulla.</string>
+    <string name="schedule_waiting_for_station">La stazione non risponde. Nuovi tentativi fino alle %s.</string>
+    <string name="schedule_result_saved">Registrazione salvata</string>
+    <string name="schedule_result_partly">Registrazione incompleta</string>
+    <string name="schedule_result_missed">Registrazione persa</string>
+    <string name="schedule_reason_stopped">Hai interrotto la registrazione.</string>
+    <string name="schedule_reason_changed">La programmazione o la sua stazione è stata modificata.</string>
+    <string name="schedule_reason_blocked">Tor o il proxy richiesto non era disponibile. Senza di esso non è stato inviato nulla.</string>
+    <string name="schedule_reason_no_connection">Non è stato possibile raggiungere la stazione.</string>
+    <string name="schedule_reason_cannot_save">Non è stato possibile salvare la registrazione. Controlla lo spazio libero e la cartella delle registrazioni.</string>
+    <string name="schedule_reason_not_started">A quell\'ora il telefono era spento o l\'app era stata arrestata.</string>
+    <string name="schedule_reason_not_allowed">L\'app non può avviarsi in orario. Consentile di impostare sveglie esatte nelle impostazioni del telefono.</string>
+    <string name="schedule_reason_app_stopped">L\'app è stata arrestata durante la registrazione.</string>
+    <string name="schedule_reason_stream_ended">La stazione ha terminato lo streaming.</string>
+    <string name="schedule_sync_failed">La modifica è stata salvata, ma non è stato possibile aggiornare le sveglie. Le registrazioni potrebbero non avvenire come indicato.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizzato non configurato</string>

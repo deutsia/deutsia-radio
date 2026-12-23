@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">Aufnahme blockiert: Benötigter Proxy (Tor/Benutzerdefiniert) nicht verfügbar</string>
     <string name="recording_error_already_running">Es läuft bereits eine Aufnahme</string>
     <string name="recording_error_nothing_recorded">Es wurde nichts aufgenommen</string>
+    <string name="schedule_encrypted_library_note">Ihre Bibliothek ist mit Ihrem Passwort verschlüsselt. Geplante Aufnahmen müssen ohne es starten. Deshalb werden Name, Adresse und Proxy-Einstellungen (mit Anmeldung) jedes geplanten Senders sowie die Aufnahmezeiten auch außerhalb der Bibliothek gespeichert, verschlüsselt mit einem Schlüssel dieses Geräts.</string>
+    <string name="schedule_channel_name">Geplante Aufnahmen</string>
+    <string name="schedule_channel_description">Zeigt geplante Aufnahmen, während sie laufen</string>
+    <string name="schedule_results_channel_name">Ergebnisse geplanter Aufnahmen</string>
+    <string name="schedule_results_channel_description">Meldet, ob eine geplante Aufnahme gespeichert oder verpasst wurde</string>
+    <string name="schedule_notification_title">Geplante Aufnahme</string>
+    <string name="schedule_recording_until">Aufnahme bis %s</string>
+    <string name="schedule_waiting_for_route">Warten auf Tor oder den benötigten Proxy. Ohne ihn wird nichts gesendet.</string>
+    <string name="schedule_waiting_for_station">Der Sender antwortet nicht. Weitere Versuche bis %s.</string>
+    <string name="schedule_result_saved">Aufnahme gespeichert</string>
+    <string name="schedule_result_partly">Aufnahme unvollständig</string>
+    <string name="schedule_result_missed">Aufnahme verpasst</string>
+    <string name="schedule_reason_stopped">Sie haben die Aufnahme beendet.</string>
+    <string name="schedule_reason_changed">Der Zeitplan oder sein Sender wurde geändert.</string>
+    <string name="schedule_reason_blocked">Tor oder der benötigte Proxy war nicht verfügbar. Ohne ihn wurde nichts gesendet.</string>
+    <string name="schedule_reason_no_connection">Der Sender war nicht erreichbar.</string>
+    <string name="schedule_reason_cannot_save">Die Aufnahme konnte nicht gespeichert werden. Prüfen Sie den freien Speicher und den Aufnahmeordner.</string>
+    <string name="schedule_reason_not_started">Das Telefon war zu dieser Zeit aus oder die App war beendet.</string>
+    <string name="schedule_reason_not_allowed">Die App darf nicht pünktlich starten. Erlauben Sie ihr genaue Alarme in den Einstellungen des Telefons.</string>
+    <string name="schedule_reason_app_stopped">Die App wurde während der Aufnahme beendet.</string>
+    <string name="schedule_reason_stream_ended">Der Sender hat den Stream beendet.</string>
+    <string name="schedule_sync_failed">Die Änderung wurde gespeichert, aber die Alarme konnten nicht angepasst werden. Aufnahmen laufen möglicherweise nicht wie angezeigt.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Benutzerdefinierter Proxy nicht konfiguriert</string>

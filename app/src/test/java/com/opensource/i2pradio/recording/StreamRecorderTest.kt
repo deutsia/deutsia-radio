@@ -229,6 +229,17 @@ class StreamRecorderTest {
         assertEquals("kept", store.files.single().state)
     }
 
+    /** Of a slow stream the buffer is not even full after a minute. */
+    @Test
+    fun `audio is noticed when it arrives and not when it is written`() {
+        var heard = 0
+        val output = RecordingOutput("rec", store, onData = { heard++ })
+        output.begin("mp3")
+        repeat(3) { output.write(ByteArray(100)) }
+        assertEquals(3, heard)
+        assertEquals(0, size())
+    }
+
     @Test
     fun `an error while the buffer is written at the end is reported`() {
         fun recordBuffered() = recorder(RecordingSession(1, "S", source("/song.mp3")), bufferBytes = 64 * 1024).run()
@@ -658,23 +669,29 @@ class StreamRecorderTest {
 
     /**
      * A live station with one-second segments, by number. [newest] tells which it has
-     * [seconds] after the start, and [available] which of them can be fetched.
+     * [seconds] after the start, and [available] which of them can be fetched. The
+     * answer for [slow] only comes once the station has that segment.
      */
     private fun liveDash(
-        millis: Long, newest: (seconds: Long) -> Long, available: (number: Long, seconds: Long) -> Boolean
+        millis: Long, newest: (seconds: Long) -> Long, available: (number: Long, seconds: Long) -> Boolean,
+        slow: Long = -1
     ): List<Long> {
+        // From the start of a second, or the first request may already be in the next one.
+        Thread.sleep(1000 - System.currentTimeMillis() % 1000)
         val start = System.currentTimeMillis() / 1000 * 1000 - 100_000
         val iso = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(start)
         val fetched = CopyOnWriteArrayList<Long>()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
-                val seconds = (System.currentTimeMillis() - start) / 1000 - 100
+                fun seconds() = (System.currentTimeMillis() - start) / 1000 - 100
                 val number = request.path!!.removePrefix("/s").toLongOrNull()
                     ?: return MockResponse().setBody(
                         """<MPD type="dynamic" availabilityStartTime="$iso" minimumUpdatePeriod="PT0.5S"><AdaptationSet mimeType="audio/mp4">
                            <SegmentTemplate media="s${'$'}Number${'$'}" startNumber="0" duration="1"/><Representation id="r" bandwidth="1"/></AdaptationSet></MPD>"""
                     )
+                while (number == slow && number > newest(seconds()) && seconds() < 5) Thread.sleep(5)
+                val seconds = seconds()
                 if (number > newest(seconds) || !available(number, seconds)) return MockResponse().setResponseCode(404)
                 fetched += number
                 return file(audio('a'))
@@ -702,6 +719,14 @@ class StreamRecorderTest {
         assertTrue("$fetched", fetched.first() <= 97 && fetched.last() >= 101)
         assertEquals("nothing twice, in order", fetched.distinct().sorted(), fetched)
         assertTrue("$fetched", 100L in fetched)
+    }
+
+    @Test
+    fun `dash is not ahead of the station after a slow answer`() {
+        // 97 is asked for when the clock says 97, and answered when the clock says 99.
+        val fetched = liveDash(9000, { 100 + it - 5 }, { number, _ -> number !in 98..99 }, slow = 97)
+        assertTrue("$fetched", fetched.first() == 97L && fetched.last() >= 101)
+        assertEquals("none left out", List(fetched.size - 1) { 100L + it }, fetched.drop(1))
     }
 
     @Test

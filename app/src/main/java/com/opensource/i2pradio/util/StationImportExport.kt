@@ -52,11 +52,12 @@ object StationImportExport {
     fun exportToCsv(context: Context, stations: List<RadioStation>, outputStream: OutputStream) {
         outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             // Header row
-            writer.write("name,url,proxyType,proxyHost,proxyPort,genre,coverArtUri,isLiked\n")
+            writer.write("name,url,proxyType,proxyHost,proxyPort,genre,coverArtUri,isLiked,${CustomProxyDetails.NAMES.joinToString(",")}\n")
 
             for (station in stations) {
                 val proxyType = if (station.useProxy) station.proxyType else "NONE"
-                val line = listOf(
+                val proxyDetails = CustomProxyDetails.of(station)
+                val line = (listOf(
                     escapeCsvField(station.name),
                     escapeCsvField(station.streamUrl),
                     proxyType,
@@ -65,7 +66,7 @@ object StationImportExport {
                     escapeCsvField(station.genre),
                     escapeCsvField(encodeCoverArtForExport(context, station.coverArtUri) ?: ""),
                     if (station.isLiked) "true" else "false"
-                ).joinToString(",")
+                ) + CustomProxyDetails.NAMES.map { proxyDetails[it].orEmpty() }).joinToString(",")
                 writer.write("$line\n")
             }
         }
@@ -88,6 +89,7 @@ object StationImportExport {
                 put("genre", station.genre)
                 put("coverArtUri", exportedCover?.takeIf { it.isNotEmpty() } ?: JSONObject.NULL)
                 put("isLiked", station.isLiked)
+                CustomProxyDetails.of(station).forEach { (name, value) -> put(name, value) }
             }
             jsonArray.put(jsonObj)
         }
@@ -131,6 +133,9 @@ object StationImportExport {
                     writer.write("#I2PRADIO:proxyType=${station.proxyType}\n")
                     writer.write("#I2PRADIO:proxyHost=${station.proxyHost}\n")
                     writer.write("#I2PRADIO:proxyPort=${station.proxyPort}\n")
+                    CustomProxyDetails.of(station).forEach { (name, value) ->
+                        writer.write("#I2PRADIO:$name=$value\n")
+                    }
                 }
                 val exportedCover = encodeCoverArtForExport(context, station.coverArtUri)
                 if (!exportedCover.isNullOrEmpty()) {
@@ -174,6 +179,9 @@ object StationImportExport {
                     writer.write("; I2PRADIO:proxyType=${station.proxyType}\n")
                     writer.write("; I2PRADIO:proxyHost=${station.proxyHost}\n")
                     writer.write("; I2PRADIO:proxyPort=${station.proxyPort}\n")
+                    CustomProxyDetails.of(station).forEach { (name, value) ->
+                        writer.write("; I2PRADIO:$name=$value\n")
+                    }
                 }
                 val exportedCover = encodeCoverArtForExport(context, station.coverArtUri)
                 if (!exportedCover.isNullOrEmpty()) {
@@ -278,6 +286,10 @@ object StationImportExport {
         val coverArtIdx = header.indexOfFirst { it.lowercase() in listOf("coverarturi", "cover_art", "coverart", "image") }
         val likedIdx = header.indexOfFirst { it.lowercase() in listOf("isliked", "liked", "favorite") }
 
+        val proxyDetailIdx = CustomProxyDetails.NAMES.associateWith { name ->
+            header.indexOfFirst { it.trim().equals(name, ignoreCase = true) }
+        }
+
         if (nameIdx == -1 || urlIdx == -1) {
             errors.add("CSV must have 'name' and 'url' columns")
             return ImportResult(emptyList(), errors, FileFormat.CSV)
@@ -323,8 +335,10 @@ object StationImportExport {
                     ),
                     isLiked = fields.getOrNull(likedIdx)?.trim()?.lowercase() in listOf("true", "1", "yes")
                 )
+                val proxyDetails = CustomProxyDetails()
+                proxyDetailIdx.forEach { (column, index) -> proxyDetails.read(column, fields.getOrNull(index)) }
 
-                stations.add(station)
+                stations.add(proxyDetails.applyTo(station))
             } catch (e: Exception) {
                 errors.add("Row $i: ${e.message}")
             }
@@ -433,8 +447,10 @@ object StationImportExport {
                         ),
                         isLiked = obj.optBoolean("isLiked", false)
                     )
+                    val proxyDetails = CustomProxyDetails()
+                    CustomProxyDetails.NAMES.forEach { proxyDetails.read(it, obj.optString(it)) }
 
-                    stations.add(station)
+                    stations.add(proxyDetails.applyTo(station))
                 } catch (e: Exception) {
                     errors.add("Entry $i: ${e.message}")
                 }
@@ -458,6 +474,7 @@ object StationImportExport {
         var currentProxyType = ProxyType.NONE
         var currentProxyHost = ""
         var currentProxyPort = 0
+        var currentProxyDetails = CustomProxyDetails()
         var currentCoverArt: String? = null
         var currentLiked = false
 
@@ -508,6 +525,7 @@ object StationImportExport {
                         "proxyport" -> currentProxyPort = value.toIntOrNull() ?: currentProxyPort
                         "coverart" -> currentCoverArt = value.takeIf { it.isNotEmpty() }
                         "liked" -> currentLiked = value.lowercase() in listOf("true", "1", "yes")
+                        else -> currentProxyDetails.read(key, value)
                     }
                 }
                 trimmed.isNotEmpty() && !trimmed.startsWith("#") -> {
@@ -534,7 +552,7 @@ object StationImportExport {
                             coverArtUri = materializeImportedCoverArt(context, currentCoverArt),
                             isLiked = currentLiked
                         )
-                        stations.add(station)
+                        stations.add(currentProxyDetails.applyTo(station))
                     }
 
                     // Reset for next entry
@@ -543,6 +561,7 @@ object StationImportExport {
                     currentProxyType = ProxyType.NONE
                     currentProxyHost = ""
                     currentProxyPort = 0
+                    currentProxyDetails = CustomProxyDetails()
                     currentCoverArt = null
                     currentLiked = false
                 }
@@ -566,6 +585,7 @@ object StationImportExport {
         val proxyTypes = mutableMapOf<Int, ProxyType>()
         val proxyHosts = mutableMapOf<Int, String>()
         val proxyPorts = mutableMapOf<Int, Int>()
+        val proxyDetails = mutableMapOf<Int, CustomProxyDetails>()
         val coverArts = mutableMapOf<Int, String>()
         val liked = mutableMapOf<Int, Boolean>()
 
@@ -619,6 +639,7 @@ object StationImportExport {
                         "proxyport" -> proxyPorts[currentEntryNum] = value.toIntOrNull() ?: 0
                         "coverart" -> coverArts[currentEntryNum] = value
                         "liked" -> liked[currentEntryNum] = value.lowercase() in listOf("true", "1", "yes")
+                        else -> proxyDetails.getOrPut(currentEntryNum) { CustomProxyDetails() }.read(key, value)
                     }
                 }
             }
@@ -644,7 +665,7 @@ object StationImportExport {
                 coverArtUri = materializeImportedCoverArt(context, coverArts[num]?.takeIf { it.isNotEmpty() }),
                 isLiked = liked[num] ?: false
             )
-            stations.add(station)
+            stations.add((proxyDetails[num] ?: CustomProxyDetails()).applyTo(station))
         }
 
         return ImportResult(stations, errors, FileFormat.PLS)

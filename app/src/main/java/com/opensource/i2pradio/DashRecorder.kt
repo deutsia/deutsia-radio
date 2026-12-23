@@ -147,7 +147,10 @@ class DashRecorder(
         while (added < SEGMENTS_PER_MANIFEST && !session.isInterrupted) {
             try {
                 if (append(mpd, media, number, nextTime) == 0) break
-                lag = minOf(lag ?: Long.MAX_VALUE, (oldest - number).coerceAtLeast(0))
+                // By the clock after the answer: the station may have got it only while it
+                // was asked. A lag that is too small asks for ever for what is not there yet.
+                val behind = (firstNumber(mpd, template) - number).coerceAtLeast(0)
+                lag = minOf(lag ?: Long.MAX_VALUE, behind)
                 nextNumber = ++number
                 added++
             } catch (e: HttpStatusException) {

@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">Enregistrement bloqué : le proxy requis (Tor/personnalisé) n\'est pas disponible</string>
     <string name="recording_error_already_running">Un enregistrement est déjà en cours</string>
     <string name="recording_error_nothing_recorded">Rien n\'a été enregistré</string>
+    <string name="schedule_encrypted_library_note">Votre bibliothèque est chiffrée avec votre mot de passe. Les enregistrements programmés doivent démarrer sans lui. Le nom, l\'adresse et les paramètres de proxy (avec les identifiants) de chaque station programmée ainsi que les horaires d\'enregistrement sont donc aussi stockés hors de la bibliothèque, chiffrés avec une clé de cet appareil.</string>
+    <string name="schedule_channel_name">Enregistrements programmés</string>
+    <string name="schedule_channel_description">Affiche les enregistrements programmés pendant leur déroulement</string>
+    <string name="schedule_results_channel_name">Résultats des enregistrements programmés</string>
+    <string name="schedule_results_channel_description">Vous indique si un enregistrement programmé a été sauvegardé ou manqué</string>
+    <string name="schedule_notification_title">Enregistrement programmé</string>
+    <string name="schedule_recording_until">Enregistrement jusqu\'à %s</string>
+    <string name="schedule_waiting_for_route">En attente de Tor ou du proxy requis. Rien n\'est envoyé sans lui.</string>
+    <string name="schedule_waiting_for_station">La station ne répond pas. Nouvelles tentatives jusqu\'à %s.</string>
+    <string name="schedule_result_saved">Enregistrement sauvegardé</string>
+    <string name="schedule_result_partly">Enregistrement incomplet</string>
+    <string name="schedule_result_missed">Enregistrement manqué</string>
+    <string name="schedule_reason_stopped">Vous avez arrêté l\'enregistrement.</string>
+    <string name="schedule_reason_changed">La programmation ou sa station a été modifiée.</string>
+    <string name="schedule_reason_blocked">Tor ou le proxy requis n\'était pas disponible. Rien n\'a été envoyé sans lui.</string>
+    <string name="schedule_reason_no_connection">La station était injoignable.</string>
+    <string name="schedule_reason_cannot_save">L\'enregistrement n\'a pas pu être sauvegardé. Vérifiez l\'espace libre et le dossier d\'enregistrement.</string>
+    <string name="schedule_reason_not_started">Le téléphone était éteint ou l\'application était arrêtée à ce moment-là.</string>
+    <string name="schedule_reason_not_allowed">L\'application ne peut pas démarrer à l\'heure. Autorisez-la à utiliser des alarmes exactes dans les paramètres du téléphone.</string>
+    <string name="schedule_reason_app_stopped">L\'application a été arrêtée pendant l\'enregistrement.</string>
+    <string name="schedule_reason_stream_ended">La station a mis fin au flux.</string>
+    <string name="schedule_sync_failed">La modification a été enregistrée, mais les alarmes n\'ont pas pu être mises à jour. Les enregistrements risquent de ne pas se dérouler comme indiqué.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personnalisé non configuré</string>

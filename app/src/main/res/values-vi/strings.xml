@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
     <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
     <string name="recording_error_nothing_recorded">Không ghi được gì</string>
+    <string name="schedule_encrypted_library_note">Thư viện của bạn được mã hóa bằng mật khẩu của bạn. Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu, vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa của thiết bị này.</string>
+    <string name="schedule_channel_name">Ghi âm đã lên lịch</string>
+    <string name="schedule_channel_description">Hiển thị các bản ghi âm đã lên lịch khi đang chạy</string>
+    <string name="schedule_results_channel_name">Kết quả ghi âm đã lên lịch</string>
+    <string name="schedule_results_channel_description">Cho biết bản ghi âm đã lên lịch được lưu hay bị lỡ</string>
+    <string name="schedule_notification_title">Ghi âm đã lên lịch</string>
+    <string name="schedule_recording_until">Ghi âm đến %s</string>
+    <string name="schedule_waiting_for_route">Đang chờ Tor hoặc proxy bắt buộc. Không có nó thì không gửi gì cả.</string>
+    <string name="schedule_waiting_for_station">Đài không trả lời. Sẽ thử lại đến %s.</string>
+    <string name="schedule_result_saved">Đã lưu bản ghi âm</string>
+    <string name="schedule_result_partly">Bản ghi âm không đầy đủ</string>
+    <string name="schedule_result_missed">Đã lỡ bản ghi âm</string>
+    <string name="schedule_reason_stopped">Bạn đã dừng ghi âm.</string>
+    <string name="schedule_reason_changed">Lịch hoặc đài của lịch đã được thay đổi.</string>
+    <string name="schedule_reason_blocked">Tor hoặc proxy bắt buộc không khả dụng. Không có gì được gửi khi thiếu nó.</string>
+    <string name="schedule_reason_no_connection">Không thể kết nối đến đài.</string>
+    <string name="schedule_reason_cannot_save">Không thể lưu bản ghi âm. Hãy kiểm tra dung lượng trống và thư mục ghi âm.</string>
+    <string name="schedule_reason_not_started">Lúc đó điện thoại đã tắt hoặc ứng dụng đã bị dừng.</string>
+    <string name="schedule_reason_not_allowed">Ứng dụng không thể bắt đầu đúng giờ. Hãy cho phép ứng dụng đặt báo thức chính xác trong cài đặt điện thoại.</string>
+    <string name="schedule_reason_app_stopped">Ứng dụng đã bị dừng trong khi ghi âm.</string>
+    <string name="schedule_reason_stream_ended">Đài đã kết thúc luồng phát.</string>
+    <string name="schedule_sync_failed">Thay đổi đã được lưu, nhưng không thể cập nhật báo thức. Việc ghi âm có thể không diễn ra như hiển thị.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy tùy chỉnh chưa được cấu hình</string>

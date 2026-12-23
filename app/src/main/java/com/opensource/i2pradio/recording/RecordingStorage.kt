@@ -40,11 +40,16 @@ class RecordingStorage(private val context: Context) : RecordingStore {
                 document.delete()
                 throw failure(R.string.recording_error_cannot_open_file)
             }
+            UnfinishedRecordings.opened(context, document.uri)
             return object : RecordingFile {
                 override val stream = raw
-                override fun keep() = document.name ?: "$name.$format"
+                override fun keep(): String {
+                    UnfinishedRecordings.closed(context, document.uri)
+                    return document.name ?: "$name.$format"
+                }
                 override fun discard() {
                     document.delete()
+                    UnfinishedRecordings.closed(context, document.uri)
                 }
             }
         } catch (e: RecordingWriteException) {
@@ -63,18 +68,19 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         } else {
             MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
         }
-        val folder = if (inDownloads) "Download/deutsia_radio" else "Music/deutsia radio"
+        val folder = if (inDownloads) DOWNLOAD_FOLDER else MUSIC_FOLDER
         val resolver = context.contentResolver
         val fileName = "$name.$format"
         val uri: Uri
         val raw: OutputStream
         try {
-            uri = resolver.insert(collection, ContentValues().apply {
+            val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, RecordingFormat.mimeType(format))
                 put(MediaStore.MediaColumns.RELATIVE_PATH, folder)
                 put(MediaStore.MediaColumns.IS_PENDING, 1)
-            }) ?: throw failure(R.string.recording_error_cannot_create_file)
+            }
+            uri = UnfinishedRecordings.createMedia { resolver.insert(collection, values) } ?: throw failure(R.string.recording_error_cannot_create_file)
             raw = resolver.openOutputStream(uri) ?: run {
                 resolver.delete(uri, null, null)
                 throw failure(R.string.recording_error_cannot_open_file)
@@ -123,11 +129,16 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         } catch (e: IOException) {
             throw failure(R.string.recording_error_cannot_create_file, e)
         }
+        UnfinishedRecordings.opened(context, Uri.fromFile(file))
         return object : RecordingFile {
             override val stream = raw
-            override fun keep(): String = file.absolutePath
+            override fun keep(): String {
+                UnfinishedRecordings.closed(context, Uri.fromFile(file))
+                return file.absolutePath
+            }
             override fun discard() {
                 file.delete()
+                UnfinishedRecordings.closed(context, Uri.fromFile(file))
             }
         }
     }
@@ -136,6 +147,9 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         RecordingWriteException(RecordingError(messageId), cause)
 
     companion object {
+        internal const val MUSIC_FOLDER = "Music/deutsia radio"
+        internal const val DOWNLOAD_FOLDER = "Download/deutsia_radio"
+
         /**
          * Before Android 10 the shared Music folder needs a permission that only a
          * screen can ask for. A folder the user chose does not.

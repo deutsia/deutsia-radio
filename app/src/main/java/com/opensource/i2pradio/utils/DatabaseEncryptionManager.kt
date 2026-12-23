@@ -308,6 +308,8 @@ object DatabaseEncryptionManager {
             val key = if (toKey == null) "''" else "x'${toKey.toHexString()}'"
             db.rawExecSQL("ATTACH DATABASE '${to.path}' AS converted KEY $key;")
             db.rawExecSQL("SELECT sqlcipher_export('converted');")
+            // Not part of the export. Without it an update of the app finds no version to migrate from.
+            db.rawExecSQL("PRAGMA converted.user_version = ${db.version};")
             db.rawExecSQL("DETACH DATABASE converted;")
         } finally {
             db.close()

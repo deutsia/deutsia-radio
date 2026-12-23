@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">録音がブロックされました: 必要なプロキシ (Tor/カスタム) が利用できません</string>
     <string name="recording_error_already_running">すでに録音中です</string>
     <string name="recording_error_nothing_recorded">何も録音されませんでした</string>
+    <string name="schedule_encrypted_library_note">ライブラリはあなたのパスワードで暗号化されています。予約録音はパスワードなしで開始する必要があるため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、このデバイスの鍵で暗号化してライブラリの外にも保存されます。</string>
+    <string name="schedule_channel_name">予約録音</string>
+    <string name="schedule_channel_description">実行中の予約録音を表示します</string>
+    <string name="schedule_results_channel_name">予約録音の結果</string>
+    <string name="schedule_results_channel_description">予約録音が保存されたか、録音できなかったかをお知らせします</string>
+    <string name="schedule_notification_title">予約録音</string>
+    <string name="schedule_recording_until">%sまで録音します</string>
+    <string name="schedule_waiting_for_route">Torまたは必要なプロキシを待っています。それなしでは何も送信されません。</string>
+    <string name="schedule_waiting_for_station">局が応答しません。%sまで再試行します。</string>
+    <string name="schedule_result_saved">録音を保存しました</string>
+    <string name="schedule_result_partly">録音は不完全です</string>
+    <string name="schedule_result_missed">録音できませんでした</string>
+    <string name="schedule_reason_stopped">録音を停止しました。</string>
+    <string name="schedule_reason_changed">予約またはその局が変更されました。</string>
+    <string name="schedule_reason_blocked">Torまたは必要なプロキシを利用できませんでした。それなしでは何も送信されていません。</string>
+    <string name="schedule_reason_no_connection">局に接続できませんでした。</string>
+    <string name="schedule_reason_cannot_save">録音を保存できませんでした。空き容量と録音フォルダを確認してください。</string>
+    <string name="schedule_reason_not_started">その時刻に端末の電源が切れていたか、アプリが停止していました。</string>
+    <string name="schedule_reason_not_allowed">アプリは時刻どおりに開始できません。端末の設定で正確なアラームの設定を許可してください。</string>
+    <string name="schedule_reason_app_stopped">録音中にアプリが停止しました。</string>
+    <string name="schedule_reason_stream_ended">局がストリームを終了しました。</string>
+    <string name="schedule_sync_failed">変更は保存されましたが、アラームを更新できませんでした。表示どおりに録音されない可能性があります。</string>
 
     
     <string name="custom_proxy_not_configured_notification">カスタムプロキシが設定されていません</string>

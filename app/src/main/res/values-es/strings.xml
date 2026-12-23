@@ -448,6 +448,28 @@
     <string name="recording_error_proxy_blocked">Grabación bloqueada: el proxy requerido (Tor/personalizado) no está disponible</string>
     <string name="recording_error_already_running">Ya hay una grabación en curso</string>
     <string name="recording_error_nothing_recorded">No se ha grabado nada</string>
+    <string name="schedule_encrypted_library_note">Tu biblioteca está cifrada con tu contraseña. Las grabaciones programadas deben empezar sin ella, por eso el nombre, la dirección y la configuración del proxy (con los datos de acceso) de cada emisora programada, así como los horarios de grabación, también se guardan fuera de la biblioteca, cifrados con una clave de este dispositivo.</string>
+    <string name="schedule_channel_name">Grabaciones programadas</string>
+    <string name="schedule_channel_description">Muestra las grabaciones programadas mientras se realizan</string>
+    <string name="schedule_results_channel_name">Resultados de grabaciones programadas</string>
+    <string name="schedule_results_channel_description">Te avisa si una grabación programada se guardó o se perdió</string>
+    <string name="schedule_notification_title">Grabación programada</string>
+    <string name="schedule_recording_until">Grabando hasta las %s</string>
+    <string name="schedule_waiting_for_route">Esperando a Tor o al proxy necesario. Sin él no se envía nada.</string>
+    <string name="schedule_waiting_for_station">La emisora no responde. Se intentará hasta las %s.</string>
+    <string name="schedule_result_saved">Grabación guardada</string>
+    <string name="schedule_result_partly">Grabación incompleta</string>
+    <string name="schedule_result_missed">Grabación perdida</string>
+    <string name="schedule_reason_stopped">Detuviste la grabación.</string>
+    <string name="schedule_reason_changed">Se cambió la programación o su emisora.</string>
+    <string name="schedule_reason_blocked">Tor o el proxy necesario no estaba disponible. Sin él no se envió nada.</string>
+    <string name="schedule_reason_no_connection">No se pudo conectar con la emisora.</string>
+    <string name="schedule_reason_cannot_save">No se pudo guardar la grabación. Comprueba el espacio libre y la carpeta de grabaciones.</string>
+    <string name="schedule_reason_not_started">A esa hora el teléfono estaba apagado o la aplicación estaba detenida.</string>
+    <string name="schedule_reason_not_allowed">La aplicación no puede empezar a tiempo. Permítele usar alarmas exactas en los ajustes del teléfono.</string>
+    <string name="schedule_reason_app_stopped">La aplicación se detuvo durante la grabación.</string>
+    <string name="schedule_reason_stream_ended">La emisora terminó la transmisión.</string>
+    <string name="schedule_sync_failed">El cambio se guardó, pero no se pudieron actualizar las alarmas. Es posible que las grabaciones no se realicen como se muestra.</string>
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado no configurado</string>

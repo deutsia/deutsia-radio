@@ -76,6 +76,12 @@ class ApiHttpClientTest {
     }
 
     @Test
+    fun `digest login saved under its translated name`() {
+        val login = loginFor("다이제스트", "Digest realm=\"p\", nonce=\"n\", qop=\"auth\"").orEmpty()
+        assertTrue(login, login.startsWith("Digest username=\"me\""))
+    }
+
+    @Test
     fun `basic login`() {
         assertEquals(Credentials.basic("me", "secret"), loginFor("BASIC", "Basic realm=\"p\""))
     }

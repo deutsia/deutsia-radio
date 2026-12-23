@@ -34,6 +34,7 @@ class DatabaseConversionTest {
         SQLiteDatabase.openOrCreateDatabase(file.path, "", null, null).run {
             rawExecSQL("CREATE TABLE stations (name TEXT)")
             rawExecSQL("INSERT INTO stations VALUES ('one'), ('two')")
+            version = 7
             close()
         }
         BiometricAuthManager.setPassword(context, OLD)
@@ -47,8 +48,8 @@ class DatabaseConversionTest {
         if (!isPrepared) return
         if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) convert(password(), null)
         BiometricAuthManager.clearPassword(context)
-        // The process of the last test ends at once, before that is on the disk.
-        context.getSharedPreferences("encrypted_auth", Context.MODE_PRIVATE).edit().commit()
+        // Wait until it is on the disk: the process ends after the last test, and the next run would skip these
+        assertTrue(context.getSharedPreferences("encrypted_auth", 0).edit().commit())
         deleteFiles()
     }
 
@@ -69,6 +70,7 @@ class DatabaseConversionTest {
             it.moveToFirst()
             assertEquals(2, it.getInt(0))
         }
+        assertEquals(7, db.version)
         db.close()
         assertEquals(!isEncrypted, file.inputStream().use { String(ByteArray(6).also { b -> it.read(b) }) } == "SQLite")
         assertFalse(copy.exists())

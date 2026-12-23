@@ -6,13 +6,20 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.opensource.i2pradio.recording.ScheduleRepository
+import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-@Database(entities = [RadioStation::class, BrowseHistory::class], version = 10, exportSchema = false)
+@Database(entities = [RadioStation::class, BrowseHistory::class, ScheduledRecording::class], version = 11, exportSchema = true)
 abstract class RadioDatabase : RoomDatabase() {
     abstract fun radioDao(): RadioDao
+    abstract fun scheduledRecordingDao(): ScheduledRecordingDao
 
     companion object {
         const val NAME = "radio_database"
@@ -22,6 +29,8 @@ abstract class RadioDatabase : RoomDatabase() {
 
         @Volatile
         private var sessionPassword: CharArray? = null  // Stores password during session for encrypted databases (CharArray for security)
+
+        private var scheduleSync: Job? = null
 
         // Held while the database file is replaced. Not the monitor of this object, which
         // closeDatabase() needs on the main thread. Always take this one first.
@@ -205,6 +214,28 @@ abstract class RadioDatabase : RoomDatabase() {
             }
         }
 
+        // Migration from version 10 to 11: Add the scheduled recordings
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("""
+                    CREATE TABLE IF NOT EXISTS scheduled_recordings (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        stationId INTEGER NOT NULL,
+                        stationName TEXT NOT NULL,
+                        isEnabled INTEGER NOT NULL,
+                        weekdays INTEGER NOT NULL,
+                        epochDay INTEGER NOT NULL,
+                        startMinute INTEGER NOT NULL,
+                        endMinute INTEGER NOT NULL,
+                        timeZone TEXT NOT NULL
+                    )
+                """)
+            }
+        }
+
+        /** All of them. A version without one loses the whole library, see [openDatabase]. */
+        internal val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+
         /**
          * Set the session password for database encryption
          * Must be called after successful authentication, before accessing database
@@ -273,7 +304,7 @@ abstract class RadioDatabase : RoomDatabase() {
                         RadioDatabase::class.java,
                         NAME
                     )
-                        .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
+                        .addMigrations(*MIGRATIONS)
                         .fallbackToDestructiveMigration()  // Handles both upgrades and downgrades if migration not found
 
                     // Apply SQLCipher encryption if enabled
@@ -281,9 +312,26 @@ abstract class RadioDatabase : RoomDatabase() {
                         builder.openHelperFactory(supportFactory)
                     }
 
-                    builder.build()
+                    builder.build().also { scheduleSync = keepSchedulesInStep(context.applicationContext, it) }
                 }.also { INSTANCE = it }
             }
+
+        /**
+         * Alarms can't open the library, so they have a copy of what they need. It follows
+         * every change of a station, whoever makes it: a station that was moved to Tor must
+         * not be recorded directly later.
+         */
+        private fun keepSchedulesInStep(context: Context, database: RadioDatabase): Job =
+            appScope.launch(Dispatchers.IO) {
+                database.invalidationTracker.createFlow("radio_stations", "scheduled_recordings").conflate().collect {
+                    ScheduleRepository.follow(context, database)
+                }
+            }
+
+        internal fun isOpen(database: RadioDatabase): Boolean = synchronized(this) { INSTANCE === database }
+
+        /** The library if it is open. Doesn't open it. */
+        internal fun openOrNull(): RadioDatabase? = INSTANCE
 
         /** Whether the library is encrypted and the user has to log in before it can be opened. */
         fun isLocked(context: Context): Boolean =
@@ -301,6 +349,8 @@ abstract class RadioDatabase : RoomDatabase() {
         /** Close and clear the database instance */
         fun closeDatabase() {
             synchronized(this) {
+                scheduleSync?.cancel()
+                scheduleSync = null
                 try {
                     // Checkpoint WAL to ensure all data is written to main database file
                     INSTANCE?.openHelper?.writableDatabase?.let { db ->

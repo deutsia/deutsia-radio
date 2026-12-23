@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
 import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.Network
+import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
@@ -78,6 +79,7 @@ object PreferencesHelper {
     private const val KEY_DISABLE_RADIOBROWSER_API = "disable_radiobrowser_api"
     private const val KEY_DISABLE_RADIO_REGISTRY_API = "disable_radio_registry_api"
     private const val KEY_DISABLE_COVER_ART = "disable_cover_art"
+    private const val KEY_STREAM_ARTWORK_ENABLED = "stream_artwork_enabled"
 
     // Auto-reconnect settings
     private const val KEY_AUTO_RECONNECT_ENABLED = "auto_reconnect_enabled"
@@ -618,13 +620,15 @@ object PreferencesHelper {
     fun setCustomProxyAuthType(context: Context, authType: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, authType)
+            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(authType).name)
             .apply()
     }
 
     fun getCustomProxyAuthType(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, "NONE") ?: "NONE"
+        return ProxyAuthType.fromString(
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, null)
+        ).name
     }
 
     /**
@@ -949,6 +953,41 @@ object PreferencesHelper {
     fun isCoverArtDisabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_DISABLE_COVER_ART, false)
+    }
+
+    /**
+     * Set whether the picture of a song may be loaded from an address that the station
+     * names in its stream. Has no effect while cover art is disabled.
+     */
+    fun setStreamArtworkEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_STREAM_ARTWORK_ENABLED, enabled)
+            .apply()
+    }
+
+    /** Default: false. The station chooses the address, so it could track its listeners with it. */
+    fun isStreamArtworkEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_STREAM_ARTWORK_ENABLED, false)
+    }
+
+    /**
+     * Calls [onChange] on the main thread when a setting changes that allows or forbids
+     * loading such pictures, or their route. Returns what ends that.
+     */
+    fun observeTrackArtworkRules(context: Context, onChange: () -> Unit): () -> Unit {
+        val keys = setOf(
+            KEY_STREAM_ARTWORK_ENABLED, KEY_DISABLE_COVER_ART, KEY_FORCE_TOR_ALL, KEY_FORCE_TOR_EXCEPT_I2P,
+            KEY_FORCE_CUSTOM_PROXY, KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P
+        )
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in keys) onChange()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // The system holds the listener weakly. The caller keeps it alive with this.
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
 
     /**

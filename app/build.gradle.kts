@@ -5,6 +5,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
     id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 android {
@@ -83,6 +84,11 @@ android {
     }
 }
 
+room {
+    // One file per database version, for the migration tests. Commit them, never change an old one.
+    schemaDirectory("$projectDir/schemas")
+}
+
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
@@ -154,6 +160,9 @@ dependencies {
     // SQLCipher for database encryption
     implementation("net.zetetic:android-database-sqlcipher:4.5.4")
     implementation("androidx.sqlite:sqlite-ktx:2.6.2")
+    androidTestImplementation("androidx.room:room-testing:2.8.4")
+    // What room-testing needs. Tests get the version of the app, where Navigation brings an older one.
+    debugRuntimeOnly("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 
     // Test dependencies
     testImplementation("io.mockk:mockk:1.14.7")

@@ -11,6 +11,7 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -84,6 +85,7 @@ class RadioBrowserClient(private val context: Context) {
         val what = endpoint.substringBefore('?')
         var last: Exception? = null
         repeat(retries + 1) { attempt ->
+            ensureActive() // a newer load replaced this one while it waited
             // Chosen anew every time: a rule can come into force between two attempts.
             val client = buildHttpClient()
             if (client == null) {

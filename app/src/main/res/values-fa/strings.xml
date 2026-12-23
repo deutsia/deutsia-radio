@@ -446,6 +446,28 @@
     <string name="recording_error_proxy_blocked">ضبط مسدود شد: پروکسی موردنیاز (Tor/سفارشی) در دسترس نیست</string>
     <string name="recording_error_already_running">یک ضبط در حال انجام است</string>
     <string name="recording_error_nothing_recorded">چیزی ضبط نشد</string>
+    <string name="schedule_encrypted_library_note">کتابخانه شما با رمز عبور شما رمزنگاری شده است. ضبط‌های زمان‌بندی‌شده باید بدون آن شروع شوند، بنابراین نام، نشانی و تنظیمات پروکسی (همراه با اطلاعات ورود) هر ایستگاه زمان‌بندی‌شده و زمان‌های ضبط بیرون از کتابخانه نیز ذخیره می‌شوند و با کلیدی از این دستگاه رمزنگاری شده‌اند.</string>
+    <string name="schedule_channel_name">ضبط‌های زمان‌بندی‌شده</string>
+    <string name="schedule_channel_description">ضبط‌های زمان‌بندی‌شده را هنگام اجرا نشان می‌دهد</string>
+    <string name="schedule_results_channel_name">نتیجه ضبط‌های زمان‌بندی‌شده</string>
+    <string name="schedule_results_channel_description">به شما می‌گوید ضبط زمان‌بندی‌شده ذخیره شد یا از دست رفت</string>
+    <string name="schedule_notification_title">ضبط زمان‌بندی‌شده</string>
+    <string name="schedule_recording_until">ضبط تا %s</string>
+    <string name="schedule_waiting_for_route">در انتظار Tor یا پروکسی لازم. بدون آن چیزی ارسال نمی‌شود.</string>
+    <string name="schedule_waiting_for_station">ایستگاه پاسخ نمی‌دهد. تلاش تا %s ادامه دارد.</string>
+    <string name="schedule_result_saved">ضبط ذخیره شد</string>
+    <string name="schedule_result_partly">ضبط ناقص است</string>
+    <string name="schedule_result_missed">ضبط از دست رفت</string>
+    <string name="schedule_reason_stopped">شما ضبط را متوقف کردید.</string>
+    <string name="schedule_reason_changed">زمان‌بندی یا ایستگاه آن تغییر کرد.</string>
+    <string name="schedule_reason_blocked">Tor یا پروکسی لازم در دسترس نبود. بدون آن چیزی ارسال نشد.</string>
+    <string name="schedule_reason_no_connection">اتصال به ایستگاه ممکن نشد.</string>
+    <string name="schedule_reason_cannot_save">ضبط ذخیره نشد. فضای خالی حافظه و پوشه ضبط را بررسی کنید.</string>
+    <string name="schedule_reason_not_started">در آن زمان گوشی خاموش بود یا برنامه متوقف شده بود.</string>
+    <string name="schedule_reason_not_allowed">برنامه نمی‌تواند به‌موقع شروع کند. در تنظیمات گوشی به آن اجازه تنظیم هشدارهای دقیق بدهید.</string>
+    <string name="schedule_reason_app_stopped">برنامه هنگام ضبط متوقف شد.</string>
+    <string name="schedule_reason_stream_ended">ایستگاه پخش را پایان داد.</string>
+    <string name="schedule_sync_failed">تغییر ذخیره شد، اما هشدارها به‌روز نشدند. ممکن است ضبط‌ها مطابق آنچه نشان داده شده انجام نشوند.</string>
 
     
     <string name="custom_proxy_not_configured_notification">پروکسی سفارشی پیکربندی نشده است</string>

@@ -15,6 +15,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **New Browse**: One list instead of ten rows of cards. A tuner chooses the country, or a list of all places with the number of stations in each. Genre, network, language and order change the same list, and it loads on as you scroll. A search looks into your library and both directories. "Surprise me" plays a random station of your choice and asks before it plays a less protected one than now. What you played is under the clock, and Clear removes it. Browse says what is wrong when a directory does not answer, when you are offline and when Tor or your proxy is missing, and shows the last list it kept. Nothing is kept while the library is encrypted. The words of a search are never sent to the Tor and I2P directory
 - **Taking a heart away keeps the station**: In Browse and in the player it used to delete stations from the directory. Opening Settings also deleted such stations when they had no heart
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
+- **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
 
 ### Fixed
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
@@ -70,6 +71,19 @@ All notable changes to deutsia radio will be documented in this file.
 - **Encrypted library after leaving the app**: Stations that you like, edit or import after coming back are saved. They used to be lost until the app was started again
 - **Encryption prompt**: Cancel closes it, instead of opening another one
 - **Crash on Android 7 without Tor**: The app no longer crashes when a logo or station needs a SOCKS proxy such as Tor that does not answer
+- **Library search**: A search without a match no longer claims that you have no stations
+- **Light and dark mode with app lock**: Changing it, or switching cover art off or on, no longer asks for the password again
+- **Digest login in other languages**: The login type of a proxy was saved as a translated word, so in Arabic, Persian, Korean, Turkish, Vietnamese and Chinese Digest was sent as Basic. It works now, also for proxies saved before, and stays right when you change the language
+- **Export and import of station proxies**: The protocol, login type and timeout of a station's own proxy are kept, so a SOCKS5 station no longer comes back as HTTP. The user name and password are left out because the file is not encrypted: enter them again after an import. Older files can still be imported
+- **Recordings cut off by a crash or force stop**: They become visible when the app starts the next time. On Android 10 and later they stayed hidden, and the system deleted them after a week. Empty leftovers are removed
+- **Updates of an encrypted library**: Switching encryption on or off, or changing the password, no longer loses the version number of the library, which an update of the app needs
+
+### Added
+- **Scheduled recordings**: A station can be recorded at a set time, once or every week, also with the app closed, on a phone that sleeps, and after a restart of the phone. The recording is independent of what is playing. It keeps trying until its end if the station or the connection fails, and a notification says whether it was saved, is incomplete or was missed. The screens for it follow with the new design #485
+- **Scheduled recordings and Tor**: They use the route of their station and the Force rules at that moment. If Tor or the required proxy is missing, they ask InviZible to start Tor and wait, but never connect without it. Switching on a Force rule ends a connection that breaks it. Editing or deleting a station applies to its schedules at once
+- **Pictures of songs**: If a station sends pictures inside its stream, the notification and the system media controls show the one of the current song, and the station's logo in between. Many stations send none #495
+- **Pictures of songs from the web**: Other stations only name an address. Loading from there is off by default, because the station chooses the address and could use it to track you. The switch for it follows with the new design, and "Disable cover art" overrides it. The picture takes the station's own route, so it never loads directly for a Tor or I2P station or with a Force Tor mode on. Addresses in your own network are refused, and nothing is saved #495
+- **New permissions**: Exact alarms, to start on time (Android 12 and later, you are asked for it), and starting after a restart of the phone
 
 ## [1.8.1]
 

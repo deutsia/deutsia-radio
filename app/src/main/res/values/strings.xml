@@ -518,6 +518,28 @@
     <string name="recording_error_proxy_blocked">Recording blocked: required proxy (Tor/custom) is not available</string>
     <string name="recording_error_already_running">A recording is already running</string>
     <string name="recording_error_nothing_recorded">Nothing was recorded</string>
+    <string name="schedule_encrypted_library_note">Your library is encrypted with your password. Scheduled recordings must start without it, so the name, address and proxy settings (with login) of each scheduled station and the recording times are also stored outside the library, encrypted with a key of this device.</string>
+    <string name="schedule_channel_name">Scheduled recordings</string>
+    <string name="schedule_channel_description">Shows scheduled recordings while they run</string>
+    <string name="schedule_results_channel_name">Results of scheduled recordings</string>
+    <string name="schedule_results_channel_description">Tells you whether a scheduled recording was saved or missed</string>
+    <string name="schedule_notification_title">Scheduled recording</string>
+    <string name="schedule_recording_until">Recording until %s</string>
+    <string name="schedule_waiting_for_route">Waiting for Tor or the required proxy. Nothing is sent without it.</string>
+    <string name="schedule_waiting_for_station">The station does not answer. Trying until %s.</string>
+    <string name="schedule_result_saved">Recording saved</string>
+    <string name="schedule_result_partly">Recording incomplete</string>
+    <string name="schedule_result_missed">Recording missed</string>
+    <string name="schedule_reason_stopped">You stopped the recording.</string>
+    <string name="schedule_reason_changed">The schedule or its station was changed.</string>
+    <string name="schedule_reason_blocked">Tor or the required proxy was not available. Nothing was sent without it.</string>
+    <string name="schedule_reason_no_connection">The station could not be reached.</string>
+    <string name="schedule_reason_cannot_save">The recording could not be saved. Check the free storage and the recording folder.</string>
+    <string name="schedule_reason_not_started">The phone was off or the app was stopped at that time.</string>
+    <string name="schedule_reason_not_allowed">The app may not start on time. Allow it to set exact alarms in the settings of the phone.</string>
+    <string name="schedule_reason_app_stopped">The app was stopped during the recording.</string>
+    <string name="schedule_reason_stream_ended">The station ended the stream.</string>
+    <string name="schedule_sync_failed">The change was saved, but the alarms could not be updated. Recordings may not run as shown.</string>
 
     <!-- Custom Proxy Messages -->
     <string name="custom_proxy_not_configured_notification">Custom proxy not configured</string>
