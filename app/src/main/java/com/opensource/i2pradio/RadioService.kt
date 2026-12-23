@@ -531,11 +531,17 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     }
 
     private fun sendPlaybackState() {
-        var actions = PlaybackStateCompat.ACTION_PLAY or
-            PlaybackStateCompat.ACTION_PAUSE or
-            PlaybackStateCompat.ACTION_STOP or
-            PlaybackStateCompat.ACTION_PLAY_PAUSE
-        if (canSkip()) {
+        // While Tor is missing, playing would only be refused again, also from a headset.
+        val buttons = shown?.buttons
+        val plays = buttons == null || MediaButton.PLAY in buttons || MediaButton.STOP in buttons
+        val skips = if (buttons == null) canSkip() else MediaButton.NEXT in buttons
+        var actions = PlaybackStateCompat.ACTION_STOP
+        if (plays) {
+            actions = actions or PlaybackStateCompat.ACTION_PLAY or
+                PlaybackStateCompat.ACTION_PAUSE or
+                PlaybackStateCompat.ACTION_PLAY_PAUSE
+        }
+        if (skips) {
             actions = actions or
                 PlaybackStateCompat.ACTION_SKIP_TO_NEXT or
                 PlaybackStateCompat.ACTION_SKIP_TO_PREVIOUS
@@ -593,7 +599,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             title = said?.title?.text(texts) ?: texts.getString(R.string.app_name),
             detail = said?.detail?.text(texts).orEmpty(),
             station = if (said == null || said.hidden) "" else currentStationName,
-            picture = if (said == null || said.hidden) nameless
+            // Not only while it is locked: Android 14 brings the words of a dark screen up to date, but
+            // shows the picture of before for a moment when it wakes.
+            picture = if (said == null || hidesNames) nameless
                 else TrackPictures.current.value?.bitmap ?: artworkSlot.artwork ?: plateOf(playback.station),
             buttons = said?.buttons ?: listOf(MediaButton.CLOSE),
             // Not to the millisecond, or it would be another time at every look.

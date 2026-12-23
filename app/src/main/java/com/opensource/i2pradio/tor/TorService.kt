@@ -24,6 +24,12 @@ import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.needsTor
 import com.opensource.i2pradio.ui.state.torLine
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.launch
 
 /**
  * Foreground service that manages Tor connectivity via Orbot.
@@ -82,6 +88,7 @@ class TorService : Service() {
     private val binder = TorBinder()
     private var isShown = false
     private var isStopping = false
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     inner class TorBinder : Binder() {
         fun getService(): TorService = this@TorService
@@ -95,6 +102,8 @@ class TorService : Service() {
         super.onCreate()
         createNotificationChannel()
         TorManager.addStateListener(stateListener)
+        // The button says whether playback ends too. That depends on the rule, and all words on the language.
+        scope.launch { PreferencesHelper.changes(this@TorService).drop(1).collect { updateNotification(TorManager.state) } }
     }
 
     override fun onBind(intent: Intent?): IBinder {
@@ -204,6 +213,7 @@ class TorService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        scope.cancel()
         TorManager.removeStateListener(stateListener)
         TorManager.cleanup(this)
         TorManager.stop()

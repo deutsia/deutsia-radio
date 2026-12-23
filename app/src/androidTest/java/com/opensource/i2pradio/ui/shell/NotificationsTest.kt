@@ -5,10 +5,12 @@ import android.app.NotificationManager
 import android.media.MediaMetadata
 import android.media.session.MediaController
 import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.playback.StationPictures
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.state.AppRule
@@ -98,9 +100,13 @@ class NotificationsTest : RealAppTest() {
         wait("The blocked words") { radio().title() == text(R.string.mini_tor_required) }
         assertEquals(listOf(text(R.string.route_start_tor), text(R.string.mini_close)), radio().buttons())
         assertEquals(0, server.visits.get())
+        // Android 13 and later draw a button for each of these, and headsets press them.
+        val unwanted = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_SKIP_TO_NEXT or PlaybackState.ACTION_SKIP_TO_PREVIOUS
+        assertEquals(0L, session().playbackState!!.actions and unwanted)
         val socks = FakeSocks(9050, server.url.substringAfterLast(':').toInt()).also { tor = it }
         radio()!!.press(R.string.route_start_tor)
         phase(Phase.PLAYING)
+        wait("The middle button") { session().playbackState!!.actions and PlaybackState.ACTION_PLAY_PAUSE != 0L }
         wait("The route") { radio().words() == text(R.string.sheet_through_tor) }
         assertTrue(socks.asked.isNotEmpty())
         assertEquals("Nothing came past Tor", socks.asked.size, server.visits.get())
@@ -111,6 +117,9 @@ class NotificationsTest : RealAppTest() {
         PreferencesHelper.setHidesNamesOnLockScreen(context, true)
         play(near)
         wait("The name") { radio().title() == near.name }
+        // The lock screen shows it for a moment longer than the words, so it never has a letter or a logo.
+        val picture = session().metadata!!.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)!!
+        assertTrue(picture.sameAs(StationPictures.nameless(context)))
         shell("input keyevent KEYCODE_SLEEP")
         wait("The neutral words") { radio().title() == text(R.string.media_hidden_playing) }
         assertEquals(text(R.string.media_hidden), radio().words())
@@ -144,6 +153,18 @@ class NotificationsTest : RealAppTest() {
         // One that comes late would stay for ever.
         Thread.sleep(1_000)
         assertNull(torNote())
+    }
+
+    /** The button does what it says, also after the rule was changed. */
+    @Test
+    fun theButtonOfTorFollowsTheRule() {
+        PreferencesHelper.setEmbeddedTorEnabled(context, true)
+        torRuns()
+        wait("The button") { torNote().buttons() == listOf(text(R.string.sheet_stop_tor)) }
+        rule(AppRule.TOR)
+        wait("The other button") { torNote().buttons() == listOf(text(R.string.sheet_stop_tor_and_playback)) }
+        rule(AppRule.NONE)
+        wait("The first button") { torNote().buttons() == listOf(text(R.string.sheet_stop_tor)) }
     }
 
     @Test
