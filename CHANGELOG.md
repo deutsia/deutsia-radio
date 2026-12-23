@@ -34,6 +34,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **When the library can't be opened**: You can start a new one, and the old one is kept. If only the data of the app lock is lost, you can remove the lock with the screen lock of your phone
 - **Leaving during the login**: The library stays locked, and the password is no longer in the field
 - **Old copies without encryption**: If an older copy of your library on the phone is not encrypted, the app says so when you turn encryption on or log in, and offers to delete it
+- **No stations in the list of recent apps**: If the app asks for your password when you come back, that list no longer shows a picture of your library
 - **Password questions in Settings are private**: No screenshot or picture in the list of recent apps shows them, and the fields are empty when you come back to the app
 
 ### Added

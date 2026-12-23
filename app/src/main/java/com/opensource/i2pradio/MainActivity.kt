@@ -18,6 +18,7 @@ import android.os.SystemClock
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.BackEventCompat
@@ -1048,21 +1049,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun onResume() {
         super.onResume()
 
-        // Check if authentication is required
-        val isAppLockEnabled = PreferencesHelper.isAppLockEnabled(this)
-        val requireAuthOnLaunch = PreferencesHelper.isRequireAuthOnLaunch(this)
-        val hasPassword = LibraryLock.hasPassword(this)
-        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
-        // Show authentication if:
-        // 1. Password is set AND
-        // 2. Either:
-        //    a) App lock is enabled AND require auth on launch is enabled AND not authenticated, OR
-        //    b) Database encryption is enabled AND not authenticated
-        // Note: Database encryption ALWAYS requires authentication on launch
         // A library that can't be opened is explained there too
-        val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated &&
-            (isDbEncryptionEnabled || hasPassword && isAppLockEnabled && requireAuthOnLaunch)
+        val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated && asksForLogin()
 
         if (shouldAuthenticate) {
             // The screen may have been turned before the login of its predecessor came up. One is enough.
@@ -1088,8 +1078,24 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         }
     }
 
+    /** Whether whoever comes back to the app has to log in. An encrypted library always asks. */
+    private fun asksForLogin() = LibraryLock.isEncrypted(this) ||
+        LibraryLock.hasPassword(this) && PreferencesHelper.isAppLockEnabled(this) && PreferencesHelper.isRequireAuthOnLaunch(this)
+
+    /** The list of apps in use would show the stations to somebody who can't log in. */
+    private fun hideFromRecents() {
+        val hides = asksForLogin()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hides)
+        } else if (hides) {
+            // Only while the app is left, so that the user can still take pictures of it
+            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
+    }
+
     override fun onPause() {
         super.onPause()
+        hideFromRecents()
         // The app is not left when this screen is only made anew. Asking for the password then would
         // never end on a phone that lies on its side: the login is upright, so the screen behind
         // it is turned, and made anew, right after every login.
