@@ -37,6 +37,7 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
+import com.opensource.i2pradio.playback.TrackPictures
 import com.opensource.i2pradio.recording.RecordingStorage
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -44,6 +45,7 @@ import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.LogoColors
+import com.opensource.i2pradio.ui.parts.SongArt
 import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.aboutStation
 import com.opensource.i2pradio.ui.state.Phase
@@ -331,7 +333,13 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             recording = playback.recording,
             sleepEndsAt = playback.sleepEndsAt,
             hint = hint
-        ) { size -> if (station != null) StationArt(station, size) }
+        ) { size ->
+            if (station != null) {
+                val picture by TrackPictures.current.collectAsStateWithLifecycle()
+                // For a moment the screen may already show another station than the one it belongs to.
+                SongArt(picture?.takeIf { it.stationUrl == station.streamUrl }?.bitmap, size) { StationArt(station, size) }
+            }
+        }
         val actions = PlayerActions(
             close = shell::closePlayer,
             centre = {

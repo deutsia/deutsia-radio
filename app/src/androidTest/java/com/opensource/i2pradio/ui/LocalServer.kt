@@ -1,10 +1,13 @@
 package com.opensource.i2pradio.ui
 
+import android.graphics.Bitmap
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.nio.ByteBuffer
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
@@ -73,10 +76,27 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, private v
         fun shortRadio(seconds: Int) = LocalServer {
             val out = it.getOutputStream()
             out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n".toByteArray())
-            // 128 kbit/s at 44100 Hz. A frame of zeros after the header is silent.
-            val frame = ByteArray(417)
-            byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0).copyInto(frame)
-            repeat(seconds * 44_100 / 1152) { out.write(frame) }
+            repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
+        }
+
+        /** Silent MP3 without an end that begins with an ID3 tag: a title and a picture of one colour. */
+        fun radioWithPicture(color: Int, width: Int = 300, height: Int = 300) = LocalServer {
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+            val png = ByteArrayOutputStream().also { out -> bitmap.compress(Bitmap.CompressFormat.PNG, 100, out) }.toByteArray()
+            fun frame(id: String, body: ByteArray) =
+                id.toByteArray() + ByteBuffer.allocate(4).putInt(body.size).array() + ByteArray(2) + body
+            val frames = frame("TIT2", byteArrayOf(3) + "Blue".toByteArray()) +
+                frame("APIC", byteArrayOf(3) + "image/png".toByteArray() + byteArrayOf(0, 3, 0) + png)
+            // The length of the tag has seven bits in each byte.
+            val length = ByteArray(4) { i -> (frames.size shr (7 * (3 - i)) and 0x7F).toByte() }
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n".toByteArray())
+            out.write("ID3".toByteArray() + byteArrayOf(3, 0, 0) + length + frames)
+            while (true) {
+                // A bit more than it plays in that time.
+                repeat(20) { _ -> out.write(SILENT_MP3) }
+                Thread.sleep(400)
+            }
         }
 
         /** An MP3 station that hangs up on the first listener and lets nobody in until [open]. */
@@ -101,6 +121,9 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, private v
         fun status(code: Int) = LocalServer {
             it.getOutputStream().write("HTTP/1.1 $code No\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".toByteArray())
         }
+
+        /** One frame, 128 kbit/s at 44100 Hz. Zeros after the header are silent. */
+        private val SILENT_MP3 = ByteArray(417).also { byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0).copyInto(it) }
 
         /** 8000 samples of 16 bits a second, one channel, and a length that is never reached. */
         private val WAV: ByteArray = java.nio.ByteBuffer.allocate(44).order(java.nio.ByteOrder.LITTLE_ENDIAN)

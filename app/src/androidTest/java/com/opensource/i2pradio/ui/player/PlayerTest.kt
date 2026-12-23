@@ -9,7 +9,13 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.data.ProxyType
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.geometry.Offset
+import android.graphics.Color
 import android.provider.MediaStore
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.test.captureToImage
+import com.opensource.i2pradio.ui.LocalServer
+import com.opensource.i2pradio.ui.parts.SONG_PICTURE
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -118,6 +124,25 @@ class PlayerTest : RealAppTest() {
         wait("The first one again") { shown(hasTestTag("next") and hasContentDescription("A one", substring = true)) }
         rule.onNode(hasTestTag("previous")).performClick()
         wait("The one before") { states.playback.value.station?.id == list[1].id }
+    }
+
+    /** The picture that a station sends with a song takes the place of its logo, and only while it plays. */
+    @Test
+    fun thePictureOfTheSongStandsInThePlayer() {
+        val picture = hasTestTag(SONG_PICTURE)
+        fun seen() = rule.onAllNodes(picture, useUnmergedTree = true).fetchSemanticsNodes(false).isNotEmpty()
+        LocalServer.radioWithPicture(Color.BLUE).use { radio ->
+            val station = far.copy(streamUrl = "${radio.url}/live.mp3")
+            play(station)
+            open()
+            wait("The picture") { seen() }
+            rule.waitForIdle()
+            val drawn = rule.onNode(picture, useUnmergedTree = true).captureToImage().toPixelMap()
+            assertEquals(Color.BLUE, drawn[drawn.width / 2, drawn.height / 2].toArgb())
+            // The same picture never stands with another station.
+            play(near)
+            wait("The end of the picture") { !seen() }
+        }
     }
 
     @Test
