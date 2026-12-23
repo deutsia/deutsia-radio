@@ -27,6 +27,9 @@ internal class OwnLibrary(val context: Context) {
     private val aside = File(context.noBackupFilesDir, "library_aside")
     private val lockAside = File(context.noBackupFilesDir, "lock_aside")
 
+    /** Whether the real library already got its first stations. The app does that once, and not for a library of a test. */
+    private var hadFirstStations = false
+
     fun files() = file.parentFile!!.listFiles().orEmpty().filter { it.name.startsWith(RadioDatabase.NAME) }
 
     fun begin() {
@@ -38,6 +41,8 @@ internal class OwnLibrary(val context: Context) {
         if (lock.exists()) assertTrue(lock.renameTo(lockAside))
         SETTINGS.forEach { write(it, emptyMap<String, Any>()) }
         setMarks(emptyMap<String, Any>())
+        hadFirstStations = PreferencesHelper.arePresetsInitialized(context)
+        PreferencesHelper.setPresetsInitialized(context, true)
         raw(MARKS).edit().remove("open_copies_kept").commit()
     }
 
@@ -52,6 +57,7 @@ internal class OwnLibrary(val context: Context) {
         if (lockAside.exists()) lockAside.renameTo(lock)
         SETTINGS.forEach { write(it, emptyMap<String, Any>()) }
         setMarks(if (lock.exists()) mapOf("lock_file_made" to true) else emptyMap<String, Any>())
+        PreferencesHelper.setPresetsInitialized(context, hadFirstStations)
         LibraryLock.start(context)
     }
 
