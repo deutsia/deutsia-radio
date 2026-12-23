@@ -23,9 +23,13 @@ All notable changes to deutsia radio will be documented in this file.
 - **Usual sleep timer**: The time you set in Settings is only where the timer starts. It is no longer set back when a timer ends or is changed for one evening
 - **Export**: The app says before you save that the file is not encrypted and what is not in it
 - **Licences**: About shows the licences of the app, its fonts and its libraries
+- **Lock**: The lock of the app looks like its radio. The dial unlocks it too, the password can be shown, and a wrong one stays in the field so that you can correct it
+- **Notification**: It says the same as the player: song, artist, station and route, or what is wrong. It has a heart, stops a recording, and can start Tor when a station needs it. The button stops instead of pausing. Since Android 13 the system draws its own pause sign there, which also stops
+- **Tor notification**: It says in your language how the app stands with Tor. Stopping there also keeps Tor from starting with the app. Under a Force Tor mode it says that playback stops too
 - **Short messages**: Switching them off now only hides confirmations. Errors, such as a failed export, recording or password change, are always shown
 
 ### Added
+- **Names off the lock screen**: Settings > Privacy and lock can hide stations and songs while the phone is locked, also from displays in cars and on headsets. With an encrypted library this is always on
 - **Scheduled recordings**: Record a station once or every week without listening. Open "Schedule" in the menu of a station, in the record sheet or under Settings > Recordings. The app says when the next one starts, how it connects, what Android still has to allow, what runs at the same time, and how the last one went. A recording waits for Tor or your proxy and never connects without them. With an encrypted library the app tells you what is stored outside of it for this
 - **Song pictures**: Settings > Privacy and lock has a switch for pictures that a station sends with a song. It is off at first, because the station then sees that you listen and when. The picture takes the route of the station
 
@@ -39,7 +43,8 @@ All notable changes to deutsia radio will be documented in this file.
 - **Blocked stations**: The previous station no longer keeps playing under the name of a station that was blocked or whose playlist could not be loaded
 - **Station editor**: Tor stations are no longer saved with I2P's port 4444, and a custom proxy needs a host and a valid port. Rotating the screen no longer hides the proxy fields or loses a Tor address
 - **Force Tor covers searches, station logos and server lookups**: With a Force Tor mode on and the Tor integration switched off, streams were blocked but Browse still connected directly. Everything is blocked now. The Tor sheet says so and links to the rule in Settings, and Browse loads again by itself once Tor connects
-- **Logos of Tor and I2P stations**: They load through Tor or not at all, also when the logo is on an ordinary website. They used to load directly and could reveal which hidden services are in your library. Android Auto gets no remote logo for these stations. Stations with their own custom proxy still load ordinary logos directly; use Force custom proxy to cover them
+- **Logos of Tor and I2P stations**: They load through Tor or not at all, also when the logo is on an ordinary website. They used to load directly and could reveal which hidden services are in your library. Stations with their own custom proxy still load ordinary logos directly; use Force custom proxy to cover them
+- **Android Auto**: The app now loads every picture itself. The car app used to get the address of logos of ordinary stations and of stations with their own proxy, and loaded them directly. Every station has its own connection, so a Tor station can never go on over the route of the next one. Choosing a rule for the whole app, or taking back the consent for Tor and I2P stations, ends playback in the car at once. An encrypted library that is locked shows empty lists instead of an error. The car says when a station needs Tor. The order is that of your library
 - **Tor status from other apps**: A status message from another app can no longer send Tor traffic to a different server. The app only uses a Tor port on this device, after checking that it answers
 - **InviZible**: It is found on Android 11 and later. The app uses a Tor proxy that already runs, and opens InviZible only after you tap Connect
 - **Crash on Android 12+**: The app no longer crashes when it is started in the background with Tor auto-start on
