@@ -139,7 +139,7 @@ fun Tuner(stops: List<Stop>, chosen: String?, onRest: (String?) -> Unit, onList:
         val anchor = with(density) { NAME.toPx() }
         val gap = with(density) { GAP.toPx() }
         // Left of the button that opens the list.
-        val room = with(density) { (maxWidth - NAME - 80.dp).roundToPx() }
+        val room = with(density) { (maxWidth - NAME - 80.dp).roundToPx() }.coerceAtLeast(0)
         val measurer = rememberTextMeasurer(16)
         // Only a new name composes this again, not every step of the finger.
         val first by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }

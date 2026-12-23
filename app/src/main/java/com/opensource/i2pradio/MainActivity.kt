@@ -101,6 +101,7 @@ import com.opensource.i2pradio.ui.schedule.ScheduleSheets
 import com.opensource.i2pradio.ui.schedule.dayAt
 import com.opensource.i2pradio.ui.settings.SettingsShell
 import com.opensource.i2pradio.ui.shell.Dock
+import com.opensource.i2pradio.ui.shell.PlacesColumn
 import com.opensource.i2pradio.ui.shell.MiniActions
 import com.opensource.i2pradio.ui.shell.MiniPlayerBar
 import com.opensource.i2pradio.ui.shell.Place
@@ -764,6 +765,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         frame.pane?.let { pane ->
             val width = (pane.value * resources.displayMetrics.density).roundToInt()
             findViewById<View>(R.id.besidePane).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = width }
+            findViewById<PlacesColumn>(R.id.placesColumn).leastWidth = (ShellFrame.LEAST_PLACE.value * resources.displayMetrics.density).roundToInt()
             player.layoutParams = FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END)
             player.visibility = View.VISIBLE
             playerComposed = true

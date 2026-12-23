@@ -3,6 +3,8 @@ package com.opensource.i2pradio.ui.browse
 import com.opensource.i2pradio.net.ProxySettings
 import android.app.Application
 import android.graphics.Bitmap
+import android.view.View
+import android.view.ViewGroup
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.platform.ComposeView
@@ -27,6 +29,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.opensource.i2pradio.R
@@ -209,6 +212,25 @@ class BrowseTest : RealAppTest() {
         back()
         gone(R.string.find_in_library)
         assertFalse(model.choice.searching)
+    }
+
+    /** A window that changes its size, or a very narrow one, leaves less than the edges of the tuner need. */
+    @Test
+    fun theTunerSurvivesAMomentWithoutRoom() {
+        main { model.tunerOpen = true }
+        browse()
+        sees("Jazz 0")
+        rule.onNodeWithTag("tuner").assertExists()
+        val density = screenValue { it.resources.displayMetrics.density }
+        fun wide(width: Int) = screen.onActivity { it.findViewById<View>(R.id.besidePane).updateLayoutParams { this.width = width } }
+        for (dp in listOf(220, 140, 60, 20)) {
+            wide((dp * density).toInt())
+            wait("A width of $dp") { screenValue { it.findViewById<View>(R.id.viewPager).width } == (dp * density).toInt() }
+            rule.waitForIdle()
+        }
+        wide(ViewGroup.LayoutParams.MATCH_PARENT)
+        sees("Jazz 0")
+        rule.onNodeWithTag("tuner").assertExists()
     }
 
     @Test

@@ -46,6 +46,7 @@ class ShellFrameTest {
     @Test
     fun theListNeverGetsLessThanAPhone() {
         for (width in 600..1600) for (height in listOf(336, 700)) frame(width, height).run { assertTrue("$this", place >= 360.dp) }
+        assertTrue(ShellFrame.LEAST_PLACE < 360.dp)
     }
 
     @Test

@@ -23,6 +23,7 @@ import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
+import kotlin.random.Random
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -112,6 +113,44 @@ class WideScreensTest : RealAppTest() {
         }
         atTheEnd(0)
         wait("The places again") { shown(isSelectable() and hasText(text(R.string.tab_browse))) }
+        assertEquals(Phase.PLAYING, states.playback.value.phase)
+    }
+
+    /** The pane is made for a wide window, and can be measured in a narrow one before the activity is made anew. */
+    @Test
+    fun thePlacesAreNotPressedTogetherByThePane() {
+        window(1280, 800)
+        wait("The pane") { seen(R.id.player) && shown(dial) }
+        val least = screenValue { (320 * it.resources.displayMetrics.density).toInt() }
+        assertTrue(screenValue { it.findViewById<View>(R.id.placesColumn).width } > least)
+        fun wide(width: Int) = screen.onActivity { it.findViewById<View>(R.id.besidePane).updateLayoutParams { this.width = width } }
+        for (width in listOf(0, 300)) {
+            wide(width)
+            wait("A width of $width") { screenValue { it.findViewById<View>(R.id.besidePane).width } == width }
+            rule.waitForIdle()
+            assertEquals(least, screenValue { it.findViewById<View>(R.id.placesColumn).width })
+            assertEquals(least, screenValue { it.findViewById<View>(R.id.viewPager).width })
+        }
+        wide(ViewGroup.LayoutParams.MATCH_PARENT)
+        wait("The whole width") { screenValue { it.findViewById<View>(R.id.placesColumn).width } > least }
+    }
+
+    /** As fast as they come, so that one begins before the last has ended. */
+    @Test
+    fun theRadioPlaysOnThroughManyQuickChanges() {
+        window(360, 800)
+        play(near)
+        link(MainActivity.TAB_NOW_PLAYING)
+        wait("The player") { shown(dial) && playerShown() }
+        val sizes = listOf(360 to 800, 800 to 360, 1280 to 800, 800 to 1280, 900 to 1200, 1000 to 1200, 700 to 1200)
+        val chance = Random(7)
+        repeat(40) {
+            sizes.random(chance).let { (width, height) -> size.set(width, height) }
+            Thread.sleep(listOf(20L, 100, 300, 500).random(chance))
+        }
+        window(360, 800)
+        // A pane that goes away does not leave the player open.
+        wait("The places") { !playerShown() && !shown(dial) && places() == 1 }
         assertEquals(Phase.PLAYING, states.playback.value.phase)
     }
 

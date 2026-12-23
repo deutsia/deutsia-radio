@@ -20,7 +20,8 @@
             android:layout_height="match_parent"
             android:visibility="gone" />
 
-        <LinearLayout
+        <com.opensource.i2pradio.ui.shell.PlacesColumn
+            android:id="@+id/placesColumn"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -83,7 +84,7 @@
 
             </FrameLayout>
 
-        </LinearLayout>
+        </com.opensource.i2pradio.ui.shell.PlacesColumn>
 
     </LinearLayout>
 

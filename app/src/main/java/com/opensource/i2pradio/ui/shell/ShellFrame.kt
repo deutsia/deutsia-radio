@@ -42,6 +42,9 @@ data class ShellFrame(val width: Dp, val height: Dp, private val fontScale: Floa
     companion object {
         val RAIL = 96.dp
 
+        /** Beside a pane there is always more, see ShellFrameTest. Less is a window that is just changing its size. */
+        val LEAST_PLACE = 320.dp
+
         fun of(configuration: Configuration) =
             ShellFrame(configuration.screenWidthDp.dp, configuration.screenHeightDp.dp, configuration.fontScale)
 
