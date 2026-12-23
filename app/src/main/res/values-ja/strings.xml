@@ -93,13 +93,9 @@
     <string name="button_import">インポート</string>
     <string name="button_export">エクスポート</string>
     <string name="button_open">開く</string>
-    <string name="button_configure">設定</string>
     <string name="button_apply">適用</string>
     <string name="button_reset">リセット</string>
     <string name="button_change">変更</string>
-    <string name="button_start">開始</string>
-    <string name="button_test_connection">接続をテスト</string>
-    <string name="hint_test_connection_disclaimer">注：テストはプロキシ経由でhttpbin.orgに接続します</string>
     <string name="button_clear">クリア</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Torネットワーク</string>
-    <string name="settings_enable_tor">Torを有効化（InviZible Pro経由）</string>
-    <string name="settings_enable_tor_description">Torネットワーク経由で接続</string>
-    <string name="settings_tor_disconnected">切断</string>
-    <string name="settings_tor_not_running">Torが実行されていません</string>
-    <string name="settings_force_tor">すべてにTorを強制</string>
-    <string name="settings_force_tor_description">すべてのストリームをTor経由でルーティング。Torなしでは接続しません。</string>
-    <string name="settings_force_tor_except_i2p">I2P以外にTorを強制</string>
-    <string name="settings_force_tor_except_i2p_description">clearnetをTor経由でルーティング、I2PストリームはI2Pプロキシに直接接続。</string>
-    <string name="settings_tor_info">InviZible Proが必要です（Play StoreまたはF-Droidから無料）。画面上部の行をタップすると、Tor を開始または停止できます。\n\n強制モードは、Torが利用できない場合に接続をブロックします。</string>
-    <string name="settings_tor_privacy_notice">プライバシー：Tor強制が無効の場合、clearnetステーションと画像はインターネットに直接接続されます。録音はストリームと同じ接続を使用します。</string>
 
     
-    <string name="settings_custom_proxy">カスタムプロキシ</string>
-    <string name="settings_enable_custom_proxy">カスタムプロキシを有効化</string>
-    <string name="settings_enable_custom_proxy_description">接続にカスタムプロキシを使用</string>
-    <string name="settings_configure_proxy">グローバルプロキシを設定</string>
-    <string name="settings_configure_proxy_description">カスタムプロキシ設定をセットアップ</string>
-    <string name="settings_force_custom_proxy">カスタムプロキシを強制</string>
-    <string name="settings_force_custom_proxy_description">すべてのトラフィックをカスタムプロキシ経由でルーティング。プロキシなしでは接続しません。</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2Pステーション以外にカスタムプロキシを強制</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">すべてのclearnetトラフィックをカスタムプロキシ経由でルーティングしますが、TorとI2Pステーションがネイティブプロキシを使用することを許可します。</string>
-    <string name="settings_custom_proxy_privacy_notice">プライバシー：カスタムプロキシ強制が無効の場合、clearnetステーションと画像はインターネットに直接接続されます。録音はストリームと同じ接続を使用します。</string>
 
     
-    <string name="settings_bandwidth_usage">帯域幅使用量</string>
-    <string name="settings_total_usage">合計使用量（累計）</string>
-    <string name="settings_session_usage">セッション使用量</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">再生</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">リーク警告</string>
 
     
-    <string name="tor_status_leak_warning_description">強制Torモードが有効ですが接続されていません。プライバシーが危険にさらされている可能性があります。</string>
 
     <string name="tor_status_connecting_message">Torに接続中...</string>
     <string name="tor_status_connected_message">Tor経由で接続済み</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">ジャンル</string>
     <string name="hint_proxy_host">プロキシホスト</string>
-    <string name="hint_proxy_port">プロキシポート</string>
     <string name="hint_protocol">プロトコル</string>
     <string name="hint_username_optional">ユーザー名（オプション）</string>
     <string name="hint_password_optional">パスワード（オプション）</string>
     <string name="hint_auth_method">認証方法</string>
     <string name="hint_connection_timeout">接続タイムアウト（秒）</string>
-    <string name="hint_username_optional_caps">ユーザー名（オプション）</string>
-    <string name="hint_password_optional_caps">パスワード（オプション）</string>
-    <string name="hint_auth_type">認証タイプ</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">なし</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">セッション帯域幅をリセットしました</string>
     <string name="toast_custom_proxy_saved">カスタムプロキシ設定を保存しました</string>
-    <string name="toast_custom_proxy_cleared">カスタムプロキシ設定をクリアしました</string>
     <string name="toast_address_copied">アドレスをクリップボードにコピーしました</string>
     <string name="toast_metadata_copied">曲情報をクリップボードにコピーしました</string>
     <string name="toast_using_default_directory">デフォルトディレクトリを使用しています</string>
 
     
-    <string name="custom_proxy_status_connected">接続済み</string>
-    <string name="custom_proxy_status_configured">プロキシ設定済み</string>
-    <string name="custom_proxy_status_not_configured">未設定</string>
-    <string name="custom_proxy_status_no_proxy">プロキシが設定されていません</string>
-    <string name="custom_proxy_status_leak_warning">リーク警告</string>
-    <string name="custom_proxy_status_leak_detail">強制が有効ですが設定されていません</string>
 
     
     <string name="tor_channel_name">Tor接続</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Torを停止</string>
 
     
-    <string name="error_unknown">不明なエラー</string>
     <string name="folder_custom">カスタムフォルダ</string>
 
     
     <string name="default_genre_other">その他</string>
-    <string name="default_proxy_none">なし</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">Play StoreまたはF-DroidからInviZible Proをインストールしてください</string>
 
     
-    <string name="settings_tor_disconnected_status">切断されました</string>
-    <string name="settings_tor_not_running_detail">Torは実行されていません</string>
-    <string name="button_start_tor">開始</string>
-    <string name="settings_tor_connecting_status">接続中...</string>
-    <string name="settings_tor_establishing_connection">Tor接続を確立中</string>
-    <string name="button_starting">開始中...</string>
-    <string name="settings_tor_connected_status">接続されました</string>
-    <string name="settings_tor_socks_port">SOCKSポート: %d</string>
-    <string name="button_stop_tor">停止</string>
-    <string name="settings_tor_connection_failed">接続に失敗しました</string>
-    <string name="settings_tor_invizible_required_status">InviZible Proが必要です</string>
-    <string name="settings_tor_install_invizible_message">Torを使用するにはInviZible Proをインストールしてください</string>
-    <string name="button_install_invizible_caps">InviZible Proをインストール</string>
-    <string name="settings_tor_force_warning">接続に失敗しました</string>
-    <string name="settings_tor_force_warning_detail">強制Torが有効ですが、接続されていません</string>
-    <string name="button_retry">再試行</string>
     <string name="settings_recording_directory_default_label">デフォルト (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Torが接続されていません！Torが接続されるまでストリームは失敗します。</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Torが接続されていません！Torが接続されるまで非I2Pストリームは失敗します。</string>
     <string name="button_off">オフ</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">カスタムプロキシが設定されていません</string>
-    <string name="custom_proxy_configured_description">カスタムプロキシが設定されています。タップして詳細を表示します。</string>
-    <string name="custom_proxy_not_configured_description">カスタムプロキシが設定されていません。タップして設定します。</string>
-    <string name="custom_proxy_privacy_warning_description">強制カスタムプロキシが有効ですが、設定されていません。プライバシーが危険にさらされる可能性があります。</string>
 
     
-    <string name="dialog_configure_global_proxy">グローバルカスタムプロキシを設定</string>
-    <string name="validation_enter_proxy_host">❌ プロキシホストを入力してください</string>
-    <string name="testing_connection">接続をテスト中...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">複数回の試行後に接続に失敗しました</string>
     <string name="error_tor_not_connected">Torが接続されていません。このストリームを再生するにはTorを有効にしてください。</string>
     <string name="error_i2p_not_connected">I2Pが実行されていません。このストリームを再生するにはI2P（例：InviZible Pro）を起動してください。</string>
-    <string name="error_tor_required_for_clearnet">Torが接続されていません。Tor強制モードではクリアネットストリームにTorが必要です。</string>
     <string name="error_custom_proxy_not_configured">カスタムプロキシが設定されていません。設定で構成してください。</string>
     <string name="error_station_proxy_invalid">この局のプロキシには有効なホストまたはポートがありません。再生するには局を編集してください。</string>
     <string name="notification_station_proxy_invalid">局のプロキシが設定されていません</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">プレイリストを読み取れません</string>
 
     
-    <string name="cd_custom_proxy_status">カスタムプロキシの状態</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_tor_status">Tor ステータス</string>
-    <string name="cd_bandwidth_icon">帯域幅アイコン</string>
     <string name="cd_add_to_library">ライブラリに追加</string>
     <string name="cd_stop">停止</string>
     <string name="button_add">追加</string>
-    <string name="custom_proxy_status_proxy_required">プロキシが必要</string>
-    <string name="custom_proxy_status_proxy_required_description">プロキシが設定されるまでストリームはブロックされます。タップして設定してください。</string>
-    <string name="custom_proxy_status_proxy_required_detail">設定されるまでストリームはブロック</string>
     <string name="failed_to_fetch_stations">サーバーから%sステーションの取得に失敗しました</string>
     <string name="notification_i2p_not_connected">I2Pが実行されていません - ストリームがブロックされました</string>
     <string name="now_playing_connecting">接続中…</string>
     <string name="settings_color_classic">クラシック</string>
     <string name="settings_color_classic_default">クラシック（デフォルト）</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4はリモートDNS解決をサポートしていません。DNSクエリがローカルで解決される可能性があり、アクセスするドメインがISPに明らかになる可能性があります。より良いプライバシーのためにSOCKS5の使用を検討してください。</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">カスタム</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Android Auto サポート</string>
     <string name="settings_android_auto_description">Google の Android Auto アプリにステーションを公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
     <string name="settings_android_auto_info">有効にすると、プロキシされていないステーションのみが Android Auto に表示されます。プロキシされたステーション (Tor、I2P など) は、プライバシー保護のためデフォルトで Android Auto から非表示になります。</string>
-    <string name="settings_android_auto_blocked_force_proxy">強制プロキシ設定 (Tor を強制、I2P 以外に Tor を強制、またはカスタムプロキシを強制) が有効になっているため、Android Auto は無効になっています。Android Auto からの再生は、これらのプロキシを経由しない別のオーディオパイプラインを使用するため、有効にするとそれらをバイパスすることになります。Android Auto を有効にするには、強制プロキシをオフにしてください。</string>
     <string name="android_auto_warning_title">Android Auto を有効にしますか？</string>
     <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットのステーションが Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシのステーションはデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• Tor を強制またはカスタムプロキシを強制をオンにした場合、再度オフにするまで Android Auto は自動的に無効になります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
     <string name="android_auto_warning_enable">Android Auto を有効にする</string>

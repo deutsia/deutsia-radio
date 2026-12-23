@@ -93,13 +93,9 @@
     <string name="button_import">가져오기</string>
     <string name="button_export">내보내기</string>
     <string name="button_open">열기</string>
-    <string name="button_configure">구성</string>
     <string name="button_apply">적용</string>
     <string name="button_reset">재설정</string>
     <string name="button_change">변경</string>
-    <string name="button_start">시작</string>
-    <string name="button_test_connection">연결 테스트</string>
-    <string name="hint_test_connection_disclaimer">참고: 테스트 시 프록시를 통해 httpbin.org에 연결됩니다</string>
     <string name="button_clear">지우기</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor 네트워크</string>
-    <string name="settings_enable_tor">Tor 활성화 (InviZible Pro 사용)</string>
-    <string name="settings_enable_tor_description">Tor 네트워크를 통해 연결</string>
-    <string name="settings_tor_disconnected">연결 끊김</string>
-    <string name="settings_tor_not_running">Tor가 실행되지 않음</string>
-    <string name="settings_force_tor">모든 것에 Tor 강제</string>
-    <string name="settings_force_tor_description">모든 스트림을 Tor를 통해 라우팅. Tor 없이는 연결되지 않습니다.</string>
-    <string name="settings_force_tor_except_i2p">I2P 제외하고 Tor 강제</string>
-    <string name="settings_force_tor_except_i2p_description">클리어넷을 Tor를 통해 라우팅하고, I2P 스트림은 I2P 프록시로 직접 연결.</string>
-    <string name="settings_tor_info">InviZible Pro 필요 (Play Store 또는 F-Droid에서 무료). 화면 위쪽의 줄을 탭하면 Tor를 시작하거나 중지할 수 있습니다.\n\n강제 모드는 Tor를 사용할 수 없을 때 연결을 차단합니다.</string>
-    <string name="settings_tor_privacy_notice">개인정보: Tor 강제가 활성화되지 않으면 클리어넷 방송국 및 이미지가 인터넷에 직접 연결됩니다. 녹음은 스트림과 동일한 연결을 사용합니다.</string>
 
     
-    <string name="settings_custom_proxy">사용자 지정 프록시</string>
-    <string name="settings_enable_custom_proxy">사용자 지정 프록시 활성화</string>
-    <string name="settings_enable_custom_proxy_description">연결에 사용자 지정 프록시 사용</string>
-    <string name="settings_configure_proxy">전역 프록시 구성</string>
-    <string name="settings_configure_proxy_description">사용자 지정 프록시 설정 구성</string>
-    <string name="settings_force_custom_proxy">사용자 지정 프록시 강제</string>
-    <string name="settings_force_custom_proxy_description">모든 트래픽을 사용자 지정 프록시를 통해 라우팅. 프록시 없이는 연결되지 않습니다.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2P 방송국 제외 사용자 지정 프록시 강제</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">모든 클리어넷 트래픽을 사용자 지정 프록시를 통해 라우팅하지만, Tor 및 I2P 방송국은 네이티브 프록시를 사용하도록 허용.</string>
-    <string name="settings_custom_proxy_privacy_notice">개인정보: 사용자 지정 프록시 강제가 활성화되지 않으면 클리어넷 방송국 및 이미지가 인터넷에 직접 연결됩니다. 녹음은 스트림과 동일한 연결을 사용합니다.</string>
 
     
-    <string name="settings_bandwidth_usage">대역폭 사용량</string>
-    <string name="settings_total_usage">총 사용량 (수명)</string>
-    <string name="settings_session_usage">세션 사용량</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">재생</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">누출 경고</string>
 
     
-    <string name="tor_status_leak_warning_description">강제 Tor 모드가 활성화되었지만 연결되지 않았습니다. 개인정보가 위험할 수 있습니다.</string>
 
     <string name="tor_status_connecting_message">Tor에 연결 중...</string>
     <string name="tor_status_connected_message">Tor를 통해 연결됨</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">장르</string>
     <string name="hint_proxy_host">프록시 호스트</string>
-    <string name="hint_proxy_port">프록시 포트</string>
     <string name="hint_protocol">프로토콜</string>
     <string name="hint_username_optional">사용자 이름 (선택사항)</string>
     <string name="hint_password_optional">비밀번호 (선택사항)</string>
     <string name="hint_auth_method">인증 방법</string>
     <string name="hint_connection_timeout">연결 시간 초과 (초)</string>
-    <string name="hint_username_optional_caps">사용자 이름 (선택사항)</string>
-    <string name="hint_password_optional_caps">비밀번호 (선택사항)</string>
-    <string name="hint_auth_type">인증 유형</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">없음</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">세션 대역폭 재설정됨</string>
     <string name="toast_custom_proxy_saved">사용자 지정 프록시 설정 저장됨</string>
-    <string name="toast_custom_proxy_cleared">사용자 지정 프록시 설정 지워짐</string>
     <string name="toast_address_copied">주소가 클립보드에 복사됨</string>
     <string name="toast_metadata_copied">노래 정보가 클립보드에 복사됨</string>
     <string name="toast_using_default_directory">기본 디렉토리 사용 중</string>
 
     
-    <string name="custom_proxy_status_connected">연결됨</string>
-    <string name="custom_proxy_status_configured">프록시 구성됨</string>
-    <string name="custom_proxy_status_not_configured">구성되지 않음</string>
-    <string name="custom_proxy_status_no_proxy">프록시 설정 안 됨</string>
-    <string name="custom_proxy_status_leak_warning">유출 경고</string>
-    <string name="custom_proxy_status_leak_detail">강제 활성화되었으나 구성되지 않음</string>
 
     
     <string name="tor_channel_name">Tor 연결</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Tor 중지</string>
 
     
-    <string name="error_unknown">알 수 없는 오류</string>
     <string name="folder_custom">사용자 지정 폴더</string>
 
     
     <string name="default_genre_other">기타</string>
-    <string name="default_proxy_none">없음</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">기본</string>
     <string name="default_auth_digest">다이제스트</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">Play Store 또는 F-Droid에서 InviZible Pro를 설치하세요</string>
 
     
-    <string name="settings_tor_disconnected_status">연결 끊김</string>
-    <string name="settings_tor_not_running_detail">Tor가 실행 중이 아닙니다</string>
-    <string name="button_start_tor">시작</string>
-    <string name="settings_tor_connecting_status">연결 중...</string>
-    <string name="settings_tor_establishing_connection">Tor 연결 설정 중</string>
-    <string name="button_starting">시작 중...</string>
-    <string name="settings_tor_connected_status">연결됨</string>
-    <string name="settings_tor_socks_port">SOCKS 포트: %d</string>
-    <string name="button_stop_tor">중지</string>
-    <string name="settings_tor_connection_failed">연결 실패</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro 필요</string>
-    <string name="settings_tor_install_invizible_message">Tor를 사용하려면 InviZible Pro를 설치하세요</string>
-    <string name="button_install_invizible_caps">InviZible Pro 설치</string>
-    <string name="settings_tor_force_warning">연결 실패</string>
-    <string name="settings_tor_force_warning_detail">강제 Tor가 활성화되었지만 연결되지 않음</string>
-    <string name="button_retry">재시도</string>
     <string name="settings_recording_directory_default_label">기본값 (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor가 연결되지 않았습니다! Tor가 연결될 때까지 스트림이 실패합니다.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor가 연결되지 않았습니다! Tor가 연결될 때까지 비-I2P 스트림이 실패합니다.</string>
     <string name="button_off">끄기</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">사용자 지정 프록시가 구성되지 않음</string>
-    <string name="custom_proxy_configured_description">사용자 지정 프록시가 구성되었습니다. 탭하여 세부 정보를 확인하세요.</string>
-    <string name="custom_proxy_not_configured_description">사용자 지정 프록시가 구성되지 않았습니다. 탭하여 구성하세요.</string>
-    <string name="custom_proxy_privacy_warning_description">강제 사용자 지정 프록시가 활성화되었지만 구성되지 않았습니다. 개인정보가 위험할 수 있습니다.</string>
 
     
-    <string name="dialog_configure_global_proxy">전역 사용자 지정 프록시 구성</string>
-    <string name="validation_enter_proxy_host">❌ 프록시 호스트를 입력하세요</string>
-    <string name="testing_connection">연결 테스트 중...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">여러 번 시도 후 연결에 실패했습니다</string>
     <string name="error_tor_not_connected">Tor가 연결되지 않았습니다. 이 스트림을 재생하려면 Tor를 활성화하세요.</string>
     <string name="error_i2p_not_connected">I2P가 실행되지 않습니다. 이 스트림을 재생하려면 I2P(예: InviZible Pro)를 시작하세요.</string>
-    <string name="error_tor_required_for_clearnet">Tor가 연결되지 않았습니다. Tor 강제 모드에서는 클리어넷 스트림에 Tor가 필요합니다.</string>
     <string name="error_custom_proxy_not_configured">사용자 지정 프록시가 구성되지 않았습니다. 설정에서 구성하세요.</string>
     <string name="error_station_proxy_invalid">이 방송국의 프록시에 유효한 호스트 또는 포트가 없습니다. 재생하려면 방송국을 편집하세요.</string>
     <string name="notification_station_proxy_invalid">방송국 프록시가 구성되지 않음</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">재생목록을 읽을 수 없음</string>
 
     
-    <string name="cd_custom_proxy_status">사용자 정의 프록시 상태</string>
     <string name="cd_volume">볼륨</string>
-    <string name="cd_tor_status">Tor 상태</string>
-    <string name="cd_bandwidth_icon">대역폭 아이콘</string>
     <string name="cd_add_to_library">라이브러리에 추가</string>
     <string name="cd_stop">중지</string>
     <string name="button_add">추가</string>
-    <string name="custom_proxy_status_proxy_required">프록시 필요</string>
-    <string name="custom_proxy_status_proxy_required_description">프록시가 구성될 때까지 스트림이 차단됩니다. 탭하여 구성하세요.</string>
-    <string name="custom_proxy_status_proxy_required_detail">구성될 때까지 스트림 차단됨</string>
     <string name="failed_to_fetch_stations">서버에서 %s 방송국을 가져오지 못했습니다</string>
     <string name="notification_i2p_not_connected">I2P가 실행되고 있지 않음 - 스트림 차단됨</string>
     <string name="now_playing_connecting">연결 중…</string>
     <string name="settings_color_classic">클래식</string>
     <string name="settings_color_classic_default">클래식 (기본값)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4는 원격 DNS 확인을 지원하지 않습니다. DNS 쿼리가 로컬로 확인될 수 있으며, 이는 액세스하는 도메인을 ISP에 노출할 수 있습니다. 더 나은 프라이버시를 위해 SOCKS5 사용을 고려하세요.</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">사용자 정의</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Android Auto 지원</string>
     <string name="settings_android_auto_description">Google의 Android Auto 앱에 방송국을 노출하여 차량 헤드 유닛에서 재생할 수 있도록 합니다. 기본값은 꺼짐입니다.</string>
     <string name="settings_android_auto_info">활성화되면 프록시되지 않은 방송국만 Android Auto에 표시됩니다. 프록시된 방송국(Tor, I2P 등)은 프라이버시를 위해 기본적으로 Android Auto에서 숨겨집니다.</string>
-    <string name="settings_android_auto_blocked_force_proxy">강제 프록시 설정(Tor 강제, I2P 제외 Tor 강제 또는 사용자 지정 프록시 강제)이 활성화되어 있기 때문에 Android Auto가 비활성화되었습니다. Android Auto에서의 재생은 해당 프록시를 거치지 않는 별도의 오디오 파이프라인을 사용하므로 활성화하면 이를 우회하게 됩니다. Android Auto를 활성화하려면 강제 프록시를 끄세요.</string>
     <string name="android_auto_warning_title">Android Auto를 활성화하시겠습니까?</string>
     <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• Tor 강제 또는 사용자 지정 프록시 강제를 켜면 다시 끌 때까지 Android Auto가 자동으로 비활성화됩니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
     <string name="android_auto_warning_enable">Android Auto 활성화</string>

@@ -93,13 +93,9 @@
     <string name="button_import">İçe Aktar</string>
     <string name="button_export">Dışa Aktar</string>
     <string name="button_open">Aç</string>
-    <string name="button_configure">Yapılandır</string>
     <string name="button_apply">Uygula</string>
     <string name="button_reset">Sıfırla</string>
     <string name="button_change">Değiştir</string>
-    <string name="button_start">Başlat</string>
-    <string name="button_test_connection">Bağlantıyı Test Et</string>
-    <string name="hint_test_connection_disclaimer">Not: Test, vekil sunucunuz üzerinden httpbin.org\'a bağlanacak</string>
     <string name="button_clear">Temizle</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor Ağı</string>
-    <string name="settings_enable_tor">Tor\'u Etkinleştir (InviZible Pro üzerinden)</string>
-    <string name="settings_enable_tor_description">Tor ağı üzerinden bağlan</string>
-    <string name="settings_tor_disconnected">Bağlı Değil</string>
-    <string name="settings_tor_not_running">Tor çalışmıyor</string>
-    <string name="settings_force_tor">Her Şey için Tor Zorla</string>
-    <string name="settings_force_tor_description">Tüm yayınları Tor üzerinden yönlendir. Tor olmadan bağlanmaz.</string>
-    <string name="settings_force_tor_except_i2p">I2P Hariç Tor Zorla</string>
-    <string name="settings_force_tor_except_i2p_description">Clearnet\'i Tor üzerinden yönlendir, I2P yayınlarını doğrudan I2P vekil sunucusuna bağla.</string>
-    <string name="settings_tor_info">InviZible Pro gerektirir (Play Store veya F-Droid\'den ücretsiz). Tor\'u başlatmak veya durdurmak için ekranın üstündeki satıra dokunun.\n\nZorlama modları Tor kullanılamadığında bağlantıları engeller.</string>
-    <string name="settings_tor_privacy_notice">Gizlilik: Tor Zorla etkinleştirilmeden, clearnet istasyonları ve görseller doğrudan internete bağlanır. Kayıtlar, yayınla aynı bağlantıyı kullanır.</string>
 
     
-    <string name="settings_custom_proxy">Özel Vekil Sunucu</string>
-    <string name="settings_enable_custom_proxy">Özel Vekil Sunucuyu Etkinleştir</string>
-    <string name="settings_enable_custom_proxy_description">Bağlantılar için özel vekil sunucu kullan</string>
-    <string name="settings_configure_proxy">Global Vekil Sunucuyu Yapılandır</string>
-    <string name="settings_configure_proxy_description">Özel vekil sunucu ayarlarınızı yapın</string>
-    <string name="settings_force_custom_proxy">Özel Vekil Sunucu Zorla</string>
-    <string name="settings_force_custom_proxy_description">Tüm trafiği özel vekil sunucu üzerinden yönlendir. Vekil sunucu olmadan bağlanmaz.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2P İstasyonları Hariç Özel Vekil Sunucu Zorla</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Tüm clearnet trafiğini özel vekil sunucu üzerinden yönlendir, ancak Tor ve I2P istasyonlarının yerel vekil sunucularını kullanmasına izin ver.</string>
-    <string name="settings_custom_proxy_privacy_notice">Gizlilik: Özel Vekil Sunucu Zorla etkinleştirilmeden, clearnet istasyonları ve görseller doğrudan internete bağlanır. Kayıtlar, yayınla aynı bağlantıyı kullanır.</string>
 
     
-    <string name="settings_bandwidth_usage">Bant Genişliği Kullanımı</string>
-    <string name="settings_total_usage">Toplam Kullanım (Ömür Boyu)</string>
-    <string name="settings_session_usage">Oturum Kullanımı</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">Oynatma</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">Sızıntı Uyarısı</string>
 
     
-    <string name="tor_status_leak_warning_description">Zorunlu Tor modu etkin ancak bağlı değil. Gizlilik tehlikeye girebilir.</string>
 
     <string name="tor_status_connecting_message">Tor\'a bağlanıyor...</string>
     <string name="tor_status_connected_message">Tor üzerinden bağlandı</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">Tür</string>
     <string name="hint_proxy_host">Vekil Sunucu Hostu</string>
-    <string name="hint_proxy_port">Vekil Sunucu Portu</string>
     <string name="hint_protocol">Protokol</string>
     <string name="hint_username_optional">Kullanıcı adı (isteğe bağlı)</string>
     <string name="hint_password_optional">Şifre (isteğe bağlı)</string>
     <string name="hint_auth_method">Kimlik Doğrulama Yöntemi</string>
     <string name="hint_connection_timeout">Bağlantı Zaman Aşımı (saniye)</string>
-    <string name="hint_username_optional_caps">Kullanıcı Adı (İsteğe Bağlı)</string>
-    <string name="hint_password_optional_caps">Şifre (İsteğe Bağlı)</string>
-    <string name="hint_auth_type">Kimlik Doğrulama Türü</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Yok</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">Oturum bant genişliği sıfırlandı</string>
     <string name="toast_custom_proxy_saved">Özel vekil sunucu ayarları kaydedildi</string>
-    <string name="toast_custom_proxy_cleared">Özel vekil sunucu ayarları temizlendi</string>
     <string name="toast_address_copied">Adres panoya kopyalandı</string>
     <string name="toast_metadata_copied">Şarkı bilgisi panoya kopyalandı</string>
     <string name="toast_using_default_directory">Varsayılan dizin kullanılıyor</string>
 
     
-    <string name="custom_proxy_status_connected">Bağlandı</string>
-    <string name="custom_proxy_status_configured">Vekil sunucu yapılandırıldı</string>
-    <string name="custom_proxy_status_not_configured">Yapılandırılmadı</string>
-    <string name="custom_proxy_status_no_proxy">Vekil sunucu ayarlanmadı</string>
-    <string name="custom_proxy_status_leak_warning">Sızıntı Uyarısı</string>
-    <string name="custom_proxy_status_leak_detail">Zorlama etkin ancak yapılandırılmamış</string>
 
     
     <string name="tor_channel_name">Tor Bağlantısı</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Tor\'u Durdur</string>
 
     
-    <string name="error_unknown">Bilinmeyen hata</string>
     <string name="folder_custom">Özel klasör</string>
 
     
     <string name="default_genre_other">Diğer</string>
-    <string name="default_proxy_none">Yok</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Temel</string>
     <string name="default_auth_digest">Özet</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">InviZible Pro\'yu Play Store veya F-Droid\'den yükleyin</string>
 
     
-    <string name="settings_tor_disconnected_status">Bağlantı kesildi</string>
-    <string name="settings_tor_not_running_detail">Tor çalışmıyor</string>
-    <string name="button_start_tor">Başlat</string>
-    <string name="settings_tor_connecting_status">Bağlanıyor...</string>
-    <string name="settings_tor_establishing_connection">Tor bağlantısı kuruluyor</string>
-    <string name="button_starting">Başlatılıyor...</string>
-    <string name="settings_tor_connected_status">Bağlandı</string>
-    <string name="settings_tor_socks_port">SOCKS portu: %d</string>
-    <string name="button_stop_tor">Durdur</string>
-    <string name="settings_tor_connection_failed">Bağlantı başarısız</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro Gerekli</string>
-    <string name="settings_tor_install_invizible_message">Tor kullanmak için lütfen InviZible Pro\'yu yükleyin</string>
-    <string name="button_install_invizible_caps">InviZible Pro Yükle</string>
-    <string name="settings_tor_force_warning">Bağlantı başarısız</string>
-    <string name="settings_tor_force_warning_detail">Tor zorla etkinleştirildi ancak bağlı değil</string>
-    <string name="button_retry">Yeniden dene</string>
     <string name="settings_recording_directory_default_label">Varsayılan (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor bağlı değil! Tor bağlanana kadar yayınlar başarısız olacak.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor bağlı değil! Tor bağlanana kadar I2P olmayan yayınlar başarısız olacak.</string>
     <string name="button_off">Kapalı</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">Özel proxy yapılandırılmamış</string>
-    <string name="custom_proxy_configured_description">Özel proxy yapılandırıldı. Detayları görüntülemek için dokunun.</string>
-    <string name="custom_proxy_not_configured_description">Özel proxy yapılandırılmamış. Yapılandırmak için dokunun.</string>
-    <string name="custom_proxy_privacy_warning_description">Özel proxy zorla etkinleştirildi ancak yapılandırılmamış. Gizlilik tehlikede olabilir.</string>
 
     
-    <string name="dialog_configure_global_proxy">Genel Özel Proxy Yapılandır</string>
-    <string name="validation_enter_proxy_host">❌ Lütfen bir proxy sunucusu girin</string>
-    <string name="testing_connection">Bağlantı test ediliyor...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">Birden fazla denemeden sonra bağlantı başarısız oldu</string>
     <string name="error_tor_not_connected">Tor bağlı değil. Bu yayını oynatmak için Tor\'u etkinleştirin.</string>
     <string name="error_i2p_not_connected">I2P çalışmıyor. Bu yayını oynatmak için I2P\'yi başlatın (örn. InviZible Pro).</string>
-    <string name="error_tor_required_for_clearnet">Tor bağlı değil. Zorla Tor modu clearnet yayınları için Tor gerektirir.</string>
     <string name="error_custom_proxy_not_configured">Özel proxy yapılandırılmamış. Ayarlar\'da yapılandırın.</string>
     <string name="error_station_proxy_invalid">Bu istasyonun proxy\'sinde geçerli bir ana bilgisayar veya port yok. Çalmak için istasyonu düzenleyin.</string>
     <string name="notification_station_proxy_invalid">İstasyon proxy\'si yapılandırılmamış</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">Çalma listesi okunamadı</string>
 
     
-    <string name="cd_custom_proxy_status">Özel proxy durumu</string>
     <string name="cd_volume">Ses</string>
-    <string name="cd_tor_status">Tor durumu</string>
-    <string name="cd_bandwidth_icon">Bant genişliği simgesi</string>
     <string name="cd_add_to_library">Kütüphaneye ekle</string>
     <string name="cd_stop">Durdur</string>
     <string name="button_add">Ekle</string>
-    <string name="custom_proxy_status_proxy_required">Proxy Gerekli</string>
-    <string name="custom_proxy_status_proxy_required_description">Proxy yapılandırılana kadar yayınlar engellendi. Yapılandırmak için dokunun.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Yapılandırılana kadar yayınlar engellendi</string>
     <string name="failed_to_fetch_stations">Sunucudan %s istasyonları alınamadı</string>
     <string name="notification_i2p_not_connected">I2P çalışmıyor - yayın engellendi</string>
     <string name="now_playing_connecting">Bağlanıyor…</string>
     <string name="settings_color_classic">Klasik</string>
     <string name="settings_color_classic_default">Klasik (Varsayılan)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 uzak DNS çözümlemesini desteklemez. DNS sorguları yerel olarak çözümlenebilir, bu da eriştiğiniz alan adlarını İSS\'nize açığa çıkarabilir. Daha iyi gizlilik için SOCKS5 kullanmayı düşünün.</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Özel</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Android Auto desteği</string>
     <string name="settings_android_auto_description">İstasyonlarınızı Google\'ın Android Auto uygulamasına sunarak araç ünitesinden oynatmanıza olanak tanır. Varsayılan olarak kapalı.</string>
     <string name="settings_android_auto_info">Etkinleştirildiğinde, Android Auto\'da yalnızca proxy kullanmayan istasyonlar görünür. Proxy kullanan istasyonlar (Tor, I2P vb.) gizlilik için Android Auto\'dan varsayılan olarak gizlenir.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto devre dışı çünkü bir zorla-proxy ayarı açık (Tor\'u Zorla, I2P Hariç Tor\'u Zorla veya Özel Proxy\'yi Zorla). Android Auto\'dan oynatma, bu proxy\'lerden geçmeyen ayrı bir ses hattı kullanır, bu yüzden etkinleştirmek onları atlatır. Android Auto\'yu etkinleştirmek için zorla-proxy\'yi kapatın.</string>
     <string name="android_auto_warning_title">Android Auto etkinleştirilsin mi?</string>
     <string name="android_auto_warning_message">Bunu açmadan önce, işte neler değişecek:\n\n• Clearnet istasyonlarınız Android Auto\'da görünecek.\n\n• Google\'ın Android Auto süreci, siz oynatırken istasyon adını, mevcut parçayı ve kapak görselini görecek.\n\n• Tor, I2P ve özel proxy istasyonları varsayılan olarak gizli kalır. Android Auto\'yu etkinleştirdikten sonra, onların da görünmesine izin vermeyi seçebilirsiniz: Ayarlar sizi önce gizlilik ödünü hakkında uyaracak.\n\n• Tor\'u Zorla veya Özel Proxy\'yi Zorla\'yı açarsanız, onu tekrar kapatana kadar Android Auto otomatik olarak devre dışı bırakılır.\n\n• Android Auto\'yu istediğiniz zaman Ayarlar\'dan tekrar kapatabilirsiniz.</string>
     <string name="android_auto_warning_enable">Android Auto\'yu etkinleştir</string>

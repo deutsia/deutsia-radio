@@ -93,13 +93,9 @@
     <string name="button_import">استيراد</string>
     <string name="button_export">تصدير</string>
     <string name="button_open">فتح</string>
-    <string name="button_configure">تكوين</string>
     <string name="button_apply">تطبيق</string>
     <string name="button_reset">إعادة تعيين</string>
     <string name="button_change">تغيير</string>
-    <string name="button_start">بدء</string>
-    <string name="button_test_connection">اختبار الاتصال</string>
-    <string name="hint_test_connection_disclaimer">ملاحظة: سيتصل الاختبار بـ httpbin.org عبر الوكيل الخاص بك</string>
     <string name="button_clear">مسح</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">شبكة Tor</string>
-    <string name="settings_enable_tor">تمكين Tor (عبر InviZible Pro)</string>
-    <string name="settings_enable_tor_description">الاتصال عبر شبكة Tor</string>
-    <string name="settings_tor_disconnected">غير متصل</string>
-    <string name="settings_tor_not_running">Tor غير قيد التشغيل</string>
-    <string name="settings_force_tor">فرض Tor على كل شيء</string>
-    <string name="settings_force_tor_description">توجيه جميع البث عبر Tor. لن يتصل بدون Tor.</string>
-    <string name="settings_force_tor_except_i2p">فرض Tor باستثناء I2P</string>
-    <string name="settings_force_tor_except_i2p_description">توجيه clearnet عبر Tor، وبث I2P مباشرة إلى وكيل I2P.</string>
-    <string name="settings_tor_info">يتطلب InviZible Pro (مجاني من Play Store أو F-Droid). انقر على السطر في أعلى الشاشة لتشغيل Tor أو إيقافه.\n\nتحظر أوضاع الفرض الاتصالات عندما يكون Tor غير متوفر.</string>
-    <string name="settings_tor_privacy_notice">الخصوصية: بدون تفعيل فرض Tor، تتصل محطات clearnet والصور مباشرة بالإنترنت. تستخدم التسجيلات نفس الاتصال المستخدم للبث.</string>
 
     
-    <string name="settings_custom_proxy">وكيل مخصص</string>
-    <string name="settings_enable_custom_proxy">تمكين وكيل مخصص</string>
-    <string name="settings_enable_custom_proxy_description">استخدام وكيل مخصص للاتصالات</string>
-    <string name="settings_configure_proxy">تكوين وكيل عام</string>
-    <string name="settings_configure_proxy_description">إعداد إعدادات الوكيل المخصص</string>
-    <string name="settings_force_custom_proxy">فرض وكيل مخصص</string>
-    <string name="settings_force_custom_proxy_description">توجيه كل حركة المرور عبر وكيل مخصص. لن يتصل بدون وكيل.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">فرض وكيل مخصص باستثناء محطات Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">توجيه جميع حركة المرور clearnet عبر وكيل مخصص، ولكن السماح لمحطات Tor و I2P باستخدام وكلائها الأصليين.</string>
-    <string name="settings_custom_proxy_privacy_notice">الخصوصية: بدون تفعيل فرض الوكيل المخصص، تتصل محطات clearnet والصور مباشرة بالإنترنت. تستخدم التسجيلات نفس الاتصال المستخدم للبث.</string>
 
     
-    <string name="settings_bandwidth_usage">استخدام النطاق الترددي</string>
-    <string name="settings_total_usage">الاستخدام الإجمالي (مدى الحياة)</string>
-    <string name="settings_session_usage">استخدام الجلسة</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">التشغيل</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">تحذير من التسرب</string>
 
     
-    <string name="tor_status_leak_warning_description">تم تمكين وضع Tor الإجباري ولكن غير متصل. قد تكون الخصوصية معرضة للخطر.</string>
 
     <string name="tor_status_connecting_message">جارٍ الاتصال بـ Tor...</string>
     <string name="tor_status_connected_message">متصل عبر Tor</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">النوع</string>
     <string name="hint_proxy_host">مضيف الوكيل</string>
-    <string name="hint_proxy_port">منفذ الوكيل</string>
     <string name="hint_protocol">البروتوكول</string>
     <string name="hint_username_optional">اسم المستخدم (اختياري)</string>
     <string name="hint_password_optional">كلمة المرور (اختياري)</string>
     <string name="hint_auth_method">طريقة المصادقة</string>
     <string name="hint_connection_timeout">مهلة الاتصال (بالثواني)</string>
-    <string name="hint_username_optional_caps">اسم المستخدم (اختياري)</string>
-    <string name="hint_password_optional_caps">كلمة المرور (اختياري)</string>
-    <string name="hint_auth_type">نوع المصادقة</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">لا شيء</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">تمت إعادة تعيين نطاق الجلسة الترددي</string>
     <string name="toast_custom_proxy_saved">تم حفظ إعدادات الوكيل المخصص</string>
-    <string name="toast_custom_proxy_cleared">تم مسح إعدادات الوكيل المخصص</string>
     <string name="toast_address_copied">تم نسخ العنوان إلى الحافظة</string>
     <string name="toast_metadata_copied">تم نسخ معلومات الأغنية إلى الحافظة</string>
     <string name="toast_using_default_directory">استخدام الدليل الافتراضي</string>
 
     
-    <string name="custom_proxy_status_connected">متصل</string>
-    <string name="custom_proxy_status_configured">تم تكوين الوكيل</string>
-    <string name="custom_proxy_status_not_configured">غير مكوّن</string>
-    <string name="custom_proxy_status_no_proxy">لم يتم تعيين وكيل</string>
-    <string name="custom_proxy_status_leak_warning">تحذير من التسرب</string>
-    <string name="custom_proxy_status_leak_detail">تم التمكين القسري ولكن غير مكوّن</string>
 
     
     <string name="tor_channel_name">اتصال Tor</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">إيقاف Tor</string>
 
     
-    <string name="error_unknown">خطأ غير معروف</string>
     <string name="folder_custom">مجلد مخصص</string>
 
     
     <string name="default_genre_other">أخرى</string>
-    <string name="default_proxy_none">لا شيء</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">أساسي</string>
     <string name="default_auth_digest">ملخص</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">قم بتثبيت InviZible Pro من Play Store أو F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">غير متصل</string>
-    <string name="settings_tor_not_running_detail">Tor غير قيد التشغيل</string>
-    <string name="button_start_tor">ابدأ</string>
-    <string name="settings_tor_connecting_status">جاري الاتصال...</string>
-    <string name="settings_tor_establishing_connection">إنشاء اتصال Tor</string>
-    <string name="button_starting">جاري البدء...</string>
-    <string name="settings_tor_connected_status">متصل</string>
-    <string name="settings_tor_socks_port">منفذ SOCKS: %d</string>
-    <string name="button_stop_tor">إيقاف</string>
-    <string name="settings_tor_connection_failed">فشل الاتصال</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro مطلوب</string>
-    <string name="settings_tor_install_invizible_message">يرجى تثبيت InviZible Pro لاستخدام Tor</string>
-    <string name="button_install_invizible_caps">تثبيت InviZible Pro</string>
-    <string name="settings_tor_force_warning">فشل الاتصال</string>
-    <string name="settings_tor_force_warning_detail">فرض Tor مفعّل لكنه غير متصل</string>
-    <string name="button_retry">إعادة المحاولة</string>
     <string name="settings_recording_directory_default_label">افتراضي (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor غير متصل! ستفشل البثوث حتى يتصل Tor.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor غير متصل! ستفشل البثوث غير I2P حتى يتصل Tor.</string>
     <string name="button_off">إيقاف</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">البروكسي المخصص غير مهيأ</string>
-    <string name="custom_proxy_configured_description">البروكسي المخصص مهيأ. اضغط لعرض التفاصيل.</string>
-    <string name="custom_proxy_not_configured_description">البروكسي المخصص غير مهيأ. اضغط للتهيئة.</string>
-    <string name="custom_proxy_privacy_warning_description">فرض البروكسي المخصص مفعّل لكنه غير مهيأ. قد تكون الخصوصية معرضة للخطر.</string>
 
     
-    <string name="dialog_configure_global_proxy">تهيئة البروكسي المخصص العام</string>
-    <string name="validation_enter_proxy_host">❌ يرجى إدخال مضيف البروكسي</string>
-    <string name="testing_connection">اختبار الاتصال...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">فشل الاتصال بعد عدة محاولات</string>
     <string name="error_tor_not_connected">Tor غير متصل. قم بتفعيل Tor لتشغيل هذا البث.</string>
     <string name="error_i2p_not_connected">I2P لا يعمل. قم بتشغيل I2P (مثل InviZible Pro) لتشغيل هذا البث.</string>
-    <string name="error_tor_required_for_clearnet">Tor غير متصل. وضع إجبار Tor يتطلب Tor للبث العادي.</string>
     <string name="error_custom_proxy_not_configured">البروكسي المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
     <string name="error_station_proxy_invalid">لا يحتوي بروكسي هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
     <string name="notification_station_proxy_invalid">بروكسي المحطة غير مُعدّ</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">تعذر قراءة قائمة التشغيل</string>
 
     
-    <string name="cd_custom_proxy_status">حالة البروكسي المخصص</string>
     <string name="cd_volume">مستوى الصوت</string>
-    <string name="cd_tor_status">حالة Tor</string>
-    <string name="cd_bandwidth_icon">أيقونة عرض النطاق</string>
     <string name="cd_add_to_library">إضافة للمكتبة</string>
     <string name="cd_stop">إيقاف</string>
     <string name="button_add">إضافة</string>
-    <string name="custom_proxy_status_proxy_required">الوكيل مطلوب</string>
-    <string name="custom_proxy_status_proxy_required_description">البث محظور حتى يتم تكوين الوكيل. اضغط للتكوين.</string>
-    <string name="custom_proxy_status_proxy_required_detail">البث محظور حتى التكوين</string>
     <string name="failed_to_fetch_stations">فشل في جلب محطات %s من الخادم</string>
     <string name="notification_i2p_not_connected">I2P غير قيد التشغيل - البث محظور</string>
     <string name="now_playing_connecting">جارٍ الاتصال…</string>
     <string name="settings_color_classic">كلاسيكي</string>
     <string name="settings_color_classic_default">كلاسيكي (افتراضي)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 لا يدعم حل DNS البعيد. قد يتم حل استعلامات DNS محليًا، مما قد يكشف النطاقات التي تصل إليها لمزود خدمة الإنترنت الخاص بك. فكر في استخدام SOCKS5 لمزيد من الخصوصية.</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">مخصص</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">دعم Android Auto</string>
     <string name="settings_android_auto_description">اكشف محطاتك لتطبيق Android Auto من Google حتى تتمكن من تشغيلها من وحدة رأس السيارة. معطّل افتراضيًا.</string>
     <string name="settings_android_auto_info">عند التفعيل، تظهر فقط المحطات غير المعتمدة على وكيل في Android Auto. المحطات التي تستخدم وكيلًا (Tor، I2P، إلخ) مخفية افتراضيًا من Android Auto للحفاظ على الخصوصية.</string>
-    <string name="settings_android_auto_blocked_force_proxy">تم تعطيل Android Auto لأن إعداد فرض الوكيل مفعّل (فرض Tor، أو فرض Tor باستثناء I2P، أو فرض الوكيل المخصص). يستخدم التشغيل من Android Auto خط صوتي منفصل لا يمر عبر تلك الوكلاء، لذا فإن تفعيله سيتجاوزها. أوقف فرض الوكيل لتفعيل Android Auto.</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
     <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• إذا فعّلت يومًا فرض Tor أو فرض الوكيل المخصص، سيتم تعطيل Android Auto تلقائيًا حتى تعيد إيقاف ذلك.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>

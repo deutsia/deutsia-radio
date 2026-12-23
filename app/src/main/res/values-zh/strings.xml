@@ -93,13 +93,9 @@
     <string name="button_import">导入</string>
     <string name="button_export">导出</string>
     <string name="button_open">打开</string>
-    <string name="button_configure">配置</string>
     <string name="button_apply">应用</string>
     <string name="button_reset">重置</string>
     <string name="button_change">更改</string>
-    <string name="button_start">开始</string>
-    <string name="button_test_connection">测试连接</string>
-    <string name="hint_test_connection_disclaimer">注意：测试将通过您的代理连接到 httpbin.org</string>
     <string name="button_clear">清除</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor 网络</string>
-    <string name="settings_enable_tor">启用 Tor（通过 InviZible Pro）</string>
-    <string name="settings_enable_tor_description">通过 Tor 网络连接</string>
-    <string name="settings_tor_disconnected">已断开</string>
-    <string name="settings_tor_not_running">Tor 未运行</string>
-    <string name="settings_force_tor">强制所有流量使用 Tor</string>
-    <string name="settings_force_tor_description">通过 Tor 路由所有流。没有 Tor 不会连接。</string>
-    <string name="settings_force_tor_except_i2p">强制 Tor（I2P 除外）</string>
-    <string name="settings_force_tor_except_i2p_description">明网通过 Tor 路由，I2P 流直接连接到 I2P 代理。</string>
-    <string name="settings_tor_info">需要 InviZible Pro（可从 Play Store 或 F-Droid 免费获取）。点击屏幕顶部的线路栏可启动或停止 Tor。\n\n强制模式会在 Tor 不可用时阻止连接。</string>
-    <string name="settings_tor_privacy_notice">隐私提示：未启用强制 Tor 时，明网电台和图片会直接连接到互联网。录制使用与流相同的连接。</string>
 
     
-    <string name="settings_custom_proxy">自定义代理</string>
-    <string name="settings_enable_custom_proxy">启用自定义代理</string>
-    <string name="settings_enable_custom_proxy_description">连接使用自定义代理</string>
-    <string name="settings_configure_proxy">配置全局代理</string>
-    <string name="settings_configure_proxy_description">设置您的自定义代理设置</string>
-    <string name="settings_force_custom_proxy">强制自定义代理</string>
-    <string name="settings_force_custom_proxy_description">通过自定义代理路由所有流量。没有代理不会连接。</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">强制自定义代理（Tor/I2P 电台除外）</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">通过自定义代理路由所有明网流量，但允许 Tor 和 I2P 电台使用其原生代理。</string>
-    <string name="settings_custom_proxy_privacy_notice">隐私提示：未启用强制自定义代理时，明网电台和图片会直接连接到互联网。录制使用与流相同的连接。</string>
 
     
-    <string name="settings_bandwidth_usage">带宽使用</string>
-    <string name="settings_total_usage">总使用量（生命周期）</string>
-    <string name="settings_session_usage">会话使用量</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">播放</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">泄漏警告</string>
 
     
-    <string name="tor_status_leak_warning_description">强制Tor模式已启用但未连接。隐私可能受到威胁。</string>
 
     <string name="tor_status_connecting_message">正在连接到Tor...</string>
     <string name="tor_status_connected_message">已通过Tor连接</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">类型</string>
     <string name="hint_proxy_host">代理主机</string>
-    <string name="hint_proxy_port">代理端口</string>
     <string name="hint_protocol">协议</string>
     <string name="hint_username_optional">用户名（可选）</string>
     <string name="hint_password_optional">密码（可选）</string>
     <string name="hint_auth_method">认证方法</string>
     <string name="hint_connection_timeout">连接超时（秒）</string>
-    <string name="hint_username_optional_caps">用户名（可选）</string>
-    <string name="hint_password_optional_caps">密码（可选）</string>
-    <string name="hint_auth_type">认证类型</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">无</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">会话带宽已重置</string>
     <string name="toast_custom_proxy_saved">自定义代理设置已保存</string>
-    <string name="toast_custom_proxy_cleared">自定义代理设置已清除</string>
     <string name="toast_address_copied">地址已复制到剪贴板</string>
     <string name="toast_metadata_copied">歌曲信息已复制到剪贴板</string>
     <string name="toast_using_default_directory">使用默认目录</string>
 
     
-    <string name="custom_proxy_status_connected">已连接</string>
-    <string name="custom_proxy_status_configured">代理已配置</string>
-    <string name="custom_proxy_status_not_configured">未配置</string>
-    <string name="custom_proxy_status_no_proxy">未设置代理</string>
-    <string name="custom_proxy_status_leak_warning">泄漏警告</string>
-    <string name="custom_proxy_status_leak_detail">强制已启用但未配置</string>
 
     
     <string name="tor_channel_name">Tor 连接</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">停止 Tor</string>
 
     
-    <string name="error_unknown">未知错误</string>
     <string name="folder_custom">自定义文件夹</string>
 
     
     <string name="default_genre_other">其他</string>
-    <string name="default_proxy_none">无</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">基本</string>
     <string name="default_auth_digest">摘要</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">从 Play Store 或 F-Droid 安装 InviZible Pro</string>
 
     
-    <string name="settings_tor_disconnected_status">已断开连接</string>
-    <string name="settings_tor_not_running_detail">Tor 未运行</string>
-    <string name="button_start_tor">启动</string>
-    <string name="settings_tor_connecting_status">正在连接...</string>
-    <string name="settings_tor_establishing_connection">正在建立 Tor 连接</string>
-    <string name="button_starting">正在启动...</string>
-    <string name="settings_tor_connected_status">已连接</string>
-    <string name="settings_tor_socks_port">SOCKS 端口：%d</string>
-    <string name="button_stop_tor">停止</string>
-    <string name="settings_tor_connection_failed">连接失败</string>
-    <string name="settings_tor_invizible_required_status">需要 InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">请安装 InviZible Pro 以使用 Tor</string>
-    <string name="button_install_invizible_caps">安装 InviZible Pro</string>
-    <string name="settings_tor_force_warning">连接失败</string>
-    <string name="settings_tor_force_warning_detail">强制 Tor 已启用但未连接</string>
-    <string name="button_retry">重试</string>
     <string name="settings_recording_directory_default_label">默认 (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor 未连接！在 Tor 连接之前，流将失败。</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor 未连接！在 Tor 连接之前，非 I2P 流将失败。</string>
     <string name="button_off">关闭</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>
-    <string name="custom_proxy_configured_description">自定义代理已配置。点击查看详情。</string>
-    <string name="custom_proxy_not_configured_description">自定义代理未配置。点击配置。</string>
-    <string name="custom_proxy_privacy_warning_description">强制自定义代理已启用但未配置。隐私可能受到威胁。</string>
 
     
-    <string name="dialog_configure_global_proxy">配置全局自定义代理</string>
-    <string name="validation_enter_proxy_host">❌ 请输入代理主机</string>
-    <string name="testing_connection">正在测试连接...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">多次尝试后连接失败</string>
     <string name="error_tor_not_connected">Tor 未连接。启用 Tor 以播放此流。</string>
     <string name="error_i2p_not_connected">I2P 未运行。启动 I2P（如 InviZible Pro）以播放此流。</string>
-    <string name="error_tor_required_for_clearnet">Tor 未连接。强制 Tor 模式需要 Tor 来播放明网流。</string>
     <string name="error_custom_proxy_not_configured">自定义代理未配置。请在设置中配置。</string>
     <string name="error_station_proxy_invalid">此电台的代理没有有效的主机或端口。请编辑电台后再播放。</string>
     <string name="notification_station_proxy_invalid">电台代理未配置</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">无法读取播放列表</string>
 
     
-    <string name="cd_custom_proxy_status">自定义代理状态</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_tor_status">Tor 状态</string>
-    <string name="cd_bandwidth_icon">带宽图标</string>
     <string name="cd_add_to_library">添加到媒体库</string>
     <string name="cd_stop">停止</string>
     <string name="button_add">添加</string>
-    <string name="custom_proxy_status_proxy_required">需要代理</string>
-    <string name="custom_proxy_status_proxy_required_description">在配置代理之前流被阻止。点击以配置。</string>
-    <string name="custom_proxy_status_proxy_required_detail">在配置之前流被阻止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
     <string name="notification_i2p_not_connected">I2P 未运行 - 流已被阻止</string>
     <string name="now_playing_connecting">正在连接…</string>
     <string name="settings_color_classic">经典</string>
     <string name="settings_color_classic_default">经典（默认）</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 不支持远程 DNS 解析。DNS 查询可能在本地解析，这可能会向您的 ISP 透露您访问的域名。考虑使用 SOCKS5 以获得更好的隐私保护。</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">自定义</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Android Auto 支持</string>
     <string name="settings_android_auto_description">将您的电台公开给 Google 的 Android Auto 应用，以便您可以在汽车主机上播放。默认关闭。</string>
     <string name="settings_android_auto_info">启用后，仅非代理电台会出现在 Android Auto 中。为保护隐私，代理电台（Tor、I2P 等）默认不会在 Android Auto 中显示。</string>
-    <string name="settings_android_auto_blocked_force_proxy">由于强制代理设置已启用（强制 Tor、强制 Tor 除 I2P 之外，或强制自定义代理），Android Auto 已被禁用。Android Auto 的播放使用独立的音频管道，不会通过这些代理，因此启用它会绕过代理。请关闭强制代理以启用 Android Auto。</string>
     <string name="android_auto_warning_title">启用 Android Auto？</string>
     <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 如果您启用强制 Tor 或强制自定义代理，Android Auto 将自动被禁用，直到您将其关闭。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
     <string name="android_auto_warning_enable">启用 Android Auto</string>

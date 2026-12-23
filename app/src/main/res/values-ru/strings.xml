@@ -93,13 +93,9 @@
     <string name="button_import">Импорт</string>
     <string name="button_export">Экспорт</string>
     <string name="button_open">Открыть</string>
-    <string name="button_configure">Настроить</string>
     <string name="button_apply">Применить</string>
     <string name="button_reset">Сбросить</string>
     <string name="button_change">Изменить</string>
-    <string name="button_start">Старт</string>
-    <string name="button_test_connection">Проверить соединение</string>
-    <string name="hint_test_connection_disclaimer">Примечание: Тестирование подключится к httpbin.org через ваш прокси</string>
     <string name="button_clear">Очистить</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Сеть Tor</string>
-    <string name="settings_enable_tor">Включить Tor (через InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Подключаться через сеть Tor</string>
-    <string name="settings_tor_disconnected">Отключено</string>
-    <string name="settings_tor_not_running">Tor не запущен</string>
-    <string name="settings_force_tor">Принудительный Tor для всего</string>
-    <string name="settings_force_tor_description">Маршрутизировать все потоки через Tor. Не подключится без Tor.</string>
-    <string name="settings_force_tor_except_i2p">Принудительный Tor кроме I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Маршрутизировать clearnet через Tor, I2P потоки напрямую к I2P прокси.</string>
-    <string name="settings_tor_info">Требуется InviZible Pro (бесплатно в Play Store или F-Droid). Нажмите на строку вверху экрана, чтобы запустить или остановить Tor.\n\nРежимы принуждения блокируют соединения, когда Tor недоступен.</string>
-    <string name="settings_tor_privacy_notice">Конфиденциальность: Без включенного принудительного Tor, clearnet станции и изображения подключаются напрямую к интернету. Записи используют то же соединение, что и поток.</string>
 
     
-    <string name="settings_custom_proxy">Пользовательский прокси</string>
-    <string name="settings_enable_custom_proxy">Включить пользовательский прокси</string>
-    <string name="settings_enable_custom_proxy_description">Использовать пользовательский прокси для соединений</string>
-    <string name="settings_configure_proxy">Настроить глобальный прокси</string>
-    <string name="settings_configure_proxy_description">Настройте параметры пользовательского прокси</string>
-    <string name="settings_force_custom_proxy">Принудительный пользовательский прокси</string>
-    <string name="settings_force_custom_proxy_description">Маршрутизировать весь трафик через пользовательский прокси. Не подключится без прокси.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Принудительный пользовательский прокси кроме Tor/I2P станций</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Маршрутизировать весь clearnet трафик через пользовательский прокси, но разрешить Tor и I2P станциям использовать их собственные прокси.</string>
-    <string name="settings_custom_proxy_privacy_notice">Конфиденциальность: Без включенного принудительного пользовательского прокси, clearnet станции и изображения подключаются напрямую к интернету. Записи используют то же соединение, что и поток.</string>
 
     
-    <string name="settings_bandwidth_usage">Использование трафика</string>
-    <string name="settings_total_usage">Общее использование (за всё время)</string>
-    <string name="settings_session_usage">Использование сеанса</string>
-    <string name="settings_bandwidth_zero">0 Б</string>
 
     
     <string name="settings_playback">Воспроизведение</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">Предупреждение об утечке</string>
 
     
-    <string name="tor_status_leak_warning_description">Принудительный режим Tor включён, но не подключён. Конфиденциальность может быть под угрозой.</string>
 
     <string name="tor_status_connecting_message">Подключение к Tor...</string>
     <string name="tor_status_connected_message">Подключено через Tor</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">Жанр</string>
     <string name="hint_proxy_host">Хост прокси</string>
-    <string name="hint_proxy_port">Порт прокси</string>
     <string name="hint_protocol">Протокол</string>
     <string name="hint_username_optional">Имя пользователя (необязательно)</string>
     <string name="hint_password_optional">Пароль (необязательно)</string>
     <string name="hint_auth_method">Метод аутентификации</string>
     <string name="hint_connection_timeout">Тайм-аут соединения (секунды)</string>
-    <string name="hint_username_optional_caps">Имя пользователя (необязательно)</string>
-    <string name="hint_password_optional_caps">Пароль (необязательно)</string>
-    <string name="hint_auth_type">Тип аутентификации</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Нет</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">Трафик сеанса сброшен</string>
     <string name="toast_custom_proxy_saved">Настройки пользовательского прокси сохранены</string>
-    <string name="toast_custom_proxy_cleared">Настройки пользовательского прокси очищены</string>
     <string name="toast_address_copied">Адрес скопирован в буфер обмена</string>
     <string name="toast_metadata_copied">Информация о песне скопирована в буфер обмена</string>
     <string name="toast_using_default_directory">Используется каталог по умолчанию</string>
 
     
-    <string name="custom_proxy_status_connected">Подключено</string>
-    <string name="custom_proxy_status_configured">Прокси настроен</string>
-    <string name="custom_proxy_status_not_configured">Не настроено</string>
-    <string name="custom_proxy_status_no_proxy">Прокси не установлен</string>
-    <string name="custom_proxy_status_leak_warning">Предупреждение об утечке</string>
-    <string name="custom_proxy_status_leak_detail">Принуждение включено, но не настроено</string>
 
     
     <string name="tor_channel_name">Соединение Tor</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Остановить Tor</string>
 
     
-    <string name="error_unknown">Неизвестная ошибка</string>
     <string name="folder_custom">Пользовательская папка</string>
 
     
     <string name="default_genre_other">Другое</string>
-    <string name="default_proxy_none">Нет</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">Установите InviZible Pro из Play Store или F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Отключено</string>
-    <string name="settings_tor_not_running_detail">Tor не запущен</string>
-    <string name="button_start_tor">Запустить</string>
-    <string name="settings_tor_connecting_status">Подключение...</string>
-    <string name="settings_tor_establishing_connection">Установка соединения Tor</string>
-    <string name="button_starting">Запуск...</string>
-    <string name="settings_tor_connected_status">Подключено</string>
-    <string name="settings_tor_socks_port">Порт SOCKS: %d</string>
-    <string name="button_stop_tor">Остановить</string>
-    <string name="settings_tor_connection_failed">Не удалось подключиться</string>
-    <string name="settings_tor_invizible_required_status">Требуется InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">Пожалуйста, установите InviZible Pro для использования Tor</string>
-    <string name="button_install_invizible_caps">Установить InviZible Pro</string>
-    <string name="settings_tor_force_warning">Не удалось подключиться</string>
-    <string name="settings_tor_force_warning_detail">Принудительный Tor включён, но не подключён</string>
-    <string name="button_retry">Повторить</string>
     <string name="settings_recording_directory_default_label">По умолчанию (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor не подключён! Трансляции будут недоступны до подключения Tor.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor не подключён! Не-I2P трансляции будут недоступны до подключения Tor.</string>
     <string name="button_off">Выкл</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">Пользовательский прокси не настроен</string>
-    <string name="custom_proxy_configured_description">Пользовательский прокси настроен. Нажмите для просмотра деталей.</string>
-    <string name="custom_proxy_not_configured_description">Пользовательский прокси не настроен. Нажмите для настройки.</string>
-    <string name="custom_proxy_privacy_warning_description">Принудительный пользовательский прокси включён, но не настроен. Конфиденциальность может быть под угрозой.</string>
 
     
-    <string name="dialog_configure_global_proxy">Настройка глобального пользовательского прокси</string>
-    <string name="validation_enter_proxy_host">❌ Пожалуйста, введите хост прокси</string>
-    <string name="testing_connection">Проверка соединения...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">Подключение не удалось после нескольких попыток</string>
     <string name="error_tor_not_connected">Tor не подключён. Включите Tor для воспроизведения этого потока.</string>
     <string name="error_i2p_not_connected">I2P не запущен. Запустите I2P (напр. InviZible Pro) для воспроизведения этого потока.</string>
-    <string name="error_tor_required_for_clearnet">Tor не подключён. Режим принудительного Tor требует Tor для обычных потоков.</string>
     <string name="error_custom_proxy_not_configured">Пользовательский прокси не настроен. Настройте его в Настройках.</string>
     <string name="error_station_proxy_invalid">У прокси этой станции нет правильного хоста или порта. Измените станцию, чтобы слушать её.</string>
     <string name="notification_station_proxy_invalid">Прокси станции не настроен</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">Не удалось прочитать плейлист</string>
 
     
-    <string name="cd_custom_proxy_status">Статус пользовательского прокси</string>
     <string name="cd_volume">Громкость</string>
-    <string name="cd_tor_status">Статус Tor</string>
-    <string name="cd_bandwidth_icon">Иконка трафика</string>
     <string name="cd_add_to_library">Добавить в библиотеку</string>
     <string name="cd_stop">Остановить</string>
     <string name="button_add">Добавить</string>
-    <string name="custom_proxy_status_proxy_required">Требуется прокси</string>
-    <string name="custom_proxy_status_proxy_required_description">Потоки заблокированы до настройки прокси. Нажмите для настройки.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Потоки заблокированы до настройки</string>
     <string name="failed_to_fetch_stations">Не удалось получить станции %s с сервера</string>
     <string name="notification_i2p_not_connected">I2P не запущен - поток заблокирован</string>
     <string name="now_playing_connecting">Подключение…</string>
     <string name="settings_color_classic">Классический</string>
     <string name="settings_color_classic_default">Классический (По умолчанию)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 не поддерживает удаленное разрешение DNS. DNS-запросы могут разрешаться локально, что может раскрыть домены, к которым вы обращаетесь, вашему интернет-провайдеру. Рассмотрите возможность использования SOCKS5 для лучшей конфиденциальности.</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Пользовательский</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Поддержка Android Auto</string>
     <string name="settings_android_auto_description">Предоставляет ваши станции приложению Google Android Auto, чтобы вы могли воспроизводить их через автомобильную магнитолу. По умолчанию отключено.</string>
     <string name="settings_android_auto_info">Когда включено, в Android Auto отображаются только станции без прокси. Станции с прокси (Tor, I2P и т.д.) по умолчанию скрыты из Android Auto для защиты конфиденциальности.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto отключён, потому что включена настройка принудительного прокси (Принудительный Tor, Принудительный Tor кроме I2P или Принудительный пользовательский прокси). Воспроизведение через Android Auto использует отдельный аудиоконвейер, который не проходит через эти прокси, поэтому его включение обошло бы их. Отключите принудительный прокси, чтобы включить Android Auto.</string>
     <string name="android_auto_warning_title">Включить Android Auto?</string>
     <string name="android_auto_warning_message">Прежде чем включить, вот что изменится:\n\n• Ваши clearnet-станции появятся в Android Auto.\n\n• Процесс Google Android Auto увидит название станции, текущий трек и обложку во время воспроизведения.\n\n• Станции Tor, I2P и с пользовательским прокси по умолчанию остаются скрытыми. После включения Android Auto вы можете разрешить их отображение: Настройки предупредят вас о компромиссе конфиденциальности.\n\n• Если вы включите Принудительный Tor или Принудительный пользовательский прокси, Android Auto будет автоматически отключён, пока вы не выключите эту настройку.\n\n• Вы можете снова отключить Android Auto в любое время в Настройках.</string>
     <string name="android_auto_warning_enable">Включить Android Auto</string>

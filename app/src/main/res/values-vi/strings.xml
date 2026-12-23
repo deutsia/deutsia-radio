@@ -93,13 +93,9 @@
     <string name="button_import">Nhập</string>
     <string name="button_export">Xuất</string>
     <string name="button_open">Mở</string>
-    <string name="button_configure">Cấu hình</string>
     <string name="button_apply">Áp dụng</string>
     <string name="button_reset">Đặt lại</string>
     <string name="button_change">Thay đổi</string>
-    <string name="button_start">Bắt đầu</string>
-    <string name="button_test_connection">Kiểm tra kết nối</string>
-    <string name="hint_test_connection_disclaimer">Lưu ý: Kiểm tra sẽ kết nối đến httpbin.org qua proxy của bạn</string>
     <string name="button_clear">Xóa</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Mạng Tor</string>
-    <string name="settings_enable_tor">Bật Tor (qua InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Kết nối qua mạng Tor</string>
-    <string name="settings_tor_disconnected">Đã ngắt kết nối</string>
-    <string name="settings_tor_not_running">Tor không chạy</string>
-    <string name="settings_force_tor">Bắt buộc Tor cho mọi thứ</string>
-    <string name="settings_force_tor_description">Định tuyến tất cả luồng qua Tor. Không kết nối nếu không có Tor.</string>
-    <string name="settings_force_tor_except_i2p">Bắt buộc Tor trừ I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Định tuyến clearnet qua Tor, luồng I2P trực tiếp đến proxy I2P.</string>
-    <string name="settings_tor_info">Yêu cầu InviZible Pro (miễn phí từ Play Store hoặc F-Droid). Nhấn vào dòng ở đầu màn hình để khởi động hoặc dừng Tor.\n\nChế độ bắt buộc chặn kết nối khi Tor không khả dụng.</string>
-    <string name="settings_tor_privacy_notice">Quyền riêng tư: Nếu không bật Bắt buộc Tor, các trạm clearnet và hình ảnh sẽ kết nối trực tiếp với internet. Các bản ghi âm sử dụng cùng kết nối với luồng.</string>
 
     
-    <string name="settings_custom_proxy">Proxy tùy chỉnh</string>
-    <string name="settings_enable_custom_proxy">Bật proxy tùy chỉnh</string>
-    <string name="settings_enable_custom_proxy_description">Sử dụng proxy tùy chỉnh cho kết nối</string>
-    <string name="settings_configure_proxy">Cấu hình proxy toàn cục</string>
-    <string name="settings_configure_proxy_description">Thiết lập cài đặt proxy tùy chỉnh của bạn</string>
-    <string name="settings_force_custom_proxy">Bắt buộc proxy tùy chỉnh</string>
-    <string name="settings_force_custom_proxy_description">Định tuyến tất cả lưu lượng qua proxy tùy chỉnh. Không kết nối nếu không có proxy.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Bắt buộc proxy tùy chỉnh trừ trạm Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Định tuyến tất cả lưu lượng clearnet qua proxy tùy chỉnh, nhưng cho phép các trạm Tor và I2P sử dụng proxy gốc của chúng.</string>
-    <string name="settings_custom_proxy_privacy_notice">Quyền riêng tư: Nếu không bật Bắt buộc proxy tùy chỉnh, các trạm clearnet và hình ảnh sẽ kết nối trực tiếp với internet. Các bản ghi âm sử dụng cùng kết nối với luồng.</string>
 
     
-    <string name="settings_bandwidth_usage">Sử dụng băng thông</string>
-    <string name="settings_total_usage">Tổng sử dụng (Suốt đời)</string>
-    <string name="settings_session_usage">Sử dụng phiên</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">Phát</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">Cảnh báo rò rỉ</string>
 
     
-    <string name="tor_status_leak_warning_description">Chế độ Tor bắt buộc đã bật nhưng chưa kết nối. Quyền riêng tư có thể bị ảnh hưởng.</string>
 
     <string name="tor_status_connecting_message">Đang kết nối với Tor...</string>
     <string name="tor_status_connected_message">Đã kết nối qua Tor</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">Thể loại</string>
     <string name="hint_proxy_host">Máy chủ proxy</string>
-    <string name="hint_proxy_port">Cổng proxy</string>
     <string name="hint_protocol">Giao thức</string>
     <string name="hint_username_optional">Tên người dùng (tùy chọn)</string>
     <string name="hint_password_optional">Mật khẩu (tùy chọn)</string>
     <string name="hint_auth_method">Phương thức xác thực</string>
     <string name="hint_connection_timeout">Hết thời gian kết nối (giây)</string>
-    <string name="hint_username_optional_caps">Tên người dùng (Tùy chọn)</string>
-    <string name="hint_password_optional_caps">Mật khẩu (Tùy chọn)</string>
-    <string name="hint_auth_type">Loại xác thực</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Không</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">Đã đặt lại băng thông phiên</string>
     <string name="toast_custom_proxy_saved">Đã lưu cài đặt proxy tùy chỉnh</string>
-    <string name="toast_custom_proxy_cleared">Đã xóa cài đặt proxy tùy chỉnh</string>
     <string name="toast_address_copied">Đã sao chép địa chỉ vào clipboard</string>
     <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào clipboard</string>
     <string name="toast_using_default_directory">Đang sử dụng thư mục mặc định</string>
 
     
-    <string name="custom_proxy_status_connected">Đã kết nối</string>
-    <string name="custom_proxy_status_configured">Đã cấu hình proxy</string>
-    <string name="custom_proxy_status_not_configured">Chưa cấu hình</string>
-    <string name="custom_proxy_status_no_proxy">Chưa đặt proxy</string>
-    <string name="custom_proxy_status_leak_warning">Cảnh báo rò rỉ</string>
-    <string name="custom_proxy_status_leak_detail">Đã bắt buộc nhưng chưa cấu hình</string>
 
     
     <string name="tor_channel_name">Kết nối Tor</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Dừng Tor</string>
 
     
-    <string name="error_unknown">Lỗi không xác định</string>
     <string name="folder_custom">Thư mục tùy chỉnh</string>
 
     
     <string name="default_genre_other">Khác</string>
-    <string name="default_proxy_none">Không</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Cơ bản</string>
     <string name="default_auth_digest">Tóm tắt</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">Cài đặt InviZible Pro từ Play Store hoặc F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Đã ngắt kết nối</string>
-    <string name="settings_tor_not_running_detail">Tor không chạy</string>
-    <string name="button_start_tor">Bắt đầu</string>
-    <string name="settings_tor_connecting_status">Đang kết nối...</string>
-    <string name="settings_tor_establishing_connection">Đang thiết lập kết nối Tor</string>
-    <string name="button_starting">Đang khởi động...</string>
-    <string name="settings_tor_connected_status">Đã kết nối</string>
-    <string name="settings_tor_socks_port">Cổng SOCKS: %d</string>
-    <string name="button_stop_tor">Dừng</string>
-    <string name="settings_tor_connection_failed">Kết nối thất bại</string>
-    <string name="settings_tor_invizible_required_status">Yêu cầu InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">Vui lòng cài đặt InviZible Pro để sử dụng Tor</string>
-    <string name="button_install_invizible_caps">Cài đặt InviZible Pro</string>
-    <string name="settings_tor_force_warning">Kết nối thất bại</string>
-    <string name="settings_tor_force_warning_detail">Bắt buộc Tor được bật nhưng chưa kết nối</string>
-    <string name="button_retry">Thử lại</string>
     <string name="settings_recording_directory_default_label">Mặc định (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor chưa kết nối! Các luồng sẽ thất bại cho đến khi Tor kết nối.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor chưa kết nối! Các luồng không phải I2P sẽ thất bại cho đến khi Tor kết nối.</string>
     <string name="button_off">Tắt</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">Proxy tùy chỉnh chưa được cấu hình</string>
-    <string name="custom_proxy_configured_description">Proxy tùy chỉnh đã được cấu hình. Nhấn để xem chi tiết.</string>
-    <string name="custom_proxy_not_configured_description">Proxy tùy chỉnh chưa được cấu hình. Nhấn để cấu hình.</string>
-    <string name="custom_proxy_privacy_warning_description">Bắt buộc proxy tùy chỉnh được bật nhưng chưa được cấu hình. Quyền riêng tư có thể bị xâm phạm.</string>
 
     
-    <string name="dialog_configure_global_proxy">Cấu hình proxy tùy chỉnh toàn cục</string>
-    <string name="validation_enter_proxy_host">❌ Vui lòng nhập máy chủ proxy</string>
-    <string name="testing_connection">Đang kiểm tra kết nối...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">Kết nối thất bại sau nhiều lần thử</string>
     <string name="error_tor_not_connected">Tor chưa được kết nối. Bật Tor để phát luồng này.</string>
     <string name="error_i2p_not_connected">I2P chưa chạy. Khởi động I2P (ví dụ: InviZible Pro) để phát luồng này.</string>
-    <string name="error_tor_required_for_clearnet">Tor chưa được kết nối. Chế độ bắt buộc Tor yêu cầu Tor cho các luồng clearnet.</string>
     <string name="error_custom_proxy_not_configured">Proxy tùy chỉnh chưa được cấu hình. Cấu hình trong Cài đặt.</string>
     <string name="error_station_proxy_invalid">Proxy của đài này không có máy chủ hoặc cổng hợp lệ. Hãy chỉnh sửa đài để phát.</string>
     <string name="notification_station_proxy_invalid">Proxy của đài chưa được cấu hình</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">Không thể đọc danh sách phát</string>
 
     
-    <string name="cd_custom_proxy_status">Trạng thái proxy tùy chỉnh</string>
     <string name="cd_volume">Âm lượng</string>
-    <string name="cd_tor_status">Trạng thái Tor</string>
-    <string name="cd_bandwidth_icon">Biểu tượng băng thông</string>
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
     <string name="button_add">Thêm</string>
-    <string name="custom_proxy_status_proxy_required">Yêu Cầu Proxy</string>
-    <string name="custom_proxy_status_proxy_required_description">Các luồng bị chặn cho đến khi proxy được cấu hình. Nhấn để cấu hình.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Các luồng bị chặn cho đến khi cấu hình</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
     <string name="notification_i2p_not_connected">I2P không chạy - luồng bị chặn</string>
     <string name="now_playing_connecting">Đang kết nối…</string>
     <string name="settings_color_classic">Cổ điển</string>
     <string name="settings_color_classic_default">Cổ điển (Mặc định)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 không hỗ trợ phân giải DNS từ xa. Các truy vấn DNS có thể được phân giải cục bộ, điều này có thể tiết lộ các tên miền bạn truy cập cho ISP của bạn. Hãy xem xét sử dụng SOCKS5 để có quyền riêng tư tốt hơn.</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Tùy chỉnh</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Hỗ trợ Android Auto</string>
     <string name="settings_android_auto_description">Hiển thị các đài của bạn cho ứng dụng Android Auto của Google để bạn có thể phát chúng từ đầu điều khiển trên xe hơi. Mặc định tắt.</string>
     <string name="settings_android_auto_info">Khi bật, chỉ các đài không qua proxy mới xuất hiện trong Android Auto. Các đài qua proxy (Tor, I2P, v.v.) được ẩn khỏi Android Auto theo mặc định để bảo vệ quyền riêng tư.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto bị tắt vì cài đặt bắt buộc proxy đang bật (Bắt buộc Tor, Bắt buộc Tor trừ I2P, hoặc Bắt buộc proxy tùy chỉnh). Việc phát từ Android Auto sử dụng một đường dẫn âm thanh riêng không đi qua các proxy đó, vì vậy bật nó sẽ bỏ qua chúng. Tắt bắt buộc proxy để bật Android Auto.</string>
     <string name="android_auto_warning_title">Bật Android Auto?</string>
     <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Nếu bạn bật Bắt buộc Tor hoặc Bắt buộc proxy tùy chỉnh, Android Auto sẽ tự động bị tắt cho đến khi bạn tắt chúng trở lại.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
     <string name="android_auto_warning_enable">Bật Android Auto</string>

@@ -6,10 +6,5 @@
     <color name="surface_overlay">#1A000000</color>
 
     <!-- Tor status colors -->
-    <color name="tor_disconnected">#9E9E9E</color>
-    <color name="proxy_blocked">#FF9800</color>  <!-- Orange - caution, not danger -->
-
-    <!-- UI colors -->
-    <color name="color_error">#F44336</color>
     <color name="color_favorite">#E91E63</color>
 </resources>

@@ -93,13 +93,9 @@
     <string name="button_import">Importar</string>
     <string name="button_export">Exportar</string>
     <string name="button_open">Abrir</string>
-    <string name="button_configure">Configurar</string>
     <string name="button_apply">Aplicar</string>
     <string name="button_reset">Redefinir</string>
     <string name="button_change">Alterar</string>
-    <string name="button_start">Iniciar</string>
-    <string name="button_test_connection">Testar conexão</string>
-    <string name="hint_test_connection_disclaimer">Nota: O teste conectará a httpbin.org via seu proxy</string>
     <string name="button_clear">Limpar</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Rede Tor</string>
-    <string name="settings_enable_tor">Ativar Tor (via InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Conectar através da rede Tor</string>
-    <string name="settings_tor_disconnected">Desconectado</string>
-    <string name="settings_tor_not_running">Tor não está em execução</string>
-    <string name="settings_force_tor">Forçar Tor para tudo</string>
-    <string name="settings_force_tor_description">Rotear todas as transmissões através do Tor. Não conectará sem Tor.</string>
-    <string name="settings_force_tor_except_i2p">Forçar Tor exceto I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Rotear clearnet através do Tor, transmissões I2P diretamente para proxy I2P.</string>
-    <string name="settings_tor_info">Requer InviZible Pro (grátis na Play Store ou F-Droid). Toque na linha no topo da tela para iniciar ou parar o Tor.\n\nModos de força bloqueiam conexões quando Tor não está disponível.</string>
-    <string name="settings_tor_privacy_notice">Privacidade: Sem forçar Tor ativado, estações clearnet e imagens conectam-se diretamente à internet. Gravações usam a mesma conexão que a transmissão.</string>
 
     
-    <string name="settings_custom_proxy">Proxy personalizado</string>
-    <string name="settings_enable_custom_proxy">Ativar proxy personalizado</string>
-    <string name="settings_enable_custom_proxy_description">Usar proxy personalizado para conexões</string>
-    <string name="settings_configure_proxy">Configurar proxy global</string>
-    <string name="settings_configure_proxy_description">Configure suas configurações de proxy personalizado</string>
-    <string name="settings_force_custom_proxy">Forçar proxy personalizado</string>
-    <string name="settings_force_custom_proxy_description">Rotear todo o tráfego através do proxy personalizado. Não conectará sem proxy.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Forçar proxy personalizado exceto estações Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Rotear todo o tráfego clearnet através do proxy personalizado, mas permitir que estações Tor e I2P usem seus proxies nativos.</string>
-    <string name="settings_custom_proxy_privacy_notice">Privacidade: Sem forçar proxy personalizado ativado, estações clearnet e imagens conectam-se diretamente à internet. Gravações usam a mesma conexão que a transmissão.</string>
 
     
-    <string name="settings_bandwidth_usage">Uso de largura de banda</string>
-    <string name="settings_total_usage">Uso total (vitalício)</string>
-    <string name="settings_session_usage">Uso da sessão</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">Reprodução</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">Aviso de vazamento</string>
 
     
-    <string name="tor_status_leak_warning_description">Modo Tor forçado está ativado mas não conectado. A privacidade pode estar comprometida.</string>
 
     <string name="tor_status_connecting_message">Conectando ao Tor...</string>
     <string name="tor_status_connected_message">Conectado via Tor</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">Gênero</string>
     <string name="hint_proxy_host">Host do proxy</string>
-    <string name="hint_proxy_port">Porta do proxy</string>
     <string name="hint_protocol">Protocolo</string>
     <string name="hint_username_optional">Usuário (opcional)</string>
     <string name="hint_password_optional">Senha (opcional)</string>
     <string name="hint_auth_method">Método de autenticação</string>
     <string name="hint_connection_timeout">Tempo limite de conexão (segundos)</string>
-    <string name="hint_username_optional_caps">Usuário (opcional)</string>
-    <string name="hint_password_optional_caps">Senha (opcional)</string>
-    <string name="hint_auth_type">Tipo de autenticação</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">Nenhuma</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">Largura de banda da sessão redefinida</string>
     <string name="toast_custom_proxy_saved">Configurações de proxy personalizado salvas</string>
-    <string name="toast_custom_proxy_cleared">Configurações de proxy personalizado limpas</string>
     <string name="toast_address_copied">Endereço copiado para área de transferência</string>
     <string name="toast_metadata_copied">Informações da música copiadas para área de transferência</string>
     <string name="toast_using_default_directory">Usando diretório padrão</string>
 
     
-    <string name="custom_proxy_status_connected">Conectado</string>
-    <string name="custom_proxy_status_configured">Proxy configurado</string>
-    <string name="custom_proxy_status_not_configured">Não configurado</string>
-    <string name="custom_proxy_status_no_proxy">Nenhum proxy definido</string>
-    <string name="custom_proxy_status_leak_warning">Aviso de vazamento</string>
-    <string name="custom_proxy_status_leak_detail">Força ativada mas não configurada</string>
 
     
     <string name="tor_channel_name">Conexão Tor</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">Parar Tor</string>
 
     
-    <string name="error_unknown">Erro desconhecido</string>
     <string name="folder_custom">Pasta personalizada</string>
 
     
     <string name="default_genre_other">Outro</string>
-    <string name="default_proxy_none">Nenhum</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">Instale o InviZible Pro da Play Store ou F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Desconectado</string>
-    <string name="settings_tor_not_running_detail">Tor não está em execução</string>
-    <string name="button_start_tor">Iniciar</string>
-    <string name="settings_tor_connecting_status">Conectando...</string>
-    <string name="settings_tor_establishing_connection">Estabelecendo conexão Tor</string>
-    <string name="button_starting">Iniciando...</string>
-    <string name="settings_tor_connected_status">Conectado</string>
-    <string name="settings_tor_socks_port">Porta SOCKS: %d</string>
-    <string name="button_stop_tor">Parar</string>
-    <string name="settings_tor_connection_failed">Conexão falhou</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro necessário</string>
-    <string name="settings_tor_install_invizible_message">Por favor instale o InviZible Pro para usar Tor</string>
-    <string name="button_install_invizible_caps">Instalar InviZible Pro</string>
-    <string name="settings_tor_force_warning">Conexão falhou</string>
-    <string name="settings_tor_force_warning_detail">Forçar Tor ativado mas não conectado</string>
-    <string name="button_retry">Tentar novamente</string>
     <string name="settings_recording_directory_default_label">Padrão (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor não conectado! Transmissões falharão até Tor conectar.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor não conectado! Transmissões não-I2P falharão até Tor conectar.</string>
     <string name="button_off">Desligado</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">Proxy personalizado não configurado</string>
-    <string name="custom_proxy_configured_description">Proxy personalizado está configurado. Toque para ver detalhes.</string>
-    <string name="custom_proxy_not_configured_description">Proxy personalizado não está configurado. Toque para configurar.</string>
-    <string name="custom_proxy_privacy_warning_description">Forçar proxy personalizado ativado mas não configurado. Privacidade pode estar comprometida.</string>
 
     
-    <string name="dialog_configure_global_proxy">Configurar proxy personalizado global</string>
-    <string name="validation_enter_proxy_host">❌ Por favor insira um host proxy</string>
-    <string name="testing_connection">Testando conexão...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">Conexão falhou após várias tentativas</string>
     <string name="error_tor_not_connected">Tor não está conectado. Ative o Tor para reproduzir este stream.</string>
     <string name="error_i2p_not_connected">I2P não está em execução. Inicie o I2P (ex. InviZible Pro) para reproduzir este stream.</string>
-    <string name="error_tor_required_for_clearnet">Tor não está conectado. O modo Tor forçado requer Tor para streams clearnet.</string>
     <string name="error_custom_proxy_not_configured">Proxy personalizado não configurado. Configure-o nas Configurações.</string>
     <string name="error_station_proxy_invalid">O proxy desta estação não tem um host ou porta válidos. Edite a estação para reproduzi-la.</string>
     <string name="notification_station_proxy_invalid">Proxy da estação não configurado</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">Não foi possível ler a lista de reprodução</string>
 
     
-    <string name="cd_custom_proxy_status">Estado do proxy personalizado</string>
     <string name="cd_volume">Volume</string>
-    <string name="cd_tor_status">Estado do Tor</string>
-    <string name="cd_bandwidth_icon">Ícone de largura de banda</string>
     <string name="cd_add_to_library">Adicionar à biblioteca</string>
     <string name="cd_stop">Parar</string>
     <string name="button_add">Adicionar</string>
-    <string name="custom_proxy_status_proxy_required">Proxy Necessário</string>
-    <string name="custom_proxy_status_proxy_required_description">As transmissões estão bloqueadas até que o proxy seja configurado. Toque para configurar.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Transmissões bloqueadas até configuração</string>
     <string name="failed_to_fetch_stations">Falha ao buscar estações %s do servidor</string>
     <string name="notification_i2p_not_connected">I2P não está em execução - transmissão bloqueada</string>
     <string name="now_playing_connecting">Conectando…</string>
     <string name="settings_color_classic">Clássico</string>
     <string name="settings_color_classic_default">Clássico (Padrão)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 não suporta resolução DNS remota. As consultas DNS podem ser resolvidas localmente, o que pode revelar os domínios que você acessa ao seu ISP. Considere usar SOCKS5 para melhor privacidade.</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Personalizado</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">Suporte a Android Auto</string>
     <string name="settings_android_auto_description">Exponha suas estações ao aplicativo Android Auto do Google para que você possa reproduzi-las a partir do central multimídia do carro. Desativado por padrão.</string>
     <string name="settings_android_auto_info">Quando ativado, apenas estações sem proxy aparecem no Android Auto. Estações com proxy (Tor, I2P, etc) ficam ocultas do Android Auto por padrão, por privacidade.</string>
-    <string name="settings_android_auto_blocked_force_proxy">O Android Auto está desativado porque uma configuração de proxy forçado está ligada (Forçar Tor, Forçar Tor exceto I2P ou Forçar proxy personalizado). A reprodução pelo Android Auto usa um pipeline de áudio separado que não passa por esses proxies, então ativá-lo os contornaria. Desligue o proxy forçado para ativar o Android Auto.</string>
     <string name="android_auto_warning_title">Ativar o Android Auto?</string>
     <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Se você algum dia ativar Forçar Tor ou Forçar proxy personalizado, o Android Auto será desativado automaticamente até que você desligue isso.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
     <string name="android_auto_warning_enable">Ativar Android Auto</string>

@@ -93,13 +93,9 @@
     <string name="button_import">وارد کردن</string>
     <string name="button_export">خروجی گرفتن</string>
     <string name="button_open">باز کردن</string>
-    <string name="button_configure">پیکربندی</string>
     <string name="button_apply">اعمال</string>
     <string name="button_reset">بازنشانی</string>
     <string name="button_change">تغییر</string>
-    <string name="button_start">شروع</string>
-    <string name="button_test_connection">آزمایش اتصال</string>
-    <string name="hint_test_connection_disclaimer">توجه: آزمایش از طریق پروکسی شما به httpbin.org متصل می‌شود</string>
     <string name="button_clear">پاک کردن</string>
 
     
@@ -146,35 +142,10 @@
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">شبکه Tor</string>
-    <string name="settings_enable_tor">فعال‌سازی Tor (از طریق InviZible Pro)</string>
-    <string name="settings_enable_tor_description">اتصال از طریق شبکه Tor</string>
-    <string name="settings_tor_disconnected">قطع شده</string>
-    <string name="settings_tor_not_running">Tor در حال اجرا نیست</string>
-    <string name="settings_force_tor">اجبار Tor برای همه چیز</string>
-    <string name="settings_force_tor_description">مسیریابی همه جریان‌ها از طریق Tor. بدون Tor متصل نمی‌شود.</string>
-    <string name="settings_force_tor_except_i2p">اجبار Tor به جز I2P</string>
-    <string name="settings_force_tor_except_i2p_description">مسیریابی clearnet از طریق Tor، جریان‌های I2P مستقیماً به پروکسی I2P.</string>
-    <string name="settings_tor_info">به InviZible Pro نیاز دارد (رایگان از Play Store یا F-Droid). برای شروع یا توقف Tor روی خط بالای صفحه ضربه بزنید.\n\nحالت‌های اجبار هنگامی که Tor در دسترس نیست، اتصالات را مسدود می‌کنند.</string>
-    <string name="settings_tor_privacy_notice">حریم خصوصی: بدون فعال‌سازی اجبار Tor، ایستگاه‌های clearnet و تصاویر مستقیماً به اینترنت متصل می‌شوند. ضبط‌ها از همان اتصال جریان استفاده می‌کنند.</string>
 
     
-    <string name="settings_custom_proxy">پروکسی سفارشی</string>
-    <string name="settings_enable_custom_proxy">فعال‌سازی پروکسی سفارشی</string>
-    <string name="settings_enable_custom_proxy_description">استفاده از پروکسی سفارشی برای اتصالات</string>
-    <string name="settings_configure_proxy">پیکربندی پروکسی عمومی</string>
-    <string name="settings_configure_proxy_description">تنظیمات پروکسی سفارشی خود را پیکربندی کنید</string>
-    <string name="settings_force_custom_proxy">اجبار پروکسی سفارشی</string>
-    <string name="settings_force_custom_proxy_description">مسیریابی همه ترافیک از طریق پروکسی سفارشی. بدون پروکسی متصل نمی‌شود.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">اجبار پروکسی سفارشی به جز ایستگاه‌های Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">مسیریابی همه ترافیک clearnet از طریق پروکسی سفارشی، اما اجازه دهید ایستگاه‌های Tor و I2P از پروکسی‌های بومی خود استفاده کنند.</string>
-    <string name="settings_custom_proxy_privacy_notice">حریم خصوصی: بدون فعال‌سازی اجبار پروکسی سفارشی، ایستگاه‌های clearnet و تصاویر مستقیماً به اینترنت متصل می‌شوند. ضبط‌ها از همان اتصال جریان استفاده می‌کنند.</string>
 
     
-    <string name="settings_bandwidth_usage">مصرف پهنای باند</string>
-    <string name="settings_total_usage">مصرف کل (طول عمر)</string>
-    <string name="settings_session_usage">مصرف جلسه</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">پخش</string>
@@ -231,7 +202,6 @@
     <string name="tor_status_leak_warning">هشدار نشت</string>
 
     
-    <string name="tor_status_leak_warning_description">حالت اجباری Tor فعال است اما متصل نیست. حریم خصوصی ممکن است به خطر افتاده باشد.</string>
 
     <string name="tor_status_connecting_message">در حال اتصال به Tor...</string>
     <string name="tor_status_connected_message">از طریق Tor متصل شد</string>
@@ -242,38 +212,24 @@
     
     <string name="hint_genre">ژانر</string>
     <string name="hint_proxy_host">میزبان پروکسی</string>
-    <string name="hint_proxy_port">پورت پروکسی</string>
     <string name="hint_protocol">پروتکل</string>
     <string name="hint_username_optional">نام کاربری (اختیاری)</string>
     <string name="hint_password_optional">رمز عبور (اختیاری)</string>
     <string name="hint_auth_method">روش احراز هویت</string>
     <string name="hint_connection_timeout">مهلت اتصال (ثانیه)</string>
-    <string name="hint_username_optional_caps">نام کاربری (اختیاری)</string>
-    <string name="hint_password_optional_caps">رمز عبور (اختیاری)</string>
-    <string name="hint_auth_type">نوع احراز هویت</string>
 
     
-    <string name="default_proxy_port_http">8080</string>
     <string name="default_auth_none">هیچ</string>
-    <string name="default_timeout">30</string>
 
     
 
     
-    <string name="toast_session_bandwidth_reset">پهنای باند جلسه بازنشانی شد</string>
     <string name="toast_custom_proxy_saved">تنظیمات پروکسی سفارشی ذخیره شد</string>
-    <string name="toast_custom_proxy_cleared">تنظیمات پروکسی سفارشی پاک شد</string>
     <string name="toast_address_copied">آدرس به کلیپ‌بورد کپی شد</string>
     <string name="toast_metadata_copied">اطلاعات آهنگ در کلیپ‌بورد کپی شد</string>
     <string name="toast_using_default_directory">در حال استفاده از پوشه پیش‌فرض</string>
 
     
-    <string name="custom_proxy_status_connected">متصل</string>
-    <string name="custom_proxy_status_configured">پروکسی پیکربندی شد</string>
-    <string name="custom_proxy_status_not_configured">پیکربندی نشده</string>
-    <string name="custom_proxy_status_no_proxy">پروکسی تنظیم نشده</string>
-    <string name="custom_proxy_status_leak_warning">هشدار نشت</string>
-    <string name="custom_proxy_status_leak_detail">اجبار فعال اما پیکربندی نشده</string>
 
     
     <string name="tor_channel_name">اتصال Tor</string>
@@ -290,16 +246,10 @@
     <string name="tor_notification_action_stop">توقف Tor</string>
 
     
-    <string name="error_unknown">خطای ناشناخته</string>
     <string name="folder_custom">پوشه سفارشی</string>
 
     
     <string name="default_genre_other">سایر</string>
-    <string name="default_proxy_none">هیچ</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">پایه</string>
     <string name="default_auth_digest">خلاصه</string>
 
@@ -386,25 +336,7 @@
     <string name="tor_status_detail_install_invizible">InviZible Pro را از Play Store یا F-Droid نصب کنید</string>
 
     
-    <string name="settings_tor_disconnected_status">قطع شده</string>
-    <string name="settings_tor_not_running_detail">Tor در حال اجرا نیست</string>
-    <string name="button_start_tor">شروع</string>
-    <string name="settings_tor_connecting_status">در حال اتصال...</string>
-    <string name="settings_tor_establishing_connection">برقراری اتصال Tor</string>
-    <string name="button_starting">در حال شروع...</string>
-    <string name="settings_tor_connected_status">متصل شد</string>
-    <string name="settings_tor_socks_port">پورت SOCKS: %d</string>
-    <string name="button_stop_tor">توقف</string>
-    <string name="settings_tor_connection_failed">اتصال ناموفق</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro مورد نیاز است</string>
-    <string name="settings_tor_install_invizible_message">لطفاً InviZible Pro را برای استفاده از Tor نصب کنید</string>
-    <string name="button_install_invizible_caps">نصب InviZible Pro</string>
-    <string name="settings_tor_force_warning">اتصال ناموفق</string>
-    <string name="settings_tor_force_warning_detail">Tor اجباری فعال است اما متصل نیست</string>
-    <string name="button_retry">تلاش مجدد</string>
     <string name="settings_recording_directory_default_label">پیش‌فرض (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor متصل نیست! پخش‌ها تا زمان اتصال Tor ناموفق خواهند بود.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor متصل نیست! پخش‌های غیر I2P تا زمان اتصال Tor ناموفق خواهند بود.</string>
     <string name="button_off">خاموش</string>
 
     
@@ -471,14 +403,8 @@
 
     
     <string name="custom_proxy_not_configured_notification">پروکسی سفارشی پیکربندی نشده است</string>
-    <string name="custom_proxy_configured_description">پروکسی سفارشی پیکربندی شده است. برای مشاهده جزئیات ضربه بزنید.</string>
-    <string name="custom_proxy_not_configured_description">پروکسی سفارشی پیکربندی نشده است. برای پیکربندی ضربه بزنید.</string>
-    <string name="custom_proxy_privacy_warning_description">پروکسی سفارشی اجباری فعال است اما پیکربندی نشده. حریم خصوصی ممکن است به خطر بیفتد.</string>
 
     
-    <string name="dialog_configure_global_proxy">پیکربندی پروکسی سفارشی سراسری</string>
-    <string name="validation_enter_proxy_host">❌ لطفاً یک میزبان پروکسی وارد کنید</string>
-    <string name="testing_connection">آزمایش اتصال...</string>
     <string name="protocol_http_caps">HTTP</string>
     <string name="protocol_https_caps">HTTPS</string>
     <string name="protocol_socks4_caps">SOCKS4</string>
@@ -502,7 +428,6 @@
     <string name="error_stream_max_retries">اتصال پس از چندین تلاش ناموفق بود</string>
     <string name="error_tor_not_connected">Tor متصل نیست. Tor را فعال کنید تا این پخش را اجرا کنید.</string>
     <string name="error_i2p_not_connected">I2P در حال اجرا نیست. I2P را راه‌اندازی کنید (مثلاً InviZible Pro) تا این پخش را اجرا کنید.</string>
-    <string name="error_tor_required_for_clearnet">Tor متصل نیست. حالت اجباری Tor نیاز به Tor برای پخش‌های clearnet دارد.</string>
     <string name="error_custom_proxy_not_configured">پروکسی سفارشی پیکربندی نشده است. آن را در تنظیمات پیکربندی کنید.</string>
     <string name="error_station_proxy_invalid">پروکسی این ایستگاه میزبان یا پورت معتبری ندارد. برای پخش، ایستگاه را ویرایش کنید.</string>
     <string name="notification_station_proxy_invalid">پروکسی ایستگاه پیکربندی نشده است</string>
@@ -517,22 +442,15 @@
     <string name="notification_playlist_unreadable">خواندن پلی‌لیست ممکن نشد</string>
 
     
-    <string name="cd_custom_proxy_status">وضعیت پروکسی سفارشی</string>
     <string name="cd_volume">صدا</string>
-    <string name="cd_tor_status">وضعیت Tor</string>
-    <string name="cd_bandwidth_icon">آیکون پهنای باند</string>
     <string name="cd_add_to_library">افزودن به کتابخانه</string>
     <string name="cd_stop">توقف</string>
     <string name="button_add">افزودن</string>
-    <string name="custom_proxy_status_proxy_required">پروکسی لازم است</string>
-    <string name="custom_proxy_status_proxy_required_description">پخش تا زمان پیکربندی پروکسی مسدود است. برای پیکربندی ضربه بزنید.</string>
-    <string name="custom_proxy_status_proxy_required_detail">پخش تا پیکربندی مسدود است</string>
     <string name="failed_to_fetch_stations">دریافت ایستگاه‌های %s از سرور ناموفق بود</string>
     <string name="notification_i2p_not_connected">I2P در حال اجرا نیست - پخش مسدود شد</string>
     <string name="now_playing_connecting">در حال اتصال…</string>
     <string name="settings_color_classic">کلاسیک</string>
     <string name="settings_color_classic_default">کلاسیک (پیش‌فرض)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 از تفکیک DNS از راه دور پشتیبانی نمی‌کند. پرس‌وجوهای DNS ممکن است به‌صورت محلی حل شوند که می‌تواند دامنه‌هایی را که به آنها دسترسی دارید به ISP شما فاش کند. برای حریم خصوصی بهتر از SOCKS5 استفاده کنید.</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">سفارشی</string>
@@ -563,7 +481,6 @@
     <string name="settings_android_auto">پشتیبانی از Android Auto</string>
     <string name="settings_android_auto_description">ایستگاه‌های خود را در معرض برنامه Android Auto گوگل قرار دهید تا بتوانید آن‌ها را از سیستم‌صوتی خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
     <string name="settings_android_auto_info">وقتی فعال باشد، فقط ایستگاه‌های بدون پراکسی در Android Auto نمایش داده می‌شوند. ایستگاه‌هایی که از پراکسی استفاده می‌کنند (Tor، I2P و غیره) به طور پیش‌فرض برای حفظ حریم خصوصی از Android Auto پنهان هستند.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto غیرفعال است زیرا یک تنظیم اجبار-پراکسی روشن است (اجبار Tor، اجبار Tor به جز I2P، یا اجبار پراکسی سفارشی). پخش از Android Auto از یک خط صوتی جداگانه استفاده می‌کند که از آن پراکسی‌ها عبور نمی‌کند، بنابراین فعال کردن آن آن‌ها را دور می‌زند. اجبار-پراکسی را خاموش کنید تا Android Auto فعال شود.</string>
     <string name="android_auto_warning_title">Android Auto فعال شود؟</string>
     <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های کلیرنت شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پراکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن درباره معامله حریم خصوصی به شما هشدار می‌دهد.\n\n• اگر روزی اجبار Tor یا اجبار پراکسی سفارشی را روشن کنید، Android Auto به طور خودکار غیرفعال می‌شود تا زمانی که آن را خاموش کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
     <string name="android_auto_warning_enable">فعال کردن Android Auto</string>
