@@ -63,6 +63,7 @@ import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.SwitchLine
 import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.player.Wheel
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.willUse
@@ -97,10 +98,7 @@ fun SchedulePage(
             )
             if (!form.isNew) IconAction(RadioIcons.trash, radioString(R.string.sch_delete), { picking = Picking.DELETE }, tint = c.badText)
         }
-        Column(
-            Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 28.dp),
-            Arrangement.spacedBy(10.dp)
-        ) {
+        val whenAndWhat = @Composable {
             Field(
                 radioString(R.string.sch_station),
                 if (form.stationId == 0L) radioString(R.string.sch_choose_station) else foreign(station?.name ?: form.stationName),
@@ -129,6 +127,8 @@ fun SchedulePage(
                 radioString(R.string.sch_zone, foreign(form.timeZone.replace('_', ' '))), Modifier.padding(horizontal = 4.dp), RadioType.meta, c.ink2
             )
             if (!form.isNew) SwitchLine(radioString(R.string.sch_on), form.isEnabled, { model.change(form.copy(isEnabled = it)) })
+        }
+        val result = @Composable {
             Next(form, station, route, now)
             if (model.overlaps.isNotEmpty()) RadioText(
                 radioString(R.string.sch_overlap, namesOf(model.overlaps)), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -139,6 +139,16 @@ fun SchedulePage(
             if (ScheduleRepository.needsEncryptionNote(LocalContext.current)) Note(radioString(R.string.schedule_encrypted_library_note), icon = RadioIcons.lock)
             PrimaryButton(radioString(R.string.button_save), onSave, Modifier.fillMaxWidth().padding(top = 4.dp).testTag("save"))
             if (need != null) SecondaryButton(radioString(need.toAllow), { shell.allow(need) }, Modifier.fillMaxWidth())
+        }
+        val gap = Arrangement.spacedBy(10.dp)
+        val edges = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 28.dp)
+        // Beside each other what comes of a change is seen at once, also on a low screen.
+        if (ShellFrame.current.halves) Row(Modifier.weight(1f).widthIn(max = 960.dp).fillMaxWidth()) {
+            Column(Modifier.weight(1.1f).verticalScroll(rememberScrollState()).then(edges), gap) { whenAndWhat() }
+            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).then(edges), gap) { result() }
+        } else Column(Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).then(edges), gap) {
+            whenAndWhat()
+            result()
         }
     }
     val close = { picking = null }

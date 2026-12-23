@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android only makes the screen anew for another size of the window if the app has resources
+         for it. The variants of this number are there for the limits of ShellFrame. -->
+    <integer name="shell_division">0</integer>
+</resources>

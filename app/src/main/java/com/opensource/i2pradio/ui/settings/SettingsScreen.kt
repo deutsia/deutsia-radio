@@ -6,8 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +53,7 @@ import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.ScheduleShell
 import com.opensource.i2pradio.ui.schedule.dayAndTime
 import com.opensource.i2pradio.ui.schedule.nextOf
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
@@ -111,7 +112,7 @@ fun SettingsPages(
 internal fun SettingsFrame(title: Int, model: SettingsModel, page: SettingsPage, content: @Composable ColumnScope.() -> Unit) = Column(
     Modifier.fillMaxSize().background(RadioTheme.colors.page), horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    SettingsTitle(title) { model.goBack() }
+    SettingsTitle(title, Modifier.widthIn(max = 600.dp)) { model.goBack() }
     Column(
         Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(model.scrollOf(page)).padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
         content = content
@@ -119,8 +120,8 @@ internal fun SettingsFrame(title: Int, model: SettingsModel, page: SettingsPage,
 }
 
 @Composable
-internal fun SettingsTitle(title: Int, onBack: () -> Unit) = Row(
-    Modifier.fillMaxWidth().background(RadioTheme.colors.page).heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 6.dp),
+internal fun SettingsTitle(title: Int, modifier: Modifier = Modifier, onBack: () -> Unit) = Row(
+    modifier.fillMaxWidth().background(RadioTheme.colors.page).heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 6.dp),
     verticalAlignment = Alignment.CenterVertically
 ) {
     IconAction(RadioIcons.back, radioString(R.string.lib_back), onBack)
@@ -143,7 +144,7 @@ private fun SettingsIndex(model: SettingsModel, schedules: ScheduleModel, route:
     Column(
         Modifier.fillMaxSize().background(RadioTheme.colors.page).verticalScroll(model.scrollOf(null)), horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.widthIn(max = 600.dp).padding(start = 12.dp, end = 12.dp, bottom = 20.dp)) {
+        Column(Modifier.widthIn(max = 880.dp).padding(start = 12.dp, end = 12.dp, bottom = 20.dp)) {
             RadioText(radioString(R.string.tab_settings), Modifier.padding(start = 8.dp, top = 4.dp, bottom = 10.dp).semantics { heading() }, RadioType.title)
             ConnectionCard(route, stations, onConnections)
             Spacer(Modifier.height(8.dp))
@@ -185,10 +186,10 @@ private fun SettingsIndex(model: SettingsModel, schedules: ScheduleModel, route:
     }
 }
 
-/** Two beside each other, or one if the words are large. */
+/** Two beside each other, three on wide screens, or one if the words are large. */
 @Composable
 private fun Tiles(vararg tiles: @Composable (Modifier) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val columns = if (LocalDensity.current.fontScale >= 1.4f) 1 else 2
+    val columns = if (ShellFrame.current.columns) 3 else if (LocalDensity.current.fontScale >= 1.4f) 1 else 2
     tiles.asList().chunked(columns).forEach { row ->
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
             row.forEach { it(Modifier.weight(1f).fillMaxHeight()) }

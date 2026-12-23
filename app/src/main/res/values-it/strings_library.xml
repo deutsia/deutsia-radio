@@ -108,4 +108,6 @@
     <string name="edit_discard_title">Scartare le modifiche?</string>
     <string name="edit_discard">Scarta</string>
     <string name="edit_keep">Continua a modificare</string>
+    <string name="lib_station_and_route">Stazione e percorso</string>
+    <string name="lib_country">Paese</string>
 </resources>

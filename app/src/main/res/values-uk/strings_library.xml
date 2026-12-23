@@ -111,4 +111,6 @@
     <string name="edit_discard_title">Відкинути зміни?</string>
     <string name="edit_discard">Відкинути</string>
     <string name="edit_keep">Продовжити</string>
+    <string name="lib_station_and_route">Станція і шлях</string>
+    <string name="lib_country">Країна</string>
 </resources>

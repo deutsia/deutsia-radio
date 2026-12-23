@@ -15,20 +15,34 @@ import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
 import android.os.SystemClock
+import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.Toast
+import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
@@ -38,8 +52,8 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
@@ -49,11 +63,11 @@ import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.tor.TorManager
-import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.recording.ScheduleAccess
 import com.opensource.i2pradio.recording.ScheduleItem
 import com.opensource.i2pradio.recording.ScheduleNeed
+import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
@@ -62,16 +76,22 @@ import com.opensource.i2pradio.ui.browse.BrowseFragment
 import com.opensource.i2pradio.ui.browse.BrowseShell
 import com.opensource.i2pradio.ui.browse.BrowseViewModel
 import com.opensource.i2pradio.ui.exportStations
-import com.opensource.i2pradio.ui.parts.RouteStripBar
 import com.opensource.i2pradio.ui.library.EditorModel
 import com.opensource.i2pradio.ui.library.EditorPage
 import com.opensource.i2pradio.ui.library.ImportModel
 import com.opensource.i2pradio.ui.library.ImportSheets
 import com.opensource.i2pradio.ui.library.LibraryFragment
 import com.opensource.i2pradio.ui.library.LibraryModel
+import com.opensource.i2pradio.ui.library.LibrarySheet
 import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
+import com.opensource.i2pradio.ui.parts.RouteStripBar
+import com.opensource.i2pradio.ui.player.LocalPlayerMotion
+import com.opensource.i2pradio.ui.player.PlayerHost
+import com.opensource.i2pradio.ui.player.PlayerMotion
+import com.opensource.i2pradio.ui.player.PlayerSheet
+import com.opensource.i2pradio.ui.player.PlayerShell
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
@@ -80,12 +100,12 @@ import com.opensource.i2pradio.ui.schedule.dayAt
 import com.opensource.i2pradio.ui.settings.SettingsShell
 import com.opensource.i2pradio.ui.shell.Dock
 import com.opensource.i2pradio.ui.shell.MiniActions
+import com.opensource.i2pradio.ui.shell.MiniPlayerBar
 import com.opensource.i2pradio.ui.shell.Place
+import com.opensource.i2pradio.ui.shell.Rail
 import com.opensource.i2pradio.ui.shell.RouteSheetView
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.shell.Tab
-import com.opensource.i2pradio.ui.player.PlayerHost
-import com.opensource.i2pradio.ui.player.PlayerSheet
-import com.opensource.i2pradio.ui.player.PlayerShell
 import com.opensource.i2pradio.ui.state.MiniButton
 import com.opensource.i2pradio.ui.state.PlaybackError
 import com.opensource.i2pradio.ui.state.RadioStates
@@ -100,6 +120,7 @@ import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.ui.theme.colorSystemBars
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.BiometricAuthManager
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -115,6 +136,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     /** One station or one scheduled recording, to be added or changed. It takes the room of the places. */
     private lateinit var page: ComposeView
     private lateinit var dock: ComposeView
+    private lateinit var rail: ComposeView
+    private lateinit var frame: ShellFrame
     private lateinit var repository: RadioRepository
     private val viewModel: RadioViewModel by viewModels()
     private val library: LibraryModel by viewModels()
@@ -136,8 +159,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private var routeSheetOpen by mutableStateOf(false)
     /** It opened for the question whether Tor may stop. */
     private var routeSheetAsks by mutableStateOf(false)
-    /** The player is only there while it is seen. */
+    /** The player is only there while it is seen. In a pane it always is. */
     private var playerComposed by mutableStateOf(false)
+    private val motion = PlayerMotion()
+    /** Counts what the finger left in the middle, so that the player goes on from there. */
+    private var motionRuns by mutableIntStateOf(0)
     private lateinit var host: PlayerHost
     private var keyboardOpen by mutableStateOf(false)
     private val stripFold = 48f
@@ -153,7 +179,25 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     /** Sheets close themselves. Then the player, the page of a station, what is open in a place, and the library before the app is left. */
     private val back = object : OnBackPressedCallback(false) {
+        /** The player follows the finger, unless back would only take its question away. */
+        private var pulls = false
+
+        override fun handleOnBackStarted(backEvent: BackEventCompat) {
+            pulls = playerOpen && !host.asks
+            if (pulls) startLeavingPlayer()
+        }
+
+        override fun handleOnBackProgressed(backEvent: BackEventCompat) {
+            if (pulls) lifecycleScope.launch { motion.open.snapTo(1 - 0.45f * backEvent.progress) }
+        }
+
+        override fun handleOnBackCancelled() {
+            if (pulls) motionRuns++
+            pulls = false
+        }
+
         override fun handleOnBackPressed() {
+            pulls = false
             if (playerOpen) {
                 if (!host.goBack()) closePlayer()
             } else if (editing) leaveEditor()
@@ -291,18 +335,15 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun openPlayer() = openPlayer(animate = true)
 
     private fun openPlayer(animate: Boolean) {
-        if (playerOpen) return
+        // In a pane it is there already.
+        if (playerOpen || frame.pane != null) return
         playerOpen = true
+        motion.fromMini = animate && miniShown()
         playerComposed = true
         currentFocus?.clearFocus()
-        player.animate().cancel()
         player.visibility = View.VISIBLE
-        if (animate) {
-            player.translationY = shell.height.toFloat()
-            player.animate().translationY(0f).setDuration(280).setInterpolator(FastOutSlowInInterpolator())
-                .withEndAction { if (playerOpen) showBehindPlayer(false) }
-        } else {
-            player.translationY = 0f
+        if (!animate) {
+            lifecycleScope.launch { motion.open.snapTo(1f) }
             showBehindPlayer(false)
         }
         shellChanged()
@@ -312,16 +353,26 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (!playerOpen) return
         playerOpen = false
         host.closed()
-        showBehindPlayer(true)
-        player.animate().cancel()
-        player.animate().translationY(shell.height.toFloat()).setDuration(220).setInterpolator(FastOutSlowInInterpolator())
-            .withEndAction {
-                if (playerOpen) return@withEndAction
-                player.visibility = View.GONE
-                // A closed player does nothing.
-                playerComposed = false
-            }
+        startLeavingPlayer()
         shellChanged()
+    }
+
+    /** What is behind the player can be seen again, and the player finds its way back to the mini player. */
+    private fun startLeavingPlayer() {
+        showBehindPlayer(true)
+        motion.fromMini = miniShown()
+    }
+
+    private fun miniShown() = (if (frame.low) strip else dock).isShown
+
+    /** Moves the player to where it belongs. What is behind it is only there while it is seen. */
+    @Composable
+    private fun PlayerMoves() = LaunchedEffect(playerOpen, motionRuns) {
+        motion.open.animateTo(if (playerOpen) 1f else 0f, PlayerMotion.SPRING)
+        if (playerOpen) return@LaunchedEffect showBehindPlayer(false)
+        player.visibility = View.GONE
+        // A closed player does nothing.
+        playerComposed = false
     }
 
     private fun showBehindPlayer(shown: Boolean) {
@@ -332,6 +383,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     /** What is covered can neither be touched nor read aloud. */
     private fun showLayers() {
         strip.visibility = if (playerCovers) View.INVISIBLE else View.VISIBLE
+        rail.visibility = if (!frame.rail) View.GONE else if (playerCovers) View.INVISIBLE else View.VISIBLE
         places.visibility = if (playerCovers || editing) View.INVISIBLE else View.VISIBLE
         page.visibility = if (!editing) View.GONE else if (playerCovers) View.INVISIBLE else View.VISIBLE
     }
@@ -702,6 +754,17 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         page = findViewById(R.id.page)
         dock = findViewById(R.id.dock)
         shell = findViewById(R.id.shell)
+        rail = findViewById(R.id.rail)
+        frame = ShellFrame.of(resources.configuration)
+        // Read so that it stays in the app: see the file of this number.
+        resources.getInteger(R.integer.shell_division)
+        frame.pane?.let { pane ->
+            val width = (pane.value * resources.displayMetrics.density).roundToInt()
+            findViewById<View>(R.id.besidePane).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = width }
+            player.layoutParams = FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.END)
+            player.visibility = View.VISIBLE
+            playerComposed = true
+        }
         host = PlayerHost(this, viewModel, this)
         val look = Look.stored(this)
         val dark = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
@@ -744,16 +807,33 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         }
 
         val states = RadioStates.get(this)
-        player.setContent { if (playerComposed) RadioTheme(look) { host.Content() } }
+        player.setContent {
+            if (playerComposed) RadioTheme(look) {
+                if (frame.pane != null) PaneHeight { host.Content(pane = true) }
+                else {
+                    PlayerMoves()
+                    CompositionLocalProvider(LocalPlayerMotion provides motion) { host.Content() }
+                }
+            }
+        }
+        val mini = MiniActions({ openPlayer() }, { press(it, states.playback.value.station) }, ::dismissRadio, { openSheet(PlayerSheet.SLEEP) })
         strip.setContent {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
                 val browsing = tab == Tab.BROWSE && !playerOpen && browse.asksDirectories
-                RouteStripBar(
-                    route.strip(browsing), { showRouteSheet() }, ::act,
-                    Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), folded = stripFolded
-                )
+                // A low screen has no line to spare for the mini player.
+                val shared = frame.low && playback.station != null
+                // Nor for the strip while the keyboard takes most of it.
+                if (!frame.low || !keyboardOpen) Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    RouteStripBar(
+                        if (frame.pane != null) route.stripBesidePlayer(browsing) else route.strip(browsing), { showRouteSheet() }, ::act,
+                        Modifier.weight(1f), folded = stripFolded
+                    )
+                    if (shared) CompositionLocalProvider(LocalLogoRoute provides route.inputs, LocalPlayerMotion provides motion) {
+                        MiniPlayerBar(playback, route, mini, Modifier.weight(1f))
+                    }
+                }
                 if (routeSheetOpen) RouteSheetView(
                     route, playback.phase.active,
                     onAction = ::act, onStopTor = { alsoPlayback ->
@@ -790,14 +870,29 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
                 // A logo that had to wait for Tor or the proxy is asked for again when the route changes.
-                if (!keyboardOpen) CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
-                    Dock(
-                        playback, route, tab, showMini = true,
-                        MiniActions({ openPlayer() }, { press(it, playback.station) }, ::dismissRadio, { openSheet(PlayerSheet.SLEEP) }), ::showTab
-                    )
+                if (!keyboardOpen) CompositionLocalProvider(LocalLogoRoute provides route.inputs, LocalPlayerMotion provides motion) {
+                    Dock(playback, route, tab, mini, ::showTab, showsMini = frame.pane == null && !frame.low, showsPlaces = !frame.rail)
                 }
             }
         }
+        if (frame.rail) rail.setContent {
+            RadioTheme(look) { Rail(tab, ::showTab, if (library.canAdd) ::addToLibrary else null, frame.low) }
+        }
+    }
+
+    /** The keyboard covers the foot of the radio instead of pushing it together. */
+    @Composable
+    private fun PaneHeight(content: @Composable () -> Unit) = BoxWithConstraints(Modifier.fillMaxSize()) {
+        var whole by remember { mutableStateOf(maxOf(maxHeight, frame.height)) }
+        if (!keyboardOpen) whole = maxHeight
+        Box(Modifier.wrapContentHeight(Alignment.Top, unbounded = true).height(maxOf(whole, maxHeight))) { content() }
+    }
+
+    /** From the rail, which is there in every place. */
+    private fun addToLibrary() {
+        if (tab != Tab.LIBRARY || editing) leaveEditor(Onward.Place(Tab.LIBRARY))
+        // A page with changes asks first, and then it is not wanted any more.
+        if (tab == Tab.LIBRARY && !editing) library.sheet = LibrarySheet.Add
     }
 
     /**

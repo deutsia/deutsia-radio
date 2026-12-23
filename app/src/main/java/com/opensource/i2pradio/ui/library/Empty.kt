@@ -40,6 +40,7 @@ import com.opensource.i2pradio.ui.player.Dial
 import com.opensource.i2pradio.ui.player.DialColors
 import com.opensource.i2pradio.ui.player.DialFace
 import com.opensource.i2pradio.ui.player.DialWords
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -56,7 +57,7 @@ internal fun Empty(shell: LibraryShell, onAdd: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             RadioText(radioString(R.string.tab_radios), Modifier.weight(1f).semantics { heading() }, RadioType.title)
-            IconAction(RadioIcons.plus, radioString(R.string.lib_add), onAdd)
+            if (!ShellFrame.current.rail) IconAction(RadioIcons.plus, radioString(R.string.lib_add), onAdd)
         }
         Column(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
             Rod(Modifier.fillMaxWidth().height(124.dp))

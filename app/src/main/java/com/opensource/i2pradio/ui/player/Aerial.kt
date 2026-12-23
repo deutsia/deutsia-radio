@@ -133,7 +133,7 @@ data class AerialColors(val rod: Color, val hidden: Color, val blocked: Color, v
 
 /**
  * Where the aerial is on its way from one state to the next. It is kept outside the header, which
- * changes its shape with the state. Nothing moves when the player opens.
+ * changes its shape with the state. Opening the player only pulls it out.
  */
 @Stable
 class AerialMotion internal constructor(network: ProxyType, state: AerialState) {
@@ -191,7 +191,9 @@ fun rememberAerialMotion(network: ProxyType, state: AerialState): AerialMotion {
 @Composable
 fun Aerial(
     motion: AerialMotion, state: AerialState, width: Dp, height: Dp, colors: AerialColors,
-    modifier: Modifier = Modifier, landscape: Boolean = false
+    modifier: Modifier = Modifier, landscape: Boolean = false,
+    /** How much of it the opening of the player lets out. */
+    opened: () -> Float = { 1f }
 ) {
     val network = motion.network
     val drawn = drawnSign(network.sign, small = false)
@@ -208,7 +210,7 @@ fun Aerial(
             val y = top - 17.dp.toPx()
             val hinge = 108.dp.toPx()
             val long = size.width - 66.dp.toPx() - hinge
-            val a = (1 - motion.fold.value) * 14f * PI / 180
+            val a = (1 - minOf(motion.fold.value, opened())) * 14f * PI / 180
             fun arm(part: Float) = at(hinge + long * part * cos(a).toFloat(), y - long * part * sin(a).toFloat())
             val rod = Path().apply {
                 val foot = at(hinge, top + 6.dp.toPx())
@@ -233,7 +235,7 @@ fun Aerial(
         )
         val thick = (if (place.large) 16 else 14).dp.toPx()
         fun along(f: Float) = (foot + turned * f).let { at(it.x, it.y) }
-        val out = motion.out.value
+        val out = minOf(motion.out.value, 1.4f * opened() - 0.4f)
         val reach = 0.52f + 0.48f * out
 
         if (state == AerialState.CONNECTING) {

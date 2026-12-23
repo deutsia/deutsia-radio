@@ -107,4 +107,6 @@
     <string name="edit_discard_title">Discard your changes?</string>
     <string name="edit_discard">Discard</string>
     <string name="edit_keep">Keep editing</string>
+    <string name="lib_station_and_route">Station and route</string>
+    <string name="lib_country">Country</string>
 </resources>

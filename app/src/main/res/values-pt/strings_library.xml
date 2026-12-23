@@ -108,4 +108,6 @@
     <string name="edit_discard_title">Descartar suas alterações?</string>
     <string name="edit_discard">Descartar</string>
     <string name="edit_keep">Continuar editando</string>
+    <string name="lib_station_and_route">Estação e rota</string>
+    <string name="lib_country">País</string>
 </resources>

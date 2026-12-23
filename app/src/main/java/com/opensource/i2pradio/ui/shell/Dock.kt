@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -21,8 +22,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.LocalContentColor
@@ -40,7 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -66,7 +68,9 @@ import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.parts.aboutStation
 import com.opensource.i2pradio.ui.parts.text
 import com.opensource.i2pradio.ui.parts.word
+import com.opensource.i2pradio.ui.player.PlayerPart
 import com.opensource.i2pradio.ui.player.RouteSignIcon
+import com.opensource.i2pradio.ui.player.miniPart
 import com.opensource.i2pradio.ui.state.MiniButton
 import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RouteUiState
@@ -100,42 +104,53 @@ class MiniActions(
     val open: () -> Unit, val press: (MiniButton) -> Unit, val dismiss: () -> Unit, val timer: () -> Unit
 )
 
-/** What stands under every place: the station and the three places. On low screens side by side. */
+/** What stands under every place: the station, and the three places unless they are in a [Rail]. */
 @Composable
 fun Dock(
-    playback: PlaybackUiState, route: RouteUiState, tab: Tab, showMini: Boolean, actions: MiniActions, onTab: (Tab) -> Unit
+    playback: PlaybackUiState, route: RouteUiState, tab: Tab, actions: MiniActions, onTab: (Tab) -> Unit,
+    /** Not where the radio has a pane, or a place beside the strip. */
+    showsMini: Boolean = true, showsPlaces: Boolean = true
+) = Column(Modifier.fillMaxWidth()) {
+    if (showsMini) MiniPlayerBar(playback, route, actions, Modifier.padding(start = 12.dp, end = 12.dp, bottom = if (showsPlaces) 0.dp else 12.dp))
+    if (showsPlaces) BottomBar(tab, onTab, Modifier.padding(horizontal = 14.dp))
+}
+
+@Composable
+fun BottomBar(tab: Tab, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) =
+    Row(modifier.fillMaxWidth().selectableGroup().padding(top = 6.dp, bottom = 6.dp)) {
+        Tab.entries.forEach { PlaceButton(it, it == tab, Modifier.weight(1f)) { onTab(it) } }
+    }
+
+/** The places at the side, with what adds a station above them. [onAdd] is null while nothing can be added. */
+@Composable
+fun Rail(tab: Tab, onTab: (Tab) -> Unit, onAdd: (() -> Unit)?, low: Boolean) = Column(
+    Modifier.width(ShellFrame.RAIL).fillMaxHeight().verticalScroll(rememberScrollState()).padding(horizontal = 6.dp, vertical = if (low) 4.dp else 12.dp),
+    horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    val mini = showMini && playback.station != null
-    if (LocalConfiguration.current.screenHeightDp < 480 && LocalConfiguration.current.screenWidthDp >= 560) {
-        Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (mini) MiniPlayerBar(playback, route, actions, Modifier.weight(1.2f))
-            BottomBar(tab, onTab, Modifier.weight(1f))
-        }
-    } else Column(Modifier.fillMaxWidth()) {
-        if (mini) MiniPlayerBar(playback, route, actions, Modifier.padding(horizontal = 12.dp))
-        BottomBar(tab, onTab, Modifier.padding(horizontal = 14.dp))
+    val c = RadioTheme.colors
+    val add = radioString(R.string.lib_add)
+    Box(
+        Modifier.size(if (low) 50.dp else 56.dp).alpha(if (onAdd == null) 0.38f else 1f).clip(RadioShapes.strip).background(c.ink)
+            .clickable(enabled = onAdd != null, role = Role.Button) { onAdd?.invoke() }.semantics { contentDescription = add },
+        Alignment.Center
+    ) { Glyph(RadioIcons.plus, 26.dp, c.page) }
+    Spacer(Modifier.height(if (low) 6.dp else 28.dp))
+    Column(Modifier.selectableGroup(), Arrangement.spacedBy(if (low) 2.dp else 12.dp)) {
+        Tab.entries.forEach { PlaceButton(it, it == tab, Modifier.fillMaxWidth()) { onTab(it) } }
     }
 }
 
 @Composable
-fun BottomBar(tab: Tab, onTab: (Tab) -> Unit, modifier: Modifier = Modifier) {
+private fun PlaceButton(tab: Tab, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val c = RadioTheme.colors
-    Row(modifier.fillMaxWidth().selectableGroup().padding(top = 6.dp, bottom = 6.dp)) {
-        Tab.entries.forEach {
-            val on = it == tab
-            Column(
-                Modifier.weight(1f).clip(RadioShapes.field)
-                    .selectable(on, role = Role.Tab) { onTab(it) }
-                    .heightIn(min = 56.dp).padding(vertical = 2.dp),
-                Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally
-            ) {
-                Box(
-                    Modifier.size(60.dp, 31.dp).background(if (on) c.ink else Color.Transparent, RadioShapes.round),
-                    Alignment.Center
-                ) { Glyph(it.icon, 24.dp, if (on) c.page else c.ink2) }
-                FittedWord(radioString(it.label), if (on) RadioType.small.strong else RadioType.small, if (on) c.ink else c.ink2)
-            }
+    Column(
+        modifier.clip(RadioShapes.field).selectable(on, role = Role.Tab, onClick = onClick).heightIn(min = 56.dp).padding(vertical = 2.dp),
+        Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally
+    ) {
+        Box(Modifier.size(60.dp, 31.dp).background(if (on) c.ink else Color.Transparent, RadioShapes.round), Alignment.Center) {
+            Glyph(tab.icon, 24.dp, if (on) c.page else c.ink2)
         }
+        FittedWord(radioString(tab.label), if (on) RadioType.small.strong else RadioType.small, if (on) c.ink else c.ink2)
     }
 }
 
@@ -197,7 +212,7 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
             modifier.fillMaxWidth()
                 .offset { IntOffset(0, pulled.coerceIn(-far / 2, height).roundToInt()) }
                 .onSizeChanged { height = it.height.toFloat() }
-                .clip(RadioShapes.card).background(body)
+                .miniPart(PlayerPart.BODY).clip(RadioShapes.card).background(body)
                 .draggable(drag, Orientation.Vertical, onDragStopped = { speed ->
                     val way = pulled
                     pulled = 0f
@@ -218,7 +233,7 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
                     .heightIn(min = 76.dp).padding(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                 Arrangement.spacedBy(12.dp), Alignment.CenterVertically
             ) {
-                StationArt(station, 50.dp)
+                Box(Modifier.miniPart(PlayerPart.PLATE)) { StationArt(station, 50.dp) }
                 Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                     // A state is never cut, a song may be.
                     RadioText(title, style = RadioType.rowName.copy(fontSize = RadioType.body.fontSize), maxLines = if (mini.title.id != R.string.sheet_name) 4 else if (large && mini.detail == null) 2 else 1)
@@ -279,7 +294,7 @@ private fun MiniDial(button: MiniButton, modifier: Modifier, onClick: () -> Unit
     val c = RadioTheme.colors
     val label = radioString(button.label)
     Box(
-        modifier.size(60.dp).clip(RadioShapes.round).background(c.dial)
+        modifier.miniPart(PlayerPart.DIAL).size(60.dp).clip(RadioShapes.round).background(c.dial)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         Alignment.Center

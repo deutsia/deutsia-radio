@@ -105,4 +105,6 @@
     <string name="edit_discard_title">Değişiklikler atılsın mı?</string>
     <string name="edit_discard">At</string>
     <string name="edit_keep">Düzenlemeye devam et</string>
+    <string name="lib_station_and_route">İstasyon ve yol</string>
+    <string name="lib_country">Ülke</string>
 </resources>

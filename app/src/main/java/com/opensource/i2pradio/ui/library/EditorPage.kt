@@ -64,6 +64,7 @@ import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.parts.RadioSheet
 import com.opensource.i2pradio.ui.parts.SectionTitle
 import com.opensource.i2pradio.ui.parts.StationArt
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.player.RouteSignIcon
 import com.opensource.i2pradio.ui.theme.RadioText
@@ -86,21 +87,27 @@ fun EditorPage(
         if (model.tries > 0) model.errors.keys.filter { it != FormField.COVER }.minOrNull()?.let { runCatching { focus.getValue(it).requestFocus() } }
     }
     Column(Modifier.fillMaxSize().background(RadioTheme.colors.page), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
-            Arrangement.spacedBy(4.dp), Alignment.CenterVertically
-        ) {
-            IconAction(RadioIcons.close, radioString(R.string.button_close), onClose)
-            RadioText(
-                radioString(if (form.isNew) R.string.edit_add_title else R.string.edit_title),
-                Modifier.weight(1f).semantics { heading() }, RadioType.heading
-            )
-            PrimaryButton(radioString(R.string.button_save), onSave, Modifier.testTag("save"))
+        val head = @Composable {
+            Row(
+                Modifier.widthIn(max = 600.dp).fillMaxWidth().heightIn(min = 60.dp).padding(start = 8.dp, end = 12.dp, top = 4.dp, bottom = 4.dp),
+                Arrangement.spacedBy(4.dp), Alignment.CenterVertically
+            ) {
+                IconAction(RadioIcons.close, radioString(R.string.button_close), onClose)
+                RadioText(
+                    radioString(if (form.isNew) R.string.edit_add_title else R.string.edit_title),
+                    Modifier.weight(1f).semantics { heading() }, RadioType.heading
+                )
+                PrimaryButton(radioString(R.string.button_save), onSave, Modifier.testTag("save"))
+            }
         }
+        // Above the keyboard of a phone on its side is only room for the field.
+        val low = ShellFrame.current.low
+        if (!low) head()
         Column(
             Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 28.dp),
             Arrangement.spacedBy(10.dp)
         ) {
+            if (low) head()
             Cover(model, form, onPickImage)
             val error = @Composable { field: FormField -> model.errors[field]?.let { radioString(it) } }
             RadioField(

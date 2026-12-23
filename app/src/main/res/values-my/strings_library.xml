@@ -102,4 +102,6 @@
     <string name="edit_discard_title">ပြောင်းလဲမှုများကို စွန့်မလား။</string>
     <string name="edit_discard">စွန့်ရန်</string>
     <string name="edit_keep">ဆက်ပြင်ရန်</string>
+    <string name="lib_station_and_route">ဌာနနှင့် လမ်းကြောင်း</string>
+    <string name="lib_country">နိုင်ငံ</string>
 </resources>

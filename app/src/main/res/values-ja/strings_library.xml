@@ -102,4 +102,6 @@
     <string name="edit_discard_title">変更を破棄しますか?</string>
     <string name="edit_discard">破棄</string>
     <string name="edit_keep">編集を続ける</string>
+    <string name="lib_station_and_route">放送局と経路</string>
+    <string name="lib_country">国</string>
 </resources>

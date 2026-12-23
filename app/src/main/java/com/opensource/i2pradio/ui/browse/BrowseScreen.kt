@@ -87,9 +87,10 @@ import com.opensource.i2pradio.ui.parts.RowNow
 import com.opensource.i2pradio.ui.parts.SearchField
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.StationRow
-import com.opensource.i2pradio.ui.parts.aboutStation
+import com.opensource.i2pradio.ui.parts.columnsOf
 import com.opensource.i2pradio.ui.parts.joined
 import com.opensource.i2pradio.ui.parts.wallClock
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.PlaybackUiState
@@ -185,7 +186,7 @@ internal class Rows(val model: BrowseViewModel, val shell: BrowseShell, private 
     }
 
     @Composable
-    fun Row(catalog: RadioStation, about: String, inLibrary: Boolean = false) {
+    fun Row(catalog: RadioStation, about: Pair<String, String>, inLibrary: Boolean = false) {
         if (own == null) return WaitingRow(catalog.name.length)
         val saved = own.of(catalog)
         val station = remember(catalog, saved) { catalog.withLibraryState(saved) }
@@ -194,7 +195,8 @@ internal class Rows(val model: BrowseViewModel, val shell: BrowseShell, private 
         StationRow(
             station, wayOf(station, onRadio, route),
             onClick = { if (onRadio.nowOf(station) != RowNow.OTHER) shell.openPlayer() else play(station) },
-            now = onRadio.nowOf(station), about = about,
+            now = onRadio.nowOf(station), about = joined(about.first, about.second),
+            columns = about.takeIf { ShellFrame.current.columns },
             actions = listOf(
                 if (saved == null) RowAction(save, RadioIcons.plus, strong = true) { shell.like(catalog) }
                 else RowAction(options, if (inLibrary) RadioIcons.more else RadioIcons.check, filled = !inLibrary) { model.sheet = BrowseSheet.Station(saved.id) }
@@ -208,17 +210,17 @@ private fun quality(station: RadioStation) = listOf(
 ).filter { it.isNotBlank() }.joinToString(" ")
 
 @Composable
-private fun aboutWeb(found: Found, inOnePlace: Boolean): String {
+private fun aboutWeb(found: Found, inOnePlace: Boolean): Pair<String, String> {
     val locale = appLocale()
     val where = if (inOnePlace) found.city else remember(found, locale) { countryName(found.station.countryCode, locale, found.station.country) }
-    return joined(quality(found.station), where)
+    return quality(found.station) to where
 }
 
 @Composable
-private fun aboutHidden(found: Found): String {
+private fun aboutHidden(found: Found): Pair<String, String> {
     val genre = LocalContext.current.resources.genreName(found.station.genre).takeUnless { found.station.genre == "Other" }
     val state = found.online?.let { radioString(if (it) R.string.find_online else R.string.find_offline) }
-    return joined(state.orEmpty(), genre.orEmpty())
+    return state.orEmpty() to genre.orEmpty()
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
@@ -296,7 +298,7 @@ private fun Lists(model: BrowseViewModel, shell: BrowseShell, own: Own?, route: 
                         if (shown.size < mine.size) SeeAll { model.ownOpen = true }
                     }
                 }
-                items(shown, { "own ${it.id}" }, { "station" }) { row.Row(it, aboutStation(it), inLibrary = true) }
+                items(shown, { "own ${it.id}" }, { "station" }) { row.Row(it, columnsOf(it), inLibrary = true) }
             }
 
             if (hiddenShown) hiddenSection(model, lists.hidden, hidden, choice, sections, allFailed, row)
@@ -640,7 +642,7 @@ private fun PlayedPage(model: BrowseViewModel, row: Rows) {
                             Day.Today -> radioString(R.string.find_today, clock(context, it.at))
                             Day.Yesterday -> radioString(R.string.find_yesterday)
                             is Day.Before -> day.name
-                        }
+                        } to ""
                     )
                 }
             }

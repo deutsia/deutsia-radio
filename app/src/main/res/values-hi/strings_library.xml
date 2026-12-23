@@ -105,4 +105,6 @@
     <string name="edit_discard_title">बदलाव छोड़ दें?</string>
     <string name="edit_discard">छोड़ दें</string>
     <string name="edit_keep">संपादन जारी रखें</string>
+    <string name="lib_station_and_route">स्टेशन और रास्ता</string>
+    <string name="lib_country">देश</string>
 </resources>

@@ -53,6 +53,7 @@ import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.ui.parts.ChoiceChip
+import com.opensource.i2pradio.ui.parts.ColumnHeads
 import com.opensource.i2pradio.ui.parts.ConnectedGroup
 import com.opensource.i2pradio.ui.parts.Glyph
 import com.opensource.i2pradio.ui.parts.IconAction
@@ -62,6 +63,8 @@ import com.opensource.i2pradio.ui.parts.RowNow
 import com.opensource.i2pradio.ui.parts.SearchField
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.StationRow
+import com.opensource.i2pradio.ui.parts.columnsOf
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.Way
@@ -136,6 +139,7 @@ fun LibraryScreen(model: LibraryModel, shell: LibraryShell, playback: State<Play
 
 @Composable
 private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibraryShell, onRadio: OnRadio, route: RouteUiState, list: LazyListState) {
+    val frame = ShellFrame.current
     val selected = model.selected
     // Another choice begins at the top. A heart or a new station leaves the list where it is, although the rows change.
     var before by remember { mutableStateOf(page) }
@@ -165,10 +169,14 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
             PaddingValues(top = 4.dp, bottom = if (selected != null || model.undo != null) 92.dp else 20.dp)
         ) {
             if (selected == null) {
-                if (!model.searching) item("title", "title") {
-                    TitleHeader { SearchAndAdd(model) }
+                // On a low screen the rail has the name of the place, and the search stands in the next line.
+                if (!model.searching && !frame.low) item("title", "title") {
+                    TitleHeader { SearchAndAdd(model, add = !frame.rail) }
                 }
-                item("choice", "choice") { ChoiceBar(model, page) }
+                item("choice", "choice") { ChoiceBar(model, page, search = frame.low && !model.searching) }
+            }
+            if (frame.columns && page.shown.isNotEmpty()) item("heads", "heads") {
+                ColumnHeads(radioString(R.string.hint_genre), radioString(R.string.lib_country))
             }
             if (page.shown.isEmpty()) item("none", "none") { NoMatch(model, page, shell) }
             items(page.shown, { it.id }, { "station" }) { station ->
@@ -181,7 +189,7 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
                         else shell.play(station)
                     },
                     Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null),
-                    now = onRadio.nowOf(station), ticked = ticked,
+                    now = onRadio.nowOf(station), ticked = ticked, columns = if (frame.columns) columnsOf(station) else null,
                     onLongClick = { model.select(station) }, longClickLabel = select,
                     actions = if (ticked != null) emptyList() else listOf(
                         RowAction(if (station.isLiked) unlike else like, if (station.isLiked) RadioIcons.heart else null) { shell.like(station) },
@@ -203,9 +211,10 @@ private fun TitleHeader(actions: @Composable () -> Unit) = Row(
 }
 
 @Composable
-private fun SearchAndAdd(model: LibraryModel) {
+private fun SearchAndAdd(model: LibraryModel, add: Boolean) {
     IconAction(RadioIcons.search, radioString(R.string.lib_search), model::openSearch)
-    IconAction(RadioIcons.plus, radioString(R.string.lib_add), { model.sheet = LibrarySheet.Add })
+    // The rail has it otherwise.
+    if (add) IconAction(RadioIcons.plus, radioString(R.string.lib_add), { model.sheet = LibrarySheet.Add })
 }
 
 @Composable
@@ -274,7 +283,7 @@ private fun List<String>.together(two: Int): String = when (size) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChoiceBar(model: LibraryModel, page: LibraryPage) {
+private fun ChoiceBar(model: LibraryModel, page: LibraryPage, search: Boolean) {
     val view = page.view
     val sort = view.sort.word()
     val said = radioString(R.string.lib_show_sort_said, sort)
@@ -285,7 +294,7 @@ private fun ChoiceBar(model: LibraryModel, page: LibraryPage) {
                 listOf(radioString(R.string.lib_all, page.all.toString()), radioString(R.string.lib_liked, page.liked.toString())),
                 if (view.liked) 1 else 0, { model.show(view.copy(liked = it == 1)) }
             )
-            Row(
+            val sorting = @Composable { Row(
                 Modifier.testTag("sort").clip(RadioShapes.round).clickable(role = Role.Button, onClick = open)
                     .clearAndSetSemantics {
                         contentDescription = said
@@ -298,7 +307,11 @@ private fun ChoiceBar(model: LibraryModel, page: LibraryPage) {
                 Glyph(RadioIcons.sort, 20.dp)
                 RadioText(sort, style = RadioType.label.copy(fontWeight = RadioType.chip.fontWeight))
                 Glyph(RadioIcons.down, 13.dp)
-            }
+            } }
+            if (search) Row(verticalAlignment = Alignment.CenterVertically) {
+                sorting()
+                IconAction(RadioIcons.search, radioString(R.string.lib_search), model::openSearch)
+            } else sorting()
         }
         if (view.filters) FlowRow(Modifier.padding(top = 4.dp), Arrangement.spacedBy(6.dp)) {
             if (view.networks.isNotEmpty()) {

@@ -102,4 +102,6 @@
     <string name="edit_discard_title">放弃更改？</string>
     <string name="edit_discard">放弃</string>
     <string name="edit_keep">继续编辑</string>
+    <string name="lib_station_and_route">电台和线路</string>
+    <string name="lib_country">国家</string>
 </resources>

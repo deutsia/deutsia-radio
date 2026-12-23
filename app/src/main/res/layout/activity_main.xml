@@ -5,71 +5,89 @@
     android:layout_height="match_parent"
     android:background="?attr/colorSurface">
 
+    <!-- The pane of the radio takes its room at the end, see ShellFrame -->
     <LinearLayout
+        android:id="@+id/besidePane"
+        android:baselineAligned="false"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:orientation="horizontal">
 
-        <!-- Stands above the places. The player has its own place for it -->
+        <!-- The places, on wide screens. Else they are in the dock -->
         <androidx.compose.ui.platform.ComposeView
-            android:id="@+id/routeStrip"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:id="@+id/rail"
+            android:layout_width="wrap_content"
+            android:layout_height="match_parent"
+            android:visibility="gone" />
 
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-            <LinearLayout
-                android:id="@+id/places"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:orientation="vertical">
-
-                <FrameLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="0dp"
-                    android:layout_weight="1">
-
-                    <androidx.viewpager2.widget.ViewPager2
-                        android:id="@+id/viewPager"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <!-- Until an encrypted library is open there are no places -->
-                    <androidx.compose.ui.platform.ComposeView
-                        android:id="@+id/opening"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <View
-                        android:id="@+id/dockFade"
-                        android:layout_width="match_parent"
-                        android:layout_height="16dp"
-                        android:layout_gravity="bottom" />
-
-                </FrameLayout>
-
-                <androidx.compose.ui.platform.ComposeView
-                    android:id="@+id/dock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content" />
-
-            </LinearLayout>
-
-            <!-- One station, to be added or changed -->
+            <!-- Stands above the places. The player has its own place for it -->
             <androidx.compose.ui.platform.ComposeView
-                android:id="@+id/page"
+                android:id="@+id/routeStrip"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:visibility="gone" />
+                android:layout_height="wrap_content" />
 
-        </FrameLayout>
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <LinearLayout
+                    android:id="@+id/places"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
+
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1">
+
+                        <androidx.viewpager2.widget.ViewPager2
+                            android:id="@+id/viewPager"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <!-- Until an encrypted library is open there are no places -->
+                        <androidx.compose.ui.platform.ComposeView
+                            android:id="@+id/opening"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <View
+                            android:id="@+id/dockFade"
+                            android:layout_width="match_parent"
+                            android:layout_height="16dp"
+                            android:layout_gravity="bottom" />
+
+                    </FrameLayout>
+
+                    <androidx.compose.ui.platform.ComposeView
+                        android:id="@+id/dock"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content" />
+
+                </LinearLayout>
+
+                <!-- One station, to be added or changed -->
+                <androidx.compose.ui.platform.ComposeView
+                    android:id="@+id/page"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:visibility="gone" />
+
+            </FrameLayout>
+
+        </LinearLayout>
 
     </LinearLayout>
 
-    <!-- Lies over everything while it is open -->
+    <!-- Lies over everything while it is open, or stands beside the places -->
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/player"
         android:layout_width="match_parent"

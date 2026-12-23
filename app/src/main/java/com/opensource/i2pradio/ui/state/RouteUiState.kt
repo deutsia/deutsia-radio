@@ -289,6 +289,19 @@ data class RouteUiState(
         )
     }
 
+    /**
+     * The strip when the radio stands beside it and says itself how the station travels. Then it
+     * only has what goes for the whole app, unless something is wrong or a rule is not kept yet.
+     */
+    fun stripBesidePlayer(browsing: Boolean = false): RouteStrip {
+        val whole = strip(browsing)
+        val station = now?.takeIf { it.doing == Doing.PLAYING || it.doing == Doing.CONNECTING } ?: return whole
+        if (directoryRoute is StreamRoute.Blocked || rule != AppRule.NONE && !rule.covers(station.way)) return whole
+        val app = copy(now = null).strip(browsing)
+        // Something does play.
+        return if (app.detail?.id == R.string.route_nothing_playing) app.copy(detail = null) else app
+    }
+
     private fun ruleStrip(): RouteStrip = when (rule) {
         AppRule.TOR -> RouteStrip(StripLook.PROTECTED, RouteSign.TOR, Say(R.string.route_all_tor))
         AppRule.TOR_AND_I2P -> RouteStrip(StripLook.PROTECTED, RouteSign.TOR, Say(R.string.route_all_tor_i2p))

@@ -8,10 +8,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -42,10 +45,12 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.player.RouteSignIcon
@@ -98,7 +103,9 @@ fun joined(vararg facts: String): String =
 
 /** The genre and the country. "Other" is what the app calls a genre that nobody gave. */
 @Composable
-fun aboutStation(station: RadioStation): String = joined(station.genre.takeUnless { it == "Other" }.orEmpty(), station.country)
+fun aboutStation(station: RadioStation): String = columnsOf(station).let { joined(it.first, it.second) }
+
+fun columnsOf(station: RadioStation): Pair<String, String> = station.genre.takeUnless { it == "Other" }.orEmpty() to station.country
 
 /**
  * One station in a list. The second line starts with the way that will really be used, which is
@@ -108,6 +115,8 @@ fun aboutStation(station: RadioStation): String = joined(station.genre.takeUnles
 fun StationRow(
     station: RadioStation, way: Way, onClick: (() -> Unit)?, modifier: Modifier = Modifier,
     now: RowNow = RowNow.OTHER, about: String = aboutStation(station),
+    /** The two facts of [about], where the list is wide enough for a column each. */
+    columns: Pair<String, String>? = null,
     /** Not null while several are being selected. */
     ticked: Boolean? = null,
     onLongClick: (() -> Unit)? = null, longClickLabel: String? = null, actions: List<RowAction> = emptyList(),
@@ -162,12 +171,32 @@ fun StationRow(
             } else if (!tight) StationArt(station, 52.dp)
             Column(Modifier.weight(1f).padding(start = if (tight) 4.dp else 13.dp)) {
                 RadioText(foreign(station.name), style = RadioType.rowName, maxLines = if (wholeName) Int.MAX_VALUE else 2)
-                SecondLine(now, onAir?.accent ?: c.ink, way, open, about)
+                SecondLine(now, onAir?.accent ?: c.ink, way, open, if (columns == null) about else "")
             }
+            if (columns != null) RowColumns(columns.first, columns.second, RadioType.body.copy(fontSize = 15.sp, lineHeight = 20.sp))
+            // A list with columns keeps them where they are, however many buttons a row has.
+            if (columns != null && ticked == null && buttons.size < 2) Spacer(Modifier.width(48.dp * (2 - buttons.size)))
             val trailing = @Composable { buttons.forEach { TrailingButton(it.icon!!, it) } }
             if (tight) Column { trailing() } else trailing()
         }
     }
+}
+
+/** Beside the name, which has the rest of the row. */
+@Composable
+private fun RowScope.RowColumns(first: String, second: String, style: TextStyle) {
+    val c = RadioTheme.colors
+    RadioText(first, Modifier.weight(0.58f).padding(start = 16.dp), style, c.ink2, maxLines = 2)
+    RadioText(second, Modifier.weight(0.52f).padding(start = 16.dp), style, c.ink2, maxLines = 2)
+}
+
+/** What the columns of [StationRow] are. TalkBack hears it in the rows. */
+@Composable
+fun ColumnHeads(first: String, second: String, modifier: Modifier = Modifier) = Row(
+    modifier.fillMaxWidth().padding(start = 72.dp, end = 104.dp, top = 2.dp, bottom = 4.dp).clearAndSetSemantics { }
+) {
+    RadioText(radioString(R.string.lib_station_and_route), Modifier.weight(1f).padding(start = 13.dp), RadioType.meta, RadioTheme.colors.ink2, maxLines = 1)
+    RowColumns(first, second, RadioType.meta)
 }
 
 @Composable

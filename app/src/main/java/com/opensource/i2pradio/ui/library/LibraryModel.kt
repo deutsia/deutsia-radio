@@ -163,6 +163,9 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** Not before the library is open, nor while stations are chosen or moved. */
+    val canAdd get() = page != null && selected == null && order == null
+
     val canGoBack get() = selected != null || order != null || genresOpen || searching
 
     fun startOrder() {

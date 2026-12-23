@@ -67,6 +67,7 @@ import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.player.RouteSignIcon
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.shell.torFacts
+import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.SheetAction
@@ -168,11 +169,19 @@ fun ConnectionPages(model: ConnectionModel, route: RouteUiState, playing: Boolea
 internal fun ConnectionFrame(title: Int, scroll: ScrollState, onBack: () -> Unit, content: @Composable ColumnScope.() -> Unit) = Column(
     Modifier.fillMaxSize().background(RadioTheme.colors.page), horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        IconAction(RadioIcons.back, radioString(R.string.lib_back), onBack)
-        RadioText(radioString(title), Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading)
+    val head = @Composable {
+        Row(Modifier.widthIn(max = 600.dp).fillMaxWidth().heightIn(min = 60.dp).padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconAction(RadioIcons.back, radioString(R.string.lib_back), onBack)
+            RadioText(radioString(title), Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading)
+        }
     }
-    Column(Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(scroll), content = content)
+    // Above the keyboard of a phone on its side is only room for the field.
+    val low = ShellFrame.current.low
+    if (!low) head()
+    Column(Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(scroll)) {
+        if (low) head()
+        content()
+    }
 }
 
 private enum class Sheet { I2P, DATA }

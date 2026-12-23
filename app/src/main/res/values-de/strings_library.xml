@@ -105,4 +105,6 @@
     <string name="edit_discard_title">Änderungen verwerfen?</string>
     <string name="edit_discard">Verwerfen</string>
     <string name="edit_keep">Weiter bearbeiten</string>
+    <string name="lib_station_and_route">Sender und Weg</string>
+    <string name="lib_country">Land</string>
 </resources>

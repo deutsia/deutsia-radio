@@ -195,6 +195,8 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
 
     private fun question() = pending?.takeIf { (from, _) -> from.isSameAs(states.playback.value.station) }?.second
 
+    val asks get() = question() != null
+
     /** Back takes the question away before it closes the player. */
     fun goBack(): Boolean = (question() != null).also { pending = null }
 
@@ -305,7 +307,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     }
 
     @Composable
-    fun Content() {
+    fun Content(pane: Boolean = false) {
         val playback by states.playback.collectAsStateWithLifecycle()
         val route by states.route.collectAsStateWithLifecycle()
         val station = playback.station
@@ -392,7 +394,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             val bars = remember(outside, LocalConfiguration.current) {
                 ViewCompat.getRootWindowInsets(outside)?.getInsets(WindowInsetsCompat.Type.systemBars()) ?: Insets.NONE
             }
-            with(LocalDensity.current) { PlayerScreen(view, actions, outsideTop = bars.top.toDp(), outsideBottom = bars.bottom.toDp()) }
+            with(LocalDensity.current) { PlayerScreen(view, actions, outsideTop = bars.top.toDp(), outsideBottom = bars.bottom.toDp(), pane = pane) }
         }
     }
 

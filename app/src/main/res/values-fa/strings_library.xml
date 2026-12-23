@@ -105,4 +105,6 @@
     <string name="edit_discard_title">تغییرات دور ریخته شود؟</string>
     <string name="edit_discard">دور ریختن</string>
     <string name="edit_keep">ادامه ویرایش</string>
+    <string name="lib_station_and_route">ایستگاه و مسیر</string>
+    <string name="lib_country">کشور</string>
 </resources>

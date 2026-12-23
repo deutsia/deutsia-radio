@@ -117,4 +117,6 @@
     <string name="edit_discard_title">تجاهل تغييراتك؟</string>
     <string name="edit_discard">تجاهل</string>
     <string name="edit_keep">متابعة التعديل</string>
+    <string name="lib_station_and_route">المحطة والمسار</string>
+    <string name="lib_country">البلد</string>
 </resources>

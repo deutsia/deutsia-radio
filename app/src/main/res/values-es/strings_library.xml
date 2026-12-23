@@ -108,4 +108,6 @@
     <string name="edit_discard_title">¿Descartar los cambios?</string>
     <string name="edit_discard">Descartar</string>
     <string name="edit_keep">Seguir editando</string>
+    <string name="lib_station_and_route">Emisora y ruta</string>
+    <string name="lib_country">País</string>
 </resources>

@@ -102,4 +102,6 @@
     <string name="edit_discard_title">Bỏ các thay đổi?</string>
     <string name="edit_discard">Bỏ</string>
     <string name="edit_keep">Sửa tiếp</string>
+    <string name="lib_station_and_route">Đài và tuyến</string>
+    <string name="lib_country">Quốc gia</string>
 </resources>
