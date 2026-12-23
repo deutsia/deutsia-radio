@@ -51,12 +51,25 @@ class PlayerMotion {
     val open = Animatable(0f, 0.0005f)
 
     /** Without a mini player to grow from, the player comes up from below. */
-    var fromMini by mutableStateOf(false)
+    private var grows by mutableStateOf(false)
 
+    /** Where the mini player was seen last. It can leave while the player is on its way to it. */
     internal val mini = mutableStateMapOf<PlayerPart, Rect>()
+
+    /** The parts of the mini player that are there now. */
+    internal val there = mutableSetOf<PlayerPart>()
     internal val player = mutableStateMapOf<PlayerPart, Rect>()
 
-    private val grows get() = fromMini && PlayerPart.BODY in mini
+    /**
+     * Before the player leaves one of its ends. What is decided there holds until it has arrived,
+     * also when it turns round, or it would jump from one way to the other. [miniShown] is whether
+     * the mini player can be seen, if it is there at all.
+     */
+    fun begin(miniShown: Boolean) {
+        if (open.value > 0f && open.value < 1f) return
+        mini.keys.retainAll(there)
+        grows = miniShown && PlayerPart.BODY in there
+    }
 
     /** How far a stretch of the way is done. */
     internal fun part(from: Float, to: Float) = ((open.value - from) / (to - from)).coerceIn(0f, 1f)
@@ -102,8 +115,11 @@ private fun LayoutCoordinates.inWindow() = Rect(positionInWindow(), size.toSize(
 @Composable
 fun Modifier.miniPart(part: PlayerPart): Modifier {
     val motion = LocalPlayerMotion.current ?: return this
-    DisposableEffect(motion, part) { onDispose { motion.mini -= part } }
-    return onGloballyPositioned { motion.mini[part] = it.inWindow() }
+    DisposableEffect(motion, part) { onDispose { motion.there -= part } }
+    return onGloballyPositioned {
+        motion.there += part
+        motion.mini[part] = it.inWindow()
+    }
 }
 
 /** This is [part] in the player, and comes from its place in the mini player. */

@@ -74,6 +74,26 @@ class PartsTest {
         assertEquals(1, liked)
     }
 
+    /** The headings stay over a list while stations are being selected, so its columns stay too. */
+    @Test
+    fun columnsStayWhileSelecting() {
+        var selecting by mutableStateOf(false)
+        val buttons = listOf(RowAction("Unlike", RadioIcons.heart) {}, RowAction("More", RadioIcons.more) {})
+        rule.setContent {
+            RadioTheme(Look()) {
+                StationRow(
+                    station, Way.DIRECT, {}, Modifier.width(340.dp).testTag("row"), columns = "Ambient" to "Norway",
+                    ticked = if (selecting) false else null, actions = if (selecting) emptyList() else buttons
+                )
+            }
+        }
+        fun withoutButtons() = rule.onNodeWithTag("row").captureToImage().asAndroidBitmap()
+            .let { Bitmap.createBitmap(it, 0, 0, it.width * (340 - 8 - 96) / 340, it.height) }
+        val before = withoutButtons()
+        rule.runOnIdle { selecting = true }
+        assertTrue(withoutButtons().sameAs(before))
+    }
+
     /** The codec comes first on the side where reading begins, whatever the script of the facts. */
     @Test
     fun factsFollowTheDirectionOfTheApp() {

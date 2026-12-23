@@ -11,6 +11,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.geometry.Offset
 import android.graphics.Color
 import android.provider.MediaStore
+import android.view.View
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.captureToImage
@@ -24,6 +25,7 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import com.opensource.i2pradio.MainActivity
@@ -36,6 +38,7 @@ import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.Way
@@ -52,9 +55,11 @@ class PlayerTest : RealAppTest() {
     private val library = RadioRepository(context)
     private val saved = mutableListOf<Long>()
     private val view = PreferencesHelper.getLibraryView(context)
+    private val size = ScreenSize(test)
 
     @After
     fun forget() = runBlocking {
+        size.reset()
         for (id in saved) library.getStationById(id)?.let { library.deleteStation(it) }
         PreferencesHelper.setLibraryView(context, view)
     }
@@ -281,6 +286,39 @@ class PlayerTest : RealAppTest() {
         assertEquals("A hidden", states.playback.value.station?.name)
         back()
         wait("A closed player") { !playerShown() }
+    }
+
+    private fun canGoBack() = screenValue { it.onBackPressedDispatcher.hasEnabledCallbacks() }
+
+    /** There is no player to close there, but the question is the same. */
+    @Test
+    fun backTakesTheQuestionAwayInThePaneToo() {
+        size.set(1280, 800)
+        wait("The pane") { screenValue { it.resources.configuration.screenWidthDp == 1280 && it.findViewById<View>(R.id.player).isShown } }
+        askForADirectStation()
+        assertFalse(playerShown())
+        wait("A way back") { canGoBack() }
+        back()
+        gone(R.string.player_tap_centre)
+        dialSays(text(R.string.cd_stop))
+        wait("The library, which back leaves") { !canGoBack() }
+        // In another place it stays there.
+        rule.onNode(hasText(text(R.string.tab_settings)) and isSelectable()).performClick()
+        onTab(R.string.tab_settings)
+        turnToTheOther()
+        back()
+        gone(R.string.player_tap_centre)
+        onTab(R.string.tab_settings)
+        // A station that leaves the list takes its question with it.
+        turnToTheOther()
+        runBlocking { library.deleteStation(library.getStationById(saved[1])!!) }
+        gone(R.string.player_tap_centre)
+        dialSays("A hidden")
+        back()
+        onTab(R.string.tab_radios)
+        assertFalse(canGoBack())
+        assertEquals("A hidden", states.playback.value.station?.name)
+        assertEquals(Phase.PLAYING, states.playback.value.phase)
     }
 
     @Test

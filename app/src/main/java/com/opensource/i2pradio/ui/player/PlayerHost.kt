@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -76,7 +77,9 @@ import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.util.queueAround
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -197,6 +200,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
 
     val asks get() = question() != null
 
+    /** Tells when a question comes and when it goes, also with the station it belongs to. */
+    val asking: Flow<Boolean> = combine(snapshotFlow { pending }, states.playback) { _, _ -> asks }.distinctUntilChanged()
+
     /** Back takes the question away before it closes the player. */
     fun goBack(): Boolean = (question() != null).also { pending = null }
 
@@ -205,7 +211,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         pending = null
     }
 
-    /** It can be read now, or has other stations. */
+    /** It can be read now, has other stations, or shows them in another way. */
     fun libraryChanged() {
         changes++
     }
@@ -320,6 +326,8 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             // From now on it is the saved one, with its heart and its neighbours.
             if (own != null) return@LaunchedEffect withContext(Dispatchers.Main.immediate) { viewModel.onStationSaved(own) }
             queue = queueAround(list, queue, station) { it.id }
+            // What was asked about can have left the list beside the radio.
+            if (pending?.let { (_, asked) -> queue.none { it.isSameAs(asked) } } == true) pending = null
         }
         // Until the list is read, or while it is locked, the station stands alone.
         val shown = remember(queue, station) {
@@ -340,7 +348,8 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             queue = remember(shown, route) { shown.map { DialStation(it.name, route.wayOf(it)) } },
             index = index,
             pending = question?.let { asked -> shown.indexOfFirst { it.isSameAs(asked) }.takeIf { it >= 0 } },
-            about = station?.let { aboutStation(it) }.orEmpty(),
+            // Its genre can have been renamed while it plays.
+            about = station?.let { playing -> aboutStation(queue.firstOrNull { it.isSameAs(playing) } ?: playing) }.orEmpty(),
             color = remember(station, playback.phase) { station?.let(LogoColors::of) ?: StationColor.entries.first() },
             liking = when {
                 station == null -> Liking.NOTHING

@@ -54,8 +54,10 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
@@ -123,6 +125,7 @@ import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
@@ -198,9 +201,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
         override fun handleOnBackPressed() {
             pulls = false
-            if (playerOpen) {
-                if (!host.goBack()) closePlayer()
-            } else if (editing) leaveEditor()
+            // The question of the dial, also in the pane. It goes before anything is closed.
+            if (host.goBack()) return
+            if (playerOpen) closePlayer()
+            else if (editing) leaveEditor()
             else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
         }
     }
@@ -310,6 +314,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     private fun go(onward: Onward) {
+        // A page hides the mini player, so it has to be open before the player looks for its way there.
+        if (onward is Onward.Edit) editor.open(resources, onward.station, onward.fromPlayer)
+        if (onward is Onward.Schedule) schedules.open(onward.form, onward.fromPlayer)
+        showLayers()
         closePlayer()
         when (onward) {
             is Onward.Place -> {
@@ -320,14 +328,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 onward.section?.let { intent.putExtra(EXTRA_SETTINGS_SECTION, it) }
                 if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.openRequestedSection()
             }
-            is Onward.Edit -> {
-                editor.open(resources, onward.station, onward.fromPlayer)
-                showLayers()
-            }
-            is Onward.Schedule -> {
-                schedules.open(onward.form, onward.fromPlayer)
-                showLayers()
-            }
+            is Onward.Edit, is Onward.Schedule -> Unit
         }
         shellChanged()
     }
@@ -338,7 +339,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // In a pane it is there already.
         if (playerOpen || frame.pane != null) return
         playerOpen = true
-        motion.fromMini = animate && miniShown()
+        motion.begin(animate && miniShown())
         playerComposed = true
         currentFocus?.clearFocus()
         player.visibility = View.VISIBLE
@@ -349,18 +350,20 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         shellChanged()
     }
 
-    override fun closePlayer() {
+    override fun closePlayer() = closePlayer(toMini = true)
+
+    private fun closePlayer(toMini: Boolean) {
         if (!playerOpen) return
         playerOpen = false
         host.closed()
-        startLeavingPlayer()
+        startLeavingPlayer(toMini)
         shellChanged()
     }
 
     /** What is behind the player can be seen again, and the player finds its way back to the mini player. */
-    private fun startLeavingPlayer() {
+    private fun startLeavingPlayer(toMini: Boolean = true) {
         showBehindPlayer(true)
-        motion.fromMini = miniShown()
+        motion.begin(toMini && miniShown())
     }
 
     private fun miniShown() = (if (frame.low) strip else dock).isShown
@@ -584,7 +587,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     private fun shellChanged() {
         val place = if (!editing) place() else null
-        back.isEnabled = playerOpen || editing || tab != Tab.LIBRARY || place?.canGoBack == true
+        back.isEnabled = host.asks || playerOpen || editing || tab != Tab.LIBRARY || place?.canGoBack == true
         dock.visibility = if (place?.hidesDock == true) View.GONE else View.VISIBLE
         foldStrip()
     }
@@ -797,6 +800,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (!isLibraryLocked) showPlaces()
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
+        lifecycleScope.launch { host.asking.collect { shellChanged() } }
+        // The pane stays while the list beside it changes. The first one is for what changed while nobody looked.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) { merge(library.view, RadioDatabase.changes).collect { host.libraryChanged() } }
+        }
         // Saving can outlive the screen that began it.
         lifecycleScope.launch {
             schedules.isSaved.collect {
@@ -1016,7 +1024,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     /** Stop, and take the station out of the mini player. */
     override fun dismissRadio() {
         chosen()
-        closePlayer()
+        // The mini player goes too.
+        closePlayer(toMini = false)
         tellRadio(RadioService.ACTION_STOP)
         viewModel.setCurrentStation(null)
         viewModel.setPlaying(false)

@@ -162,7 +162,7 @@ fun StationRow(
                     )
                 }
                 .then(if (onClick != null) Modifier.combinedClickable(onClick = onClick, onLongClickLabel = longClickLabel, onLongClick = onLongClick) else Modifier)
-                .heightIn(min = 68.dp).padding(start = if (lead == null) 12.dp else 4.dp, end = if (buttons.isEmpty()) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp),
+                .heightIn(min = 68.dp).padding(start = if (lead == null) 12.dp else 4.dp, end = if (buttons.isEmpty() && columns == null) 12.dp else 0.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             lead?.invoke()
@@ -174,8 +174,8 @@ fun StationRow(
                 SecondLine(now, onAir?.accent ?: c.ink, way, open, if (columns == null) about else "")
             }
             if (columns != null) RowColumns(columns.first, columns.second, RadioType.body.copy(fontSize = 15.sp, lineHeight = 20.sp))
-            // A list with columns keeps them where they are, however many buttons a row has.
-            if (columns != null && ticked == null && buttons.size < 2) Spacer(Modifier.width(48.dp * (2 - buttons.size)))
+            // A list with columns keeps them where they are, however many buttons a row has, also while selecting.
+            if (columns != null && buttons.size < 2) Spacer(Modifier.width(48.dp * (2 - buttons.size)))
             val trailing = @Composable { buttons.forEach { TrailingButton(it.icon!!, it) } }
             if (tight) Column { trailing() } else trailing()
         }

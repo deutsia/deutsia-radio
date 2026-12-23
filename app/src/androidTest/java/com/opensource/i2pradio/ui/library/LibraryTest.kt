@@ -37,6 +37,7 @@ import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.Way
@@ -147,6 +148,48 @@ class LibraryTest : RealAppTest() {
         rule.onNode(hasContentDescription(text(R.string.lib_search))).performClick()
         rule.onNodeWithTag("search").performTextInput("nothing like it")
         see(R.string.lib_no_match)
+    }
+
+    /** On a tablet the radio stands beside the list, and its neighbours are those of the list. */
+    @Test
+    fun theRadioBesideTheListFollowsIt() {
+        val size = ScreenSize(test)
+        try {
+            size.set(1280, 800)
+            wait("The pane") { screenValue { it.resources.configuration.screenWidthDp == 1280 && it.findViewById<View>(R.id.player).isShown } }
+            rowsAre("Anton", "Berta", "Caesar", "Dora")
+            row("Berta").performClick()
+            phase(Phase.PLAYING)
+            neighbours("Anton", "Caesar")
+            main { model.delete(mine().first { it.name == "Caesar" }) }
+            neighbours("Anton", "Dora")
+            main { model.takeBack() }
+            neighbours("Anton", "Caesar")
+            show(model.view.value.copy(genres = setOf(GENRE)))
+            neighbours("Anton", "Anton")
+            show(LibraryView(sort = SortOrder.CUSTOM))
+            rowsAre("Anton", "Berta", "Caesar", "Dora")
+            main { model.moveBy(mine().first { it.name == "Anton" }.id, 1) }
+            rowsAre("Berta", "Anton", "Caesar", "Dora")
+            neighbours("Dora", "Anton")
+            act("Dora", R.string.player_like)
+            wait("Liked") { mine().any { it.isLiked } }
+            show(LibraryView(sort = SortOrder.NAME, liked = true))
+            neighbours("Dora", "Dora")
+            // What the button names is what the notification plays.
+            show(LibraryView(sort = SortOrder.NAME))
+            neighbours("Anton", "Caesar")
+            tell(RadioService.ACTION_SKIP_TO_NEXT)
+            wait("Caesar") { states.playback.value.station?.name == "Caesar" }
+            neighbours("Berta", "Dora")
+        } finally {
+            size.reset()
+        }
+    }
+
+    private fun neighbours(previous: String, next: String) = wait("$previous and $next") {
+        shown(hasTestTag("previous") and hasContentDescription(previous, substring = true)) &&
+            shown(hasTestTag("next") and hasContentDescription(next, substring = true))
     }
 
     @Test
