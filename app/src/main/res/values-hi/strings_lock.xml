@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">आपके स्टेशनों की फ़ाइल ख़राब हो गई है। उसे हटाया नहीं गया है।</string>
     <string name="library_trouble_too_new">पहले ऐप का नया संस्करण इस्तेमाल हुआ था। आपके स्टेशन अब भी मौजूद हैं। नया संस्करण फिर से इंस्टॉल करें।</string>
     <string name="library_trouble_other">कुछ गड़बड़ हो गई। शायद स्टोरेज भर गया है। कुछ भी हटाया नहीं गया है। थोड़ी जगह खाली करें और दोबारा कोशिश करें।</string>
+    <string name="proxy_password_unreadable">सहेजा गया पासवर्ड अभी पढ़ा नहीं जा सकता। जब तक आप नया पासवर्ड नहीं डालते, वह वैसा ही रहेगा।</string>
 </resources>

@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">İstasyonlarının dosyası hasarlı. Dosya silinmedi.</string>
     <string name="library_trouble_too_new">Daha önce uygulamanın daha yeni bir sürümü kullanıldı. İstasyonların hâlâ duruyor. Daha yeni sürümü yeniden yükle.</string>
     <string name="library_trouble_other">Bir şeyler ters gitti. Depolama alanı dolu olabilir. Hiçbir şey silinmedi. Biraz yer aç ve tekrar dene.</string>
+    <string name="proxy_password_unreadable">Kayıtlı şifre şu anda okunamıyor. Yeni bir şifre girmezsen olduğu gibi kalır.</string>
 </resources>

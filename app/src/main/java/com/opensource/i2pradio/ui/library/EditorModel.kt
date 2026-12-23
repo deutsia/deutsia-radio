@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.res.Resources
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -18,6 +19,7 @@ import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.shell.Tab
 import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.OldSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -147,7 +149,14 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
             val station = written.applyTo(now, torOfApp).let {
                 if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
                 else if (written.password == null) it
-                else RadioStationPasswordHelper.withNewPassword(app, it, written.password)
+                else try {
+                    RadioStationPasswordHelper.withNewPassword(app, it, written.password)
+                } catch (e: OldSettings.UnreadableException) {
+                    Log.e("EditorModel", "The password can't be saved", e)
+                    withContext(Dispatchers.Main) { Toast.makeText(app, R.string.auth_error_password_not_saved, Toast.LENGTH_LONG).show() }
+                    // The rest is saved. The old password is not for another proxy.
+                    if (it.proxyHost == now?.proxyHost && it.proxyPort == now.proxyPort) it else it.copy(proxyPassword = "")
+                }
             }
             val saved = if (now == null) station.copy(id = repository.insertStation(station)) else station.also { repository.updateStation(it) }
             withContext(Dispatchers.Main) { onSaved(saved) }

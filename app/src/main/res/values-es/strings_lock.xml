@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">El archivo con tus emisoras está dañado. No se ha borrado.</string>
     <string name="library_trouble_too_new">Antes se usó una versión más nueva de la aplicación. Tus emisoras siguen ahí. Vuelve a instalar la versión más nueva.</string>
     <string name="library_trouble_other">Algo ha fallado. Quizá el almacenamiento esté lleno. No se ha borrado nada. Libera espacio e inténtalo de nuevo.</string>
+    <string name="proxy_password_unreadable">Ahora no se puede leer la contraseña guardada. Se queda como está si no introduces una nueva.</string>
 </resources>

@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">ملف محطاتك تالف. لم يُحذف الملف.</string>
     <string name="library_trouble_too_new">استُخدم من قبل إصدار أحدث من التطبيق. محطاتك ما زالت موجودة. ثبّت الإصدار الأحدث من جديد.</string>
     <string name="library_trouble_other">حدث خطأ ما. ربما امتلأت مساحة التخزين. لم يُحذف شيء. وفّر بعض المساحة ثم حاول مرة أخرى.</string>
+    <string name="proxy_password_unreadable">لا يمكن قراءة كلمة المرور المحفوظة في الوقت الحالي. ستبقى كما هي ما لم تُدخل كلمة مرور جديدة.</string>
 </resources>

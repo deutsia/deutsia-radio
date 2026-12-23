@@ -74,7 +74,7 @@ object PasswordEncryptionUtil {
 
     /**
      * Save the global custom proxy password securely
-     * @return false if it can't be stored, because the Keystore does not answer
+     * @return whether it is on the disk. It can't be stored if the Keystore does not answer or the storage is full.
      */
     @Synchronized
     fun saveCustomProxyPassword(context: Context, password: String): Boolean {
@@ -82,8 +82,7 @@ object PasswordEncryptionUtil {
         return try {
             // Nothing to forget if there is no file
             val settings = if (password.isEmpty()) settings(context) else settingsToWrite(context)
-            settings?.edit()?.putString(KEY_CUSTOM_PROXY_PASSWORD, password)?.apply()
-            true
+            settings?.edit()?.putString(KEY_CUSTOM_PROXY_PASSWORD, password)?.commit() ?: true
         } catch (e: OldSettings.UnreadableException) {
             android.util.Log.e("PasswordEncryption", "The proxy password can't be stored", e)
             false
@@ -96,12 +95,15 @@ object PasswordEncryptionUtil {
      *
      * Empty if it can't be read. The proxy then refuses the login, and nothing goes around it.
      */
-    fun getCustomProxyPassword(context: Context): String = customProxyPassword ?: synchronized(this) {
+    fun getCustomProxyPassword(context: Context): String = getCustomProxyPasswordOrNull(context) ?: ""
+
+    /** As [getCustomProxyPassword], but null if it can't be read, for whoever would store the result. */
+    fun getCustomProxyPasswordOrNull(context: Context): String? = customProxyPassword ?: synchronized(this) {
         customProxyPassword ?: try {
             (settings(context)?.read(KEY_CUSTOM_PROXY_PASSWORD) ?: "").also { customProxyPassword = it }
         } catch (e: OldSettings.UnreadableException) {
             android.util.Log.e("PasswordEncryption", "The proxy password can't be read", e)
-            ""
+            null
         }
     }
 
@@ -126,8 +128,9 @@ object PasswordEncryptionUtil {
      * FIXED: Now uses SecretKeySpec instead of anonymous SecretKey object
      *
      * @return null if there is none and [create] is false
-     * @throws OldSettings.UnreadableException
+     * @throws OldSettings.UnreadableException also if a new one can't be stored
      */
+    @Synchronized
     private fun getDatabaseEncryptionKey(context: Context, create: Boolean): SecretKey? {
         val prefs = (if (create) settingsToWrite(context) else settings(context)) ?: return null
         val keyString = prefs.read("db_encryption_key")
@@ -153,10 +156,16 @@ object PasswordEncryptionUtil {
             // Save key for future use
             val keyBytes = key.encoded
             val keyString = Base64.encodeToString(keyBytes, Base64.NO_WRAP) // FIXED: NO_WRAP
-            prefs.edit().putString("db_encryption_key", keyString).apply()
+            val isStored = prefs.edit().putString("db_encryption_key", keyString).commit()
 
             // Wipe sensitive data
             keyBytes.fill(0)
+
+            if (!isStored) {
+                // It is in memory all the same, and must not be used from there
+                prefs.edit().remove("db_encryption_key").commit()
+                throw OldSettings.UnreadableException("The key of the passwords can't be stored")
+            }
 
             key
         }
@@ -168,6 +177,7 @@ object PasswordEncryptionUtil {
      * Format: [IV(12 bytes)][Encrypted Data][Auth Tag(16 bytes)]
      *
      * FIXED: Uses NO_WRAP for Base64, adds AAD for context binding
+     * @throws OldSettings.UnreadableException if there is no key that can be read again later
      */
     fun encryptPassword(context: Context, plaintext: String): String {
         if (plaintext.isEmpty()) return ""

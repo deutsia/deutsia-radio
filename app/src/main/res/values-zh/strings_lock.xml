@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">你的电台文件已损坏。文件没有被删除。</string>
     <string name="library_trouble_too_new">之前使用过更新版本的应用。你的电台还在。请重新安装更新的版本。</string>
     <string name="library_trouble_other">出了点问题。存储空间可能已满。没有删除任何内容。请腾出一些空间后再试。</string>
+    <string name="proxy_password_unreadable">目前无法读取已保存的密码。如果不输入新密码，它将保持不变。</string>
 </resources>

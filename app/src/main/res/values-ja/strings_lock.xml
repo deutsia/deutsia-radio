@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">放送局のファイルが壊れています。ファイルは削除されていません。</string>
     <string name="library_trouble_too_new">以前に新しいバージョンのアプリが使われていました。放送局は残っています。新しいバージョンをもう一度インストールしてください。</string>
     <string name="library_trouble_other">問題が発生しました。ストレージがいっぱいかもしれません。何も削除されていません。空き容量を増やして、もう一度お試しください。</string>
+    <string name="proxy_password_unreadable">保存されているパスワードを現在読み取れません。新しいパスワードを入力しない限り、そのまま残ります。</string>
 </resources>

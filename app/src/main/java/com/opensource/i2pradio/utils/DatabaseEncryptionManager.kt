@@ -11,6 +11,7 @@ import net.sqlcipher.DatabaseErrorHandler
 import net.sqlcipher.database.SQLiteDatabase
 import java.io.File
 import java.io.IOException
+import java.io.RandomAccessFile
 
 /**
  * Manager for optional database-level encryption using SQLCipher.
@@ -168,7 +169,10 @@ object DatabaseEncryptionManager {
         }
     }
 
-    /** Write the converted copy and make it valid. If this fails, nothing has changed. */
+    /**
+     * Write the converted copy and make it valid. If this fails, nothing has changed.
+     * @throws OldSettings.UnreadableException before anything is written: without its salt a copy is worth nothing
+     */
     internal fun prepareConversion(
         context: Context,
         dbName: String,
@@ -177,12 +181,21 @@ object DatabaseEncryptionManager {
         newSalt: ByteArray?,
         newPasswordHash: String?
     ) {
+        val settings = settingsToWrite(context)
+        settleConversion(context, dbName, settings)
+        val unfinished = unfinishedFile(context, dbName)
         val converted = convertedFile(context, dbName)
+        var canBeValid = false
         try {
             initializeSQLCipher(context)
+            deleteWithJournals(unfinished)
             deleteWithJournals(converted)
-            exportDatabase(context.getDatabasePath(dbName), oldKey, converted, newKey)
-            val isStored = settingsToWrite(context)
+            exportDatabase(context.getDatabasePath(dbName), oldKey, unfinished, newKey)
+            RandomAccessFile(unfinished, "rw").use { it.fd.sync() }
+            check(unfinished.renameTo(converted)) { "Failed to name the converted database" }
+            syncDirectory(converted.parentFile!!)
+            canBeValid = true
+            val isStored = settings
                 .edit()
                 .putBoolean(KEY_PENDING, true)
                 .putString(KEY_PENDING_SALT, newSalt?.toHexString())
@@ -191,9 +204,29 @@ object DatabaseEncryptionManager {
             check(isStored) { "Failed to store the new encryption settings" }
         } catch (e: Exception) {
             android.util.Log.e("DatabaseEncryption", "Failed to convert database", e)
-            abandonConversion(context, converted)
+            deleteWithJournals(unfinished)
+            if (canBeValid) abandonConversion(context, converted) else deleteWithJournals(converted)
             throw e
         }
+    }
+
+    /**
+     * Before another copy gets the name that a pending conversion relies on, none may be pending on the disk.
+     * After a write that failed the one in memory says nothing about that, so this always writes, and the
+     * whole file is written at once.
+     */
+    private fun settleConversion(context: Context, dbName: String, settings: SharedPreferences) {
+        fun isPending() = settings.read { getBoolean(KEY_PENDING, false) }
+        if (isPending()) finishConversion(context, dbName)
+        check(!isPending()) { "The last conversion can't be completed" }
+        val isStored = settings.edit()
+            // Encrypted anew each time, so for Android it is a change
+            .putBoolean(KEY_DB_ENCRYPTION_ENABLED, settings.read { getBoolean(KEY_DB_ENCRYPTION_ENABLED, false) })
+            .removePending()
+            .commit()
+        check(isStored) { "Failed to store the encryption settings" }
+        // A check in between must not take the new copy for a leftover
+        isConversionChecked = true
     }
 
     @Volatile
@@ -223,6 +256,7 @@ object DatabaseEncryptionManager {
      * @throws OldSettings.UnreadableException if it can't tell which file is valid. Nothing has changed.
      */
     fun finishConversion(context: Context, dbName: String): Boolean {
+        deleteWithJournals(unfinishedFile(context, dbName))
         val prefs = settings(context)
         val dbFile = context.getDatabasePath(dbName)
         val converted = convertedFile(context, dbName)
@@ -282,6 +316,9 @@ object DatabaseEncryptionManager {
         }
         if (isAbandoned) deleteWithJournals(converted)
     }
+
+    /** While it is written. Under this name it is never valid. */
+    private fun unfinishedFile(context: Context, dbName: String) = File("${context.getDatabasePath(dbName)}.converting")
 
     private fun convertedFile(context: Context, dbName: String) = File("${context.getDatabasePath(dbName)}.converted")
 

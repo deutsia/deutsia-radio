@@ -602,7 +602,10 @@ object PreferencesHelper {
         return isSaved
     }
 
-    fun getCustomProxyPassword(context: Context): String {
+    fun getCustomProxyPassword(context: Context): String = getCustomProxyPasswordOrNull(context) ?: ""
+
+    /** Null if it can't be read now. Whoever would store the result must leave the saved one alone then. */
+    fun getCustomProxyPasswordOrNull(context: Context): String? {
         // Check for old plain-text password first
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -614,7 +617,7 @@ object PreferencesHelper {
         }
 
         // Return encrypted password
-        return PasswordEncryptionUtil.getCustomProxyPassword(context)
+        return PasswordEncryptionUtil.getCustomProxyPasswordOrNull(context)
     }
 
     /**

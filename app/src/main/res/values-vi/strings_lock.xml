@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">Tệp chứa các đài của bạn bị hỏng. Tệp chưa bị xóa.</string>
     <string name="library_trouble_too_new">Trước đó đã dùng một phiên bản ứng dụng mới hơn. Các đài của bạn vẫn còn. Hãy cài lại phiên bản mới hơn.</string>
     <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
+    <string name="proxy_password_unreadable">Hiện không đọc được mật khẩu đã lưu. Mật khẩu vẫn giữ nguyên nếu bạn không nhập mật khẩu mới.</string>
 </resources>

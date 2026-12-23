@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">Die Datei mit deinen Sendern ist beschädigt. Sie wurde nicht gelöscht.</string>
     <string name="library_trouble_too_new">Vorher wurde eine neuere Version der App benutzt. Deine Sender sind noch da. Installiere wieder die neuere Version.</string>
     <string name="library_trouble_other">Etwas ist schiefgegangen. Vielleicht ist der Speicher voll. Es wurde nichts gelöscht. Schaffe etwas Platz und versuche es noch einmal.</string>
+    <string name="proxy_password_unreadable">Das gespeicherte Passwort kann gerade nicht gelesen werden. Es bleibt, wie es ist, wenn du kein neues eingibst.</string>
 </resources>

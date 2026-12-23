@@ -83,6 +83,32 @@ class OldSettingsTest {
         assertFalse(raw.contains(keyset))
     }
 
+    /** The app ended while the file was made. Nothing can be lost, and it must not stay shut for ever. */
+    @Test
+    fun aFileWithOnlyOneKeysetIsMadeAnew() {
+        for (left in listOf("key_keyset__", "value_keyset__")) {
+            clean()
+            openOrCreate(FILE).edit().putString("salt", "abc").commit()
+            val raw = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            raw.edit().apply { raw.all.keys.filterNot { it.endsWith(left) }.forEach(::remove) }.commit()
+            assertEquals(1, raw.all.size)
+
+            assertNull(open(FILE))
+            openOrCreate(FILE).edit().putString("salt", "def").commit()
+            assertEquals("def", open(FILE)!!.getString("salt", null))
+        }
+    }
+
+    /** With full storage neither keyset can be written. */
+    @Test
+    fun aFileThatCannotBeMadeLeavesNothingBehind() {
+        withoutRoomForSettings(context) { isRefused { openOrCreate(FILE) } }
+        assertTrue(context.getSharedPreferences(FILE, Context.MODE_PRIVATE).all.isEmpty())
+        assertNull(open(FILE))
+        openOrCreate(FILE).edit().putString("salt", SECRET).commit()
+        assertEquals(SECRET, open(FILE)!!.getString("salt", null))
+    }
+
     @Test
     fun aFileThatAndroidCannotReadIsNotTakenForAnEmptyOne() {
         onDisk(FILE).writeText("<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n<string name=\"a\">b</str")

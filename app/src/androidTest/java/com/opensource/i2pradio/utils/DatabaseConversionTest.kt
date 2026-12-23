@@ -7,6 +7,7 @@ import net.sqlcipher.database.SQLiteDatabase
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Assume.assumeFalse
@@ -22,6 +23,8 @@ class DatabaseConversionTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val file = context.getDatabasePath(DB)
     private val copy = File("$file.converted")
+    /** What the copy is called while it is written. */
+    private val unfinished = File("$file.converting")
 
     @Before
     fun setUp() {
@@ -158,6 +161,46 @@ class DatabaseConversionTest {
         }
         copy.deleteRecursively()
         restart()
+        assertOpensWith(OLD, isEncrypted = true)
+    }
+
+    /** The names of the entries are encrypted, but always in the same way. */
+    private fun entriesOnDisk() =
+        Regex("<string name=\"([^\"]*)\"").findAll(File(context.dataDir, "shared_prefs/${OldSettings.DATABASE}.xml").readText()).map { it.groupValues[1] }.toSet()
+
+    /**
+     * The last change was completed, but that could not be written. On the disk any copy still counts as valid,
+     * so none may be begun until that is over: a half one would replace the library at the next start.
+     */
+    @Test
+    fun aHalfCopyNeverReplacesTheLibraryAfterAnUnfinishedChange() {
+        convert(null, OLD)
+        val settled = entriesOnDisk()
+        prepareNewPassword()
+        val pending = entriesOnDisk() - settled
+        assertTrue(pending.isNotEmpty())
+        val hash = PasswordHashUtil.hashPassword(OLD)
+
+        withoutRoomForSettings(context) {
+            restart()
+            assertOpensWith(NEW, isEncrypted = true)
+            assertThrows(IllegalStateException::class.java) { convert(NEW, OLD, hash) }
+            assertFalse(copy.exists())
+            assertFalse(unfinished.exists())
+        }
+        assertTrue(entriesOnDisk().containsAll(pending))
+
+        // The copy fails while it is written, as with a kill.
+        assertTrue(File(unfinished, "in the way").mkdirs())
+        assertTrue(runCatching { convert(NEW, OLD, hash) }.isFailure)
+        unfinished.deleteRecursively()
+        assertEquals("A copy still counts as valid", emptySet<String>(), entriesOnDisk() intersect pending)
+        unfinished.writeText("half a database")
+        restart()
+        assertFalse(unfinished.exists())
+        assertOpensWith(NEW, isEncrypted = true)
+
+        convert(NEW, OLD, hash)
         assertOpensWith(OLD, isEncrypted = true)
     }
 

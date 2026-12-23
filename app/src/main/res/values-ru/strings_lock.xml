@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">Файл с вашими станциями повреждён. Он не удалён.</string>
     <string name="library_trouble_too_new">Раньше использовалась более новая версия приложения. Ваши станции на месте. Снова установите более новую версию.</string>
     <string name="library_trouble_other">Что-то пошло не так. Возможно, память заполнена. Ничего не удалено. Освободите место и попробуйте снова.</string>
+    <string name="proxy_password_unreadable">Сохранённый пароль сейчас нельзя прочитать. Он останется прежним, если не ввести новый.</string>
 </resources>

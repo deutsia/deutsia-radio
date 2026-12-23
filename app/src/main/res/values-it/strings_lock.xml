@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">Il file con le tue stazioni è danneggiato. Non è stato eliminato.</string>
     <string name="library_trouble_too_new">In precedenza è stata usata una versione più recente dell\'app. Le tue stazioni ci sono ancora. Installa di nuovo la versione più recente.</string>
     <string name="library_trouble_other">Qualcosa è andato storto. Forse la memoria è piena. Nulla è stato eliminato. Libera spazio e riprova.</string>
+    <string name="proxy_password_unreadable">Al momento la password salvata non può essere letta. Resta com\'è se non ne inserisci una nuova.</string>
 </resources>

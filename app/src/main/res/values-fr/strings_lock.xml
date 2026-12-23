@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">Le fichier de vos stations est endommagé. Il n\'a pas été supprimé.</string>
     <string name="library_trouble_too_new">Une version plus récente de l\'application a été utilisée auparavant. Vos stations sont toujours là. Réinstallez la version plus récente.</string>
     <string name="library_trouble_other">Un problème est survenu. Le stockage est peut-être plein. Rien n\'a été supprimé. Libérez de l\'espace et réessayez.</string>
+    <string name="proxy_password_unreadable">Le mot de passe enregistré est illisible pour le moment. Il reste inchangé si vous n\'en saisissez pas un nouveau.</string>
 </resources>

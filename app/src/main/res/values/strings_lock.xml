@@ -7,4 +7,6 @@
     <string name="library_trouble_damaged">The file with your stations is damaged. It was not deleted.</string>
     <string name="library_trouble_too_new">A newer version of the app was used before. Your stations are still there. Install the newer version again.</string>
     <string name="library_trouble_other">Something went wrong. Maybe the storage is full. Nothing was deleted. Free some space and try again.</string>
+    <!-- Under the password of the proxy for the whole app -->
+    <string name="proxy_password_unreadable">The saved password can\'t be read at the moment. It stays as it is unless you enter a new one.</string>
 </resources>

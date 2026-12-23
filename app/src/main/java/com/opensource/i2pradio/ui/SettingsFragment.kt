@@ -35,6 +35,7 @@ import android.widget.LinearLayout
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -1775,7 +1776,11 @@ class SettingsFragment : Fragment(), Place {
         portInput.setText(PreferencesHelper.getCustomProxyPort(requireContext()).toString())
         protocolInput.setText(PreferencesHelper.getCustomProxyProtocol(requireContext()), false)
         usernameInput.setText(PreferencesHelper.getCustomProxyUsername(requireContext()))
-        passwordInput.setText(PreferencesHelper.getCustomProxyPassword(requireContext()))
+        val savedPassword = PreferencesHelper.getCustomProxyPasswordOrNull(requireContext())
+        passwordInput.setText(savedPassword.orEmpty())
+        if (savedPassword == null) {
+            dialogView.findViewById<TextInputLayout>(R.id.proxyPasswordLayout).helperText = getString(R.string.proxy_password_unreadable)
+        }
         val savedAuthType = ProxyAuthType.fromString(PreferencesHelper.getCustomProxyAuthType(requireContext()))
         authTypeInput.setText(authTypes[savedAuthType.ordinal], false)
         timeoutInput.setText(PreferencesHelper.getCustomProxyConnectionTimeout(requireContext()).toString())
@@ -1844,7 +1849,9 @@ class SettingsFragment : Fragment(), Place {
                 PreferencesHelper.setCustomProxyPort(requireContext(), port)
                 PreferencesHelper.setCustomProxyProtocol(requireContext(), protocol)
                 PreferencesHelper.setCustomProxyUsername(requireContext(), username)
-                if (!PreferencesHelper.setCustomProxyPassword(requireContext(), password)) {
+                // Nothing was typed over one that can't be read now, so it stays
+                val keepsPassword = savedPassword == null && password.isEmpty()
+                if (!keepsPassword && !PreferencesHelper.setCustomProxyPassword(requireContext(), password)) {
                     Toast.makeText(requireContext(), R.string.auth_error_password_not_saved, Toast.LENGTH_LONG).show()
                 }
                 PreferencesHelper.setCustomProxyAuthType(requireContext(), authType)

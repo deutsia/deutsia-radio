@@ -33,17 +33,15 @@ internal object OldSettings {
     class UnreadableException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
     /**
-     * Null if there is no such file. Never makes one, nor a key. Asks the Keystore, which is slow.
+     * Null if there is no such file, or nothing was ever written to it. Never makes one, nor a key. Asks the Keystore, which is slow.
      * @throws UnreadableException
      */
     @Synchronized
     fun open(context: Context, file: String, alias: String = ALIAS): SharedPreferences? {
         val raw = context.getSharedPreferences(file, Context.MODE_PRIVATE)
         val entries = raw.all
-        if (entries.isEmpty()) {
-            if (isEmptyOnDisk(context, file)) return null
-            throw UnreadableException("$file is damaged")
-        }
+        if (holdsNothing(context, file)) return null
+        if (entries.isEmpty()) throw UnreadableException("$file is damaged")
         // Without its keysets it would get new ones, and with them maybe a new key.
         if (entries[KEYSET_OF_KEYS] !is String || entries[KEYSET_OF_VALUES] !is String) {
             throw UnreadableException("$file has no keysets")
@@ -59,7 +57,14 @@ internal object OldSettings {
     fun openOrCreate(context: Context, file: String, alias: String = ALIAS, others: List<String> = FILES - file): SharedPreferences {
         open(context, file, alias)?.let { return it }
         if (!isKeySafe(context, alias, others)) throw UnreadableException("$file can't be made: the key of the others is out of reach")
-        val prefs = create(context, file, alias)
+        // What is left of it if this was interrupted before
+        context.deleteSharedPreferences(file)
+        val prefs = try {
+            create(context, file, alias)
+        } catch (e: UnreadableException) {
+            context.deleteSharedPreferences(file)
+            throw e
+        }
         // Without a working Keystore the library writes the keysets as plain text and says nothing.
         val raw = context.getSharedPreferences(file, Context.MODE_PRIVATE)
         if (listOf(KEYSET_OF_KEYS, KEYSET_OF_VALUES).any { raw.getString(it, null)?.startsWith(ENCRYPTED_KEYSET) != true }) {
@@ -74,7 +79,7 @@ internal object OldSettings {
 
     /** The key is there, or nothing needs it yet. */
     private fun isKeySafe(context: Context, alias: String, others: List<String>): Boolean {
-        val isNeeded = others.any { !isEmptyOnDisk(context, it) }
+        val isNeeded = others.any { !holdsNothing(context, it) }
         return !isNeeded || hasKey(alias) || others.any {
             try { open(context, it, alias) != null } catch (e: UnreadableException) { false }
         }
@@ -104,6 +109,15 @@ internal object OldSettings {
         )
     } catch (e: Exception) {
         throw UnreadableException("$file can't be opened", e)
+    }
+
+    /**
+     * There is no such file, it is empty, or the app ended while it was made: the keysets are written one
+     * after the other, and before both are there nothing else is.
+     */
+    private fun holdsNothing(context: Context, file: String): Boolean {
+        val entries = context.getSharedPreferences(file, Context.MODE_PRIVATE).all
+        return entries.size == 1 && entries.keys.single().let { it == KEYSET_OF_KEYS || it == KEYSET_OF_VALUES } || isEmptyOnDisk(context, file)
     }
 
     /** Android shows a file that it can't parse as an empty one. */

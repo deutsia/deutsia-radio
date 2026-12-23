@@ -7,4 +7,5 @@
     <string name="library_trouble_damaged">فایل ایستگاه‌های شما آسیب دیده است. این فایل حذف نشده است.</string>
     <string name="library_trouble_too_new">پیش‌تر نسخهٔ جدیدتری از برنامه استفاده شده است. ایستگاه‌های شما هنوز هستند. نسخهٔ جدیدتر را دوباره نصب کنید.</string>
     <string name="library_trouble_other">مشکلی پیش آمد. شاید حافظه پر باشد. چیزی حذف نشده است. کمی فضا خالی کنید و دوباره امتحان کنید.</string>
+    <string name="proxy_password_unreadable">رمز عبور ذخیره‌شده فعلاً خوانده نمی‌شود. تا وقتی رمز تازه‌ای وارد نکنید، همان می‌ماند.</string>
 </resources>
