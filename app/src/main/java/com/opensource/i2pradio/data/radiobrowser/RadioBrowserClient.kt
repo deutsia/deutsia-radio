@@ -2,17 +2,24 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.net.ApiHttpClient
+import com.opensource.i2pradio.net.read
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONException
+import org.json.JSONObject
 import java.io.IOException
+import java.net.URLEncoder
 
 /**
  * Client for the RadioBrowser API (radio-browser.info)
@@ -25,13 +32,15 @@ class RadioBrowserClient(private val context: Context) {
     companion object {
         private const val TAG = "RadioBrowserClient"
 
-        private const val DEFAULT_LIMIT = 50
-        private const val MAX_LIMIT = 100
         private const val TIMEOUT_SECONDS = 30L
         private const val TIMEOUT_PROXY_SECONDS = 60L
 
         // User agent to identify our app to RadioBrowser
         private const val USER_AGENT = "DeutsiaRadio/1.0 (Android; +https://github.com/deutsia/i2pradio)"
+
+        /** Leads the requests to a stand-in, on the same route. Only for tests. */
+        @VisibleForTesting
+        internal var testInterceptor: Interceptor? = null
     }
 
     /**
@@ -41,7 +50,7 @@ class RadioBrowserClient(private val context: Context) {
      */
     private fun buildHttpClient(): OkHttpClient? = ApiHttpClient.builder(
         context, RadioBrowserServerManager.DISCOVERY_URL, TIMEOUT_SECONDS, TIMEOUT_PROXY_SECONDS
-    )?.build()
+    )?.apply { testInterceptor?.let(::addInterceptor) }?.build()
 
     /**
      * Get the current API base URL using dynamic server discovery.
@@ -69,56 +78,39 @@ class RadioBrowserClient(private val context: Context) {
     }
 
     /**
-     * Execute an API request with retry logic
+     * Ask one server after the other until one answers. The words of a search never go to the log.
      */
-    private suspend fun executeRequest(endpoint: String, retries: Int = 2): RadioBrowserResult<List<RadioBrowserStation>> {
-        // Check if API is disabled by user preference
-        if (isApiDisabled()) {
-            Log.d(TAG, "RadioBrowser API is disabled by user preference")
-            return RadioBrowserResult.Success(emptyList())
-        }
-
-        return withContext(Dispatchers.IO) {
-            var lastException: Exception? = null
-
-            repeat(retries + 1) { attempt ->
-                try {
-                    val client = buildHttpClient()
-                    if (client == null) {
-                        // Request blocked due to Force Tor/Proxy mode without available proxy
-                        Log.e(TAG, "API request blocked: proxy required but not available")
-                        return@withContext blocked()
-                    }
-
-                    val url = "${getApiBaseUrl()}$endpoint"
-
-                    Log.d(TAG, "API Request (attempt ${attempt + 1}): $url")
-
-                    val request = Request.Builder()
-                        .url(url)
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/json")
-                        .get()
-                        .build()
-
-                    val stations = client.newCall(request).execute().use { response ->
-                        if (!response.isSuccessful) throw HttpStatusException(response.code)
-                        parseStationsJson(response.body?.string().orEmpty())
-                    }
-                    Log.d(TAG, "Successfully parsed ${stations.size} stations")
-                    return@withContext RadioBrowserResult.Success(stations)
-
-                } catch (e: Exception) {
-                    Log.e(TAG, "API request failed (attempt ${attempt + 1}): ${e.message}")
-                    lastException = e
-                    if (attempt < retries) {
-                        cycleServer()
-                    }
-                }
+    private suspend fun <T> request(endpoint: String, retries: Int = 2, parse: (String) -> T): RadioBrowserResult<T> = withContext(Dispatchers.IO) {
+        val what = endpoint.substringBefore('?')
+        var last: Exception? = null
+        repeat(retries + 1) { attempt ->
+            // Chosen anew every time: a rule can come into force between two attempts.
+            val client = buildHttpClient()
+            if (client == null) {
+                Log.w(TAG, "$what blocked: proxy required but not available")
+                return@withContext RadioBrowserResult.Error(context.getString(R.string.error_directory_blocked), RequestBlockedException())
             }
-
-            RadioBrowserResult.Error(describeFailure(lastException), lastException)
+            try {
+                val request = Request.Builder()
+                    .url(getApiBaseUrl() + endpoint)
+                    .header("User-Agent", USER_AGENT)
+                    .header("Accept", "application/json")
+                    .build()
+                return@withContext RadioBrowserResult.Success(
+                    client.newCall(request).read { response ->
+                        if (!response.isSuccessful) throw HttpStatusException(response.code)
+                        parse(response.body?.string().orEmpty())
+                    }
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "$what failed (attempt ${attempt + 1}): ${e.javaClass.simpleName}")
+                last = e
+                if (attempt < retries) cycleServer()
+            }
         }
+        RadioBrowserResult.Error(describeFailure(last), last)
     }
 
     /**
@@ -133,396 +125,86 @@ class RadioBrowserClient(private val context: Context) {
             context.getString(R.string.error_radio_browser_unavailable)
         }
 
-    private fun blocked() = RadioBrowserResult.Error(context.getString(R.string.error_directory_blocked))
-
-    /**
-     * Parse JSON array of stations. Skips a bad entry.
-     *
-     * @throws JSONException if the body is not a complete JSON array. That is a failed
-     *         request, not a search without results.
-     */
-    private fun parseStationsJson(json: String): List<RadioBrowserStation> {
-        val stations = mutableListOf<RadioBrowserStation>()
-        val jsonArray = JSONArray(json)
-        for (i in 0 until jsonArray.length()) {
-            try {
-                val station = RadioBrowserStation.fromJson(jsonArray.getJSONObject(i))
-                // Filter out stations with empty names or URLs
-                if (station.name.isNotEmpty() && station.getStreamUrl().isNotEmpty()) {
-                    stations.add(station)
-                }
-            } catch (e: Exception) {
-                Log.w(TAG, "Failed to parse station at index $i: ${e.message}")
+    /** One page of stations. */
+    suspend fun search(ask: WebSearch): RadioBrowserResult<WebPage> {
+        if (isApiDisabled()) return RadioBrowserResult.Success(WebPage(emptyList(), 0, "[]"))
+        val endpoint = buildString {
+            append("/stations/search?limit=${ask.limit}&offset=${ask.offset}")
+            append("&order=${ask.order.word}&reverse=${ask.order.falling}&hidebroken=true")
+            fun add(name: String, value: String?) {
+                if (!value.isNullOrBlank()) append("&$name=${URLEncoder.encode(value, "UTF-8")}")
             }
+            add("name", ask.name)
+            add("tag", ask.tag)
+            add("state", ask.city)
+            add("country", ask.country)
+            add("countrycode", ask.countryCode)
+            add("language", ask.language)
         }
-        return stations
+        return request(endpoint, parse = WebPage::of)
     }
 
-    /**
-     * Search for stations by name
-     */
-    suspend fun searchByName(
-        query: String,
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        order: String = "votes",
-        reverse: Boolean = true,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = buildString {
-            append("/stations/byname/${java.net.URLEncoder.encode(query, "UTF-8")}")
-            append("?limit=$limit")
-            append("&offset=$offset")
-            append("&order=$order")
-            append("&reverse=$reverse")
-            append("&hidebroken=$hidebroken")
+    /** All countries that have stations. */
+    suspend fun getCountries(): RadioBrowserResult<List<CountryInfo>> = lines("/countries") {
+        CountryInfo(it.optString("name"), it.optString("iso_3166_1"), it.optInt("stationcount"))
+    }
+
+    /** The most frequent tags. */
+    suspend fun getTags(limit: Int = 100): RadioBrowserResult<List<TagInfo>> =
+        lines("/tags", limit) { TagInfo(it.optString("name"), it.optInt("stationcount")) }
+
+    /** The most frequent languages. */
+    suspend fun getLanguages(limit: Int = 100): RadioBrowserResult<List<LanguageInfo>> =
+        lines("/languages", limit) { LanguageInfo(it.optString("name"), it.optString("iso_639"), it.optInt("stationcount")) }
+
+    private suspend fun <T> lines(endpoint: String, limit: Int? = null, read: (JSONObject) -> T): RadioBrowserResult<List<T>> {
+        if (isApiDisabled()) return RadioBrowserResult.Success(emptyList())
+        val all = "$endpoint?order=stationcount&reverse=true&hidebroken=true" + if (limit != null) "&limit=$limit" else ""
+        return request(all) { body ->
+            val array = JSONArray(body)
+            List(array.length(), array::getJSONObject).filter { it.optString("name").isNotBlank() }.map(read)
         }
-        return executeRequest(params)
     }
 
-    /**
-     * Search stations with advanced filters
-     */
-    suspend fun searchStations(
-        name: String? = null,
-        tag: String? = null,
-        country: String? = null,
-        countrycode: String? = null,
-        language: String? = null,
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        order: String = "votes",
-        reverse: Boolean = true,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = buildString {
-            append("/stations/search")
-            append("?limit=$limit")
-            append("&offset=$offset")
-            append("&order=$order")
-            append("&reverse=$reverse")
-            append("&hidebroken=$hidebroken")
-            name?.let { append("&name=${java.net.URLEncoder.encode(it, "UTF-8")}") }
-            tag?.let { append("&tag=${java.net.URLEncoder.encode(it, "UTF-8")}") }
-            country?.let { append("&country=${java.net.URLEncoder.encode(it, "UTF-8")}") }
-            countrycode?.let { append("&countrycode=${java.net.URLEncoder.encode(it, "UTF-8")}") }
-            language?.let { append("&language=${java.net.URLEncoder.encode(it, "UTF-8")}") }
-        }
-        return executeRequest(params)
-    }
+    /** Whether Force Tor waits for Tor. It does not matter whether the Tor integration is on, as for streams. */
+    fun isTorRequiredButNotConnected(): Boolean = PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
+}
 
-    /**
-     * Get top voted stations
-     */
-    suspend fun getTopVoted(
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = "/stations/topvote/$limit?offset=$offset&hidebroken=$hidebroken"
-        return executeRequest(params)
-    }
+/** In which order Radio Browser sends its stations. */
+enum class WebOrder(internal val word: String, internal val falling: Boolean = true) {
+    POPULAR("clickcount"), VOTED("votes"), UPDATED("changetimestamp"), RANDOM("random")
+}
 
-    /**
-     * Get top clicked stations (popular)
-     */
-    suspend fun getTopClicked(
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = "/stations/topclick/$limit?offset=$offset&hidebroken=$hidebroken"
-        return executeRequest(params)
-    }
+/** What to look for in Radio Browser. Everything that is set must fit. */
+data class WebSearch(
+    val name: String? = null,
+    /** Also a part of one. */
+    val tag: String? = null,
+    val city: String? = null,
+    val country: String? = null,
+    val countryCode: String? = null,
+    val language: String? = null,
+    val order: WebOrder = WebOrder.POPULAR,
+    val limit: Int = 50,
+    val offset: Int = 0
+)
 
-    /**
-     * Get recently changed/updated stations
-     */
-    suspend fun getRecentlyChanged(
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = "/stations/lastchange/$limit?offset=$offset&hidebroken=$hidebroken"
-        return executeRequest(params)
-    }
-
-    /**
-     * Get stations by country code (ISO 3166-1 alpha-2)
-     */
-    suspend fun getByCountryCode(
-        countryCode: String,
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        order: String = "votes",
-        reverse: Boolean = true,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = buildString {
-            append("/stations/bycountrycodeexact/${countryCode.uppercase()}")
-            append("?limit=$limit")
-            append("&offset=$offset")
-            append("&order=$order")
-            append("&reverse=$reverse")
-            append("&hidebroken=$hidebroken")
-        }
-        return executeRequest(params)
-    }
-
-    /**
-     * Get stations by tag/genre
-     */
-    suspend fun getByTag(
-        tag: String,
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        order: String = "votes",
-        reverse: Boolean = true,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = buildString {
-            append("/stations/bytag/${java.net.URLEncoder.encode(tag, "UTF-8")}")
-            append("?limit=$limit")
-            append("&offset=$offset")
-            append("&order=$order")
-            append("&reverse=$reverse")
-            append("&hidebroken=$hidebroken")
-        }
-        return executeRequest(params)
-    }
-
-    /**
-     * Get a station by its UUID
-     */
-    suspend fun getByUuid(uuid: String): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = "/stations/byuuid/$uuid"
-        return executeRequest(params)
-    }
-
-    /**
-     * Get list of available countries with station counts
-     */
-    suspend fun getCountries(): RadioBrowserResult<List<CountryInfo>> {
-        // Check if API is disabled by user preference
-        if (isApiDisabled()) {
-            Log.d(TAG, "RadioBrowser API is disabled - returning empty countries list")
-            return RadioBrowserResult.Success(emptyList())
-        }
-
-        return withContext(Dispatchers.IO) {
-            try {
-                val client = buildHttpClient()
-                if (client == null) {
-                    Log.e(TAG, "getCountries blocked: proxy required but not available")
-                    return@withContext blocked()
-                }
-
-                val baseUrl = getApiBaseUrl()
-                val url = "$baseUrl/countries?order=stationcount&reverse=true&hidebroken=true"
-
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "application/json")
-                    .get()
-                    .build()
-
-                val response = client.newCall(request).execute()
-
-                if (!response.isSuccessful) {
-                    response.close()
-                    return@withContext RadioBrowserResult.Error("HTTP ${response.code}")
-                }
-
-                val body = response.body?.string()
-                response.close()
-
-                if (body.isNullOrEmpty()) {
-                    return@withContext RadioBrowserResult.Error("Empty response")
-                }
-
-                val countries = mutableListOf<CountryInfo>()
-                val jsonArray = JSONArray(body)
-                for (i in 0 until jsonArray.length()) {
-                    val obj = jsonArray.getJSONObject(i)
-                    countries.add(
-                        CountryInfo(
-                            name = obj.optString("name", ""),
-                            iso3166_1 = obj.optString("iso_3166_1", ""),
-                            stationCount = obj.optInt("stationcount", 0)
-                        )
-                    )
-                }
-
-                RadioBrowserResult.Success(countries)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to fetch countries: ${e.message}")
-                RadioBrowserResult.Error(e.message ?: "Unknown error", e)
+/** [received] also counts the entries that cannot be used, so that it tells whether there are more pages. */
+class WebPage(val stations: List<RadioBrowserStation>, val received: Int, val body: String) {
+    companion object {
+        /**
+         * Skips a bad entry.
+         *
+         * @throws JSONException if the body is not a complete JSON array. That is a failed
+         *         request, not a search without results.
+         */
+        fun of(body: String): WebPage {
+            val array = JSONArray(body)
+            val stations = (0 until array.length()).mapNotNull { i ->
+                array.optJSONObject(i)?.let(RadioBrowserStation::fromJson)?.takeIf { it.name.isNotEmpty() && it.getStreamUrl().isNotEmpty() }
             }
+            return WebPage(stations, array.length(), body)
         }
-    }
-
-    /**
-     * Get list of available tags with station counts
-     */
-    suspend fun getTags(limit: Int = 100): RadioBrowserResult<List<TagInfo>> {
-        // Check if API is disabled by user preference
-        if (isApiDisabled()) {
-            Log.d(TAG, "RadioBrowser API is disabled - returning empty tags list")
-            return RadioBrowserResult.Success(emptyList())
-        }
-
-        return withContext(Dispatchers.IO) {
-            try {
-                val client = buildHttpClient()
-                if (client == null) {
-                    Log.e(TAG, "getTags blocked: proxy required but not available")
-                    return@withContext blocked()
-                }
-
-                val baseUrl = getApiBaseUrl()
-                val url = "$baseUrl/tags?order=stationcount&reverse=true&limit=$limit&hidebroken=true"
-
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "application/json")
-                    .get()
-                    .build()
-
-                val response = client.newCall(request).execute()
-
-                if (!response.isSuccessful) {
-                    response.close()
-                    return@withContext RadioBrowserResult.Error("HTTP ${response.code}")
-                }
-
-                val body = response.body?.string()
-                response.close()
-
-                if (body.isNullOrEmpty()) {
-                    return@withContext RadioBrowserResult.Error("Empty response")
-                }
-
-                val tags = mutableListOf<TagInfo>()
-                val jsonArray = JSONArray(body)
-                for (i in 0 until jsonArray.length()) {
-                    val obj = jsonArray.getJSONObject(i)
-                    val name = obj.optString("name", "")
-                    if (name.isNotEmpty()) {
-                        tags.add(
-                            TagInfo(
-                                name = name,
-                                stationCount = obj.optInt("stationcount", 0)
-                            )
-                        )
-                    }
-                }
-
-                RadioBrowserResult.Success(tags)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to fetch tags: ${e.message}")
-                RadioBrowserResult.Error(e.message ?: "Unknown error", e)
-            }
-        }
-    }
-
-    /**
-     * Get list of available languages with station counts
-     */
-    suspend fun getLanguages(limit: Int = 100): RadioBrowserResult<List<LanguageInfo>> {
-        // Check if API is disabled by user preference
-        if (isApiDisabled()) {
-            Log.d(TAG, "RadioBrowser API is disabled - returning empty languages list")
-            return RadioBrowserResult.Success(emptyList())
-        }
-
-        return withContext(Dispatchers.IO) {
-            try {
-                val client = buildHttpClient()
-                if (client == null) {
-                    Log.e(TAG, "getLanguages blocked: proxy required but not available")
-                    return@withContext blocked()
-                }
-
-                val baseUrl = getApiBaseUrl()
-                val url = "$baseUrl/languages?order=stationcount&reverse=true&limit=$limit&hidebroken=true"
-
-                val request = Request.Builder()
-                    .url(url)
-                    .header("User-Agent", USER_AGENT)
-                    .header("Accept", "application/json")
-                    .get()
-                    .build()
-
-                val response = client.newCall(request).execute()
-
-                if (!response.isSuccessful) {
-                    response.close()
-                    return@withContext RadioBrowserResult.Error("HTTP ${response.code}")
-                }
-
-                val body = response.body?.string()
-                response.close()
-
-                if (body.isNullOrEmpty()) {
-                    return@withContext RadioBrowserResult.Error("Empty response")
-                }
-
-                val languages = mutableListOf<LanguageInfo>()
-                val jsonArray = JSONArray(body)
-                for (i in 0 until jsonArray.length()) {
-                    val obj = jsonArray.getJSONObject(i)
-                    val name = obj.optString("name", "")
-                    if (name.isNotEmpty()) {
-                        languages.add(
-                            LanguageInfo(
-                                name = name,
-                                stationCount = obj.optInt("stationcount", 0)
-                            )
-                        )
-                    }
-                }
-
-                RadioBrowserResult.Success(languages)
-            } catch (e: Exception) {
-                Log.e(TAG, "Failed to fetch languages: ${e.message}")
-                RadioBrowserResult.Error(e.message ?: "Unknown error", e)
-            }
-        }
-    }
-
-    /**
-     * Get stations by language
-     */
-    suspend fun getByLanguage(
-        language: String,
-        limit: Int = DEFAULT_LIMIT,
-        offset: Int = 0,
-        order: String = "votes",
-        reverse: Boolean = true,
-        hidebroken: Boolean = true
-    ): RadioBrowserResult<List<RadioBrowserStation>> {
-        val params = buildString {
-            append("/stations/bylanguage/${java.net.URLEncoder.encode(language, "UTF-8")}")
-            append("?limit=$limit")
-            append("&offset=$offset")
-            append("&order=$order")
-            append("&reverse=$reverse")
-            append("&hidebroken=$hidebroken")
-        }
-        return executeRequest(params)
-    }
-
-    /**
-     * Check if Force Tor is enabled but Tor is not connected
-     * (used to warn users before making API calls)
-     *
-     * This does not look at the Tor integration setting. Playback blocks when Force
-     * Tor is on and the integration is off, and searches must not leak then either.
-     */
-    fun isTorRequiredButNotConnected(): Boolean {
-        return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }
 
@@ -551,5 +233,7 @@ data class TagInfo(
  */
 data class LanguageInfo(
     val name: String,
+    /** ISO 639, or empty. */
+    val code: String,
     val stationCount: Int
 )

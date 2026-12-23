@@ -35,7 +35,6 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.SortOrder
-import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.state.AppRule
@@ -113,11 +112,9 @@ class LibraryTest : RealAppTest() {
         see(R.string.lib_none_liked)
         assertEquals(4, mine().size)
         // Nor in Browse, where it used to delete the station.
-        runBlocking {
-            library.updateStation(mine()[0].copy(radioBrowserUuid = "uuid", source = "RADIOBROWSER", isLiked = true))
-            RadioBrowserRepository(context).unlike("uuid")
-        }
-        assertFalse(mine()[0].isLiked)
+        runBlocking { library.updateStation(mine()[0].copy(radioBrowserUuid = "uuid", source = "RADIOBROWSER", isLiked = true)) }
+        screen.onActivity { it.like(mine()[0]) }
+        wait("The end of the heart") { mine().size == 4 && !mine()[0].isLiked }
         rule.onNode(hasText(text(R.string.tab_settings)) and isSelectable()).performClick()
         onTab(R.string.tab_settings)
         Thread.sleep(1_000)

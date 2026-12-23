@@ -1,0 +1,322 @@
+package com.opensource.i2pradio.ui.browse
+
+import android.app.Application
+import android.graphics.Bitmap
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.lifecycle.ViewModelProvider
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.data.PlayedRecently
+import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.radiobrowser.RadioBrowserClient
+import com.opensource.i2pradio.data.radiobrowser.RadioBrowserServerManager
+import com.opensource.i2pradio.data.radioregistry.RadioRegistryClient
+import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.ui.FakeSocks
+import com.opensource.i2pradio.ui.LocalServer
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.Phase
+import com.opensource.i2pradio.util.SecureImageLoader
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.runBlocking
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Interceptor
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+
+/** Browse in the real app. The directories are a server on this device. */
+class BrowseTest : RealAppTest() {
+    private val works = AtomicBoolean(true)
+    private val directories = LocalServer.radio { page(it) }
+    private val library = RadioRepository(context)
+    private val others = runBlocking { library.getAllStationsSync() }
+
+    /** With a rule the names of the directories do not exist, so that only a proxy finds them. */
+    private var host = directories.url
+    private var streams = directories.url
+    private val lead = Interceptor { chain ->
+        val to = host.toHttpUrl()
+        chain.proceed(chain.request().newBuilder().url(chain.request().url.newBuilder().scheme("http").host(to.host).port(to.port).build()).build())
+    }
+
+    private fun web(id: Int) = JSONObject().put("stationuuid", "web-$id").put("name", if (id % 2 == 0) "Jazz $id" else "Polka $id")
+        .put("url", "$streams/live/$id.wav").put("favicon", "$streams/logo/$id.png").put("tags", if (id % 2 == 0) "jazz" else "polka")
+        .put("codec", "MP3").put("bitrate", 128).put("country", if (id % 3 == 0) "Germany" else "France").put("countrycode", if (id % 3 == 0) "DE" else "FR")
+
+    private fun page(path: String): ByteArray? {
+        val url = "http://a$path".toHttpUrl()
+        fun asked(name: String) = url.queryParameter(name).orEmpty()
+        return when {
+            "/live/" in path -> null
+            "/logo/" in path -> ByteArrayOutputStream().also { Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+            !works.get() -> "<html>".toByteArray()
+            "/countries" in path -> """[{"name":"Germany","iso_3166_1":"DE","stationcount":27},{"name":"France","iso_3166_1":"FR","stationcount":53}]""".toByteArray()
+            "/search" in path -> (0 until 80).map(::web).filter {
+                asked("name").lowercase() in it.getString("name").lowercase() && asked("tag") in it.getString("tags") &&
+                    asked("countrycode") in it.getString("countrycode") && asked("country").lowercase() in it.getString("country").lowercase() && asked("state").isEmpty()
+            }.drop(asked("offset").toInt()).take(asked("limit").toInt()).let { JSONArray(it).toString().toByteArray() }
+            "/json/" in path -> "[]".toByteArray()
+            else -> JSONObject().put("total", 2).put("online", 1).put(
+                "stations", JSONArray(
+                    listOf("Shallot jazz" to true, "Leek" to false).map { (name, online) ->
+                        JSONObject().put("id", name).put("name", name).put("streamUrl", "http://${name.take(4).lowercase()}.onion/live/9.wav").put("network", "tor").put("lastCheckOk", online).put("genre", "Jazz")
+                    }
+                )
+            ).toString().toByteArray()
+        }
+    }
+
+    init {
+        runBlocking { RadioBrowserServerManager.use(listOf("directory.invalid")) }
+        RadioBrowserClient.testInterceptor = lead
+        RadioRegistryClient.testInterceptor = lead
+    }
+
+    @Before
+    fun empty() {
+        runBlocking {
+            library.deleteStationsByIds(others.map { it.id })
+            PlayedRecently(context).clear()
+        }
+        PreferencesHelper.setPinnedPlaces(context, setOf("DE", "US"))
+        File(context.cacheDir, "directories").deleteRecursively()
+        SecureImageLoader.clearRemoteImageCache(context)
+    }
+
+    @After
+    fun putBack() {
+        RadioBrowserClient.testInterceptor = null
+        RadioRegistryClient.testInterceptor = null
+        runBlocking {
+            RadioBrowserServerManager.reset()
+            PlayedRecently(context).clear()
+            library.deleteStationsByIds(all().map { it.id })
+            others.forEach { library.restoreStation(it) }
+        }
+        PreferencesHelper.setRadioBrowserApiDisabled(context, false)
+        PreferencesHelper.setRadioRegistryApiDisabled(context, false)
+        directories.close()
+    }
+
+    private val model by lazy { screenValue { ViewModelProvider(it)[BrowseViewModel::class.java] } }
+    private fun all() = runBlocking { library.getAllStationsSync() }
+    private fun browse() {
+        rule.onNode(hasText(text(R.string.tab_browse)) and isSelectable()).performClick()
+        onTab(R.string.tab_browse)
+    }
+
+    private fun rows(tag: String = "browse") = rule.onAllNodes(hasAnyAncestor(hasTestTag(tag)) and SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+        .fetchSemanticsNodes(false).map { it.config.getOrNull(SemanticsProperties.ContentDescription)?.first().orEmpty().substringBefore(',') }
+
+    private fun row(name: String) = rule.onNode(hasContentDescription(name, substring = true) and SemanticsMatcher.keyIsDefined(SemanticsActions.CustomActions))
+    private fun sees(name: String) = wait("$name in ${rows()}") { name in rows() }
+    private fun act(name: String, action: Int) = row(name).fetchSemanticsNode().let { row ->
+        main { row.config[SemanticsActions.CustomActions].first { it.label == text(action) }.action() }
+    }
+
+    private fun described(id: Int, vararg args: Any) = rule.onNode(hasContentDescription(text(id, *args)))
+    private fun show(choice: BrowseChoice) = main { model.show(choice) }
+
+    @Test
+    fun aStationIsSavedAndStaysWhenItIsNoLongerLiked() {
+        browse()
+        sees("Jazz 0")
+        assertEquals("Online ones first", "Shallot jazz", rows().first())
+        act("Jazz 0", R.string.find_save)
+        wait("Saved") { all().any { it.name == "Jazz 0" } }
+        wait("The other sign") { shown(hasContentDescription("Jazz 0", substring = true)) && row("Jazz 0").fetchSemanticsNode().config[SemanticsActions.CustomActions].any { it.label == text(R.string.find_saved) } }
+        act("Jazz 0", R.string.find_saved)
+        val like = SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick) and hasAnyAncestorSheet()
+        wait("The menu") { shown(hasText(text(R.string.player_like)) and like) }
+        rule.onNode(hasText(text(R.string.player_like)) and like).performClick()
+        wait("Liked") { all().single().isLiked }
+        wait("The menu") { shown(hasText(text(R.string.player_liked)) and like) }
+        rule.onNode(hasText(text(R.string.player_liked)) and like).performClick()
+        wait("Not liked") { !all().single().isLiked }
+        Thread.sleep(500)
+        assertEquals("Jazz 0", all().single().name)
+        main { model.sheet = null }
+        // In a search it stands once, with the library.
+        rule.onNodeWithTag("search").performTextInput("jazz")
+        see(R.string.find_in_library)
+        see(R.string.find_found, "2")
+        wait("The directory") { model.lists.web.stations.isNotEmpty() }
+        rule.onNodeWithTag("browse").performScrollToNode(hasContentDescription("Jazz 2", substring = true))
+        assertTrue(rows().toString(), rows().count { it == "Jazz 0" } <= 1 && rows().first { it.startsWith("Jazz") && it != "Jazz 0" } == "Jazz 2")
+        back()
+        gone(R.string.find_in_library)
+        assertFalse(model.choice.searching)
+    }
+
+    @Test
+    fun theTunerAndTheListOfPlacesChangeTheSameList() {
+        main { model.tunerOpen = true }
+        browse()
+        sees("Jazz 0")
+        rule.onNodeWithTag("tuner").fetchSemanticsNode().let { main { it.config[SemanticsActions.SetProgress].action!!(2f) } }
+        // By name: Everywhere, France, Germany.
+        wait("Germany") { model.choice.place == "DE" }
+        wait("Its stations") { model.lists.web.stations.let { it.isNotEmpty() && it.all { found -> found.station.countryCode == "DE" } } }
+        assertEquals("What only passes the needle is not asked for", 0, directories.paths.count { "countrycode=FR" in it })
+        described(R.string.find_choose_place).performClick()
+        see(R.string.find_all_by_name)
+        rule.onNode(hasContentDescription("France", substring = true) and hasAnyAncestor(hasTestTag("places"))).performClick()
+        wait("France") { model.choice.place == "FR" && model.page == null }
+        wait("The needle") { rule.onNodeWithTag("tuner").fetchSemanticsNode().config[SemanticsProperties.StateDescription] == "France" }
+        // To the end, which says how many there were.
+        wait("All") {
+            rule.onNodeWithTag("browse").performScrollToIndex(model.list.layoutInfo.totalItemsCount - 1)
+            model.lists.web.ended
+        }
+        rule.onNodeWithTag("browse").performScrollToIndex(model.list.layoutInfo.totalItemsCount - 1)
+        val count = (0 until 80).count { it % 3 != 0 }
+        val end = context.resources.getQuantityString(R.plurals.find_end, count, "$count")
+        wait(end) { shown(hasText(end)) }
+        // A swipe of the needle.
+        main { model.show(BrowseChoice()) }
+        wait("The top") { shown(hasTestTag("tuner")) }
+        wait("Everywhere") { rule.onNodeWithTag("tuner").fetchSemanticsNode().config[SemanticsProperties.StateDescription] == text(R.string.find_everywhere) }
+        rule.onNodeWithTag("tuner").performTouchInput { swipeLeft(startX = width * .7f, endX = width * .2f, durationMillis = 300) }
+        wait("A place") { model.choice.place != null }
+    }
+
+    /** Everything that Browse can ask for, on [socks] alone. */
+    private fun allThrough(socks: FakeSocks) {
+        sees("Jazz 0")
+        wait("A logo") { directories.paths.any { "/logo/" in it } }
+        show(BrowseChoice(query = "jazz", place = "DE"))
+        wait("A search") { model.lists.web.stations.any { it.station.name == "Jazz 6" } }
+        main { model.open(BrowsePage.PLACES); model.lists.loadTags(); model.lists.loadLanguages() }
+        wait("Countries") { model.lists.countries?.size == 2 }
+        wait("Tags and languages") { directories.paths.any { "/tags" in it } && directories.paths.any { "/languages" in it } }
+        main { model.goBack() }
+        show(BrowseChoice(networks = Networks.WEB))
+        see(R.string.find_surprise)
+        rule.onNodeWithTag("surprise").performClick()
+        phase(Phase.PLAYING)
+        wait("A stream") { directories.paths.any { "/live/" in it } }
+        assertTrue(directories.paths.any { "order=random" in it })
+        tell(RadioService.ACTION_STOP)
+        wait("The end") { states.playback.value.phase == Phase.NOTHING || states.playback.value.phase == Phase.STOPPED }
+        Thread.sleep(1_000)
+        assertEquals("Everything came out of the proxy", socks.asked.size, directories.visits.get())
+        assertTrue(socks.asked.toSet().toString(), socks.asked.all { it == "directory.invalid" })
+    }
+
+    @Test
+    fun underTheTorRuleNothingIsAskedWithoutTorAndEverythingThroughIt() {
+        host = "http://directory.invalid"
+        streams = host
+        rule(AppRule.TOR)
+        browse()
+        see(R.string.find_no_tor)
+        main { model.search("jazz") }
+        wait("Refused again") { model.lists.web.trouble == Trouble.BLOCKED }
+        main { model.search(""); model.open(BrowsePage.PLACES) }
+        Thread.sleep(1_500)
+        assertEquals(0, directories.visits.get())
+        main { model.goBack() }
+        // The list comes by itself.
+        tor = FakeSocks(9050, directories.url.substringAfterLast(':').toInt())
+        main { TorService.start(context) }
+        allThrough(tor!!)
+        torDies()
+        val before = directories.visits.get()
+        show(BrowseChoice(genre = "Pop"))
+        see(R.string.find_no_tor)
+        Thread.sleep(500)
+        assertEquals(before, directories.visits.get())
+    }
+
+    @Test
+    fun underTheProxyRuleNothingIsAskedWithoutTheProxyAndEverythingThroughIt() {
+        host = "http://directory.invalid"
+        streams = host
+        rule(AppRule.PROXY)
+        browse()
+        see(R.string.find_no_proxy)
+        assertEquals(0, directories.visits.get())
+        FakeSocks(0, directories.url.substringAfterLast(':').toInt()).use { proxy ->
+            PreferencesHelper.setCustomProxyProtocol(context, "SOCKS5")
+            PreferencesHelper.setCustomProxyPort(context, proxy.port)
+            PreferencesHelper.setCustomProxyHost(context, "127.0.0.1")
+            allThrough(proxy)
+        }
+    }
+
+    @Test
+    fun whatWasPlayedIsListedUntilItIsCleared() {
+        browse()
+        sees("Jazz 0")
+        row("Jazz 0").performClick()
+        phase(Phase.PLAYING)
+        described(R.string.find_played).performClick()
+        wait("Played") { rows("played") == listOf("Jazz 0") }
+        assertFalse("Nothing here comes from a directory", shown(hasText(text(R.string.route_searches_direct), substring = true)))
+        tap(R.string.find_clear)
+        see(R.string.find_played_none)
+        wait("Cleared") { runBlocking { PlayedRecently(context).all() }.isEmpty() }
+        back()
+        sees("Jazz 0")
+    }
+
+    @Test
+    fun whatIsSwitchedOffIsNeverAsked() {
+        PreferencesHelper.setRadioBrowserApiDisabled(context, true)
+        PreferencesHelper.setRadioRegistryApiDisabled(context, true)
+        browse()
+        see(R.string.find_off)
+        Thread.sleep(1_000)
+        assertEquals(0, directories.visits.get())
+        assertFalse(shown(hasText(text(R.string.route_searches_direct), substring = true)))
+        PreferencesHelper.setRadioRegistryApiDisabled(context, false)
+        sees("Shallot jazz")
+        assertFalse(shown(hasTestTag("place")))
+        assertTrue(directories.paths.toString(), directories.paths.none { "/json/" in it })
+        tap(R.string.find_tor_i2p)
+        wait("Three networks") { shown(hasText(text(R.string.way_i2p)) and hasAnyAncestorSheet()) }
+        assertFalse(shown(hasText(text(R.string.lib_web)) and hasAnyAncestorSheet()))
+    }
+
+    @Test
+    fun aDirectoryThatDoesNotAnswerGivesWayToWhatWasKept() {
+        browse()
+        sees("Jazz 0")
+        works.set(false)
+        // Another start of the app.
+        lateinit var second: BrowseViewModel
+        main { second = BrowseViewModel(context.applicationContext as Application).apply { lists.start() } }
+        wait("What was kept") { second.lists.web.keptAt != null && second.lists.hidden.keptAt != null }
+        assertEquals("Jazz 0", second.lists.web.stations.first().station.name)
+        show(BrowseChoice(networks = Networks.WEB, genre = "Pop"))
+        see(R.string.find_failed)
+        works.set(true)
+        show(BrowseChoice(networks = Networks.WEB))
+        sees("Jazz 0")
+    }
+}

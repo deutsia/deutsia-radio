@@ -248,7 +248,7 @@ class RadioBrowserServerManagerDnsLeakTest {
         val client = RadioBrowserClient(mockContext)
 
         assertTrue(client.isTorRequiredButNotConnected())
-        assertTrue(client.getTopVoted(1, 0) is RadioBrowserResult.Error)
+        assertTrue(client.search(WebSearch()) is RadioBrowserResult.Error)
         // It never got as far as looking for a server
         coVerify(exactly = 0) { RadioBrowserServerManager.getApiBaseUrl(any()) }
     }

@@ -2,6 +2,7 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
@@ -288,6 +289,14 @@ object RadioBrowserServerManager {
         }
 
         return@withContext servers
+    }
+
+    /** These, so that nobody is asked for servers. */
+    @VisibleForTesting
+    internal suspend fun use(servers: List<String>) = mutex.withLock {
+        cachedServers = servers
+        cacheTimestamp = System.currentTimeMillis()
+        currentServerIndex = 0
     }
 
     /**

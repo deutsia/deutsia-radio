@@ -48,14 +48,15 @@ import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.radiobrowser.RadioBrowserRepository
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
-import com.opensource.i2pradio.ui.browse.BrowseContainerFragment
+import com.opensource.i2pradio.ui.browse.BrowseFragment
+import com.opensource.i2pradio.ui.browse.BrowseShell
+import com.opensource.i2pradio.ui.browse.BrowseViewModel
 import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.parts.RouteStripBar
 import com.opensource.i2pradio.ui.library.EditorModel
@@ -64,7 +65,6 @@ import com.opensource.i2pradio.ui.library.ImportModel
 import com.opensource.i2pradio.ui.library.ImportSheets
 import com.opensource.i2pradio.ui.library.LibraryFragment
 import com.opensource.i2pradio.ui.library.LibraryModel
-import com.opensource.i2pradio.ui.library.LibraryShell
 import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
@@ -93,7 +93,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
+class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     private lateinit var viewPager: ViewPager2
     private lateinit var places: View
     private lateinit var shell: View
@@ -103,9 +103,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
     private lateinit var page: ComposeView
     private lateinit var dock: ComposeView
     private lateinit var repository: RadioRepository
-    private lateinit var radioBrowserRepository: RadioBrowserRepository
     private val viewModel: RadioViewModel by viewModels()
     private val library: LibraryModel by viewModels()
+    private val browse: BrowseViewModel by viewModels()
     private val editor: EditorModel by viewModels()
     private val imports: ImportModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
@@ -242,7 +242,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         supportFragmentManager.fragments.firstOrNull {
             it.isAdded && when (tab) {
                 Tab.LIBRARY -> it is LibraryFragment
-                Tab.BROWSE -> it is BrowseContainerFragment
+                Tab.BROWSE -> it is BrowseFragment
                 Tab.SETTINGS -> it is SettingsFragment
             }
         } as? Place
@@ -346,6 +346,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
     }
 
     override fun like(station: RadioStation) = host.like(station)
+
+    override fun openLibrary() = showTab(Tab.LIBRARY)
+    override fun openConnections() = openSettings(SETTINGS_SECTION_TOR)
+    override fun openPrivacy() = openSettings(SETTINGS_SECTION_PRIVACY)
 
     override fun find(words: String) {
         showTab(Tab.BROWSE)
@@ -526,7 +530,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
                 try {
                     RadioDatabase.getDatabase(this@MainActivity)
                     repository = RadioRepository(this@MainActivity)
-                    radioBrowserRepository = RadioBrowserRepository(this@MainActivity)
                 } catch (e: IllegalStateException) {
                     // The user left the app at once, which locked the library. The next login tries again.
                     android.util.Log.w("MainActivity", "Library not opened: it is locked")
@@ -543,7 +546,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         } else {
             // Without encryption, initialization is fast enough for main thread
             repository = RadioRepository(this)
-            radioBrowserRepository = RadioBrowserRepository(this)
             repositoriesInitialized = true
 
             lifecycleScope.launch(Dispatchers.IO) {
@@ -682,10 +684,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
             RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 val playback by states.playback.collectAsStateWithLifecycle()
-                val browsing = remember(tab, playerOpen) {
-                    tab == Tab.BROWSE && !playerOpen &&
-                        !(PreferencesHelper.isRadioBrowserApiDisabled(this) && PreferencesHelper.isRadioRegistryApiDisabled(this))
-                }
+                val browsing = tab == Tab.BROWSE && !playerOpen && browse.asksDirectories
                 RouteStripBar(
                     route.strip(browsing), { routeSheetOpen = true }, ::act,
                     Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), folded = stripFolded
@@ -986,6 +985,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
         const val SETTINGS_SECTION_ANDROID_AUTO = "android_auto"
         const val SETTINGS_SECTION_TOR = "tor"
         const val SETTINGS_SECTION_PROXY = "proxy"
+        const val SETTINGS_SECTION_PRIVACY = "privacy"
 
         private const val STATE_TAB = "shell_tab"
         private const val STATE_PLAYER = "shell_player"
@@ -1027,7 +1027,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, LibraryShell {
 
         override fun createFragment(position: Int): Fragment = when (Tab.entries[position]) {
             Tab.LIBRARY -> LibraryFragment()
-            Tab.BROWSE -> BrowseContainerFragment()
+            Tab.BROWSE -> BrowseFragment()
             Tab.SETTINGS -> SettingsFragment()
         }
     }

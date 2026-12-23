@@ -7,6 +7,8 @@ import com.opensource.i2pradio.data.radiobrowser.RadioBrowserClient
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserResult
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserServerManager
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
+import com.opensource.i2pradio.data.radiobrowser.WebPage
+import com.opensource.i2pradio.data.radiobrowser.WebSearch
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryClient
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
 import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
@@ -65,9 +67,9 @@ class ApiFailureTest {
         server.shutdown()
     }
 
-    private fun search(response: MockResponse): RadioBrowserResult<List<RadioBrowserStation>> {
+    private fun search(response: MockResponse): RadioBrowserResult<WebPage> {
         answer = response
-        return runBlocking { RadioBrowserClient(context).searchStations(name = "jazz") }
+        return runBlocking { RadioBrowserClient(context).search(WebSearch(name = "jazz")) }
     }
 
     private fun registry(response: MockResponse) = runBlocking {
@@ -121,7 +123,9 @@ class ApiFailureTest {
         every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
         every { PreferencesHelper.getCustomProxyConnectionTimeout(any()) } returns 30
         every { context.getString(R.string.error_directory_blocked) } returns "translated refusal"
-        assertEquals("translated refusal", (search(MockResponse()) as RadioBrowserResult.Error).message)
+        val refused = search(MockResponse()) as RadioBrowserResult.Error
+        assertEquals("translated refusal", refused.message)
+        assertTrue(refused.exception is RequestBlockedException)
         assertTrue((registry(MockResponse()) as RadioRegistryResult.Error).exception is RequestBlockedException)
         assertEquals(0, server.requestCount)
     }
@@ -133,13 +137,16 @@ class ApiFailureTest {
 
     @Test
     fun `an empty list is a success`() {
-        assertEquals(RadioBrowserResult.Success(emptyList<RadioBrowserStation>()), search(MockResponse().setBody("[]")))
+        val page = (search(MockResponse().setBody("[]")) as RadioBrowserResult.Success).data
+        assertEquals(emptyList<RadioBrowserStation>(), page.stations)
+        assertEquals(0, page.received)
     }
 
     @Test
     fun `one bad entry does not lose the others`() {
         val result = search(MockResponse().setBody("[42,$STATION]")) as RadioBrowserResult.Success
-        assertEquals(listOf("A"), result.data.map { it.name })
+        assertEquals(listOf("A"), result.data.stations.map { it.name })
+        assertEquals("it still counts for the next page", 2, result.data.received)
     }
 
     private companion object {

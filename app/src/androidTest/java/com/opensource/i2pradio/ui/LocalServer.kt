@@ -5,13 +5,17 @@ import java.io.IOException
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.net.Socket
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /** A web server on this device that counts who comes. [answer] writes everything after the request. */
-class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
+class LocalServer(private val page: (String) -> ByteArray? = { null }, private val answer: (Socket) -> Unit) : Closeable {
     private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
     val visits = AtomicInteger()
+
+    /** What was asked for. */
+    val paths = CopyOnWriteArrayList<String>()
     val url = "http://127.0.0.1:${socket.localPort}"
 
     init {
@@ -23,8 +27,12 @@ class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
                     try {
                         client.use {
                             val lines = it.getInputStream().bufferedReader()
+                            val path = lines.readLine().orEmpty().split(' ').getOrElse(1) { "" }
                             while (!lines.readLine().isNullOrEmpty()) Unit
-                            answer(it)
+                            paths += path
+                            val body = page(path)
+                            if (body == null) answer(it)
+                            else it.getOutputStream().write("HTTP/1.1 200 OK\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray() + body)
                         }
                     } catch (_: IOException) {
                         // The app hung up.
@@ -42,7 +50,7 @@ class LocalServer(private val answer: (Socket) -> Unit) : Closeable {
         }
 
         /** Silence without an end, as a WAV file. */
-        fun radio() = LocalServer {
+        fun radio(page: (String) -> ByteArray? = { null }) = LocalServer(page) {
             val out = it.getOutputStream()
             out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nConnection: close\r\n\r\n".toByteArray())
             out.write(WAV)

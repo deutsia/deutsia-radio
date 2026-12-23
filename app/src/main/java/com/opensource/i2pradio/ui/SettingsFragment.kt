@@ -2702,6 +2702,7 @@ class SettingsFragment : Fragment(), Place {
             MainActivity.SETTINGS_SECTION_ANDROID_AUTO -> integrationsCard
             MainActivity.SETTINGS_SECTION_TOR -> torCard
             MainActivity.SETTINGS_SECTION_PROXY -> enableCustomProxySwitch?.parent as? View
+            MainActivity.SETTINGS_SECTION_PRIVACY -> disableRadioBrowserApiSwitch?.parent as? View
             else -> null
         } ?: return
         val scrollView = settingsScrollView ?: return

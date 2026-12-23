@@ -1,8 +1,13 @@
 package com.opensource.i2pradio.net
 
 import android.content.Context
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
 /** Clients for the station directories. Same routes, DNS rules and proxy logins as streams. */
 object ApiHttpClient {
@@ -23,5 +28,15 @@ object ApiHttpClient {
         return StreamHttpClient.apply(OkHttpClient.Builder(), route)
             .connectTimeout(timeout, TimeUnit.SECONDS)
             .readTimeout(timeout, TimeUnit.SECONDS)
+    }
+}
+
+/** Sends it and reads the answer on this thread. If the coroutine is cancelled, the connection ends too. */
+suspend fun <T> Call.read(answer: (Response) -> T): T = suspendCancellableCoroutine { waiting ->
+    waiting.invokeOnCancellation { cancel() }
+    try {
+        waiting.resume(execute().use(answer))
+    } catch (e: Exception) {
+        waiting.resumeWithException(e)
     }
 }

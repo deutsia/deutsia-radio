@@ -4,8 +4,10 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.net.ApiHttpClient
+import com.opensource.i2pradio.net.read
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
@@ -85,7 +87,7 @@ class RadioRegistryClient(private val context: Context) {
      *
      * @return the result, or null if a fallback retry should be attempted
      */
-    private fun <T> executeSingleRequest(
+    private suspend fun <T> executeSingleRequest(
         client: OkHttpClient,
         baseUrl: String,
         endpoint: String,
@@ -101,21 +103,11 @@ class RadioRegistryClient(private val context: Context) {
             .get()
             .build()
 
-        val response = client.newCall(request).execute()
-
-        if (!response.isSuccessful) {
-            Log.w(TAG, "API request failed with code: ${response.code}")
-            response.close()
-            return null
+        val body = client.newCall(request).read { response ->
+            if (!response.isSuccessful) Log.w(TAG, "API request failed with code: ${response.code}")
+            if (response.isSuccessful) response.body?.string() else null
         }
-
-        val body = response.body?.string()
-        response.close()
-
-        if (body.isNullOrEmpty()) {
-            Log.w(TAG, "Empty response body")
-            return null
-        }
+        if (body.isNullOrEmpty()) return null
 
         return RadioRegistryResult.Success(parser(body))
     }
@@ -172,6 +164,8 @@ class RadioRegistryClient(private val context: Context) {
 
                 RadioRegistryResult.Error("API request failed")
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // If the .onion request threw an exception, try clearnet fallback over Tor
                 if (PreferencesHelper.isForceTorActive(context)) {
@@ -185,6 +179,8 @@ class RadioRegistryClient(private val context: Context) {
                                 return@withContext fallbackResult
                             }
                         }
+                    } catch (fallbackEx: CancellationException) {
+                        throw fallbackEx
                     } catch (fallbackEx: Exception) {
                         Log.e(TAG, "Clearnet-over-Tor fallback also failed: ${fallbackEx.message}")
                     }

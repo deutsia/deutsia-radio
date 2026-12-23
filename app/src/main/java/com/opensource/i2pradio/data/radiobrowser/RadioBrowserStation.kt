@@ -1,11 +1,8 @@
 package com.opensource.i2pradio.data.radiobrowser
 
-import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
-import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.data.StationSource
 import org.json.JSONObject
-import java.util.UUID
 
 /**
  * Data class representing a radio station from the RadioBrowser API.
@@ -34,12 +31,7 @@ data class RadioBrowserStation(
     val clicktrend: Int,
     val sslError: Boolean,
     val geoLat: Double?,
-    val geoLong: Double?,
-    // Proxy settings for Tor/I2P stations
-    val useProxy: Boolean = false,
-    val proxyType: String = "NONE",
-    val proxyHost: String = "",
-    val proxyPort: Int = 0
+    val geoLong: Double?
 ) {
     companion object {
         /**
@@ -72,98 +64,6 @@ data class RadioBrowserStation(
                 geoLong = json.optDouble("geo_long").takeIf { !it.isNaN() }
             )
         }
-
-        /**
-         * Convert a RadioStation (from curated lists) to RadioBrowserStation
-         */
-        fun fromRadioStation(station: RadioStation): RadioBrowserStation {
-            // Add I2P or Tor tag if the station uses these proxy types
-            val tags = when (station.proxyType.uppercase()) {
-                "I2P" -> "I2P,${station.genre}"
-                "TOR" -> "Tor,${station.genre}"
-                else -> station.genre
-            }
-
-            return RadioBrowserStation(
-                stationuuid = UUID.randomUUID().toString(),
-                name = station.name,
-                url = station.streamUrl,
-                urlResolved = station.streamUrl,
-                homepage = "",
-                favicon = station.coverArtUri ?: "",
-                tags = tags,
-                country = station.country,
-                countrycode = station.countryCode,
-                state = "",
-                language = "",
-                languagecodes = "",
-                votes = 0,
-                lastchangetime = "",
-                // Prefer the explicit codecHint captured from Radio Browser; fall
-                // back to the legacy `codec` display field for stations that
-                // predate the hint columns.
-                codec = station.codecHint.ifEmpty { station.codec },
-                bitrate = station.bitrate,
-                hls = station.hlsHint,
-                lastcheckok = true,
-                clickcount = 0,
-                clicktrend = 0,
-                sslError = false,
-                geoLat = null,
-                geoLong = null,
-                // Preserve proxy settings from source station
-                useProxy = station.useProxy,
-                proxyType = station.proxyType,
-                proxyHost = station.proxyHost,
-                proxyPort = station.proxyPort
-            )
-        }
-
-        /**
-         * Convert a RadioRegistryStation (from Radio Registry API) to RadioBrowserStation.
-         * Preserves the online status from the API.
-         */
-        fun fromRegistryStation(station: RadioRegistryStation): RadioBrowserStation {
-            // Add I2P or Tor tag based on network type
-            val tags = when {
-                station.isTorStation -> "Tor,${station.genre ?: "Other"}"
-                station.isI2pStation -> "I2P,${station.genre ?: "Other"}"
-                else -> station.genre ?: "Other"
-            }
-
-            val proxyType = station.getProxyType()
-
-            return RadioBrowserStation(
-                stationuuid = "registry_${station.id}",
-                name = station.name,
-                url = station.streamUrl,
-                urlResolved = station.streamUrl,
-                homepage = station.homepage ?: "",
-                favicon = station.faviconUrl ?: "",
-                tags = tags,
-                country = station.country ?: "",
-                countrycode = station.countryCode ?: "",
-                state = "",
-                language = station.language ?: "",
-                languagecodes = "",
-                votes = 0,
-                lastchangetime = "",
-                codec = station.codec ?: "",
-                bitrate = station.bitrate ?: 0,
-                hls = false,
-                lastcheckok = station.isOnline,  // Preserve actual online status!
-                clickcount = 0,
-                clicktrend = 0,
-                sslError = false,
-                geoLat = null,
-                geoLong = null,
-                // Set proxy settings based on network type
-                useProxy = proxyType != com.opensource.i2pradio.data.ProxyType.NONE,
-                proxyType = proxyType.name,
-                proxyHost = proxyType.getDefaultHost(),
-                proxyPort = proxyType.getDefaultPort()
-            )
-        }
     }
 
     /**
@@ -172,10 +72,6 @@ data class RadioBrowserStation(
     fun getStreamUrl(): String {
         return urlResolved.takeIf { it.isNotEmpty() } ?: url
     }
-
-    /** Whether this is a Tor or I2P station, by its type or by its URL alone. */
-    fun isHiddenService(): Boolean =
-        StreamRouter.isHiddenServiceStation(ProxyType.fromString(proxyType), getStreamUrl())
 
     /**
      * Get the primary genre/tag from the tags list.
@@ -187,34 +83,6 @@ data class RadioBrowserStation(
             .map { it.trim() }
             .filter { it.isNotEmpty() && it.lowercase() !in networkTags }
         return mapToAppGenre(tagList.firstOrNull() ?: "Other")
-    }
-
-    /**
-     * Get the network type indicator (I2P, Tor) if this station uses a privacy network.
-     * Returns null if no privacy network is used.
-     */
-    fun getNetworkIndicator(): String? {
-        return when (proxyType.uppercase()) {
-            "I2P" -> "I2P"
-            "TOR" -> "Tor"
-            else -> null
-        }
-    }
-
-    /**
-     * Get the genre string with network indicator suffix if applicable.
-     * Returns format like "Pop · Tor" or "Rock · I2P", or just "Pop" for regular stations.
-     */
-    fun getGenreWithNetwork(): String {
-        val genre = getPrimaryGenre()
-        val network = getNetworkIndicator()
-        return if (network != null && genre.isNotEmpty() && genre != "Other") {
-            "$genre · $network"
-        } else if (network != null) {
-            network
-        } else {
-            genre
-        }
     }
 
     /**
@@ -262,37 +130,28 @@ data class RadioBrowserStation(
         }
     }
 
-    /**
-     * Check if this station appears to be working
-     */
-    fun isLikelyWorking(): Boolean {
-        return lastcheckok && !sslError && getStreamUrl().isNotEmpty()
+    /** For the player and the library. */
+    fun toRadioStation(): RadioStation {
+        val now = System.currentTimeMillis()
+        return RadioStation(
+            name = name,
+            streamUrl = getStreamUrl(),
+            genre = getPrimaryGenre(),
+            coverArtUri = favicon.takeIf { it.isNotEmpty() },
+            source = StationSource.RADIOBROWSER.name,
+            radioBrowserUuid = stationuuid,
+            cachedAt = now,
+            lastVerified = if (lastcheckok) now else 0L,
+            bitrate = bitrate,
+            codec = codec,
+            hlsHint = hls,
+            codecHint = codec,
+            country = country,
+            countryCode = countrycode,
+            homepage = homepage,
+            addedTimestamp = now
+        )
     }
-
-    /**
-     * Get a display string for bitrate/codec info
-     */
-    fun getQualityInfo(): String {
-        val parts = mutableListOf<String>()
-        if (bitrate > 0) parts.add("${bitrate}kbps")
-        if (codec.isNotEmpty()) parts.add(codec.uppercase())
-        return parts.joinToString(" • ")
-    }
-}
-
-/**
- * Enum for different search/browse categories
- */
-enum class BrowseCategory {
-    TOP_VOTED,
-    TOP_CLICKED,
-    RANDOM,   // Recently changed stations (shown as "Random" to users)
-    HISTORY,  // User browse history
-    BY_COUNTRY,
-    BY_TAG,
-    BY_LANGUAGE,
-    SEARCH,
-    ALL_STATIONS  // Show all stations based on current filter (no ranking applied)
 }
 
 /**
