@@ -14,6 +14,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.IBinder
+import android.os.SystemClock
 import android.view.View
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -351,6 +352,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun usualRecordingFolder() {
         PreferencesHelper.setRecordingDirectoryUri(this, null)
         host.folderChanged()
+        // On old phones only the usual folder needs a permission, so schedules can stop being ready.
+        schedules.resumed()
     }
 
     private val recordingFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
@@ -424,18 +427,29 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val canAsk = permission != null && (need != ScheduleNeed.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
         if (!canAsk) return openAccess(need)
         asked = need
-        refusedBefore = shouldShowRequestPermissionRationale(permission!!)
+        askedAt = SystemClock.elapsedRealtime()
+        couldAskAgain = shouldShowRequestPermissionRationale(permission!!)
         scheduleAccess.launch(permission)
     }
 
     private var asked: ScheduleNeed? = null
-    private var refusedBefore = false
+    private var askedAt = 0L
+    private var couldAskAgain = false
     private val scheduleAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val need = asked ?: return@registerForActivityResult
         asked = null
         schedules.resumed()
-        // Refused for good: Android does not ask any more, and only its settings help.
-        if (!granted && !refusedBefore && !shouldShowRequestPermissionRationale(need.permission!!)) openAccess(need)
+        val permission = need.permission!!
+        noteRefusal(permission, granted)
+        if (granted || couldAskAgain || shouldShowRequestPermissionRationale(permission)) return@registerForActivityResult
+        // Refused for good: Android does not ask any more, and only its settings help. It says the same about a question
+        // that was only closed, and that one comes again. But then nothing was refused before, and it was seen for a while.
+        if (PreferencesHelper.wasRefused(this, permission) || SystemClock.elapsedRealtime() - askedAt < NOBODY_ANSWERS_MS) openAccess(need)
+    }
+
+    /** Android tells of a refusal only until the second one. */
+    private fun noteRefusal(permission: String, granted: Boolean) {
+        if (granted || shouldShowRequestPermissionRationale(permission)) PreferencesHelper.setRefused(this, permission, !granted)
     }
 
     private fun openAccess(need: ScheduleNeed) = try {
@@ -507,6 +521,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     // Only on Android 9 and older, see RecordingStorage.lacksPermission
     private val storageAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        noteRefusal(Manifest.permission.WRITE_EXTERNAL_STORAGE, granted)
         if (granted) {
             viewModel.startRecording()
         } else {
@@ -718,6 +733,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (!isLibraryLocked) showPlaces()
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
+        // Saving can outlive the screen that began it.
+        lifecycleScope.launch {
+            schedules.isSaved.collect {
+                if (!it) return@collect
+                schedules.savedSeen()
+                editorClosed()
+            }
+        }
 
         val states = RadioStates.get(this)
         player.setContent { if (playerComposed) RadioTheme(look) { host.Content() } }
@@ -733,14 +756,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 if (routeSheetOpen) RouteSheetView(
                     route, playback.phase.active,
                     onAction = ::act, onStopTor = { alsoPlayback ->
-        // Saving can outlive the screen that began it.
-        lifecycleScope.launch {
-            schedules.isSaved.collect {
-                if (!it) return@collect
-                schedules.savedSeen()
-                editorClosed()
-            }
-        }
                         if (alsoPlayback) tellRadio(RadioService.ACTION_STOP)
                         stopTor()
                     },
@@ -1062,6 +1077,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_TOR = "tor"
         const val SETTINGS_SECTION_PROXY = "proxy"
         const val SETTINGS_SECTION_PRIVACY = "privacy"
+
+        /** Without a question Android answers a permission request faster than anybody could. */
+        private const val NOBODY_ANSWERS_MS = 500L
 
         private const val STATE_TAB = "shell_tab"
         private const val STATE_PLAYER = "shell_player"

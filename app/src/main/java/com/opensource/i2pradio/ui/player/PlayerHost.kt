@@ -95,6 +95,7 @@ interface PlayerShell : ScheduleShell {
     fun find()
     fun dismissRadio()
     fun pickRecordingFolder()
+    fun usualRecordingFolder()
     /** Records if the user allows it. */
     fun askForStorage()
 }
@@ -179,9 +180,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         if (!viewModel.isNewRecordingEnd(end.id)) return
         val length = lengthText(end.lengthMillis)
         val error = end.error
-        val text = when {
         // Only the good news can be switched off.
         if (error == null && PreferencesHelper.isToastMessagesDisabled(activity)) return
+        val text = when {
             end.files.isEmpty() && error != null -> activity.getString(
                 R.string.recording_failed, activity.getString(error.messageId, *listOfNotNull(error.detail).toTypedArray())
             )
@@ -450,10 +451,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                             PreferencesHelper.setRecordAllStations(activity, it)
                         },
                         pickFolder = shell::pickRecordingFolder,
-                        usualFolder = {
-                            PreferencesHelper.setRecordingDirectoryUri(activity, null)
-                            folderChanged()
-                        }
+                        usualFolder = shell::usualRecordingFolder
                     ), close
                 ) {
                     Schedules(close) {

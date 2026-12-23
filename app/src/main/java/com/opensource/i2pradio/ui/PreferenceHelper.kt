@@ -79,6 +79,7 @@ object PreferencesHelper {
     private const val KEY_REQUIRE_AUTH_ON_LAUNCH = "require_auth_on_launch"
 
     // UI settings
+    private const val KEY_REFUSED = "refused_"
     private const val KEY_TOAST_MESSAGES_DISABLED = "toast_messages_disabled"
 
     // Network & API settings
@@ -449,6 +450,14 @@ object PreferencesHelper {
             .edit()
             .putString(KEY_COLOR_SCHEME, scheme)
             .apply()
+    }
+
+    /** Whether the user has refused this permission of Android when asked. */
+    fun wasRefused(context: Context, permission: String): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_REFUSED + permission, false)
+
+    fun setRefused(context: Context, permission: String, refused: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_REFUSED + permission, refused).apply()
     }
 
     /** Default: "classic", which is Cream. Who had another default has it stored, see [keepLook]. */
