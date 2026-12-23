@@ -48,6 +48,7 @@ class KeyFileTest {
         assertNull(plain.now.password)
         assertNull(plain.oldMark)
         assertEquals(OldLock.NONE, plain.old)
+        OldLock.entries.forEach { assertEquals(it, KeyFile.parse(plain.following(old = it).toBytes()).old) }
     }
 
     @Test

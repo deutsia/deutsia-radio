@@ -240,6 +240,65 @@ class UpgradeTest {
         assertEquals("Nothing was deleted", ALL, own.names())
     }
 
+    /** As above, but the library is encrypted. The old hash knows only the password of before, and must not call the new one wrong. */
+    @Test
+    fun aNewPasswordIsNotCalledWrongIfThePhoneLosesTheKey() {
+        oldEncrypted()
+        own.restart()
+        own.logIn(OLD)
+        own.restart()
+        own.withoutOldSettings { own.changePassword(OLD, NEW) }
+        assertTrue(PasswordHashUtil.verifyPassword(OLD, LegacyLock.read(context).passwordHash!!))
+        own.loseKeys()
+        own.restart()
+        assertEquals(Refusal.KEY_STORE, own.refusal(NEW))
+        assertEquals(Refusal.KEY_STORE, own.refusal(OLD))
+    }
+
+    /** What could not be made useless when the password was changed is so after the next login. */
+    @Test
+    fun retiredSettingsAreFencedLater() {
+        for (isEncrypted in listOf(true, false)) {
+            own.end()
+            own.begin()
+            if (isEncrypted) oldEncrypted() else {
+                own.makeOld(10, ALL)
+                own.oldSettings(null, OLD)
+            }
+            own.restart()
+            own.logIn(OLD)
+            own.restart()
+            own.withoutOldSettings { own.changePassword(OLD, NEW) }
+            assertEquals(OldLock.RETIRED, keys().old)
+            own.opensWith(NEW, isEncrypted, ALL)
+            assertEquals(OldLock.FENCED, keys().old)
+            assertFalse(PasswordHashUtil.verifyPassword(OLD, LegacyLock.read(context).passwordHash!!))
+            own.opensWith(NEW, isEncrypted, ALL)
+        }
+    }
+
+    /** The app is ended between making the old settings useless and storing that. Then the phone loses the new key. */
+    @Test
+    fun aHalfFenceDoesNotCallTheRightPasswordWrong() {
+        for (isEncrypted in listOf(true, false)) {
+            own.end()
+            own.begin()
+            if (isEncrypted) oldEncrypted() else {
+                own.makeOld(10, ALL)
+                own.oldSettings(null, OLD)
+            }
+            own.restart()
+            own.logIn(OLD)
+            own.restart()
+            val fenced = own.moments { own.logIn(OLD) }.single { it.name == "fenced" }
+            fenced.comeBack { own.loseKeys() }
+            assertEquals(OldLock.KEPT, keys().old)
+            assertEquals(Refusal.KEY_STORE, own.refusal(OLD))
+            assertEquals("The way out", !isEncrypted, LibraryLock.canRemoveLock(context))
+            if (!isEncrypted) assertEquals("Nothing was deleted", ALL, own.names())
+        }
+    }
+
     /** Somebody goes back to 1.8.1, changes the password there and updates again. */
     @Test
     fun aPasswordThatAnOldVersionHasChangedCounts() {

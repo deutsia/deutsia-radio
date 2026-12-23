@@ -43,7 +43,16 @@ internal class LockState(
 }
 
 /** Whether the settings of old versions still open the library. */
-internal enum class OldLock { NONE, KEPT, FENCED }
+internal enum class OldLock {
+    NONE,
+    KEPT,
+
+    /** They were made useless. */
+    FENCED,
+
+    /** They should have been when the lock was changed, but could not be written. Nothing here goes by them any more, and it is tried again. */
+    RETIRED
+}
 
 /** The content of keys.json: everything about the lock but the password and the key of the phone. */
 internal class KeyFile(

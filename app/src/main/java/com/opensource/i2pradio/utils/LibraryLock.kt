@@ -375,7 +375,7 @@ internal object LibraryLock {
         if (!isJustUpgraded && proof.keys != null && opened.slot != null) RadioDatabase.withFile {
             val keys = state?.keys
             val isOurs = keys?.now?.password?.key?.contentEquals(opened.slot.key) == true
-            if (keys != null && isOurs && keys.old == OldLock.KEPT && keys.next == null) {
+            if (keys != null && isOurs && (keys.old == OldLock.KEPT || keys.old == OldLock.RETIRED) && keys.next == null) {
                 val fenced = fenced(app, keys, keys.now.isEncrypted)
                 if (fenced !== keys && store(app, fenced)) state = State(fenced)
             }
@@ -406,18 +406,18 @@ internal object LibraryLock {
 
     /** Make the old settings useless, if they still open anything. The old mark is stored after them, or they are fenced once more. */
     private fun fenced(app: Context, keys: KeyFile, encrypted: Boolean): KeyFile {
-        if (keys.old != OldLock.KEPT && !(encrypted && OldSettings.exists(app, OldSettings.DATABASE))) return keys
+        if (keys.old != OldLock.KEPT && keys.old != OldLock.RETIRED && !(encrypted && OldSettings.exists(app, OldSettings.DATABASE))) return keys
         val mark = LegacyLock.fence(app, encrypted) ?: return keys
         afterStep("fenced")
         return keys.following(old = OldLock.FENCED, oldMark = mark)
     }
 
     /**
-     * As [fenced], for a change after which the old password must not open a plain library any more. If the old settings
-     * could not be made useless, the app itself no longer goes by them. An encrypted library does not need that: with another key they don't fit it.
+     * As [fenced], for a change after which the old settings are not right any more. If they could not be made useless, the
+     * app itself no longer goes by them: they would open a plain library with the old password, and call the new one of an encrypted library wrong.
      */
     private fun retired(app: Context, keys: KeyFile, encrypted: Boolean): KeyFile = fenced(app, keys, encrypted).let {
-        if (!encrypted && it.old == OldLock.KEPT) it.following(old = OldLock.FENCED) else it
+        if (it.old == OldLock.KEPT) it.following(old = OldLock.RETIRED) else it
     }
 
     /** Whether [unlocked] can still be used: the app was not left since. */
@@ -493,15 +493,18 @@ internal object LibraryLock {
      */
     private fun proveWithKeptOld(app: Context, keys: KeyFile, password: CharArray): Proof? {
         if (keys.old != OldLock.KEPT || keys.next != null) return null
+        // The app can have been ended after they were made useless and before that was stored. An old version can have changed them too.
+        var isUnchanged = false
         return try {
             val old = LegacyLock.readPatiently(app)
+            isUnchanged = old.mark.contentEquals(keys.oldMark)
             // Without the file there is nothing that they could open
             if (keys.now.isEncrypted && (old.salt == null || LibraryFile.kindOf(libraryOf(app)) == Kind.MISSING)) return null
             // Whether it is encrypted was settled by the upgrade
             upgrade(app, keys, OldValues(keys.now.isEncrypted, old.salt, old.passwordHash, old.mark), password)
         } catch (e: RefusedException) {
             // Otherwise a slip of the finger would look like a lost library
-            if (e.why == Refusal.WRONG_PASSWORD) throw e
+            if (e.why == Refusal.WRONG_PASSWORD && isUnchanged) throw e
             null
         } catch (e: Exception) {
             android.util.Log.w("LibraryLock", "The old settings don't help", e)
@@ -511,7 +514,7 @@ internal object LibraryLock {
 
     /** What an old version has changed since the upgrade, if somebody has gone back to one. */
     private fun changedOld(app: Context, keys: KeyFile): OldValues? = try {
-        if (keys.old == OldLock.NONE) null else LegacyLock.read(app).takeUnless { it.mark.contentEquals(keys.oldMark) }
+        if (keys.old == OldLock.NONE || keys.old == OldLock.RETIRED) null else LegacyLock.read(app).takeUnless { it.mark.contentEquals(keys.oldMark) }
     } catch (e: OldSettings.UnreadableException) {
         null
     }
