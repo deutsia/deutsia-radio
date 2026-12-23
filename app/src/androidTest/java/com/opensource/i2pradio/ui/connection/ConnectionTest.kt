@@ -3,6 +3,7 @@ package com.opensource.i2pradio.ui.connection
 import android.content.Intent
 import android.view.View
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasAnyAncestor
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
@@ -66,6 +68,8 @@ class ConnectionTest : RealAppTest() {
     /** The Keystore is back when the user saves another port. */
     @Test
     fun savingThePageOfTheProxyKeepsAPasswordThatItCouldNotShow() {
+        // The keyboard moves the page after typing, and a touch can then miss the button.
+        fun save() = rule.onNode(hasTestTag("save")).performSemanticsAction(SemanticsActions.OnClick)
         PreferencesHelper.setCustomProxy(context, mine.copy(password = "secret"))
         withoutReadableProxyPassword(context) {
             openProxy()
@@ -76,14 +80,16 @@ class ConnectionTest : RealAppTest() {
         type("password", "x")
         gone(R.string.proxy_password_unreadable)
         type("password", "")
-        press("save")
+        save()
         wait("The port") { PreferencesHelper.getCustomProxyPort(context) == 8118 }
         assertEquals("secret", PreferencesHelper.getCustomProxyPassword(context))
+        // Otherwise the next lines could still find the page that is about to leave
+        gone(R.string.conn_host)
 
         // A readable one that is taken away is gone.
         openProxy()
         type("password", "")
-        press("save")
+        save()
         wait("The empty password") { PreferencesHelper.getCustomProxyPassword(context).isEmpty() }
         assertEquals(8118, PreferencesHelper.getCustomProxyPort(context))
     }
