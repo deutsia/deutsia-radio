@@ -37,6 +37,7 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
@@ -45,6 +46,7 @@ import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -358,6 +360,33 @@ class EncryptedLibraryTest {
         // The list follows the library that is open now.
         runBlocking { RadioRepository(context).deleteStation(stations[2]) }
         wait("The shorter list") { rows() == NAMES.take(2) }
+    }
+
+    @Test
+    fun aScheduleSaysWhatIsStoredOutsideAndWaitsForTheLogin() {
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        libraryIsShown()
+        onScreen { (it as MainActivity).schedule(stations[0]) }
+        fun has(id: Int) = shown(hasText(context.getString(id)))
+        wait("The note") { has(R.string.schedule_encrypted_library_note) }
+        rule.onNode(hasText(context.getString(R.string.sch_weekly))).performClick()
+        recreateLocked()
+        wait("The page") { has(R.string.schedule_encrypted_library_note) && shown(hasText(NAMES[0])) }
+        rule.onNode(hasTestTag("save")).performScrollTo().performClick()
+        val schedules = ScheduleRepository(context)
+        fun saved() = runBlocking { schedules.observeAll().first() }.filter { it.stationId == stations[0].id }
+        wait("The schedule") { saved().size == 1 }
+        assertTrue(saved().single().timing.isWeekly)
+        libraryIsShown()
+        // The list of them belongs to the library that is open now.
+        fun shownItems() = onScreen { (it as MainActivity).schedules.items.value }.orEmpty().count { it.schedule.stationId == stations[0].id }
+        wait("Its line") { shownItems() == 1 }
+        leave()
+        open()
+        logIn()
+        runBlocking { saved().forEach { schedules.delete(it.id) } }
+        wait("The empty list") { shownItems() == 0 }
     }
 
     /** Saves the stations as JSON. The picker of the system is not shown, but its answer pauses the app as a real one does. */
