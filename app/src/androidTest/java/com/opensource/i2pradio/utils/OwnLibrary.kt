@@ -13,6 +13,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import java.io.File
+import java.security.KeyStore
 
 /**
  * The library and the lock of the installed app, for a test alone. Between [begin] and [end] the real ones are kept aside.
@@ -37,6 +38,7 @@ internal class OwnLibrary(val context: Context) {
         if (lock.exists()) assertTrue(lock.renameTo(lockAside))
         SETTINGS.forEach { write(it, emptyMap<String, Any>()) }
         setMarks(emptyMap<String, Any>())
+        raw(MARKS).edit().remove("open_copies_kept").commit()
     }
 
     fun end() {
@@ -61,6 +63,21 @@ internal class OwnLibrary(val context: Context) {
 
     private fun write(name: String, entries: Map<String, *>) {
         raw(name).edit().clear().apply { entries.forEach { (key, value) -> putString(key, value as String) } }.commit()
+    }
+
+    /** Every key that a lock of this app has on the phone is gone, as a phone can lose them. Those of the old settings stay. */
+    fun loseKeys() = KeyStore.getInstance("AndroidKeyStore").run {
+        load(null)
+        val lost = aliases().toList().filter { it.startsWith("deutsia_lock_") }
+        assertTrue(lost.isNotEmpty())
+        lost.forEach(::deleteEntry)
+    }
+
+    /** The old settings can't be read during [work]. */
+    fun withoutOldSettings(work: () -> Unit) {
+        val whole = SETTINGS.associateWith { raw(it).all }
+        SETTINGS.forEach { write(it, mapOf("a damaged file" to "has no keysets")) }
+        try { work() } finally { whole.forEach { (name, entries) -> write(name, entries) } }
     }
 
     private fun marks() = raw(MARKS).all.filterKeys { it in MARK_NAMES }

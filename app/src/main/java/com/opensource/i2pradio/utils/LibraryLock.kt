@@ -151,15 +151,24 @@ internal object LibraryLock {
 
     private fun store(app: Context, keys: KeyFile): Boolean {
         if (!storeOf(app).write(keys)) return false
+        mark(app, keys)
+        return true
+    }
+
+    private fun mark(app: Context, keys: KeyFile) {
         preferences(app).edit()
             .putBoolean(KEY_WAS_MADE, true)
             .putBoolean(KEY_OLD_COUNTS, keys.old == OldLock.KEPT)
             .commit()
-        return true
     }
 
     private fun change(app: Context, keys: KeyFile) {
-        if (!store(app, keys)) throw RefusedException(Refusal.FAILED)
+        if (!store(app, keys)) {
+            // The new file can be in its place all the same, if only the folder could not be synced. The next start goes by it, so it counts now.
+            val found = (storeOf(app).read() as? KeyFileStore.Found.Valid)?.keys
+            if (found == null || !found.toBytes().contentEquals(keys.toBytes())) throw RefusedException(Refusal.FAILED)
+            mark(app, keys)
+        }
         state = State(keys)
     }
 
@@ -403,6 +412,14 @@ internal object LibraryLock {
         return keys.following(old = OldLock.FENCED, oldMark = mark)
     }
 
+    /**
+     * As [fenced], for a change after which the old password must not open a plain library any more. If the old settings
+     * could not be made useless, the app itself no longer goes by them. An encrypted library does not need that: with another key they don't fit it.
+     */
+    private fun retired(app: Context, keys: KeyFile, encrypted: Boolean): KeyFile = fenced(app, keys, encrypted).let {
+        if (!encrypted && it.old == OldLock.KEPT) it.following(old = OldLock.FENCED) else it
+    }
+
     /** Whether [unlocked] can still be used: the app was not left since. */
     fun isWaiting(unlocked: Unlocked): Boolean = synchronized(guard) { pending === unlocked && unlocked.generation == generation.get() }
 
@@ -458,6 +475,7 @@ internal object LibraryLock {
         val opened = try {
             slots(app).open(slot, password)
         } catch (e: RefusedException) {
+            if (e.why == Refusal.KEY_STORE) return proveWithKeptOld(app, keys, password) ?: throw e
             val old = if (e.why == Refusal.WRONG_PASSWORD) changedOld(app, keys) else null
             return upgrade(app, keys, old ?: throw e, password)
         }
@@ -465,6 +483,30 @@ internal object LibraryLock {
         val fresh = slots(app).rewrap(opened, newSecret())
         opened.wipe()
         return Proof(keys.following(now = LockState(false, null, fresh.slot)), fresh, isEncrypted = false, isUndecided = true)
+    }
+
+    /**
+     * The phone has lost the key of the new lock before that has worked once in a later process. This is what the old settings were
+     * kept for: they still open the library, and a new lock is made.
+     * @return null if they don't help
+     * @throws RefusedException if they say that the password is wrong
+     */
+    private fun proveWithKeptOld(app: Context, keys: KeyFile, password: CharArray): Proof? {
+        if (keys.old != OldLock.KEPT || keys.next != null) return null
+        return try {
+            val old = LegacyLock.readPatiently(app)
+            // Without the file there is nothing that they could open
+            if (keys.now.isEncrypted && (old.salt == null || LibraryFile.kindOf(libraryOf(app)) == Kind.MISSING)) return null
+            // Whether it is encrypted was settled by the upgrade
+            upgrade(app, keys, OldValues(keys.now.isEncrypted, old.salt, old.passwordHash, old.mark), password)
+        } catch (e: RefusedException) {
+            // Otherwise a slip of the finger would look like a lost library
+            if (e.why == Refusal.WRONG_PASSWORD) throw e
+            null
+        } catch (e: Exception) {
+            android.util.Log.w("LibraryLock", "The old settings don't help", e)
+            null
+        }
     }
 
     /** What an old version has changed since the upgrade, if somebody has gone back to one. */
@@ -533,6 +575,8 @@ internal object LibraryLock {
 
     // ===== Changes =====
 
+    // Whoever calls these wipes the passwords afterwards. Nothing here keeps them.
+
     /** The first password. The library stays plain. @throws RefusedException */
     fun setPassword(context: Context, password: CharArray) {
         val app = context.applicationContext
@@ -561,7 +605,7 @@ internal object LibraryLock {
             val opened = slots(app).create(newPassword, newSecret(), proof.opened.slot)
             opened.wipe()
             RadioDatabase.withFile {
-                change(app, fenced(app, state!!.keys!!, false).run { following(now = now.copy(password = opened.slot)) })
+                change(app, retired(app, state!!.keys!!, false).run { following(now = now.copy(password = opened.slot)) })
             }
         } finally {
             proof.opened.wipe()
@@ -627,7 +671,7 @@ internal object LibraryLock {
             }
             val converted = writeCopy(library, from, opened.secret.takeIf { encrypt })
             val next = LockState(encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover)
-            if (!store(app, fenced(app, keys, encrypt).following(next = next))) throw IOException("The key file can't be written")
+            if (!store(app, retired(app, keys, encrypt).following(next = next))) throw IOException("The key file can't be written")
         } catch (e: Exception) {
             android.util.Log.e("LibraryLock", "The library can't be converted", e)
             LibraryFile.deleteWithJournals(LibraryFile.unfinished(library))
@@ -730,11 +774,16 @@ internal object LibraryLock {
 
     /** In a folder of [keepOldLibrary]: the old library still counts, until another key file is stored. */
     private const val MOVING = "moving"
+    private const val KEPT = "kept-"
+
+    /** The libraries that were put aside. One that is still being moved is not among them. */
+    fun keptFolders(context: Context): List<File> = folderOf(context.applicationContext).listFiles().orEmpty()
+        .filter { it.name.startsWith(KEPT) && it.isDirectory && !File(it, MOVING).exists() }
 
     /** @return the folder that has everything now. While it is marked, [bringBackLibrary] takes it back. */
     private fun keepOldLibrary(app: Context): File {
         val library = libraryOf(app)
-        val folder = File(folderOf(app), "kept-${System.currentTimeMillis()}-${newSecret().copyOf(4).toHex()}")
+        val folder = File(folderOf(app), "$KEPT${System.currentTimeMillis()}-${newSecret().copyOf(4).toHex()}")
         fun write(name: String, bytes: ByteArray) = File(folder, name).outputStream().use {
             it.write(bytes)
             it.fd.sync()

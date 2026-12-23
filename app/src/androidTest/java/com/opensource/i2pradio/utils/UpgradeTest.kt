@@ -190,6 +190,56 @@ class UpgradeTest {
         assertEquals(LibraryTrouble.LOCK_LOST, LibraryLock.trouble)
     }
 
+    /** What the old settings are kept for: the new key of the phone does not outlive the process that made it. */
+    @Test
+    fun theOldSettingsOpenTheLibraryIfThePhoneLosesTheNewKey() {
+        for (isEncrypted in listOf(true, false)) {
+            own.end()
+            own.begin()
+            if (isEncrypted) oldEncrypted() else {
+                own.makeOld(10, ALL)
+                own.oldSettings(null, OLD)
+            }
+            own.restart()
+            own.logIn(OLD)
+            val keys = own.keyFile.readBytes()
+
+            own.loseKeys()
+            own.restart()
+            // Only now it is closed
+            val library = own.file.readBytes()
+            assertEquals("Not a lost library", Refusal.WRONG_PASSWORD, own.refusal(NEW))
+            own.withoutOldSettings { assertEquals(Refusal.KEY_STORE, own.refusal(OLD)) }
+            assertArrayEquals(keys, own.keyFile.readBytes())
+            if (isEncrypted) assertArrayEquals(library, own.file.readBytes())
+
+            own.opensWith(OLD, isEncrypted, ALL)
+            assertEquals("The new lock has to work once more", OldLock.KEPT, keys().old)
+            own.opensWith(OLD, isEncrypted, ALL)
+            assertEquals(OldLock.FENCED, keys().old)
+            own.loseKeys()
+            own.restart()
+            assertEquals("Now they are worth nothing", Refusal.KEY_STORE, own.refusal(OLD))
+        }
+    }
+
+    /** The old settings could not be made useless when the password was changed. They must not bring the old one back. */
+    @Test
+    fun aRetiredPasswordStaysRetiredIfThePhoneLosesTheKey() {
+        own.makeOld(10, ALL)
+        own.oldSettings(null, OLD)
+        own.restart()
+        own.logIn(OLD)
+        own.restart()
+        own.withoutOldSettings { own.changePassword(OLD, NEW) }
+        assertTrue(PasswordHashUtil.verifyPassword(OLD, LegacyLock.read(context).passwordHash!!))
+        own.loseKeys()
+        own.restart()
+        assertEquals(Refusal.KEY_STORE, own.refusal(OLD))
+        assertEquals(Refusal.KEY_STORE, own.refusal(NEW))
+        assertEquals("Nothing was deleted", ALL, own.names())
+    }
+
     /** Somebody goes back to 1.8.1, changes the password there and updates again. */
     @Test
     fun aPasswordThatAnOldVersionHasChangedCounts() {

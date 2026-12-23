@@ -629,6 +629,25 @@ class LibraryLockTest {
         assertEquals(Refusal.WRONG_PASSWORD, own.refusal(NEW))
     }
 
+    /** The new key file is in its place, but the folder can't be synced. The next start goes by the file, so the app must say the same. */
+    @Test
+    fun aNewPasswordThatIsStoredCountsAlthoughTheFolderCannotBeSynced() {
+        own.setPassword(OLD)
+        own.restart()
+        // Files can still be read, made and renamed there, but the folder itself can't be opened
+        assertTrue(own.lock.setReadable(false))
+        try {
+            assertFalse(syncFolder(own.lock))
+            own.changePassword(OLD, NEW)
+            assertEquals(Refusal.WRONG_PASSWORD, own.refusal(OLD))
+            assertNull(own.refusal(NEW))
+        } finally {
+            assertTrue(own.lock.setReadable(true))
+        }
+        own.opensWith(NEW, false, ALL)
+        assertEquals(Refusal.WRONG_PASSWORD, own.refusal(OLD))
+    }
+
     @Test
     fun aKeystoreOrAMemoryThatFailsIsNoWrongPassword() {
         encrypted()
