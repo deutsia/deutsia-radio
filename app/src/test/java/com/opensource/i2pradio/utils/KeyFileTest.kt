@@ -118,6 +118,29 @@ class KeyFileTest {
         assertFalse(backup.exists() && backup.readBytes().contentEquals(full.toBytes()))
     }
 
+    /** The start has read the backup, but could not repair the file. The next change must not lose both. */
+    @Test
+    fun theOnlyGoodFileStaysUntilThereIsANewOne() {
+        for (damage in listOf<() -> Unit>({ file.delete() }, { file.writeText("half") })) {
+            assertTrue(store.write(full))
+            damage()
+            val inTheWay = listOf(file, backup).map { File("${it.path}.tmp") }
+            inTheWay.forEach { assertTrue(File(it, "in the way").mkdirs()) }
+            assertEquals(7, sequence())
+            assertFalse("It could not be repaired", file.exists() && file.readBytes().contentEquals(full.toBytes()))
+            assertFalse(store.write(full.following()))
+            assertEquals("The old one still counts", 7, sequence())
+
+            // There is room for the file again, but not for its backup
+            inTheWay[0].deleteRecursively()
+            damage()
+            assertTrue(store.write(full.following()))
+            assertFalse("It holds the password of before", backup.exists())
+            assertEquals(8, sequence())
+            inTheWay[1].deleteRecursively()
+        }
+    }
+
     @Test
     fun aNewerFileIsLeftAlone() {
         store.folder.mkdirs()

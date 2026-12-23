@@ -186,14 +186,16 @@ internal class KeyFileStore(val folder: File) {
     }
 
     /**
-     * The old backup goes first: it could open the library with a password that is no longer valid.
+     * The old backup goes first: it could open the library with a password that is no longer valid. But not while it is the
+     * only good one, because [read] may have failed to repair the other: then it stays until the new file is there.
      * @return whether it is on the disk. If not, [read] tells what is.
      */
     fun write(keys: KeyFile): Boolean {
         val bytes = keys.toBytes()
         folder.mkdirs()
-        backup.delete()
+        if (look(file) is Found.Valid) backup.delete()
         if (!put(file, bytes) || bytesOf(file)?.contentEquals(bytes) != true) return false
+        backup.delete()
         // Without it the next start makes one
         put(backup, bytes)
         return true
