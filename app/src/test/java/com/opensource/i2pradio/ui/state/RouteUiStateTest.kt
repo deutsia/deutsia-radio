@@ -12,6 +12,7 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.TorSnapshot
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.connection.factsOf
+import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.state.Way.BLOCKED
 import com.opensource.i2pradio.ui.state.Way.DIRECT
 import com.opensource.i2pradio.ui.state.Way.I2P
@@ -315,5 +316,29 @@ class RouteUiStateTest {
             ), facts(AppRule.NONE).toSet()
         )
         assertEquals(listOf(Triple(ProxyType.NONE, TOR, 5), Triple(ProxyType.TOR, TOR, 2), Triple(ProxyType.I2P, NEEDS_I2P, 2)), facts(AppRule.TOR))
+    }
+
+    @Test
+    fun besideTheRadioTheStripOnlyLeavesOutWhatTheRadioSays() {
+        val calm = listOf(Doing.PLAYING, Doing.CONNECTING)
+        for (rule in AppRule.entries) for (torUp in listOf(true, false)) for (doing in Doing.entries) for (way in Way.entries) for (browsing in listOf(true, false)) {
+            val state = state(rule, torUp, RouteNow("S", way, doing))
+            val whole = state.strip(browsing)
+            val beside = state.stripBesidePlayer(browsing)
+            val case = "$rule, Tor up: $torUp, $doing, $way, browsing: $browsing"
+            // What breaks the rule or is refused is said in both places.
+            if (doing !in calm || rule != AppRule.NONE && !rule.covers(way)) assertEquals(case, whole, beside)
+            // No other protection is claimed than what the app has without the station.
+            if (beside != whole) assertEquals(case, state.copy(now = null).strip(browsing).run { look to title }, beside.look to beside.title)
+            if (doing in calm) assertNotEquals(case, R.string.route_nothing_playing, beside.detail?.id)
+        }
+    }
+
+    @Test
+    fun besideTheRadioAStationWithItsOwnRouteDoesNotNameItTwice() {
+        val strip = state(AppRule.NONE, torUp = true, RouteNow("S", TOR, Doing.PLAYING)).stripBesidePlayer()
+        assertEquals(RouteStrip(StripLook.QUIET, RouteSign.OWN, Say(R.string.route_own), null), strip)
+        val none = state(AppRule.NONE, torUp = true)
+        assertEquals(none.strip(), none.stripBesidePlayer())
     }
 }

@@ -54,6 +54,7 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
@@ -305,6 +306,27 @@ class EncryptedLibraryTest {
             wait("The turned screen") { onScreen { it.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE } == wide }
             staysOpen()
             dialTurns()
+        }
+    }
+
+    /** Another size makes the screen anew, but the app is not left. */
+    @Test
+    fun aTabletOpensTheLibraryOnceForAllItsSizes() {
+        val size = ScreenSize(test)
+        try {
+            size.set(800, 1280)
+            open(MainActivity.TAB_LIBRARY)
+            logIn()
+            libraryIsShown()
+            for ((width, height) in listOf(1280 to 800, 800 to 360, 360 to 800, 1280 to 800)) {
+                size.set(width, height)
+                wait("$width x $height") { onScreen { it.resources.configuration.screenWidthDp } == width }
+                staysOpen()
+                libraryIsShown()
+                if (width == 1280) dialTurns()
+            }
+        } finally {
+            size.reset()
         }
     }
 
