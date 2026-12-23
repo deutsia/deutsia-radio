@@ -5,6 +5,7 @@ import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
+import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
@@ -13,8 +14,11 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 /** A web server on this device that counts who comes. [answer] writes everything after the request. */
-class LocalServer(private val page: (String) -> ByteArray? = { null }, private val answer: (Socket) -> Unit) : Closeable {
-    private val socket = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+class LocalServer(private val page: (String) -> ByteArray? = { null }, port: Int = 0, private val answer: (Socket) -> Unit) : Closeable {
+    private val socket = ServerSocket().apply {
+        reuseAddress = true
+        bind(InetSocketAddress(InetAddress.getByName("127.0.0.1"), port))
+    }
     val visits = AtomicInteger()
 
     /** What was asked for. */
@@ -53,7 +57,7 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, private v
         }
 
         /** Silence without an end, as a WAV file. */
-        fun radio(page: (String) -> ByteArray? = { null }) = LocalServer(page) {
+        fun radio(port: Int = 0, page: (String) -> ByteArray? = { null }) = LocalServer(page, port) {
             val out = it.getOutputStream()
             out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/wav\r\nConnection: close\r\n\r\n".toByteArray())
             out.write(WAV)
