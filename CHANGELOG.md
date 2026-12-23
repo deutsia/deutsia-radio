@@ -23,6 +23,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Usual sleep timer**: The time you set in Settings is only where the timer starts. It is no longer set back when a timer ends or is changed for one evening
 - **Export**: The app says before you save that the file is not encrypted and what is not in it
 - **Licences**: About shows the licences of the app, its fonts and its libraries
+- **Short messages**: Switching them off now only hides confirmations. Errors, such as a failed export, recording or password change, are always shown
 
 ### Added
 - **Scheduled recordings**: Record a station once or every week without listening. Open "Schedule" in the menu of a station, in the record sheet or under Settings > Recordings. The app says when the next one starts, how it connects, what Android still has to allow, what runs at the same time, and how the last one went. A recording waits for Tor or your proxy and never connects without them. With an encrypted library the app tells you what is stored outside of it for this

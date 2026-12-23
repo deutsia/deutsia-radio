@@ -26,7 +26,7 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
             // An import gives the stations the order they have in the file.
             val stations = RadioRepository(app).getStationsByCustomOrderSync()
             if (stations.isEmpty()) {
-                showToast(app, texts.getString(R.string.no_stations_to_export))
+                showToast(app, texts.getString(R.string.no_stations_to_export), isFailure = true)
                 return@launch
             }
 
@@ -45,13 +45,13 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
             // believe then that there is a backup.
             currentCoroutineContext().ensureActive()
             Log.e("StationExport", "Export failed", e)
-            showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG)
+            showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG, isFailure = true)
         }
     }
 }
 
-/** Also after a screen is gone, so not with its context. */
-internal suspend fun showToast(app: Context, message: String, duration: Int = Toast.LENGTH_SHORT) {
-    if (PreferencesHelper.isToastMessagesDisabled(app)) return
+/** Also after a screen is gone, so not with its context. What went wrong is told even if the user wants no short messages. */
+internal suspend fun showToast(app: Context, message: String, duration: Int = Toast.LENGTH_SHORT, isFailure: Boolean = false) {
+    if (!isFailure && PreferencesHelper.isToastMessagesDisabled(app)) return
     withContext(Dispatchers.Main) { Toast.makeText(app, message, duration).show() }
 }

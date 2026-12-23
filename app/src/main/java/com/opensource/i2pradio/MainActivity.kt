@@ -205,16 +205,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                         val errorMessage = getString(
                             error.text, *error.say(intent.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME)).args.toTypedArray()
                         )
-                        // Privacy/security errors always show, others respect toast setting
+                        // Errors are shown whatever the setting for short messages is.
                         // Use debounce to prevent spam (same error won't show again for 30 seconds)
-                        val isPrivacyError = errorType in listOf(
-                            RadioService.ERROR_TYPE_TOR_NOT_CONNECTED,
-                            RadioService.ERROR_TYPE_I2P_NOT_CONNECTED,
-                            RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED,
-                            RadioService.ERROR_TYPE_STATION_PROXY_INVALID
-                        )
-                        val shouldShow = isPrivacyError || !PreferencesHelper.isToastMessagesDisabled(context)
-                        if (shouldShow && shouldShowErrorToast(errorType)) {
+                        if (shouldShowErrorToast(errorType)) {
                             Toast.makeText(context, errorMessage, Toast.LENGTH_LONG).show()
                         }
                     }
@@ -516,7 +509,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private val storageAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
             viewModel.startRecording()
-        } else if (!PreferencesHelper.isToastMessagesDisabled(this)) {
+        } else {
             Toast.makeText(this, R.string.recording_storage_permission_denied, Toast.LENGTH_LONG).show()
         }
     }

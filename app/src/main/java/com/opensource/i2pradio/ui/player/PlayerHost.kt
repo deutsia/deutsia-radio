@@ -177,10 +177,11 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     private fun tellHowARecordingEnded(playback: PlaybackUiState) {
         val end = playback.lastRecording ?: return
         if (!viewModel.isNewRecordingEnd(end.id)) return
-        if (PreferencesHelper.isToastMessagesDisabled(activity)) return
         val length = lengthText(end.lengthMillis)
         val error = end.error
         val text = when {
+        // Only the good news can be switched off.
+        if (error == null && PreferencesHelper.isToastMessagesDisabled(activity)) return
             end.files.isEmpty() && error != null -> activity.getString(
                 R.string.recording_failed, activity.getString(error.messageId, *listOfNotNull(error.detail).toTypedArray())
             )

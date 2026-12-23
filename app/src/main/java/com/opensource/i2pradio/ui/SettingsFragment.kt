@@ -363,15 +363,11 @@ class SettingsFragment : Fragment(), Place {
 
                 when {
                     password.length < 4 -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
-                        }
+                        Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
                         appLockSwitch?.isChecked = false
                     }
                     password != confirm -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
-                        }
+                        Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
                         appLockSwitch?.isChecked = false
                     }
                     else -> setPassword(password)
@@ -418,7 +414,7 @@ class SettingsFragment : Fragment(), Place {
                 updateAuthenticationUIVisibility()
                 updateDatabaseEncryptionSwitchState()
             }
-            showToast(app, texts.getString(if (stored) R.string.auth_password_set else R.string.auth_error_password_not_saved))
+            showToast(app, texts.getString(if (stored) R.string.auth_password_set else R.string.auth_error_password_not_saved), isFailure = !stored)
         }
     }
 
@@ -476,14 +472,10 @@ class SettingsFragment : Fragment(), Place {
 
                 when {
                     newPassword.length < 4 -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
-                        }
+                        Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
                     }
                     newPassword != confirm -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
-                        }
+                        Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
                     }
                     else -> changePassword(currentPassword, newPassword)
                 }
@@ -524,7 +516,7 @@ class SettingsFragment : Fragment(), Place {
                 }
             }
             progress.close()
-            showToast(app, texts.getString(error ?: R.string.auth_password_changed))
+            showToast(app, texts.getString(error ?: R.string.auth_password_changed), isFailure = error != null)
         }
     }
 
@@ -783,7 +775,7 @@ class SettingsFragment : Fragment(), Place {
             }
             progress.close()
             if (error != null) {
-                showToast(app, error, Toast.LENGTH_LONG)
+                showToast(app, error, Toast.LENGTH_LONG, isFailure = true)
                 resetEncryptionSwitch(switch, !encrypt)
             }
         }

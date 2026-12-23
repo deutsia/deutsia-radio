@@ -2,7 +2,11 @@ package com.opensource.i2pradio.ui.settings
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.view.View
+import android.view.ViewGroup
+import android.view.accessibility.AccessibilityEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -13,16 +17,26 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.PlaybackError
+import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.Scheme
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.ui.exportStations
+import com.opensource.i2pradio.ui.showToast
+import com.opensource.i2pradio.util.StationImportExport.FileFormat
+import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.runBlocking
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -147,6 +161,54 @@ class SettingsTest : RealAppTest() {
         back()
         assertFalse(screenValue { it.findViewById<View>(R.id.privacyPage).isShown })
         see(R.string.set_stations_detail)
+    }
+
+    /** What TalkBack says about a switch, whose title is another view. */
+    @Test
+    fun everySwitchOnThePrivacyPageHasAName() {
+        openPage(R.string.set_privacy)
+        fun switches(view: View): List<MaterialSwitch> = when (view) {
+            is MaterialSwitch -> listOf(view)
+            is ViewGroup -> (0 until view.childCount).flatMap { switches(view.getChildAt(it)) }
+            else -> emptyList()
+        }
+        val names = screenValue { switches(it.findViewById(R.id.privacyPage)).map { switch -> switch.contentDescription?.toString().orEmpty() } }
+        assertEquals(8, names.size)
+        assertEquals(names.size, names.filter { it.isNotEmpty() }.toSet().size)
+        assertTrue(text(R.string.set_song_pictures) in names)
+    }
+
+    private fun toasts(what: () -> Unit): List<String> {
+        val seen = CopyOnWriteArrayList<String>()
+        test.uiAutomation.setOnAccessibilityEventListener {
+            if (it.eventType == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED && it.className?.contains("Toast") == true) seen += it.text.joinToString()
+        }
+        try {
+            what()
+            rule.waitUntil(10_000) { seen.isNotEmpty() }
+        } finally {
+            test.uiAutomation.setOnAccessibilityEventListener(null)
+        }
+        return seen
+    }
+
+    @Test
+    fun errorsAreToldWithoutShortMessages() {
+        PreferencesHelper.setToastMessagesDisabled(context, true)
+        // The confirmation is muted, so the failure after it is the first message.
+        val export = toasts {
+            runBlocking { showToast(context, "Muted") }
+            exportStations(context, Uri.parse("content://nowhere.invalid/stations"), FileFormat.CSV)
+        }
+        assertFalse(export.any { "Muted" in it })
+        assertTrue("$export", export.any { text(R.string.export_error_message, "").trim() in it })
+
+        val stream = toasts {
+            LocalBroadcastManager.getInstance(context).sendBroadcast(
+                Intent(RadioService.BROADCAST_STREAM_ERROR).putExtra(RadioService.EXTRA_STREAM_ERROR_TYPE, PlaybackError.GONE.type)
+            )
+        }
+        assertTrue("$stream", stream.any { text(PlaybackError.GONE.text) in it })
     }
 
     @Test

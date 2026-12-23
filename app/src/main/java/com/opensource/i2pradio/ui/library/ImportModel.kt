@@ -108,6 +108,7 @@ class ImportModel(private val app: Application) : AndroidViewModel(app) {
         state = null
         val library = RadioRepository(app)
         appScope.launch {
+            var failed = false
             val message = try {
                 val added = library.importStations(found.stations, replace)
                 val skipped = found.stations.size - added
@@ -117,9 +118,10 @@ class ImportModel(private val app: Application) : AndroidViewModel(app) {
                 // A library that was closed meanwhile also throws a CancellationException. Nobody may miss that.
                 currentCoroutineContext().ensureActive()
                 Log.e("ImportModel", "Import failed, the library is unchanged", e)
+                failed = true
                 texts.getString(R.string.import_error_message, e.message)
             }
-            showToast(app, message)
+            showToast(app, message, isFailure = failed)
         }
     }
 }
