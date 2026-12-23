@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -23,10 +24,7 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
@@ -371,9 +369,14 @@ class EncryptedLibraryTest {
         )
         try {
             isAt(R.string.tab_settings)
-            wait("The button") { onScreen { it.findViewById<View>(R.id.exportStationsButton) != null } }
-            onScreen { it.findViewById<View>(R.id.exportStationsButton).performClick() }
-            onView(withText("JSON")).inRoot(isDialog()).perform(click())
+            fun press(id: Int) {
+                val button = hasText(context.getString(id)) and hasClickAction()
+                wait(context.getString(id)) { rule.onAllNodes(button).fetchSemanticsNodes(false).isNotEmpty() }
+                rule.onNode(button).performScrollTo().performClick()
+            }
+            press(R.string.set_stations)
+            press(R.string.settings_export_stations)
+            press(R.string.set_export_choose)
             wait("The picker") { picker.hits == 1 }
         } finally {
             test.removeMonitor(picker)

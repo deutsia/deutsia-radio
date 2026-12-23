@@ -11,6 +11,7 @@ import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.TorSnapshot
 import com.opensource.i2pradio.tor.TorManager.TorState
+import com.opensource.i2pradio.ui.connection.factsOf
 import com.opensource.i2pradio.ui.state.Way.BLOCKED
 import com.opensource.i2pradio.ui.state.Way.DIRECT
 import com.opensource.i2pradio.ui.state.Way.I2P
@@ -291,5 +292,28 @@ class RouteUiStateTest {
         val detail = state(AppRule.PROXY, torUp = true).strip().detail
         assertEquals(listOf("192.168.1.20", "1080"), detail?.args)
         assertNull(state(AppRule.TOR, torUp = true).strip().detail)
+    }
+
+    @Test
+    fun ofSeveralRecordingsTheOneThatBreaksTheRuleIsNamed() {
+        assertNull(AppRule.TOR.toBeNamed(emptyList()))
+        assertEquals(DIRECT, AppRule.TOR.toBeNamed(listOf(TOR, DIRECT)))
+        assertEquals(PROXY, AppRule.TOR.toBeNamed(listOf(PROXY, TOR)))
+        assertEquals(TOR, AppRule.PROXY.toBeNamed(listOf(PROXY, TOR)))
+        assertEquals(DIRECT, AppRule.NONE.toBeNamed(listOf(TOR, I2P, DIRECT)))
+        assertEquals(TOR, AppRule.NONE.toBeNamed(listOf(TOR)))
+    }
+
+    @Test
+    fun theCardCountsTheStationsByAddressAndRoute() {
+        fun facts(rule: AppRule) = state(rule, torUp = true).factsOf(stations).map { Triple(it.address, it.way, it.count) }
+        // Those that take another way than their address say so.
+        assertEquals(
+            setOf(
+                Triple(ProxyType.NONE, DIRECT, 1), Triple(ProxyType.NONE, TOR, 1), Triple(ProxyType.NONE, I2P, 1), Triple(ProxyType.NONE, PROXY, 1),
+                Triple(ProxyType.NONE, BLOCKED, 1), Triple(ProxyType.TOR, TOR, 2), Triple(ProxyType.I2P, I2P, 2)
+            ), facts(AppRule.NONE).toSet()
+        )
+        assertEquals(listOf(Triple(ProxyType.NONE, TOR, 5), Triple(ProxyType.TOR, TOR, 2), Triple(ProxyType.I2P, NEEDS_I2P, 2)), facts(AppRule.TOR))
     }
 }

@@ -406,16 +406,24 @@ class ShellTest : RealAppTest() {
             onTab()
             assertFalse(playerShown())
             // The list under the page can neither be seen nor read aloud.
-            assertFalse(screenValue { it.findViewById<View>(R.id.settingsScrollView).isShown })
+            assertFalse(screenValue { it.findViewById<View>(R.id.settingsPages).isShown })
         }
-        // The page also closes for a link to a section of the list.
-        for (section in listOf(MainActivity.SETTINGS_SECTION_ANDROID_AUTO, MainActivity.SETTINGS_SECTION_PRIVACY)) {
+        // The page also closes for a link to one of the settings.
+        val pages = listOf(MainActivity.SETTINGS_SECTION_ANDROID_AUTO to R.string.set_auto_title, MainActivity.SETTINGS_SECTION_PRIVACY to R.string.set_privacy)
+        for ((section, title) in pages) {
             link(MainActivity.TAB_SETTINGS, section)
             onTab(R.string.tab_settings)
             assertFalse(playerShown())
+            wait(section) { shown(hasText(text(title)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)) }
             assertFalse(screenValue { it.findViewById<View>(R.id.connectionPages).isShown })
-            wait("$section, scrolled") { screenValue { it.findViewById<View>(R.id.settingsScrollView)?.scrollY ?: 0 } > 0 }
-            screen.onActivity { it.findViewById<View>(R.id.settingsScrollView).scrollTo(0, 0) }
+            assertEquals(section == MainActivity.SETTINGS_SECTION_PRIVACY, screenValue { it.findViewById<View>(R.id.settingsScrollView).isShown })
+        }
+        wait("Scrolled to what the app contacts") {
+            screenValue {
+                val card = it.findViewById<View>(R.id.networkCard)
+                val list = it.findViewById<View>(R.id.settingsScrollView)
+                list.scrollY > 0 && (list.scrollY == card.top || !list.canScrollVertically(1))
+            }
         }
         link(MainActivity.TAB_LIBRARY)
         onTab(R.string.tab_radios)
