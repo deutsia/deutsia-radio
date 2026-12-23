@@ -75,6 +75,6 @@ class RecordingEngine(context: Context) {
 
     private fun fileName(stationName: String): String {
         val name = stationName.replace(Regex("[^a-zA-Z0-9\\s]"), "").replace(Regex("\\s+"), "_")
-        return "${name}_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
+        return "${name}_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
     }
 }
