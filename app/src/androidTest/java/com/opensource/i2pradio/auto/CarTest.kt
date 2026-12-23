@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.auto
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -9,6 +11,7 @@ import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.SessionToken
 import androidx.test.platform.app.InstrumentationRegistry
@@ -48,7 +51,8 @@ class CarTest {
     private val logo = ByteArrayOutputStream().also {
         Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }.compress(Bitmap.CompressFormat.PNG, 100, it)
     }.toByteArray()
-    private val server = LocalServer.radio(page = { if ("logo" in it) logo else null })
+    @Volatile private var logoTakes = 0L
+    private val server = LocalServer.radio(page = { if ("logo" in it) logo.also { Thread.sleep(logoTakes) } else null })
     private val rulesBefore = PreferencesHelper.getForceFlags(context)
     private var tor: FakeSocks? = null
     private var browser: MediaBrowser? = null
@@ -213,6 +217,131 @@ class CarTest {
         PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
         wait("The end") { !plays() && main { browser!!.mediaItemCount } == 0 }
         assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
+    /** Neither the way nor the song is true of a station that is silent. */
+    @Test
+    fun throughTorIsOnlySaidWhileItPlays() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val through = context.getString(R.string.sheet_through_tor)
+        fun says() = main { browser!!.mediaMetadata.artist?.toString().orEmpty() }
+        tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
+        connect()
+        play(TOR)
+        wait("The route") { says() == through }
+        main { browser!!.pause() }
+        wait("The end of the words") { !plays() && says() == GENRE }
+        main { browser!!.play() }
+        wait("The route again") { plays() && says() == through }
+        // What is loaded would still play for a while.
+        main { browser!!.pause() }
+        tor!!.close()
+        main { browser!!.play() }
+        wait("The refusal") { main { browser!!.playerError } != null }
+        wait("The end of the words") { says() == GENRE }
+        assertEquals(context.getString(R.string.mini_needs_tor, TOR), main { browser!!.playerError!!.message })
+    }
+
+    @Test
+    fun aStationThatIsGoneIsNotTheFaultOfTor() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        LocalServer.status(404).use { gone ->
+            val socks = FakeSocks(9050, gone.url.substringAfterLast(':').toInt()).also { tor = it }
+            connect()
+            play(TOR)
+            wait("The error") { main { browser!!.playerError } != null }
+            assertTrue("Tor carried it", socks.asked.isNotEmpty())
+            assertFalse(main { browser!!.playerError!!.message } == context.getString(R.string.mini_needs_tor, TOR))
+        }
+    }
+
+    private fun edit(name: String, how: (RadioStation) -> RadioStation) = runBlocking {
+        library.updateStation(how(library.getStationById(ids[name]!!)!!))
+    }
+    private fun throughTor(station: RadioStation) =
+        station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 9050)
+    private fun queue() = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
+
+    @Test
+    fun aWaitingStationThatWasMovedToTorIsNotPlayedDirectly() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        // At once, before the queue can follow.
+        edit(SECOND, ::throughTor)
+        main { browser!!.seekToNextMediaItem() }
+        wait("The new queue") { "station:${ids[SECOND]}" !in queue() || main { browser!!.playerError } != null }
+        Thread.sleep(2_000)
+        assertFalse(streams().any { SECOND in it })
+    }
+
+    @Test
+    fun aPlayingStationThatWasMovedToTorGoesOnThroughTorOrEnds() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val socks = FakeSocks(9050, server.url.substringAfterLast(':').toInt()).also { tor = it }
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val direct = streams().size
+        edit(DIRECT, ::throughTor)
+        wait("The new route") { plays() && main { browser!!.mediaMetadata.artist } == context.getString(R.string.sheet_through_tor) }
+        assertEquals("Nothing came past Tor", socks.asked.size, streams().size - direct)
+        assertEquals(listOf("station:${ids[DIRECT]}"), queue())
+        // Without the consent for such stations the same change ends it.
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        play(SECOND)
+        wait("The sound") { plays() }
+        val before = streams().size
+        edit(SECOND, ::throughTor)
+        wait("The end") { !plays() && "station:${ids[SECOND]}" !in queue() }
+        assertEquals(before, streams().size)
+    }
+
+    @Test
+    fun aPlayingStationWithANewAddressGoesOnThere() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        edit(DIRECT) { it.copy(streamUrl = "${server.url}/moved.wav") }
+        wait("The new address") { plays() && streams().last() == "/moved.wav" }
+        assertTrue("station:${ids[SECOND]}" in queue())
+        runBlocking { library.deleteStation(library.getStationById(ids[DIRECT]!!)!!) }
+        wait("The end") { !plays() && "station:${ids[DIRECT]}" !in queue() }
+    }
+
+    /** The lock screen shows this notification, and the session too if it is one for media. */
+    @Test
+    fun hiddenNamesAreNotInTheNotificationEither() {
+        val before = PreferencesHelper.hidesNamesOnLockScreen(context)
+        fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
+            .firstOrNull { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        fun title() = posted()?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        fun isPlain() = posted()!!.run {
+            title() == context.getString(R.string.media_hidden_playing) && getLargeIcon() == null &&
+                // media3 always adds the session, but Android only looks at it behind this style.
+                extras.getString(Notification.EXTRA_TEMPLATE) == null && extras.keySet().none { DIRECT in extras.get(it).toString() }
+        }
+        try {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            // Longer than everything else, so that nothing new comes after the picture.
+            logoTakes = 2_000
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            wait("The logo") { server.paths.any { "logo-$DIRECT" in it } }
+            Thread.sleep(4_000)
+            assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
+            // Without anything new from the player.
+            PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            wait("The name and the picture") { title() == DIRECT && posted()!!.getLargeIcon() != null }
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            wait("The neutral words") { isPlain() }
+            Thread.sleep(2_000)
+            assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
+        } finally {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, before)
+        }
     }
 
     @Test

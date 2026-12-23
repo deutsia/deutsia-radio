@@ -5,6 +5,7 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
@@ -25,24 +26,27 @@ import java.util.concurrent.TimeUnit
  */
 internal object AndroidAutoProxyHttp {
 
-    /** Reads the password of the station's proxy, so not on the main thread. */
-    fun routeOf(context: Context, station: RadioStation): StreamRoute = StreamRouteInputs.decide(
-            context,
-            station.getProxyTypeEnum(),
-            ProxySettings(
-                host = station.proxyHost,
-                port = station.proxyPort,
-                protocol = station.customProxyProtocol,
-                username = station.proxyUsername,
-                password = RadioStationPasswordHelper.getDecryptedPassword(context, station),
-                authType = station.proxyAuthType,
-                connectionTimeoutSeconds = station.getEffectiveConnectionTimeout()
-            ),
-            station.streamUrl
+    /** The address and the proxy of a station. Reads the password of the proxy, so not on the main thread. */
+    fun settingsOf(context: Context, station: RadioStation) = StationRoute(
+        station.streamUrl,
+        station.getProxyTypeEnum(),
+        ProxySettings(
+            host = station.proxyHost,
+            port = station.proxyPort,
+            protocol = station.customProxyProtocol,
+            username = station.proxyUsername,
+            password = RadioStationPasswordHelper.getDecryptedPassword(context, station),
+            authType = station.proxyAuthType,
+            connectionTimeoutSeconds = station.getEffectiveConnectionTimeout()
         )
+    )
+
+    /** How [station] is reached now. That changes with Tor. */
+    fun routeOf(context: Context, station: StationRoute): StreamRoute =
+        StreamRouteInputs.decide(context, station.type, station.proxy, station.url)
 
     /** A blocked route gives a client that fails every request. */
-    fun buildClient(context: Context, station: RadioStation, route: StreamRoute = routeOf(context, station)): OkHttpClient {
+    fun buildClient(context: Context, station: RadioStation, route: StreamRoute = routeOf(context, settingsOf(context, station))): OkHttpClient {
         check(!PreferencesHelper.isAndroidAutoBlockedByForceProxy(context)) {
             "AA proxy client must not be built while force-proxy is active"
         }

@@ -11,6 +11,9 @@ import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import java.util.concurrent.locks.ReentrantLock
@@ -31,6 +34,11 @@ abstract class RadioDatabase : RoomDatabase() {
         private var sessionPassword: CharArray? = null  // Stores password during session for encrypted databases (CharArray for security)
 
         private var scheduleSync: Job? = null
+
+        private val _changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+        /** After every change of a station, whoever makes it, also when the library was closed and opened anew. */
+        internal val changes: SharedFlow<Unit> = _changes
 
         // Held while the database file is replaced. Not the monitor of this object, which
         // closeDatabase() needs on the main thread. Always take this one first.
@@ -324,6 +332,7 @@ abstract class RadioDatabase : RoomDatabase() {
         private fun keepSchedulesInStep(context: Context, database: RadioDatabase): Job =
             appScope.launch(Dispatchers.IO) {
                 database.invalidationTracker.createFlow("radio_stations", "scheduled_recordings").conflate().collect {
+                    _changes.tryEmit(Unit)
                     ScheduleRepository.follow(context, database)
                 }
             }
