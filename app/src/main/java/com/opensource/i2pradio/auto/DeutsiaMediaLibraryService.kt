@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.auto
 
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -125,6 +126,10 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        // Android drops the service of a component that is switched off without onDestroy. Its
+        // session would still be there, and a second one with the same id is a crash.
+        running?.close()
+        running = this
         allowedAll = PreferencesHelper.isAndroidAutoProxyStationsAllowed(this)
         ensureNotificationChannel()
 
@@ -232,6 +237,12 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         session
 
     override fun onDestroy() {
+        close()
+        super.onDestroy()
+    }
+
+    private fun close() {
+        if (running === this) running = null
         scope.cancel()
         CarPictures.guests.clear()
         session?.run {
@@ -240,7 +251,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         }
         session = null
         player = null
-        super.onDestroy()
     }
 
     private inner class LibraryCallback : MediaLibrarySession.Callback {
@@ -580,6 +590,10 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     }
 
     companion object {
+        /** Only used on the main thread. */
+        @SuppressLint("StaticFieldLeak")
+        private var running: DeutsiaMediaLibraryService? = null
+
         private const val ROOT_ID = "root"
         private const val NODE_FAVORITES = "favorites"
         private const val NODE_ALL = "all_stations"

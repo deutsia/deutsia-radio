@@ -148,6 +148,18 @@ class CarTest {
         assertEquals(listOf(DIRECT, TOR), names("favorites"))
     }
 
+    /** Android drops the service of a component that is switched off without telling it, so its session is still there. */
+    @Test
+    fun switchedOffAndOnAgainItAnswersAgain() {
+        connect()
+        val first = browser!!
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, false)
+        wait("The end of the service") { main { !first.isConnected } }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
+        connect()
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
     @Test
     fun aDirectStationPlaysAndSkipsToTheNext() {
         PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
