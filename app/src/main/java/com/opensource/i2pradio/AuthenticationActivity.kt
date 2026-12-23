@@ -14,6 +14,7 @@ import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ class AuthenticationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        applyLook()
         setContentView(R.layout.activity_authentication)
 
         // Initialize views

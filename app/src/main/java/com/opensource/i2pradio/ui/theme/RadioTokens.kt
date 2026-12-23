@@ -22,7 +22,7 @@ enum class Scheme(val key: String) {
     CREAM("classic"), BLUE("blue"), PEACH("peach"), GREEN("green"), PURPLE("purple"), ORANGE("orange");
 
     companion object {
-        /** Purple is what the settings answer when nothing was ever stored. */
+        /** Old versions stored names that are gone. They showed purple for them. */
         fun of(key: String?) = entries.firstOrNull { it.key == key } ?: PURPLE
     }
 }

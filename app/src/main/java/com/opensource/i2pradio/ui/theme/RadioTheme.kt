@@ -29,9 +29,9 @@ data class Look(
     val scheme: Scheme = Scheme.CREAM,
     /** Material You. Before Android 12 it does nothing. */
     val wallpaper: Boolean = false,
-    /** Pure black instead of dark. No setting yet. */
+    /** Pure black instead of dark. */
     val black: Boolean = false,
-    /** "Radio takes the station's colour". No setting yet. */
+    /** "Radio takes the station's colour". Only Cream has it. */
     val stationColors: Boolean = true
 ) {
     fun colors(context: Context, dark: Boolean): RadioColors {
@@ -41,10 +41,12 @@ data class Look(
     }
 
     companion object {
-        /** The same answers that the activities give the old screens, also when nothing was ever chosen. */
+        /** The same that [applyLook] gives the screens that are made of views. */
         fun stored(context: Context) = Look(
             scheme = Scheme.of(PreferencesHelper.getColorScheme(context)),
-            wallpaper = PreferencesHelper.isMaterialYouEnabled(context)
+            wallpaper = PreferencesHelper.isMaterialYouEnabled(context),
+            black = PreferencesHelper.isPureBlack(context),
+            stationColors = PreferencesHelper.hasStationColors(context)
         )
     }
 }

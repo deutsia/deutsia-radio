@@ -50,6 +50,8 @@ object PreferencesHelper {
     private const val KEY_RECORD_ACROSS_STATIONS = "record_across_stations"
     private const val KEY_RECORD_ALL_STATIONS = "record_all_stations"
     private const val KEY_COLOR_SCHEME = "color_scheme"
+    private const val KEY_PURE_BLACK = "pure_black"
+    private const val KEY_STATION_COLORS = "station_colors"
     private const val KEY_APP_LANGUAGE = "app_language"
 
     // Custom proxy settings (global defaults)
@@ -123,7 +125,7 @@ object PreferencesHelper {
 
     fun isMaterialYouEnabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MATERIAL_YOU_ENABLED, true)
+            .getBoolean(KEY_MATERIAL_YOU_ENABLED, false)
     }
 
     fun setPresetsInitialized(context: Context, initialized: Boolean) {
@@ -163,7 +165,7 @@ object PreferencesHelper {
             .getBoolean(KEY_AUTO_START_TOR, true) // Auto-start by default when Tor is enabled
     }
 
-    // Sleep timer preferences (0 = off)
+    // Where the sleep timer starts when it is opened. A 0 is from versions that stored "off" here.
     fun setSleepTimerMinutes(context: Context, minutes: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -173,7 +175,7 @@ object PreferencesHelper {
 
     fun getSleepTimerMinutes(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_SLEEP_TIMER_MINUTES, 0)
+            .getInt(KEY_SLEEP_TIMER_MINUTES, 0).takeIf { it > 0 } ?: 45
     }
 
     // Auto-reconnect preferences
@@ -439,15 +441,9 @@ object PreferencesHelper {
             .getBoolean(KEY_RECORD_ALL_STATIONS, false)
     }
 
-    // Color Scheme preferences
-    // Available schemes: "default", "peach", "green", "purple", "orange"
-    // Each scheme has light/dark mode variants that work independently from Material You
+    // How the app looks
 
-    /**
-     * Set the color scheme.
-     * Available values: "default", "peach", "green", "purple", "orange"
-     * Default: "default" (blue theme)
-     */
+    /** One of the keys of [com.opensource.i2pradio.ui.theme.Scheme]. */
     fun setColorScheme(context: Context, scheme: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -455,14 +451,46 @@ object PreferencesHelper {
             .apply()
     }
 
-    /**
-     * Get the selected color scheme.
-     * Returns: "purple", "classic" (greyscale), "blue", "peach", "green", or "orange"
-     * Default: "purple"
-     */
+    /** Default: "classic", which is Cream. Who had another default has it stored, see [keepLook]. */
     fun getColorScheme(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_COLOR_SCHEME, "purple") ?: "purple"
+            .getString(KEY_COLOR_SCHEME, null) ?: "classic"
+    }
+
+    /** Black instead of dark. Does nothing while the app is light. */
+    fun setPureBlack(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_PURE_BLACK, on).apply()
+    }
+
+    fun isPureBlack(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PURE_BLACK, false)
+
+    /** Whether the radio takes the colour of the station. Only Cream has that. */
+    fun setStationColors(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_STATION_COLORS, on).apply()
+    }
+
+    fun hasStationColors(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_STATION_COLORS, true)
+
+    /**
+     * Before version 2 the app began with the colours of the wallpaper, and with purple without them.
+     * New installs begin with Cream. Who used the app before keeps what they saw, also if they never
+     * chose it. Call it at the start of the app, before anything else is stored.
+     */
+    fun keepLook(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val missing = lookToStore(prefs.all)
+        if (missing.isEmpty()) return
+        prefs.edit().apply {
+            missing.forEach { (key, value) -> if (value is Boolean) putBoolean(key, value) else putString(key, value as String) }
+        }.apply()
+    }
+
+    internal fun lookToStore(stored: Map<String, *>): Map<String, Any> {
+        // Every start stores something.
+        val isNew = stored.isEmpty()
+        return mapOf(KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple").filterKeys { it !in stored }
     }
 
     // Language preferences

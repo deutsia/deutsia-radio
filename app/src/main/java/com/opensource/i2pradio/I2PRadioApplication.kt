@@ -25,6 +25,8 @@ class I2PRadioApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        PreferencesHelper.keepLook(this)
+
         // Initialize SQLCipher library early
         // This must be done before any database operations
         DatabaseEncryptionManager.initializeSQLCipher(this)
