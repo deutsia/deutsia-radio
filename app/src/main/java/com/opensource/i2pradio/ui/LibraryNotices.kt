@@ -11,11 +11,14 @@ import com.opensource.i2pradio.utils.Leftovers
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.LibraryNotice
 import com.opensource.i2pradio.utils.OpenCopies
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.text.NumberFormat
 
 /** What the user has to know or decide about the library once it is open. */
@@ -24,8 +27,8 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
 
     private var search: Job? = null
 
-    /** What is still being done after an answer. */
-    private val answers = mutableListOf<Job>()
+    /** What is still being done after an answer: false if it failed. */
+    private val answers = mutableListOf<Deferred<Boolean>>()
 
     fun show() {
         if (shown?.isShowing == true) return
@@ -37,11 +40,11 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
         }
     }
 
-    private fun tell(text: Int) {
+    private fun tell(text: Int, next: () -> Unit = ::askAboutLeftovers) {
         shown = MaterialAlertDialogBuilder(activity)
             .setMessage(text)
             .setPositiveButton(android.R.string.ok, null)
-            .setOnDismissListener { askAboutLeftovers() }
+            .setOnDismissListener { next() }
             .show()
     }
 
@@ -50,12 +53,16 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
         if (isAsked) return askAboutOpenCopies()
         val app = activity.applicationContext
         search = activity.lifecycleScope.launch {
+            // If one of them failed, its copy is found again
+            answers.awaitAll()
+            answers.clear()
             val found = try {
                 withContext(Dispatchers.IO) { Leftovers.find(app) }
             } catch (e: IllegalStateException) {
                 // Locked meanwhile. The next login asks.
                 return@launch
             }
+            unanswered = found.map { it.file }
             if (!activity.isFinishing && !activity.isDestroyed) ask(found)
         }
     }
@@ -64,11 +71,13 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
         val first = found.firstOrNull() ?: return askAboutOpenCopies()
         val app = activity.applicationContext
         fun answer(work: suspend () -> Unit) {
-            answers += appScope.launch(Dispatchers.IO) {
+            answers += appScope.async(Dispatchers.IO) {
                 try {
                     work()
+                    true
                 } catch (e: Exception) {
                     android.util.Log.w("LibraryNotices", "The copy stays", e)
+                    false
                 }
             }
             ask(found.drop(1))
@@ -78,7 +87,9 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
             activity.resources.getQuantityString(R.plurals.library_found, count, NumberFormat.getInstance().format(count)).takeIf { count > 0 },
             activity.getString(R.string.library_found_settings).takeIf { first.withSettings.isNotEmpty() || first.liked.isNotEmpty() }
         )
-        shown = showChoices(activity, null, text.joinToString("\n\n"), listOf(
+        // Its own question does not come as long as this one has no answer
+        val title = R.string.library_open_copy_title.takeIf { first.isOpen && LibraryLock.isEncrypted(app) }
+        shown = showChoices(activity, title, text.joinToString("\n\n"), listOf(
             Choice(R.string.library_found_add) { it.dismiss(); answer { Leftovers.add(app, first) } },
             Choice(R.string.library_found_delete) { it.dismiss(); answer { Leftovers.delete(app, first.file) } },
             Choice(R.string.library_found_later) { it.dismiss(); isAsked = true; askAboutOpenCopies() }
@@ -90,9 +101,11 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
         val app = activity.applicationContext
         search = activity.lifecycleScope.launch {
             // What was added or deleted just now is no copy any more
-            answers.joinAll()
+            val hasFailed = false in answers.awaitAll()
             answers.clear()
-            val copies = withContext(Dispatchers.IO) { if (LibraryLock.isEncrypted(app)) OpenCopies.undecided(app) else emptyList() }
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            if (hasFailed) return@launch tell(R.string.library_found_failed) { askAboutOpenCopies() }
+            val copies = withContext(Dispatchers.IO) { if (LibraryLock.isEncrypted(app)) OpenCopies.undecided(app, except = unanswered) else emptyList() }
             if (copies.isEmpty() || activity.isFinishing || activity.isDestroyed) return@launch
             shown = showOpenCopies(
                 activity, onDelete = { appScope.launch(Dispatchers.IO) { OpenCopies.delete(app, copies) } }, onKeep = { OpenCopies.keep(app, copies) }
@@ -111,6 +124,12 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
     private companion object {
         /** "Later" is the next start of the app. */
         var isAsked = false
+
+        /**
+         * Copies that held something the library lacks when they were last looked at. If one is still there, the user has put it off
+         * or it could not be added. Then nobody may offer to delete it as if it was only old.
+         */
+        var unanswered = emptyList<File>()
     }
 }
 

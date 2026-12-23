@@ -35,8 +35,9 @@
     <string name="library_new_lock_removed">アプリロックは解除されます。設定でもう一度有効にできます。</string>
     <string name="encrypt_new_password">このパスワードは暗号化されたライブラリには短すぎます。8文字以上の新しいパスワードを決めてください。アプリのパスワードもこれに変わります。</string>
     <string name="library_found_settings">コピーには、すでにライブラリにある放送局が、ライブラリにないプロキシ、ログイン情報、またはお気に入りの付いた状態で入っています。追加すると、同じ放送局が2つ表示されることがあります。</string>
+    <string name="library_found_failed">放送局を追加できませんでした。コピーは残してあり、次回もう一度確認します。</string>
     <string name="library_open_copy_title">古いコピーが暗号化されていません</string>
-    <string name="library_open_copy_message">このスマートフォンには、暗号化されていない古いライブラリのコピーが残っています。新しいライブラリを始めたとき、または変更が中断されたときに残されたものです。暗号化の対象外なので、アプリのファイルにアクセスできる人は中の放送局を読み取れます。コピーを削除すると元に戻せません。</string>
+    <string name="library_open_copy_message">このスマートフォンには、暗号化されていない古いライブラリのコピーが残っています。新しいライブラリを始めたとき、または変更が中断されたときに残されたものです。暗号化の対象外なので、アプリのファイルにアクセスできる人は中の放送局を読み取れます。ライブラリにない放送局が入っている可能性があります。コピーを削除すると元に戻せません。</string>
     <string name="library_open_copy_delete">コピーを削除</string>
     <string name="library_open_copy_keep">コピーを残す</string>
     <string name="encrypt_schedules_note">予約録音はパスワードなしで開始する必要があります。そのため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、このデバイスの鍵で暗号化してライブラリの外にも保存されます。</string>

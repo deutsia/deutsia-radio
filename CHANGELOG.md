@@ -26,7 +26,7 @@ All notable changes to deutsia radio will be documented in this file.
 
 ### Fixed
 - **Your library is never deleted by itself**: A damaged file, an older app or a problem with the key store of the phone could end in an empty library. The file now stays as it is, and the app says why it can't be opened and lets you try again. With an encrypted library, a problem of the key store no longer looks like a wrong password, and the key that everything depends on is never replaced
-- **Stations from an interrupted change**: Older versions could leave a copy of your library behind and go on with an empty one. The app now finds it and offers to add the missing stations, also those that have a proxy, a login or a like only in the copy
+- **Stations from an interrupted change**: Older versions could leave a copy of your library behind and go on with an empty one. The app now finds it and offers to add the missing stations, also those that have a proxy, a login or a like only in the copy. If that fails, it says so and keeps the copy
 - **Password that did not fit the library**: Older versions could store a new password without encrypting the library with it. The app now says that the earlier password is needed. Older versions could also lose the key for good while changing the password, because they ended before it was saved. Nobody can open such a library, but you can start a new one
 - **Backups**: Nothing of the app is copied to a cloud or another phone, also not by a transfer from phone to phone on Android 12 and later
 - **Changing the encryption**: If it is interrupted, or the settings of the encryption can't be read or written, the library stays as it was. An unfinished copy can no longer take its place

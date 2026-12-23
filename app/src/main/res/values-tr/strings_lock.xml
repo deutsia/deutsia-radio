@@ -36,8 +36,9 @@
     <string name="library_new_lock_removed">Uygulama kilidi kaldırılır. Ayarlardan yeniden kurabilirsin.</string>
     <string name="encrypt_new_password">Şifren, şifrelenmiş bir kitaplık için çok kısa. En az 8 karakterli yeni bir şifre seç. Bu, uygulamanın da şifresi olur.</string>
     <string name="library_found_settings">Kopyada zaten sende olan istasyonlar var, ama kitaplığında olmayan bir proxy, giriş bilgisi veya beğeniyle. Eklersen böyle bir istasyon iki kez görünebilir.</string>
+    <string name="library_found_failed">İstasyonlar eklenemedi. Kopya saklandı ve bir dahaki sefere yeniden sorulacak.</string>
     <string name="library_open_copy_title">Eski bir kopya şifrelenmemiş</string>
-    <string name="library_open_copy_message">Bu telefonda kitaplığının şifrelenmemiş eski bir kopyası hâlâ duruyor. Yeni bir kitaplık başlatıldığında ya da bir değişiklik yarıda kaldığında saklandı. Şifreleme onu korumaz: uygulamanın dosyalarına ulaşan herkes içindeki istasyonları okuyabilir. Kopyayı silersen geri getirilemez.</string>
+    <string name="library_open_copy_message">Bu telefonda kitaplığının şifrelenmemiş eski bir kopyası hâlâ duruyor. Yeni bir kitaplık başlatıldığında ya da bir değişiklik yarıda kaldığında saklandı. Şifreleme onu korumaz: uygulamanın dosyalarına ulaşan herkes içindeki istasyonları okuyabilir. İçinde kitaplığında olmayan istasyonlar bulunabilir. Kopyayı silersen geri getirilemez.</string>
     <string name="library_open_copy_delete">Kopyayı sil</string>
     <string name="library_open_copy_keep">Kopyayı sakla</string>
     <string name="encrypt_schedules_note">Zamanlanmış kayıtların şifren olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adı, adresi ve vekil sunucu ayarları (giriş bilgileriyle birlikte) ile kayıt saatleri, bu cihazın bir anahtarıyla şifrelenerek kitaplığın dışında da saklanır.</string>

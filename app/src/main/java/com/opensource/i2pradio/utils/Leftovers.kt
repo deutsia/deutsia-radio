@@ -65,6 +65,8 @@ internal object Leftovers {
     /** A copy, and what the library lacks of it. */
     class Found(
         val file: File,
+        /** It is not encrypted. */
+        val isOpen: Boolean,
         val stations: List<RadioStation>,
         /** The library has these too, but without the proxy or the login that they have here. */
         val withSettings: List<RadioStation> = emptyList(),
@@ -85,7 +87,8 @@ internal object Leftovers {
         val leftover = LibraryLock.leftover(context)
         return files.mapNotNull { file ->
             try {
-                val stations = if (LibraryFile.kindOf(file) == LibraryFile.Kind.PLAIN) stationsOf(context, file, null) else {
+                val isOpen = LibraryFile.kindOf(file) == LibraryFile.Kind.PLAIN
+                val stations = if (isOpen) stationsOf(context, file, null) else {
                     val wrapped = leftover?.takeIf { it.file == file.name } ?: return@mapNotNull null
                     val libraryKey = LibraryLock.keyFor(context) ?: return@mapNotNull null
                     val key = open(wrapped, libraryKey)
@@ -101,7 +104,7 @@ internal object Leftovers {
                 if (missing.isEmpty() && withSettings.isEmpty() && liked.isEmpty()) {
                     delete(context, file)
                     null
-                } else Found(file, missing, withSettings, liked)
+                } else Found(file, isOpen, missing, withSettings, liked)
             } catch (e: Exception) {
                 android.util.Log.w("Leftovers", "${file.name} can't be opened. It is kept.", e)
                 null

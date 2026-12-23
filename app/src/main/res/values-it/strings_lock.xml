@@ -37,8 +37,9 @@
     <string name="library_new_lock_removed">Il blocco dell\'app viene rimosso. Puoi riattivarlo nelle impostazioni.</string>
     <string name="encrypt_new_password">La tua password è troppo corta per una libreria crittografata. Scegline una nuova di almeno 8 caratteri. Diventa anche la password dell\'app.</string>
     <string name="library_found_settings">La copia contiene stazioni che hai già, ma con un proxy, un accesso o un mi piace che manca nella tua libreria. Se le aggiungi, una stazione del genere può comparire due volte.</string>
+    <string name="library_found_failed">Non è stato possibile aggiungere le stazioni. La copia è stata conservata e la domanda ti verrà posta di nuovo la prossima volta.</string>
     <string name="library_open_copy_title">Una vecchia copia non è crittografata</string>
-    <string name="library_open_copy_message">Su questo telefono c\'è ancora una vecchia copia della tua libreria che non è crittografata. È stata conservata quando è stata iniziata una nuova libreria o è stata interrotta una modifica. La crittografia non la protegge: chi accede ai file dell\'app può leggere le stazioni che contiene. Se elimini la copia, è persa per sempre.</string>
+    <string name="library_open_copy_message">Su questo telefono c\'è ancora una vecchia copia della tua libreria che non è crittografata. È stata conservata quando è stata iniziata una nuova libreria o è stata interrotta una modifica. La crittografia non la protegge: chi accede ai file dell\'app può leggere le stazioni che contiene. Può contenere stazioni che non sono nella tua libreria. Se elimini la copia, è persa per sempre.</string>
     <string name="library_open_copy_delete">Elimina la copia</string>
     <string name="library_open_copy_keep">Conserva la copia</string>
     <string name="encrypt_schedules_note">Le registrazioni programmate devono partire senza la tua password. Per questo il nome, l\'indirizzo e le impostazioni del proxy (con le credenziali) di ogni stazione programmata e gli orari di registrazione vengono salvati anche fuori dalla libreria, crittografati con una chiave di questo dispositivo.</string>

@@ -43,10 +43,10 @@ internal object OpenCopies {
         }
     }
 
-    /** Those the user has not decided to [keep]. */
-    fun undecided(context: Context): List<File> {
+    /** Those the user has not decided to [keep]. @param except copies that something else is asked about */
+    fun undecided(context: Context, except: List<File> = emptyList()): List<File> {
         val kept = preferences(context).getStringSet(KEY_KEPT, null).orEmpty()
-        return find(context).filter { nameOf(it) !in kept }
+        return find(context).filter { nameOf(it) !in kept && copyOf(it) !in except }
     }
 
     fun keep(context: Context, files: List<File>) {
@@ -56,7 +56,7 @@ internal object OpenCopies {
     fun delete(context: Context, files: List<File>) {
         val folder = libraryOf(context).parentFile!!
         for (file in files) {
-            val copy = File(file.parentFile, file.name.replace(JOURNAL, ""))
+            val copy = copyOf(file)
             if (copy.parentFile == folder) Leftovers.delete(context, copy) else LibraryFile.deleteWithJournals(copy)
         }
         // The copies of the settings are of no use without a library
@@ -66,6 +66,9 @@ internal object OpenCopies {
     }
 
     private fun preferences(context: Context) = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+
+    /** What a journal belongs to, or the copy itself. */
+    private fun copyOf(file: File) = File(file.parentFile, file.name.replace(JOURNAL, ""))
 
     /** Another copy can get the name of one that was kept. */
     private fun nameOf(file: File) = "${file.parentFile?.name}/${file.name}/${file.lastModified()}"

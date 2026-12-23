@@ -28,7 +28,9 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.ViewAssertion
 import androidx.test.espresso.action.ViewActions.click
 import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
 import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
@@ -587,6 +589,68 @@ class EncryptedLibraryTest {
         wait("The question") { runCatching { onView(withText(R.string.library_open_copy_delete)).inRoot(isDialog()).perform(click()) }.isSuccess }
         wait("The end of the copy") { !copy.exists() }
         libraryIsShown()
+    }
+
+    private fun press(text: Int) = wait(context.getString(text)) {
+        runCatching { onView(withText(text)).inRoot(isDialog()).perform(click()) }.isSuccess
+    }
+
+    private fun staysUnasked(text: Int) {
+        val end = System.currentTimeMillis() + 4_000
+        while (System.currentTimeMillis() < end) {
+            assertFalse(context.getString(text), runCatching { onView(withText(text)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess)
+            Thread.sleep(200)
+        }
+    }
+
+    /** It can be the only copy of those stations, so nobody may offer to delete it as if it was only old. */
+    @Test
+    fun aCopyThatCouldNotBeAddedIsNotOfferedForDeletion() {
+        val copy = File("${own.file.path}.decrypted")
+        own.makeOld(10, listOf("Only here"), copy)
+        fun database() = RadioDatabase.getDatabase(context).openHelper.writableDatabase
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        wait("The question") { runCatching { onView(withText(R.string.library_open_copy_title)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+        // As if the storage was full
+        database().execSQL("CREATE TRIGGER full BEFORE INSERT ON radio_stations BEGIN SELECT RAISE(ABORT, 'full'); END")
+        press(R.string.library_found_add)
+        wait("What went wrong") { runCatching { onView(withText(R.string.library_found_failed)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+        press(android.R.string.ok)
+        staysUnasked(R.string.library_open_copy_delete)
+        assertTrue(copy.exists())
+        database().execSQL("DROP TRIGGER full")
+
+        // The next login asks again
+        leave()
+        open()
+        logIn()
+        press(R.string.library_found_add)
+        wait("The end of the copy") { !copy.exists() }
+        assertTrue("Only here" in own.names())
+        staysUnasked(R.string.library_found_failed)
+    }
+
+    /** Not in the same process, whether at once or after another login. */
+    @Test
+    fun aCopyThatWasPutOffIsNotOfferedForDeletion() {
+        val copy = File("${own.file.path}.decrypted")
+        own.makeOld(10, listOf("Only here"), copy)
+        open(MainActivity.TAB_LIBRARY)
+        try {
+            logIn()
+            press(R.string.library_found_later)
+            staysUnasked(R.string.library_open_copy_delete)
+            leave()
+            open()
+            logIn()
+            staysUnasked(R.string.library_open_copy_delete)
+            assertTrue(copy.exists())
+        } finally {
+            // A new process would ask again
+            val notices = Class.forName("com.opensource.i2pradio.ui.LibraryNotices")
+            notices.getDeclaredField("isAsked").apply { isAccessible = true }.setBoolean(null, false)
+        }
     }
 
     /** Why export and import must not take every CancellationException for their own end. */

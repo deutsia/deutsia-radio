@@ -35,8 +35,9 @@
     <string name="library_new_lock_removed">앱 잠금이 해제됩니다. 설정에서 다시 설정할 수 있습니다.</string>
     <string name="encrypt_new_password">이 비밀번호는 암호화된 라이브러리에 쓰기에는 너무 짧습니다. 8자 이상의 새 비밀번호를 정하세요. 앱 비밀번호도 이것으로 바뀝니다.</string>
     <string name="library_found_settings">사본에는 이미 있는 방송국이 라이브러리에 없는 프록시, 로그인 정보 또는 좋아요와 함께 들어 있습니다. 추가하면 같은 방송국이 두 번 나타날 수 있습니다.</string>
+    <string name="library_found_failed">방송국을 추가하지 못했습니다. 사본은 보관되었으며 다음에 다시 묻습니다.</string>
     <string name="library_open_copy_title">이전 사본이 암호화되지 않았습니다</string>
-    <string name="library_open_copy_message">이 휴대전화에 암호화되지 않은 이전 라이브러리 사본이 남아 있습니다. 새 라이브러리를 시작했거나 변경이 중단되었을 때 보관된 것입니다. 이 사본은 암호화로 보호되지 않습니다. 앱의 파일에 접근할 수 있는 사람은 그 안의 방송국을 읽을 수 있습니다. 사본을 삭제하면 되돌릴 수 없습니다.</string>
+    <string name="library_open_copy_message">이 휴대전화에 암호화되지 않은 이전 라이브러리 사본이 남아 있습니다. 새 라이브러리를 시작했거나 변경이 중단되었을 때 보관된 것입니다. 이 사본은 암호화로 보호되지 않습니다. 앱의 파일에 접근할 수 있는 사람은 그 안의 방송국을 읽을 수 있습니다. 라이브러리에 없는 방송국이 들어 있을 수 있습니다. 사본을 삭제하면 되돌릴 수 없습니다.</string>
     <string name="library_open_copy_delete">사본 삭제</string>
     <string name="library_open_copy_keep">사본 보관</string>
     <string name="encrypt_schedules_note">예약 녹음은 비밀번호 없이 시작되어야 합니다. 따라서 예약된 각 방송국의 이름, 주소, 프록시 설정(로그인 정보 포함)과 녹음 시간은 이 기기의 키로 암호화되어 라이브러리 밖에도 저장됩니다.</string>
