@@ -10,6 +10,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
 import android.view.View
+import android.widget.CompoundButton
 import android.widget.EditText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -23,13 +24,17 @@ import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performClick
 import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.ViewAssertion
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withId
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.AuthenticationActivity
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
@@ -48,6 +53,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Description
+import org.hamcrest.TypeSafeMatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -424,6 +431,88 @@ class EncryptedLibraryTest {
         isExported(file)
     }
 
+    /** Only its id lies beside the encrypted library, so it has to wait for the login. */
+    @Test
+    fun theLastStationComesBackAfterTheAppWasEnded() {
+        own.forgetStation()
+        open(MainActivity.TAB_NOW_PLAYING)
+        login()
+        assertEquals(null, PreferencesHelper.getCurrentStation(context))
+        logIn()
+        wait("The last station") { PreferencesHelper.getCurrentStation(context)?.id == stations[1].id }
+        dialTurns()
+    }
+
+    private fun field(hint: Int) = onView(object : TypeSafeMatcher<View>() {
+        override fun describeTo(description: Description) { description.appendText("the field ${context.getString(hint)}") }
+        override fun matchesSafely(view: View) = view is EditText && layoutOf(view)?.hint == context.getString(hint)
+    }).inRoot(isDialog())
+
+    private fun layoutOf(view: View) = generateSequence(view.parent) { it.parent }.filterIsInstance<TextInputLayout>().firstOrNull()
+
+    private fun has(text: String, error: Int?) = ViewAssertion { view, _ ->
+        assertEquals(text, (view as EditText).text.toString())
+        assertEquals(error?.let(context::getString), layoutOf(view)!!.error?.toString())
+    }
+
+    /** Also if the user wants no toasts. What was typed stays there. */
+    @Test
+    fun aWrongPasswordIsSaidBesideItsField() {
+        val isQuiet = PreferencesHelper.isToastMessagesDisabled(context)
+        PreferencesHelper.setToastMessagesDisabled(context, true)
+        try {
+            open(MainActivity.TAB_SETTINGS)
+            logIn()
+            isAt(R.string.tab_settings)
+            wait("The button") { onScreen { it.findViewById<View>(R.id.setPasswordButton) != null } }
+            onScreen { it.findViewById<View>(R.id.setPasswordButton).performClick() }
+            val typed = listOf(R.string.auth_dialog_current_password to "nicht dieses", R.string.auth_dialog_new_password to NEXT, R.string.auth_dialog_confirm_password to NEXT)
+            typed.forEach { (hint, text) -> field(hint).perform(replaceText(text)) }
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            wait("The mistake") {
+                runCatching { field(typed[0].first).check(has(typed[0].second, R.string.auth_error_current_password_wrong)) }.isSuccess
+            }
+            typed.drop(1).forEach { (hint, text) -> field(hint).check(has(text, null)) }
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+
+            // The other question asks for this password only
+            onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = false }
+            for (wrong in listOf("nicht dieses", "auch nicht")) {
+                field(R.string.auth_password_hint).perform(replaceText(wrong))
+                onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+                wait("The mistake") { runCatching { field(R.string.auth_password_hint).check(has(wrong, R.string.auth_error_wrong_password)) }.isSuccess }
+            }
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+            assertTrue("It is still encrypted", onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked })
+            assertTrue(LibraryLock.isEncrypted(context))
+        } finally {
+            PreferencesHelper.setToastMessagesDisabled(context, isQuiet)
+        }
+    }
+
+    /** The current one is asked for first, and tried only with the new one. */
+    @Test
+    fun aWrongShortPasswordIsAskedForAgain() {
+        own.setEncrypted(PASSWORD, false)
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The switch") { onScreen { it.findViewById<View>(R.id.databaseEncryptionSwitch) != null } }
+        onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        fun confirm() = onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+        field(R.string.auth_password_hint).perform(replaceText("falsch"))
+        confirm()
+        field(R.string.auth_dialog_new_password).perform(replaceText(NEXT))
+        field(R.string.auth_dialog_confirm_password).perform(replaceText(NEXT))
+        confirm()
+        wait("The first question") { runCatching { field(R.string.auth_password_hint).check(has("falsch", R.string.auth_error_wrong_password)) }.isSuccess }
+        // Leaving the second one leaves both
+        confirm()
+        field(R.string.auth_dialog_new_password).check(has("", null))
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        assertFalse(LibraryLock.isEncrypted(context))
+    }
+
     /** Why export and import must not take every CancellationException for their own end. */
     @Test
     fun aClosedLibraryLooksLikeACancellation() = runBlocking {
@@ -439,6 +528,7 @@ class EncryptedLibraryTest {
 
     private companion object {
         const val PASSWORD = "nur ein Test"
+        const val NEXT = "noch ein Test"
         const val GENRE = "Encrypted test"
         val NAMES = listOf("A one", "B two", "C three")
     }

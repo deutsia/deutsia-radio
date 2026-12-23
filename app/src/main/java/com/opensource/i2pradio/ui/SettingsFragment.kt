@@ -2222,9 +2222,20 @@ class SettingsFragment : Fragment(), Place {
     private fun showSetPasswordDialog() = askForPasswords(
         R.string.auth_dialog_title, null, R.string.auth_dialog_set, newPasswordHints, onCancel = { appLockSwitch?.isChecked = false }
     ) { dialog, fields, typed ->
-        if (isNewPassword(fields, typed, forEncrypted = false)) {
-            dialog.dismiss()
-            setPassword(typed[0])
+        if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(Question(dialog, fields[0]), typed[0])
+    }
+
+    /** An open question. It stays there, with all that was typed, until the password in [field] was accepted. */
+    private inner class Question(val dialog: AlertDialog, private val field: TextInputLayout) {
+        private val app = requireContext().applicationContext
+        private val texts = resources
+
+        /** If the question is gone, the user is told all the same, whatever the setting for toasts is. */
+        fun refuse(text: Int) {
+            if (isAdded && dialog.isShowing) {
+                field.error = texts.getString(text)
+                field.requestFocus()
+            } else Toast.makeText(app, texts.getString(text), Toast.LENGTH_LONG).show()
         }
     }
 
@@ -2232,7 +2243,7 @@ class SettingsFragment : Fragment(), Place {
     private fun showProgress(messageId: Int): AlertDialog =
         MaterialAlertDialogBuilder(requireContext()).setMessage(messageId).setCancelable(false).show()
 
-    /** A progress dialog is gone already if its screen is. */
+    /** A dialog is gone already if its screen is. */
     private fun AlertDialog.close() {
         if (isAdded) dismiss()
     }
@@ -2253,22 +2264,22 @@ class SettingsFragment : Fragment(), Place {
         else -> refusal.text
     }
 
-    private fun setPassword(password: String) {
+    private fun setPassword(question: Question, password: String) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
             val refusal = withContext(Dispatchers.Default) { refusalOf { LibraryLock.setPassword(app, password.toCharArray()) } }
-            val stored = refusal == null
-            // Only now: nobody could open a lock without a password.
-            if (stored) PreferencesHelper.setAppLockEnabled(app, true)
             progress.close()
+            if (refusal != null) return@launch question.refuse(textOf(refusal))
+            // Only now: nobody could open a lock without a password.
+            PreferencesHelper.setAppLockEnabled(app, true)
+            question.dialog.close()
             if (isAdded) {
-                if (!stored) appLockSwitch?.isChecked = false
                 updateAuthenticationUIVisibility()
                 updateDatabaseEncryptionSwitchState()
             }
-            showToast(app, texts.getString(refusal?.let(::textOf) ?: R.string.auth_password_set))
+            showToast(app, texts.getString(R.string.auth_password_set))
         }
     }
 
@@ -2280,12 +2291,11 @@ class SettingsFragment : Fragment(), Place {
         listOf(R.string.auth_dialog_current_password) + newPasswordHints
     ) { dialog, fields, typed ->
         if (isNewPassword(fields, typed, forEncrypted = LibraryLock.isEncrypted(requireContext()))) {
-            dialog.dismiss()
-            changePassword(typed[0], typed[1])
+            changePassword(Question(dialog, fields[0]), typed[0], typed[1])
         }
     }
 
-    private fun changePassword(currentPassword: String, newPassword: String) {
+    private fun changePassword(question: Question, currentPassword: String, newPassword: String) {
         val app = requireContext().applicationContext
         val texts = resources
         val isEncrypted = LibraryLock.isEncrypted(app)
@@ -2299,7 +2309,9 @@ class SettingsFragment : Fragment(), Place {
                 }?.let { if (it == Refusal.WRONG_PASSWORD) R.string.auth_error_current_password_wrong else textOf(it) }
             }
             progress.close()
-            showToast(app, texts.getString(error ?: R.string.auth_password_changed))
+            if (error != null) return@launch question.refuse(error)
+            question.dialog.close()
+            showToast(app, texts.getString(R.string.auth_password_changed))
         }
     }
 
@@ -2655,29 +2667,39 @@ class SettingsFragment : Fragment(), Place {
     private fun showPasswordPromptForEncryption(switch: MaterialSwitch) = askForPasswords(
         R.string.auth_enter_password_to_encrypt, R.string.auth_password_for_encryption, android.R.string.ok, listOf(R.string.auth_password_hint),
         onCancel = { resetEncryptionSwitch(switch, false) }
-    ) { dialog, _, (password) ->
-        dialog.dismiss()
-        if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, switch)
-        else setDatabaseEncrypted(true, password, switch)
+    ) { dialog, fields, (password) ->
+        val question = Question(dialog, fields[0])
+        if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, question)
+        else setDatabaseEncrypted(true, password) { question.refuse(it.text) }
     }
 
-    /** The password of the app is too short for an encrypted library. It gets a new one in the same step. */
-    private fun showNewPasswordForEncryption(currentPassword: String, switch: MaterialSwitch) = askForPasswords(
-        R.string.auth_dialog_change_title, R.string.encrypt_new_password, android.R.string.ok, newPasswordHints,
-        onCancel = { resetEncryptionSwitch(switch, false) }
-    ) { dialog, fields, typed ->
-        if (isNewPassword(fields, typed, forEncrypted = true)) {
-            dialog.dismiss()
-            setDatabaseEncrypted(true, currentPassword, switch, typed[0])
+    /**
+     * The password of the app is too short for an encrypted library. It gets a new one in the same step.
+     * @param before asked for the current one, and comes back if that was wrong
+     */
+    private fun showNewPasswordForEncryption(currentPassword: String, before: Question) {
+        before.dialog.hide()
+        askForPasswords(
+            R.string.auth_dialog_change_title, R.string.encrypt_new_password, android.R.string.ok, newPasswordHints,
+            onCancel = { before.dialog.cancel() }
+        ) { dialog, fields, typed ->
+            val question = Question(dialog, fields[0])
+            if (isNewPassword(fields, typed, forEncrypted = true)) setDatabaseEncrypted(true, currentPassword, typed[0]) {
+                if (it == Refusal.WRONG_PASSWORD) {
+                    dialog.close()
+                    if (isAdded) before.dialog.show()
+                    before.refuse(it.text)
+                } else question.refuse(it.text)
+            }
         }
     }
 
-    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch, newPassword: String? = null) {
+    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, newPassword: String? = null, onRefused: (Refusal) -> Unit) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
         appScope.launch(Dispatchers.Main) {
-            val error = withContext(Dispatchers.Default) {
+            val refusal = withContext(Dispatchers.Default) {
                 refusalOf {
                     LibraryLock.setEncrypted(app, password.toCharArray(), encrypt, newPassword?.toCharArray()) {
                         restartApp(app, texts.getString(
@@ -2685,13 +2707,10 @@ class SettingsFragment : Fragment(), Place {
                             else R.string.settings_database_encryption_disabled
                         ))
                     }
-                }?.let { texts.getString(it.text) }
+                }
             }
             progress.close()
-            if (error != null) {
-                showToast(app, error, Toast.LENGTH_LONG)
-                resetEncryptionSwitch(switch, !encrypt)
-            }
+            refusal?.let(onRefused)
         }
     }
 
@@ -2708,9 +2727,9 @@ class SettingsFragment : Fragment(), Place {
     private fun showPasswordPromptForDecryption(switch: MaterialSwitch) = askForPasswords(
         R.string.auth_enter_password_to_decrypt, R.string.auth_password_for_decryption, android.R.string.ok, listOf(R.string.auth_password_hint),
         onCancel = { resetEncryptionSwitch(switch, true) }
-    ) { dialog, _, (password) ->
-        dialog.dismiss()
-        setDatabaseEncrypted(false, password, switch)
+    ) { dialog, fields, (password) ->
+        val question = Question(dialog, fields[0])
+        setDatabaseEncrypted(false, password) { question.refuse(it.text) }
     }
 
     companion object {
