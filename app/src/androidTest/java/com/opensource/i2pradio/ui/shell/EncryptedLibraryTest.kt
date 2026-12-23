@@ -322,7 +322,8 @@ class EncryptedLibraryTest {
                 size.set(width, height)
                 wait("$width x $height") { onScreen { it.resources.configuration.screenWidthDp } == width }
                 staysOpen()
-                libraryIsShown()
+                // A list only has the rows that fit, and on a phone on its side those are not all.
+                if (height < 480) wait("The first stations") { rows().let { it.isNotEmpty() && it == NAMES.take(it.size) } } else libraryIsShown()
                 if (width == 1280) dialTurns()
             }
         } finally {
