@@ -20,9 +20,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.OvershootInterpolator
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
-import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -40,16 +37,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.Network
-import com.opensource.i2pradio.data.ProxyAuthType
-import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
-import com.opensource.i2pradio.data.RadioStation
-import com.opensource.i2pradio.net.ProxySettings
-import com.opensource.i2pradio.net.SettingsSource
-import com.opensource.i2pradio.net.StreamHttpClient
-import com.opensource.i2pradio.net.StreamRoute
-import com.opensource.i2pradio.tor.TorManager
-import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
@@ -57,28 +45,70 @@ import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import com.opensource.i2pradio.utils.PasswordHashUtil
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.opensource.i2pradio.ui.connection.ConnectionCard
+import com.opensource.i2pradio.ui.connection.ConnectionModel
+import com.opensource.i2pradio.ui.connection.ConnectionPage
+import com.opensource.i2pradio.ui.connection.ConnectionPages
+import com.opensource.i2pradio.ui.state.RadioStates
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.util.concurrent.TimeUnit
 
 class SettingsFragment : Fragment(), Place {
 
+    private val connections: ConnectionModel by activityViewModels()
+
+    // The pages about the connection lie over the old list.
     override val scroller get() = settingsScrollView
+    override val scrolledBy get() = connections.scroll?.value ?: settingsScrollView?.scrollY ?: 0
+    override val canGoBack get() = connections.page != null
+    override val hidesDock get() = connections.page != null
+    override fun goBack() = connections.goBack()
 
-
-    // Tor UI elements
-    private var embeddedTorSwitch: MaterialSwitch? = null
-    private var torStatusContainer: View? = null
-    private var torStatusIcon: ImageView? = null
-    private var torStatusText: TextView? = null
-    private var torStatusDetail: TextView? = null
-    private var torActionButton: MaterialButton? = null
-    private var forceTorAllSwitch: MaterialSwitch? = null
-    private var forceTorExceptI2pSwitch: MaterialSwitch? = null
-    private var forceTorAllContainer: View? = null
-    private var forceTorExceptI2pContainer: View? = null
+    private fun showConnections(view: View) {
+        val screen = requireActivity() as MainActivity
+        val look = Look.stored(screen)
+        val states = RadioStates.get(screen)
+        view.findViewById<ComposeView>(R.id.connectionCard).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                RadioTheme(look) {
+                    val route by states.route.collectAsStateWithLifecycle()
+                    ConnectionCard(route.rule, connections::openRules)
+                }
+            }
+        }
+        val pages = view.findViewById<ComposeView>(R.id.connectionPages)
+        pages.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        pages.setContent {
+            RadioTheme(look) {
+                val route by states.route.collectAsStateWithLifecycle()
+                val playback by states.playback.collectAsStateWithLifecycle()
+                LaunchedEffect(Unit) { snapshotFlow { scrolledBy to connections.page }.collect { screen.placeChanged() } }
+                ConnectionPages(connections, route, playback.phase.active, screen::doAboutTor, screen::openRoute)
+            }
+        }
+        viewLifecycleOwner.lifecycleScope.launch {
+            snapshotFlow { connections.page }.collect { page ->
+                // What is covered can neither be touched nor read aloud.
+                settingsScrollView?.visibility = if (page == null) View.VISIBLE else View.INVISIBLE
+                pages.visibility = if (page == null) View.GONE else View.VISIBLE
+                if (page != ConnectionPage.PROXY) WindowCompat.getInsetsController(screen.window, pages).hide(WindowInsetsCompat.Type.ime())
+            }
+        }
+    }
 
     // Recording directory UI elements
     private var recordingDirectoryPath: TextView? = null
@@ -95,19 +125,6 @@ class SettingsFragment : Fragment(), Place {
     private var i2pStationsDescription: TextView? = null
     private var torStationsDescription: TextView? = null
     private var isResettingEncryptionSwitch = false
-
-    // Custom Proxy UI elements
-    private var enableCustomProxySwitch: MaterialSwitch? = null
-    private var customProxyConfigContainer: View? = null
-    private var configureProxyButton: MaterialButton? = null
-    private var forceCustomProxySwitch: MaterialSwitch? = null
-    private var forceCustomProxyExceptTorI2pSwitch: MaterialSwitch? = null
-    private var customProxyStatusViewSettings: CustomProxyStatusView? = null
-
-    // Bandwidth tracking UI elements
-    private var bandwidthTotalText: TextView? = null
-    private var bandwidthSessionText: TextView? = null
-    private var resetBandwidthButton: MaterialButton? = null
 
     // Authentication UI elements
     private var appLockSwitch: MaterialSwitch? = null
@@ -131,17 +148,7 @@ class SettingsFragment : Fragment(), Place {
     private var aaProxyStationsRow: View? = null
     private var aaAllowProxyStationsSwitch: MaterialSwitch? = null
     private var integrationsCard: View? = null
-    private var torCard: View? = null
     private var settingsScrollView: android.widget.ScrollView? = null
-
-    // Bandwidth update broadcast receiver
-    private val bandwidthUpdateReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == PreferencesHelper.BROADCAST_BANDWIDTH_UPDATED) {
-                updateBandwidthDisplay()
-            }
-        }
-    }
 
     // Directory picker launcher
     private val directoryPickerLauncher = registerForActivityResult(
@@ -191,96 +198,12 @@ class SettingsFragment : Fragment(), Place {
         }
     }
 
-    // SMART debouncing mechanism for Tor state updates
-    // Filters out rapid oscillations (< 100ms) during activity recreation
-    // while preserving INSTANT leak warnings for real disconnections
-    private val torUiUpdateHandler = Handler(Looper.getMainLooper())
-    private var pendingTorState: TorManager.TorState? = null
-    private var lastTorStateChangeTime: Long = 0
-    private var lastDisplayedTorState: TorManager.TorState? = null
-
-    private val torUiUpdateRunnable: Runnable = Runnable {
-        pendingTorState?.let { state ->
-            // Only update UI if this state has been stable for minimum duration
-            val stateAge = System.currentTimeMillis() - lastTorStateChangeTime
-
-            // CRITICAL: For disconnected states, verify they've persisted for 100ms
-            // This filters out millisecond-level oscillations during activity recreation
-            // while still showing real disconnections within 100ms
-            when (state) {
-                TorManager.TorState.STOPPED,
-                TorManager.TorState.ERROR,
-                TorManager.TorState.INVIZIBLE_NOT_INSTALLED -> {
-                    if (stateAge >= 100 || lastDisplayedTorState == state) {
-                        // State has persisted for 100ms OR we're already showing it
-                        // This is a REAL disconnection - update UI immediately
-                        updateTorStatusUI(state)
-                        lastDisplayedTorState = state
-                        pendingTorState = null
-                    } else {
-                        // State changed recently - wait a bit longer to confirm
-                        // Re-check in 50ms to see if it stabilizes
-                        torUiUpdateHandler.postDelayed(torUiUpdateRunnable, 50)
-                    }
-                }
-                TorManager.TorState.CONNECTED,
-                TorManager.TorState.STARTING -> {
-                    // CONNECTED/STARTING states - update immediately
-                    // No need to wait since these are positive states
-                    updateTorStatusUI(state)
-                    lastDisplayedTorState = state
-                    pendingTorState = null
-                }
-            }
-        }
-    }
-
     // General-purpose handler for UI operations
     private val uiHandler = Handler(Looper.getMainLooper())
 
-    // Preference change listener to sync the Tor switch with preference updates from other sources
+    // A rule can close Android Auto, and leaving it opens Android Auto again.
     private val preferenceChangeListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-        if (key == "embedded_tor_enabled") {
-            syncTorSwitch()
-        }
-
-        // Any change to a force-proxy preference needs to reconcile AA:
-        //   - update the component state (force-proxy hard-blocks AA)
-        //   - refresh the Settings switch UI (enabled/disabled, blocked note)
-        if (key in FORCE_PROXY_KEYS) {
-            AndroidAutoComponentManager.applyStoredPreference(requireContext())
-            setupAndroidAutoControls()
-        }
-    }
-
-    /** The strip and its sheet change this setting too. Showing that must not act like a tap. */
-    private fun syncTorSwitch() {
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(requireContext())
-        if (embeddedTorSwitch?.isChecked != torEnabled) {
-            embeddedTorSwitch?.setOnCheckedChangeListener(null)
-            embeddedTorSwitch?.isChecked = torEnabled
-            setupTorSwitchListener()
-        }
-        updateTorContainerVisibility(torEnabled)
-    }
-
-    private val torStateListener: (TorManager.TorState) -> Unit = { state ->
-        // Record timestamp of this state change for smart debouncing
-        lastTorStateChangeTime = System.currentTimeMillis()
-
-        // Cancel any pending update and schedule a new one
-        torUiUpdateHandler.removeCallbacks(torUiUpdateRunnable)
-        pendingTorState = state
-
-        // SMART DEBOUNCING: Start checking immediately for CONNECTED,
-        // but wait 100ms for disconnected states to confirm they're real
-        val initialDelay = when (state) {
-            TorManager.TorState.CONNECTED,
-            TorManager.TorState.STARTING -> 0L  // Update immediately
-            else -> 100L  // Wait 100ms to filter oscillations
-        }
-
-        torUiUpdateHandler.postDelayed(torUiUpdateRunnable, initialDelay)
+        if (key in FORCE_PROXY_KEYS) setupAndroidAutoControls()
     }
 
     override fun onCreateView(
@@ -296,18 +219,6 @@ class SettingsFragment : Fragment(), Place {
         val githubButton = view.findViewById<MaterialButton>(R.id.githubButton)
         val materialYouSwitch = view.findViewById<MaterialSwitch>(R.id.materialYouSwitch)
         val materialYouContainer = view.findViewById<View>(R.id.materialYouContainer)
-
-        // Tor UI elements
-        embeddedTorSwitch = view.findViewById(R.id.embeddedTorSwitch)
-        torStatusContainer = view.findViewById(R.id.torStatusContainer)
-        torStatusIcon = view.findViewById(R.id.torStatusIcon)
-        torStatusText = view.findViewById(R.id.torStatusText)
-        torStatusDetail = view.findViewById(R.id.torStatusDetail)
-        torActionButton = view.findViewById(R.id.torActionButton)
-        forceTorAllSwitch = view.findViewById(R.id.forceTorAllSwitch)
-        forceTorExceptI2pSwitch = view.findViewById(R.id.forceTorExceptI2pSwitch)
-        forceTorAllContainer = view.findViewById(R.id.forceTorAllContainer)
-        forceTorExceptI2pContainer = view.findViewById(R.id.forceTorExceptI2pContainer)
 
         // Show Material You option only on Android 12+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
@@ -522,19 +433,6 @@ class SettingsFragment : Fragment(), Place {
             showExportDialog()
         }
 
-        // Custom Proxy UI elements
-        enableCustomProxySwitch = view.findViewById(R.id.enableCustomProxySwitch)
-        customProxyConfigContainer = view.findViewById(R.id.customProxyConfigContainer)
-        configureProxyButton = view.findViewById(R.id.configureProxyButton)
-        forceCustomProxySwitch = view.findViewById(R.id.forceCustomProxySwitch)
-        forceCustomProxyExceptTorI2pSwitch = view.findViewById(R.id.forceCustomProxyExceptTorI2pSwitch)
-        customProxyStatusViewSettings = view.findViewById(R.id.customProxyStatusViewSettings)
-
-        // Bandwidth tracking UI elements
-        bandwidthTotalText = view.findViewById(R.id.bandwidthTotalText)
-        bandwidthSessionText = view.findViewById(R.id.bandwidthSessionText)
-        resetBandwidthButton = view.findViewById(R.id.resetBandwidthButton)
-
         // Authentication UI elements
         appLockSwitch = view.findViewById(R.id.appLockSwitch)
         setPasswordButton = view.findViewById(R.id.setPasswordButton)
@@ -553,11 +451,11 @@ class SettingsFragment : Fragment(), Place {
         // Integrations UI elements
         androidAutoSwitch = view.findViewById(R.id.androidAutoSwitch)
         androidAutoBlockedNote = view.findViewById(R.id.androidAutoBlockedNote)
+        androidAutoBlockedNote?.text = getString(R.string.conn_closes_auto, getString(R.string.route_own))
         aaProxyStationsDivider = view.findViewById(R.id.aaProxyStationsDivider)
         aaProxyStationsRow = view.findViewById(R.id.aaProxyStationsRow)
         aaAllowProxyStationsSwitch = view.findViewById(R.id.aaAllowProxyStationsSwitch)
         integrationsCard = view.findViewById(R.id.integrationsCard)
-        torCard = view.findViewById(R.id.torCard)
         settingsScrollView = view.findViewById(R.id.settingsScrollView)
 
         // Setup authentication controls
@@ -574,21 +472,7 @@ class SettingsFragment : Fragment(), Place {
         // integrations card into view so the user lands on the right place.
         scrollToRequestedSection()
 
-        // Setup custom proxy controls
-        setupCustomProxyControls()
-
-        // Setup bandwidth display
-        setupBandwidthDisplay()
-
-        // Setup Tor controls
-        setupTorControls()
-
-        // These show the stored settings. A state that Android restores, which may be older, would
-        // run their listeners as if they had been tapped: change the rule, stop Tor or clear the proxy.
-        listOf(
-            embeddedTorSwitch, forceTorAllSwitch, forceTorExceptI2pSwitch,
-            enableCustomProxySwitch, forceCustomProxySwitch, forceCustomProxyExceptTorI2pSwitch
-        ).forEach { it?.isSaveEnabled = false }
+        showConnections(view)
 
         // Bind to RadioService to get audio session ID
         val serviceIntent = Intent(requireContext(), RadioService::class.java)
@@ -837,30 +721,8 @@ class SettingsFragment : Fragment(), Place {
 
     override fun onResume() {
         super.onResume()
-        // CRITICAL FIX: Don't notify immediately when adding listener during activity recreation.
-        // The initial state is already set up in setupTorControls() with proper debouncing.
-        // Immediate notification would cancel that debouncing and cause UI flickering.
-        TorManager.addStateListener(torStateListener, notifyImmediately = false)
-
-        // FIX: Sync UI with current Tor state when resuming from pause.
-        // This handles the case where Tor state changed while the fragment was paused
-        // (e.g., user switched tabs and Tor disconnected in the meantime).
-        // We manually trigger the listener to ensure UI reflects current state.
-        val currentState = TorManager.state
-        if (lastDisplayedTorState != currentState) {
-            torStateListener(currentState)
-        }
-
-        // Register preference change listener to sync Tor switch with preference updates
         requireContext().getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE)
             .registerOnSharedPreferenceChangeListener(preferenceChangeListener)
-        // It may have changed while another place was shown.
-        syncTorSwitch()
-
-        // Register bandwidth update receiver for real-time updates
-        val bandwidthFilter = IntentFilter(PreferencesHelper.BROADCAST_BANDWIDTH_UPDATED)
-        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-            .registerReceiver(bandwidthUpdateReceiver, bandwidthFilter)
 
         // Listen for sleep timer state changes so the button reflects timer
         // activation, cancellation, and firing without polling.
@@ -874,15 +736,9 @@ class SettingsFragment : Fragment(), Place {
 
     override fun onPause() {
         super.onPause()
-        TorManager.removeStateListener(torStateListener)
-
         // Unregister preference change listener
         requireContext().getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE)
             .unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
-
-        // Unregister bandwidth update receiver
-        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-            .unregisterReceiver(bandwidthUpdateReceiver)
 
         // Unregister sleep timer state receiver
         androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
@@ -891,10 +747,6 @@ class SettingsFragment : Fragment(), Place {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        // Clean up debounce handler to prevent memory leaks
-        torUiUpdateHandler.removeCallbacks(torUiUpdateRunnable)
-        pendingTorState = null
-
         // Clean up general UI handler
         uiHandler.removeCallbacksAndMessages(null)
 
@@ -904,378 +756,6 @@ class SettingsFragment : Fragment(), Place {
             requireContext().unbindService(serviceConnection)
             serviceBound = false
         }
-    }
-
-    private fun setupTorControls() {
-        // Initialize switch state
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(requireContext())
-        embeddedTorSwitch?.isChecked = torEnabled
-
-        // Show/hide status container based on switch state
-        updateTorContainerVisibility(torEnabled)
-
-        // IMPORTANT: Initialize TorManager if Tor is already enabled from a previous session
-        // This ensures we detect Orbot's current state when the app restarts
-        if (torEnabled) {
-            TorManager.initialize(requireContext())
-            // Also auto-start Tor if auto-start is enabled
-            if (PreferencesHelper.isAutoStartTorEnabled(requireContext()) &&
-                TorManager.state != TorManager.TorState.CONNECTED &&
-                TorManager.state != TorManager.TorState.STARTING) {
-                TorService.start(requireContext())
-            }
-        }
-
-        // Update initial Tor status using smart debouncing to prevent flickering
-        // during rapid state transitions (e.g., Material You toggle activity recreation)
-        lastTorStateChangeTime = System.currentTimeMillis()
-        pendingTorState = TorManager.state
-
-        // Use smart debouncing: immediate for CONNECTED, 100ms filter for disconnected states
-        val initialDelay = when (TorManager.state) {
-            TorManager.TorState.CONNECTED,
-            TorManager.TorState.STARTING -> 0L
-            else -> 100L
-        }
-        torUiUpdateHandler.postDelayed(torUiUpdateRunnable, initialDelay)
-
-        // Setup switch toggle listener
-        setupTorSwitchListener()
-
-        // Handle action button
-        torActionButton?.setOnClickListener {
-            when (TorManager.state) {
-                TorManager.TorState.STOPPED, TorManager.TorState.ERROR -> {
-                    TorService.start(requireContext(), openInviZible = true)
-                }
-                TorManager.TorState.CONNECTED -> {
-                    TorService.stop(requireContext())
-                }
-                TorManager.TorState.STARTING -> {
-                    // Do nothing while starting
-                }
-                TorManager.TorState.INVIZIBLE_NOT_INSTALLED -> {
-                    TorManager.openInviZibleInstallPage(requireContext())
-                }
-            }
-        }
-
-        // Setup Force Tor switches
-        setupForceTorSwitches()
-    }
-
-    private fun setupTorSwitchListener() {
-        // Handle switch toggle
-        embeddedTorSwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setEmbeddedTorEnabled(requireContext(), isChecked)
-            updateTorContainerVisibility(isChecked)
-
-            if (isChecked) {
-                // MUTUAL EXCLUSIVITY: Disable Custom Proxy when Tor is enabled
-                // This prevents privacy leaks from having both configured but unclear routing
-                PreferencesHelper.setCustomProxyEnabled(requireContext(), false)
-                enableCustomProxySwitch?.isChecked = false
-
-                // Clear custom proxy settings
-                PreferencesHelper.setCustomProxyHost(requireContext(), "")
-                PreferencesHelper.setCustomProxyPort(requireContext(), 8080)
-                PreferencesHelper.setCustomProxyProtocol(requireContext(), "HTTP")
-                PreferencesHelper.setCustomProxyUsername(requireContext(), "")
-                PreferencesHelper.setCustomProxyPassword(requireContext(), "")
-                PreferencesHelper.setCustomProxyAuthType(requireContext(), ProxyAuthType.NONE.name)
-                PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), 30)
-
-                // Disable Force Custom Proxy switches
-                PreferencesHelper.setForceCustomProxy(requireContext(), false)
-                PreferencesHelper.setForceCustomProxyExceptTorI2P(requireContext(), false)
-                forceCustomProxySwitch?.isChecked = false
-                forceCustomProxyExceptTorI2pSwitch?.isChecked = false
-
-                // Update custom proxy container visibility
-                updateCustomProxyContainerVisibility(false)
-
-                // Update custom proxy status view
-                updateCustomProxyStatusView()
-
-                // Initialize TorManager first to set up status detection
-                TorManager.initialize(requireContext())
-                // Auto-start Tor when enabled
-                if (PreferencesHelper.isAutoStartTorEnabled(requireContext())) {
-                    // isPressed: only a tap may open InviZible, not a restored switch state
-                    TorService.start(requireContext(), openInviZible = switch.isPressed)
-                }
-            } else {
-                // Stop Tor when disabled
-                TorService.stop(requireContext())
-
-                // IMPORTANT: Reset Force Tor preferences when Tor integration is disabled
-                // This prevents the app from thinking Tor is required when it's not available
-                PreferencesHelper.setForceTorAll(requireContext(), false)
-                PreferencesHelper.setForceTorExceptI2P(requireContext(), false)
-                forceTorAllSwitch?.isChecked = false
-                forceTorExceptI2pSwitch?.isChecked = false
-            }
-        }
-    }
-
-    private fun setupForceTorSwitches() {
-        // Flag to prevent warnings during initialization
-        var isInitializing = true
-
-        // Force Tor All switch handler - set BEFORE initializing state
-        forceTorAllSwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setForceTorAll(requireContext(), isChecked)
-
-            // Update the other switches to maintain mutual exclusivity
-            if (isChecked) {
-                forceTorExceptI2pSwitch?.isChecked = false
-                forceCustomProxySwitch?.isChecked = false
-            }
-            onForceTorChanged()
-
-            // SECURITY: Stop any currently playing stream when proxy settings change
-            // The stream was routed using the OLD settings and must be stopped immediately
-            // to prevent privacy leaks (e.g., I2P stream continuing when user forces Tor)
-            if (!isInitializing) {
-                stopCurrentStream()
-            }
-
-            // Show warning if enabling and Tor is not connected
-            // Skip warning during initialization to prevent flickering when Material You is toggled
-            // Note: This is a privacy/security warning - always show regardless of toast setting
-            if (isChecked && !TorManager.isConnected() && !isInitializing) {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.warning_tor_not_connected),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-
-        // Force Tor Except I2P switch handler - set BEFORE initializing state
-        forceTorExceptI2pSwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setForceTorExceptI2P(requireContext(), isChecked)
-
-            // Update the other switches to maintain mutual exclusivity
-            if (isChecked) {
-                forceTorAllSwitch?.isChecked = false
-                forceCustomProxySwitch?.isChecked = false
-            }
-            onForceTorChanged()
-
-            // SECURITY: Stop any currently playing stream when proxy settings change
-            // The stream was routed using the OLD settings and must be stopped immediately
-            // to prevent privacy leaks (e.g., clearnet stream continuing when user forces Tor)
-            if (!isInitializing) {
-                stopCurrentStream()
-            }
-
-            // Show warning if enabling and Tor is not connected
-            // Skip warning during initialization to prevent flickering when Material You is toggled
-            // Note: This is a privacy/security warning - always show regardless of toast setting
-            if (isChecked && !TorManager.isConnected() && !isInitializing) {
-                Toast.makeText(
-                    requireContext(),
-                    getString(R.string.warning_tor_not_connected_except_i2p),
-                    Toast.LENGTH_LONG
-                ).show()
-            }
-        }
-
-        // Initialize switch states from preferences AFTER setting up listeners
-        forceTorAllSwitch?.isChecked = PreferencesHelper.isForceTorAll(requireContext())
-        forceTorExceptI2pSwitch?.isChecked = PreferencesHelper.isForceTorExceptI2P(requireContext())
-
-        // Update container visibility based on main Tor switch
-        updateForceTorContainersVisibility(embeddedTorSwitch?.isChecked == true)
-
-        // Mark initialization as complete to enable warnings for user interactions
-        isInitializing = false
-    }
-
-    /** Also when a mode goes off: the toolbar and the Tor card explain the blocking. */
-    private fun onForceTorChanged() {
-        updateForceTorContainersVisibility(embeddedTorSwitch?.isChecked == true)
-        updateTorStatusUI(TorManager.state)
-        androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-            .sendBroadcast(Intent(MainActivity.BROADCAST_PROXY_MODE_CHANGED))
-    }
-
-    /**
-     * Stops the current stream when proxy routing settings change.
-     * This is CRITICAL for privacy/security: when the user changes how traffic is routed,
-     * any existing stream is using the OLD routing settings and must be stopped immediately.
-     *
-     * Example privacy leak prevented:
-     * - User is playing an I2P radio with "Force Tor Except I2P" (going through I2P proxy)
-     * - User switches to "Force Tor All" (should go through Tor SOCKS)
-     * - Without stopping, the I2P stream keeps playing through I2P proxy, violating user's intent
-     */
-    private fun stopCurrentStream() {
-        val stopIntent = Intent(requireContext(), RadioService::class.java).apply {
-            action = RadioService.ACTION_STOP
-        }
-        requireContext().startService(stopIntent)
-        android.util.Log.d("SettingsFragment", "Stopped current stream due to proxy routing settings change")
-    }
-
-    private fun updateForceTorContainersVisibility(show: Boolean) {
-        // Also while a mode is on without the integration: everything is blocked then,
-        // and these switches are the only way out.
-        val visible = show || PreferencesHelper.isForceTorActive(requireContext())
-        forceTorAllContainer?.visibility = if (visible) View.VISIBLE else View.GONE
-        forceTorExceptI2pContainer?.visibility = if (visible) View.VISIBLE else View.GONE
-    }
-
-    private fun updateTorContainerVisibility(show: Boolean) {
-        torStatusContainer?.visibility = if (show) View.VISIBLE else View.GONE
-        // Also update Force Tor containers visibility
-        updateForceTorContainersVisibility(show)
-    }
-
-    private fun updateCustomProxyContainerVisibility(show: Boolean) {
-        customProxyConfigContainer?.visibility = if (show) View.VISIBLE else View.GONE
-    }
-
-    private fun updateTorStatusUI(state: TorManager.TorState) {
-        // Check if force Tor mode is enabled - if so, we should show connected state
-        // even during transient disconnections to prevent UI glitches
-        val isForceTorEnabled = PreferencesHelper.isForceTorAll(requireContext()) ||
-                                PreferencesHelper.isForceTorExceptI2P(requireContext())
-
-        // Grey out the action button during force mode - users shouldn't be able to stop Tor manually
-        // Keep it visible but disabled to provide better UX feedback
-        torActionButton?.apply {
-            isEnabled = !isForceTorEnabled
-            alpha = if (isForceTorEnabled) 0.5f else 1.0f
-        }
-
-        when (state) {
-            TorManager.TorState.STOPPED -> {
-                // If force Tor is enabled and we have a proxy port, assume connected
-                if (isForceTorEnabled && TorManager.isConnected()) {
-                    showConnectedStateForForceTor()
-                } else if (isForceTorEnabled) {
-                    // Force Tor is enabled but not connected - show warning
-                    showForceTorWarning()
-                } else {
-                    torStatusIcon?.setImageResource(R.drawable.ic_tor_off)
-                    torStatusText?.text = getString(R.string.settings_tor_disconnected_status)
-                    torStatusDetail?.text = getString(R.string.settings_tor_not_running_detail)
-                    torActionButton?.text = getString(R.string.button_start_tor)
-                    torActionButton?.isEnabled = true
-                }
-            }
-            TorManager.TorState.STARTING -> {
-                torStatusIcon?.setImageResource(R.drawable.ic_tor_connecting)
-                torStatusText?.text = getString(R.string.settings_tor_connecting_status)
-                torStatusDetail?.text = getString(R.string.settings_tor_establishing_connection)
-                torActionButton?.text = getString(R.string.button_starting)
-                torActionButton?.isEnabled = false
-            }
-            TorManager.TorState.CONNECTED -> {
-                torStatusIcon?.setImageResource(R.drawable.ic_tor_on)
-                torStatusText?.text = getString(R.string.settings_tor_connected_status)
-                torStatusDetail?.text = getString(R.string.settings_tor_socks_port, TorManager.socksPort)
-                torActionButton?.text = getString(R.string.button_stop_tor)
-                // Don't override isEnabled here - it's already set based on force mode at line 887
-            }
-            TorManager.TorState.ERROR -> {
-                // If force Tor is enabled, show a more severe warning
-                if (isForceTorEnabled) {
-                    showForceTorWarning()
-                } else {
-                    torStatusIcon?.setImageResource(R.drawable.ic_tor_off)
-                    torStatusText?.text = getString(R.string.settings_tor_connection_failed)
-                    torStatusDetail?.text = TorManager.errorMessage ?: getString(R.string.error_unknown)
-                    torActionButton?.text = getString(R.string.button_retry)
-                    torActionButton?.isEnabled = true
-                }
-            }
-            TorManager.TorState.INVIZIBLE_NOT_INSTALLED -> {
-                // If force Tor is enabled but InviZible Pro says not installed, check if proxy is accessible
-                // This prevents UI glitches during activity recreation
-                if (isForceTorEnabled && TorManager.isConnected()) {
-                    showConnectedStateForForceTor()
-                } else if (isForceTorEnabled) {
-                    showForceTorWarning()
-                } else {
-                    torStatusIcon?.setImageResource(R.drawable.ic_tor_off)
-                    torStatusText?.text = getString(R.string.settings_tor_invizible_required_status)
-                    torStatusDetail?.text = getString(R.string.settings_tor_install_invizible_message)
-                    torActionButton?.text = getString(R.string.button_install_invizible_caps)
-                    torActionButton?.isEnabled = true
-                }
-            }
-        }
-    }
-
-    private fun showConnectedStateForForceTor() {
-        torStatusIcon?.setImageResource(R.drawable.ic_tor_on)
-        torStatusText?.text = getString(R.string.settings_tor_connected_status)
-        torStatusDetail?.text = getString(R.string.settings_tor_socks_port, TorManager.socksPort)
-        torActionButton?.text = getString(R.string.button_stop_tor)
-        // Keep button disabled and greyed out in force mode (handled by updateTorStatusUI)
-        torActionButton?.isEnabled = false
-        torActionButton?.alpha = 0.5f
-    }
-
-    private fun showForceTorWarning() {
-        torStatusIcon?.setImageResource(R.drawable.ic_tor_error)
-        torStatusText?.text = getString(R.string.settings_tor_force_warning)
-        torStatusDetail?.text = getString(R.string.settings_tor_force_warning_detail)
-        torActionButton?.text = getString(R.string.button_retry)
-        // Keep button disabled and greyed out in force mode (handled by updateTorStatusUI)
-        torActionButton?.isEnabled = false
-        torActionButton?.alpha = 0.5f
     }
 
     private fun updateRecordingDirectoryDisplay() {
@@ -1515,544 +995,6 @@ class SettingsFragment : Fragment(), Place {
             .show()
     }
 
-    private fun setupCustomProxyControls() {
-        // Initialize Enable Custom Proxy switch state
-        val customProxyEnabled = PreferencesHelper.isCustomProxyEnabled(requireContext())
-        enableCustomProxySwitch?.isChecked = customProxyEnabled
-
-        // Show/hide config container based on switch state
-        updateCustomProxyContainerVisibility(customProxyEnabled)
-
-        // Handle Enable Custom Proxy switch toggle
-        enableCustomProxySwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setCustomProxyEnabled(requireContext(), isChecked)
-            updateCustomProxyContainerVisibility(isChecked)
-
-            if (isChecked) {
-                // MUTUAL EXCLUSIVITY: Disable Tor when Custom Proxy is enabled
-                PreferencesHelper.setEmbeddedTorEnabled(requireContext(), false)
-                embeddedTorSwitch?.isChecked = false
-
-                // Stop Tor service
-                TorService.stop(requireContext())
-
-                // Disable Force Tor switches
-                PreferencesHelper.setForceTorAll(requireContext(), false)
-                PreferencesHelper.setForceTorExceptI2P(requireContext(), false)
-                forceTorAllSwitch?.isChecked = false
-                forceTorExceptI2pSwitch?.isChecked = false
-
-                // Update Tor container visibility
-                updateTorContainerVisibility(false)
-            } else {
-                // When disabled, also disable Force Custom Proxy settings
-                PreferencesHelper.setForceCustomProxy(requireContext(), false)
-                PreferencesHelper.setForceCustomProxyExceptTorI2P(requireContext(), false)
-                forceCustomProxySwitch?.isChecked = false
-                forceCustomProxyExceptTorI2pSwitch?.isChecked = false
-            }
-
-            // Broadcast proxy mode change to update MainActivity UI
-            val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-            androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                .sendBroadcast(broadcastIntent)
-
-            // Update status view
-            updateCustomProxyStatusView()
-        }
-
-        // Configure Proxy button
-        configureProxyButton?.setOnClickListener {
-            showConfigureProxyDialog()
-        }
-
-        // Update custom proxy status view
-        updateCustomProxyStatusView()
-
-        // Force Custom Proxy switch
-        val forceCustomProxyEnabled = PreferencesHelper.isForceCustomProxy(requireContext())
-        forceCustomProxySwitch?.isChecked = forceCustomProxyEnabled
-
-        forceCustomProxySwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setForceCustomProxy(requireContext(), isChecked)
-
-            // Update Force Tor switches and other force proxy switches to maintain mutual exclusivity
-            if (isChecked) {
-                forceTorAllSwitch?.isChecked = false
-                forceTorExceptI2pSwitch?.isChecked = false
-                forceCustomProxyExceptTorI2pSwitch?.isChecked = false
-            }
-
-            // Broadcast proxy mode change to update MainActivity UI
-            val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-            androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                .sendBroadcast(broadcastIntent)
-
-            // Update status view
-            updateCustomProxyStatusView()
-
-            // Stop current stream when proxy settings change
-            stopCurrentStream()
-
-            // Show warning if enabling and custom proxy is not configured
-            // Note: This is a privacy/security warning - always show regardless of toast setting
-            if (isChecked) {
-                val host = PreferencesHelper.getCustomProxyHost(requireContext())
-                if (host.isEmpty()) {
-                    Toast.makeText(
-                        requireContext(),
-                        "⚠️ Custom proxy not configured! Configure proxy first.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-
-        // Force Custom Proxy Except Tor/I2P switch
-        val forceCustomProxyExceptEnabled = PreferencesHelper.isForceCustomProxyExceptTorI2P(requireContext())
-        forceCustomProxyExceptTorI2pSwitch?.isChecked = forceCustomProxyExceptEnabled
-
-        forceCustomProxyExceptTorI2pSwitch?.setOnCheckedChangeListener { switch, isChecked ->
-            // Animate the switch
-            switch.animate()
-                .scaleX(1.1f)
-                .scaleY(1.1f)
-                .setDuration(100)
-                .setInterpolator(OvershootInterpolator(2f))
-                .withEndAction {
-                    switch.animate()
-                        .scaleX(1f)
-                        .scaleY(1f)
-                        .setDuration(150)
-                        .setInterpolator(OvershootInterpolator(1.5f))
-                        .start()
-                }
-                .start()
-
-            PreferencesHelper.setForceCustomProxyExceptTorI2P(requireContext(), isChecked)
-
-            // Update Force Tor switches and other force proxy switches to maintain mutual exclusivity
-            if (isChecked) {
-                forceTorAllSwitch?.isChecked = false
-                forceTorExceptI2pSwitch?.isChecked = false
-                forceCustomProxySwitch?.isChecked = false
-            }
-
-            // Broadcast proxy mode change to update MainActivity UI
-            val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-            androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                .sendBroadcast(broadcastIntent)
-
-            // Update status view
-            updateCustomProxyStatusView()
-
-            // Stop current stream when proxy settings change
-            stopCurrentStream()
-
-            // Show warning if enabling and custom proxy is not configured
-            // Note: This is a privacy/security warning - always show regardless of toast setting
-            if (isChecked) {
-                val host = PreferencesHelper.getCustomProxyHost(requireContext())
-                if (host.isEmpty()) {
-                    Toast.makeText(
-                        requireContext(),
-                        "⚠️ Custom proxy not configured! Configure proxy first.",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-            }
-        }
-    }
-
-    private fun updateCustomProxyStatusView() {
-        val isForceCustomProxy = PreferencesHelper.isForceCustomProxy(requireContext()) ||
-                                 PreferencesHelper.isForceCustomProxyExceptTorI2P(requireContext())
-        val proxyHost = PreferencesHelper.getCustomProxyHost(requireContext())
-        val protocol = PreferencesHelper.getCustomProxyProtocol(requireContext())
-        val port = PreferencesHelper.getCustomProxyPort(requireContext())
-        customProxyStatusViewSettings?.updateStateFromConfig(isForceCustomProxy, proxyHost, protocol, port)
-    }
-
-    private fun setupBandwidthDisplay() {
-        updateBandwidthDisplay()
-
-        resetBandwidthButton?.setOnClickListener {
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.dialog_reset_session_bandwidth))
-                .setMessage(getString(R.string.reset_bandwidth_message))
-                .setPositiveButton(getString(R.string.button_reset)) { _, _ ->
-                    PreferencesHelper.resetSessionBandwidthUsage(requireContext())
-                    updateBandwidthDisplay()
-                    if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                        Toast.makeText(requireContext(), getString(R.string.toast_session_bandwidth_reset), Toast.LENGTH_SHORT).show()
-                    }
-                }
-                .setNegativeButton(getString(R.string.button_cancel), null)
-                .show()
-        }
-    }
-
-    private fun updateBandwidthDisplay() {
-        val total = PreferencesHelper.getTotalBandwidthUsage(requireContext())
-        val session = PreferencesHelper.getSessionBandwidthUsage(requireContext())
-
-        bandwidthTotalText?.text = PreferencesHelper.formatBandwidth(total)
-        bandwidthSessionText?.text = PreferencesHelper.formatBandwidth(session)
-    }
-
-    private fun showConfigureProxyDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-
-        val hostInput = dialogView.findViewById<TextInputEditText>(R.id.proxyHostInput)
-        val portInput = dialogView.findViewById<TextInputEditText>(R.id.proxyPortInput)
-        val protocolInput = dialogView.findViewById<AutoCompleteTextView>(R.id.proxyProtocolInput)
-        val usernameInput = dialogView.findViewById<TextInputEditText>(R.id.proxyUsernameInput)
-        val passwordInput = dialogView.findViewById<TextInputEditText>(R.id.proxyPasswordInput)
-        val authTypeInput = dialogView.findViewById<AutoCompleteTextView>(R.id.proxyAuthTypeInput)
-        val timeoutInput = dialogView.findViewById<TextInputEditText>(R.id.proxyTimeoutInput)
-        val testButton = dialogView.findViewById<MaterialButton>(R.id.testConnectionButton)
-        val testResultText = dialogView.findViewById<TextView>(R.id.testResultText)
-        val socks4DnsWarning = dialogView.findViewById<TextView>(R.id.socks4DnsWarning)
-
-        // Helper function to update SOCKS4 warning visibility
-        fun updateSocks4Warning(protocol: String) {
-            socks4DnsWarning.visibility = if (protocol.uppercase() == "SOCKS4") View.VISIBLE else View.GONE
-        }
-
-        // Set up dropdowns
-        val protocols = arrayOf(
-            getString(R.string.default_protocol_http),
-            getString(R.string.default_protocol_https),
-            getString(R.string.default_protocol_socks4),
-            getString(R.string.default_protocol_socks5)
-        )
-        val protocolAdapter = ArrayAdapter(requireContext(), R.layout.item_dropdown_text, protocols)
-        protocolInput.setAdapter(protocolAdapter)
-
-        // In the order of ProxyAuthType
-        val authTypes = arrayOf(
-            getString(R.string.default_proxy_none),
-            getString(R.string.default_auth_basic),
-            getString(R.string.default_auth_digest)
-        )
-        val authTypeAdapter = ArrayAdapter(requireContext(), R.layout.item_dropdown_text, authTypes)
-        authTypeInput.setAdapter(authTypeAdapter)
-
-        // Load current settings
-        hostInput.setText(PreferencesHelper.getCustomProxyHost(requireContext()))
-        portInput.setText(PreferencesHelper.getCustomProxyPort(requireContext()).toString())
-        protocolInput.setText(PreferencesHelper.getCustomProxyProtocol(requireContext()), false)
-        usernameInput.setText(PreferencesHelper.getCustomProxyUsername(requireContext()))
-        passwordInput.setText(PreferencesHelper.getCustomProxyPassword(requireContext()))
-        val savedAuthType = ProxyAuthType.fromString(PreferencesHelper.getCustomProxyAuthType(requireContext()))
-        authTypeInput.setText(authTypes[savedAuthType.ordinal], false)
-        timeoutInput.setText(PreferencesHelper.getCustomProxyConnectionTimeout(requireContext()).toString())
-
-        // Show SOCKS4 warning if currently selected
-        updateSocks4Warning(PreferencesHelper.getCustomProxyProtocol(requireContext()))
-
-        // Update SOCKS4 warning when protocol changes
-        protocolInput.setOnItemClickListener { _, _, position, _ ->
-            val selectedProtocol = protocols[position]
-            updateSocks4Warning(selectedProtocol)
-        }
-
-        // Test Connection button
-        testButton.setOnClickListener {
-            val host = hostInput.text?.toString() ?: ""
-            val port = portInput.text?.toString()?.toIntOrNull() ?: 8080
-            val protocol = protocolInput.text?.toString()?.uppercase() ?: "HTTP"
-            val username = usernameInput.text?.toString() ?: ""
-            val password = passwordInput.text?.toString() ?: ""
-            val authType = ProxyAuthType.fromString(authTypeInput.text?.toString()).name
-
-            if (host.isEmpty()) {
-                testResultText.text = getString(R.string.validation_enter_proxy_host)
-                testResultText.setTextColor(resources.getColor(android.R.color.holo_red_dark, null))
-                testResultText.visibility = View.VISIBLE
-                return@setOnClickListener
-            }
-
-            testResultText.text = getString(R.string.testing_connection)
-            testResultText.setTextColor(resources.getColor(android.R.color.holo_orange_dark, null))
-            testResultText.visibility = View.VISIBLE
-            testButton.isEnabled = false
-
-            // Test proxy connection in background
-            lifecycleScope.launch(Dispatchers.IO) {
-                val result = testProxyConnection(host, port, protocol, username, password, authType)
-                withContext(Dispatchers.Main) {
-                    testButton.isEnabled = true
-                    testResultText.text = result.message
-                    testResultText.setTextColor(
-                        resources.getColor(
-                            if (result.success) android.R.color.holo_green_dark
-                            else android.R.color.holo_red_dark,
-                            null
-                        )
-                    )
-                    testResultText.visibility = View.VISIBLE
-                }
-            }
-        }
-
-        MaterialAlertDialogBuilder(requireContext())
-            .setTitle(getString(R.string.dialog_configure_global_proxy))
-            .setView(dialogView)
-            .setPositiveButton(getString(R.string.button_save)) { _, _ ->
-                val host = hostInput.text?.toString() ?: ""
-                val port = portInput.text?.toString()?.toIntOrNull() ?: 8080
-                val protocol = protocolInput.text?.toString() ?: "HTTP"
-                val username = usernameInput.text?.toString() ?: ""
-                val password = passwordInput.text?.toString() ?: ""
-                val authType = ProxyAuthType.fromString(authTypeInput.text?.toString()).name
-                val timeout = timeoutInput.text?.toString()?.toIntOrNull() ?: 30
-
-                PreferencesHelper.setCustomProxyHost(requireContext(), host)
-                PreferencesHelper.setCustomProxyPort(requireContext(), port)
-                PreferencesHelper.setCustomProxyProtocol(requireContext(), protocol)
-                PreferencesHelper.setCustomProxyUsername(requireContext(), username)
-                PreferencesHelper.setCustomProxyPassword(requireContext(), password)
-                PreferencesHelper.setCustomProxyAuthType(requireContext(), authType)
-                PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), timeout)
-
-                // MUTUAL EXCLUSIVITY: Disable Tor when Custom Proxy is configured
-                // This prevents privacy leaks from having both configured but unclear routing
-                if (host.isNotEmpty()) {
-                    // Enable custom proxy
-                    PreferencesHelper.setCustomProxyEnabled(requireContext(), true)
-                    enableCustomProxySwitch?.isChecked = true
-                    updateCustomProxyContainerVisibility(true)
-
-                    // Disable Tor integration
-                    PreferencesHelper.setEmbeddedTorEnabled(requireContext(), false)
-                    embeddedTorSwitch?.isChecked = false
-
-                    // Stop Tor service
-                    TorService.stop(requireContext())
-
-                    // Disable Force Tor switches
-                    PreferencesHelper.setForceTorAll(requireContext(), false)
-                    PreferencesHelper.setForceTorExceptI2P(requireContext(), false)
-                    forceTorAllSwitch?.isChecked = false
-                    forceTorExceptI2pSwitch?.isChecked = false
-
-                    // Update Tor container visibility
-                    updateTorContainerVisibility(false)
-                }
-
-                // Broadcast proxy mode change to update MainActivity UI
-                val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                    .sendBroadcast(broadcastIntent)
-
-                // Update status view in settings
-                updateCustomProxyStatusView()
-
-                if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                    Toast.makeText(requireContext(), getString(R.string.toast_custom_proxy_saved), Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNeutralButton(getString(R.string.button_clear)) { _, _ ->
-                // Disable custom proxy
-                PreferencesHelper.setCustomProxyEnabled(requireContext(), false)
-                enableCustomProxySwitch?.isChecked = false
-                updateCustomProxyContainerVisibility(false)
-
-                // Clear all proxy settings
-                PreferencesHelper.setCustomProxyHost(requireContext(), "")
-                PreferencesHelper.setCustomProxyPort(requireContext(), 8080)
-                PreferencesHelper.setCustomProxyProtocol(requireContext(), "HTTP")
-                PreferencesHelper.setCustomProxyUsername(requireContext(), "")
-                PreferencesHelper.setCustomProxyPassword(requireContext(), "")
-                PreferencesHelper.setCustomProxyAuthType(requireContext(), ProxyAuthType.NONE.name)
-                PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), 30)
-
-                // Disable Force Custom Proxy switches
-                PreferencesHelper.setForceCustomProxy(requireContext(), false)
-                PreferencesHelper.setForceCustomProxyExceptTorI2P(requireContext(), false)
-                forceCustomProxySwitch?.isChecked = false
-                forceCustomProxyExceptTorI2pSwitch?.isChecked = false
-
-                // Broadcast proxy mode change to update MainActivity UI
-                val broadcastIntent = Intent(com.opensource.i2pradio.MainActivity.BROADCAST_PROXY_MODE_CHANGED)
-                androidx.localbroadcastmanager.content.LocalBroadcastManager.getInstance(requireContext())
-                    .sendBroadcast(broadcastIntent)
-
-                // Update status view in settings
-                updateCustomProxyStatusView()
-
-                if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                    Toast.makeText(requireContext(), getString(R.string.toast_custom_proxy_cleared), Toast.LENGTH_SHORT).show()
-                }
-            }
-            .setNegativeButton(getString(R.string.button_cancel), null)
-            .show()
-    }
-
-    private suspend fun testProxyConnection(
-        host: String,
-        port: Int,
-        protocol: String,
-        username: String,
-        password: String,
-        authType: String
-    ): TestResult {
-        android.util.Log.d("ProxyTest", "===== PROXY CONNECTION TEST START =====")
-        android.util.Log.d("ProxyTest", "Proxy: $protocol://$host:$port")
-          //redact usernames in logs
-        android.util.Log.d("ProxyTest", "Auth: ${if (username.isNotEmpty()) "enabled (user: [REDACTED], type: $authType)" else "disabled"}")
-
-
-        return try {
-            // The same proxy, DNS and login code as real requests, so the test means something
-            val route = StreamRoute.Proxied(
-                ProxyType.CUSTOM,
-                ProxySettings(host, port, protocol, username, password, authType),
-                SettingsSource.GLOBAL
-            )
-            val clientBuilder = StreamHttpClient.apply(okhttp3.OkHttpClient.Builder(), route)
-                .connectTimeout(10, TimeUnit.SECONDS)
-                .readTimeout(10, TimeUnit.SECONDS)
-                .writeTimeout(10, TimeUnit.SECONDS)
-                .addInterceptor { chain ->
-                    val request = chain.request()
-                    android.util.Log.d("ProxyTest", "REQUEST: ${request.method} ${request.url}")
-                    try {
-                        val response = chain.proceed(request)
-                        android.util.Log.d("ProxyTest", "RESPONSE: ${response.code} ${response.message}")
-                        android.util.Log.d("ProxyTest", "Response headers: ${response.headers}")
-                        response
-                    } catch (e: Exception) {
-                        android.util.Log.e("ProxyTest", "Interceptor error: ${e.javaClass.simpleName}: ${e.message}")
-                        throw e
-                    }
-                }
-
-            val client = clientBuilder.build()
-
-            // Test with a simple, reliable endpoint that works well with proxies
-            // Using example.com which is designed to be accessible from anywhere
-            val testUrl = "http://example.com/"
-            android.util.Log.d("ProxyTest", "Testing connectivity to: $testUrl")
-
-            val request = okhttp3.Request.Builder()
-                .url(testUrl)
-                .get() // Use GET to ensure we get a response body
-                .build()
-
-            client.newCall(request).execute().use { response ->
-                val responseBody = response.body?.string()
-                android.util.Log.d("ProxyTest", "Response code: ${response.code}")
-                android.util.Log.d("ProxyTest", "Response body length: ${responseBody?.length ?: 0}")
-                android.util.Log.d("ProxyTest", "Response body preview: ${responseBody?.take(100)}")
-
-                when {
-                    response.isSuccessful -> {
-                        if (responseBody != null && responseBody.isNotEmpty()) {
-                            android.util.Log.d("ProxyTest", "✓ SUCCESS: Proxy is working correctly!")
-                            TestResult(true, "✓ Proxy working! (HTTP ${response.code}, ${responseBody.length} bytes received)")
-                        } else {
-                            android.util.Log.w("ProxyTest", "⚠ WARNING: Got HTTP ${response.code} but empty body")
-                            TestResult(true, "⚠ Proxy responds but returns empty content (HTTP ${response.code})")
-                        }
-                    }
-                    response.code == 407 -> {
-                        android.util.Log.e("ProxyTest", "❌ Proxy authentication required (407)")
-                        TestResult(false, "❌ Proxy auth required - check username/password")
-                    }
-                    response.code == 403 -> {
-                        android.util.Log.e("ProxyTest", "❌ Proxy forbidden (403)")
-                        TestResult(false, "❌ Proxy blocked request (HTTP 403) - proxy may block this domain")
-                    }
-                    else -> {
-                        android.util.Log.e("ProxyTest", "❌ Unexpected response: ${response.code}")
-                        TestResult(false, "❌ Proxy responded with error: HTTP ${response.code}")
-                    }
-                }
-            }
-        } catch (e: java.net.UnknownHostException) {
-            android.util.Log.e("ProxyTest", "❌ Unknown host error", e)
-            TestResult(false, "❌ Cannot resolve proxy host '$host' - check hostname")
-        } catch (e: java.net.SocketTimeoutException) {
-            android.util.Log.e("ProxyTest", "❌ Connection timeout", e)
-            TestResult(false, "❌ Connection timeout - proxy not responding on $host:$port")
-        } catch (e: java.net.ConnectException) {
-            android.util.Log.e("ProxyTest", "❌ Connection refused", e)
-            TestResult(false, "❌ Connection refused - proxy not running or wrong port ($port)")
-        } catch (e: javax.net.ssl.SSLException) {
-            android.util.Log.e("ProxyTest", "❌ SSL/TLS error", e)
-            TestResult(false, "❌ SSL error: ${e.message?.take(50)}")
-        } catch (e: java.io.IOException) {
-            android.util.Log.e("ProxyTest", "❌ Network IO error", e)
-            TestResult(false, "❌ Network error: ${e.message?.take(60)}")
-        } catch (e: Exception) {
-            android.util.Log.e("ProxyTest", "❌ Unexpected error", e)
-            TestResult(false, "❌ Error: ${e.javaClass.simpleName}: ${e.message?.take(50)}")
-        } finally {
-            android.util.Log.d("ProxyTest", "===== PROXY CONNECTION TEST END =====")
-        }
-    }
-
-    private data class TestResult(val success: Boolean, val message: String)
-
-    /**
-     * Helper function to determine if a station is a clearnet station
-     * (not I2P or Tor). This checks both the proxy type and the stream URL.
-     *
-     * CRITICAL: URL is checked FIRST as it is the ground truth - a .onion or .i2p
-     * domain is ALWAYS Tor/I2P regardless of proxy configuration.
-     */
-    private fun isClearnetStation(station: RadioStation): Boolean {
-        val streamUrl = station.streamUrl.lowercase()
-
-        // Check URL FIRST - this is ground truth
-        // A .onion or .i2p URL is ALWAYS Tor/I2P, regardless of proxy settings
-        if (streamUrl.contains(".onion") || streamUrl.contains(".i2p")) {
-            return false
-        }
-
-        // Then check proxy type as a secondary indicator
-        val proxyType = ProxyType.fromString(station.proxyType)
-        if (proxyType == ProxyType.I2P || proxyType == ProxyType.TOR) {
-            return false
-        }
-
-        return true
-    }
-
     /**
      * Setup authentication controls (app lock, biometric, password)
      */
@@ -2181,8 +1123,8 @@ class SettingsFragment : Fragment(), Place {
      * Show dialog to set password for the first time
      */
     private fun showSetPasswordDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_password, null)
+        val container = dialogView.findViewById<View>(R.id.passwordContainer)
 
         // Create password input fields
         val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
@@ -2282,8 +1224,8 @@ class SettingsFragment : Fragment(), Place {
      * Show dialog to change existing password
      */
     private fun showChangePasswordDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_password, null)
+        val container = dialogView.findViewById<View>(R.id.passwordContainer)
 
         // Create password input fields
         val currentLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
@@ -2694,17 +1636,22 @@ class SettingsFragment : Fragment(), Place {
      * If the activity's intent names a settings section — from the AA
      * first-connect notification posted by
      * [com.opensource.i2pradio.auto.DeutsiaMediaLibraryService], or from
-     * [MainActivity] — scroll it into view and consume the extra so we don't
+     * [MainActivity] — open its page or scroll it into view, and consume the extra so we don't
      * scroll again on the next config change or fragment recreation.
      */
     fun scrollToRequestedSection() {
         val activity = activity ?: return
         val intent = activity.intent ?: return
         val section = intent.getStringExtra(MainActivity.EXTRA_SETTINGS_SECTION) ?: return
+        // Only once, not again after a rotation.
+        intent.removeExtra(MainActivity.EXTRA_SETTINGS_SECTION)
+        when (section) {
+            MainActivity.SETTINGS_SECTION_TOR -> connections.openRules()
+            MainActivity.SETTINGS_SECTION_PROXY -> connections.openProxy()
+            else -> connections.leave()
+        }
         val card = when (section) {
             MainActivity.SETTINGS_SECTION_ANDROID_AUTO -> integrationsCard
-            MainActivity.SETTINGS_SECTION_TOR -> torCard
-            MainActivity.SETTINGS_SECTION_PROXY -> enableCustomProxySwitch?.parent as? View
             MainActivity.SETTINGS_SECTION_PRIVACY -> disableRadioBrowserApiSwitch?.parent as? View
             else -> null
         } ?: return
@@ -2715,8 +1662,6 @@ class SettingsFragment : Fragment(), Place {
             scrollView.offsetDescendantRectToMyCoords(card, place)
             scrollView.smoothScrollTo(0, place.top)
         }
-        // Consume the extra so we don't keep scrolling on rotation, etc.
-        intent.removeExtra(MainActivity.EXTRA_SETTINGS_SECTION)
     }
 
     /**
@@ -2738,8 +1683,8 @@ class SettingsFragment : Fragment(), Place {
      * Show password prompt for enabling database encryption
      */
     private fun showPasswordPromptForEncryption(switch: MaterialSwitch) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_password, null)
+        val container = dialogView.findViewById<View>(R.id.passwordContainer)
 
         // Create password input field
         val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
@@ -2824,8 +1769,8 @@ class SettingsFragment : Fragment(), Place {
      * Show password prompt for disabling database encryption
      */
     private fun showPasswordPromptForDecryption(switch: MaterialSwitch) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_password, null)
+        val container = dialogView.findViewById<View>(R.id.passwordContainer)
 
         // Create password input field
         val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {

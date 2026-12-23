@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.recording
 
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.connection.Connections
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
@@ -209,15 +211,14 @@ class ScheduledRecordingTest {
         item(id) { it.phase == RunPhase.RECORDING }
         val integration = PreferencesHelper.isEmbeddedTorEnabled(context)
         try {
-            PreferencesHelper.setEmbeddedTorEnabled(context, true)
-            PreferencesHelper.setForceTorAll(context, true)
-            RecordingScheduler.refresh(context)
+            // As in the settings, which also has to tell the recordings.
+            InstrumentationRegistry.getInstrumentation().runOnMainSync { Connections.choose(context, AppRule.TOR) }
             waitFor { open.get() == 0 }
             item(id) { it.phase == RunPhase.WAITING_FOR_ROUTE }
             Thread.sleep(6000)
             assertEquals(1, connections.get())
         } finally {
-            PreferencesHelper.setForceTorAll(context, false)
+            PreferencesHelper.setForceFlags(context, ForceFlags())
             PreferencesHelper.setEmbeddedTorEnabled(context, integration)
         }
         RecordingScheduler.refresh(context)

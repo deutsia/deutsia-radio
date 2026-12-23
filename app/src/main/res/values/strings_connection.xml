@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <!-- How each station, search and logo is reached -->
+    <string name="conn_title">How the app connects</string>
+    <string name="conn_own_detail">Web stations connect directly and see your IP address</string>
+    <string name="conn_tor_detail">Searches and logos too. If Tor stops, everything stops.</string>
+    <string name="conn_tor_i2p">Tor, but I2P stations use I2P</string>
+    <string name="conn_tor_i2p_detail">If Tor stops, only I2P stations play</string>
+    <string name="conn_proxy_except_detail">.onion uses Tor, .i2p uses I2P</string>
+    <!-- Under the five rules -->
+    <string name="conn_stops">Changing this stops what is playing and recording.</string>
+    <string name="conn_tor_stops_all">Running. Stopping it stops all playback</string>
+    <string name="conn_tor_stops_except">Running. Stopping it stops everything but I2P stations</string>
+    <string name="conn_i2p_answers">Answers at %1$s</string>
+    <!-- Address and port -->
+    <string name="conn_i2p_what">I2P stations need an I2P app on this phone whose HTTP proxy listens at %1$s. This app cannot start it.</string>
+    <string name="conn_i2p_check">Check again</string>
+    <string name="conn_my_proxy">My proxy</string>
+    <string name="conn_data">Data used</string>
+    <!-- Two amounts, such as 84.0 MB -->
+    <string name="conn_data_detail">This session %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Not set up yet</string>
+    <!-- After "SOCKS5" and a comma -->
+    <string name="conn_not_tested">not tested yet</string>
+    <!-- After "SOCKS5" and a comma. A time -->
+    <string name="conn_worked">worked at %1$s</string>
+    <!-- After "SOCKS5" and a comma. A time -->
+    <string name="conn_failed">failed at %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">A proxy that only knows SOCKS4 will not work.</string>
+    <string name="conn_socks4">Your phone would have to look up each station itself, and your network would see what you listen to. The app asks for SOCKS5 instead, with this choice too.</string>
+    <string name="conn_https">HTTPS works like HTTP here: the connection to the proxy itself is not encrypted.</string>
+    <string name="conn_sign_in">Sign in</string>
+    <string name="conn_give_up">Give up after (seconds)</string>
+    <string name="conn_timeout_invalid">Enter 1 to 3600 seconds</string>
+    <!-- A button, and the line beside it -->
+    <string name="conn_test">Test</string>
+    <!-- A host -->
+    <string name="conn_test_detail">Contacts %1$s through the proxy</string>
+    <string name="conn_testing">Testing</string>
+    <!-- The name of the rule, such as route_all_tor -->
+    <string name="conn_test_not_now">Not possible with “%1$s”: the proxy would see your IP address</string>
+    <string name="conn_test_works">The proxy works</string>
+    <string name="conn_test_login">The proxy did not accept the login</string>
+    <!-- Such as "HTTP 503" -->
+    <string name="conn_test_refused">The proxy answered with an error: %1$s</string>
+    <string name="conn_test_silent">No connection through this proxy. Check its address, type and login.</string>
+    <string name="conn_saving">Saving does not switch the proxy on. That is a rule under “How the app connects”.</string>
+    <string name="conn_saving_used">This proxy is in use. Saving a change stops what is playing and recording.</string>
+    <string name="conn_clear">Clear these settings</string>
+    <string name="conn_clear_title">Clear the proxy settings?</string>
+    <string name="conn_clear_detail">The address and the login are deleted from the app.</string>
+    <!-- The name of the rule, such as route_all_proxy -->
+    <string name="conn_proxy_blocks">The rule “%1$s” is on and blocks until a proxy is set up.</string>
+    <!-- The name of the rule route_own -->
+    <string name="conn_closes_auto">Android Auto is off, because a rule under “How the app connects” is on. Android Auto plays over its own connection, which would go around that rule. Choose “%1$s” there to use it.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Your .i2p station cannot play this way</item>
+        <item quantity="other">Your %1$s .i2p stations cannot play this way</item>
+    </plurals>
+</resources>

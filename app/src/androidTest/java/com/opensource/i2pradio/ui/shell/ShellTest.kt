@@ -1,5 +1,9 @@
 package com.opensource.i2pradio.ui.shell
 
+import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.SemanticsProperties
+import com.opensource.i2pradio.net.ProxySettings
 import android.content.Intent
 import android.graphics.Bitmap
 import android.provider.MediaStore
@@ -13,7 +17,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeUp
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
@@ -104,9 +107,7 @@ class ShellTest : RealAppTest() {
         see(R.string.route_proxy_required)
         filledGreen("No proxy", false)
         FakeSocks(0, server.url.substringAfterLast(':').toInt()).use { proxy ->
-            PreferencesHelper.setCustomProxyProtocol(context, "SOCKS5")
-            PreferencesHelper.setCustomProxyPort(context, proxy.port)
-            PreferencesHelper.setCustomProxyHost(context, "127.0.0.1")
+            PreferencesHelper.setCustomProxy(context, ProxySettings("127.0.0.1", proxy.port, "SOCKS5"))
             see(R.string.route_all_proxy)
             play(far)
             assertTrue("radio.invalid" in proxy.asked)
@@ -222,51 +223,66 @@ class ShellTest : RealAppTest() {
         assertEquals(torOn, TorManager.isConnected())
     }
 
-    private fun torSwitch() = screenValue { it.findViewById<MaterialSwitch>(R.id.embeddedTorSwitch).isChecked }
+    /** The page about the connection is open, and shows Tor as it is. */
+    private fun thePageShowsTor(on: Boolean) {
+        onTab()
+        see(R.string.conn_title)
+        see(if (on) R.string.conn_tor_stops_all else R.string.sheet_tor_not_connected)
+        gone(if (on) R.string.sheet_tor_not_connected else R.string.conn_tor_stops_all)
+    }
+
+    private fun onTab() = wait("The settings") { screenValue { it.findViewById<View>(R.id.connectionPages)?.isShown == true } }
 
     @Test
     fun anOpenedSettingsPageFollowsTheSheetAndTouchesNothingWhenItComesBack() {
         torRuns()
         PreferencesHelper.setEmbeddedTorEnabled(context, true)
-        PreferencesHelper.setCustomProxyHost(context, "10.9.8.7")
-        PreferencesHelper.setCustomProxyPort(context, 1081)
+        PreferencesHelper.setCustomProxy(context, ProxySettings("10.9.8.7", 1081))
         rule(AppRule.TOR)
         see(R.string.route_all_tor)
-        go(R.string.tab_settings)
-        assertTrue(torSwitch())
+        link(MainActivity.TAB_SETTINGS, MainActivity.SETTINGS_SECTION_TOR)
+        thePageShowsTor(true)
 
-        // Stopped from another place, the page still has the old switch.
-        go(R.string.tab_radios)
+        // Stopped from another place, the page is still there.
+        link(MainActivity.TAB_LIBRARY)
         openSheet()
         tap(R.string.cd_stop)
         tap(R.string.sheet_stop_tor)
         wait("Tor stopped") { !TorManager.isConnected() }
         screen.recreate()
         theSettingsAreUntouched(torOn = false)
-        go(R.string.tab_settings)
-        assertFalse(torSwitch())
+        link(MainActivity.TAB_SETTINGS)
+        thePageShowsTor(false)
         theSettingsAreUntouched(torOn = false)
 
-        // The sheet is still open after the screen was made again.
-        go(R.string.tab_radios)
+        link(MainActivity.TAB_LIBRARY)
+        openBlockedSheet()
         rule.onNode(hasText(text(R.string.route_start_tor)) and hasAnyAncestorSheet()).performClick()
         wait("Tor again") { TorManager.isConnected() }
         // Without making the screen again.
-        go(R.string.tab_settings)
-        assertTrue(torSwitch())
+        link(MainActivity.TAB_SETTINGS)
+        thePageShowsTor(true)
         theSettingsAreUntouched(torOn = true)
 
-        go(R.string.tab_radios)
+        link(MainActivity.TAB_LIBRARY)
+        openSheet()
         tap(R.string.cd_stop)
         tap(R.string.sheet_stop_tor)
         wait("Tor stopped") { !TorManager.isConnected() }
-        go(R.string.tab_settings)
-        assertFalse(torSwitch())
-        go(R.string.tab_radios)
-        rule.onNode(hasText(text(R.string.route_start_tor)) and hasAnyAncestorSheet()).performClick()
+        link(MainActivity.TAB_SETTINGS)
+        thePageShowsTor(false)
+        // Started on the page itself, below the button of the strip.
+        rule.onAllNodes(hasText(text(R.string.route_start_tor)) and isButton()).onLast().performClick()
         wait("Tor again") { TorManager.isConnected() }
+        thePageShowsTor(true)
         screen.recreate()
+        thePageShowsTor(true)
         theSettingsAreUntouched(torOn = true)
+    }
+
+    private fun openBlockedSheet() {
+        screen.onActivity { it.openRoute() }
+        see(R.string.sheet_change)
     }
 
     @Test
@@ -384,10 +400,20 @@ class ShellTest : RealAppTest() {
         // Turning the screen keeps the player open and does not go to the place of the link again.
         screen.recreate()
         wait("The player again") { playerShown() }
-        for (section in listOf(MainActivity.SETTINGS_SECTION_TOR, MainActivity.SETTINGS_SECTION_ANDROID_AUTO, MainActivity.SETTINGS_SECTION_PROXY)) {
+        for ((section, title) in listOf(MainActivity.SETTINGS_SECTION_TOR to R.string.conn_title, MainActivity.SETTINGS_SECTION_PROXY to R.string.conn_my_proxy)) {
+            link(MainActivity.TAB_SETTINGS, section)
+            wait(section) { shown(hasText(text(title)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)) }
+            onTab()
+            assertFalse(playerShown())
+            // The list under the page can neither be seen nor read aloud.
+            assertFalse(screenValue { it.findViewById<View>(R.id.settingsScrollView).isShown })
+        }
+        // The page also closes for a link to a section of the list.
+        for (section in listOf(MainActivity.SETTINGS_SECTION_ANDROID_AUTO, MainActivity.SETTINGS_SECTION_PRIVACY)) {
             link(MainActivity.TAB_SETTINGS, section)
             onTab(R.string.tab_settings)
             assertFalse(playerShown())
+            assertFalse(screenValue { it.findViewById<View>(R.id.connectionPages).isShown })
             wait("$section, scrolled") { screenValue { it.findViewById<View>(R.id.settingsScrollView)?.scrollY ?: 0 } > 0 }
             screen.onActivity { it.findViewById<View>(R.id.settingsScrollView).scrollTo(0, 0) }
         }

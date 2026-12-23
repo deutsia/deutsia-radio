@@ -8,12 +8,15 @@ import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import org.json.JSONObject
+import java.util.Locale
 
 object PreferencesHelper {
     private const val PREFS_NAME = "DeutsiaRadioPrefs"
@@ -50,7 +53,6 @@ object PreferencesHelper {
     private const val KEY_APP_LANGUAGE = "app_language"
 
     // Custom proxy settings (global defaults)
-    private const val KEY_CUSTOM_PROXY_ENABLED = "custom_proxy_enabled"
     private const val KEY_CUSTOM_PROXY_HOST = "custom_proxy_host"
     private const val KEY_CUSTOM_PROXY_PORT = "custom_proxy_port"
     private const val KEY_CUSTOM_PROXY_PROTOCOL = "custom_proxy_protocol"
@@ -332,54 +334,43 @@ object PreferencesHelper {
     // Force Tor settings - bulletproof mode for maximum privacy
     // These are mutually exclusive: only one can be enabled at a time
 
-    /**
-     * Force ALL traffic through Tor - no exceptions, no leaks.
-     * When enabled, all network traffic goes through Tor SOCKS proxy.
-     * If Tor is not connected, network requests will FAIL (no fallback to clearnet).
-     */
-    fun setForceTorAll(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_TOR_ALL, enabled)
-            .apply()
-        // If enabling this, disable the other options (mutual exclusivity)
-        if (enabled) {
-            setForceTorExceptI2P(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY, false)
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
+    // Rule and proxy are more than one value each. Nobody may read half of a change: the flags of no
+    // rule would let a connection go out directly, and a new proxy would get the login of the old one.
+    private val connectionLock = Any()
+
+    /** The rule for the whole app as it is stored. Up to 1.8.1 four switches set these flags. */
+    fun getForceFlags(context: Context): ForceFlags = synchronized(connectionLock) {
+        ForceFlags(
+            torAll = isForceTorAll(context),
+            torExceptI2P = isForceTorExceptI2P(context),
+            customProxy = isForceCustomProxy(context),
+            customProxyExceptTorI2P = isForceCustomProxyExceptTorI2P(context)
+        )
     }
 
+    /** Only stores them. A user's choice goes through [com.opensource.i2pradio.ui.connection.Connections]. */
+    fun setForceFlags(context: Context, force: ForceFlags) = synchronized(connectionLock) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_FORCE_TOR_ALL, force.torAll)
+            .putBoolean(KEY_FORCE_TOR_EXCEPT_I2P, force.torExceptI2P)
+            .putBoolean(KEY_FORCE_CUSTOM_PROXY, force.customProxy)
+            .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, force.customProxyExceptTorI2P)
+            .apply()
+    }
+
+    /**
+     * Everything through Tor, without exceptions. If Tor is not connected, requests fail.
+     */
     fun isForceTorAll(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_TOR_ALL, false)
     }
 
     /**
-     * Force ALL traffic through Tor EXCEPT I2P traffic.
-     * I2P traffic uses the I2P HTTP proxy directly.
-     * All other traffic (clearnet) goes through Tor SOCKS proxy.
-     * If Tor is not connected, non-I2P requests will FAIL (no fallback).
+     * Everything through Tor, except that I2P stations use I2P. If Tor is not connected, all
+     * other requests fail.
      */
-    fun setForceTorExceptI2P(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_TOR_EXCEPT_I2P, enabled)
-            .apply()
-        // If enabling this, disable the other options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY, false)
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
-    }
-
     fun isForceTorExceptI2P(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_TOR_EXCEPT_I2P, false)
@@ -390,8 +381,7 @@ object PreferencesHelper {
      * [isEmbeddedTorEnabled]: with the integration off there is no Tor to use,
      * so everything Force Tor covers has to stay blocked, not go out directly.
      */
-    fun isForceTorActive(context: Context): Boolean =
-        isForceTorAll(context) || isForceTorExceptI2P(context)
+    fun isForceTorActive(context: Context): Boolean = getForceFlags(context).run { torAll || torExceptI2P }
 
     // Record across stations setting
     // When disabled (default), switching stations while recording will stop and save the current recording
@@ -502,30 +492,31 @@ object PreferencesHelper {
     // These settings allow users to configure a custom HTTP/SOCKS proxy with authentication
     // for enhanced privacy and network routing control
 
-    /**
-     * Enable/disable global custom proxy.
-     * When enabled, this provides default proxy settings that can be used for new stations.
-     */
-    fun setCustomProxyEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_CUSTOM_PROXY_ENABLED, enabled)
-            .apply()
+    /** The proxy that two of the rules use. It stays stored, whatever rule is chosen. */
+    fun getCustomProxy(context: Context, withLogin: Boolean = true): ProxySettings = synchronized(connectionLock) {
+        ProxySettings(
+            host = getCustomProxyHost(context),
+            port = getCustomProxyPort(context),
+            protocol = getCustomProxyProtocol(context),
+            username = if (withLogin) getCustomProxyUsername(context) else "",
+            password = if (withLogin) getCustomProxyPassword(context) else "",
+            authType = getCustomProxyAuthType(context),
+            connectionTimeoutSeconds = getCustomProxyConnectionTimeout(context)
+        )
     }
 
-    fun isCustomProxyEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_CUSTOM_PROXY_ENABLED, false)
-    }
-
-    /**
-     * Set custom proxy host (IP address or hostname)
-     */
-    fun setCustomProxyHost(context: Context, host: String) {
+    /** Only stores it, see [setForceFlags]. The password goes to the encrypted preferences. */
+    fun setCustomProxy(context: Context, proxy: ProxySettings) = synchronized(connectionLock) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_CUSTOM_PROXY_HOST, host)
+            .putString(KEY_CUSTOM_PROXY_HOST, proxy.host)
+            .putInt(KEY_CUSTOM_PROXY_PORT, proxy.port)
+            .putString(KEY_CUSTOM_PROXY_PROTOCOL, proxy.protocol)
+            .putString(KEY_CUSTOM_PROXY_USERNAME, proxy.username)
+            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(proxy.authType).name)
+            .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
             .apply()
+        setCustomProxyPassword(context, proxy.password)
     }
 
     fun getCustomProxyHost(context: Context): String {
@@ -533,44 +524,14 @@ object PreferencesHelper {
             .getString(KEY_CUSTOM_PROXY_HOST, "") ?: ""
     }
 
-    /**
-     * Set custom proxy port (typically 8080 for HTTP, 1080 for SOCKS)
-     */
-    fun setCustomProxyPort(context: Context, port: Int) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_CUSTOM_PROXY_PORT, port)
-            .apply()
-    }
-
     fun getCustomProxyPort(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getInt(KEY_CUSTOM_PROXY_PORT, 8080)
     }
 
-    /**
-     * Set custom proxy protocol (HTTP, HTTPS, SOCKS4, SOCKS5)
-     */
-    fun setCustomProxyProtocol(context: Context, protocol: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_PROTOCOL, protocol)
-            .apply()
-    }
-
     fun getCustomProxyProtocol(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PROTOCOL, "HTTPS") ?: "HTTPS"
-    }
-
-    /**
-     * Set custom proxy username (optional, for authenticated proxies)
-     */
-    fun setCustomProxyUsername(context: Context, username: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_USERNAME, username)
-            .apply()
     }
 
     fun getCustomProxyUsername(context: Context): String {
@@ -614,16 +575,6 @@ object PreferencesHelper {
         return PasswordEncryptionUtil.getCustomProxyPassword(context)
     }
 
-    /**
-     * Set proxy authentication type (NONE, BASIC, DIGEST)
-     */
-    fun setCustomProxyAuthType(context: Context, authType: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(authType).name)
-            .apply()
-    }
-
     fun getCustomProxyAuthType(context: Context): String {
         return ProxyAuthType.fromString(
             context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -646,16 +597,6 @@ object PreferencesHelper {
             .getBoolean(KEY_CUSTOM_PROXY_DNS_RESOLUTION, true)
     }
 
-    /**
-     * Set custom proxy connection timeout in seconds (0 = use default 30s)
-     */
-    fun setCustomProxyConnectionTimeout(context: Context, timeoutSeconds: Int) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, timeoutSeconds)
-            .apply()
-    }
-
     fun getCustomProxyConnectionTimeout(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, 30)
@@ -676,54 +617,13 @@ object PreferencesHelper {
             .getBoolean(KEY_CUSTOM_PROXY_BYPASS_LOCAL, false)
     }
 
-    // Force Custom Proxy setting - forces all traffic through the configured custom proxy
-    /**
-     * Force ALL traffic through the custom proxy.
-     * When enabled, all network traffic goes through the configured custom proxy.
-     * If custom proxy is not configured, network requests will FAIL (no fallback).
-     * Mutually exclusive with Force Tor modes.
-     */
-    fun setForceCustomProxy(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_CUSTOM_PROXY, enabled)
-            .apply()
-        // If enabling this, disable Force Tor options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            setForceTorExceptI2P(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
-    }
-
+    /** Everything through [getCustomProxy]. Without a proxy requests fail. */
     fun isForceCustomProxy(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_CUSTOM_PROXY, false)
     }
 
-    /**
-     * Force Custom Proxy Except Tor/I2P setting - forces clearnet traffic through custom proxy
-     * but allows Tor and I2P stations to use their native proxies.
-     * When enabled, clearnet traffic goes through the configured custom proxy.
-     * Tor and I2P stations use their native Tor SOCKS proxy and I2P HTTP proxy respectively.
-     * Mutually exclusive with Force Tor modes and Force Custom Proxy.
-     */
-    fun setForceCustomProxyExceptTorI2P(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, enabled)
-            .apply()
-        // If enabling this, disable other force options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            setForceTorExceptI2P(context, false)
-            setForceCustomProxy(context, false)
-        }
-    }
-
+    /** Tor and I2P stations use their own network, everything else goes through [getCustomProxy]. */
     fun isForceCustomProxyExceptTorI2P(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
@@ -806,14 +706,14 @@ object PreferencesHelper {
     }
 
     /**
-     * Format bytes as human-readable string (KB, MB, GB).
+     * Format bytes as human-readable string (KB, MB, GB), with the digits 0 to 9 in every language.
      */
     fun formatBandwidth(bytes: Long): String {
         return when {
             bytes < 1024 -> "$bytes B"
-            bytes < 1024 * 1024 -> String.format("%.2f KB", bytes / 1024.0)
-            bytes < 1024 * 1024 * 1024 -> String.format("%.2f MB", bytes / (1024.0 * 1024.0))
-            else -> String.format("%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+            bytes < 1024 * 1024 -> String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0)
+            bytes < 1024 * 1024 * 1024 -> String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0))
+            else -> String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0))
         }
     }
 
@@ -1045,12 +945,7 @@ object PreferencesHelper {
      * force-proxy is active: the component stays disabled and the toggle
      * in Settings is greyed out.
      */
-    fun isAndroidAutoBlockedByForceProxy(context: Context): Boolean {
-        return isForceTorAll(context) ||
-            isForceTorExceptI2P(context) ||
-            isForceCustomProxy(context) ||
-            isForceCustomProxyExceptTorI2P(context)
-    }
+    fun isAndroidAutoBlockedByForceProxy(context: Context): Boolean = getForceFlags(context).any
 
     /**
      * Has the user already been shown the "AA is now connected for the first

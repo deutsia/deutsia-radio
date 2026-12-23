@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">应用的连接方式</string>
+    <string name="conn_own_detail">网络电台直接连接，能看到您的 IP 地址</string>
+    <string name="conn_tor_detail">搜索和徽标也是。如果 Tor 停止，一切都会停止。</string>
+    <string name="conn_tor_i2p">Tor，但 I2P 电台使用 I2P</string>
+    <string name="conn_tor_i2p_detail">如果 Tor 停止，只有 I2P 电台能播放</string>
+    <string name="conn_proxy_except_detail">.onion 使用 Tor，.i2p 使用 I2P</string>
+    <string name="conn_stops">更改此项会停止正在进行的播放和录音。</string>
+    <string name="conn_tor_stops_all">运行中。停止它会停止所有播放</string>
+    <string name="conn_tor_stops_except">运行中。停止它会停止除 I2P 电台外的一切</string>
+    <string name="conn_i2p_answers">在 %1$s 有响应</string>
+    <string name="conn_i2p_what">I2P 电台需要此手机上有一个 I2P 应用，其 HTTP 代理位于 %1$s。本应用无法启动它。</string>
+    <string name="conn_i2p_check">再次检查</string>
+    <string name="conn_my_proxy">我的代理</string>
+    <string name="conn_data">已用数据</string>
+    <string name="conn_data_detail">本次 %1$s，总计 %2$s</string>
+    <string name="conn_proxy_missing">尚未设置</string>
+    <string name="conn_not_tested">尚未测试</string>
+    <string name="conn_worked">%1$s 测试成功</string>
+    <string name="conn_failed">%1$s 测试失败</string>
+    <string name="conn_host">主机</string>
+    <string name="conn_socks4_lead">只支持 SOCKS4 的代理无法使用。</string>
+    <string name="conn_socks4">那样手机必须自己查询每个电台的地址，您的网络会看到您在听什么。因此即使选择此项，应用也会使用 SOCKS5。</string>
+    <string name="conn_https">这里的 HTTPS 与 HTTP 相同：到代理本身的连接未加密。</string>
+    <string name="conn_sign_in">登录</string>
+    <string name="conn_give_up">放弃前等待（秒）</string>
+    <string name="conn_timeout_invalid">请输入 1 到 3600 秒</string>
+    <string name="conn_test">测试</string>
+    <string name="conn_test_detail">通过代理连接 %1$s</string>
+    <string name="conn_testing">正在测试</string>
+    <string name="conn_test_not_now">使用“%1$s”时无法测试：代理会看到您的 IP 地址</string>
+    <string name="conn_test_works">代理可用</string>
+    <string name="conn_test_login">代理未接受登录信息</string>
+    <string name="conn_test_refused">代理返回错误：%1$s</string>
+    <string name="conn_test_silent">无法通过此代理连接。请检查地址、类型和登录信息。</string>
+    <string name="conn_saving">保存不会启用代理。启用它是“应用的连接方式”中的一条规则。</string>
+    <string name="conn_saving_used">此代理正在使用。保存更改会停止正在进行的播放和录音。</string>
+    <string name="conn_clear">清除这些设置</string>
+    <string name="conn_clear_title">清除代理设置？</string>
+    <string name="conn_clear_detail">地址和登录信息将从应用中删除。</string>
+    <string name="conn_proxy_blocks">规则“%1$s”已启用，在设置代理之前会一直阻止连接。</string>
+    <string name="conn_closes_auto">Android Auto 已关闭，因为“应用的连接方式”中启用了一条规则。Android Auto 通过自己的连接播放，会绕过该规则。要使用它，请在那里选择“%1$s”。</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">您的 %1$s 个 .i2p 电台无法以这种方式播放</item>
+    </plurals>
+</resources>

@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui
 
+import com.opensource.i2pradio.net.ProxySettings
 import android.content.Intent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
@@ -85,16 +86,10 @@ abstract class RealAppTest {
     protected fun clean() {
         rule(AppRule.NONE)
         PreferencesHelper.setEmbeddedTorEnabled(context, false)
-        PreferencesHelper.setCustomProxyHost(context, "")
-        PreferencesHelper.setCustomProxyPort(context, 8080)
+        PreferencesHelper.setCustomProxy(context, ProxySettings(port = 8080))
     }
 
-    protected fun rule(rule: AppRule) {
-        PreferencesHelper.setForceTorAll(context, rule == AppRule.TOR)
-        PreferencesHelper.setForceTorExceptI2P(context, rule == AppRule.TOR_AND_I2P)
-        PreferencesHelper.setForceCustomProxy(context, rule == AppRule.PROXY)
-        PreferencesHelper.setForceCustomProxyExceptTorI2P(context, rule == AppRule.PROXY_TOR_AND_I2P)
-    }
+    protected fun rule(rule: AppRule) = PreferencesHelper.setForceFlags(context, rule.flags)
 
     protected fun main(what: () -> Unit) = test.runOnMainSync(what)
     protected fun tell(action: String) = main { context.startService(Intent(context, RadioService::class.java).setAction(action)) }

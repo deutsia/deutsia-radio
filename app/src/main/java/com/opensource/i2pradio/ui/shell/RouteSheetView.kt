@@ -63,13 +63,15 @@ fun torFacts(context: Context) = TorFacts(
 
 /**
  * What the strip opens. [onAction] gets everything but the question whether Tor may stop under a
- * rule, which is asked here. [onStopTor] is told whether the playback has to stop first.
+ * rule, which is asked here, and with [asksFirst] at once. [onStopTor] is told whether the playback has to stop first.
  */
 @Composable
 fun RouteSheetView(
     state: RouteUiState, playing: Boolean, onAction: (SheetAction) -> Unit, onStopTor: (alsoPlayback: Boolean) -> Unit,
     onChange: () -> Unit, onDismiss: () -> Unit, asksFirst: Boolean = false, facts: TorFacts? = null
 ) {
+    // Whoever only came for the question is done with the answer.
+    val answered = { if (asksFirst) onDismiss() }
     var asks by rememberSaveable { mutableStateOf(asksFirst) }
     // Tor that is gone answers the question. It must not come back with the next Tor.
     LaunchedEffect(state.tor, state.needsTor) { if (!state.needsTor || state.tor != TorState.CONNECTED) asks = false }
@@ -77,10 +79,10 @@ fun RouteSheetView(
         val question = state.stopQuestion(playing)
         RouteSheetFrame(question, onDismiss) {
             val both = question.actions.isNotEmpty()
-            PrimaryButton(radioString(R.string.sheet_keep_tor), { asks = false }, Modifier.fillMaxWidth())
+            PrimaryButton(radioString(R.string.sheet_keep_tor), { asks = false; answered() }, Modifier.fillMaxWidth())
             SecondaryButton(
                 radioString(if (both) R.string.sheet_stop_tor_and_playback else R.string.sheet_stop_tor),
-                { asks = false; onStopTor(both) }, Modifier.fillMaxWidth().padding(top = 10.dp)
+                { asks = false; onStopTor(both); answered() }, Modifier.fillMaxWidth().padding(top = 10.dp)
             )
         }
         return

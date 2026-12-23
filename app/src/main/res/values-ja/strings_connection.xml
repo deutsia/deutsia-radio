@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">アプリの接続方法</string>
+    <string name="conn_own_detail">ウェブ局は直接接続し、あなたの IP アドレスが見えます</string>
+    <string name="conn_tor_detail">検索とロゴも同じです。Tor が止まると、すべて止まります。</string>
+    <string name="conn_tor_i2p">Tor 経由、I2P の局は I2P を使用</string>
+    <string name="conn_tor_i2p_detail">Tor が止まると、I2P の局だけが再生できます</string>
+    <string name="conn_proxy_except_detail">.onion は Tor、.i2p は I2P を使います</string>
+    <string name="conn_stops">変更すると、再生と録音が止まります。</string>
+    <string name="conn_tor_stops_all">動作中。止めると再生もすべて止まります</string>
+    <string name="conn_tor_stops_except">動作中。止めると I2P の局以外はすべて止まります</string>
+    <string name="conn_i2p_answers">%1$s で応答しています</string>
+    <string name="conn_i2p_what">I2P の局には、この端末で %1$s に HTTP プロキシを開く I2P アプリが必要です。このアプリからは起動できません。</string>
+    <string name="conn_i2p_check">もう一度確認</string>
+    <string name="conn_my_proxy">自分のプロキシ</string>
+    <string name="conn_data">データ使用量</string>
+    <string name="conn_data_detail">今回 %1$s、合計 %2$s</string>
+    <string name="conn_proxy_missing">未設定</string>
+    <string name="conn_not_tested">未テスト</string>
+    <string name="conn_worked">%1$s に成功</string>
+    <string name="conn_failed">%1$s に失敗</string>
+    <string name="conn_host">ホスト</string>
+    <string name="conn_socks4_lead">SOCKS4 だけに対応するプロキシは動作しません。</string>
+    <string name="conn_socks4">端末が放送局を自分で調べる必要があり、聴いている局がネットワークに分かってしまうためです。この選択でも、アプリは SOCKS5 で接続を求めます。</string>
+    <string name="conn_https">ここでは HTTPS も HTTP と同じ動作です。プロキシまでの接続は暗号化されません。</string>
+    <string name="conn_sign_in">ログイン</string>
+    <string name="conn_give_up">待ち時間の上限（秒）</string>
+    <string name="conn_timeout_invalid">1 から 3600 秒で入力してください</string>
+    <string name="conn_test">テスト</string>
+    <string name="conn_test_detail">プロキシ経由で %1$s に接続します</string>
+    <string name="conn_testing">テスト中</string>
+    <string name="conn_test_not_now">「%1$s」ではできません。プロキシにあなたの IP アドレスが見えてしまいます</string>
+    <string name="conn_test_works">プロキシは動作しています</string>
+    <string name="conn_test_login">プロキシがログインを受け付けませんでした</string>
+    <string name="conn_test_refused">プロキシがエラーを返しました: %1$s</string>
+    <string name="conn_test_silent">このプロキシでは接続できません。アドレス、種類、ログインを確認してください。</string>
+    <string name="conn_saving">保存してもプロキシは有効になりません。有効にするのは「アプリの接続方法」のルールです。</string>
+    <string name="conn_saving_used">このプロキシは使用中です。変更を保存すると、再生と録音が止まります。</string>
+    <string name="conn_clear">この設定を消去</string>
+    <string name="conn_clear_title">プロキシ設定を消去しますか?</string>
+    <string name="conn_clear_detail">アドレスとログインがアプリから削除されます。</string>
+    <string name="conn_proxy_blocks">ルール「%1$s」が有効で、プロキシを設定するまで接続をブロックします。</string>
+    <string name="conn_closes_auto">「アプリの接続方法」でルールが有効なため、Android Auto はオフです。Android Auto は独自の接続で再生するため、そのルールを通りません。使うにはそこで「%1$s」を選んでください。</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">.i2p の %1$s 局はこの方法では再生できません</item>
+    </plurals>
+</resources>

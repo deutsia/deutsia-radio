@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Wie die App sich verbindet</string>
+    <string name="conn_own_detail">Websender verbinden sich direkt und sehen deine IP-Adresse</string>
+    <string name="conn_tor_detail">Auch Suchen und Logos. Wenn Tor stoppt, stoppt alles.</string>
+    <string name="conn_tor_i2p">Tor, aber I2P-Sender nutzen I2P</string>
+    <string name="conn_tor_i2p_detail">Wenn Tor stoppt, spielen nur I2P-Sender</string>
+    <string name="conn_proxy_except_detail">.onion nutzt Tor, .i2p nutzt I2P</string>
+    <string name="conn_stops">Eine Änderung stoppt laufende Wiedergabe und Aufnahme.</string>
+    <string name="conn_tor_stops_all">Läuft. Stoppen beendet jede Wiedergabe</string>
+    <string name="conn_tor_stops_except">Läuft. Stoppen beendet alles außer I2P-Sendern</string>
+    <string name="conn_i2p_answers">Antwortet unter %1$s</string>
+    <string name="conn_i2p_what">I2P-Sender brauchen eine I2P-App auf diesem Gerät, deren HTTP-Proxy unter %1$s erreichbar ist. Diese App kann sie nicht starten.</string>
+    <string name="conn_i2p_check">Erneut prüfen</string>
+    <string name="conn_my_proxy">Mein Proxy</string>
+    <string name="conn_data">Datenverbrauch</string>
+    <string name="conn_data_detail">Diese Sitzung %1$s, gesamt %2$s</string>
+    <string name="conn_proxy_missing">Noch nicht eingerichtet</string>
+    <string name="conn_not_tested">noch nicht getestet</string>
+    <string name="conn_worked">funktionierte um %1$s</string>
+    <string name="conn_failed">fehlgeschlagen um %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">Ein Proxy, der nur SOCKS4 kann, funktioniert nicht.</string>
+    <string name="conn_socks4">Dein Gerät müsste jeden Sender selbst nachschlagen, und dein Netz würde sehen, was du hörst. Die App verlangt deshalb auch bei dieser Wahl SOCKS5.</string>
+    <string name="conn_https">HTTPS funktioniert hier wie HTTP: Die Verbindung zum Proxy selbst ist nicht verschlüsselt.</string>
+    <string name="conn_sign_in">Anmeldung</string>
+    <string name="conn_give_up">Aufgeben nach (Sekunden)</string>
+    <string name="conn_timeout_invalid">Gib 1 bis 3600 Sekunden ein</string>
+    <string name="conn_test">Testen</string>
+    <string name="conn_test_detail">Verbindet sich über den Proxy mit %1$s</string>
+    <string name="conn_testing">Test läuft</string>
+    <string name="conn_test_not_now">Mit „%1$s“ nicht möglich: Der Proxy würde deine IP-Adresse sehen</string>
+    <string name="conn_test_works">Der Proxy funktioniert</string>
+    <string name="conn_test_login">Der Proxy hat die Anmeldung nicht angenommen</string>
+    <string name="conn_test_refused">Der Proxy hat mit einem Fehler geantwortet: %1$s</string>
+    <string name="conn_test_silent">Keine Verbindung über diesen Proxy. Prüfe Adresse, Typ und Anmeldung.</string>
+    <string name="conn_saving">Speichern schaltet den Proxy nicht ein. Das ist eine Regel unter „Wie die App sich verbindet“.</string>
+    <string name="conn_saving_used">Dieser Proxy wird benutzt. Eine gespeicherte Änderung stoppt laufende Wiedergabe und Aufnahme.</string>
+    <string name="conn_clear">Diese Einstellungen löschen</string>
+    <string name="conn_clear_title">Proxy-Einstellungen löschen?</string>
+    <string name="conn_clear_detail">Adresse und Anmeldung werden aus der App gelöscht.</string>
+    <string name="conn_proxy_blocks">Die Regel „%1$s“ ist an und blockiert, bis ein Proxy eingerichtet ist.</string>
+    <string name="conn_closes_auto">Android Auto ist aus, weil unter „Wie die App sich verbindet“ eine Regel an ist. Android Auto spielt über eine eigene Verbindung, die diese Regel umgehen würde. Wähle dort „%1$s“, um es zu nutzen.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Dein .i2p-Sender kann so nicht spielen</item>
+        <item quantity="other">Deine %1$s .i2p-Sender können so nicht spielen</item>
+    </plurals>
+</resources>

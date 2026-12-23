@@ -337,9 +337,12 @@ class LibraryTest : RealAppTest() {
         see(R.string.edit_discard_title)
         chip(R.string.edit_discard)
         wait("The end of the page, asking: ${editor().asksToDiscard}") { editor().form == null }
-        onTab(R.string.tab_settings)
+        see(R.string.conn_host)
         assertNull(editor().form)
-        wait("The section") { screenValue { it.findViewById<View>(R.id.settingsScrollView)?.scrollY ?: 0 } > 0 }
+        back()
+        see(R.string.conn_stops)
+        back()
+        onTab(R.string.tab_settings)
         // Without a change nobody is asked.
         edit(mine()[0])
         see(R.string.edit_title)

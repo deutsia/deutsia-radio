@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Como o app se conecta</string>
+    <string name="conn_own_detail">Estações web se conectam diretamente e veem seu endereço IP</string>
+    <string name="conn_tor_detail">Buscas e logotipos também. Se o Tor parar, tudo para.</string>
+    <string name="conn_tor_i2p">Tor, mas estações I2P usam I2P</string>
+    <string name="conn_tor_i2p_detail">Se o Tor parar, só as estações I2P tocam</string>
+    <string name="conn_proxy_except_detail">.onion usa Tor, .i2p usa I2P</string>
+    <string name="conn_stops">Mudar isto para a reprodução e a gravação em andamento.</string>
+    <string name="conn_tor_stops_all">Em execução. Parar o Tor para toda a reprodução</string>
+    <string name="conn_tor_stops_except">Em execução. Parar o Tor para tudo, menos as estações I2P</string>
+    <string name="conn_i2p_answers">Responde em %1$s</string>
+    <string name="conn_i2p_what">Estações I2P precisam de um app I2P neste telefone cujo proxy HTTP escute em %1$s. Este app não pode iniciá-lo.</string>
+    <string name="conn_i2p_check">Verificar de novo</string>
+    <string name="conn_my_proxy">Meu proxy</string>
+    <string name="conn_data">Dados usados</string>
+    <string name="conn_data_detail">Esta sessão %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Ainda não configurado</string>
+    <string name="conn_not_tested">ainda não testado</string>
+    <string name="conn_worked">funcionou às %1$s</string>
+    <string name="conn_failed">falhou às %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">Um proxy que só conhece SOCKS4 não vai funcionar.</string>
+    <string name="conn_socks4">O telefone teria que procurar cada estação sozinho e sua rede veria o que você ouve. Por isso o app pede SOCKS5 também com esta opção.</string>
+    <string name="conn_https">Aqui o HTTPS funciona como o HTTP: a conexão com o próprio proxy não é criptografada.</string>
+    <string name="conn_sign_in">Login</string>
+    <string name="conn_give_up">Desistir após (segundos)</string>
+    <string name="conn_timeout_invalid">Digite de 1 a 3600 segundos</string>
+    <string name="conn_test">Testar</string>
+    <string name="conn_test_detail">Contata %1$s pelo proxy</string>
+    <string name="conn_testing">Testando</string>
+    <string name="conn_test_not_now">Não é possível com “%1$s”: o proxy veria seu endereço IP</string>
+    <string name="conn_test_works">O proxy funciona</string>
+    <string name="conn_test_login">O proxy não aceitou o login</string>
+    <string name="conn_test_refused">O proxy respondeu com um erro: %1$s</string>
+    <string name="conn_test_silent">Sem conexão por este proxy. Verifique o endereço, o tipo e o login.</string>
+    <string name="conn_saving">Salvar não ativa o proxy. Isso é uma regra em “Como o app se conecta”.</string>
+    <string name="conn_saving_used">Este proxy está em uso. Salvar uma mudança para a reprodução e a gravação em andamento.</string>
+    <string name="conn_clear">Limpar estas configurações</string>
+    <string name="conn_clear_title">Limpar as configurações do proxy?</string>
+    <string name="conn_clear_detail">O endereço e o login são apagados do app.</string>
+    <string name="conn_proxy_blocks">A regra “%1$s” está ativa e bloqueia até um proxy ser configurado.</string>
+    <string name="conn_closes_auto">O Android Auto está desativado porque há uma regra ativa em “Como o app se conecta”. O Android Auto toca por uma conexão própria, que contornaria essa regra. Escolha lá “%1$s” para usá-lo.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Sua estação .i2p não pode tocar assim</item>
+        <item quantity="many">Suas %1$s de estações .i2p não podem tocar assim</item>
+        <item quantity="other">Suas %1$s estações .i2p não podem tocar assim</item>
+    </plurals>
+</resources>

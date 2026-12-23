@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Cách ứng dụng kết nối</string>
+    <string name="conn_own_detail">Các đài web kết nối trực tiếp và thấy địa chỉ IP của bạn</string>
+    <string name="conn_tor_detail">Cả tìm kiếm và logo. Nếu Tor dừng, mọi thứ đều dừng.</string>
+    <string name="conn_tor_i2p">Tor, nhưng đài I2P dùng I2P</string>
+    <string name="conn_tor_i2p_detail">Nếu Tor dừng, chỉ các đài I2P phát được</string>
+    <string name="conn_proxy_except_detail">.onion dùng Tor, .i2p dùng I2P</string>
+    <string name="conn_stops">Thay đổi mục này sẽ dừng phát và ghi âm đang chạy.</string>
+    <string name="conn_tor_stops_all">Đang chạy. Dừng Tor sẽ dừng mọi phát lại</string>
+    <string name="conn_tor_stops_except">Đang chạy. Dừng Tor sẽ dừng mọi thứ trừ các đài I2P</string>
+    <string name="conn_i2p_answers">Phản hồi tại %1$s</string>
+    <string name="conn_i2p_what">Các đài I2P cần một ứng dụng I2P trên điện thoại này có proxy HTTP tại %1$s. Ứng dụng này không thể khởi động nó.</string>
+    <string name="conn_i2p_check">Kiểm tra lại</string>
+    <string name="conn_my_proxy">Proxy của tôi</string>
+    <string name="conn_data">Dữ liệu đã dùng</string>
+    <string name="conn_data_detail">Phiên này %1$s, tổng %2$s</string>
+    <string name="conn_proxy_missing">Chưa thiết lập</string>
+    <string name="conn_not_tested">chưa kiểm tra</string>
+    <string name="conn_worked">hoạt động lúc %1$s</string>
+    <string name="conn_failed">thất bại lúc %1$s</string>
+    <string name="conn_host">Máy chủ</string>
+    <string name="conn_socks4_lead">Proxy chỉ biết SOCKS4 sẽ không hoạt động.</string>
+    <string name="conn_socks4">Điện thoại của bạn sẽ phải tự tra cứu từng đài, và mạng của bạn sẽ thấy bạn nghe gì. Vì vậy ứng dụng vẫn yêu cầu SOCKS5 với lựa chọn này.</string>
+    <string name="conn_https">HTTPS ở đây hoạt động như HTTP: kết nối đến chính proxy không được mã hóa.</string>
+    <string name="conn_sign_in">Đăng nhập</string>
+    <string name="conn_give_up">Bỏ cuộc sau (giây)</string>
+    <string name="conn_timeout_invalid">Nhập từ 1 đến 3600 giây</string>
+    <string name="conn_test">Kiểm tra</string>
+    <string name="conn_test_detail">Liên hệ %1$s qua proxy</string>
+    <string name="conn_testing">Đang kiểm tra</string>
+    <string name="conn_test_not_now">Không thể khi dùng “%1$s”: proxy sẽ thấy địa chỉ IP của bạn</string>
+    <string name="conn_test_works">Proxy hoạt động</string>
+    <string name="conn_test_login">Proxy không chấp nhận thông tin đăng nhập</string>
+    <string name="conn_test_refused">Proxy trả về lỗi: %1$s</string>
+    <string name="conn_test_silent">Không kết nối được qua proxy này. Hãy kiểm tra địa chỉ, loại và thông tin đăng nhập.</string>
+    <string name="conn_saving">Lưu không bật proxy. Đó là một quy tắc trong “Cách ứng dụng kết nối”.</string>
+    <string name="conn_saving_used">Proxy này đang được dùng. Lưu thay đổi sẽ dừng phát và ghi âm đang chạy.</string>
+    <string name="conn_clear">Xóa các cài đặt này</string>
+    <string name="conn_clear_title">Xóa cài đặt proxy?</string>
+    <string name="conn_clear_detail">Địa chỉ và thông tin đăng nhập bị xóa khỏi ứng dụng.</string>
+    <string name="conn_proxy_blocks">Quy tắc “%1$s” đang bật và chặn kết nối cho đến khi có proxy.</string>
+    <string name="conn_closes_auto">Android Auto đang tắt vì có một quy tắc đang bật trong “Cách ứng dụng kết nối”. Android Auto phát qua kết nối riêng, sẽ đi vòng qua quy tắc đó. Hãy chọn “%1$s” ở đó để dùng.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">%1$s đài .i2p của bạn không phát được theo cách này</item>
+    </plurals>
+</resources>

@@ -47,6 +47,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.connection.Socks4Note
 import com.opensource.i2pradio.ui.parts.ActionChip
 import com.opensource.i2pradio.ui.parts.ChoiceChip
 import com.opensource.i2pradio.ui.parts.Glyph
@@ -266,7 +267,7 @@ private fun ColumnScope.Proxy(
             radioString(R.string.hint_connection_timeout), form.timeout, { model.change(form.copy(timeout = it)) },
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
-        if (form.protocol == ProxyProtocol.SOCKS4) Note(radioString(R.string.warning_socks4_dns_limitation), warning = true)
+        if (form.protocol == ProxyProtocol.SOCKS4) Socks4Note()
     }
     val words = listOfNotNull(
         if (form.chosen == null && form.way != ProxyType.NONE) radioString(R.string.edit_picked, foreign(ending), form.way.word()) else null,

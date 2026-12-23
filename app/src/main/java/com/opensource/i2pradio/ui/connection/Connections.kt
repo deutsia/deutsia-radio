@@ -1,0 +1,53 @@
+package com.opensource.i2pradio.ui.connection
+
+import android.content.Context
+import android.content.Intent
+import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.recording.RecordingScheduler
+import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.util.SecureImageLoader
+
+/** What the user decides about how the app connects. The only code that changes the rule or its proxy. */
+object Connections {
+
+    /**
+     * The proxy stays stored, whatever [rule] is chosen, and Tor goes on when a rule does not need
+     * it: its own stations may. From a visible screen only, because it reaches a service.
+     */
+    fun choose(context: Context, rule: AppRule) {
+        val app = context.applicationContext
+        val before = PreferencesHelper.getForceFlags(app)
+        if (before == rule.flags) return
+        PreferencesHelper.setForceFlags(app, rule.flags)
+        // Only the leftovers of an old version are gone. Everything connects as before.
+        if (AppRule.of(before) == rule) return
+        if (rule.needsTor) {
+            // A look at the port of this phone. InviZible opens after a touch on Start.
+            PreferencesHelper.setEmbeddedTorEnabled(app, true)
+            TorManager.initialize(app)
+        }
+        endOldConnections(app)
+    }
+
+    /** Does not choose a rule. An empty host clears the proxy, and a rule that uses it then blocks. */
+    fun setProxy(context: Context, proxy: ProxySettings) {
+        val app = context.applicationContext
+        val changes = PreferencesHelper.getCustomProxy(app) != proxy
+        PreferencesHelper.setCustomProxy(app, proxy)
+        if (changes && AppRule.of(PreferencesHelper.getForceFlags(app)).usesProxy) endOldConnections(app)
+    }
+
+    /** What still runs was connected by the old rule or through the old proxy. */
+    private fun endOldConnections(app: Context) {
+        // Playback, and the recording of the station that plays.
+        app.startService(Intent(app, RadioService::class.java).setAction(RadioService.ACTION_STOP))
+        SecureImageLoader.rulesChanged()
+        AndroidAutoComponentManager.applyStoredPreference(app)
+        // Scheduled recordings that run change over.
+        RecordingScheduler.refresh(app)
+    }
+}

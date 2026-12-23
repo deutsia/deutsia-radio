@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">برنامه چگونه وصل می‌شود</string>
+    <string name="conn_own_detail">ایستگاه‌های وب مستقیم وصل می‌شوند و نشانی IP شما را می‌بینند</string>
+    <string name="conn_tor_detail">جستجوها و نشان‌ها هم. اگر Tor متوقف شود، همه چیز متوقف می‌شود.</string>
+    <string name="conn_tor_i2p">Tor، ولی ایستگاه‌های I2P از I2P می‌روند</string>
+    <string name="conn_tor_i2p_detail">اگر Tor متوقف شود، فقط ایستگاه‌های I2P پخش می‌شوند</string>
+    <string name="conn_proxy_except_detail">‎.onion از Tor و ‎.i2p از I2P می‌رود</string>
+    <string name="conn_stops">تغییر این، پخش و ضبط جاری را متوقف می‌کند.</string>
+    <string name="conn_tor_stops_all">در حال اجرا. توقف آن همهٔ پخش‌ها را متوقف می‌کند</string>
+    <string name="conn_tor_stops_except">در حال اجرا. توقف آن همه چیز جز ایستگاه‌های I2P را متوقف می‌کند</string>
+    <string name="conn_i2p_answers">در %1$s پاسخ می‌دهد</string>
+    <string name="conn_i2p_what">ایستگاه‌های I2P به یک برنامهٔ I2P روی این گوشی نیاز دارند که پروکسی HTTP آن در %1$s باشد. این برنامه نمی‌تواند آن را اجرا کند.</string>
+    <string name="conn_i2p_check">بررسی دوباره</string>
+    <string name="conn_my_proxy">پروکسی من</string>
+    <string name="conn_data">دادهٔ مصرف‌شده</string>
+    <string name="conn_data_detail">این نشست %1$s، مجموع %2$s</string>
+    <string name="conn_proxy_missing">هنوز تنظیم نشده</string>
+    <string name="conn_not_tested">هنوز آزمایش نشده</string>
+    <string name="conn_worked">ساعت %1$s کار کرد</string>
+    <string name="conn_failed">ساعت %1$s ناموفق بود</string>
+    <string name="conn_host">میزبان</string>
+    <string name="conn_socks4_lead">پروکسی‌ای که فقط SOCKS4 را می‌شناسد کار نمی‌کند.</string>
+    <string name="conn_socks4">گوشی شما باید هر ایستگاه را خودش جستجو می‌کرد و شبکه‌تان می‌دید به چه گوش می‌دهید. برای همین برنامه با این گزینه هم SOCKS5 می‌خواهد.</string>
+    <string name="conn_https">HTTPS اینجا مانند HTTP کار می‌کند: اتصال به خود پروکسی رمزگذاری نمی‌شود.</string>
+    <string name="conn_sign_in">ورود</string>
+    <string name="conn_give_up">انصراف پس از (ثانیه)</string>
+    <string name="conn_timeout_invalid">عددی از 1 تا 3600 ثانیه وارد کنید</string>
+    <string name="conn_test">آزمایش</string>
+    <string name="conn_test_detail">از راه پروکسی با %1$s تماس می‌گیرد</string>
+    <string name="conn_testing">در حال آزمایش</string>
+    <string name="conn_test_not_now">با «%1$s» ممکن نیست: پروکسی نشانی IP شما را می‌بیند</string>
+    <string name="conn_test_works">پروکسی کار می‌کند</string>
+    <string name="conn_test_login">پروکسی اطلاعات ورود را نپذیرفت</string>
+    <string name="conn_test_refused">پروکسی با خطا پاسخ داد: %1$s</string>
+    <string name="conn_test_silent">اتصالی از راه این پروکسی برقرار نشد. نشانی، نوع و اطلاعات ورود را بررسی کنید.</string>
+    <string name="conn_saving">ذخیره کردن، پروکسی را روشن نمی‌کند. آن یک قاعده در «برنامه چگونه وصل می‌شود» است.</string>
+    <string name="conn_saving_used">این پروکسی در حال استفاده است. ذخیرهٔ تغییر، پخش و ضبط جاری را متوقف می‌کند.</string>
+    <string name="conn_clear">پاک کردن این تنظیمات</string>
+    <string name="conn_clear_title">تنظیمات پروکسی پاک شود؟</string>
+    <string name="conn_clear_detail">نشانی و اطلاعات ورود از برنامه حذف می‌شوند.</string>
+    <string name="conn_proxy_blocks">قاعدهٔ «%1$s» روشن است و تا تنظیم یک پروکسی اتصال‌ها را مسدود می‌کند.</string>
+    <string name="conn_closes_auto">Android Auto خاموش است، چون قاعده‌ای در «برنامه چگونه وصل می‌شود» روشن است. Android Auto از اتصال خودش پخش می‌کند که آن قاعده را دور می‌زند. برای استفاده از آن، آنجا «%1$s» را انتخاب کنید.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">%1$s ایستگاه ‎.i2p شما به این شکل پخش نمی‌شود</item>
+        <item quantity="other">%1$s ایستگاه ‎.i2p شما به این شکل پخش نمی‌شوند</item>
+    </plurals>
+</resources>

@@ -81,6 +81,7 @@ import com.opensource.i2pradio.ui.state.PlaybackError
 import com.opensource.i2pradio.ui.state.RadioStates
 import com.opensource.i2pradio.ui.state.SheetAction
 import com.opensource.i2pradio.ui.state.StripAction
+import com.opensource.i2pradio.ui.state.needsTor
 import com.opensource.i2pradio.ui.state.say
 import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
@@ -120,6 +121,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     private var playerOpen by mutableStateOf(false)
     private var stripFolded by mutableStateOf(false)
     private var routeSheetOpen by mutableStateOf(false)
+    /** It opened for the question whether Tor may stop. */
+    private var routeSheetAsks by mutableStateOf(false)
     /** The player is only there while it is seen. */
     private var playerComposed by mutableStateOf(false)
     private lateinit var host: PlayerHost
@@ -142,7 +145,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         }
     }
 
-    // Broadcast receiver for playback state, cover art, like state, and proxy mode changes
+    // Broadcast receiver for playback state, cover art and like state
     private val playbackStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             when (intent?.action) {
@@ -696,7 +699,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                         if (alsoPlayback) tellRadio(RadioService.ACTION_STOP)
                         stopTor()
                     },
-                    onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false }
+                    onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false; routeSheetAsks = false },
+                    asksFirst = routeSheetAsks
                 )
                 host.Sheets()
                 ImportSheets(imports)
@@ -796,6 +800,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             SheetAction.SET_UP_PROXY -> openSettings(SETTINGS_SECTION_PROXY)
             SheetAction.EDIT_STATION -> editStation()
         }
+    }
+
+    /** From the page that shows how the app connects. Under a Tor rule stopping is asked first, as in the sheet. */
+    fun doAboutTor(action: SheetAction) {
+        if (action != SheetAction.STOP_TOR || !RadioStates.get(this).route.value.needsTor) return act(action)
+        routeSheetAsks = true
+        routeSheetOpen = true
     }
 
     private fun startTor() {
@@ -962,9 +973,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         const val EXTRA_STATION_ID = "station_id"
         const val EXTRA_RADIO_BROWSER_UUID = "radio_browser_uuid"
         const val EXTRA_IS_LIKED = "is_liked"
-
-        // Broadcast action for proxy mode changes
-        const val BROADCAST_PROXY_MODE_CHANGED = "com.opensource.i2pradio.PROXY_MODE_CHANGED"
 
         // The places that a link can name, see Tab. 2 opens the player.
         const val TAB_LIBRARY = 0

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">앱의 연결 방식</string>
+    <string name="conn_own_detail">웹 방송국은 직접 연결하며 내 IP 주소를 봅니다</string>
+    <string name="conn_tor_detail">검색과 로고도 같습니다. Tor가 멈추면 모두 멈춥니다.</string>
+    <string name="conn_tor_i2p">Tor, 단 I2P 방송국은 I2P 사용</string>
+    <string name="conn_tor_i2p_detail">Tor가 멈추면 I2P 방송국만 재생됩니다</string>
+    <string name="conn_proxy_except_detail">.onion은 Tor, .i2p는 I2P를 씁니다</string>
+    <string name="conn_stops">바꾸면 진행 중인 재생과 녹음이 멈춥니다.</string>
+    <string name="conn_tor_stops_all">실행 중. 멈추면 모든 재생이 멈춥니다</string>
+    <string name="conn_tor_stops_except">실행 중. 멈추면 I2P 방송국을 제외하고 모두 멈춥니다</string>
+    <string name="conn_i2p_answers">%1$s에서 응답함</string>
+    <string name="conn_i2p_what">I2P 방송국에는 이 휴대전화에서 %1$s에 HTTP 프록시를 여는 I2P 앱이 필요합니다. 이 앱이 시작할 수는 없습니다.</string>
+    <string name="conn_i2p_check">다시 확인</string>
+    <string name="conn_my_proxy">내 프록시</string>
+    <string name="conn_data">데이터 사용량</string>
+    <string name="conn_data_detail">이번 세션 %1$s, 전체 %2$s</string>
+    <string name="conn_proxy_missing">아직 설정하지 않음</string>
+    <string name="conn_not_tested">아직 테스트 안 함</string>
+    <string name="conn_worked">%1$s에 작동함</string>
+    <string name="conn_failed">%1$s에 실패함</string>
+    <string name="conn_host">호스트</string>
+    <string name="conn_socks4_lead">SOCKS4만 지원하는 프록시는 작동하지 않습니다.</string>
+    <string name="conn_socks4">휴대전화가 방송국을 직접 조회해야 해서 무엇을 듣는지 네트워크에 드러나기 때문입니다. 그래서 이 선택에서도 앱은 SOCKS5를 요청합니다.</string>
+    <string name="conn_https">여기서 HTTPS는 HTTP처럼 작동합니다. 프록시까지의 연결은 암호화되지 않습니다.</string>
+    <string name="conn_sign_in">로그인</string>
+    <string name="conn_give_up">포기할 때까지 (초)</string>
+    <string name="conn_timeout_invalid">1~3600초를 입력하세요</string>
+    <string name="conn_test">테스트</string>
+    <string name="conn_test_detail">프록시를 통해 %1$s에 연결합니다</string>
+    <string name="conn_testing">테스트 중</string>
+    <string name="conn_test_not_now">“%1$s”에서는 할 수 없습니다. 프록시가 내 IP 주소를 보게 됩니다</string>
+    <string name="conn_test_works">프록시가 작동합니다</string>
+    <string name="conn_test_login">프록시가 로그인을 받아들이지 않았습니다</string>
+    <string name="conn_test_refused">프록시가 오류로 응답했습니다: %1$s</string>
+    <string name="conn_test_silent">이 프록시로 연결할 수 없습니다. 주소, 종류, 로그인을 확인하세요.</string>
+    <string name="conn_saving">저장해도 프록시가 켜지지 않습니다. 켜는 것은 “앱의 연결 방식”의 규칙입니다.</string>
+    <string name="conn_saving_used">이 프록시를 사용 중입니다. 변경 사항을 저장하면 진행 중인 재생과 녹음이 멈춥니다.</string>
+    <string name="conn_clear">이 설정 지우기</string>
+    <string name="conn_clear_title">프록시 설정을 지울까요?</string>
+    <string name="conn_clear_detail">주소와 로그인 정보가 앱에서 삭제됩니다.</string>
+    <string name="conn_proxy_blocks">“%1$s” 규칙이 켜져 있어 프록시를 설정할 때까지 연결을 차단합니다.</string>
+    <string name="conn_closes_auto">“앱의 연결 방식”에서 규칙이 켜져 있어 Android Auto가 꺼져 있습니다. Android Auto는 자체 연결로 재생하므로 그 규칙을 거치지 않습니다. 사용하려면 그곳에서 “%1$s”을(를) 선택하세요.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">.i2p 방송국 %1$s개는 이 방식으로 재생할 수 없습니다</item>
+    </plurals>
+</resources>

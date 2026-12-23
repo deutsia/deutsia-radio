@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.state
 
+import com.opensource.i2pradio.net.ForceFlags
 import android.content.Intent
 import android.provider.MediaStore
 import androidx.core.content.ContextCompat
@@ -42,7 +43,7 @@ class RadioStatesTest {
     private val station = RadioStation(id = 4711, name = "Silence", streamUrl = "${server.url}/live.wav")
     private val stationBefore = PreferencesHelper.getCurrentStation(context)
     private val portCheckBefore = TorManager.isPortOpen
-    private val forceTorBefore = PreferencesHelper.isForceTorAll(context)
+    private val forceBefore = PreferencesHelper.getForceFlags(context)
     private val reconnectBefore = PreferencesHelper.isAutoReconnectEnabled(context)
     private lateinit var screen: ActivityScenario<GalleryActivity>
 
@@ -50,14 +51,14 @@ class RadioStatesTest {
     fun setUp() {
         // A visible app may start its service.
         screen = ActivityScenario.launch(GalleryActivity::class.java)
-        PreferencesHelper.setForceTorAll(context, false)
+        PreferencesHelper.setForceFlags(context, ForceFlags())
         PreferencesHelper.saveCurrentStation(context, station)
     }
 
     @After
     fun tearDown() {
         send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP))
-        PreferencesHelper.setForceTorAll(context, forceTorBefore)
+        PreferencesHelper.setForceFlags(context, forceBefore)
         PreferencesHelper.setAutoReconnectEnabled(context, reconnectBefore)
         TorManager.isPortOpen = portCheckBefore
         PreferencesHelper.saveCurrentStation(context, stationBefore)
@@ -104,7 +105,7 @@ class RadioStatesTest {
     fun aTorRuleWithoutTorBlocksAndSendsNothing() = runBlocking(Dispatchers.Default) {
         tor(running = false)
         val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
-        PreferencesHelper.setForceTorAll(context, true)
+        PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
         val rule = states.route.wait("The rule") { it.rule == AppRule.TOR }
         assertEquals(Way.BLOCKED, rule.directory)
         send(PlayIntentFactory.play(context, station))
@@ -134,7 +135,7 @@ class RadioStatesTest {
     @Test
     fun aBlockedStationIsStillBlockedAfterAWhileAway() = runBlocking(Dispatchers.Default) {
         tor(running = false)
-        PreferencesHelper.setForceTorAll(context, true)
+        PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
         send(PlayIntentFactory.play(context, station))
         states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
         leaveTheApp()
@@ -156,11 +157,11 @@ class RadioStatesTest {
     fun aRefusalEndsWithTheRule() = runBlocking(Dispatchers.Default) {
         val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
         tor(running = false)
-        PreferencesHelper.setForceTorAll(context, true)
+        PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
         send(PlayIntentFactory.play(context, station))
         states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }
         // Without the rule the station can be played, so nothing says "blocked" any more.
-        PreferencesHelper.setForceTorAll(context, false)
+        PreferencesHelper.setForceFlags(context, ForceFlags())
         val free = states.route.wait("No refusal") { it.now?.doing == Doing.NOTHING }
         assertEquals(Way.DIRECT, free.wayOf(station, current = true))
         assertEquals(0, server.visits.get())
@@ -217,7 +218,7 @@ class RadioStatesTest {
             val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }
             send(PlayIntentFactory.play(context, lost))
             states.playback.wait("Playing") { it.phase == Phase.PLAYING }
-            PreferencesHelper.setForceTorAll(context, true)
+            PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
             val visits = short.visits.get()
             states.route.wait("Refused") { it.now?.doing == Doing.REFUSED }
             assertEquals(Phase.RECONNECTING, states.playback.value.phase)
@@ -337,7 +338,7 @@ class RadioStatesTest {
                 states.playback.wait("Failed") { it.phase == Phase.FAILED }
                 send(PlayIntentFactory.stationEdited(context, failing.copy(streamUrl = "${gone.url}/other.wav")))
                 states.playback.wait("Stopped") { it.phase == Phase.STOPPED && it.recording != null }
-                PreferencesHelper.setForceTorAll(context, true)
+                PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
                 val ruled = states.route.wait("The rule") { it.rule == AppRule.TOR && it.directory == Way.TOR }
                 assertEquals(R.string.route_recording_direct, ruled.strip().title.id)
                 log.cancel()

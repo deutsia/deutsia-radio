@@ -101,9 +101,19 @@ fun RouteUiState.told(station: RadioStation, current: Boolean): RouteTold {
     )
 }
 
-/** The rule for the whole app, one of five. Contradicting flags count as in [StreamRouter.decide]. */
-enum class AppRule {
-    NONE, TOR, TOR_AND_I2P, PROXY, PROXY_TOR_AND_I2P;
+/**
+ * The rule for the whole app, one of five, and the flags it is stored as. Contradicting flags, which
+ * old versions could leave behind, count as in [StreamRouter.decide].
+ */
+enum class AppRule(val flags: ForceFlags) {
+    NONE(ForceFlags()),
+    TOR(ForceFlags(torAll = true)),
+    TOR_AND_I2P(ForceFlags(torExceptI2P = true)),
+    PROXY(ForceFlags(customProxy = true)),
+    PROXY_TOR_AND_I2P(ForceFlags(customProxyExceptTorI2P = true));
+
+    val needsTor get() = this == TOR || this == TOR_AND_I2P
+    val usesProxy get() = this == PROXY || this == PROXY_TOR_AND_I2P
 
     /** Whether a station that goes this [way] does what the rule says. */
     fun covers(way: Way) = when (this) {

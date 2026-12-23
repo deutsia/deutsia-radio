@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Як підключається застосунок</string>
+    <string name="conn_own_detail">Вебстанції підключаються напряму й бачать вашу IP-адресу</string>
+    <string name="conn_tor_detail">Пошук і логотипи теж. Якщо Tor зупиниться, зупиниться все.</string>
+    <string name="conn_tor_i2p">Tor, але станції I2P використовують I2P</string>
+    <string name="conn_tor_i2p_detail">Якщо Tor зупиниться, грають лише станції I2P</string>
+    <string name="conn_proxy_except_detail">.onion через Tor, .i2p через I2P</string>
+    <string name="conn_stops">Зміна зупиняє відтворення й запис.</string>
+    <string name="conn_tor_stops_all">Працює. Його зупинка перерве все відтворення</string>
+    <string name="conn_tor_stops_except">Працює. Його зупинка перерве все, крім станцій I2P</string>
+    <string name="conn_i2p_answers">Відповідає за адресою %1$s</string>
+    <string name="conn_i2p_what">Станціям I2P потрібен застосунок I2P на цьому телефоні, HTTP-проксі якого доступний за адресою %1$s. Цей застосунок не може його запустити.</string>
+    <string name="conn_i2p_check">Перевірити знову</string>
+    <string name="conn_my_proxy">Мій проксі</string>
+    <string name="conn_data">Використано даних</string>
+    <string name="conn_data_detail">За сеанс %1$s, усього %2$s</string>
+    <string name="conn_proxy_missing">Ще не налаштовано</string>
+    <string name="conn_not_tested">ще не перевірено</string>
+    <string name="conn_worked">спрацював о %1$s</string>
+    <string name="conn_failed">не спрацював о %1$s</string>
+    <string name="conn_host">Хост</string>
+    <string name="conn_socks4_lead">Проксі, який знає лише SOCKS4, не працюватиме.</string>
+    <string name="conn_socks4">Телефону довелося б самому шукати адресу кожної станції, і ваша мережа побачила б, що ви слухаєте. Тому й за цього вибору застосунок запитує SOCKS5.</string>
+    <string name="conn_https">HTTPS тут працює як HTTP: саме підключення до проксі не шифрується.</string>
+    <string name="conn_sign_in">Вхід</string>
+    <string name="conn_give_up">Припинити через (секунди)</string>
+    <string name="conn_timeout_invalid">Введіть від 1 до 3600 секунд</string>
+    <string name="conn_test">Перевірити</string>
+    <string name="conn_test_detail">Звертається до %1$s через проксі</string>
+    <string name="conn_testing">Триває перевірка</string>
+    <string name="conn_test_not_now">Неможливо з правилом «%1$s»: проксі побачив би вашу IP-адресу</string>
+    <string name="conn_test_works">Проксі працює</string>
+    <string name="conn_test_login">Проксі не прийняв дані для входу</string>
+    <string name="conn_test_refused">Проксі відповів помилкою: %1$s</string>
+    <string name="conn_test_silent">Немає підключення через цей проксі. Перевірте адресу, тип і дані для входу.</string>
+    <string name="conn_saving">Збереження не вмикає проксі. Це правило в розділі «Як підключається застосунок».</string>
+    <string name="conn_saving_used">Цей проксі використовується. Збереження змін зупиняє відтворення й запис.</string>
+    <string name="conn_clear">Очистити ці налаштування</string>
+    <string name="conn_clear_title">Очистити налаштування проксі?</string>
+    <string name="conn_clear_detail">Адреса й дані для входу видаляються із застосунку.</string>
+    <string name="conn_proxy_blocks">Правило «%1$s» увімкнено, і воно блокує підключення, доки проксі не налаштовано.</string>
+    <string name="conn_closes_auto">Android Auto вимкнено, бо в розділі «Як підключається застосунок» увімкнено правило. Android Auto відтворює через власне підключення, яке обійшло б це правило. Щоб користуватися ним, виберіть там «%1$s».</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">%1$s ваша станція .i2p не може грати так</item>
+        <item quantity="few">%1$s ваші станції .i2p не можуть грати так</item>
+        <item quantity="many">%1$s ваших станцій .i2p не можуть грати так</item>
+        <item quantity="other">%1$s ваших станції .i2p не можуть грати так</item>
+    </plurals>
+</resources>

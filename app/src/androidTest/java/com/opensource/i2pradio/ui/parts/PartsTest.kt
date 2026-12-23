@@ -191,15 +191,15 @@ class PartsTest {
 
     @Test
     fun aTorRuleStopsOrdinaryLogosToo() = LocalServer.bytes("image/png", logo(200)).use { server ->
-        val before = PreferencesHelper.isForceTorAll(context)
-        PreferencesHelper.setForceTorAll(context, true)
+        val before = PreferencesHelper.getForceFlags(context)
+        PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
         try {
             show("${server.url}/logo.png", hidden = false)
             Thread.sleep(3_000)
             assertEquals(0, server.visits.get())
             assertTrue(shown() == PLATE)
         } finally {
-            PreferencesHelper.setForceTorAll(context, before)
+            PreferencesHelper.setForceFlags(context, before)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.browse
 
+import com.opensource.i2pradio.net.ProxySettings
 import android.app.Application
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
@@ -299,9 +300,7 @@ class BrowseTest : RealAppTest() {
         see(R.string.find_no_proxy)
         assertEquals(0, directories.visits.get())
         FakeSocks(0, directories.url.substringAfterLast(':').toInt()).use { proxy ->
-            PreferencesHelper.setCustomProxyProtocol(context, "SOCKS5")
-            PreferencesHelper.setCustomProxyPort(context, proxy.port)
-            PreferencesHelper.setCustomProxyHost(context, "127.0.0.1")
+            PreferencesHelper.setCustomProxy(context, ProxySettings("127.0.0.1", proxy.port, "SOCKS5"))
             allThrough(proxy)
         }
     }

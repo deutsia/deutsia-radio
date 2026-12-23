@@ -55,13 +55,13 @@ data class TorFacts(
 )
 
 /** Whether stopping Tor stops everything that the rule sends through it. Then the app asks first. */
-val RouteUiState.needsTor get() = rule == AppRule.TOR || rule == AppRule.TOR_AND_I2P
+val RouteUiState.needsTor get() = rule.needsTor
 
 val AppRule.title
     get() = when (this) {
         AppRule.NONE -> R.string.route_own
         AppRule.TOR -> R.string.route_all_tor
-        AppRule.TOR_AND_I2P -> R.string.route_all_tor_i2p
+        AppRule.TOR_AND_I2P -> R.string.conn_tor_i2p
         AppRule.PROXY -> R.string.route_all_proxy
         AppRule.PROXY_TOR_AND_I2P -> R.string.route_all_proxy_except
     }
@@ -178,7 +178,8 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
     )
 }
 
-private fun RouteUiState.torLine(facts: TorFacts): SheetLine {
+/** How the app stands with Tor, and what can be done about it. */
+fun RouteUiState.torLine(facts: TorFacts): SheetLine {
     val title = facts.invizible?.let { Say(R.string.sheet_tor_by, it) } ?: Say(R.string.way_tor)
     return when (tor) {
         TorState.CONNECTED -> SheetLine(

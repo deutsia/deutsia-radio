@@ -41,26 +41,11 @@ object StreamRouteInputs {
         )
     }
 
-    fun forceFlags(context: Context) = ForceFlags(
-        torAll = PreferencesHelper.isForceTorAll(context),
-        torExceptI2P = PreferencesHelper.isForceTorExceptI2P(context),
-        customProxy = PreferencesHelper.isForceCustomProxy(context),
-        customProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
-    )
+    fun forceFlags(context: Context): ForceFlags = PreferencesHelper.getForceFlags(context)
 
     private fun torSnapshot() =
         TorSnapshot(TorManager.isConnected(), TorManager.getProxyHost(), TorManager.getProxyPort())
 
     private fun forcedCustomProxy(context: Context, force: ForceFlags, withLogin: Boolean = true): ProxySettings? =
-        if (force.customProxy || force.customProxyExceptTorI2P) globalCustomProxy(context, withLogin) else null
-
-    private fun globalCustomProxy(context: Context, withLogin: Boolean) = ProxySettings(
-        host = PreferencesHelper.getCustomProxyHost(context),
-        port = PreferencesHelper.getCustomProxyPort(context),
-        protocol = PreferencesHelper.getCustomProxyProtocol(context),
-        username = if (withLogin) PreferencesHelper.getCustomProxyUsername(context) else "",
-        password = if (withLogin) PreferencesHelper.getCustomProxyPassword(context) else "",
-        authType = PreferencesHelper.getCustomProxyAuthType(context),
-        connectionTimeoutSeconds = PreferencesHelper.getCustomProxyConnectionTimeout(context)
-    )
+        if (force.customProxy || force.customProxyExceptTorI2P) PreferencesHelper.getCustomProxy(context, withLogin) else null
 }
