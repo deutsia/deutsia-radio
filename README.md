@@ -54,7 +54,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 **Optional Database Encryption** via SQLCipher:
 - The library is encrypted at rest: stations, history and scheduled recordings
-- It has a random key, which only your password on this phone opens (Argon2id and the Android Keystore)
+- Its key is random, and only your password on this phone opens it (Argon2id and the Android Keystore). A library from version 1.8.1 or older gets a random key when you change the password
 - App lock with biometric/PIN protection
 - Secure storage for favorites and playback data
 
