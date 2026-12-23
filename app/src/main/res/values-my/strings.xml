@@ -17,7 +17,6 @@
     <string name="sort_genre">အမျိုးအစား</string>
 
     
-    <string name="search_countries">နိုင်ငံများကို ရှာပါ…</string>
     <string name="search_genres">အမျိုးအစားများကို ရှာပါ…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">ရှာဖွေရန်</string>
-    <string name="search_radio_browser">စတေးရှင်းထောင်ပေါင်းများစွာကို ရှာပါ…</string>
-    <string name="search_privacy_stations">ကိုယ်ရေးကိုယ်တာ ဘေးကင်းရေးစခန်းများကို ရှာဖွေရန်…</string>
-    <string name="browse_top_voted">အများဆုံး မဲရသော</string>
-    <string name="browse_popular">လူကြိုက်များသော</string>
-    <string name="browse_random">ကျပန်း</string>
-    <string name="browse_history">မှတ်တမ်း</string>
-    <string name="browse_no_results">စတေးရှင်းများ မတွေ့ပါ</string>
-    <string name="browse_no_results_hint">အခြား ရှာဖွေမှု သို့မဟုတ် စစ်ထုတ်မှုကို စမ်းကြည့်ပါ</string>
-    <string name="browse_load_failed">စတေးရှင်းများကို ဖွင့်၍မရပါ</string>
     <string name="error_radio_browser_unavailable">Radio Browser ကို ယခု အသုံးပြု၍မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။</string>
-    <string name="error_radio_registry_unavailable">Tor နှင့် I2P စတေးရှင်းစာရင်းကို ယခု အသုံးပြု၍မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="error_directory_blocked">Tor သို့မဟုတ် စိတ်ကြိုက် ပရောက်ဆီ ချိတ်ဆက်မထားသောကြောင့် တောင်းဆိုမှု မပို့ခဲ့ပါ။</string>
-    <string name="filter_country">နိုင်ငံ</string>
-    <string name="filter_genre">အမျိုးအစား</string>
-    <string name="filter_language">ဘာသာစကား</string>
-    <string name="filter_all_countries">နိုင်ငံအားလုံး</string>
-    <string name="filter_all_genres">အမျိုးအစားအားလုံး</string>
-    <string name="filter_all_languages">ဘာသာစကားအားလုံး</string>
-    <string name="select_country">နိုင်ငံကို ရွေးချယ်ပါ</string>
-    <string name="select_genre">အမျိုးအစားကို ရွေးချယ်ပါ</string>
-    <string name="select_language">ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="loading_countries">နိုင်ငံများကို ဖွင့်နေသည်…</string>
-    <string name="loading_genres">အမျိုးအစားများကို ဖွင့်နေသည်…</string>
-    <string name="loading_languages">ဘာသာစကားများကို ဖွင့်နေသည်…</string>
-    <string name="search_languages">ဘာသာစကားများကို ရှာပါ…</string>
     <string name="station_saved">%s ကို စာကြည့်တိုက်သို့ ထည့်ပြီးပါပြီ</string>
-    <string name="station_removed">%s ကို စာကြည့်တိုက်မှ ဖယ်ရှားပြီးပါပြီ</string>
     <string name="station_added_to_favorites">%s ကို အကြိုက်ဆုံးများသို့ ထည့်ပြီးပါပြီ</string>
     <string name="station_removed_from_favorites">%s ကို အကြိုက်ဆုံးများမှ ဖယ်ရှားပြီးပါပြီ</string>
-    <string name="tor_required_warning">Tor ကို အတင်းအဓမ္မ သုံးရန် ဖွင့်ထားသော်လည်း Tor မချိတ်ဆက်ထားပါ။ စတေးရှင်းများကို ရှာကြည့်ရန် Tor သို့ ချိတ်ဆက်ပါ။</string>
-    <string name="browse_by_genre">အမျိုးအစားအလိုက် ရှာဖွေရန်</string>
-    <string name="browse_trending">လက်ရှိ လူကြိုက်များသော</string>
-    <string name="browse_new_stations">စခန်းအသစ်များ</string>
-    <string name="browse_popular_usa">အမေရိကတွင် လူကြိုက်များသော</string>
-    <string name="browse_popular_germany">ဂျာမနီတွင် လူကြိုက်များသော</string>
-    <string name="browse_spanish_radio">စပိန်ရေဒီယို</string>
-    <string name="browse_french_radio">ပြင်သစ်ရေဒီယို</string>
-    <string name="see_all">အားလုံးကြည့်ရန်</string>
-    <string name="add_filter">စစ်ထုတ်မှု</string>
-    <string name="browse_results_count">တင်နေသည်…</string>
-    <string name="browse_results_format">%d စခန်းများ</string>
-    <string name="back">နောက်သို့</string>
-    <string name="browse_all_stations">စခန်းအားလုံး</string>
 
     
     <string name="notification_connecting">ချိတ်ဆက်နေသည်...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">အစည်းအဝေး bandwidth ကောင်တာကို သုညသို့ ပြန်လည်သတ်မှတ်မလား?</string>
 
     
-    <string name="all_filters_applied">စစ်ထုတ်မှု အားလုံး အသုံးပြုပြီးပြီ</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">အသံ</string>
     <string name="cd_tor_status">Tor အခြေအနေ</string>
     <string name="cd_bandwidth_icon">bandwidth အိုင်ကွန်</string>
-    <string name="cd_like_station">ဘူတာရုံကို အကြိုက်ဆုံးထဲ ထည့်ပါ</string>
     <string name="cd_add_to_library">စာကြည့်တိုက်သို့ ထည့်ပါ</string>
     <string name="cd_stop">ရပ်</string>
-<string name="browse_i2p_stations">I2P ဘူတာများ</string>
-    <string name="browse_privacy_radio">ကိုယ်ရေးကိုယ်တာ ရေဒီယို</string>
-    <string name="browse_privacy_radio_subtitle">Tor နှင့် I2P မှတစ်ဆင့် အမည်ဝှက် ရေဒီယိုဘူတာများ</string>
-    <string name="browse_tor_stations">Tor ဘူတာများ</string>
     <string name="button_add">ထည့်ရန်</string>
     <string name="custom_proxy_status_proxy_required">ပရောက်ဆီ လိုအပ်သည်</string>
     <string name="custom_proxy_status_proxy_required_description">ပရောက်ဆီ စီစဉ်ပြီးသည်အထိ သီးခံများကို ပိတ်ဆို့ထားသည်။ စီစဉ်ရန် တို့ပါ။</string>
     <string name="custom_proxy_status_proxy_required_detail">စီစဉ်ပြီးသည်အထိ သီးခံများ ပိတ်ဆို့ထား</string>
     <string name="failed_to_fetch_stations">ဆာဗာမှ %s ဘူတာများကို ရယူရန် မအောင်မြင်ပါ</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P အလုပ်မလုပ်ပါ - သီးခံ ပိတ်ဆို့ထား</string>
     <string name="now_playing_connecting">ချိတ်ဆက်နေသည်…</string>
-    <string name="searching">ရှာဖွေနေသည်…</string>
     <string name="settings_color_classic">ဂန္တဝင်</string>
     <string name="settings_color_classic_default">ဂန္တဝင် (မူလသတ်မှတ်)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 သည် အဝေးမှ DNS ဖြေရှင်းခြင်းကို မပံ့ပိုးပါ။ DNS စုံစမ်းမှုများကို ဒေသတွင်း ဖြေရှင်းနိုင်ပြီး သင့် ISP သို့ သင်ဝင်ရောက်သော ဒိုမိန်းများကို ဖော်ပြနိုင်သည်။ ပိုမိုကောင်းမွန်သော ကိုယ်ရေးကိုယ်တာအတွက် SOCKS5 ကို သုံးစွဲရန် စဉ်းစားပါ။</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto ယခု ချိတ်ဆက်ပြီးပါပြီ</string>
     <string name="aa_first_connect_text">သင်၏ clearnet စတေးရှင်းများကို ကားတွင် ပြနေသည်။ Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများကိုလည်း ပြသင့်မပြသင့် ရွေးချယ်ရန် တို့ပါ။</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">အော့ဖ်လိုင်းမုဒ်</string>
-    <string name="browse_offline_mode_message">ပြင်ပ API များကို ဆက်တင်များတွင် ပိတ်ထားသည်။ သိမ်းဆည်းထားသော စတေးရှင်းများကို ကြည့်ရန် Library သို့သွားပါ သို့မဟုတ် အွန်လိုင်းစတေးရှင်းများ ကြည့်ရန် ဆက်တင်များတွင် API များကို ဖွင့်ပါ။</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API ပိတ်ထားသည်</string>
-    <string name="browse_radioregistry_disabled">ကိုယ်ရေးလုံခြုံရေး စတေးရှင်း API ပိတ်ထားသည်</string>
-    <string name="browse_disabled_title">Browse ပိတ်ထားသည်</string>
-    <string name="browse_disabled_message">RadioBrowser နှင့် Radio Registry API နှစ်ခုလုံးကို ဆက်တင်များတွင် ပိတ်ထားသည်။ အွန်လိုင်းစတေးရှင်းများ ကြည့်ရန် အနည်းဆုံး API တစ်ခု ဖွင့်ပါ။</string>
-    <string name="browse_disabled_tip_title">သင့်သိမ်းဆည်းထားသော စတေးရှင်းများ ဆက်အလုပ်လုပ်သည်</string>
-    <string name="browse_disabled_tip_message">သိမ်းဆည်းထားသော စတေးရှင်းများ ဖွင့်ရန် Library တက်ဘ်သို့သွားပါ သို့မဟုတ် ဖိုင်မှ တင်သွင်းပါ။</string>
-    <string name="browse_privacy_only_title">ကိုယ်ရေးလုံခြုံရေး ရေဒီယို</string>
-    <string name="browse_privacy_only_message">RadioBrowser API ပိတ်ထားသည်။ Tor နှင့် I2P စတေးရှင်းများသာ ပြသနေသည်။</string>
     <string name="button_close">ပိတ်ရန်</string>
     <string name="error_import_image_failed">ပုံကို တင်သွင်း၍မရပါ</string>
     <string name="genre_rename_title">အမျိုးအစား အမည်ပြောင်းရန်</string>

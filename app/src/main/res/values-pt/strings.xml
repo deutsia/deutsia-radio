@@ -17,7 +17,6 @@
     <string name="sort_genre">Gênero</string>
 
     
-    <string name="search_countries">Pesquisar países…</string>
     <string name="search_genres">Pesquisar gêneros…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">Explorar</string>
-    <string name="search_radio_browser">Pesquisar milhares de estações…</string>
-    <string name="search_privacy_stations">Pesquisar estações de privacidade…</string>
-    <string name="browse_top_voted">Mais votadas</string>
-    <string name="browse_popular">Populares</string>
-    <string name="browse_random">Aleatórias</string>
-    <string name="browse_history">Histórico</string>
-    <string name="browse_no_results">Nenhuma estação encontrada</string>
-    <string name="browse_no_results_hint">Tente uma pesquisa ou filtro diferente</string>
-    <string name="browse_load_failed">Não foi possível carregar as estações</string>
     <string name="error_radio_browser_unavailable">O Radio Browser não está disponível no momento. Tente novamente mais tarde.</string>
-    <string name="error_radio_registry_unavailable">O diretório de estações Tor e I2P não está disponível no momento. Tente novamente mais tarde.</string>
     <string name="error_directory_blocked">Nada foi solicitado, porque o Tor ou o proxy personalizado não está conectado.</string>
-    <string name="filter_country">País</string>
-    <string name="filter_genre">Gênero</string>
-    <string name="filter_language">Idioma</string>
-    <string name="filter_all_countries">Todos os países</string>
-    <string name="filter_all_genres">Todos os gêneros</string>
-    <string name="filter_all_languages">Todos os idiomas</string>
-    <string name="select_country">Selecionar país</string>
-    <string name="select_genre">Selecionar gênero</string>
-    <string name="select_language">Selecionar idioma</string>
-    <string name="loading_countries">Carregando países…</string>
-    <string name="loading_genres">Carregando gêneros…</string>
-    <string name="loading_languages">Carregando idiomas…</string>
-    <string name="search_languages">Pesquisar idiomas…</string>
     <string name="station_saved">%s adicionada à biblioteca</string>
-    <string name="station_removed">%s removida da biblioteca</string>
     <string name="station_added_to_favorites">%s adicionada aos favoritos</string>
     <string name="station_removed_from_favorites">%s removida dos favoritos</string>
-    <string name="tor_required_warning">Forçar Tor está ativado mas Tor não está conectado. Conecte-se ao Tor para explorar estações.</string>
-    <string name="browse_by_genre">Navegar por gênero</string>
-    <string name="browse_trending">Em alta agora</string>
-    <string name="browse_new_stations">Novas estações</string>
-    <string name="browse_popular_usa">Popular nos EUA</string>
-    <string name="browse_popular_germany">Popular na Alemanha</string>
-    <string name="browse_spanish_radio">Rádio espanhola</string>
-    <string name="browse_french_radio">Rádio francesa</string>
-    <string name="see_all">Ver tudo</string>
-    <string name="add_filter">Filtro</string>
-    <string name="browse_results_count">Carregando…</string>
-    <string name="browse_results_format">%d estações</string>
-    <string name="back">Voltar</string>
-    <string name="browse_all_stations">Todas as estações</string>
 
     
     <string name="notification_connecting">Conectando...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">Redefinir contador de largura de banda da sessão para zero?</string>
 
     
-    <string name="all_filters_applied">Todos os filtros já estão aplicados</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">Volume</string>
     <string name="cd_tor_status">Estado do Tor</string>
     <string name="cd_bandwidth_icon">Ícone de largura de banda</string>
-    <string name="cd_like_station">Adicionar estação aos favoritos</string>
     <string name="cd_add_to_library">Adicionar à biblioteca</string>
     <string name="cd_stop">Parar</string>
-<string name="browse_i2p_stations">Estações I2P</string>
-    <string name="browse_privacy_radio">Rádio de Privacidade</string>
-    <string name="browse_privacy_radio_subtitle">Estações de rádio anônimas via Tor e I2P</string>
-    <string name="browse_tor_stations">Estações Tor</string>
     <string name="button_add">Adicionar</string>
     <string name="custom_proxy_status_proxy_required">Proxy Necessário</string>
     <string name="custom_proxy_status_proxy_required_description">As transmissões estão bloqueadas até que o proxy seja configurado. Toque para configurar.</string>
     <string name="custom_proxy_status_proxy_required_detail">Transmissões bloqueadas até configuração</string>
     <string name="failed_to_fetch_stations">Falha ao buscar estações %s do servidor</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P não está em execução - transmissão bloqueada</string>
     <string name="now_playing_connecting">Conectando…</string>
-    <string name="searching">Procurando…</string>
     <string name="settings_color_classic">Clássico</string>
     <string name="settings_color_classic_default">Clássico (Padrão)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 não suporta resolução DNS remota. As consultas DNS podem ser resolvidas localmente, o que pode revelar os domínios que você acessa ao seu ISP. Considere usar SOCKS5 para melhor privacidade.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto conectado</string>
     <string name="aa_first_connect_text">Suas estações clearnet estão aparecendo no carro. Toque para escolher se as estações Tor, I2P e com proxy personalizado também devem aparecer.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Modo offline</string>
-    <string name="browse_offline_mode_message">As APIs externas estão desativadas nas configurações. Vá para sua Biblioteca para acessar estações salvas, ou ative as APIs nas Configurações para explorar estações online.</string>
-    <string name="browse_radiobrowser_disabled">API RadioBrowser desativada</string>
-    <string name="browse_radioregistry_disabled">API de estações de privacidade desativada</string>
-    <string name="browse_disabled_title">Explorar desativado</string>
-    <string name="browse_disabled_message">Tanto RadioBrowser quanto Radio Registry APIs estão desativadas nas configurações. Ative pelo menos uma API para explorar estações online.</string>
-    <string name="browse_disabled_tip_title">Suas estações salvas ainda funcionam</string>
-    <string name="browse_disabled_tip_message">Vá para a aba Biblioteca para reproduzir estações que você já salvou, ou importe estações de um arquivo.</string>
-    <string name="browse_privacy_only_title">Rádio de Privacidade</string>
-    <string name="browse_privacy_only_message">A API RadioBrowser está desativada. Mostrando apenas estações Tor e I2P.</string>
     <string name="button_close">Fechar</string>
     <string name="error_import_image_failed">Não foi possível importar a imagem</string>
     <string name="genre_rename_title">Renomear gênero</string>

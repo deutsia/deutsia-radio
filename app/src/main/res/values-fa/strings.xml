@@ -17,7 +17,6 @@
     <string name="sort_genre">ژانر</string>
 
     
-    <string name="search_countries">جستجوی کشورها…</string>
     <string name="search_genres">جستجوی ژانرها…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">مرور</string>
-    <string name="search_radio_browser">جستجو در هزاران ایستگاه…</string>
-    <string name="search_privacy_stations">جستجوی ایستگاه‌های حریم خصوصی…</string>
-    <string name="browse_top_voted">پررأی‌ترین</string>
-    <string name="browse_popular">محبوب</string>
-    <string name="browse_random">تصادفی</string>
-    <string name="browse_history">تاریخچه</string>
-    <string name="browse_no_results">ایستگاهی یافت نشد</string>
-    <string name="browse_no_results_hint">جستجو یا فیلتر دیگری امتحان کنید</string>
-    <string name="browse_load_failed">بارگیری ایستگاه‌ها ممکن نشد</string>
     <string name="error_radio_browser_unavailable">Radio Browser اکنون در دسترس نیست. بعداً دوباره امتحان کنید.</string>
-    <string name="error_radio_registry_unavailable">فهرست ایستگاه‌های Tor و I2P اکنون در دسترس نیست. بعداً دوباره امتحان کنید.</string>
     <string name="error_directory_blocked">هیچ درخواستی ارسال نشد، چون Tor یا پروکسی سفارشی متصل نیست.</string>
-    <string name="filter_country">کشور</string>
-    <string name="filter_genre">ژانر</string>
-    <string name="filter_language">زبان</string>
-    <string name="filter_all_countries">همه کشورها</string>
-    <string name="filter_all_genres">همه ژانرها</string>
-    <string name="filter_all_languages">همه زبان‌ها</string>
-    <string name="select_country">انتخاب کشور</string>
-    <string name="select_genre">انتخاب ژانر</string>
-    <string name="select_language">انتخاب زبان</string>
-    <string name="loading_countries">در حال بارگیری کشورها…</string>
-    <string name="loading_genres">در حال بارگیری ژانرها…</string>
-    <string name="loading_languages">در حال بارگیری زبان‌ها…</string>
-    <string name="search_languages">جستجوی زبان‌ها…</string>
     <string name="station_saved">%s به کتابخانه اضافه شد</string>
-    <string name="station_removed">%s از کتابخانه حذف شد</string>
     <string name="station_added_to_favorites">%s به علاقه‌مندی‌ها اضافه شد</string>
     <string name="station_removed_from_favorites">%s از علاقه‌مندی‌ها حذف شد</string>
-    <string name="tor_required_warning">اجبار Tor فعال است اما Tor متصل نیست. برای مرور ایستگاه‌ها به Tor متصل شوید.</string>
-    <string name="browse_by_genre">مرور بر اساس ژانر</string>
-    <string name="browse_trending">پرطرفدار در حال حاضر</string>
-    <string name="browse_new_stations">ایستگاه‌های جدید</string>
-    <string name="browse_popular_usa">محبوب در ایالات متحده</string>
-    <string name="browse_popular_germany">محبوب در آلمان</string>
-    <string name="browse_spanish_radio">رادیو اسپانیایی</string>
-    <string name="browse_french_radio">رادیو فرانسوی</string>
-    <string name="see_all">مشاهده همه</string>
-    <string name="add_filter">فیلتر</string>
-    <string name="browse_results_count">در حال بارگذاری…</string>
-    <string name="browse_results_format">%d ایستگاه</string>
-    <string name="back">بازگشت</string>
-    <string name="browse_all_stations">همه ایستگاه‌ها</string>
 
     
     <string name="notification_connecting">در حال اتصال...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">شمارنده پهنای باند جلسه به صفر بازنشانی شود؟</string>
 
     
-    <string name="all_filters_applied">همه فیلترها از قبل اعمال شده‌اند</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">صدا</string>
     <string name="cd_tor_status">وضعیت Tor</string>
     <string name="cd_bandwidth_icon">آیکون پهنای باند</string>
-    <string name="cd_like_station">افزودن ایستگاه به علاقه‌مندی‌ها</string>
     <string name="cd_add_to_library">افزودن به کتابخانه</string>
     <string name="cd_stop">توقف</string>
-<string name="browse_i2p_stations">ایستگاه‌های I2P</string>
-    <string name="browse_privacy_radio">رادیو حریم خصوصی</string>
-    <string name="browse_privacy_radio_subtitle">ایستگاه‌های رادیویی ناشناس از طریق Tor و I2P</string>
-    <string name="browse_tor_stations">ایستگاه‌های Tor</string>
     <string name="button_add">افزودن</string>
     <string name="custom_proxy_status_proxy_required">پروکسی لازم است</string>
     <string name="custom_proxy_status_proxy_required_description">پخش تا زمان پیکربندی پروکسی مسدود است. برای پیکربندی ضربه بزنید.</string>
     <string name="custom_proxy_status_proxy_required_detail">پخش تا پیکربندی مسدود است</string>
     <string name="failed_to_fetch_stations">دریافت ایستگاه‌های %s از سرور ناموفق بود</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P در حال اجرا نیست - پخش مسدود شد</string>
     <string name="now_playing_connecting">در حال اتصال…</string>
-    <string name="searching">در حال جستجو…</string>
     <string name="settings_color_classic">کلاسیک</string>
     <string name="settings_color_classic_default">کلاسیک (پیش‌فرض)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 از تفکیک DNS از راه دور پشتیبانی نمی‌کند. پرس‌وجوهای DNS ممکن است به‌صورت محلی حل شوند که می‌تواند دامنه‌هایی را که به آنها دسترسی دارید به ISP شما فاش کند. برای حریم خصوصی بهتر از SOCKS5 استفاده کنید.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto اکنون متصل شد</string>
     <string name="aa_first_connect_text">ایستگاه‌های کلیرنت شما در خودرو نمایش داده می‌شوند. ضربه بزنید تا انتخاب کنید ایستگاه‌های Tor، I2P و پراکسی سفارشی نیز نمایش داده شوند یا نه.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">حالت آفلاین</string>
-    <string name="browse_offline_mode_message">APIهای خارجی در تنظیمات غیرفعال هستند. به کتابخانه خود بروید تا به ایستگاه‌های ذخیره شده دسترسی پیدا کنید، یا APIها را در تنظیمات فعال کنید تا ایستگاه‌های آنلاین را مرور کنید.</string>
-    <string name="browse_radiobrowser_disabled">API رادیو براوزر غیرفعال است</string>
-    <string name="browse_radioregistry_disabled">API ایستگاه‌های حریم خصوصی غیرفعال است</string>
-    <string name="browse_disabled_title">مرور غیرفعال است</string>
-    <string name="browse_disabled_message">هر دو API رادیو براوزر و رجیستری رادیو در تنظیمات غیرفعال هستند. حداقل یک API را فعال کنید تا ایستگاه‌های آنلاین را مرور کنید.</string>
-    <string name="browse_disabled_tip_title">ایستگاه‌های ذخیره شده شما همچنان کار می‌کنند</string>
-    <string name="browse_disabled_tip_message">به زبانه کتابخانه بروید تا ایستگاه‌هایی که قبلاً ذخیره کرده‌اید را پخش کنید، یا ایستگاه‌ها را از یک فایل وارد کنید.</string>
-    <string name="browse_privacy_only_title">رادیو حریم خصوصی</string>
-    <string name="browse_privacy_only_message">API رادیو براوزر غیرفعال است. فقط ایستگاه‌های Tor و I2P نمایش داده می‌شوند.</string>
     <string name="button_close">بستن</string>
     <string name="error_import_image_failed">وارد کردن تصویر ممکن نشد</string>
     <string name="genre_rename_title">تغییر نام ژانر</string>

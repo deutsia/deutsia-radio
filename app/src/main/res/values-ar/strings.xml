@@ -17,7 +17,6 @@
     <string name="sort_genre">النوع</string>
 
     
-    <string name="search_countries">البحث عن الدول…</string>
     <string name="search_genres">البحث عن الأنواع…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">تصفح</string>
-    <string name="search_radio_browser">البحث عن آلاف المحطات…</string>
-    <string name="search_privacy_stations">البحث في محطات الخصوصية…</string>
-    <string name="browse_top_voted">الأكثر تصويتاً</string>
-    <string name="browse_popular">شائعة</string>
-    <string name="browse_random">عشوائية</string>
-    <string name="browse_history">السجل</string>
-    <string name="browse_no_results">لم يتم العثور على محطات</string>
-    <string name="browse_no_results_hint">جرب بحثاً أو تصفية مختلفة</string>
-    <string name="browse_load_failed">تعذّر تحميل المحطات</string>
     <string name="error_radio_browser_unavailable">خدمة Radio Browser غير متاحة الآن. حاول مرة أخرى لاحقًا.</string>
-    <string name="error_radio_registry_unavailable">دليل محطات Tor و I2P غير متاح الآن. حاول مرة أخرى لاحقًا.</string>
     <string name="error_directory_blocked">لم يُرسل أي طلب لأن Tor أو البروكسي المخصص غير متصل.</string>
-    <string name="filter_country">الدولة</string>
-    <string name="filter_genre">النوع</string>
-    <string name="filter_language">اللغة</string>
-    <string name="filter_all_countries">جميع الدول</string>
-    <string name="filter_all_genres">جميع الأنواع</string>
-    <string name="filter_all_languages">جميع اللغات</string>
-    <string name="select_country">اختر الدولة</string>
-    <string name="select_genre">اختر النوع</string>
-    <string name="select_language">اختر اللغة</string>
-    <string name="loading_countries">تحميل الدول…</string>
-    <string name="loading_genres">تحميل الأنواع…</string>
-    <string name="loading_languages">تحميل اللغات…</string>
-    <string name="search_languages">البحث عن اللغات…</string>
     <string name="station_saved">تمت إضافة %s إلى المكتبة</string>
-    <string name="station_removed">تمت إزالة %s من المكتبة</string>
     <string name="station_added_to_favorites">تمت إضافة %s إلى المفضلة</string>
     <string name="station_removed_from_favorites">تمت إزالة %s من المفضلة</string>
-    <string name="tor_required_warning">تم تمكين فرض Tor لكن Tor غير متصل. اتصل بـ Tor لتصفح المحطات.</string>
-    <string name="browse_by_genre">تصفح حسب النوع</string>
-    <string name="browse_trending">الأكثر رواجاً الآن</string>
-    <string name="browse_new_stations">محطات جديدة</string>
-    <string name="browse_popular_usa">شائع في الولايات المتحدة</string>
-    <string name="browse_popular_germany">شائع في ألمانيا</string>
-    <string name="browse_spanish_radio">الراديو الإسباني</string>
-    <string name="browse_french_radio">الراديو الفرنسي</string>
-    <string name="see_all">عرض الكل</string>
-    <string name="add_filter">فلتر</string>
-    <string name="browse_results_count">جارٍ التحميل…</string>
-    <string name="browse_results_format">%d محطة</string>
-    <string name="back">رجوع</string>
-    <string name="browse_all_stations">جميع المحطات</string>
 
     
     <string name="notification_connecting">جارٍ الاتصال...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">إعادة تعيين عداد عرض النطاق للجلسة إلى الصفر؟</string>
 
     
-    <string name="all_filters_applied">جميع الفلاتر مطبقة بالفعل</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">مستوى الصوت</string>
     <string name="cd_tor_status">حالة Tor</string>
     <string name="cd_bandwidth_icon">أيقونة عرض النطاق</string>
-    <string name="cd_like_station">إضافة المحطة للمفضلة</string>
     <string name="cd_add_to_library">إضافة للمكتبة</string>
     <string name="cd_stop">إيقاف</string>
-<string name="browse_i2p_stations">محطات I2P</string>
-    <string name="browse_privacy_radio">راديو الخصوصية</string>
-    <string name="browse_privacy_radio_subtitle">محطات راديو مجهولة عبر Tor و I2P</string>
-    <string name="browse_tor_stations">محطات Tor</string>
     <string name="button_add">إضافة</string>
     <string name="custom_proxy_status_proxy_required">الوكيل مطلوب</string>
     <string name="custom_proxy_status_proxy_required_description">البث محظور حتى يتم تكوين الوكيل. اضغط للتكوين.</string>
     <string name="custom_proxy_status_proxy_required_detail">البث محظور حتى التكوين</string>
     <string name="failed_to_fetch_stations">فشل في جلب محطات %s من الخادم</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P غير قيد التشغيل - البث محظور</string>
     <string name="now_playing_connecting">جارٍ الاتصال…</string>
-    <string name="searching">جارٍ البحث…</string>
     <string name="settings_color_classic">كلاسيكي</string>
     <string name="settings_color_classic_default">كلاسيكي (افتراضي)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 لا يدعم حل DNS البعيد. قد يتم حل استعلامات DNS محليًا، مما قد يكشف النطاقات التي تصل إليها لمزود خدمة الإنترنت الخاص بك. فكر في استخدام SOCKS5 لمزيد من الخصوصية.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">تم الاتصال بـ Android Auto</string>
     <string name="aa_first_connect_text">تظهر محطات الإنترنت العادي في السيارة. اضغط لاختيار ما إذا كانت محطات Tor وI2P والوكيل المخصص يجب أن تظهر أيضًا.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">وضع عدم الاتصال</string>
-    <string name="browse_offline_mode_message">الواجهات الخارجية معطلة في الإعدادات. انتقل إلى مكتبتك للوصول إلى المحطات المحفوظة، أو قم بتفعيل الواجهات في الإعدادات لتصفح المحطات عبر الإنترنت.</string>
-    <string name="browse_radiobrowser_disabled">واجهة RadioBrowser معطلة</string>
-    <string name="browse_radioregistry_disabled">واجهة محطات الخصوصية معطلة</string>
-    <string name="browse_disabled_title">التصفح معطل</string>
-    <string name="browse_disabled_message">كلتا واجهتي RadioBrowser وRadio Registry معطلتان في الإعدادات. قم بتفعيل واجهة واحدة على الأقل لتصفح المحطات عبر الإنترنت.</string>
-    <string name="browse_disabled_tip_title">محطاتك المحفوظة تعمل</string>
-    <string name="browse_disabled_tip_message">انتقل إلى تبويب المكتبة لتشغيل المحطات التي حفظتها، أو استورد محطات من ملف.</string>
-    <string name="browse_privacy_only_title">راديو الخصوصية</string>
-    <string name="browse_privacy_only_message">واجهة RadioBrowser معطلة. يتم عرض محطات Tor وI2P فقط.</string>
     <string name="button_close">إغلاق</string>
     <string name="error_import_image_failed">تعذّر استيراد الصورة</string>
     <string name="genre_rename_title">إعادة تسمية النوع</string>

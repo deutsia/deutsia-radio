@@ -17,7 +17,6 @@
     <string name="sort_genre">Thể loại</string>
 
     
-    <string name="search_countries">Tìm kiếm quốc gia…</string>
     <string name="search_genres">Tìm kiếm thể loại…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">Duyệt</string>
-    <string name="search_radio_browser">Tìm kiếm hàng nghìn trạm…</string>
-    <string name="search_privacy_stations">Tìm kiếm đài riêng tư…</string>
-    <string name="browse_top_voted">Nhiều bình chọn nhất</string>
-    <string name="browse_popular">Phổ biến</string>
-    <string name="browse_random">Ngẫu nhiên</string>
-    <string name="browse_history">Lịch sử</string>
-    <string name="browse_no_results">Không tìm thấy trạm</string>
-    <string name="browse_no_results_hint">Thử tìm kiếm hoặc lọc khác</string>
-    <string name="browse_load_failed">Không thể tải danh sách trạm</string>
     <string name="error_radio_browser_unavailable">Radio Browser hiện không khả dụng. Hãy thử lại sau.</string>
-    <string name="error_radio_registry_unavailable">Danh mục trạm Tor và I2P hiện không khả dụng. Hãy thử lại sau.</string>
     <string name="error_directory_blocked">Chưa gửi yêu cầu nào vì Tor hoặc proxy tùy chỉnh chưa được kết nối.</string>
-    <string name="filter_country">Quốc gia</string>
-    <string name="filter_genre">Thể loại</string>
-    <string name="filter_language">Ngôn ngữ</string>
-    <string name="filter_all_countries">Tất cả quốc gia</string>
-    <string name="filter_all_genres">Tất cả thể loại</string>
-    <string name="filter_all_languages">Tất cả ngôn ngữ</string>
-    <string name="select_country">Chọn quốc gia</string>
-    <string name="select_genre">Chọn thể loại</string>
-    <string name="select_language">Chọn ngôn ngữ</string>
-    <string name="loading_countries">Đang tải quốc gia…</string>
-    <string name="loading_genres">Đang tải thể loại…</string>
-    <string name="loading_languages">Đang tải ngôn ngữ…</string>
-    <string name="search_languages">Tìm kiếm ngôn ngữ…</string>
     <string name="station_saved">Đã thêm %s vào thư viện</string>
-    <string name="station_removed">Đã xóa %s khỏi thư viện</string>
     <string name="station_added_to_favorites">Đã thêm %s vào yêu thích</string>
     <string name="station_removed_from_favorites">Đã xóa %s khỏi yêu thích</string>
-    <string name="tor_required_warning">Bắt buộc Tor đã bật nhưng Tor chưa kết nối. Kết nối với Tor để duyệt các trạm.</string>
-    <string name="browse_by_genre">Duyệt theo thể loại</string>
-    <string name="browse_trending">Đang thịnh hành</string>
-    <string name="browse_new_stations">Trạm mới</string>
-    <string name="browse_popular_usa">Phổ biến ở Mỹ</string>
-    <string name="browse_popular_germany">Phổ biến ở Đức</string>
-    <string name="browse_spanish_radio">Radio tiếng Tây Ban Nha</string>
-    <string name="browse_french_radio">Radio tiếng Pháp</string>
-    <string name="see_all">Xem tất cả</string>
-    <string name="add_filter">Bộ lọc</string>
-    <string name="browse_results_count">Đang tải…</string>
-    <string name="browse_results_format">%d trạm</string>
-    <string name="back">Quay lại</string>
-    <string name="browse_all_stations">Tất cả các trạm</string>
 
     
     <string name="notification_connecting">Đang kết nối...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">Đặt lại bộ đếm băng thông phiên về 0?</string>
 
     
-    <string name="all_filters_applied">Tất cả bộ lọc đã được áp dụng</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">Âm lượng</string>
     <string name="cd_tor_status">Trạng thái Tor</string>
     <string name="cd_bandwidth_icon">Biểu tượng băng thông</string>
-    <string name="cd_like_station">Thêm đài vào yêu thích</string>
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
-<string name="browse_i2p_stations">Đài I2P</string>
-    <string name="browse_privacy_radio">Radio Riêng Tư</string>
-    <string name="browse_privacy_radio_subtitle">Đài radio ẩn danh qua Tor và I2P</string>
-    <string name="browse_tor_stations">Đài Tor</string>
     <string name="button_add">Thêm</string>
     <string name="custom_proxy_status_proxy_required">Yêu Cầu Proxy</string>
     <string name="custom_proxy_status_proxy_required_description">Các luồng bị chặn cho đến khi proxy được cấu hình. Nhấn để cấu hình.</string>
     <string name="custom_proxy_status_proxy_required_detail">Các luồng bị chặn cho đến khi cấu hình</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P không chạy - luồng bị chặn</string>
     <string name="now_playing_connecting">Đang kết nối…</string>
-    <string name="searching">Đang tìm kiếm…</string>
     <string name="settings_color_classic">Cổ điển</string>
     <string name="settings_color_classic_default">Cổ điển (Mặc định)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 không hỗ trợ phân giải DNS từ xa. Các truy vấn DNS có thể được phân giải cục bộ, điều này có thể tiết lộ các tên miền bạn truy cập cho ISP của bạn. Hãy xem xét sử dụng SOCKS5 để có quyền riêng tư tốt hơn.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto đã được kết nối</string>
     <string name="aa_first_connect_text">Các đài clearnet của bạn đang hiển thị trong xe. Nhấn để chọn xem các đài Tor, I2P và proxy tùy chỉnh có nên xuất hiện hay không.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Chế độ ngoại tuyến</string>
-    <string name="browse_offline_mode_message">Các API bên ngoài đã bị tắt trong cài đặt. Vào Thư viện để truy cập các đài đã lưu, hoặc bật API trong Cài đặt để duyệt các đài trực tuyến.</string>
-    <string name="browse_radiobrowser_disabled">API RadioBrowser đã tắt</string>
-    <string name="browse_radioregistry_disabled">API đài riêng tư đã tắt</string>
-    <string name="browse_disabled_title">Duyệt đã tắt</string>
-    <string name="browse_disabled_message">Cả API RadioBrowser và Radio Registry đều bị tắt trong cài đặt. Bật ít nhất một API để duyệt các đài trực tuyến.</string>
-    <string name="browse_disabled_tip_title">Các đài đã lưu vẫn hoạt động</string>
-    <string name="browse_disabled_tip_message">Vào tab Thư viện để phát các đài bạn đã lưu, hoặc nhập đài từ tệp.</string>
-    <string name="browse_privacy_only_title">Radio riêng tư</string>
-    <string name="browse_privacy_only_message">API RadioBrowser đã tắt. Chỉ hiển thị các đài Tor và I2P.</string>
     <string name="button_close">Đóng</string>
     <string name="error_import_image_failed">Không thể nhập hình ảnh</string>
     <string name="genre_rename_title">Đổi tên thể loại</string>

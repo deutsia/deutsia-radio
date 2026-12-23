@@ -17,7 +17,6 @@
     <string name="sort_genre">장르</string>
 
     
-    <string name="search_countries">국가 검색…</string>
     <string name="search_genres">장르 검색…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">탐색</string>
-    <string name="search_radio_browser">수천 개의 방송국 검색…</string>
-    <string name="search_privacy_stations">프라이버시 스테이션 검색…</string>
-    <string name="browse_top_voted">최다 투표</string>
-    <string name="browse_popular">인기</string>
-    <string name="browse_random">랜덤</string>
-    <string name="browse_history">기록</string>
-    <string name="browse_no_results">방송국을 찾을 수 없음</string>
-    <string name="browse_no_results_hint">다른 검색어나 필터를 시도하세요</string>
-    <string name="browse_load_failed">방송국을 불러올 수 없습니다</string>
     <string name="error_radio_browser_unavailable">지금은 Radio Browser를 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
-    <string name="error_radio_registry_unavailable">지금은 Tor 및 I2P 방송국 목록을 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
     <string name="error_directory_blocked">Tor 또는 사용자 지정 프록시가 연결되지 않아 요청을 보내지 않았습니다.</string>
-    <string name="filter_country">국가</string>
-    <string name="filter_genre">장르</string>
-    <string name="filter_language">언어</string>
-    <string name="filter_all_countries">모든 국가</string>
-    <string name="filter_all_genres">모든 장르</string>
-    <string name="filter_all_languages">모든 언어</string>
-    <string name="select_country">국가 선택</string>
-    <string name="select_genre">장르 선택</string>
-    <string name="select_language">언어 선택</string>
-    <string name="loading_countries">국가 로드 중…</string>
-    <string name="loading_genres">장르 로드 중…</string>
-    <string name="loading_languages">언어 로드 중…</string>
-    <string name="search_languages">언어 검색…</string>
     <string name="station_saved">%s이(가) 라이브러리에 추가됨</string>
-    <string name="station_removed">%s이(가) 라이브러리에서 제거됨</string>
     <string name="station_added_to_favorites">%s이(가) 즐겨찾기에 추가됨</string>
     <string name="station_removed_from_favorites">%s이(가) 즐겨찾기에서 제거됨</string>
-    <string name="tor_required_warning">강제 Tor가 활성화되었지만 Tor가 연결되지 않았습니다. 방송국을 탐색하려면 Tor에 연결하세요.</string>
-    <string name="browse_by_genre">장르별로 탐색</string>
-    <string name="browse_trending">지금 인기</string>
-    <string name="browse_new_stations">새로운 스테이션</string>
-    <string name="browse_popular_usa">미국에서 인기</string>
-    <string name="browse_popular_germany">독일에서 인기</string>
-    <string name="browse_spanish_radio">스페인어 라디오</string>
-    <string name="browse_french_radio">프랑스어 라디오</string>
-    <string name="see_all">모두 보기</string>
-    <string name="add_filter">필터</string>
-    <string name="browse_results_count">로딩 중…</string>
-    <string name="browse_results_format">%d개 스테이션</string>
-    <string name="back">뒤로</string>
-    <string name="browse_all_stations">모든 스테이션</string>
 
     
     <string name="notification_connecting">연결 중...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">세션 대역폭 카운터를 0으로 재설정하시겠습니까?</string>
 
     
-    <string name="all_filters_applied">모든 필터가 이미 적용되었습니다</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">볼륨</string>
     <string name="cd_tor_status">Tor 상태</string>
     <string name="cd_bandwidth_icon">대역폭 아이콘</string>
-    <string name="cd_like_station">즐겨찾기에 방송국 추가</string>
     <string name="cd_add_to_library">라이브러리에 추가</string>
     <string name="cd_stop">중지</string>
-<string name="browse_i2p_stations">I2P 방송국</string>
-    <string name="browse_privacy_radio">프라이버시 라디오</string>
-    <string name="browse_privacy_radio_subtitle">Tor 및 I2P를 통한 익명 라디오 방송국</string>
-    <string name="browse_tor_stations">Tor 방송국</string>
     <string name="button_add">추가</string>
     <string name="custom_proxy_status_proxy_required">프록시 필요</string>
     <string name="custom_proxy_status_proxy_required_description">프록시가 구성될 때까지 스트림이 차단됩니다. 탭하여 구성하세요.</string>
     <string name="custom_proxy_status_proxy_required_detail">구성될 때까지 스트림 차단됨</string>
     <string name="failed_to_fetch_stations">서버에서 %s 방송국을 가져오지 못했습니다</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P가 실행되고 있지 않음 - 스트림 차단됨</string>
     <string name="now_playing_connecting">연결 중…</string>
-    <string name="searching">검색 중…</string>
     <string name="settings_color_classic">클래식</string>
     <string name="settings_color_classic_default">클래식 (기본값)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4는 원격 DNS 확인을 지원하지 않습니다. DNS 쿼리가 로컬로 확인될 수 있으며, 이는 액세스하는 도메인을 ISP에 노출할 수 있습니다. 더 나은 프라이버시를 위해 SOCKS5 사용을 고려하세요.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto가 연결되었습니다</string>
     <string name="aa_first_connect_text">클리어넷 방송국이 자동차에 표시되고 있습니다. Tor, I2P 및 사용자 지정 프록시 방송국도 표시할지 선택하려면 탭하세요.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">오프라인 모드</string>
-    <string name="browse_offline_mode_message">외부 API가 설정에서 비활성화되어 있습니다. 저장된 방송국에 액세스하려면 라이브러리로 이동하거나 설정에서 API를 활성화하여 온라인 방송국을 탐색하세요.</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API 비활성화됨</string>
-    <string name="browse_radioregistry_disabled">프라이버시 방송국 API 비활성화됨</string>
-    <string name="browse_disabled_title">탐색 비활성화됨</string>
-    <string name="browse_disabled_message">RadioBrowser와 Radio Registry API가 모두 설정에서 비활성화되어 있습니다. 온라인 방송국을 탐색하려면 최소 하나의 API를 활성화하세요.</string>
-    <string name="browse_disabled_tip_title">저장된 방송국은 여전히 작동합니다</string>
-    <string name="browse_disabled_tip_message">이미 저장한 방송국을 재생하려면 라이브러리 탭으로 이동하거나 파일에서 방송국을 가져오세요.</string>
-    <string name="browse_privacy_only_title">프라이버시 라디오</string>
-    <string name="browse_privacy_only_message">RadioBrowser API가 비활성화되어 있습니다. Tor 및 I2P 방송국만 표시됩니다.</string>
     <string name="button_close">닫기</string>
     <string name="error_import_image_failed">이미지를 가져올 수 없습니다</string>
     <string name="genre_rename_title">장르 이름 변경</string>

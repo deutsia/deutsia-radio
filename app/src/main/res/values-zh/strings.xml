@@ -17,7 +17,6 @@
     <string name="sort_genre">类型</string>
 
     
-    <string name="search_countries">搜索国家…</string>
     <string name="search_genres">搜索类型…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">浏览</string>
-    <string name="search_radio_browser">搜索数千个电台…</string>
-    <string name="search_privacy_stations">搜索隐私电台…</string>
-    <string name="browse_top_voted">最多投票</string>
-    <string name="browse_popular">热门</string>
-    <string name="browse_random">随机</string>
-    <string name="browse_history">历史</string>
-    <string name="browse_no_results">未找到电台</string>
-    <string name="browse_no_results_hint">尝试不同的搜索或筛选</string>
-    <string name="browse_load_failed">无法加载电台</string>
     <string name="error_radio_browser_unavailable">Radio Browser 目前不可用，请稍后再试。</string>
-    <string name="error_radio_registry_unavailable">Tor 和 I2P 电台目录目前不可用，请稍后再试。</string>
     <string name="error_directory_blocked">Tor 或自定义代理未连接，因此未发送请求。</string>
-    <string name="filter_country">国家</string>
-    <string name="filter_genre">类型</string>
-    <string name="filter_language">语言</string>
-    <string name="filter_all_countries">所有国家</string>
-    <string name="filter_all_genres">所有类型</string>
-    <string name="filter_all_languages">所有语言</string>
-    <string name="select_country">选择国家</string>
-    <string name="select_genre">选择类型</string>
-    <string name="select_language">选择语言</string>
-    <string name="loading_countries">加载国家中…</string>
-    <string name="loading_genres">加载类型中…</string>
-    <string name="loading_languages">加载语言中…</string>
-    <string name="search_languages">搜索语言…</string>
     <string name="station_saved">%s 已添加到资料库</string>
-    <string name="station_removed">%s 已从资料库移除</string>
     <string name="station_added_to_favorites">%s 已添加到收藏</string>
     <string name="station_removed_from_favorites">%s 已从收藏移除</string>
-    <string name="tor_required_warning">强制 Tor 已启用但 Tor 未连接。请连接到 Tor 以浏览电台。</string>
-    <string name="browse_by_genre">按类型浏览</string>
-    <string name="browse_trending">当前热门</string>
-    <string name="browse_new_stations">新电台</string>
-    <string name="browse_popular_usa">美国热门</string>
-    <string name="browse_popular_germany">德国热门</string>
-    <string name="browse_spanish_radio">西班牙语电台</string>
-    <string name="browse_french_radio">法语电台</string>
-    <string name="see_all">查看全部</string>
-    <string name="add_filter">筛选</string>
-    <string name="browse_results_count">加载中…</string>
-    <string name="browse_results_format">%d 个电台</string>
-    <string name="back">返回</string>
-    <string name="browse_all_stations">所有电台</string>
 
     
     <string name="notification_connecting">连接中...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">将会话带宽计数器重置为零？</string>
 
     
-    <string name="all_filters_applied">所有筛选器已应用</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">音量</string>
     <string name="cd_tor_status">Tor 状态</string>
     <string name="cd_bandwidth_icon">带宽图标</string>
-    <string name="cd_like_station">添加电台到收藏</string>
     <string name="cd_add_to_library">添加到媒体库</string>
     <string name="cd_stop">停止</string>
-<string name="browse_i2p_stations">I2P 电台</string>
-    <string name="browse_privacy_radio">隐私广播</string>
-    <string name="browse_privacy_radio_subtitle">通过 Tor 和 I2P 的匿名广播电台</string>
-    <string name="browse_tor_stations">Tor 电台</string>
     <string name="button_add">添加</string>
     <string name="custom_proxy_status_proxy_required">需要代理</string>
     <string name="custom_proxy_status_proxy_required_description">在配置代理之前流被阻止。点击以配置。</string>
     <string name="custom_proxy_status_proxy_required_detail">在配置之前流被阻止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P 未运行 - 流已被阻止</string>
     <string name="now_playing_connecting">正在连接…</string>
-    <string name="searching">正在搜索…</string>
     <string name="settings_color_classic">经典</string>
     <string name="settings_color_classic_default">经典（默认）</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 不支持远程 DNS 解析。DNS 查询可能在本地解析，这可能会向您的 ISP 透露您访问的域名。考虑使用 SOCKS5 以获得更好的隐私保护。</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto 已连接</string>
     <string name="aa_first_connect_text">您的明网电台正在汽车中显示。点击选择是否也显示 Tor、I2P 和自定义代理电台。</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">离线模式</string>
-    <string name="browse_offline_mode_message">外部 API 已在设置中禁用。前往您的媒体库访问已保存的电台，或在设置中启用 API 以浏览在线电台。</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API 已禁用</string>
-    <string name="browse_radioregistry_disabled">隐私电台 API 已禁用</string>
-    <string name="browse_disabled_title">浏览已禁用</string>
-    <string name="browse_disabled_message">RadioBrowser 和 Radio Registry API 均已在设置中禁用。请启用至少一个 API 以浏览在线电台。</string>
-    <string name="browse_disabled_tip_title">您保存的电台仍然有效</string>
-    <string name="browse_disabled_tip_message">前往媒体库标签页播放已保存的电台，或从文件导入电台。</string>
-    <string name="browse_privacy_only_title">隐私广播</string>
-    <string name="browse_privacy_only_message">RadioBrowser API 已禁用。仅显示 Tor 和 I2P 电台。</string>
     <string name="button_close">关闭</string>
     <string name="error_import_image_failed">无法导入图片</string>
     <string name="genre_rename_title">重命名类型</string>

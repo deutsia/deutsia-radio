@@ -17,7 +17,6 @@
     <string name="sort_genre">За жанром</string>
 
     
-    <string name="search_countries">Пошук країн…</string>
     <string name="search_genres">Пошук жанрів…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">Огляд</string>
-    <string name="search_radio_browser">Пошук серед тисяч станцій…</string>
-    <string name="search_privacy_stations">Шукати станції конфіденційності…</string>
-    <string name="browse_top_voted">Найпопулярніші</string>
-    <string name="browse_popular">Популярні</string>
-    <string name="browse_random">Випадкові</string>
-    <string name="browse_history">Історія</string>
-    <string name="browse_no_results">Станції не знайдено</string>
-    <string name="browse_no_results_hint">Спробуйте інший пошук або фільтр</string>
-    <string name="browse_load_failed">Не вдалося завантажити станції</string>
     <string name="error_radio_browser_unavailable">Radio Browser зараз недоступний. Спробуйте пізніше.</string>
-    <string name="error_radio_registry_unavailable">Каталог станцій Tor та I2P зараз недоступний. Спробуйте пізніше.</string>
     <string name="error_directory_blocked">Запит не надіслано, бо Tor або користувацький проксі не підключено.</string>
-    <string name="filter_country">Країна</string>
-    <string name="filter_genre">Жанр</string>
-    <string name="filter_language">Мова</string>
-    <string name="filter_all_countries">Усі країни</string>
-    <string name="filter_all_genres">Усі жанри</string>
-    <string name="filter_all_languages">Усі мови</string>
-    <string name="select_country">Вибрати країну</string>
-    <string name="select_genre">Вибрати жанр</string>
-    <string name="select_language">Вибрати мову</string>
-    <string name="loading_countries">Завантаження країн…</string>
-    <string name="loading_genres">Завантаження жанрів…</string>
-    <string name="loading_languages">Завантаження мов…</string>
-    <string name="search_languages">Пошук мов…</string>
     <string name="station_saved">%s додано до бібліотеки</string>
-    <string name="station_removed">%s видалено з бібліотеки</string>
     <string name="station_added_to_favorites">%s додано до улюблених</string>
     <string name="station_removed_from_favorites">%s видалено з улюблених</string>
-    <string name="tor_required_warning">Примусовий Tor увімкнено, але Tor не підключено. Підключіться до Tor для перегляду станцій.</string>
-    <string name="browse_by_genre">Перегляд за жанрами</string>
-    <string name="browse_trending">Зараз у тренді</string>
-    <string name="browse_new_stations">Нові станції</string>
-    <string name="browse_popular_usa">Популярне у США</string>
-    <string name="browse_popular_germany">Популярне у Німеччині</string>
-    <string name="browse_spanish_radio">Іспанське радіо</string>
-    <string name="browse_french_radio">Французьке радіо</string>
-    <string name="see_all">Показати все</string>
-    <string name="add_filter">Фільтр</string>
-    <string name="browse_results_count">Завантаження…</string>
-    <string name="browse_results_format">%d станцій</string>
-    <string name="back">Назад</string>
-    <string name="browse_all_stations">Усі станції</string>
 
     
     <string name="notification_connecting">Підключення...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">Скинути лічильник трафіку сесії до нуля?</string>
 
     
-    <string name="all_filters_applied">Усі фільтри вже застосовано</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">Гучність</string>
     <string name="cd_tor_status">Статус Tor</string>
     <string name="cd_bandwidth_icon">Іконка трафіку</string>
-    <string name="cd_like_station">Додати станцію до обраних</string>
     <string name="cd_add_to_library">Додати до бібліотеки</string>
     <string name="cd_stop">Зупинити</string>
-<string name="browse_i2p_stations">I2P станції</string>
-    <string name="browse_privacy_radio">Радіо приватності</string>
-    <string name="browse_privacy_radio_subtitle">Анонімні радіостанції через Tor та I2P</string>
-    <string name="browse_tor_stations">Tor станції</string>
     <string name="button_add">Додати</string>
     <string name="custom_proxy_status_proxy_required">Потрібен проксі</string>
     <string name="custom_proxy_status_proxy_required_description">Потоки заблоковано до налаштування проксі. Торкніться для налаштування.</string>
     <string name="custom_proxy_status_proxy_required_detail">Потоки заблоковано до налаштування</string>
     <string name="failed_to_fetch_stations">Не вдалося отримати станції %s із сервера</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P не запущено - потік заблоковано</string>
     <string name="now_playing_connecting">Підключення…</string>
-    <string name="searching">Пошук…</string>
     <string name="settings_color_classic">Класичний</string>
     <string name="settings_color_classic_default">Класичний (За замовчуванням)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 не підтримує віддалене розв\'язання DNS. DNS-запити можуть розв\'язуватися локально, що може розкрити домени, до яких ви звертаєтеся, вашому інтернет-провайдеру. Розгляньте можливість використання SOCKS5 для кращої конфіденційності.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto підключено</string>
     <string name="aa_first_connect_text">Ваші clearnet-станції відображаються в автомобілі. Натисніть, щоб обрати, чи повинні також з\'явитися станції Tor, I2P та з користувацьким проксі.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Автономний режим</string>
-    <string name="browse_offline_mode_message">Зовнішні API вимкнено в налаштуваннях. Перейдіть до Бібліотеки для доступу до збережених станцій або увімкніть API в Налаштуваннях для перегляду онлайн-станцій.</string>
-    <string name="browse_radiobrowser_disabled">API RadioBrowser вимкнено</string>
-    <string name="browse_radioregistry_disabled">API станцій конфіденційності вимкнено</string>
-    <string name="browse_disabled_title">Огляд вимкнено</string>
-    <string name="browse_disabled_message">API RadioBrowser та Radio Registry вимкнено в налаштуваннях. Увімкніть хоча б один API для перегляду онлайн-станцій.</string>
-    <string name="browse_disabled_tip_title">Збережені станції все ще працюють</string>
-    <string name="browse_disabled_tip_message">Перейдіть на вкладку «Бібліотека» для відтворення вже збережених станцій або імпортуйте станції з файлу.</string>
-    <string name="browse_privacy_only_title">Приватне радіо</string>
-    <string name="browse_privacy_only_message">API RadioBrowser вимкнено. Відображаються лише Tor та I2P станції.</string>
     <string name="button_close">Закрити</string>
     <string name="error_import_image_failed">Не вдалося імпортувати зображення</string>
     <string name="genre_rename_title">Перейменувати жанр</string>

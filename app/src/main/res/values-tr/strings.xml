@@ -17,7 +17,6 @@
     <string name="sort_genre">Tür</string>
 
     
-    <string name="search_countries">Ülke ara…</string>
     <string name="search_genres">Tür ara…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">Göz At</string>
-    <string name="search_radio_browser">Binlerce istasyon ara…</string>
-    <string name="search_privacy_stations">Gizlilik istasyonlarını ara…</string>
-    <string name="browse_top_voted">En Çok Oylanan</string>
-    <string name="browse_popular">Popüler</string>
-    <string name="browse_random">Rastgele</string>
-    <string name="browse_history">Geçmiş</string>
-    <string name="browse_no_results">İstasyon Bulunamadı</string>
-    <string name="browse_no_results_hint">Farklı bir arama veya filtre deneyin</string>
-    <string name="browse_load_failed">İstasyonlar yüklenemedi</string>
     <string name="error_radio_browser_unavailable">Radio Browser şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
-    <string name="error_radio_registry_unavailable">Tor ve I2P istasyon dizini şu anda kullanılamıyor. Daha sonra tekrar deneyin.</string>
     <string name="error_directory_blocked">Tor veya özel proxy bağlı olmadığı için istek gönderilmedi.</string>
-    <string name="filter_country">Ülke</string>
-    <string name="filter_genre">Tür</string>
-    <string name="filter_language">Dil</string>
-    <string name="filter_all_countries">Tüm Ülkeler</string>
-    <string name="filter_all_genres">Tüm Türler</string>
-    <string name="filter_all_languages">Tüm Diller</string>
-    <string name="select_country">Ülke Seç</string>
-    <string name="select_genre">Tür Seç</string>
-    <string name="select_language">Dil Seç</string>
-    <string name="loading_countries">Ülkeler yükleniyor…</string>
-    <string name="loading_genres">Türler yükleniyor…</string>
-    <string name="loading_languages">Diller yükleniyor…</string>
-    <string name="search_languages">Dil ara…</string>
     <string name="station_saved">%s kütüphaneye eklendi</string>
-    <string name="station_removed">%s kütüphaneden kaldırıldı</string>
     <string name="station_added_to_favorites">%s favorilere eklendi</string>
     <string name="station_removed_from_favorites">%s favorilerden kaldırıldı</string>
-    <string name="tor_required_warning">Tor Zorla etkin ancak Tor bağlı değil. İstasyonlara göz atmak için Tor\'a bağlanın.</string>
-    <string name="browse_by_genre">Türe göre göz at</string>
-    <string name="browse_trending">Şu anda popüler</string>
-    <string name="browse_new_stations">Yeni istasyonlar</string>
-    <string name="browse_popular_usa">ABD\'de popüler</string>
-    <string name="browse_popular_germany">Almanya\'da popüler</string>
-    <string name="browse_spanish_radio">İspanyol Radyosu</string>
-    <string name="browse_french_radio">Fransız Radyosu</string>
-    <string name="see_all">Tümünü gör</string>
-    <string name="add_filter">Filtre</string>
-    <string name="browse_results_count">Yükleniyor…</string>
-    <string name="browse_results_format">%d istasyon</string>
-    <string name="back">Geri</string>
-    <string name="browse_all_stations">Tüm istasyonlar</string>
 
     
     <string name="notification_connecting">Bağlanıyor...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">Oturum bant genişliği sayacı sıfırlansın mı?</string>
 
     
-    <string name="all_filters_applied">Tüm filtreler zaten uygulanmış</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">Ses</string>
     <string name="cd_tor_status">Tor durumu</string>
     <string name="cd_bandwidth_icon">Bant genişliği simgesi</string>
-    <string name="cd_like_station">İstasyonu favorilere ekle</string>
     <string name="cd_add_to_library">Kütüphaneye ekle</string>
     <string name="cd_stop">Durdur</string>
-<string name="browse_i2p_stations">I2P İstasyonları</string>
-    <string name="browse_privacy_radio">Gizlilik Radyosu</string>
-    <string name="browse_privacy_radio_subtitle">Tor ve I2P üzerinden anonim radyo istasyonları</string>
-    <string name="browse_tor_stations">Tor İstasyonları</string>
     <string name="button_add">Ekle</string>
     <string name="custom_proxy_status_proxy_required">Proxy Gerekli</string>
     <string name="custom_proxy_status_proxy_required_description">Proxy yapılandırılana kadar yayınlar engellendi. Yapılandırmak için dokunun.</string>
     <string name="custom_proxy_status_proxy_required_detail">Yapılandırılana kadar yayınlar engellendi</string>
     <string name="failed_to_fetch_stations">Sunucudan %s istasyonları alınamadı</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P çalışmıyor - yayın engellendi</string>
     <string name="now_playing_connecting">Bağlanıyor…</string>
-    <string name="searching">Aranıyor…</string>
     <string name="settings_color_classic">Klasik</string>
     <string name="settings_color_classic_default">Klasik (Varsayılan)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 uzak DNS çözümlemesini desteklemez. DNS sorguları yerel olarak çözümlenebilir, bu da eriştiğiniz alan adlarını İSS\'nize açığa çıkarabilir. Daha iyi gizlilik için SOCKS5 kullanmayı düşünün.</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto şimdi bağlandı</string>
     <string name="aa_first_connect_text">Clearnet istasyonlarınız araçta görünüyor. Tor, I2P ve özel proxy istasyonlarının da görünüp görünmeyeceğini seçmek için dokunun.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Çevrimdışı Mod</string>
-    <string name="browse_offline_mode_message">Harici API\'ler ayarlarda devre dışı. Kayıtlı istasyonlara erişmek için Kütüphane\'ye gidin veya çevrimiçi istasyonlara göz atmak için Ayarlar\'da API\'leri etkinleştirin.</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API devre dışı</string>
-    <string name="browse_radioregistry_disabled">Gizlilik istasyonları API devre dışı</string>
-    <string name="browse_disabled_title">Gözat Devre Dışı</string>
-    <string name="browse_disabled_message">Hem RadioBrowser hem de Radio Registry API\'leri ayarlarda devre dışı. Çevrimiçi istasyonlara göz atmak için en az bir API\'yi etkinleştirin.</string>
-    <string name="browse_disabled_tip_title">Kayıtlı istasyonlarınız hâlâ çalışıyor</string>
-    <string name="browse_disabled_tip_message">Zaten kaydettiğiniz istasyonları çalmak için Kütüphane sekmesine gidin veya bir dosyadan istasyon içe aktarın.</string>
-    <string name="browse_privacy_only_title">Gizlilik Radyosu</string>
-    <string name="browse_privacy_only_message">RadioBrowser API devre dışı. Yalnızca Tor ve I2P istasyonları gösteriliyor.</string>
     <string name="button_close">Kapat</string>
     <string name="error_import_image_failed">Resim içe aktarılamadı</string>
     <string name="genre_rename_title">Türü yeniden adlandır</string>

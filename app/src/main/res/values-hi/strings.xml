@@ -17,7 +17,6 @@
     <string name="sort_genre">शैली</string>
 
     
-    <string name="search_countries">देश खोजें…</string>
     <string name="search_genres">शैली खोजें…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">ब्राउज़ करें</string>
-    <string name="search_radio_browser">हजारों स्टेशनों को खोजें…</string>
-    <string name="search_privacy_stations">गोपनीयता स्टेशन खोजें…</string>
-    <string name="browse_top_voted">सबसे अधिक वोट वाले</string>
-    <string name="browse_popular">लोकप्रिय</string>
-    <string name="browse_random">यादृच्छिक</string>
-    <string name="browse_history">इतिहास</string>
-    <string name="browse_no_results">कोई स्टेशन नहीं मिला</string>
-    <string name="browse_no_results_hint">एक अलग खोज या फ़िल्टर आज़माएं</string>
-    <string name="browse_load_failed">स्टेशन लोड नहीं हो सके</string>
     <string name="error_radio_browser_unavailable">Radio Browser अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
-    <string name="error_radio_registry_unavailable">Tor और I2P स्टेशनों की डायरेक्टरी अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
     <string name="error_directory_blocked">कोई अनुरोध नहीं भेजा गया, क्योंकि Tor या कस्टम प्रॉक्सी कनेक्ट नहीं है।</string>
-    <string name="filter_country">देश</string>
-    <string name="filter_genre">शैली</string>
-    <string name="filter_language">भाषा</string>
-    <string name="filter_all_countries">सभी देश</string>
-    <string name="filter_all_genres">सभी शैलियां</string>
-    <string name="filter_all_languages">सभी भाषाएं</string>
-    <string name="select_country">देश चुनें</string>
-    <string name="select_genre">शैली चुनें</string>
-    <string name="select_language">भाषा चुनें</string>
-    <string name="loading_countries">देश लोड हो रहे हैं…</string>
-    <string name="loading_genres">शैलियां लोड हो रही हैं…</string>
-    <string name="loading_languages">भाषाएं लोड हो रही हैं…</string>
-    <string name="search_languages">भाषाएं खोजें…</string>
     <string name="station_saved">%s लाइब्रेरी में जोड़ा गया</string>
-    <string name="station_removed">%s लाइब्रेरी से हटाया गया</string>
     <string name="station_added_to_favorites">%s पसंदीदा में जोड़ा गया</string>
     <string name="station_removed_from_favorites">%s पसंदीदा से हटाया गया</string>
-    <string name="tor_required_warning">Tor को फ़ोर्स करें सक्षम है लेकिन Tor कनेक्ट नहीं है। स्टेशनों को ब्राउज़ करने के लिए Tor से कनेक्ट करें।</string>
-    <string name="browse_by_genre">शैली के अनुसार ब्राउज़ करें</string>
-    <string name="browse_trending">अभी ट्रेंडिंग</string>
-    <string name="browse_new_stations">नए स्टेशन</string>
-    <string name="browse_popular_usa">अमेरिका में लोकप्रिय</string>
-    <string name="browse_popular_germany">जर्मनी में लोकप्रिय</string>
-    <string name="browse_spanish_radio">स्पैनिश रेडियो</string>
-    <string name="browse_french_radio">फ्रेंच रेडियो</string>
-    <string name="see_all">सभी देखें</string>
-    <string name="add_filter">फ़िल्टर</string>
-    <string name="browse_results_count">लोड हो रहा है…</string>
-    <string name="browse_results_format">%d स्टेशन</string>
-    <string name="back">वापस</string>
-    <string name="browse_all_stations">सभी स्टेशन</string>
 
     
     <string name="notification_connecting">कनेक्ट हो रहा है...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">सत्र बैंडविड्थ काउंटर को शून्य पर रीसेट करें?</string>
 
     
-    <string name="all_filters_applied">सभी फ़िल्टर पहले से लागू हैं</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">वॉल्यूम</string>
     <string name="cd_tor_status">Tor स्थिति</string>
     <string name="cd_bandwidth_icon">बैंडविड्थ आइकन</string>
-    <string name="cd_like_station">स्टेशन को पसंदीदा में जोड़ें</string>
     <string name="cd_add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="cd_stop">रोकें</string>
-<string name="browse_i2p_stations">I2P स्टेशन</string>
-    <string name="browse_privacy_radio">गोपनीयता रेडियो</string>
-    <string name="browse_privacy_radio_subtitle">Tor और I2P के माध्यम से गुमनाम रेडियो स्टेशन</string>
-    <string name="browse_tor_stations">Tor स्टेशन</string>
     <string name="button_add">जोड़ें</string>
     <string name="custom_proxy_status_proxy_required">प्रॉक्सी आवश्यक</string>
     <string name="custom_proxy_status_proxy_required_description">प्रॉक्सी कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध हैं। कॉन्फ़िगर करने के लिए टैप करें।</string>
     <string name="custom_proxy_status_proxy_required_detail">कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध</string>
     <string name="failed_to_fetch_stations">सर्वर से %s स्टेशन प्राप्त करने में विफल</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2P चल नहीं रहा है - स्ट्रीम अवरुद्ध</string>
     <string name="now_playing_connecting">कनेक्ट हो रहा है…</string>
-    <string name="searching">खोज रहे हैं…</string>
     <string name="settings_color_classic">क्लासिक</string>
     <string name="settings_color_classic_default">क्लासिक (डिफ़ॉल्ट)</string>
     <string name="warning_socks4_dns_limitation">SOCKS4 रिमोट DNS रिज़ॉल्यूशन का समर्थन नहीं करता है। DNS क्वेरीज़ स्थानीय रूप से हल की जा सकती हैं, जो आपके ISP को उन डोमेन को प्रकट कर सकती हैं जिन्हें आप एक्सेस करते हैं। बेहतर गोपनीयता के लिए SOCKS5 का उपयोग करने पर विचार करें।</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto अब कनेक्ट है</string>
     <string name="aa_first_connect_text">आपके क्लियरनेट स्टेशन कार में दिख रहे हैं। Tor, I2P और कस्टम-प्रॉक्सी स्टेशन भी दिखने चाहिए या नहीं यह चुनने के लिए टैप करें।</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">ऑफ़लाइन मोड</string>
-    <string name="browse_offline_mode_message">बाहरी APIs सेटिंग्स में अक्षम हैं। सहेजे गए स्टेशनों तक पहुंचने के लिए अपनी लाइब्रेरी पर जाएं, या ऑनलाइन स्टेशन ब्राउज़ करने के लिए सेटिंग्स में APIs सक्षम करें।</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API अक्षम है</string>
-    <string name="browse_radioregistry_disabled">गोपनीयता स्टेशन API अक्षम है</string>
-    <string name="browse_disabled_title">ब्राउज़िंग अक्षम</string>
-    <string name="browse_disabled_message">RadioBrowser और Radio Registry दोनों APIs सेटिंग्स में अक्षम हैं। ऑनलाइन स्टेशन ब्राउज़ करने के लिए कम से कम एक API सक्षम करें।</string>
-    <string name="browse_disabled_tip_title">आपके सहेजे गए स्टेशन अभी भी काम करते हैं</string>
-    <string name="browse_disabled_tip_message">पहले से सहेजे गए स्टेशन चलाने के लिए लाइब्रेरी टैब पर जाएं, या किसी फ़ाइल से स्टेशन आयात करें।</string>
-    <string name="browse_privacy_only_title">प्राइवेसी रेडियो</string>
-    <string name="browse_privacy_only_message">RadioBrowser API अक्षम है। केवल Tor और I2P स्टेशन दिखाए जा रहे हैं।</string>
     <string name="button_close">बंद करें</string>
     <string name="error_import_image_failed">छवि आयात नहीं की जा सकी</string>
     <string name="genre_rename_title">शैली का नाम बदलें</string>

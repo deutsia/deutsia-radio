@@ -17,7 +17,6 @@
     <string name="sort_genre">ジャンル</string>
 
     
-    <string name="search_countries">国を検索…</string>
     <string name="search_genres">ジャンルを検索…</string>
 
     
@@ -61,49 +60,11 @@
 
     
     <string name="tab_browse">閲覧</string>
-    <string name="search_radio_browser">数千のステーションを検索…</string>
-    <string name="search_privacy_stations">プライバシーステーション検索…</string>
-    <string name="browse_top_voted">最も投票されたステーション</string>
-    <string name="browse_popular">人気</string>
-    <string name="browse_random">ランダム</string>
-    <string name="browse_history">履歴</string>
-    <string name="browse_no_results">ステーションが見つかりません</string>
-    <string name="browse_no_results_hint">別の検索またはフィルターを試してください</string>
-    <string name="browse_load_failed">ステーションを読み込めませんでした</string>
     <string name="error_radio_browser_unavailable">Radio Browser は現在利用できません。後でもう一度お試しください。</string>
-    <string name="error_radio_registry_unavailable">Tor と I2P のステーション一覧は現在利用できません。後でもう一度お試しください。</string>
     <string name="error_directory_blocked">Tor またはカスタムプロキシが接続されていないため、リクエストは送信されませんでした。</string>
-    <string name="filter_country">国</string>
-    <string name="filter_genre">ジャンル</string>
-    <string name="filter_language">言語</string>
-    <string name="filter_all_countries">すべての国</string>
-    <string name="filter_all_genres">すべてのジャンル</string>
-    <string name="filter_all_languages">すべての言語</string>
-    <string name="select_country">国を選択</string>
-    <string name="select_genre">ジャンルを選択</string>
-    <string name="select_language">言語を選択</string>
-    <string name="loading_countries">国を読み込み中…</string>
-    <string name="loading_genres">ジャンルを読み込み中…</string>
-    <string name="loading_languages">言語を読み込み中…</string>
-    <string name="search_languages">言語を検索…</string>
     <string name="station_saved">%sをライブラリに追加しました</string>
-    <string name="station_removed">%sをライブラリから削除しました</string>
     <string name="station_added_to_favorites">%sをお気に入りに追加しました</string>
     <string name="station_removed_from_favorites">%sをお気に入りから削除しました</string>
-    <string name="tor_required_warning">Tor強制が有効ですが、Torが接続されていません。ステーションを閲覧するにはTorに接続してください。</string>
-    <string name="browse_by_genre">ジャンル別に閲覧</string>
-    <string name="browse_trending">今人気</string>
-    <string name="browse_new_stations">新しいステーション</string>
-    <string name="browse_popular_usa">アメリカで人気</string>
-    <string name="browse_popular_germany">ドイツで人気</string>
-    <string name="browse_spanish_radio">スペイン語ラジオ</string>
-    <string name="browse_french_radio">フランス語ラジオ</string>
-    <string name="see_all">すべて表示</string>
-    <string name="add_filter">フィルター</string>
-    <string name="browse_results_count">読み込み中…</string>
-    <string name="browse_results_format">%d ステーション</string>
-    <string name="back">戻る</string>
-    <string name="browse_all_stations">すべてのステーション</string>
 
     
     <string name="notification_connecting">接続中...</string>
@@ -509,7 +470,6 @@
     <string name="reset_bandwidth_message">セッション帯域幅カウンターをゼロにリセットしますか？</string>
 
     
-    <string name="all_filters_applied">すべてのフィルターがすでに適用されています</string>
 
     
 
@@ -539,23 +499,15 @@
     <string name="cd_volume">音量</string>
     <string name="cd_tor_status">Tor ステータス</string>
     <string name="cd_bandwidth_icon">帯域幅アイコン</string>
-    <string name="cd_like_station">お気に入りに追加</string>
     <string name="cd_add_to_library">ライブラリに追加</string>
     <string name="cd_stop">停止</string>
-<string name="browse_i2p_stations">I2Pステーション</string>
-    <string name="browse_privacy_radio">プライバシーラジオ</string>
-    <string name="browse_privacy_radio_subtitle">TorとI2P経由の匿名ラジオ局</string>
-    <string name="browse_tor_stations">Torステーション</string>
     <string name="button_add">追加</string>
     <string name="custom_proxy_status_proxy_required">プロキシが必要</string>
     <string name="custom_proxy_status_proxy_required_description">プロキシが設定されるまでストリームはブロックされます。タップして設定してください。</string>
     <string name="custom_proxy_status_proxy_required_detail">設定されるまでストリームはブロック</string>
     <string name="failed_to_fetch_stations">サーバーから%sステーションの取得に失敗しました</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="notification_i2p_not_connected">I2Pが実行されていません - ストリームがブロックされました</string>
     <string name="now_playing_connecting">接続中…</string>
-    <string name="searching">検索中…</string>
     <string name="settings_color_classic">クラシック</string>
     <string name="settings_color_classic_default">クラシック（デフォルト）</string>
     <string name="warning_socks4_dns_limitation">SOCKS4はリモートDNS解決をサポートしていません。DNSクエリがローカルで解決される可能性があり、アクセスするドメインがISPに明らかになる可能性があります。より良いプライバシーのためにSOCKS5の使用を検討してください。</string>
@@ -611,17 +563,6 @@
     <string name="aa_first_connect_title">Android Auto が接続されました</string>
     <string name="aa_first_connect_text">クリアネットのステーションが車に表示されています。タップして、Tor、I2P、カスタムプロキシのステーションも表示するかどうかを選択してください。</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">オフラインモード</string>
-    <string name="browse_offline_mode_message">外部APIは設定で無効になっています。保存されたステーションにアクセスするにはライブラリに移動するか、オンラインステーションを参照するには設定でAPIを有効にしてください。</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser APIが無効</string>
-    <string name="browse_radioregistry_disabled">プライバシーステーションAPIが無効</string>
-    <string name="browse_disabled_title">参照が無効</string>
-    <string name="browse_disabled_message">RadioBrowserとRadio Registryの両方のAPIが設定で無効になっています。オンラインステーションを参照するには、少なくとも1つのAPIを有効にしてください。</string>
-    <string name="browse_disabled_tip_title">保存されたステーションは引き続き動作します</string>
-    <string name="browse_disabled_tip_message">既に保存したステーションを再生するにはライブラリタブに移動するか、ファイルからステーションをインポートしてください。</string>
-    <string name="browse_privacy_only_title">プライバシーラジオ</string>
-    <string name="browse_privacy_only_message">RadioBrowser APIが無効です。TorとI2Pステーションのみを表示しています。</string>
     <string name="button_close">閉じる</string>
     <string name="error_import_image_failed">画像をインポートできませんでした</string>
     <string name="genre_rename_title">ジャンルの名前を変更</string>
