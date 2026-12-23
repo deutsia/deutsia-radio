@@ -15,8 +15,6 @@ import com.opensource.i2pradio.data.radioregistry.RadioRegistryResult
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryStation
 import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.data.radioregistry.StationListResponse
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
-import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -54,7 +52,7 @@ interface Directories {
 class AppDirectories(private val context: Context) : Directories {
     private val browser = RadioBrowserClient(context)
     private val registry = RadioRegistryClient(context)
-    private val cache = DirectoryCache(File(context.cacheDir, "directories"), { !DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context) })
+    private val cache = DirectoryCache.of(context)
 
     override suspend fun web(ask: WebSearch, keep: Boolean) = browser.search(ask).answer().also {
         if (keep && it is Answer.Got) withContext(Dispatchers.IO) { cache.put(ask.toString(), it.value.body) }

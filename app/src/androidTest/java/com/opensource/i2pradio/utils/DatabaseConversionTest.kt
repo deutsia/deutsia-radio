@@ -93,6 +93,21 @@ class DatabaseConversionTest {
     /** What the next start of the app does. */
     private fun restart() = assertTrue(DatabaseEncryptionManager.finishConversion(context, DB))
 
+    /** Also if Browse is never opened again, and if the app died before they were deleted. */
+    @Test
+    fun theListsOfTheDirectoriesGoWhenTheLibraryIsEncrypted() {
+        val folder = File(context.cacheDir, "directories")
+        fun write() { folder.mkdirs(); File(folder, "list").writeText("plain") }
+        write()
+        DatabaseEncryptionManager.finishConversion(context, DB)
+        assertTrue("Without encryption they stay", File(folder, "list").exists())
+        convert(null, OLD)
+        assertFalse(folder.exists())
+        write()
+        DatabaseEncryptionManager.finishConversion(context, DB)
+        assertFalse(folder.exists())
+    }
+
     @Test
     fun encryptsChangesThePasswordAndDecrypts() {
         convert(null, OLD)

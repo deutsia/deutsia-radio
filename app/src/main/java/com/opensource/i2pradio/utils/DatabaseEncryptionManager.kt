@@ -6,6 +6,7 @@ import android.system.Os
 import android.system.OsConstants
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.opensource.i2pradio.data.DirectoryCache
 import com.opensource.i2pradio.data.RadioDatabase
 import net.sqlcipher.database.SQLiteDatabase
 import net.sqlcipher.database.SupportFactory
@@ -248,6 +249,7 @@ object DatabaseEncryptionManager {
         val converted = convertedFile(context, dbName)
         if (!prefs.getBoolean(KEY_PENDING, false)) {
             deleteWithJournals(converted)
+            forgetLists(context)
             return true
         }
 
@@ -271,8 +273,14 @@ object DatabaseEncryptionManager {
         // Otherwise the next start tries again. For now the values in memory are right.
         if (isPasswordStored) editor.removePending()
         editor.commit()
+        forgetLists(context)
         android.util.Log.i("DatabaseEncryption", "Database converted, encrypted: ${salt != null}")
         return true
+    }
+
+    /** The lists of the directories lie beside the library as plain text. They tell what was looked at. */
+    private fun forgetLists(context: Context) {
+        if (isDatabaseEncryptionEnabled(context)) DirectoryCache.of(context).clear()
     }
 
     private fun android.content.SharedPreferences.Editor.removePending() =
