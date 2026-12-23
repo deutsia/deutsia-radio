@@ -1,5 +1,6 @@
 package com.opensource.i2pradio
 
+import android.content.Context
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -12,10 +13,14 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
+import com.opensource.i2pradio.data.LibraryException
+import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.OldSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -23,16 +28,23 @@ import kotlinx.coroutines.withContext
 /**
  * Activity that displays the authentication screen to unlock the app.
  * Supports both password and biometric authentication.
+ * If the library can't be opened, it says why instead, and lets the user try again.
  */
 class AuthenticationActivity : AppCompatActivity() {
 
     private lateinit var passwordInputLayout: TextInputLayout
     private lateinit var passwordInput: TextInputEditText
     private lateinit var errorText: TextView
+    private lateinit var title: TextView
+    private lateinit var explanation: TextView
     private lateinit var unlockButton: MaterialButton
     private lateinit var biometricButton: MaterialButton
     private var progressBar: LinearProgressIndicator? = null
     private var isVerifying = false  // Prevent multiple verification attempts
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLanguage(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,10 +57,8 @@ class AuthenticationActivity : AppCompatActivity() {
         unlockButton = findViewById(R.id.unlockButton)
         biometricButton = findViewById(R.id.biometricButton)
 
-        // Setup unlock button
-        unlockButton.setOnClickListener {
-            attemptPasswordUnlock()
-        }
+        title = findViewById(R.id.title)
+        explanation = findViewById(R.id.explanation)
 
         // Handle enter key on password input
         passwordInput.setOnEditorActionListener { _, actionId, _ ->
@@ -62,6 +72,55 @@ class AuthenticationActivity : AppCompatActivity() {
 
         // Initialize progress bar (optional - may not be in all layouts)
         progressBar = findViewById(R.id.progressBar)
+
+        RadioDatabase.trouble?.let(::showTrouble) ?: showLogin()
+    }
+
+    private fun showTrouble(trouble: LibraryTrouble) {
+        title.setText(R.string.library_trouble_title)
+        explanation.setText(trouble.text)
+        passwordInputLayout.visibility = View.GONE
+        biometricButton.visibility = View.GONE
+        errorText.visibility = View.GONE
+        unlockButton.setText(R.string.sheet_try_again)
+        unlockButton.setOnClickListener { openAgain() }
+    }
+
+    /** An encrypted library needs its password again. Another one is opened now. */
+    private fun openAgain() {
+        if (isVerifying) return
+        setBusy(true)
+        lifecycleScope.launch {
+            val app = applicationContext
+            val needsLogin = withContext(Dispatchers.IO) {
+                val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(app)
+                if (isEncrypted) RadioDatabase.forgetTrouble() else RadioDatabase.opens(app)
+                BiometricAuthManager.hasPassword(app) &&
+                    (isEncrypted || PreferencesHelper.isAppLockEnabled(app) && PreferencesHelper.isRequireAuthOnLaunch(app))
+            }
+            setBusy(false)
+            val trouble = RadioDatabase.trouble
+            when {
+                trouble != null -> showTrouble(trouble)
+                needsLogin -> showLogin()
+                else -> unlockSuccess()
+            }
+        }
+    }
+
+    private fun setBusy(busy: Boolean) {
+        isVerifying = busy
+        unlockButton.isEnabled = !busy
+        biometricButton.isEnabled = !busy
+        progressBar?.visibility = if (busy) View.VISIBLE else View.GONE
+    }
+
+    private fun showLogin() {
+        title.setText(R.string.auth_unlock_app)
+        explanation.setText(R.string.auth_enter_password)
+        passwordInputLayout.visibility = View.VISIBLE
+        unlockButton.setText(R.string.auth_unlock_button)
+        unlockButton.setOnClickListener { attemptPasswordUnlock() }
 
         // Setup biometric button
         val isBiometricEnabled = PreferencesHelper.isBiometricEnabled(this)
@@ -102,29 +161,42 @@ class AuthenticationActivity : AppCompatActivity() {
         }
 
         // Show loading state
-        isVerifying = true
-        unlockButton.isEnabled = false
-        biometricButton.isEnabled = false
-        progressBar?.visibility = View.VISIBLE
+        setBusy(true)
         errorText.visibility = View.GONE
 
         // Run password verification on background thread
         // PBKDF2 with 600k iterations is CPU-intensive and would block UI
         lifecycleScope.launch {
+            var trouble: LibraryTrouble? = null
             val isValid = withContext(Dispatchers.Default) {
-                BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password) && run {
-                    openEncryptedDatabase(password)
-                    true
+                try {
+                    DatabaseEncryptionManager.checkConversion(this@AuthenticationActivity, RadioDatabase.NAME)
+                    BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password) && run {
+                        openEncryptedDatabase(password)
+                        true
+                    }
+                } catch (e: OldSettings.UnreadableException) {
+                    trouble = LibraryTrouble.KEY_STORE
+                    false
+                } catch (e: LibraryException) {
+                    // The next try begins with the password
+                    RadioDatabase.clearSessionPassword()
+                    trouble = e.trouble
+                    false
                 }
             }
 
             // Back on main thread
-            isVerifying = false
-            unlockButton.isEnabled = true
-            biometricButton.isEnabled = true
-            progressBar?.visibility = View.GONE
+            setBusy(false)
 
-            if (isValid) {
+            val reason = trouble
+            if (reason == LibraryTrouble.KEY_STORE) {
+                // The password may be right, so it stays
+                RadioDatabase.forgetTrouble()
+                showError(getString(reason.text))
+            } else if (reason != null) {
+                showTrouble(reason)
+            } else if (isValid) {
                 unlockSuccess()
             } else {
                 showError(getString(R.string.auth_error_wrong_password))

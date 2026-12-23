@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Your stations can\'t be opened</string>
+    <string name="library_trouble_key_store">The key store of the phone does not answer. Restart the phone and try again.</string>
+    <string name="library_trouble_mismatch">The settings of the encryption and the file with your stations do not fit together. Nothing was changed or deleted.</string>
+    <string name="library_trouble_damaged">The file with your stations is damaged. It was not deleted.</string>
+    <string name="library_trouble_too_new">A newer version of the app was used before. Your stations are still there. Install the newer version again.</string>
+    <string name="library_trouble_other">Something went wrong. Maybe the storage is full. Nothing was deleted. Free some space and try again.</string>
+</resources>

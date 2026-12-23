@@ -546,8 +546,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             }
         } else {
             // Without encryption, initialization is fast enough for main thread
+            if (!RadioDatabase.opens(this)) return
             repository = RadioRepository(this)
             repositoriesInitialized = true
+            // It could not be opened when this screen was created
+            if (::viewPager.isInitialized && viewPager.adapter == null) showPlaces()
 
             lifecycleScope.launch(Dispatchers.IO) {
                 repository.initializePresetStations(this@MainActivity)
@@ -592,7 +595,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         // The places need the library. Restoring them now would open it before the user has logged in,
         // e.g. after a rotation. They are created anew once this screen is shown after the login.
         // setupShell() still takes the chosen place, the player and the sheets from the saved state.
-        isLibraryLocked = RadioDatabase.isLocked(this)
+        // If it can't be opened, this screen stays as before a login too, and that one says why.
+        isLibraryLocked = RadioDatabase.isLocked(this) || !RadioDatabase.opens(this)
         super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -605,7 +609,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
         // If database encryption is NOT enabled, initialize repositories immediately
         // If it IS enabled, we'll initialize after authentication in onResume()
-        if (!isDbEncryptionEnabled || isAuthenticated) {
+        if (!isLibraryLocked && (!isDbEncryptionEnabled || isAuthenticated)) {
             initializeRepositories()
         }
 
@@ -865,7 +869,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         //    a) App lock is enabled AND require auth on launch is enabled AND not authenticated, OR
         //    b) Database encryption is enabled AND not authenticated
         // Note: Database encryption ALWAYS requires authentication on launch
-        val shouldAuthenticate = hasPassword &&
+        // A library that can't be opened is explained there too
+        val shouldAuthenticate = RadioDatabase.trouble != null || hasPassword &&
             ((isAppLockEnabled && requireAuthOnLaunch && !isAuthenticated) ||
              (isDbEncryptionEnabled && !isAuthenticated))
 

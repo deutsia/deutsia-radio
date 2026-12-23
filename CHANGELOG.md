@@ -18,6 +18,8 @@ All notable changes to deutsia radio will be documented in this file.
 - **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
 
 ### Fixed
+- **Your library is never deleted by itself**: A damaged file, an older app or a problem with the key store of the phone could end in an empty library. The file now stays as it is, and the app says why it can't be opened and lets you try again. With an encrypted library, a problem of the key store no longer looks like a wrong password, and the key that everything depends on is never replaced
+- **Language of the login screen**: It follows the language chosen in the app
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
 - **Equalizer rotation crash**: Rotating the screen with the equalizer open closes it instead of crashing

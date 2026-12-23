@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Không mở được các đài của bạn</string>
+    <string name="library_trouble_key_store">Kho khóa của điện thoại không phản hồi. Hãy khởi động lại điện thoại rồi thử lại.</string>
+    <string name="library_trouble_mismatch">Cài đặt mã hóa và tệp chứa các đài của bạn không khớp nhau. Không có gì bị thay đổi hay xóa.</string>
+    <string name="library_trouble_damaged">Tệp chứa các đài của bạn bị hỏng. Tệp chưa bị xóa.</string>
+    <string name="library_trouble_too_new">Trước đó đã dùng một phiên bản ứng dụng mới hơn. Các đài của bạn vẫn còn. Hãy cài lại phiên bản mới hơn.</string>
+    <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
+</resources>

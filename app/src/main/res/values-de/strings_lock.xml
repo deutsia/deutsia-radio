@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Deine Sender lassen sich nicht öffnen</string>
+    <string name="library_trouble_key_store">Der Schlüsselspeicher des Telefons antwortet nicht. Starte das Telefon neu und versuche es noch einmal.</string>
+    <string name="library_trouble_mismatch">Die Einstellungen der Verschlüsselung und die Datei mit deinen Sendern passen nicht zusammen. Es wurde nichts geändert oder gelöscht.</string>
+    <string name="library_trouble_damaged">Die Datei mit deinen Sendern ist beschädigt. Sie wurde nicht gelöscht.</string>
+    <string name="library_trouble_too_new">Vorher wurde eine neuere Version der App benutzt. Deine Sender sind noch da. Installiere wieder die neuere Version.</string>
+    <string name="library_trouble_other">Etwas ist schiefgegangen. Vielleicht ist der Speicher voll. Es wurde nichts gelöscht. Schaffe etwas Platz und versuche es noch einmal.</string>
+</resources>

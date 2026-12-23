@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Не удаётся открыть ваши станции</string>
+    <string name="library_trouble_key_store">Хранилище ключей телефона не отвечает. Перезагрузите телефон и попробуйте снова.</string>
+    <string name="library_trouble_mismatch">Настройки шифрования и файл с вашими станциями не подходят друг к другу. Ничего не изменено и не удалено.</string>
+    <string name="library_trouble_damaged">Файл с вашими станциями повреждён. Он не удалён.</string>
+    <string name="library_trouble_too_new">Раньше использовалась более новая версия приложения. Ваши станции на месте. Снова установите более новую версию.</string>
+    <string name="library_trouble_other">Что-то пошло не так. Возможно, память заполнена. Ничего не удалено. Освободите место и попробуйте снова.</string>
+</resources>

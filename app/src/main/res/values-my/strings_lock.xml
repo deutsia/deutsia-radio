@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">သင့်ဌာနများကို ဖွင့်၍မရပါ</string>
+    <string name="library_trouble_key_store">ဖုန်း၏ သော့သိုလှောင်ရာက တုံ့ပြန်မှု မရှိပါ။ ဖုန်းကို ပြန်စပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="library_trouble_mismatch">ကုဒ်ဝှက်ခြင်း ဆက်တင်များနှင့် သင့်ဌာနများ၏ ဖိုင် ကိုက်ညီမှု မရှိပါ။ မည်သည့်အရာမျှ မပြောင်းလဲ၊ မဖျက်ရသေးပါ။</string>
+    <string name="library_trouble_damaged">သင့်ဌာနများ၏ ဖိုင် ပျက်စီးနေသည်။ ဖိုင်ကို မဖျက်ထားပါ။</string>
+    <string name="library_trouble_too_new">ယခင်က အက်ပ်၏ ဗားရှင်းအသစ်ကို သုံးခဲ့သည်။ သင့်ဌာနများ ရှိနေသေးသည်။ ဗားရှင်းအသစ်ကို ပြန်ထည့်သွင်းပါ။</string>
+    <string name="library_trouble_other">တစ်ခုခု မှားယွင်းသွားသည်။ သိုလှောင်ခန်း ပြည့်နေနိုင်သည်။ မည်သည့်အရာမျှ မဖျက်ထားပါ။ နေရာအနည်းငယ် ရှင်းပြီး ထပ်ကြိုးစားပါ။</string>
+</resources>

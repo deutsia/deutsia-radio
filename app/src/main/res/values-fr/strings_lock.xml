@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Impossible d\'ouvrir vos stations</string>
+    <string name="library_trouble_key_store">Le magasin de clés du téléphone ne répond pas. Redémarrez le téléphone et réessayez.</string>
+    <string name="library_trouble_mismatch">Les réglages du chiffrement et le fichier de vos stations ne correspondent pas. Rien n\'a été modifié ni supprimé.</string>
+    <string name="library_trouble_damaged">Le fichier de vos stations est endommagé. Il n\'a pas été supprimé.</string>
+    <string name="library_trouble_too_new">Une version plus récente de l\'application a été utilisée auparavant. Vos stations sont toujours là. Réinstallez la version plus récente.</string>
+    <string name="library_trouble_other">Un problème est survenu. Le stockage est peut-être plein. Rien n\'a été supprimé. Libérez de l\'espace et réessayez.</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">ایستگاه‌های شما باز نمی‌شوند</string>
+    <string name="library_trouble_key_store">مخزن کلید گوشی پاسخ نمی‌دهد. گوشی را دوباره راه‌اندازی کنید و باز امتحان کنید.</string>
+    <string name="library_trouble_mismatch">تنظیمات رمزگذاری و فایل ایستگاه‌های شما با هم جور نیستند. چیزی تغییر نکرده یا حذف نشده است.</string>
+    <string name="library_trouble_damaged">فایل ایستگاه‌های شما آسیب دیده است. این فایل حذف نشده است.</string>
+    <string name="library_trouble_too_new">پیش‌تر نسخهٔ جدیدتری از برنامه استفاده شده است. ایستگاه‌های شما هنوز هستند. نسخهٔ جدیدتر را دوباره نصب کنید.</string>
+    <string name="library_trouble_other">مشکلی پیش آمد. شاید حافظه پر باشد. چیزی حذف نشده است. کمی فضا خالی کنید و دوباره امتحان کنید.</string>
+</resources>

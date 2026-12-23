@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">방송국을 열 수 없습니다</string>
+    <string name="library_trouble_key_store">휴대전화의 키 저장소가 응답하지 않습니다. 휴대전화를 다시 시작한 후 다시 시도하세요.</string>
+    <string name="library_trouble_mismatch">암호화 설정과 방송국 파일이 서로 맞지 않습니다. 변경되거나 삭제된 것은 없습니다.</string>
+    <string name="library_trouble_damaged">방송국 파일이 손상되었습니다. 파일은 삭제되지 않았습니다.</string>
+    <string name="library_trouble_too_new">이전에 더 새로운 버전의 앱을 사용했습니다. 방송국은 그대로 있습니다. 더 새로운 버전을 다시 설치하세요.</string>
+    <string name="library_trouble_other">문제가 발생했습니다. 저장 공간이 가득 찼을 수 있습니다. 삭제된 것은 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
+</resources>

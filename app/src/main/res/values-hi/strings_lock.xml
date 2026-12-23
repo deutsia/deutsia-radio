@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">आपके स्टेशन नहीं खुल रहे हैं</string>
+    <string name="library_trouble_key_store">फ़ोन का कुंजी भंडार जवाब नहीं दे रहा है। फ़ोन को फिर से चालू करें और दोबारा कोशिश करें।</string>
+    <string name="library_trouble_mismatch">एन्क्रिप्शन की सेटिंग और आपके स्टेशनों की फ़ाइल आपस में मेल नहीं खाती हैं। कुछ भी बदला या हटाया नहीं गया है।</string>
+    <string name="library_trouble_damaged">आपके स्टेशनों की फ़ाइल ख़राब हो गई है। उसे हटाया नहीं गया है।</string>
+    <string name="library_trouble_too_new">पहले ऐप का नया संस्करण इस्तेमाल हुआ था। आपके स्टेशन अब भी मौजूद हैं। नया संस्करण फिर से इंस्टॉल करें।</string>
+    <string name="library_trouble_other">कुछ गड़बड़ हो गई। शायद स्टोरेज भर गया है। कुछ भी हटाया नहीं गया है। थोड़ी जगह खाली करें और दोबारा कोशिश करें।</string>
+</resources>

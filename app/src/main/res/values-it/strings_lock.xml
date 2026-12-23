@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Impossibile aprire le tue stazioni</string>
+    <string name="library_trouble_key_store">L\'archivio delle chiavi del telefono non risponde. Riavvia il telefono e riprova.</string>
+    <string name="library_trouble_mismatch">Le impostazioni della crittografia e il file con le tue stazioni non corrispondono. Nulla è stato modificato o eliminato.</string>
+    <string name="library_trouble_damaged">Il file con le tue stazioni è danneggiato. Non è stato eliminato.</string>
+    <string name="library_trouble_too_new">In precedenza è stata usata una versione più recente dell\'app. Le tue stazioni ci sono ancora. Installa di nuovo la versione più recente.</string>
+    <string name="library_trouble_other">Qualcosa è andato storto. Forse la memoria è piena. Nulla è stato eliminato. Libera spazio e riprova.</string>
+</resources>

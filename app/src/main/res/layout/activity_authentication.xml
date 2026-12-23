@@ -1,12 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="?attr/colorSurface">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="32dp"
-    android:background="?attr/colorSurface">
+    android:padding="32dp">
 
     <!-- App Icon/Logo -->
     <ImageView
@@ -18,6 +23,8 @@
 
     <!-- Title -->
     <TextView
+        android:id="@+id/title"
+        android:gravity="center"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/auth_unlock_app"
@@ -28,6 +35,8 @@
 
     <!-- Subtitle -->
     <TextView
+        android:id="@+id/explanation"
+        android:gravity="center"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/auth_enter_password"
@@ -120,3 +129,5 @@
     </com.google.android.material.card.MaterialCardView>
 
 </LinearLayout>
+
+</ScrollView>

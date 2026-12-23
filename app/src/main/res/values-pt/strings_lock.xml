@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Não foi possível abrir suas estações</string>
+    <string name="library_trouble_key_store">O armazenamento de chaves do telefone não responde. Reinicie o telefone e tente novamente.</string>
+    <string name="library_trouble_mismatch">As configurações da criptografia e o arquivo com suas estações não combinam. Nada foi alterado nem excluído.</string>
+    <string name="library_trouble_damaged">O arquivo com suas estações está danificado. Ele não foi excluído.</string>
+    <string name="library_trouble_too_new">Uma versão mais nova do aplicativo foi usada antes. Suas estações continuam lá. Instale a versão mais nova novamente.</string>
+    <string name="library_trouble_other">Algo deu errado. Talvez o armazenamento esteja cheio. Nada foi excluído. Libere espaço e tente novamente.</string>
+</resources>

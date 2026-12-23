@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">放送局を開けません</string>
+    <string name="library_trouble_key_store">端末のキーストアが応答しません。端末を再起動して、もう一度お試しください。</string>
+    <string name="library_trouble_mismatch">暗号化の設定と放送局のファイルが一致しません。何も変更も削除もされていません。</string>
+    <string name="library_trouble_damaged">放送局のファイルが壊れています。ファイルは削除されていません。</string>
+    <string name="library_trouble_too_new">以前に新しいバージョンのアプリが使われていました。放送局は残っています。新しいバージョンをもう一度インストールしてください。</string>
+    <string name="library_trouble_other">問題が発生しました。ストレージがいっぱいかもしれません。何も削除されていません。空き容量を増やして、もう一度お試しください。</string>
+</resources>

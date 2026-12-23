@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">تعذّر فتح محطاتك</string>
+    <string name="library_trouble_key_store">مخزن المفاتيح في الهاتف لا يستجيب. أعد تشغيل الهاتف ثم حاول مرة أخرى.</string>
+    <string name="library_trouble_mismatch">إعدادات التشفير وملف محطاتك غير متوافقين. لم يتغير شيء ولم يُحذف شيء.</string>
+    <string name="library_trouble_damaged">ملف محطاتك تالف. لم يُحذف الملف.</string>
+    <string name="library_trouble_too_new">استُخدم من قبل إصدار أحدث من التطبيق. محطاتك ما زالت موجودة. ثبّت الإصدار الأحدث من جديد.</string>
+    <string name="library_trouble_other">حدث خطأ ما. ربما امتلأت مساحة التخزين. لم يُحذف شيء. وفّر بعض المساحة ثم حاول مرة أخرى.</string>
+</resources>

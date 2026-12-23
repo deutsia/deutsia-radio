@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">İstasyonların açılamıyor</string>
+    <string name="library_trouble_key_store">Telefonun anahtar deposu yanıt vermiyor. Telefonu yeniden başlatıp tekrar dene.</string>
+    <string name="library_trouble_mismatch">Şifreleme ayarları ile istasyonlarının dosyası birbirine uymuyor. Hiçbir şey değiştirilmedi veya silinmedi.</string>
+    <string name="library_trouble_damaged">İstasyonlarının dosyası hasarlı. Dosya silinmedi.</string>
+    <string name="library_trouble_too_new">Daha önce uygulamanın daha yeni bir sürümü kullanıldı. İstasyonların hâlâ duruyor. Daha yeni sürümü yeniden yükle.</string>
+    <string name="library_trouble_other">Bir şeyler ters gitti. Depolama alanı dolu olabilir. Hiçbir şey silinmedi. Biraz yer aç ve tekrar dene.</string>
+</resources>

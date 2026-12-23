@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">无法打开你的电台</string>
+    <string name="library_trouble_key_store">手机的密钥库没有响应。请重启手机后再试。</string>
+    <string name="library_trouble_mismatch">加密设置与你的电台文件不匹配。没有更改或删除任何内容。</string>
+    <string name="library_trouble_damaged">你的电台文件已损坏。文件没有被删除。</string>
+    <string name="library_trouble_too_new">之前使用过更新版本的应用。你的电台还在。请重新安装更新的版本。</string>
+    <string name="library_trouble_other">出了点问题。存储空间可能已满。没有删除任何内容。请腾出一些空间后再试。</string>
+</resources>
