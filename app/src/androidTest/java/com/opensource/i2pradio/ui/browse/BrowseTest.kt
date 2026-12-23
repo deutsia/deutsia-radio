@@ -82,7 +82,11 @@ class BrowseTest : RealAppTest() {
     private val works = AtomicBoolean(true)
     private val directories = LocalServer.radio { page(it) }
     private val library = RadioRepository(context)
-    private val others = runBlocking { library.getAllStationsSync() }
+    private val others = runBlocking {
+        // On its first start the app would add them during the test, and ask for their logos.
+        library.initializePresetStations(context)
+        library.getAllStationsSync()
+    }
 
     /** With a rule the names of the directories do not exist, so that only a proxy finds them. */
     private var host = directories.url

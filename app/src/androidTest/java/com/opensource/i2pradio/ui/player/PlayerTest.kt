@@ -99,7 +99,9 @@ class PlayerTest : RealAppTest() {
         see(R.string.player_will_tor)
         Thread.sleep(1_500)
         assertFalse(states.playback.value.phase.active)
-        assertEquals(0, server.visits.get())
+        // Logos of the library may come through Tor now, and the proxy leads them to the same server.
+        assertFalse("${tor!!.asked}", "radio.invalid" in tor!!.asked)
+        assertTrue("${server.paths}", server.paths.none { "live" in it })
     }
 
     @Test
