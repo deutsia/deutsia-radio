@@ -14,6 +14,10 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import okhttp3.ConnectionPool
+import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.IOException
 
@@ -31,6 +35,10 @@ object SecureImageLoader {
 
     // One loader per route: usually one, two when Tor or I2P stations are shown.
     private val loaders = mutableMapOf<StreamRoute, ImageLoader>()
+
+    // Of all loaders, so that one call reaches everything that is on its way.
+    private val requests = Dispatcher()
+    private val connections = ConnectionPool()
 
     /**
      * The loader for one image.
@@ -60,6 +68,16 @@ object SecureImageLoader {
         if (uri.isNullOrEmpty()) return false
         val lowerUri = uri.lowercase()
         return lowerUri.startsWith("http://") || lowerUri.startsWith("https://")
+    }
+
+    /**
+     * The rule of the app or its proxy was changed. A picture that still loads the old way ends,
+     * and connections that were kept for the next one are closed.
+     */
+    fun rulesChanged() {
+        requests.cancelAll()
+        // Closing an encrypted connection says goodbye to the server, which Android forbids on the main thread.
+        appScope.launch(Dispatchers.IO) { connections.evictAll() }
     }
 
     /**
@@ -104,7 +122,7 @@ object SecureImageLoader {
         val client = if (route is StreamRoute.Blocked) {
             StreamHttpClient.blocked()
         } else {
-            StreamHttpClient.apply(OkHttpClient.Builder(), route)
+            StreamHttpClient.apply(OkHttpClient.Builder().dispatcher(requests).connectionPool(connections), route)
                 // Images queue up. Do not send one that waited while the route went away.
                 .addInterceptor { chain ->
                     if (!isStillAllowed(context, route)) throw IOException("Image blocked: the route changed")
