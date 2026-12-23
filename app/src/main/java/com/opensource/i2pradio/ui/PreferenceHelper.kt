@@ -581,8 +581,13 @@ object PreferencesHelper {
     /**
      * Set custom proxy password (optional, for authenticated proxies)
      * Password is stored encrypted using EncryptedSharedPreferences
+     * @return false if it can't be stored
      */
-    fun setCustomProxyPassword(context: Context, password: String) {
+    fun setCustomProxyPassword(context: Context, password: String): Boolean {
+        // Save password encrypted. First, because the old one may be the only one.
+        val isSaved = PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        if (!isSaved && password.isNotEmpty()) return false
+
         // Migrate old plain-text password if it exists
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -594,9 +599,7 @@ object PreferencesHelper {
                 .remove(KEY_CUSTOM_PROXY_PASSWORD)
                 .apply()
         }
-
-        // Save password encrypted
-        PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        return isSaved
     }
 
     fun getCustomProxyPassword(context: Context): String {

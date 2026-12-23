@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.data
 
 import android.content.Context
+import com.opensource.i2pradio.utils.OldSettings
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 
 /**
@@ -12,18 +13,23 @@ object RadioStationPasswordHelper {
     /**
      * Get the decrypted password from a RadioStation
      * Handles both plain-text (legacy) and encrypted passwords
+     *
+     * Empty if it can't be read. The proxy then refuses the login, and nothing goes around it.
      */
-    fun getDecryptedPassword(context: Context, station: RadioStation): String {
-        if (station.proxyPassword.isEmpty()) return ""
+    fun getDecryptedPassword(context: Context, station: RadioStation): String = getPasswordOrNull(context, station) ?: ""
 
+    /** As [getDecryptedPassword], but null if the key can't be read, for whoever would store the result. */
+    fun getPasswordOrNull(context: Context, station: RadioStation): String? = try {
         // Check if password is already encrypted
-        return if (PasswordEncryptionUtil.isEncrypted(context, station.proxyPassword)) {
+        if (PasswordEncryptionUtil.isEncrypted(context, station.proxyPassword)) {
             // Decrypt it (use safe version to handle errors gracefully)
             PasswordEncryptionUtil.decryptPasswordSafe(context, station.proxyPassword)
         } else {
             // Plain-text password (legacy), return as-is
             station.proxyPassword
         }
+    } catch (e: OldSettings.UnreadableException) {
+        null
     }
 
     /**

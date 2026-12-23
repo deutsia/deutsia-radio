@@ -1,13 +1,12 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
-import java.security.GeneralSecurityException
+import com.opensource.i2pradio.ui.PreferencesHelper
 
 /**
  * Utility class for managing biometric and password authentication.
@@ -20,49 +19,25 @@ import java.security.GeneralSecurityException
  * ✓ Proper exception handling
  */
 object BiometricAuthManager {
-    private const val ENCRYPTED_PREFS_NAME = "encrypted_auth"
     private const val KEY_PASSWORD_HASH = "password_hash"
 
-    // Cache EncryptedSharedPreferences to avoid repeated slow initialization
-    // MasterKey creation and EncryptedSharedPreferences.create() are expensive operations
     @Volatile
-    private var cachedPrefs: android.content.SharedPreferences? = null
-    private val prefsLock = Any()
+    private var cachedPrefs: SharedPreferences? = null
 
     /**
-     * Get or create the master key for encryption
+     * Null if there never was a password. Opening them is slow, but only once.
+     * @throws OldSettings.UnreadableException
      */
-    private fun getMasterKey(context: Context): MasterKey {
-        return MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-    }
+    private fun settings(context: Context): SharedPreferences? =
+        cachedPrefs ?: OldSettings.open(context.applicationContext, OldSettings.PASSWORD)?.also { cachedPrefs = it }
 
-    /**
-     * Get EncryptedSharedPreferences instance for storing auth data
-     * Cached to avoid repeated slow initialization (MasterKey + crypto setup)
-     */
-    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences {
-        // Fast path - return cached instance
-        cachedPrefs?.let { return it }
+    private fun settingsToWrite(context: Context): SharedPreferences =
+        cachedPrefs ?: OldSettings.openOrCreate(context.applicationContext, OldSettings.PASSWORD).also { cachedPrefs = it }
 
-        // Slow path - create and cache
-        synchronized(prefsLock) {
-            // Double-check after acquiring lock
-            cachedPrefs?.let { return it }
-
-            return try {
-                EncryptedSharedPreferences.create(
-                    context.applicationContext,  // Use app context to avoid leaks
-                    ENCRYPTED_PREFS_NAME,
-                    getMasterKey(context.applicationContext),
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                ).also { cachedPrefs = it }
-            } catch (e: GeneralSecurityException) {
-                throw RuntimeException("Failed to create EncryptedSharedPreferences", e)
-            }
-        }
+    private fun storedHash(context: Context): String? = try {
+        settings(context)?.getString(KEY_PASSWORD_HASH, null)
+    } catch (e: SecurityException) {
+        throw OldSettings.UnreadableException("The password hash is damaged", e)
     }
 
     /**
@@ -149,7 +124,7 @@ object BiometricAuthManager {
 
     /** @return whether [hash], made by [PasswordHashUtil.hashPassword], is stored */
     fun storePasswordHash(context: Context, hash: String): Boolean =
-        getEncryptedPreferences(context).edit()
+        settingsToWrite(context).edit()
             .putString(KEY_PASSWORD_HASH, hash)
             .commit()
 
@@ -157,31 +132,47 @@ object BiometricAuthManager {
      * Verify if the provided password matches the stored hash
      *
      * FIXED: Now uses constant-time comparison to prevent timing attacks
+     *
+     * Slow, and waits if the Keystore does not answer. Not on the main thread.
+     * @throws OldSettings.UnreadableException if nobody can tell. That is not a wrong password.
      */
     fun verifyPassword(context: Context, password: String): Boolean {
-        val prefs = getEncryptedPreferences(context)
-        val storedHash = prefs.getString(KEY_PASSWORD_HASH, null) ?: return false
+        val storedHash = patiently { storedHash(context) } ?: return false
 
         // Use constant-time comparison via PasswordHashUtil
         return PasswordHashUtil.verifyPassword(password, storedHash)
     }
 
     /**
-     * Check if a password is set
+     * Check if a password is set. If that can't be read, the locks of the app tell: they must not
+     * open because of it.
      */
-    fun hasPassword(context: Context): Boolean {
-        val prefs = getEncryptedPreferences(context)
-        return prefs.getString(KEY_PASSWORD_HASH, null) != null
+    fun hasPassword(context: Context): Boolean = try {
+        storedHash(context) != null
+    } catch (e: OldSettings.UnreadableException) {
+        android.util.Log.e("BiometricAuthManager", "The password can't be read", e)
+        PreferencesHelper.isAppLockEnabled(context) || DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+    }
+
+    /** The Keystore can fail for a moment. */
+    private fun <T> patiently(read: () -> T): T {
+        for (pause in listOf(100L, 500L, 1500L)) {
+            try {
+                return read()
+            } catch (e: OldSettings.UnreadableException) {
+                Thread.sleep(pause)
+            }
+        }
+        return read()
     }
 
     /**
      * Clear the stored password
      */
     fun clearPassword(context: Context) {
-        val prefs = getEncryptedPreferences(context)
-        prefs.edit()
-            .remove(KEY_PASSWORD_HASH)
-            .apply()
+        settings(context)?.edit()
+            ?.remove(KEY_PASSWORD_HASH)
+            ?.apply()
     }
 
     /**

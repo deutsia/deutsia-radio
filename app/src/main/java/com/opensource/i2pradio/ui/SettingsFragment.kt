@@ -1844,7 +1844,9 @@ class SettingsFragment : Fragment(), Place {
                 PreferencesHelper.setCustomProxyPort(requireContext(), port)
                 PreferencesHelper.setCustomProxyProtocol(requireContext(), protocol)
                 PreferencesHelper.setCustomProxyUsername(requireContext(), username)
-                PreferencesHelper.setCustomProxyPassword(requireContext(), password)
+                if (!PreferencesHelper.setCustomProxyPassword(requireContext(), password)) {
+                    Toast.makeText(requireContext(), R.string.auth_error_password_not_saved, Toast.LENGTH_LONG).show()
+                }
                 PreferencesHelper.setCustomProxyAuthType(requireContext(), authType)
                 PreferencesHelper.setCustomProxyConnectionTimeout(requireContext(), timeout)
 

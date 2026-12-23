@@ -150,9 +150,10 @@ class ScheduleRepository internal constructor(
                 return@withLock false
             }
             val snapshots = planned.map { (schedule, station) ->
-                ScheduleSnapshot.of(schedule, station, RadioStationPasswordHelper.getDecryptedPassword(context, station))
+                RadioStationPasswordHelper.getPasswordOrNull(context, station)?.let { ScheduleSnapshot.of(schedule, station, it) }
             }
-            val isSaved = store().replaceAll(snapshots)
+            // Without the login of its proxy a station could not be recorded. The next change tries again.
+            val isSaved = null !in snapshots && store().replaceAll(snapshots.filterNotNull())
             if (isSaved) mark.clear(step) else mark.set()
             isStoreCurrent.value = isSaved
             onSynced(schedules.map { it.id }.toSet())

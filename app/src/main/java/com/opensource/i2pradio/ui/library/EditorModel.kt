@@ -64,7 +64,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     fun open(resources: Resources, station: RadioStation?, fromPlayer: Boolean = false) {
         begin(
             if (station == null) StationForm()
-            else StationForm.of(station, RadioStationPasswordHelper.getDecryptedPassword(app, station))
+            else StationForm.of(station, RadioStationPasswordHelper.getPasswordOrNull(app, station))
                 .let { it.copy(genre = it.genre.ifEmpty { null }?.let(resources::genreName).orEmpty()) }
         )
         this.fromPlayer = fromPlayer
@@ -92,7 +92,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         if (RadioDatabase.isLocked(app)) return
         viewModelScope.launch {
             val station = withContext(Dispatchers.IO) { runCatching { RadioRepository(app).getStationById(waiting.id) }.getOrNull() } ?: return@launch
-            val password = RadioStationPasswordHelper.getDecryptedPassword(app, station)
+            val password = RadioStationPasswordHelper.getPasswordOrNull(app, station)
             form = form?.let { if (it.id == waiting.id && it.password == null) it.copy(password = password) else it }
         }
     }

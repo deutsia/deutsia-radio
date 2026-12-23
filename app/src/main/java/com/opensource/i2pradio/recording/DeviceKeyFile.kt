@@ -2,8 +2,7 @@ package com.opensource.i2pradio.recording
 
 import android.content.Context
 import android.content.SharedPreferences
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import com.opensource.i2pradio.utils.OldSettings
 
 /**
  * One text in a file that is encrypted with a key of this device, so that code which runs
@@ -23,7 +22,7 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
      * @throws Exception if the file is damaged or its key can't be used, maybe only for now
      */
     @Synchronized
-    fun read(): String? = open().getString(entry, null)
+    fun read(): String? = (prefs ?: OldSettings.open(context, file))?.also { prefs = it }?.getString(entry, null)
 
     /**
      * Whether [text] is what the file on the disk holds, as far as is known.
@@ -33,15 +32,18 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
     fun holds(text: String): Boolean = !isBehind && read() == text
 
     /**
-     * Never throws. A file that is damaged, or whose key is gone, is made anew.
+     * Never throws. A file that is damaged is made anew, but not while the key of the phone is out of
+     * reach: a new key would shut the other files that need it, see [OldSettings].
      * @return false if it can't be saved. What is on the disk is then out of date or gone.
      */
     @Synchronized
     fun write(text: String): Boolean = try {
         put(text)
     } catch (e: Exception) {
-        log("can't be written and is made anew", e)
+        log("can't be written", e)
         try {
+            if (!OldSettings.canReplace(context, file)) return false
+            log("is made anew", e)
             prefs = null
             context.deleteSharedPreferences(file)
             put(text)
@@ -54,26 +56,11 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
     // All in one entry. Listing or clearing entries decrypts each of them, and fails if one is damaged.
     private fun put(text: String): Boolean {
         isBehind = true
-        return open().edit().putString(entry, text).commit().also { isBehind = !it }
+        return (prefs ?: OldSettings.openOrCreate(context, file).also { prefs = it }).edit().putString(entry, text).commit().also { isBehind = !it }
     }
 
     // Not the message, it can quote the content.
     fun log(what: String, e: Exception) {
         android.util.Log.e("DeviceKeyFile", "$file $what: ${e.javaClass.simpleName}")
-    }
-
-    private fun open(): SharedPreferences = prefs ?: synchronized(keyLock) {
-        EncryptedSharedPreferences.create(
-            context,
-            file,
-            MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-        )
-    }.also { prefs = it }
-
-    private companion object {
-        /** All files share the key of the device, which the first one creates. */
-        val keyLock = Any()
     }
 }

@@ -11,7 +11,9 @@ class ProxyLoginTest {
     private val before = PreferencesHelper.getCustomProxyPassword(context)
 
     @After
-    fun tearDown() = PreferencesHelper.setCustomProxyPassword(context, before)
+    fun tearDown() {
+        PreferencesHelper.setCustomProxyPassword(context, before)
+    }
 
     @Test
     fun aNewPasswordCountsAtOnce() {
