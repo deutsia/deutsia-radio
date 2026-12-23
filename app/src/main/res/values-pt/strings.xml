@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Tempo limite de conexão (segundos)</string>
 
     
-    <string name="default_auth_none">Nenhuma</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Exponha suas estações ao aplicativo Android Auto do Google para que você possa reproduzi-las a partir do central multimídia do carro. Desativado por padrão.</string>
     <string name="settings_android_auto_info">Quando ativado, apenas estações sem proxy aparecem no Android Auto. Estações com proxy (Tor, I2P, etc) ficam ocultas do Android Auto por padrão, por privacidade.</string>
     <string name="android_auto_warning_title">Ativar o Android Auto?</string>
-    <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Se você algum dia ativar Forçar Tor ou Forçar proxy personalizado, o Android Auto será desativado automaticamente até que você desligue isso.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
+    <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Qualquer regra em “Como o app se conecta” diferente de “%1$s” desativa o Android Auto até você escolher essa de novo.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
     <string name="android_auto_warning_enable">Ativar Android Auto</string>
     <string name="android_auto_warning_cancel">Cancelar</string>
     <string name="auto_node_favorites">Favoritas</string>

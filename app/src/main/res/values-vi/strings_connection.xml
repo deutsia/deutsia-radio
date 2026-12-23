@@ -35,6 +35,7 @@
     <string name="conn_test_login">Proxy không chấp nhận thông tin đăng nhập</string>
     <string name="conn_test_refused">Proxy trả về lỗi: %1$s</string>
     <string name="conn_test_silent">Không kết nối được qua proxy này. Hãy kiểm tra địa chỉ, loại và thông tin đăng nhập.</string>
+    <string name="conn_test_slow">Không có phản hồi kịp thời qua proxy này. Phép thử đã bỏ cuộc sau %1$s giây.</string>
     <string name="conn_saving">Lưu không bật proxy. Đó là một quy tắc trong “Cách ứng dụng kết nối”.</string>
     <string name="conn_saving_used">Proxy này đang được dùng. Lưu thay đổi sẽ dừng phát và ghi âm đang chạy.</string>
     <string name="conn_clear">Xóa các cài đặt này</string>

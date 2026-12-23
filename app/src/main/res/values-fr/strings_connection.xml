@@ -35,6 +35,7 @@
     <string name="conn_test_login">Le proxy a refusé l’identification</string>
     <string name="conn_test_refused">Le proxy a répondu par une erreur : %1$s</string>
     <string name="conn_test_silent">Aucune connexion par ce proxy. Vérifiez l’adresse, le type et l’identification.</string>
+    <string name="conn_test_slow">Aucune réponse à temps par ce proxy. Le test a abandonné après %1$s s.</string>
     <string name="conn_saving">Enregistrer n’active pas le proxy. C’est une règle sous « Comment l’appli se connecte ».</string>
     <string name="conn_saving_used">Ce proxy est utilisé. Enregistrer un changement arrête la lecture et l’enregistrement en cours.</string>
     <string name="conn_clear">Effacer ces réglages</string>

@@ -35,6 +35,7 @@
     <string name="conn_test_login">Прокси не принял данные для входа</string>
     <string name="conn_test_refused">Прокси ответил ошибкой: %1$s</string>
     <string name="conn_test_silent">Нет подключения через этот прокси. Проверьте адрес, тип и данные для входа.</string>
+    <string name="conn_test_slow">Ответ через этот прокси не пришёл вовремя. Проверка прекращена через %1$s с.</string>
     <string name="conn_saving">Сохранение не включает прокси. Это правило в разделе «Как подключается приложение».</string>
     <string name="conn_saving_used">Этот прокси используется. Сохранение изменений останавливает воспроизведение и запись.</string>
     <string name="conn_clear">Очистить эти настройки</string>

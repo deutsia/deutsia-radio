@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Verbindungszeitüberschreitung (Sekunden)</string>
 
     
-    <string name="default_auth_none">Keine</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Geben Sie Ihre Sender für Googles Android Auto-App frei, damit Sie sie über das Autoradio wiedergeben können. Standardmäßig deaktiviert.</string>
     <string name="settings_android_auto_info">Wenn aktiviert, werden in Android Auto nur nicht-proxied Sender angezeigt. Sender, die über einen Proxy (Tor, I2P usw.) laufen, werden aus Datenschutzgründen standardmäßig in Android Auto ausgeblendet.</string>
     <string name="android_auto_warning_title">Android Auto aktivieren?</string>
-    <string name="android_auto_warning_message">Bevor Sie dies aktivieren, hier was sich ändert:\n\n• Ihre Clearnet-Sender werden in Android Auto angezeigt.\n\n• Googles Android Auto-Prozess sieht während der Wiedergabe den Sendernamen, den aktuellen Titel und das Cover.\n\n• Tor-, I2P- und benutzerdefinierte Proxy-Sender bleiben standardmäßig ausgeblendet. Nach der Aktivierung von Android Auto können Sie wählen, ob diese ebenfalls angezeigt werden sollen: Die Einstellungen warnen Sie zuvor über den Datenschutz-Kompromiss.\n\n• Wenn Sie jemals Tor erzwingen oder Benutzerdefinierten Proxy erzwingen aktivieren, wird Android Auto automatisch deaktiviert, bis Sie dies wieder ausschalten.\n\n• Sie können Android Auto jederzeit wieder über die Einstellungen deaktivieren.</string>
+    <string name="android_auto_warning_message">Bevor Sie dies aktivieren, hier was sich ändert:\n\n• Ihre Clearnet-Sender werden in Android Auto angezeigt.\n\n• Googles Android Auto-Prozess sieht während der Wiedergabe den Sendernamen, den aktuellen Titel und das Cover.\n\n• Tor-, I2P- und benutzerdefinierte Proxy-Sender bleiben standardmäßig ausgeblendet. Nach der Aktivierung von Android Auto können Sie wählen, ob diese ebenfalls angezeigt werden sollen: Die Einstellungen warnen Sie zuvor über den Datenschutz-Kompromiss.\n\n• Jede Regel unter „Wie die App sich verbindet“ außer „%1$s“ schaltet Android Auto aus, bis Sie diese wieder wählen.\n\n• Sie können Android Auto jederzeit wieder über die Einstellungen deaktivieren.</string>
     <string name="android_auto_warning_enable">Android Auto aktivieren</string>
     <string name="android_auto_warning_cancel">Abbrechen</string>
     <string name="auto_node_favorites">Favoriten</string>

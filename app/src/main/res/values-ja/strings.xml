@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">接続タイムアウト（秒）</string>
 
     
-    <string name="default_auth_none">なし</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Google の Android Auto アプリにステーションを公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
     <string name="settings_android_auto_info">有効にすると、プロキシされていないステーションのみが Android Auto に表示されます。プロキシされたステーション (Tor、I2P など) は、プライバシー保護のためデフォルトで Android Auto から非表示になります。</string>
     <string name="android_auto_warning_title">Android Auto を有効にしますか？</string>
-    <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットのステーションが Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシのステーションはデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• Tor を強制またはカスタムプロキシを強制をオンにした場合、再度オフにするまで Android Auto は自動的に無効になります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
+    <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットのステーションが Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシのステーションはデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• 「アプリの接続方法」で「%1$s」以外のルールを選ぶと、これを選び直すまで Android Auto はオフになります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
     <string name="android_auto_warning_enable">Android Auto を有効にする</string>
     <string name="android_auto_warning_cancel">キャンセル</string>
     <string name="auto_node_favorites">お気に入り</string>

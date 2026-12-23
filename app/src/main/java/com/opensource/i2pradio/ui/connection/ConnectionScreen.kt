@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,9 +73,12 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** The first card of the settings: the chosen rule, and the way to change it. */
@@ -171,10 +175,7 @@ private fun RulesPage(model: ConnectionModel, route: RouteUiState, proxy: ProxyS
     }
     when (sheet) {
         null -> Unit
-        Sheet.I2P -> RadioSheet(radioString(R.string.way_i2p), { sheet = null }, detail = i2pState()) {
-            RadioText(radioString(R.string.conn_i2p_what, foreign("${I2PManager.getHost()}:${I2PManager.getPort()}")), Modifier.padding(bottom = 16.dp))
-            PrimaryButton(radioString(R.string.conn_i2p_check), I2PManager::checkNow, Modifier.fillMaxWidth())
-        }
+        Sheet.I2P -> I2pSheet { sheet = null }
         Sheet.DATA -> RadioSheet(radioString(R.string.conn_data), { sheet = null }, detail = dataUsed()) {
             var asks by rememberSaveable { mutableStateOf(false) }
             if (!asks) SecondaryButton(radioString(R.string.dialog_reset_session_bandwidth), { asks = true }, Modifier.fillMaxWidth())
@@ -223,6 +224,31 @@ private fun i2pStations(route: RouteUiState): Int {
     }
     return count
 }
+
+@Composable
+private fun I2pSheet(onDismiss: () -> Unit) {
+    val state = i2pState()
+    val scope = rememberCoroutineScope()
+    var checking by remember { mutableStateOf(false) }
+    RadioSheet(
+        radioString(R.string.way_i2p), onDismiss, detail = if (checking) radioString(R.string.i2p_status_checking) else state, detailSpeaks = true
+    ) {
+        RadioText(radioString(R.string.conn_i2p_what, foreign("${I2PManager.getHost()}:${I2PManager.getPort()}")), Modifier.padding(bottom = 16.dp))
+        PrimaryButton(radioString(R.string.conn_i2p_check), {
+            if (!checking) scope.launch {
+                checking = true
+                val done = CompletableDeferred<Unit>()
+                I2PManager.checkNow { done.complete(Unit) }
+                // Mostly the answer is there at once, and nobody would see or hear that it was asked for.
+                delay(CHECK_SHOWN_MILLIS)
+                done.await()
+                checking = false
+            }
+        }, Modifier.fillMaxWidth())
+    }
+}
+
+private const val CHECK_SHOWN_MILLIS = 800L
 
 @Composable
 private fun i2pState(): String {

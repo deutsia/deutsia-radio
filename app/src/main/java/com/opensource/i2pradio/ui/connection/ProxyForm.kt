@@ -4,6 +4,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.net.ProxySettings
+import java.net.Proxy
 
 enum class ProxyField { HOST, PORT, TIMEOUT }
 
@@ -40,6 +41,18 @@ data class ProxyForm(
         )
     }
 }
+
+/**
+ * The ways to log in that can be chosen. A proxy that was saved with NONE and a login always got it
+ * as Basic when it asked, and still does, so NONE is shown as that.
+ */
+val LOGIN_WAYS = listOf(ProxyAuthType.BASIC, ProxyAuthType.DIGEST)
+val ProxyAuthType.inEffect get() = if (this == ProxyAuthType.NONE) ProxyAuthType.BASIC else this
+val ProxyAuthType.label get() = if (inEffect == ProxyAuthType.DIGEST) R.string.default_auth_digest else R.string.default_auth_basic
+
+/** SOCKS has its own way, and without a login there is nothing to choose. */
+fun asksForLoginWay(protocol: ProxyProtocol, user: String, password: String) =
+    protocol.toJavaProxyType() == Proxy.Type.HTTP && (user.isNotEmpty() || password.isNotEmpty())
 
 /** What a proxy without a host is stored as. */
 val NO_PROXY = ProxySettings(port = 8080, connectionTimeoutSeconds = 30)

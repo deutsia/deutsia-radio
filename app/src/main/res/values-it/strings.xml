@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Timeout connessione (secondi)</string>
 
     
-    <string name="default_auth_none">Nessuna</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Esponi le tue stazioni all\'app Android Auto di Google per poterle riprodurre dall\'unità principale dell\'auto. Disattivato per impostazione predefinita.</string>
     <string name="settings_android_auto_info">Quando abilitato, in Android Auto appaiono solo le stazioni senza proxy. Le stazioni che usano un proxy (Tor, I2P, ecc.) sono nascoste da Android Auto per impostazione predefinita per motivi di privacy.</string>
     <string name="android_auto_warning_title">Abilitare Android Auto?</string>
-    <string name="android_auto_warning_message">Prima di attivarlo, ecco cosa cambia:\n\n• Le tue stazioni clearnet appariranno in Android Auto.\n\n• Il processo Android Auto di Google vedrà il nome della stazione, il brano corrente e la copertina durante la riproduzione.\n\n• Le stazioni Tor, I2P e con proxy personalizzato rimangono nascoste per impostazione predefinita. Dopo aver abilitato Android Auto, puoi scegliere di mostrarle anche: le Impostazioni ti avviseranno del compromesso sulla privacy prima di farlo.\n\n• Se mai attivi Forza Tor o Forza proxy personalizzato, Android Auto verrà disabilitato automaticamente finché non lo riattivi.\n\n• Puoi disattivare Android Auto in qualsiasi momento dalle Impostazioni.</string>
+    <string name="android_auto_warning_message">Prima di attivarlo, ecco cosa cambia:\n\n• Le tue stazioni clearnet appariranno in Android Auto.\n\n• Il processo Android Auto di Google vedrà il nome della stazione, il brano corrente e la copertina durante la riproduzione.\n\n• Le stazioni Tor, I2P e con proxy personalizzato rimangono nascoste per impostazione predefinita. Dopo aver abilitato Android Auto, puoi scegliere di mostrarle anche: le Impostazioni ti avviseranno del compromesso sulla privacy prima di farlo.\n\n• Qualsiasi regola in «Come si connette l’app» diversa da «%1$s» disattiva Android Auto finché non scegli di nuovo quella.\n\n• Puoi disattivare Android Auto in qualsiasi momento dalle Impostazioni.</string>
     <string name="android_auto_warning_enable">Abilita Android Auto</string>
     <string name="android_auto_warning_cancel">Annulla</string>
     <string name="auto_node_favorites">Preferiti</string>

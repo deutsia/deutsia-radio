@@ -21,7 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -39,7 +41,7 @@ import com.opensource.i2pradio.ui.theme.RadioType
 @Composable
 fun RadioSheet(
     title: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null,
-    detail: String? = null,
+    detail: String? = null, detailSpeaks: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = RadioTheme.colors
@@ -54,7 +56,10 @@ fun RadioSheet(
                 leading?.invoke()
                 Column(Modifier.weight(1f)) {
                     RadioText(title, Modifier.semantics { heading() }, RadioType.heading)
-                    if (detail != null) RadioText(detail, Modifier.padding(top = 3.dp), RadioType.meta, c.ink2)
+                    if (detail != null) RadioText(
+                        detail, Modifier.padding(top = 3.dp).then(if (detailSpeaks) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier),
+                        RadioType.meta, c.ink2
+                    )
                 }
             }
             content()

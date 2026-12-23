@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">مهلت اتصال (ثانیه)</string>
 
     
-    <string name="default_auth_none">هیچ</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">ایستگاه‌های خود را در معرض برنامه Android Auto گوگل قرار دهید تا بتوانید آن‌ها را از سیستم‌صوتی خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
     <string name="settings_android_auto_info">وقتی فعال باشد، فقط ایستگاه‌های بدون پراکسی در Android Auto نمایش داده می‌شوند. ایستگاه‌هایی که از پراکسی استفاده می‌کنند (Tor، I2P و غیره) به طور پیش‌فرض برای حفظ حریم خصوصی از Android Auto پنهان هستند.</string>
     <string name="android_auto_warning_title">Android Auto فعال شود؟</string>
-    <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های کلیرنت شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پراکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن درباره معامله حریم خصوصی به شما هشدار می‌دهد.\n\n• اگر روزی اجبار Tor یا اجبار پراکسی سفارشی را روشن کنید، Android Auto به طور خودکار غیرفعال می‌شود تا زمانی که آن را خاموش کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
+    <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های کلیرنت شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پراکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن درباره معامله حریم خصوصی به شما هشدار می‌دهد.\n\n• هر قاعده‌ای در «برنامه چگونه وصل می‌شود» به‌جز «%1$s» Android Auto را خاموش می‌کند تا دوباره همان را انتخاب کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
     <string name="android_auto_warning_enable">فعال کردن Android Auto</string>
     <string name="android_auto_warning_cancel">لغو</string>
     <string name="auto_node_favorites">موردعلاقه‌ها</string>

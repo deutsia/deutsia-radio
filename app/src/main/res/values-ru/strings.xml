@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Тайм-аут соединения (секунды)</string>
 
     
-    <string name="default_auth_none">Нет</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Предоставляет ваши станции приложению Google Android Auto, чтобы вы могли воспроизводить их через автомобильную магнитолу. По умолчанию отключено.</string>
     <string name="settings_android_auto_info">Когда включено, в Android Auto отображаются только станции без прокси. Станции с прокси (Tor, I2P и т.д.) по умолчанию скрыты из Android Auto для защиты конфиденциальности.</string>
     <string name="android_auto_warning_title">Включить Android Auto?</string>
-    <string name="android_auto_warning_message">Прежде чем включить, вот что изменится:\n\n• Ваши clearnet-станции появятся в Android Auto.\n\n• Процесс Google Android Auto увидит название станции, текущий трек и обложку во время воспроизведения.\n\n• Станции Tor, I2P и с пользовательским прокси по умолчанию остаются скрытыми. После включения Android Auto вы можете разрешить их отображение: Настройки предупредят вас о компромиссе конфиденциальности.\n\n• Если вы включите Принудительный Tor или Принудительный пользовательский прокси, Android Auto будет автоматически отключён, пока вы не выключите эту настройку.\n\n• Вы можете снова отключить Android Auto в любое время в Настройках.</string>
+    <string name="android_auto_warning_message">Прежде чем включить, вот что изменится:\n\n• Ваши clearnet-станции появятся в Android Auto.\n\n• Процесс Google Android Auto увидит название станции, текущий трек и обложку во время воспроизведения.\n\n• Станции Tor, I2P и с пользовательским прокси по умолчанию остаются скрытыми. После включения Android Auto вы можете разрешить их отображение: Настройки предупредят вас о компромиссе конфиденциальности.\n\n• Любое правило в разделе «Как подключается приложение», кроме «%1$s», отключает Android Auto, пока вы снова не выберете это.\n\n• Вы можете снова отключить Android Auto в любое время в Настройках.</string>
     <string name="android_auto_warning_enable">Включить Android Auto</string>
     <string name="android_auto_warning_cancel">Отмена</string>
     <string name="auto_node_favorites">Избранное</string>

@@ -35,6 +35,7 @@
     <string name="conn_test_login">代理未接受登录信息</string>
     <string name="conn_test_refused">代理返回错误：%1$s</string>
     <string name="conn_test_silent">无法通过此代理连接。请检查地址、类型和登录信息。</string>
+    <string name="conn_test_slow">通过此代理未能及时收到响应。测试在 %1$s 秒后放弃。</string>
     <string name="conn_saving">保存不会启用代理。启用它是“应用的连接方式”中的一条规则。</string>
     <string name="conn_saving_used">此代理正在使用。保存更改会停止正在进行的播放和录音。</string>
     <string name="conn_clear">清除这些设置</string>

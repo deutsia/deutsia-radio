@@ -58,6 +58,8 @@ object PreferencesHelper {
     private const val KEY_CUSTOM_PROXY_PROTOCOL = "custom_proxy_protocol"
     private const val KEY_CUSTOM_PROXY_USERNAME = "custom_proxy_username"
     private const val KEY_CUSTOM_PROXY_PASSWORD = "custom_proxy_password"
+    // Counted with every saved proxy. Its password is stored elsewhere, where [changes] does not look.
+    private const val KEY_CUSTOM_PROXY_SAVES = "custom_proxy_saves"
     private const val KEY_CUSTOM_PROXY_AUTH_TYPE = "custom_proxy_auth_type"
     private const val KEY_CUSTOM_PROXY_DNS_RESOLUTION = "custom_proxy_dns_resolution"
     private const val KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT = "custom_proxy_connection_timeout"
@@ -507,8 +509,8 @@ object PreferencesHelper {
 
     /** Only stores it, see [setForceFlags]. The password goes to the encrypted preferences. */
     fun setCustomProxy(context: Context, proxy: ProxySettings) = synchronized(connectionLock) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
             .putString(KEY_CUSTOM_PROXY_HOST, proxy.host)
             .putInt(KEY_CUSTOM_PROXY_PORT, proxy.port)
             .putString(KEY_CUSTOM_PROXY_PROTOCOL, proxy.protocol)
@@ -517,6 +519,7 @@ object PreferencesHelper {
             .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
             .apply()
         setCustomProxyPassword(context, proxy.password)
+        prefs.edit().putInt(KEY_CUSTOM_PROXY_SAVES, prefs.getInt(KEY_CUSTOM_PROXY_SAVES, 0) + 1).apply()
     }
 
     fun getCustomProxyHost(context: Context): String {

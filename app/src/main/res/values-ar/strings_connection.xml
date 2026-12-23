@@ -35,6 +35,7 @@
     <string name="conn_test_login">لم يقبل الوكيل بيانات الدخول</string>
     <string name="conn_test_refused">أجاب الوكيل بخطأ: %1$s</string>
     <string name="conn_test_silent">لا اتصال عبر هذا الوكيل. تحقق من عنوانه ونوعه وبيانات الدخول.</string>
+    <string name="conn_test_slow">لم يصل رد عبر هذا الوكيل في الوقت المحدد. توقف الاختبار بعد %1$s ث.</string>
     <string name="conn_saving">الحفظ لا يشغّل الوكيل. ذلك قاعدة ضمن «كيف يتصل التطبيق».</string>
     <string name="conn_saving_used">هذا الوكيل قيد الاستخدام. حفظ أي تغيير يوقف التشغيل والتسجيل الجاريين.</string>
     <string name="conn_clear">مسح هذه الإعدادات</string>

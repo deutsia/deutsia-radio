@@ -44,10 +44,13 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.ui.connection.LOGIN_WAYS
 import com.opensource.i2pradio.ui.connection.Socks4Note
+import com.opensource.i2pradio.ui.connection.asksForLoginWay
+import com.opensource.i2pradio.ui.connection.inEffect
+import com.opensource.i2pradio.ui.connection.label
 import com.opensource.i2pradio.ui.parts.ActionChip
 import com.opensource.i2pradio.ui.parts.ChoiceChip
 import com.opensource.i2pradio.ui.parts.Glyph
@@ -252,17 +255,8 @@ private fun ColumnScope.Proxy(
             visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
         )
         if (!form.password.isNullOrEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
-        Choices(
-            R.string.hint_auth_method, ProxyAuthType.entries, form.auth, {
-                radioString(
-                    when (it) {
-                        ProxyAuthType.NONE -> R.string.default_auth_none
-                        ProxyAuthType.BASIC -> R.string.default_auth_basic
-                        ProxyAuthType.DIGEST -> R.string.default_auth_digest
-                    }
-                )
-            }
-        ) { model.change(form.copy(auth = it)) }
+        if (asksForLoginWay(form.protocol, form.user, form.password.orEmpty()))
+            Choices(R.string.hint_auth_method, LOGIN_WAYS, form.auth.inEffect, { radioString(it.label) }) { model.change(form.copy(auth = it)) }
         RadioField(
             radioString(R.string.hint_connection_timeout), form.timeout, { model.change(form.copy(timeout = it)) },
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)

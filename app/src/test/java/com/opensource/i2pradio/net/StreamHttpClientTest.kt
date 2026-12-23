@@ -73,6 +73,17 @@ class StreamHttpClientTest {
     }
 
     @Test
+    fun `a name without a password is a login too`() {
+        target.enqueue(MockResponse().setResponseCode(407).addHeader("Proxy-Authenticate", "Basic realm=\"p\""))
+        repeat(2) { target.enqueue(MockResponse().setBody("audio")) }
+        assertEquals(200 to "audio", client(custom(target.port, "HTTP", "st")).fetch("http://radio.example/x"))
+        assertNull(target.takeRequest().getHeader("Proxy-Authorization"))
+        assertEquals(okhttp3.Credentials.basic("st", ""), target.takeRequest().getHeader("Proxy-Authorization"))
+        assertEquals(200 to "audio", client(custom(socks.port, "SOCKS5", "st")).fetch("http://radio.example/x"))
+        assertEquals(listOf("st:"), socks.logins)
+    }
+
+    @Test
     fun `http proxy login does not follow a redirect into a tunnel`() {
         for (auth in listOf("BASIC" to "Basic realm=\"p\"", "DIGEST" to "Digest realm=\"p\", nonce=\"n\", qop=\"auth\"")) {
             target.enqueue(MockResponse().setResponseCode(407).addHeader("Proxy-Authenticate", auth.second))

@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">مهلة الاتصال (بالثواني)</string>
 
     
-    <string name="default_auth_none">لا شيء</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">اكشف محطاتك لتطبيق Android Auto من Google حتى تتمكن من تشغيلها من وحدة رأس السيارة. معطّل افتراضيًا.</string>
     <string name="settings_android_auto_info">عند التفعيل، تظهر فقط المحطات غير المعتمدة على وكيل في Android Auto. المحطات التي تستخدم وكيلًا (Tor، I2P، إلخ) مخفية افتراضيًا من Android Auto للحفاظ على الخصوصية.</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
-    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• إذا فعّلت يومًا فرض Tor أو فرض الوكيل المخصص، سيتم تعطيل Android Auto تلقائيًا حتى تعيد إيقاف ذلك.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
+    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• أي قاعدة ضمن «كيف يتصل التطبيق» غير «%1$s» توقف Android Auto حتى تختار هذه القاعدة مجددًا.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>
     <string name="android_auto_warning_cancel">إلغاء</string>
     <string name="auto_node_favorites">المفضلة</string>

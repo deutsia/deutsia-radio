@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">연결 시간 초과 (초)</string>
 
     
-    <string name="default_auth_none">없음</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Google의 Android Auto 앱에 방송국을 노출하여 차량 헤드 유닛에서 재생할 수 있도록 합니다. 기본값은 꺼짐입니다.</string>
     <string name="settings_android_auto_info">활성화되면 프록시되지 않은 방송국만 Android Auto에 표시됩니다. 프록시된 방송국(Tor, I2P 등)은 프라이버시를 위해 기본적으로 Android Auto에서 숨겨집니다.</string>
     <string name="android_auto_warning_title">Android Auto를 활성화하시겠습니까?</string>
-    <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• Tor 강제 또는 사용자 지정 프록시 강제를 켜면 다시 끌 때까지 Android Auto가 자동으로 비활성화됩니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
+    <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• “앱의 연결 방식”에서 “%1$s” 이외의 규칙을 선택하면 이 규칙을 다시 선택할 때까지 Android Auto가 꺼집니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
     <string name="android_auto_warning_enable">Android Auto 활성화</string>
     <string name="android_auto_warning_cancel">취소</string>
     <string name="auto_node_favorites">즐겨찾기</string>

@@ -46,6 +46,8 @@
     <!-- Such as "HTTP 503" -->
     <string name="conn_test_refused">The proxy answered with an error: %1$s</string>
     <string name="conn_test_silent">No connection through this proxy. Check its address, type and login.</string>
+    <!-- A number of seconds. A slow proxy may still work for the stations -->
+    <string name="conn_test_slow">No answer through this proxy in time. The test gave up after %1$s s.</string>
     <string name="conn_saving">Saving does not switch the proxy on. That is a rule under “How the app connects”.</string>
     <string name="conn_saving_used">This proxy is in use. Saving a change stops what is playing and recording.</string>
     <string name="conn_clear">Clear these settings</string>

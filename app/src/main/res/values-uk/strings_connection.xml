@@ -35,6 +35,7 @@
     <string name="conn_test_login">Проксі не прийняв дані для входу</string>
     <string name="conn_test_refused">Проксі відповів помилкою: %1$s</string>
     <string name="conn_test_silent">Немає підключення через цей проксі. Перевірте адресу, тип і дані для входу.</string>
+    <string name="conn_test_slow">Відповідь через цей проксі не надійшла вчасно. Перевірку припинено через %1$s с.</string>
     <string name="conn_saving">Збереження не вмикає проксі. Це правило в розділі «Як підключається застосунок».</string>
     <string name="conn_saving_used">Цей проксі використовується. Збереження змін зупиняє відтворення й запис.</string>
     <string name="conn_clear">Очистити ці налаштування</string>

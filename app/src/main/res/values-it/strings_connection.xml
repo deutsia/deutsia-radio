@@ -35,6 +35,7 @@
     <string name="conn_test_login">Il proxy non ha accettato l’accesso</string>
     <string name="conn_test_refused">Il proxy ha risposto con un errore: %1$s</string>
     <string name="conn_test_silent">Nessuna connessione tramite questo proxy. Controlla indirizzo, tipo e accesso.</string>
+    <string name="conn_test_slow">Nessuna risposta in tempo tramite questo proxy. La prova ha rinunciato dopo %1$s s.</string>
     <string name="conn_saving">Salvare non attiva il proxy. È una regola in «Come si connette l’app».</string>
     <string name="conn_saving_used">Questo proxy è in uso. Salvare una modifica ferma la riproduzione e la registrazione in corso.</string>
     <string name="conn_clear">Cancella queste impostazioni</string>

@@ -1608,7 +1608,7 @@ class SettingsFragment : Fragment(), Place {
     private fun showAndroidAutoEnableConfirmation() {
         MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.android_auto_warning_title)
-            .setMessage(R.string.android_auto_warning_message)
+            .setMessage(getString(R.string.android_auto_warning_message, getString(R.string.route_own)))
             .setPositiveButton(R.string.android_auto_warning_enable) { _, _ ->
                 AndroidAutoComponentManager.setAndroidAutoEnabled(requireContext(), true)
                 // Reveal the proxy-stations sub-toggle now that AA is on.

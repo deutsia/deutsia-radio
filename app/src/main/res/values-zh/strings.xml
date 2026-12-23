@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">连接超时（秒）</string>
 
     
-    <string name="default_auth_none">无</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">将您的电台公开给 Google 的 Android Auto 应用，以便您可以在汽车主机上播放。默认关闭。</string>
     <string name="settings_android_auto_info">启用后，仅非代理电台会出现在 Android Auto 中。为保护隐私，代理电台（Tor、I2P 等）默认不会在 Android Auto 中显示。</string>
     <string name="android_auto_warning_title">启用 Android Auto？</string>
-    <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 如果您启用强制 Tor 或强制自定义代理，Android Auto 将自动被禁用，直到您将其关闭。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
+    <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 在“应用的连接方式”中选择“%1$s”以外的任何规则，都会关闭 Android Auto，直到您重新选择该规则。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
     <string name="android_auto_warning_enable">启用 Android Auto</string>
     <string name="android_auto_warning_cancel">取消</string>
     <string name="auto_node_favorites">收藏</string>

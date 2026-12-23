@@ -6,6 +6,7 @@ import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.net.ProxySettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProxyFormTest {
@@ -40,6 +41,20 @@ class ProxyFormTest {
         val typed = form.copy(host = " 192.168.1.20 ", port = " 1080", timeout = "")
         assertEquals(emptyMap<ProxyField, Int>(), typed.errors())
         assertEquals(saved.copy(connectionTimeoutSeconds = 30), typed.settings())
+    }
+
+    @Test
+    fun onlyWaysToLogInThatAreInEffectCanBeChosen() {
+        // Sent as Basic, see StreamHttpClientTest.
+        assertEquals(ProxyAuthType.BASIC, ProxyAuthType.NONE.inEffect)
+        assertEquals(LOGIN_WAYS, LOGIN_WAYS.map { it.inEffect })
+        assertEquals(LOGIN_WAYS.size, LOGIN_WAYS.map { it.label }.toSet().size)
+        for (protocol in listOf(ProxyProtocol.HTTP, ProxyProtocol.HTTPS)) {
+            assertFalse(asksForLoginWay(protocol, "", ""))
+            assertTrue(asksForLoginWay(protocol, "me", ""))
+            assertTrue(asksForLoginWay(protocol, "", "secret"))
+        }
+        for (protocol in listOf(ProxyProtocol.SOCKS4, ProxyProtocol.SOCKS5)) assertFalse(asksForLoginWay(protocol, "me", "secret"))
     }
 
     @Test

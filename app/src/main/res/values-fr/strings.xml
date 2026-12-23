@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Délai de connexion (secondes)</string>
 
     
-    <string name="default_auth_none">Aucune</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Exposez vos stations à l\'application Android Auto de Google pour pouvoir les lire depuis une unité de tête de voiture. Désactivé par défaut.</string>
     <string name="settings_android_auto_info">Lorsque cette option est activée, seules les stations non proxyfiées apparaissent dans Android Auto. Les stations qui passent par un proxy (Tor, I2P, etc.) sont masquées d\'Android Auto par défaut pour des raisons de confidentialité.</string>
     <string name="android_auto_warning_title">Activer Android Auto ?</string>
-    <string name="android_auto_warning_message">Avant d\'activer cette option, voici ce qui change :\n\n• Vos stations clearnet apparaîtront dans Android Auto.\n\n• Le processus Android Auto de Google verra le nom de la station, la piste en cours et la pochette pendant la lecture.\n\n• Les stations Tor, I2P et à proxy personnalisé restent masquées par défaut. Après avoir activé Android Auto, vous pouvez choisir de les laisser apparaître aussi : les Paramètres vous avertiront du compromis de confidentialité avant de le faire.\n\n• Si vous activez un jour Forcer Tor ou Forcer le proxy personnalisé, Android Auto sera automatiquement désactivé jusqu\'à ce que vous le désactiviez à nouveau.\n\n• Vous pouvez désactiver Android Auto à tout moment depuis les Paramètres.</string>
+    <string name="android_auto_warning_message">Avant d\'activer cette option, voici ce qui change :\n\n• Vos stations clearnet apparaîtront dans Android Auto.\n\n• Le processus Android Auto de Google verra le nom de la station, la piste en cours et la pochette pendant la lecture.\n\n• Les stations Tor, I2P et à proxy personnalisé restent masquées par défaut. Après avoir activé Android Auto, vous pouvez choisir de les laisser apparaître aussi : les Paramètres vous avertiront du compromis de confidentialité avant de le faire.\n\n• Toute règle sous « Comment l’appli se connecte » autre que « %1$s » désactive Android Auto jusqu’à ce que vous choisissiez de nouveau celle-ci.\n\n• Vous pouvez désactiver Android Auto à tout moment depuis les Paramètres.</string>
     <string name="android_auto_warning_enable">Activer Android Auto</string>
     <string name="android_auto_warning_cancel">Annuler</string>
     <string name="auto_node_favorites">Favoris</string>

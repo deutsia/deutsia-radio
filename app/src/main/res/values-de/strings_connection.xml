@@ -35,6 +35,7 @@
     <string name="conn_test_login">Der Proxy hat die Anmeldung nicht angenommen</string>
     <string name="conn_test_refused">Der Proxy hat mit einem Fehler geantwortet: %1$s</string>
     <string name="conn_test_silent">Keine Verbindung über diesen Proxy. Prüfe Adresse, Typ und Anmeldung.</string>
+    <string name="conn_test_slow">Über diesen Proxy kam nicht rechtzeitig eine Antwort. Der Test hat nach %1$s s aufgegeben.</string>
     <string name="conn_saving">Speichern schaltet den Proxy nicht ein. Das ist eine Regel unter „Wie die App sich verbindet“.</string>
     <string name="conn_saving_used">Dieser Proxy wird benutzt. Eine gespeicherte Änderung stoppt laufende Wiedergabe und Aufnahme.</string>
     <string name="conn_clear">Diese Einstellungen löschen</string>

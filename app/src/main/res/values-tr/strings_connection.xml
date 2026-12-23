@@ -35,6 +35,7 @@
     <string name="conn_test_login">Proxy oturum bilgilerini kabul etmedi</string>
     <string name="conn_test_refused">Proxy bir hatayla yanıt verdi: %1$s</string>
     <string name="conn_test_silent">Bu proxy üzerinden bağlantı yok. Adresi, türü ve oturum bilgilerini denetleyin.</string>
+    <string name="conn_test_slow">Bu proxy üzerinden zamanında yanıt gelmedi. Test %1$s sn sonra vazgeçti.</string>
     <string name="conn_saving">Kaydetmek proxy\'yi açmaz. Bu, “Uygulama nasıl bağlanır” altındaki bir kuraldır.</string>
     <string name="conn_saving_used">Bu proxy kullanılıyor. Bir değişikliği kaydetmek süren çalmayı ve kaydı durdurur.</string>
     <string name="conn_clear">Bu ayarları temizle</string>

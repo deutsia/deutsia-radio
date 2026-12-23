@@ -35,7 +35,6 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.ui.library.RedButton
 import com.opensource.i2pradio.ui.parts.ActionChip
@@ -112,7 +111,16 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
             visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
         )
         if (form.password.isNotEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
-        SideBySide(large, 0.75f, { modifier ->
+        val timeout = @Composable { modifier: Modifier ->
+            RadioField(
+                radioString(R.string.conn_give_up), form.timeout, { model.change(form.copy(timeout = it)) }, modifier.testTag("timeout"),
+                model.errors[ProxyField.TIMEOUT]?.let { radioString(it) },
+                KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+                field = Modifier.focusRequester(focus.getValue(ProxyField.TIMEOUT)), leftToRight = true
+            )
+        }
+        if (!asksForLoginWay(form.protocol, form.user, form.password)) timeout(Modifier.fillMaxWidth())
+        else SideBySide(large, 0.75f, { modifier ->
             Row(
                 modifier.fillMaxWidth().clip(RadioShapes.field).background(RadioTheme.colors.panel)
                     .clickable(role = Role.DropdownList) { picksLogin = true }
@@ -125,14 +133,7 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
                 }
                 Glyph(RadioIcons.down, 16.dp)
             }
-        }) { modifier ->
-            RadioField(
-                radioString(R.string.conn_give_up), form.timeout, { model.change(form.copy(timeout = it)) }, modifier.testTag("timeout"),
-                model.errors[ProxyField.TIMEOUT]?.let { radioString(it) },
-                KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-                field = Modifier.focusRequester(focus.getValue(ProxyField.TIMEOUT)), leftToRight = true
-            )
-        }
+        }, timeout)
 
         val check = model.checkOfForm()
         ListLine(
@@ -161,8 +162,8 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
 
     if (picksLogin) RadioSheet(radioString(R.string.conn_sign_in), { picksLogin = false }) {
         Column(Modifier.selectableGroup()) {
-            ProxyAuthType.entries.forEach {
-                ListChoice(radioString(it.label), it == form.auth, { model.change(form.copy(auth = it)); picksLogin = false })
+            LOGIN_WAYS.forEach {
+                ListChoice(radioString(it.label), it == form.auth.inEffect, { model.change(form.copy(auth = it)); picksLogin = false })
             }
         }
     }
@@ -178,13 +179,6 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
         RedButton(radioString(R.string.edit_discard), null, model::discard)
     }
 }
-
-private val ProxyAuthType.label
-    get() = when (this) {
-        ProxyAuthType.NONE -> R.string.default_auth_none
-        ProxyAuthType.BASIC -> R.string.default_auth_basic
-        ProxyAuthType.DIGEST -> R.string.default_auth_digest
-    }
 
 /** SOCKS4 has no field for a name, so OkHttp and the socks of Android never use it: they ask for SOCKS5 or give up. */
 @Composable

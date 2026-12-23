@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Hết thời gian kết nối (giây)</string>
 
     
-    <string name="default_auth_none">Không</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Hiển thị các đài của bạn cho ứng dụng Android Auto của Google để bạn có thể phát chúng từ đầu điều khiển trên xe hơi. Mặc định tắt.</string>
     <string name="settings_android_auto_info">Khi bật, chỉ các đài không qua proxy mới xuất hiện trong Android Auto. Các đài qua proxy (Tor, I2P, v.v.) được ẩn khỏi Android Auto theo mặc định để bảo vệ quyền riêng tư.</string>
     <string name="android_auto_warning_title">Bật Android Auto?</string>
-    <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Nếu bạn bật Bắt buộc Tor hoặc Bắt buộc proxy tùy chỉnh, Android Auto sẽ tự động bị tắt cho đến khi bạn tắt chúng trở lại.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
+    <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Mọi quy tắc trong “Cách ứng dụng kết nối” ngoài “%1$s” đều tắt Android Auto cho đến khi bạn chọn lại quy tắc đó.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
     <string name="android_auto_warning_enable">Bật Android Auto</string>
     <string name="android_auto_warning_cancel">Hủy</string>
     <string name="auto_node_favorites">Yêu thích</string>

@@ -35,6 +35,7 @@
     <string name="conn_test_login">O proxy não aceitou o login</string>
     <string name="conn_test_refused">O proxy respondeu com um erro: %1$s</string>
     <string name="conn_test_silent">Sem conexão por este proxy. Verifique o endereço, o tipo e o login.</string>
+    <string name="conn_test_slow">Sem resposta a tempo por este proxy. O teste desistiu após %1$s s.</string>
     <string name="conn_saving">Salvar não ativa o proxy. Isso é uma regra em “Como o app se conecta”.</string>
     <string name="conn_saving_used">Este proxy está em uso. Salvar uma mudança para a reprodução e a gravação em andamento.</string>
     <string name="conn_clear">Limpar estas configurações</string>

@@ -30,7 +30,8 @@ data class ProxySettings(
     val authType: String = "NONE",
     val connectionTimeoutSeconds: Int = 0
 ) {
-    val hasLogin: Boolean get() = username.isNotEmpty() && password.isNotEmpty()
+    /** One of the two is enough: some proxies want a name alone. */
+    val hasLogin: Boolean get() = username.isNotEmpty() || password.isNotEmpty()
 
     // The generated version would print the login.
     override fun toString() = "ProxySettings($protocol, login=$hasLogin)"

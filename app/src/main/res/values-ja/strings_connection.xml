@@ -35,6 +35,7 @@
     <string name="conn_test_login">プロキシがログインを受け付けませんでした</string>
     <string name="conn_test_refused">プロキシがエラーを返しました: %1$s</string>
     <string name="conn_test_silent">このプロキシでは接続できません。アドレス、種類、ログインを確認してください。</string>
+    <string name="conn_test_slow">このプロキシから時間内に応答がありませんでした。テストは %1$s 秒で中止しました。</string>
     <string name="conn_saving">保存してもプロキシは有効になりません。有効にするのは「アプリの接続方法」のルールです。</string>
     <string name="conn_saving_used">このプロキシは使用中です。変更を保存すると、再生と録音が止まります。</string>
     <string name="conn_clear">この設定を消去</string>

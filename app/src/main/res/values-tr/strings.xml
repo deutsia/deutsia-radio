@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Bağlantı Zaman Aşımı (saniye)</string>
 
     
-    <string name="default_auth_none">Yok</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">İstasyonlarınızı Google\'ın Android Auto uygulamasına sunarak araç ünitesinden oynatmanıza olanak tanır. Varsayılan olarak kapalı.</string>
     <string name="settings_android_auto_info">Etkinleştirildiğinde, Android Auto\'da yalnızca proxy kullanmayan istasyonlar görünür. Proxy kullanan istasyonlar (Tor, I2P vb.) gizlilik için Android Auto\'dan varsayılan olarak gizlenir.</string>
     <string name="android_auto_warning_title">Android Auto etkinleştirilsin mi?</string>
-    <string name="android_auto_warning_message">Bunu açmadan önce, işte neler değişecek:\n\n• Clearnet istasyonlarınız Android Auto\'da görünecek.\n\n• Google\'ın Android Auto süreci, siz oynatırken istasyon adını, mevcut parçayı ve kapak görselini görecek.\n\n• Tor, I2P ve özel proxy istasyonları varsayılan olarak gizli kalır. Android Auto\'yu etkinleştirdikten sonra, onların da görünmesine izin vermeyi seçebilirsiniz: Ayarlar sizi önce gizlilik ödünü hakkında uyaracak.\n\n• Tor\'u Zorla veya Özel Proxy\'yi Zorla\'yı açarsanız, onu tekrar kapatana kadar Android Auto otomatik olarak devre dışı bırakılır.\n\n• Android Auto\'yu istediğiniz zaman Ayarlar\'dan tekrar kapatabilirsiniz.</string>
+    <string name="android_auto_warning_message">Bunu açmadan önce, işte neler değişecek:\n\n• Clearnet istasyonlarınız Android Auto\'da görünecek.\n\n• Google\'ın Android Auto süreci, siz oynatırken istasyon adını, mevcut parçayı ve kapak görselini görecek.\n\n• Tor, I2P ve özel proxy istasyonları varsayılan olarak gizli kalır. Android Auto\'yu etkinleştirdikten sonra, onların da görünmesine izin vermeyi seçebilirsiniz: Ayarlar sizi önce gizlilik ödünü hakkında uyaracak.\n\n• “Uygulama nasıl bağlanır” altında “%1$s” dışındaki her kural, siz yeniden bunu seçene kadar Android Auto\'yu kapatır.\n\n• Android Auto\'yu istediğiniz zaman Ayarlar\'dan tekrar kapatabilirsiniz.</string>
     <string name="android_auto_warning_enable">Android Auto\'yu etkinleştir</string>
     <string name="android_auto_warning_cancel">İptal</string>
     <string name="auto_node_favorites">Favoriler</string>

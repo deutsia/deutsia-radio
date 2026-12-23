@@ -35,6 +35,7 @@
     <string name="conn_test_login">پروکسی اطلاعات ورود را نپذیرفت</string>
     <string name="conn_test_refused">پروکسی با خطا پاسخ داد: %1$s</string>
     <string name="conn_test_silent">اتصالی از راه این پروکسی برقرار نشد. نشانی، نوع و اطلاعات ورود را بررسی کنید.</string>
+    <string name="conn_test_slow">پاسخی به‌موقع از راه این پروکسی نیامد. آزمایش پس از %1$s ثانیه متوقف شد.</string>
     <string name="conn_saving">ذخیره کردن، پروکسی را روشن نمی‌کند. آن یک قاعده در «برنامه چگونه وصل می‌شود» است.</string>
     <string name="conn_saving_used">این پروکسی در حال استفاده است. ذخیرهٔ تغییر، پخش و ضبط جاری را متوقف می‌کند.</string>
     <string name="conn_clear">پاک کردن این تنظیمات</string>

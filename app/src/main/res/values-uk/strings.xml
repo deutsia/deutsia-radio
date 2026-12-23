@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">Тайм-аут з\'єднання (секунди)</string>
 
     
-    <string name="default_auth_none">Немає</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">Надає ваші станції додатку Google Android Auto, щоб ви могли відтворювати їх через автомобільну магнітолу. За замовчуванням вимкнено.</string>
     <string name="settings_android_auto_info">Коли увімкнено, в Android Auto відображаються лише станції без проксі. Станції з проксі (Tor, I2P тощо) за замовчуванням приховані з Android Auto для захисту конфіденційності.</string>
     <string name="android_auto_warning_title">Увімкнути Android Auto?</string>
-    <string name="android_auto_warning_message">Перш ніж увімкнути, ось що зміниться:\n\n• Ваші clearnet-станції з\'являться в Android Auto.\n\n• Процес Google Android Auto побачить назву станції, поточний трек та обкладинку під час відтворення.\n\n• Станції Tor, I2P та з користувацьким проксі за замовчуванням залишаються прихованими. Після увімкнення Android Auto ви можете дозволити їх відображення: Налаштування попередять вас про компроміс конфіденційності перед цим.\n\n• Якщо ви коли-небудь увімкнете Примусовий Tor або Примусовий користувацький проксі, Android Auto буде автоматично вимкнено, доки ви це не вимкнете.\n\n• Ви можете знову вимкнути Android Auto у будь-який час у Налаштуваннях.</string>
+    <string name="android_auto_warning_message">Перш ніж увімкнути, ось що зміниться:\n\n• Ваші clearnet-станції з\'являться в Android Auto.\n\n• Процес Google Android Auto побачить назву станції, поточний трек та обкладинку під час відтворення.\n\n• Станції Tor, I2P та з користувацьким проксі за замовчуванням залишаються прихованими. Після увімкнення Android Auto ви можете дозволити їх відображення: Налаштування попередять вас про компроміс конфіденційності перед цим.\n\n• Будь-яке правило в розділі «Як підключається застосунок», крім «%1$s», вимикає Android Auto, доки ви знову не виберете це.\n\n• Ви можете знову вимкнути Android Auto у будь-який час у Налаштуваннях.</string>
     <string name="android_auto_warning_enable">Увімкнути Android Auto</string>
     <string name="android_auto_warning_cancel">Скасувати</string>
     <string name="auto_node_favorites">Улюблені</string>

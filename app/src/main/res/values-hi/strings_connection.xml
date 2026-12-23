@@ -35,6 +35,7 @@
     <string name="conn_test_login">प्रॉक्सी ने लॉगिन स्वीकार नहीं किया</string>
     <string name="conn_test_refused">प्रॉक्सी ने त्रुटि लौटाई: %1$s</string>
     <string name="conn_test_silent">इस प्रॉक्सी से कनेक्शन नहीं हुआ। पता, प्रकार और लॉगिन जाँचें।</string>
+    <string name="conn_test_slow">इस प्रॉक्सी से समय पर जवाब नहीं आया। जाँच %1$s सेकंड बाद रुक गई।</string>
     <string name="conn_saving">सहेजने से प्रॉक्सी चालू नहीं होता। वह “ऐप कैसे कनेक्ट होता है” में एक नियम है।</string>
     <string name="conn_saving_used">यह प्रॉक्सी इस्तेमाल में है। बदलाव सहेजने पर चल रहा प्लेबैक और रिकॉर्डिंग रुक जाते हैं।</string>
     <string name="conn_clear">ये सेटिंग मिटाएं</string>

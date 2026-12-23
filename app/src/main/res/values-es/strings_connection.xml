@@ -35,6 +35,7 @@
     <string name="conn_test_login">El proxy no aceptó el inicio de sesión</string>
     <string name="conn_test_refused">El proxy respondió con un error: %1$s</string>
     <string name="conn_test_silent">Sin conexión por este proxy. Revisa la dirección, el tipo y el inicio de sesión.</string>
+    <string name="conn_test_slow">No hubo respuesta a tiempo por este proxy. La prueba desistió tras %1$s s.</string>
     <string name="conn_saving">Guardar no activa el proxy. Eso es una regla en «Cómo se conecta la app».</string>
     <string name="conn_saving_used">Este proxy está en uso. Guardar un cambio detiene lo que suena y lo que se graba.</string>
     <string name="conn_clear">Borrar estos ajustes</string>

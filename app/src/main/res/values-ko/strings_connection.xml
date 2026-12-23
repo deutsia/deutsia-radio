@@ -35,6 +35,7 @@
     <string name="conn_test_login">프록시가 로그인을 받아들이지 않았습니다</string>
     <string name="conn_test_refused">프록시가 오류로 응답했습니다: %1$s</string>
     <string name="conn_test_silent">이 프록시로 연결할 수 없습니다. 주소, 종류, 로그인을 확인하세요.</string>
+    <string name="conn_test_slow">이 프록시로 제시간에 응답이 오지 않았습니다. %1$s초 후 테스트를 중단했습니다.</string>
     <string name="conn_saving">저장해도 프록시가 켜지지 않습니다. 켜는 것은 “앱의 연결 방식”의 규칙입니다.</string>
     <string name="conn_saving_used">이 프록시를 사용 중입니다. 변경 사항을 저장하면 진행 중인 재생과 녹음이 멈춥니다.</string>
     <string name="conn_clear">이 설정 지우기</string>

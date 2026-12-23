@@ -219,7 +219,6 @@
     <string name="hint_connection_timeout">ချိတ်ဆက်မှု အချိန်ကုန် (စက္ကန့်)</string>
 
     
-    <string name="default_auth_none">မရှိပါ</string>
 
     
 
@@ -482,7 +481,7 @@
     <string name="settings_android_auto_description">သင်၏ စတေးရှင်းများကို Google ၏ Android Auto အက်ပ်သို့ ထုတ်ဖော်ပြသကာ ကားခေါင်းယူနစ်မှ ဖွင့်နိုင်စေသည်။ ပုံသေအားဖြင့် ပိတ်ထားသည်။</string>
     <string name="settings_android_auto_info">ဖွင့်ထားသည့်အခါ၊ proxy မပါသော စတေးရှင်းများသာ Android Auto တွင် ပြသသည်။ Proxy ပါသော စတေးရှင်းများ (Tor၊ I2P စသည်) ကို ကိုယ်ရေးကာကွယ်မှုအတွက် Android Auto မှ ပုံသေအားဖြင့် ဖျောက်ထားသည်။</string>
     <string name="android_auto_warning_title">Android Auto ဖွင့်မည်လား?</string>
-    <string name="android_auto_warning_message">၎င်းကို မဖွင့်မီ၊ ဤသည်မှာ ပြောင်းလဲသွားမည့်အရာများ:\n\n• သင်၏ clearnet စတေးရှင်းများသည် Android Auto တွင် ပြသလာမည်။\n\n• Google ၏ Android Auto လုပ်ငန်းစဉ်သည် သင်ဖွင့်နေစဉ် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်မည်။\n\n• Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများသည် ပုံသေအားဖြင့် ဖျောက်ထားသည်။ Android Auto ဖွင့်ပြီးနောက် သူတို့လည်း ပြသရန် ရွေးချယ်နိုင်သည်: မရွေးချယ်မီ ဆက်တင်များမှ ကိုယ်ရေးကာကွယ်မှုဆိုင်ရာ အပြန်အလှန် သတိပေးလိမ့်မည်။\n\n• Force Tor သို့မဟုတ် Force စိတ်ကြိုက် proxy ကို ဖွင့်လျှင်၊ ၎င်းကို ပြန်ပိတ်သည်အထိ Android Auto ကို အလိုအလျောက် ပိတ်သွားမည်။\n\n• Android Auto ကို အချိန်မရွေး ဆက်တင်များမှ ပြန်ပိတ်နိုင်သည်။</string>
+    <string name="android_auto_warning_message">၎င်းကို မဖွင့်မီ၊ ဤသည်မှာ ပြောင်းလဲသွားမည့်အရာများ:\n\n• သင်၏ clearnet စတေးရှင်းများသည် Android Auto တွင် ပြသလာမည်။\n\n• Google ၏ Android Auto လုပ်ငန်းစဉ်သည် သင်ဖွင့်နေစဉ် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်မည်။\n\n• Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများသည် ပုံသေအားဖြင့် ဖျောက်ထားသည်။ Android Auto ဖွင့်ပြီးနောက် သူတို့လည်း ပြသရန် ရွေးချယ်နိုင်သည်: မရွေးချယ်မီ ဆက်တင်များမှ ကိုယ်ရေးကာကွယ်မှုဆိုင်ရာ အပြန်အလှန် သတိပေးလိမ့်မည်။\n\n• “အက်ပ် ချိတ်ဆက်ပုံ” တွင် “%1$s” မှလွဲ၍ အခြားစည်းမျဉ်းတစ်ခုကို ရွေးလျှင် ၎င်းကို ပြန်ရွေးသည်အထိ Android Auto ပိတ်နေမည်။\n\n• Android Auto ကို အချိန်မရွေး ဆက်တင်များမှ ပြန်ပိတ်နိုင်သည်။</string>
     <string name="android_auto_warning_enable">Android Auto ဖွင့်မည်</string>
     <string name="android_auto_warning_cancel">ပယ်ဖျက်မည်</string>
     <string name="auto_node_favorites">အကြိုက်ဆုံးများ</string>

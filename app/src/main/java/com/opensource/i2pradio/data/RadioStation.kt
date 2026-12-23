@@ -82,7 +82,7 @@ enum class ProxyProtocol {
 
 /**
  * Proxy authentication method
- * - NONE: No authentication required
+ * - NONE: Nothing was chosen. A login is then sent as Basic, but only if the proxy asks
  * - BASIC: HTTP Basic authentication (username:password in Base64)
  * - DIGEST: HTTP Digest authentication (more secure than Basic)
  */

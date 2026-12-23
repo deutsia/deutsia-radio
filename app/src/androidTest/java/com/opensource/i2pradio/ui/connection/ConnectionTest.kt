@@ -2,6 +2,8 @@ package com.opensource.i2pradio.ui.connection
 
 import android.content.Intent
 import android.view.View
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasTestTag
@@ -13,6 +15,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import coil.ImageLoader
+import coil.request.ImageRequest
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
@@ -24,6 +28,7 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.FakeSocks
+import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.state.AppRule
@@ -31,6 +36,7 @@ import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.title
+import com.opensource.i2pradio.util.SecureImageLoader
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -237,6 +243,152 @@ class ConnectionTest : RealAppTest() {
             Thread.sleep(1_500)
             assertEquals(emptyList<String>(), proxy.asked.toList())
         }
+    }
+
+    /** The password is stored apart from the rest, and nothing else changes here. */
+    @Test
+    fun aNewPasswordAloneIsKnownToTheRulesPage() {
+        FakeSocks(0, port).use { proxy ->
+            PreferencesHelper.setCustomProxy(context, ProxySettings("127.0.0.1", proxy.port, "SOCKS5", "me", "wrong", "NONE", 30))
+            openRules()
+            wait("Not tested") { shown(hasText(text(R.string.conn_not_tested), substring = true)) }
+            openProxy()
+            type("password", "right")
+            press("test")
+            see(R.string.conn_test_works)
+            press("save")
+            see(R.string.conn_stops)
+            wait("Tested") { !shown(hasText(text(R.string.conn_not_tested), substring = true)) }
+            assertTrue(shown(hasText(text(R.string.conn_worked, "").trim(), substring = true)))
+        }
+    }
+
+    /** A logo can wait for the disk or a thread while the rule changes. */
+    @Test
+    fun aLogoThatWaitedIsNotSentThroughTheProxyOfAnOldRule() = LocalServer.status(404).use { site ->
+        val port = site.url.substringAfterLast(':').toInt()
+        FakeSocks(0, port).use { old ->
+            FakeSocks(0, port).use { new ->
+                val proxy = ProxySettings("127.0.0.1", old.port, "SOCKS5")
+                fun url() = "http://logo.invalid/${System.nanoTime()}.png"
+                fun loader(hidden: Boolean = false) = SecureImageLoader.getImageLoader(context, url(), hidden)
+                fun load(loader: ImageLoader) {
+                    runBlocking { loader.execute(ImageRequest.Builder(context).data(url()).build()) }
+                }
+                fun begin(rule: AppRule = AppRule.PROXY) {
+                    PreferencesHelper.setCustomProxy(context, proxy)
+                    rule(rule)
+                }
+
+                begin()
+                load(loader())
+                assertEquals("The rule that holds lets it through", listOf("logo.invalid"), old.asked.toList())
+                old.asked.clear()
+
+                for (next in AppRule.entries - AppRule.PROXY) for (hidden in listOf(false, true)) {
+                    begin()
+                    val waiting = loader(hidden)
+                    rule(next)
+                    load(waiting)
+                    assertEquals("$next, $hidden", emptyList<String>(), old.asked.toList())
+                }
+                for (other in listOf(proxy.copy(port = new.port), proxy.copy(password = "new"), NO_PROXY)) {
+                    begin()
+                    val waiting = loader()
+                    PreferencesHelper.setCustomProxy(context, other)
+                    load(waiting)
+                    assertEquals("$other", emptyList<String>(), old.asked.toList() + new.asked)
+                }
+                // And from no rule to one: neither directly nor through the usual port of Tor.
+                rule(AppRule.NONE)
+                val visits = site.visits.get()
+                val direct = SecureImageLoader.getImageLoader(context, site.url, false)
+                begin()
+                runBlocking { direct.execute(ImageRequest.Builder(context).data("${site.url}/${System.nanoTime()}.png").build()) }
+                assertEquals(visits, site.visits.get())
+            }
+        }
+    }
+
+    @Test
+    fun theWayToSignInIsOnlyAskedWhereItCounts() {
+        val signIn = hasText(text(R.string.conn_sign_in))
+        PreferencesHelper.setCustomProxy(context, ProxySettings("10.9.8.7", 8080, "HTTP", "me", "secret", "NONE", 30))
+        openProxy()
+        wait("The way that is in effect") { shown(signIn and hasText(text(R.string.default_auth_basic))) }
+        rule.onNode(signIn).performScrollTo().performClick()
+        wait("Its choice") { shown(hasText(text(R.string.default_auth_basic)) and isSelectable() and isSelected()) }
+        rule.onNode(hasText(text(R.string.default_auth_digest)) and isSelectable()).performClick()
+        wait("Digest") { shown(signIn and hasText(text(R.string.default_auth_digest))) }
+        rule.onNode(hasText("SOCKS5") and isSelectable()).performScrollTo().performClick()
+        wait("SOCKS has its own way") { !shown(signIn) }
+        rule.onNode(hasText("HTTP") and isSelectable()).performScrollTo().performClick()
+        wait("HTTP") { shown(signIn) }
+        type("user", "")
+        type("password", "")
+        wait("No login") { !shown(signIn) }
+    }
+
+    @Test
+    fun anotherLookForI2pIsShownAlsoWhenNothingChanged() {
+        openRules()
+        rule.onNode(hasText(text(R.string.way_i2p)) and isButton()).performScrollTo().performClick()
+        val state = hasAnyAncestorSheet() and SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+        val off = state and hasText(text(R.string.i2p_status_unavailable))
+        wait("Not running") { shown(off) }
+        rule.mainClock.autoAdvance = false
+        try {
+            rule.onNode(hasText(text(R.string.conn_i2p_check)) and isButton()).performClick()
+            rule.mainClock.advanceTimeBy(300)
+            assertTrue("It looks", shown(state and hasText(text(R.string.i2p_status_checking))))
+        } finally {
+            rule.mainClock.autoAdvance = true
+        }
+        wait("Still not running") { shown(off) }
+    }
+
+    @Test
+    fun theQuestionOfThePageSurvivesANewScreenAndEndsWithItsAnswer() {
+        torRuns()
+        rule(AppRule.TOR)
+        askToStop()
+        screen.recreate()
+        see(R.string.sheet_stop_title)
+        tap(R.string.sheet_keep_tor)
+        gone(R.string.sheet_stop_title)
+        assertFalse(shown(hasText(text(R.string.sheet_change))))
+        assertTrue(TorManager.isConnected())
+    }
+
+    @Test
+    fun aQuestionThatWasLeftIsNotAskedByTheStrip() {
+        torRuns()
+        rule(AppRule.TOR)
+        // Tor drops while it is open, and the sheet that is left leads to the rules.
+        askToStop()
+        torDies()
+        gone(R.string.sheet_stop_title)
+        tap(R.string.sheet_change)
+        gone(R.string.sheet_change)
+        torRuns()
+        see(R.string.route_all_tor)
+        openSheet()
+        assertFalse(shown(hasText(text(R.string.sheet_stop_title))))
+        // A link comes while it is open.
+        link(MainActivity.TAB_LIBRARY)
+        gone(R.string.sheet_change)
+        askToStop()
+        link(MainActivity.TAB_LIBRARY)
+        gone(R.string.sheet_stop_title)
+        openSheet()
+        assertFalse(shown(hasText(text(R.string.sheet_stop_title))))
+    }
+
+    private fun askToStop() {
+        openRules()
+        see(R.string.conn_tor_stops_all)
+        rule.onNode(hasText(text(R.string.cd_stop)) and isButton()).performScrollTo().performClick()
+        see(R.string.sheet_stop_title)
     }
 
     @Test
