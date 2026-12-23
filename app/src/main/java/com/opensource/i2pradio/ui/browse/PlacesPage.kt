@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,12 +68,17 @@ import com.opensource.i2pradio.ui.theme.radioString
 import kotlin.math.roundToInt
 
 /** Back and the name of a page that lies over the list. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun PageHeader(title: String, onBack: () -> Unit, action: @Composable () -> Unit = {}) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp), verticalAlignment = Alignment.CenterVertically
+internal fun PageHeader(title: String, onBack: () -> Unit, action: @Composable () -> Unit = {}) = FlowRow(
+    // With large text the action goes below the title.
+    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 8.dp, end = 8.dp, top = 6.dp),
+    Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically
 ) {
-    IconAction(RadioIcons.back, radioString(R.string.lib_back), onBack)
-    RadioText(title, Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading)
+    Row(Modifier.heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconAction(RadioIcons.back, radioString(R.string.lib_back), onBack)
+        RadioText(title, Modifier.padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading)
+    }
     action()
 }
 
@@ -90,7 +97,12 @@ internal fun PlacesPage(countries: List<Country>, chosen: String?, pinned: Set<S
     val top = countries.filter { it.code in pinned }
     // A heading, everywhere, the pinned ones, and a second heading.
     val before = top.size + 3
-    LaunchedEffect(searching) { list.scrollToItem(0) }
+    // Not when the page is only made anew, for example because the phone was turned.
+    var searched by remember { mutableStateOf(searching) }
+    LaunchedEffect(searching) {
+        if (searching != searched) list.scrollToItem(0)
+        searched = searching
+    }
     Column(Modifier.fillMaxSize()) {
         PageHeader(radioString(R.string.find_places), onBack) {
             TextAction(radioString(if (editing) R.string.lib_done else R.string.find_edit_pinned), { editing = !editing })
@@ -165,7 +177,8 @@ private fun LetterIndex(letters: List<String>, list: LazyListState, before: Int,
     val c = RadioTheme.colors
     val all = remember(letters) { letters.distinct() }
     val firsts = remember(letters) { all.map(letters::indexOf) }
-    var finger by remember { mutableStateOf<Int?>(null) }
+    // A place among these letters. Others can come while the finger is still down.
+    var finger by remember(all) { mutableStateOf<Int?>(null) }
     val seen by remember(letters, before) {
         derivedStateOf {
             val row = list.firstVisibleItemIndex - before
@@ -173,7 +186,7 @@ private fun LetterIndex(letters: List<String>, list: LazyListState, before: Int,
         }
     }
     val target by rememberUpdatedState(before)
-    LaunchedEffect(finger) { finger?.let { list.scrollToItem(target + firsts[it]) } }
+    LaunchedEffect(all, finger) { finger?.let { list.scrollToItem(target + firsts[it]) } }
     BoxWithConstraints(
         modifier.padding(end = 8.dp, top = 4.dp, bottom = 16.dp).fillMaxHeight().width(44.dp).clip(RadioShapes.choice).background(c.panel)
             .testTag("letters").clearAndSetSemantics {}
@@ -181,15 +194,18 @@ private fun LetterIndex(letters: List<String>, list: LazyListState, before: Int,
                 awaitEachGesture {
                     val down = awaitFirstDown()
                     fun at(y: Float) = ((y / size.height) * all.size).toInt().coerceIn(all.indices)
-                    finger = at(down.position.y)
-                    down.consume()
-                    while (true) {
-                        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
-                        finger = at(change.position.y)
-                        change.consume()
-                        if (!change.pressed) break
+                    try {
+                        finger = at(down.position.y)
+                        down.consume()
+                        while (true) {
+                            val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                            finger = at(change.position.y)
+                            change.consume()
+                            if (!change.pressed) break
+                        }
+                    } finally {
+                        finger = null
                     }
-                    finger = null
                 }
             }
     ) {

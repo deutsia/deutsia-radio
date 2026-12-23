@@ -72,6 +72,8 @@ enum class PlayerSheet { SLEEP, SOUND, RECORD }
 interface PlayerShell {
     val radio: RadioService?
     fun closePlayer()
+    /** The user plays or stops something, so nothing else may start by itself any more. */
+    fun chosen()
     fun openRoute()
     fun act(action: StripAction)
     fun edit(station: RadioStation)
@@ -109,6 +111,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     private val repository get() = RadioRepository(activity)
 
     fun play(station: RadioStation) {
+        shell.chosen()
         viewModel.waitForTor(null)
         pending = null
         viewModel.setCurrentStation(station)
@@ -116,6 +119,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     }
 
     private fun stop() {
+        shell.chosen()
         viewModel.waitForTor(null)
         tell(RadioService.ACTION_STOP)
     }

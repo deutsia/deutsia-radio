@@ -54,11 +54,18 @@ class BrowseFragment : Fragment(), Place {
         model.lists.start()
     }
 
+    override fun onPause() {
+        super.onPause()
+        // An answer that comes later must not start a station in another place or while the app is away.
+        if (!requireActivity().isChangingConfigurations) model.endSurprise()
+    }
+
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val screen = requireActivity() as MainActivity
         val states = RadioStates.get(screen)
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch { states.playback.map { it.station?.streamUrl }.distinctUntilChanged().collect { model.hear(it) } }
                 states.route.map { it.directoryRoute }.distinctUntilChanged().collect { model.follow(it) }
             }
         }

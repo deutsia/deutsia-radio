@@ -2,10 +2,16 @@ package com.opensource.i2pradio.ui.browse
 
 import android.app.Application
 import android.graphics.Bitmap
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -18,25 +24,47 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.data.AppDirectories
 import com.opensource.i2pradio.data.PlayedRecently
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserClient
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserServerManager
+import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryClient
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.library.LibraryModel
+import com.opensource.i2pradio.ui.library.OnRadio
+import com.opensource.i2pradio.ui.parts.LocalLogoRoute
+import com.opensource.i2pradio.ui.parts.RowNow
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.Doing
 import com.opensource.i2pradio.ui.state.Phase
+import com.opensource.i2pradio.ui.state.RouteNow
+import com.opensource.i2pradio.ui.state.RouteUiState
+import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.util.SecureImageLoader
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.lang.reflect.Proxy
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
@@ -68,8 +96,13 @@ class BrowseTest : RealAppTest() {
         .put("url", "$streams/live/$id.wav").put("favicon", "$streams/logo/$id.png").put("tags", if (id % 2 == 0) "jazz" else "polka")
         .put("codec", "MP3").put("bitrate", 128).put("country", if (id % 3 == 0) "Germany" else "France").put("countrycode", if (id % 3 == 0) "DE" else "FR")
 
+    /** A random list waits for it, as over a slow proxy. */
+    @Volatile
+    private var dice = CountDownLatch(0)
+
     private fun page(path: String): ByteArray? {
         val url = "http://a$path".toHttpUrl()
+        if ("order=random" in path) dice.await()
         fun asked(name: String) = url.queryParameter(name).orEmpty()
         return when {
             "/live/" in path -> null
@@ -318,5 +351,203 @@ class BrowseTest : RealAppTest() {
         works.set(true)
         show(BrowseChoice(networks = Networks.WEB))
         sees("Jazz 0")
+    }
+
+    private val playing get() = states.playback.value.run { station?.name.takeIf { phase == Phase.PLAYING } }
+
+    /** Touches "Surprise me" and leaves the directory thinking. */
+    private fun ask() {
+        dice = CountDownLatch(1)
+        wait("The button") { shown(hasTestTag("surprise")) }
+        val before = directories.paths.size
+        rule.onNodeWithTag("surprise").performClick()
+        wait("The question") { model.surprising && directories.visits.get() > before }
+        Thread.sleep(300)
+    }
+
+    /** The directory answers, but nobody waits for it any more. */
+    private fun nothingComes() {
+        assertFalse(model.surprising)
+        dice.countDown()
+        wait("The answer") { directories.paths.any { "order=random" in it } }
+        Thread.sleep(1_500)
+    }
+
+    @Test
+    fun aSurpriseEndsWhenSomethingElseIsChosen() {
+        browse()
+        show(BrowseChoice(networks = Networks.WEB))
+        sees("Jazz 0")
+        // From the library or the dial.
+        ask()
+        screen.onActivity { it.play(near) }
+        nothingComes()
+        phase(Phase.PLAYING)
+        assertEquals("Next door", playing)
+        // From outside the app.
+        ask()
+        play(near.copy(id = 4714, name = "Outside", streamUrl = "${server.url}/other.wav"))
+        wait("The end") { !model.surprising }
+        nothingComes()
+        assertEquals("Outside", playing)
+        // Another choice.
+        ask()
+        show(BrowseChoice(networks = Networks.WEB, genre = "Jazz"))
+        nothingComes()
+        assertEquals("Outside", playing)
+    }
+
+    @Test
+    fun aSurpriseEndsWhenBrowseIsLeft() {
+        browse()
+        show(BrowseChoice(networks = Networks.WEB))
+        sees("Jazz 0")
+        ask()
+        rule.onNode(hasText(text(R.string.tab_radios)) and isSelectable()).performClick()
+        onTab(R.string.tab_radios)
+        nothingComes()
+        assertEquals(null, playing)
+        browse()
+        ask()
+        screen.moveToState(Lifecycle.State.CREATED)
+        nothingComes()
+        screen.moveToState(Lifecycle.State.RESUMED)
+        Thread.sleep(500)
+        assertEquals(null, playing)
+        // The phone may be turned while it is asked.
+        ask()
+        screen.recreate()
+        assertTrue(model.surprising)
+        dice.countDown()
+        phase(Phase.PLAYING)
+    }
+
+    @Test
+    fun aSurpriseAsksWhenAProtectedStationCameInBetween() {
+        val far = near.copy(name = "Far")
+        val drawn = runBlocking { BrowseLists(this, AppDirectories(context)).run { start(); show(BrowseChoice(networks = Networks.WEB)); surprise() } }
+        val played = mutableListOf<String>()
+        main { model.surprise() }
+        val rows = Rows(model, shell(played), Own(emptyList()), OnRadio(far, RowNow.PLAYING), RouteUiState(now = RouteNow("Far", Way.TOR, Doing.PLAYING)))
+        main { rows.choose(drawn, Own(emptyList())) }
+        assertTrue("${model.sheet}", model.sheet is BrowseSheet.Ask)
+        assertEquals(emptyList<String>(), played)
+        assertFalse(model.surprising)
+        main { model.sheet = null }
+    }
+
+    @Test
+    fun backFromSeeAllReturnsToTheSearch() {
+        browse()
+        sees("Jazz 0")
+        val search = BrowseChoice(query = "jazz")
+        show(search)
+        main { model.seeHidden() }
+        assertEquals(Networks.HIDDEN, model.choice.networks)
+        back()
+        assertEquals(search, screenValue { model.choice })
+        // Words that were typed after it go first.
+        main { model.seeHidden(); model.search("leek") }
+        back()
+        assertEquals(BrowseChoice(networks = Networks.HIDDEN), screenValue { model.choice })
+        back()
+        assertEquals(BrowseChoice(), screenValue { model.choice })
+        assertFalse(screenValue { model.canGoBack })
+    }
+
+    @Test
+    fun twoTapsAtOnceAreOneStationInTheHistory() {
+        val stations = List(8) { RadioBrowserStation.fromJson(web(it)).toRadioStation() }
+        runBlocking { stations.forEach { station -> repeat(6) { launch(Dispatchers.IO) { PlayedRecently(context).add(station) } } } }
+        val written = runBlocking { RadioDatabase.getDatabase(context).radioDao().getBrowseHistory() }
+        assertEquals(8, written.size)
+        // One that an earlier version has left twice.
+        runBlocking { RadioDatabase.getDatabase(context).radioDao().insertBrowseHistory(written.first().copy(id = 0)) }
+        assertEquals(8, runBlocking { PlayedRecently(context).all() }.size)
+        // The other directory has numbers too.
+        val hidden = RadioStation(name = "Shallot", streamUrl = "http://shal.onion/s", radioBrowserUuid = "registry_1", useProxy = true, proxyType = ProxyType.TOR.name)
+        runBlocking { PlayedRecently(context).add(hidden) }
+        assertEquals(ProxyType.TOR.name, runBlocking { PlayedRecently(context).all() }.first { it.station.name == "Shallot" }.station.proxyType)
+        browse()
+        described(R.string.find_played).performClick()
+        wait("Played") { rows("played").firstOrNull() == "Shallot" }
+        rule.onNodeWithTag("played").performScrollToNode(hasContentDescription(written.last().stationName, substring = true))
+        rule.waitForIdle()
+        assertEquals(rows("played").distinct(), rows("played"))
+    }
+
+    /** Only tells what is played. */
+    private fun shell(played: MutableList<String>) = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(BrowseShell::class.java)) { self, method, args ->
+        when (method.name) {
+            "play" -> { played += (args[0] as RadioStation).let { "${it.name} ${it.proxyType}" }; null }
+            "equals" -> self === args[0]
+            "hashCode" -> System.identityHashCode(self)
+            else -> null
+        }
+    } as BrowseShell
+
+    /** Browse without the rest of the app, [height] dp high on this screen. */
+    private fun alone(library: LibraryModel, played: MutableList<String> = mutableListOf(), height: Int? = null) {
+        val alone = BrowseViewModel(context.applicationContext as Application)
+        screen.onActivity { activity ->
+            activity.setContentView(ComposeView(activity).apply {
+                setContent {
+                    val real = LocalDensity.current
+                    val density = height?.let { Density(LocalWindowInfo.current.containerSize.height / it.toFloat()) } ?: real
+                    CompositionLocalProvider(LocalDensity provides density, LocalLogoRoute provides RouteUiState().inputs) {
+                        RadioTheme(Look()) { BrowseScreen(alone, library, shell(played), states.playback.collectAsState(), RouteUiState()) }
+                    }
+                }
+            })
+            alone.lists.start()
+        }
+        onItsOwn = alone
+    }
+
+    private lateinit var onItsOwn: BrowseViewModel
+
+    @Test
+    fun noStationIsShownOrPlayedBeforeTheLibraryIsRead() {
+        val saved = RadioBrowserStation.fromJson(web(0)).toRadioStation().copy(useProxy = true, proxyType = ProxyType.TOR.name, proxyHost = "127.0.0.1", proxyPort = 9050)
+        runBlocking { this@BrowseTest.library.insertStation(saved) }
+        lateinit var library: LibraryModel
+        main { library = LibraryModel(context.applicationContext as Application) }
+        val played = mutableListOf<String>()
+        alone(library, played)
+        wait("The directory") { onItsOwn.lists.web.stations.isNotEmpty() }
+        main { onItsOwn.surprise() }
+        wait("Its answer") { onItsOwn.drawn != null }
+        Thread.sleep(1_000)
+        assertEquals(emptyList<String>(), rows())
+        assertEquals(emptyList<String>(), played)
+        assertEquals("No logo either", emptyList<String>(), directories.paths.filter { "/logo/" in it })
+        main { library.opened() }
+        sees("Jazz 0")
+        assertTrue(row("Jazz 0").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first().contains(text(R.string.way_tor)))
+        wait("The surprise") { played.size == 1 }
+        wait("Other logos") { directories.paths.any { "/logo/" in it } }
+        Thread.sleep(500)
+        assertFalse("The logo of a Tor station", directories.paths.any { "/logo/0.png" in it })
+    }
+
+    @Test
+    fun theSearchIsSeenWheneverTheHeaderFolds() {
+        lateinit var library: LibraryModel
+        main { library = LibraryModel(context.applicationContext as Application).apply { opened() } }
+        alone(library, height = 780)
+        sees("Jazz 0")
+        assertFalse("Folded on a low screen", shown(hasTestTag("tuner")))
+        repeat(2) {
+            rule.onNodeWithTag("browse").performScrollToIndex(12)
+            val pill = hasContentDescription(text(R.string.find_hint)) and hasAnyAncestor(hasTestTag("chips"))
+            wait("The search") { shown(pill) }
+            rule.waitForIdle()
+            val (box, row) = rule.onNode(pill).getBoundsInRoot() to rule.onNodeWithTag("chips").getBoundsInRoot()
+            assertTrue("$box in $row", box.left > row.left && box.right - box.left > 45.dp)
+            // The user looks for another filter, and the row begins anew the next time.
+            rule.onNodeWithTag("chips").performTouchInput { swipeLeft() }
+            rule.onNodeWithTag("browse").performScrollToIndex(0)
+            wait("The whole header") { !shown(pill) }
+        }
     }
 }

@@ -597,7 +597,7 @@ private fun Station(view: PlayerView, actions: PlayerActions, quiet: Color, s: S
         return
     }
     val name = foreign(station.name)
-    val about = foreign(view.about)
+    val about = view.about
     // The title place already says the name when there is no song.
     val second = when {
         !ui.named -> about

@@ -88,6 +88,7 @@ import com.opensource.i2pradio.ui.parts.SearchField
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.StationRow
 import com.opensource.i2pradio.ui.parts.aboutStation
+import com.opensource.i2pradio.ui.parts.joined
 import com.opensource.i2pradio.ui.parts.wallClock
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.AppRule
@@ -131,9 +132,12 @@ private const val FEW = 3
 fun BrowseScreen(model: BrowseViewModel, library: LibraryModel, shell: BrowseShell, playback: State<PlaybackUiState>, route: RouteUiState) {
     val onRadio by remember(playback) { derivedStateOf { playback.value.onRadio() } }
     val all = library.page?.stations
-    val own = remember(all) { Own(all.orEmpty()) }
+    // Null until the library is read. It may know that a station needs a proxy, so none is shown or played before.
+    val own = remember(all) { all?.let(::Own) }
     val countries = countriesOf(model.lists.countries, model.choice.place)
     val row = Rows(model, shell, own, onRadio, route)
+    val drawn = model.drawn
+    if (drawn != null && own != null) LaunchedEffect(drawn) { row.choose(drawn, own) }
     Box(Modifier.fillMaxSize().background(RadioTheme.colors.page)) {
         when {
             model.page == BrowsePage.PLAYED -> PlayedPage(model, row)
@@ -156,20 +160,23 @@ fun BrowseScreen(model: BrowseViewModel, library: LibraryModel, shell: BrowseShe
 }
 
 /** How a station of a directory is shown, played and saved, the same in every list here. */
-internal class Rows(val model: BrowseViewModel, val shell: BrowseShell, private val own: Own, private val onRadio: OnRadio, private val route: RouteUiState) {
+internal class Rows(val model: BrowseViewModel, val shell: BrowseShell, private val own: Own?, private val onRadio: OnRadio, private val route: RouteUiState) {
     fun play(station: RadioStation) {
         model.message = null
         shell.play(station)
         model.wasPlayed(station)
     }
 
-    fun surprise() {
-        val station = onRadio.station.takeIf { onRadio.now != RowNow.OTHER }
-        model.surprise(
-            onRadio.station?.streamUrl, station?.let { route.wayOf(it, current = true) }, { it.withLibraryState(own.of(it)) }, route::wayOf, ::play
-        ) { trouble ->
-            model.message = when (trouble) {
-                null -> R.string.find_none_choice
+    /** The end of "Surprise me", with what plays and how the app connects at this moment. */
+    fun choose(drawn: Drawn, own: Own) {
+        model.endSurprise()
+        fun known(found: Found) = found.station.withLibraryState(own.of(found.station))
+        val now = onRadio.station?.takeIf { onRadio.now != RowNow.OTHER }?.let { route.wayOf(it, current = true) }
+        when (val found = drawn.pick(onRadio.station?.streamUrl, now) { route.wayOf(known(it)) }) {
+            is Surprise.Plays -> play(known(found.found))
+            is Surprise.Asks -> known(found.found).let { model.sheet = BrowseSheet.Ask(it, route.wayOf(it)) }
+            Surprise.Nothing -> model.message = R.string.find_none_choice
+            is Surprise.Failed -> model.message = when (found.trouble) {
                 Trouble.NO_ANSWER -> R.string.find_failed
                 Trouble.OFFLINE -> R.string.find_no_internet
                 Trouble.BLOCKED -> R.string.route_nothing_sent
@@ -179,13 +186,14 @@ internal class Rows(val model: BrowseViewModel, val shell: BrowseShell, private 
 
     @Composable
     fun Row(catalog: RadioStation, about: String, inLibrary: Boolean = false) {
+        if (own == null) return WaitingRow(catalog.name.length)
         val saved = own.of(catalog)
         val station = remember(catalog, saved) { catalog.withLibraryState(saved) }
         val save = radioString(R.string.find_save)
         val options = radioString(R.string.find_saved)
         StationRow(
             station, wayOf(station, onRadio, route),
-            onClick = { if (onRadio.nowOf(station) != RowNow.OTHER) shell.openPlayer() else { model.endSurprise(); play(station) } },
+            onClick = { if (onRadio.nowOf(station) != RowNow.OTHER) shell.openPlayer() else play(station) },
             now = onRadio.nowOf(station), about = about,
             actions = listOf(
                 if (saved == null) RowAction(save, RadioIcons.plus, strong = true) { shell.like(catalog) }
@@ -203,19 +211,19 @@ private fun quality(station: RadioStation) = listOf(
 private fun aboutWeb(found: Found, inOnePlace: Boolean): String {
     val locale = appLocale()
     val where = if (inOnePlace) found.city else remember(found, locale) { countryName(found.station.countryCode, locale, found.station.country) }
-    return listOf(quality(found.station), where).filter { it.isNotBlank() }.joinToString(radioString(R.string.list_separator))
+    return joined(quality(found.station), where)
 }
 
 @Composable
 private fun aboutHidden(found: Found): String {
     val genre = LocalContext.current.resources.genreName(found.station.genre).takeUnless { found.station.genre == "Other" }
     val state = found.online?.let { radioString(if (it) R.string.find_online else R.string.find_offline) }
-    return listOfNotNull(state, genre).joinToString(radioString(R.string.list_separator))
+    return joined(state.orEmpty(), genre.orEmpty())
 }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
-private fun Lists(model: BrowseViewModel, shell: BrowseShell, own: Own, route: RouteUiState, row: Rows, countries: List<Country>) {
+private fun Lists(model: BrowseViewModel, shell: BrowseShell, own: Own?, route: RouteUiState, row: Rows, countries: List<Country>) {
     val c = RadioTheme.colors
     val lists = model.lists
     val choice = lists.choice
@@ -223,9 +231,9 @@ private fun Lists(model: BrowseViewModel, shell: BrowseShell, own: Own, route: R
     val web = lists.web
     val asksWeb = lists.on.web && choice.networks.web
     val asksHidden = lists.on.hidden && choice.networks.hidden
-    val mine = remember(own, choice) { own.stations.findIn(choice) }
+    val mine = remember(own, choice) { own?.stations.orEmpty().findIn(choice) }
     // A search shows a saved station once, where it is most at home.
-    fun List<Found>.others() = if (choice.searching) filter { own.of(it.station) == null } else this
+    fun List<Found>.others() = if (choice.searching) filter { own?.of(it.station) == null } else this
     val hidden = remember(lists.hidden.stations, choice, own) { lists.hidden.stations.fitting(choice).others() }
     val found = remember(web.stations, choice.searching, own) { web.stations.others() }
 
@@ -242,7 +250,7 @@ private fun Lists(model: BrowseViewModel, shell: BrowseShell, own: Own, route: R
 
     // One message for everything, if there is nothing else to say.
     val asked = listOfNotNull(lists.hidden.takeIf { asksHidden }, web.takeIf { asksWeb })
-    val loading = asked.any { it.loading }
+    val loading = own == null || asked.any { it.loading }
     val nothing = mine.isEmpty() && (!asksHidden || hidden.isEmpty()) && (!asksWeb || found.isEmpty())
     val allFailed = asked.isNotEmpty() && asked.all { it.trouble != null && (it.stations.isEmpty() || it.keptAt != null) } ||
         nothing && !loading && asked.any { it.trouble != null }
@@ -314,7 +322,7 @@ private fun LazyListScope.hiddenSection(
                 shelf.trouble != null && shelf.keptAt == null -> ""
                 else -> counted(R.plurals.lib_stations, stations.size)
             }, kept(shelf)
-        ) { if (stations.isNotEmpty()) SurpriseChip(model, row) }
+        ) { if (stations.isNotEmpty()) SurpriseChip(model) }
     }
     if (shelf.waits) items(if (few) 2 else 6, { "hidden waits $it" }, { "waiting" }) { WaitingRow(it) }
     if (shelf.trouble != null && !allFailed) item("hidden trouble", "trouble") { SmallTrouble(shelf.trouble, model.lists::retryHidden) }
@@ -334,7 +342,7 @@ private fun LazyListScope.webSection(
     }
     if (!sections || !(shelf.waits || choice.searching)) item("web head", "head") {
         ListHead(if (shelf.waits) radioString(R.string.find_searching) else null, if (sections) null else kept(shelf), { Sort(model) }) {
-            if (!shelf.waits && shelf.keptAt == null) SurpriseChip(model, row)
+            if (!shelf.waits && shelf.keptAt == null) SurpriseChip(model)
         }
     }
     if (shelf.waits) items(6, { "web waits $it" }, { "waiting" }) { WaitingRow(it) }
@@ -416,6 +424,9 @@ private fun Chips(model: BrowseViewModel, countries: List<Country>, stuck: Boole
     // Each has its own place, so that the other look begins where it was left.
     val state = rememberLazyListState()
     val short = rememberLazyListState()
+    // The search stands first in it, and must be seen whenever the header folds.
+    val folded = rememberLazyListState()
+    if (!stuck) LaunchedEffect(Unit) { folded.requestScrollToItem(0) }
     if (tuner) LaunchedEffect(choice.genre) {
         // A genre that was chosen elsewhere is not hidden behind the edge.
         val at = 2 + usual.indexOf(choice.genre)
@@ -423,7 +434,7 @@ private fun Chips(model: BrowseViewModel, countries: List<Country>, stuck: Boole
         val whole = seen.visibleItemsInfo.any { it.index == at && it.offset >= 0 && it.offset + it.size <= seen.viewportEndOffset }
         if (at >= 2 && !whole) state.animateScrollToItem(at - 1)
     }
-    LazyRow(Modifier.fillMaxWidth().testTag("chips"), if (tuner) state else short, PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
+    LazyRow(Modifier.fillMaxWidth().testTag("chips"), if (tuner) state else if (stuck) folded else short, PaddingValues(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 2.dp), horizontalArrangement = Arrangement.spacedBy(7.dp), verticalAlignment = Alignment.CenterVertically) {
         if (tuner) {
             item("networks") { networks() }
             item("all genres") { ChoiceChip(radioString(R.string.find_all_genres), choice.genre == null, { model.show(choice.copy(genre = null)) }) }
@@ -522,8 +533,8 @@ private fun Sort(model: BrowseViewModel) {
 }
 
 @Composable
-private fun SurpriseChip(model: BrowseViewModel, row: Rows) = ActionChip(
-    radioString(if (model.surprising) R.string.find_searching else R.string.find_surprise), { row.surprise() }, Modifier.testTag("surprise")
+private fun SurpriseChip(model: BrowseViewModel) = ActionChip(
+    radioString(if (model.surprising) R.string.find_searching else R.string.find_surprise), model::surprise, Modifier.testTag("surprise")
 ) { Knob(22.dp) }
 
 /** One directory does not answer, while the others do. */

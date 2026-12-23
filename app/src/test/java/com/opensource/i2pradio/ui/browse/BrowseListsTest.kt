@@ -252,6 +252,28 @@ class BrowseListsTest {
     }
 
     @Test
+    fun `a failed refresh takes nothing away, also from a search`() = test {
+        ask.onWeb = { page(web("a", name = "jazz a")) }
+        it.start()
+        for (words in listOf("", "jazz")) for ((answer, trouble) in listOf(Answer.None to Trouble.NO_ANSWER, Answer.Refused to Trouble.BLOCKED)) {
+            it.search(words)
+            it.refresh()
+            assertEquals(listOf("jazz a"), it.web.names)
+            assertNull(it.web.trouble)
+            val before = ask.onWeb
+            ask.onWeb = { answer }
+            it.refresh()
+            assertEquals("$words $trouble", listOf("jazz a"), it.web.names)
+            assertEquals(trouble, it.web.trouble)
+            assertFalse(it.web.loading || it.web.ended || it.refreshing)
+            // Nothing from another question stays.
+            it.search("other")
+            assertEquals(emptyList<String>(), it.web.names)
+            ask.onWeb = before
+        }
+    }
+
+    @Test
     fun `a genre and a search are kept when tor is back`() = test {
         it.start()
         ask.onWeb = { Answer.Refused }
@@ -359,7 +381,7 @@ class BrowseListsTest {
         it.refresh()
         it.routeChanged()
         it.search("jazz")
-        assertEquals(Surprise.Nothing, it.surprise(null, null) { Way.TOR })
+        assertEquals(Surprise.Nothing, it.surprise().pick(null, null) { Way.TOR })
         assertEquals(0, ask.asked.size + ask.countriesAsked)
         it.switched(Switches(web = false, hidden = false))
         ask.hiddenAsked = 0
@@ -387,7 +409,7 @@ class BrowseListsTest {
     }
 
     private suspend fun BrowseLists.surpriseOver(now: Way?, ways: Map<String, Way>, current: String? = null) =
-        surprise(current, now) { ways[it.station.name] ?: Way.DIRECT }
+        surprise().pick(current, now) { ways[it.station.name] ?: Way.DIRECT }
 
     @Test
     fun `a surprise is never less protected than what plays without a question`() = test {

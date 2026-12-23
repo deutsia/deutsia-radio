@@ -47,6 +47,25 @@ sealed interface Surprise {
     data class Failed(val trouble: Trouble) : Surprise
 }
 
+/** What "Surprise me" can choose from, in a random order. */
+class Drawn(private val finds: List<Found>, private val trouble: Trouble?) {
+    /**
+     * One of them, but not [current]. [now] is the way of what plays, null if nothing does. Something
+     * less protected is only played after a question. The directory may have taken a minute to answer,
+     * so all this must be how it is now and not how it was when the user asked.
+     */
+    fun pick(current: String?, now: Way?, wayOf: (Found) -> Way): Surprise {
+        val playable = finds.filter { it.station.streamUrl != current && wayOf(it).works }
+        val asProtected = playable.firstOrNull { now == null || !wayOf(it).isLessProtectedThan(now) }
+        return when {
+            asProtected != null -> Surprise.Plays(asProtected)
+            playable.isNotEmpty() -> Surprise.Asks(playable.first())
+            trouble != null -> Surprise.Failed(trouble)
+            else -> Surprise.Nothing
+        }
+    }
+}
+
 /**
  * The lists of Browse: which directory is asked what, and when. They know nothing of the screen.
  * A list from before never replaces a newer one, because asking anew ends what is still under way.
@@ -225,7 +244,10 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
             todo = rest + todo.drop(round.size)
             if (stations.size > known.size) web = Shelf(stations.values.toList(), loading = todo.isNotEmpty() && stations.size < known.size + ENOUGH)
         }
-        if (stations.isEmpty() && trouble != null) {
+        if (stations.isEmpty() && trouble != null && web.stations.isNotEmpty() && web.keptAt == null) {
+            // They answer the same questions, and are only a little older.
+            web = web.copy(loading = false, ended = false, trouble = trouble)
+        } else if (stations.isEmpty() && trouble != null) {
             val kept = if (searching || trouble == Trouble.BLOCKED) null else ask.keptWeb(choice.questions().first())
             val before = kept?.value?.stations.orEmpty().map { Found(it.toRadioStation(), it.tags, it.state) }.distinctBy { it.key }
             web = Shelf(before, trouble = trouble, keptAt = kept?.at.takeIf { before.isNotEmpty() })
@@ -277,11 +299,8 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
         if (on.web && languages == null) scope.launch { (ask.languages() as? Answer.Got)?.let { languages = it.value } }
     }
 
-    /**
-     * A random station of the choice, but not [current]. [now] is the way of what plays, null if
-     * nothing does. Something less protected is only played after a question.
-     */
-    suspend fun surprise(current: String?, now: Way?, wayOf: (Found) -> Way): Surprise {
+    /** Random stations of the choice. */
+    suspend fun surprise(): Drawn {
         val asked = choice
         val switches = on
         val finds = mutableListOf<Found>()
@@ -301,14 +320,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
             finds += hidden.stations.fitting(asked).filter { it.online == true }.shuffled()
             if (finds.isEmpty() && trouble == null) trouble = hidden.trouble
         }
-        val playable = finds.filter { it.station.streamUrl != current && wayOf(it).works }
-        val asProtected = playable.firstOrNull { now == null || !wayOf(it).isLessProtectedThan(now) }
-        return when {
-            asProtected != null -> Surprise.Plays(asProtected)
-            playable.isNotEmpty() -> Surprise.Asks(playable.first())
-            trouble != null -> Surprise.Failed(trouble)
-            else -> Surprise.Nothing
-        }
+        return Drawn(finds, trouble)
     }
 
     private companion object {

@@ -62,6 +62,10 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     var surprising by mutableStateOf(false)
         private set
 
+    /** What came for "Surprise me", until the screen has chosen from it. */
+    var drawn by mutableStateOf<Drawn?>(null)
+        private set
+
     /** "Surprise me" found nothing. A text of the app. */
     var message by mutableStateOf<Int?>(null)
 
@@ -70,8 +74,9 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         private set
 
     /** Where "See all" was touched. */
-    private var before: Networks? = null
+    private var before: BrowseChoice? = null
     private var surprise: Job? = null
+    private var onRadio: String? = null
 
     private val connections = app.getSystemService(ConnectivityManager::class.java)
     private val connection = object : ConnectivityManager.NetworkCallback() {
@@ -83,7 +88,9 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             PreferencesHelper.changes(app).collect {
-                lists.switched(Switches(!PreferencesHelper.isRadioBrowserApiDisabled(app), !PreferencesHelper.isRadioRegistryApiDisabled(app)))
+                val on = Switches(!PreferencesHelper.isRadioBrowserApiDisabled(app), !PreferencesHelper.isRadioRegistryApiDisabled(app))
+                if (on != lists.on) endSurprise()
+                lists.switched(on)
             }
         }
         connections?.registerDefaultNetworkCallback(connection)
@@ -109,6 +116,7 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun show(new: BrowseChoice, wait: Long = 0) {
         if (new == choice) return
+        endSurprise()
         if (!new.searching) ownOpen = false
         if (new.networks != choice.networks) before = null
         lists.show(new, wait)
@@ -125,7 +133,7 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun seeHidden() {
-        val from = choice.networks
+        val from = choice
         show(choice.copy(networks = Networks.HIDDEN))
         before = from
     }
@@ -148,8 +156,9 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         val from = before
         when {
             page != null -> page = null
-            choice.query.isNotEmpty() -> search("")
-            from != null -> show(choice.copy(networks = from))
+            // First the words that were typed after "See all", then "See all".
+            choice.query.isNotEmpty() && choice.query != from?.query -> search("")
+            from != null -> show(choice.copy(networks = from.networks))
             else -> return false
         }
         return true
@@ -187,34 +196,24 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         null
     }
 
-    /**
-     * [now] is how the station on the radio connects, null while there is none. [known] adds what the
-     * library knows about a station, such as its own proxy.
-     */
-    fun surprise(
-        current: String?, now: Way?, known: (RadioStation) -> RadioStation, wayOf: (RadioStation) -> Way,
-        play: (RadioStation) -> Unit, none: (Trouble?) -> Unit
-    ) {
+    fun surprise() {
         if (surprising) return
         surprising = true
         message = null
-        surprise = viewModelScope.launch {
-            try {
-                when (val found = lists.surprise(current, now) { wayOf(known(it.station)) }) {
-                    is Surprise.Plays -> play(known(found.found.station))
-                    is Surprise.Asks -> known(found.found.station).let { sheet = BrowseSheet.Ask(it, wayOf(it)) }
-                    is Surprise.Failed -> none(found.trouble)
-                    Surprise.Nothing -> none(null)
-                }
-            } finally {
-                surprising = false
-            }
-        }
+        surprise = viewModelScope.launch { drawn = lists.surprise() }
     }
 
-    /** Something else was chosen, so nothing may start by itself any more. */
+    /** Something else was chosen or Browse was left, so nothing may start by itself any more. */
     fun endSurprise() {
         surprise?.cancel()
+        drawn = null
+        surprising = false
+    }
+
+    /** The station on the radio, which can also be changed from outside the app. */
+    fun hear(address: String?) {
+        if (address != onRadio) endSurprise()
+        onRadio = address
     }
 
     companion object {

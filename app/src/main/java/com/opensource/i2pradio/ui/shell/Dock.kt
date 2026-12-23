@@ -168,7 +168,7 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
     val length = recording?.lengthAt(now)?.let(::lengthText)
     val minutes = playback.sleepEndsAt?.let { minutesLeft(it, now).toString() }
 
-    val detail = mini.detail?.text() ?: foreign(aboutStation(station))
+    val detail = mini.detail?.text() ?: aboutStation(station)
     val title = mini.title.text()
     val said = listOfNotNull(
         title, mini.way?.let { radioString(it.word) }, detail.ifEmpty { null },

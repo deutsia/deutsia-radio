@@ -88,15 +88,21 @@ data class RowAction(
 /** Whether somebody on the way can read or change the stream. */
 fun isOpenHttp(station: RadioStation, way: Way): Boolean = way.encrypts(station.streamUrl) == false
 
+/**
+ * Facts with commas between them. Each may be in another script, but they follow each other in the
+ * direction of the app. So the whole must not go through [foreign] again.
+ */
+@Composable
+fun joined(vararg facts: String): String =
+    facts.filter { it.isNotBlank() }.map { foreign(it) }.joinToString(radioString(R.string.list_separator))
+
 /** The genre and the country. "Other" is what the app calls a genre that nobody gave. */
 @Composable
-fun aboutStation(station: RadioStation): String =
-    listOf(station.genre.takeUnless { it == "Other" }.orEmpty(), station.country)
-        .filter { it.isNotBlank() }.joinToString(radioString(R.string.list_separator))
+fun aboutStation(station: RadioStation): String = joined(station.genre.takeUnless { it == "Other" }.orEmpty(), station.country)
 
 /**
  * One station in a list. The second line starts with the way that will really be used, which is
- * never cut. [about] is what gives way: genre and country, or the codec.
+ * never cut. [about] is what gives way: genre and country, or the codec, as [joined] makes it.
  */
 @Composable
 fun StationRow(
@@ -202,7 +208,7 @@ private fun SecondLine(now: RowNow, accent: Color, way: Way, open: Boolean, abou
                     if (open) Glyph(RadioIcons.lockOpen, sign - 1.dp, c.ink2)
                 }
             }
-            if (about.isNotEmpty()) RadioText(foreign(about), style = meta, color = c.ink2, maxLines = if (large) 2 else 1)
+            if (about.isNotEmpty()) RadioText(about, style = meta, color = c.ink2, maxLines = if (large) 2 else 1)
             repeat(2) { RadioText("·", style = meta, color = c.ink2) }
         },
         modifier = Modifier.padding(top = 2.dp)

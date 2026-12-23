@@ -214,7 +214,7 @@ internal fun StationSheet(
 ) {
     val c = RadioTheme.colors
     fun then(what: () -> Unit) = { onClose(); what() }
-    val about = aboutStation(station).ifEmpty { null }?.let { foreign(it) }
+    val about = aboutStation(station).ifEmpty { null }
     RadioSheet(foreign(station.name), onClose, leading = { StationArt(station, 62.dp) }, detail = about) {
         RouteBox(station, told)
         Column(Modifier.padding(top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) {

@@ -141,7 +141,8 @@ fun Tuner(stops: List<Stop>, chosen: String?, onRest: (String?) -> Unit, onList:
         // Left of the button that opens the list.
         val room = with(density) { (maxWidth - NAME - 80.dp).roundToPx() }
         val measurer = rememberTextMeasurer(16)
-        val first = floor(pos.value).toInt()
+        // Only a new name composes this again, not every step of the finger.
+        val first by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
         val shown = remember(first, stops) { (first - 3..first + 6).filter { it in stops.indices } }
         val spots = remember(stops) { HashMap<Int, Float>() }
         var unit by remember { mutableStateOf(300f) }

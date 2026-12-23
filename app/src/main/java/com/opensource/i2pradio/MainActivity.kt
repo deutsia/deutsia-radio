@@ -327,6 +327,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     }
 
     override val radio get() = radioService
+    override fun chosen() = browse.endSurprise()
     override fun openRoute() { routeSheetOpen = true }
     override fun find() = showTab(Tab.BROWSE)
     override fun pickRecordingFolder() = recordingFolder.launch(null)
@@ -830,6 +831,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     }
 
     private fun press(button: MiniButton, station: RadioStation?) {
+        chosen()
         when (button) {
             MiniButton.STOP -> tellRadio(RadioService.ACTION_STOP)
             MiniButton.PLAY -> if (station != null) {
@@ -841,6 +843,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     /** Stop, and take the station out of the mini player. */
     override fun dismissRadio() {
+        chosen()
         closePlayer()
         tellRadio(RadioService.ACTION_STOP)
         viewModel.setCurrentStation(null)

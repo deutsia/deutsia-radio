@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -26,7 +27,9 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.data.RadioStation
@@ -38,6 +41,7 @@ import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.StripAction
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.StationColor
 import org.junit.Assert.assertEquals
@@ -68,6 +72,26 @@ class PartsTest {
         val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
         rule.runOnIdle { actions.single { it.label == "Like" }.action() }
         assertEquals(1, liked)
+    }
+
+    /** The codec comes first on the side where reading begins, whatever the script of the facts. */
+    @Test
+    fun factsFollowTheDirectionOfTheApp() {
+        var way by mutableStateOf(LayoutDirection.Rtl)
+        rule.setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides way) {
+                RadioTheme(Look()) { RadioText(joined("MP3 128", "السعودية", "Oslo"), Modifier.testTag("facts")) }
+            }
+        }
+        for (direction in LayoutDirection.entries) {
+            rule.runOnIdle { way = direction }
+            val layouts = mutableListOf<TextLayoutResult>()
+            val node = rule.onNodeWithTag("facts").fetchSemanticsNode()
+            rule.runOnIdle { node.config[SemanticsActions.GetTextLayoutResult].action!!(layouts) }
+            val text = layouts.single().layoutInput.text.text
+            val places = listOf('M', 'س', 'O').map { layouts.single().getBoundingBox(text.indexOf(it)).left }
+            assertEquals("$direction", if (direction == LayoutDirection.Rtl) places.sortedDescending() else places.sorted(), places)
+        }
     }
 
     /** The mini player and the dial keep one plate and give it the next station. */

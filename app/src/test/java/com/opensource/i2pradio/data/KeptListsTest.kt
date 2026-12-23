@@ -45,6 +45,19 @@ class KeptListsTest {
         assertFalse(folder.exists())
     }
 
+    @Test
+    fun `lists that come at the same time do not mix`() {
+        val folder = temporary.root.resolve("directories")
+        // Two screens have two of them.
+        val caches = List(2) { DirectoryCache(folder, { true }) }
+        val bodies = List(8) { "$it".repeat(200_000) }
+        repeat(20) {
+            bodies.mapIndexed { i, body -> kotlin.concurrent.thread { caches[i % 2].put("list $i", body) } }.forEach { it.join() }
+            bodies.forEachIndexed { i, body -> assertTrue("list $i", caches[0].get("list $i")?.body == body) }
+        }
+        assertEquals(8, folder.list()!!.size)
+    }
+
     private fun history(url: String) = BrowseHistory(radioBrowserUuid = "u", visitedAt = 5, stationName = "A", streamUrl = url, coverArtUri = null, country = "", genre = "")
 
     @Test
@@ -61,6 +74,10 @@ class KeptListsTest {
         assertFalse(disguised.tellsItsNetwork())
         assertTrue(disguised.copy(streamUrl = "http://abc.onion/s").tellsItsNetwork())
         assertTrue(RadioStation(name = "A", streamUrl = "http://abc.example/s").tellsItsNetwork())
+        // The directory of Tor and I2P stations has numbers of its own.
+        val registry = RadioRegistryStation.fromJson(JSONObject("""{"id":"1","name":"A","streamUrl":"http://a.onion","network":"tor"}""")).toRadioStation()
+        assertEquals("registry_1", registry.radioBrowserUuid)
+        assertTrue(registry.tellsItsNetwork())
     }
 
     @Test
