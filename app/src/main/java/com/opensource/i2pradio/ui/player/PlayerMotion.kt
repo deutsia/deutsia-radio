@@ -70,7 +70,7 @@ class PlayerMotion {
     internal val names get() = if (grows) part(0.3f, 0.9f) else 1f
 
     /** The title is below them, where most of the way other things stand. */
-    internal val title get() = if (grows) part(0.75f, 1f) else 1f
+    internal val title get() = if (grows) part(0.85f, 1f) else 1f
 
     /** At the start it lies on the mini player, whose words show through until it is solid. */
     internal val body get() = if (grows) part(0f, 0.2f) else 1f

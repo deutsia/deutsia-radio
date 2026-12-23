@@ -159,7 +159,8 @@ private fun PlaceButton(tab: Tab, on: Boolean, modifier: Modifier, onClick: () -
 private fun FittedWord(text: String, style: TextStyle, color: Color) = BoxWithConstraints(Modifier.fillMaxWidth(), Alignment.Center) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val room = constraints.maxWidth - with(density) { 8.dp.roundToPx() }
+    // While a window changes its size this can have no width at all, and there are no letters of less than nothing.
+    val room = (constraints.maxWidth - with(density) { 8.dp.roundToPx() }).coerceAtLeast(1)
     val fitted = remember(text, style, room, density) {
         val width = measurer.measure(text, style, maxLines = 1, density = density).size.width
         if (width <= room) style
