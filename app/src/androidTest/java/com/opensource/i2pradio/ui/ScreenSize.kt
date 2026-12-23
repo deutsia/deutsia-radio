@@ -6,8 +6,10 @@ import android.os.ParcelFileDescriptor
 /** Gives the whole device another size, as a tablet or a turned phone would have. [reset] has to follow. */
 class ScreenSize(private val test: Instrumentation) {
     fun set(width: Int, height: Int) {
-        shell("wm density 320")
-        shell("wm size ${width * 2}x${height * 2}")
+        // Android 11 cuts off what is more than twice the real width, so a tablet needs smaller pixels.
+        val density = if (width > 1000) 240 else 320
+        shell("wm density $density")
+        shell("wm size ${width * density / 160}x${height * density / 160}")
     }
 
     fun reset() {
