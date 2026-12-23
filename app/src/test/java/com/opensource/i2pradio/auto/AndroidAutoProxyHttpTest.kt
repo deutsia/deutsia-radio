@@ -12,6 +12,8 @@ import io.mockk.unmockkAll
 import okhttp3.Request
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -27,6 +29,7 @@ class AndroidAutoProxyHttpTest {
     @Before
     fun setUp() {
         mockkObject(PreferencesHelper, RadioStationPasswordHelper)
+        every { PreferencesHelper.isAndroidAutoEnabled(any()) } returns true
         every { PreferencesHelper.isForceTorAll(any()) } returns false
         every { PreferencesHelper.isForceTorExceptI2P(any()) } returns false
         every { PreferencesHelper.isForceCustomProxy(any()) } returns false
@@ -76,18 +79,31 @@ class AndroidAutoProxyHttpTest {
     }
 
     @Test
-    fun `no remote logo of a hidden service is handed to the car`() {
-        fun art(type: ProxyType, logo: String?, url: String = "http://radio.example/x.mp3") =
-            AndroidAutoProxyHttp.artworkUri(
-                RadioStation(name = "s", streamUrl = url, proxyType = type.name, coverArtUri = logo)
-            )
-        val logo = "https://cdn.example/logo.png"
-        assertNull(art(ProxyType.TOR, logo))
-        assertNull(art(ProxyType.I2P, logo))
-        assertNull(art(ProxyType.NONE, logo, url = "http://abc.onion/x"))
-        assertNull(art(ProxyType.NONE, "http://abc.onion/logo.png"))
-        assertNull(art(ProxyType.NONE, " "))
-        assertEquals(logo, art(ProxyType.NONE, logo))
-        assertEquals("file:///covers/a.png", art(ProxyType.TOR, "file:///covers/a.png"))
+    fun `the consents decide what the car gets`() {
+        fun allowed(type: ProxyType, url: String = "http://radio.example/x.mp3") =
+            AndroidAutoProxyHttp.isAllowed(context, RadioStation(name = "s", streamUrl = url, proxyType = type.name))
+        every { PreferencesHelper.isAndroidAutoProxyStationsAllowed(any()) } returns false
+        assertTrue(allowed(ProxyType.NONE))
+        for (type in listOf(ProxyType.TOR, ProxyType.I2P, ProxyType.CUSTOM)) assertFalse(allowed(type))
+        // The type alone does not say it.
+        assertFalse(allowed(ProxyType.NONE, "http://abc.onion/x"))
+        assertFalse(allowed(ProxyType.NONE, "http://abc.i2p/x"))
+
+        every { PreferencesHelper.isAndroidAutoProxyStationsAllowed(any()) } returns true
+        for (type in ProxyType.entries) assertTrue(allowed(type))
+        every { PreferencesHelper.isForceCustomProxy(any()) } returns true
+        for (type in ProxyType.entries) assertFalse(allowed(type))
+        every { PreferencesHelper.isForceCustomProxy(any()) } returns false
+        every { PreferencesHelper.isAndroidAutoEnabled(any()) } returns false
+        for (type in ProxyType.entries) assertFalse(allowed(type))
+    }
+
+    @Test
+    fun `a client made before a rule was chosen connects no more`() {
+        val client = client(ProxyType.NONE)
+        every { PreferencesHelper.isForceTorAll(any()) } returns true
+        assertThrows(IOException::class.java) {
+            client.newCall(Request.Builder().url("http://127.0.0.1:1/").build()).execute()
+        }.also { assertEquals("Stream blocked: not allowed in Android Auto", it.message) }
     }
 }

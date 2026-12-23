@@ -10,8 +10,8 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
-import com.opensource.i2pradio.util.SecureImageLoader
 import okhttp3.OkHttpClient
+import java.io.IOException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -25,13 +25,8 @@ import java.util.concurrent.TimeUnit
  */
 internal object AndroidAutoProxyHttp {
 
-    /** A blocked route gives a client that fails every request. */
-    fun buildClient(context: Context, station: RadioStation): OkHttpClient {
-        check(!PreferencesHelper.isAndroidAutoBlockedByForceProxy(context)) {
-            "AA proxy client must not be built while force-proxy is active"
-        }
-
-        val route = StreamRouteInputs.decide(
+    /** Reads the password of the station's proxy, so not on the main thread. */
+    fun routeOf(context: Context, station: RadioStation): StreamRoute = StreamRouteInputs.decide(
             context,
             station.getProxyTypeEnum(),
             ProxySettings(
@@ -45,6 +40,12 @@ internal object AndroidAutoProxyHttp {
             ),
             station.streamUrl
         )
+
+    /** A blocked route gives a client that fails every request. */
+    fun buildClient(context: Context, station: RadioStation, route: StreamRoute = routeOf(context, station)): OkHttpClient {
+        check(!PreferencesHelper.isAndroidAutoBlockedByForceProxy(context)) {
+            "AA proxy client must not be built while force-proxy is active"
+        }
         if (route is StreamRoute.Blocked) return StreamHttpClient.blocked()
 
         val connectTimeoutSeconds = when {
@@ -56,17 +57,20 @@ internal object AndroidAutoProxyHttp {
             .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            // A rule or a consent may have changed since the client was made.
+            .addInterceptor { chain ->
+                if (!isAllowed(context, station)) throw IOException("Stream blocked: not allowed in Android Auto")
+                chain.proceed(chain.request())
+            }
         return StreamHttpClient.apply(builder, route).build()
     }
 
-    /**
-     * The logo to hand to the media session, or null. The session or the car app may
-     * fetch it themselves, outside Tor and I2P, so nothing that belongs to those
-     * networks gets a remote logo here. Imported images are local files and are fine.
-     */
-    fun artworkUri(station: RadioStation): String? =
-        station.coverArtUri?.takeIf { uri ->
-            uri.isNotBlank() && !(SecureImageLoader.isRemoteUrl(uri) &&
-                (station.isHiddenService() || StreamRouter.isHiddenServiceUrl(uri)))
-        }
+    /** What must never be shown to the car or played there without the second consent. Also when the type says NONE. */
+    fun needsProxy(station: RadioStation): Boolean =
+        station.getProxyTypeEnum() != ProxyType.NONE || StreamRouter.isHiddenServiceUrl(station.streamUrl)
+
+    /** Whether the consents and the rule of the app let the car have this station now. */
+    fun isAllowed(context: Context, station: RadioStation): Boolean =
+        AndroidAutoComponentManager.isEffectivelyEnabled(context) &&
+            (!needsProxy(station) || PreferencesHelper.isAndroidAutoProxyStationsAllowed(context))
 }

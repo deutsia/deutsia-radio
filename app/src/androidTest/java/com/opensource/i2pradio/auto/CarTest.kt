@@ -1,0 +1,290 @@
+package com.opensource.i2pradio.auto
+
+import android.content.ComponentName
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.net.Uri
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionToken
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.common.util.concurrent.ListenableFuture
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.ui.FakeSocks
+import com.opensource.i2pradio.ui.LocalServer
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.AppRule
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.TimeUnit
+
+/**
+ * A real media browser at the real service, as Android Auto uses it. Every station has the address
+ * of a server on this device, so one that is played or shown past its proxy is seen there.
+ */
+class CarTest {
+    private val test = InstrumentationRegistry.getInstrumentation()
+    private val context = test.targetContext
+    private val library = RadioRepository(context)
+    private val logo = ByteArrayOutputStream().also {
+        Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }.compress(Bitmap.CompressFormat.PNG, 100, it)
+    }.toByteArray()
+    private val server = LocalServer.radio(page = { if ("logo" in it) logo else null })
+    private val rulesBefore = PreferencesHelper.getForceFlags(context)
+    private var tor: FakeSocks? = null
+    private var browser: MediaBrowser? = null
+    private val ids = mutableMapOf<String, Long>()
+
+    private fun free(port: Int) = runCatching { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 300) } }.isFailure
+
+    @Before
+    fun setUp() {
+        assumeTrue("Something listens at port 9050 or 4444", free(9050) && free(4444))
+        test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
+        rule(AppRule.NONE)
+        PreferencesHelper.setCustomProxy(context, ProxySettings(port = 8080))
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        forget()
+        fun station(name: String, type: ProxyType, port: Int = 0, liked: Boolean = false) = RadioStation(
+            name = name, streamUrl = "${server.url}/$name.wav", genre = GENRE, proxyType = type.name, useProxy = type != ProxyType.NONE,
+            proxyHost = if (port == 0) "" else "127.0.0.1", proxyPort = port, isLiked = liked, coverArtUri = "${server.url}/logo-$name.png"
+        )
+        for (station in listOf(
+            station(DIRECT, ProxyType.NONE, liked = true), station(SECOND, ProxyType.NONE),
+            station(TOR, ProxyType.TOR, 9050, liked = true), station(I2P, ProxyType.I2P, 4444), station(OWN, ProxyType.CUSTOM, 9),
+            // Its type does not say what it is.
+            station(ONION, ProxyType.NONE).copy(streamUrl = "http://abcdefghij.onion/live.wav")
+        )) ids[station.name] = runBlocking { library.insertStation(station) }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
+    }
+
+    @After
+    fun tearDown() {
+        main { browser?.release() }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, false)
+        PreferencesHelper.setForceFlags(context, rulesBefore)
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        forget()
+        tor?.close()
+        server.close()
+    }
+
+    private fun rule(rule: AppRule) = PreferencesHelper.setForceFlags(context, rule.flags)
+    private fun forget() = runBlocking { library.getAllStationsSync().filter { it.genre == GENRE }.forEach { library.deleteStation(it) } }
+
+    private fun <T> main(what: () -> T): T {
+        var value: Result<T>? = null
+        test.runOnMainSync { value = runCatching(what) }
+        return value!!.getOrThrow()
+    }
+
+    private fun <T> ListenableFuture<T>.await(): T = get(20, TimeUnit.SECONDS)
+    private val component = ComponentName(context, DeutsiaMediaLibraryService::class.java)
+
+    private fun connect() = main { MediaBrowser.Builder(context, SessionToken(context, component)).buildAsync() }.await().also { browser = it }
+
+    private fun wait(what: String, seconds: Int = 20, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1000
+        while (!done()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$what never came: ${main { browser?.run { "$playbackState $playerError ${mediaMetadata.title}" } }}")
+            Thread.sleep(50)
+        }
+    }
+
+    private fun children(node: String): List<MediaItem> = main { browser!!.getChildren(node, 0, 1000, null) }.await().value.orEmpty()
+    private fun names(node: String) = children(node).map { it.mediaMetadata.title.toString() }.filter { it in ids }
+
+    private fun play(name: String) = main {
+        browser!!.run {
+            setMediaItem(MediaItem.Builder().setMediaId("station:${ids[name]}").build())
+            prepare()
+            play()
+        }
+    }
+
+    private fun plays() = main { browser!!.isPlaying }
+    private fun streams() = server.paths.filter { it.endsWith(".wav") }
+
+    @Test
+    fun withoutTheSecondConsentOnlyDirectStationsAreThere() {
+        connect()
+        assertEquals(listOf(R.string.auto_node_favorites, R.string.auto_node_all_stations).map(context::getString), children("root").map { it.mediaMetadata.title.toString() })
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+        assertEquals(listOf(DIRECT), names("favorites"))
+        // Not even by asking for it, as from an old list.
+        for (name in listOf(TOR, I2P, OWN, ONION)) {
+            assertNull(name, main { browser!!.getItem("station:${ids[name]}") }.await().value)
+            play(name)
+            Thread.sleep(1_000)
+            assertFalse(name, plays())
+        }
+        assertEquals(emptyList<String>(), streams())
+    }
+
+    @Test
+    fun withTheSecondConsentAllAreThere() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        assertEquals(listOf(DIRECT, SECOND, TOR, I2P, OWN, ONION), names("all_stations"))
+        assertEquals(listOf(DIRECT, TOR), names("favorites"))
+    }
+
+    @Test
+    fun aDirectStationPlaysAndSkipsToTheNext() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        wait("The route") { main { browser!!.mediaMetadata.artist } == context.getString(R.string.way_direct) }
+        assertEquals(DIRECT, main { browser!!.mediaMetadata.title.toString() })
+        main { browser!!.seekToNextMediaItem() }
+        wait("The next one") { plays() && main { browser!!.mediaMetadata.title.toString() } == SECOND }
+        // Skipping never leads to a station with a proxy.
+        val queue = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
+        assertFalse(listOf(TOR, I2P, OWN, ONION).any { "station:${ids[it]}" in queue })
+    }
+
+    @Test
+    fun withoutTorAndI2PNothingGoesDirect() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        for (name in listOf(TOR, I2P, OWN, ONION)) {
+            // After one that is direct, whose route must not stay.
+            play(DIRECT)
+            wait("The sound") { plays() }
+            val before = streams().size
+            play(name)
+            wait("The refusal of $name") { main { browser!!.playerError } != null }
+            assertFalse(plays())
+            assertEquals(name, before, streams().size)
+        }
+        assertFalse(streams().any { TOR in it || I2P in it || OWN in it })
+    }
+
+    @Test
+    fun theCarIsToldThatTorIsMissing() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(TOR)
+        wait("The refusal") { main { browser!!.playerError } != null }
+        assertEquals(context.getString(R.string.mini_needs_tor, TOR), main { browser!!.playerError!!.message })
+    }
+
+    @Test
+    fun aTorStationPlaysThroughTorAndEndsWithItsConsent() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val socks = FakeSocks(9050, server.url.substringAfterLast(':').toInt()).also { tor = it }
+        connect()
+        play(TOR)
+        wait("The sound") { plays() }
+        wait("The route") { main { browser!!.mediaMetadata.artist } == context.getString(R.string.sheet_through_tor) }
+        assertEquals(socks.asked.size, server.visits.get())
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        wait("The end") { !plays() && main { browser!!.mediaItemCount } == 0 }
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
+    @Test
+    fun aRuleForTheWholeAppEndsEverything() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        rule(AppRule.TOR)
+        wait("The end") { !main { browser!!.isConnected && browser!!.isPlaying } }
+        val visits = streams().size
+        if (main { browser!!.isConnected }) {
+            assertEquals(emptyList<String>(), names("all_stations"))
+            play(DIRECT)
+        }
+        Thread.sleep(2_000)
+        assertEquals(visits, streams().size)
+    }
+
+    @Test
+    fun picturesComeFromTheAppAndNeverPastTor() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        val art = children("all_stations").filter { it.mediaMetadata.title.toString() in ids }.associate { it.mediaMetadata.title.toString() to it.mediaMetadata.artworkUri!! }
+        assertEquals(setOf("content"), art.values.map { it.scheme }.toSet())
+        // The list alone loads nothing.
+        assertEquals(0, server.visits.get())
+        for (name in listOf(TOR, I2P, ONION)) {
+            val plate = picture(art[name]!!)!!
+            assertEquals(plate.width, plate.height)
+            assertFalse("The logo cannot be there", plate.getPixel(plate.width / 2, plate.height / 2) == Color.RED)
+        }
+        assertEquals("Without Tor and I2P nothing is loaded", 0, server.visits.get())
+        assertEquals(Color.RED, picture(art[DIRECT]!!)!!.run { getPixel(width / 2, height / 2) })
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        assertNull("The consent was taken back", picture(art[TOR]!!))
+        assertNotNull(picture(art[SECOND]!!))
+        rule(AppRule.TOR)
+        assertNull(picture(art[SECOND]!!))
+    }
+
+    private fun picture(uri: Uri): Bitmap? = try {
+        context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+    } catch (e: java.io.FileNotFoundException) {
+        null
+    }
+
+    /** Android Auto itself still speaks the older language of the two. */
+    @Test
+    fun theOlderBrowserFindsAndPlaysAStation() {
+        var connected = false
+        val old = main {
+            MediaBrowserCompat(context, component, object : MediaBrowserCompat.ConnectionCallback() {
+                override fun onConnected() { connected = true }
+            }, null).apply { connect() }
+        }
+        wait("The older browser") { connected }
+        try {
+            var found: List<MediaBrowserCompat.MediaItem>? = null
+            main {
+                old.subscribe("all_stations", object : MediaBrowserCompat.SubscriptionCallback() {
+                    override fun onChildrenLoaded(parentId: String, children: List<MediaBrowserCompat.MediaItem>) { found = children }
+                })
+            }
+            wait("The stations") { found != null }
+            val item = found!!.first { it.description.title == DIRECT }
+            assertEquals("content", item.description.iconUri!!.scheme)
+            assertFalse(found!!.any { it.description.title == TOR })
+            val controls = main { MediaControllerCompat(context, old.sessionToken) }
+            main { controls.transportControls.playFromMediaId(item.mediaId, null) }
+            wait("The sound") { main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING }
+            assertEquals(DIRECT, main { controls.metadata.description.title.toString() })
+            main { controls.transportControls.stop() }
+        } finally {
+            main { old.disconnect() }
+        }
+    }
+
+    private companion object {
+        const val GENRE = "CarTest"
+        const val DIRECT = "Harbour"
+        const val SECOND = "Second"
+        const val TOR = "TorStation"
+        const val I2P = "I2PStation"
+        const val OWN = "OwnProxy"
+        const val ONION = "OnionByAddress"
+    }
+}
