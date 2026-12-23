@@ -9,7 +9,7 @@
     <string name="library_trouble_other">حدث خطأ ما. ربما امتلأت مساحة التخزين. لم يُحذف شيء. وفّر بعض المساحة ثم حاول مرة أخرى.</string>
     <string name="proxy_password_unreadable">لا يمكن قراءة كلمة المرور المحفوظة في الوقت الحالي. ستبقى كما هي ما لم تُدخل كلمة مرور جديدة.</string>
     <string name="library_trouble_lock_lost">بيانات قفل التطبيق مفقودة أو تالفة. لم تُحذف محطاتك.</string>
-    <string name="lock_earlier_password">ما زالت مكتبتك تستخدم كلمة مرور سابقة. أدخل تلك الكلمة.</string>
+    <string name="lock_earlier_password">هذه كلمة مرور التطبيق، لكنها لا تفتح مكتبتك. أدخل الكلمة التي كانت لديك قبلها. إذا لم تفتحها تلك أيضًا، فقد أضاع إصدار أقدم من التطبيق المفتاح، ولم يعد بإمكان أحد فتح المكتبة.</string>
     <string name="lock_no_memory">لا توجد ذاكرة حرة كافية. أغلق التطبيقات الأخرى ثم حاول مرة أخرى.</string>
     <string name="auth_error_password_too_short_encrypted">مع التشفير، يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل</string>
     <string name="library_new">بدء مكتبة جديدة</string>

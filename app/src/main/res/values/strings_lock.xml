@@ -10,7 +10,7 @@
     <!-- Under the password of the proxy for the whole app -->
     <string name="proxy_password_unreadable">The saved password can\'t be read at the moment. It stays as it is unless you enter a new one.</string>
     <string name="library_trouble_lock_lost">The data of the app lock is missing or damaged. Your stations were not deleted.</string>
-    <string name="lock_earlier_password">Your library still uses an earlier password. Enter that one.</string>
+    <string name="lock_earlier_password">This is the password of the app, but it does not open your library. Enter the one you had before. If that one does not open it either, an older version of the app has lost the key, and nobody can open the library any more.</string>
     <string name="lock_no_memory">There is not enough free memory. Close other apps and try again.</string>
     <string name="auth_error_password_too_short_encrypted">With encryption, a new password needs at least 8 characters</string>
     <string name="library_new">Start a new library</string>

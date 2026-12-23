@@ -9,7 +9,7 @@
     <string name="library_trouble_other">कुछ गड़बड़ हो गई। शायद स्टोरेज भर गया है। कुछ भी हटाया नहीं गया है। थोड़ी जगह खाली करें और दोबारा कोशिश करें।</string>
     <string name="proxy_password_unreadable">सहेजा गया पासवर्ड अभी पढ़ा नहीं जा सकता। जब तक आप नया पासवर्ड नहीं डालते, वह वैसा ही रहेगा।</string>
     <string name="library_trouble_lock_lost">ऐप लॉक का डेटा मौजूद नहीं है या खराब है। आपके स्टेशन हटाए नहीं गए।</string>
-    <string name="lock_earlier_password">आपकी लाइब्रेरी अब भी पहले वाला पासवर्ड इस्तेमाल करती है। वही दर्ज करें।</string>
+    <string name="lock_earlier_password">यह ऐप का पासवर्ड है, लेकिन इससे आपकी लाइब्रेरी नहीं खुलती। इससे पहले वाला पासवर्ड दर्ज करें। अगर उससे भी न खुले, तो ऐप के किसी पुराने संस्करण ने कुंजी खो दी है और अब लाइब्रेरी को कोई नहीं खोल सकता।</string>
     <string name="lock_no_memory">पर्याप्त खाली मेमोरी नहीं है। दूसरे ऐप बंद करें और फिर कोशिश करें।</string>
     <string name="auth_error_password_too_short_encrypted">एन्क्रिप्शन के साथ नया पासवर्ड कम से कम 8 वर्ण का होना चाहिए</string>
     <string name="library_new">नई लाइब्रेरी शुरू करें</string>

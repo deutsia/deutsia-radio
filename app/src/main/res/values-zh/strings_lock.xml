@@ -9,7 +9,7 @@
     <string name="library_trouble_other">出了点问题。存储空间可能已满。没有删除任何内容。请腾出一些空间后再试。</string>
     <string name="proxy_password_unreadable">目前无法读取已保存的密码。如果不输入新密码，它将保持不变。</string>
     <string name="library_trouble_lock_lost">应用锁的数据缺失或已损坏。你的电台没有被删除。</string>
-    <string name="lock_earlier_password">你的资料库仍在使用以前的密码。请输入那个密码。</string>
+    <string name="lock_earlier_password">这是应用的密码，但它打不开你的资料库。请输入你之前使用的密码。如果那个也打不开，说明旧版本的应用丢失了密钥，再也没有人能打开这个资料库了。</string>
     <string name="lock_no_memory">可用内存不足。请关闭其他应用后重试。</string>
     <string name="auth_error_password_too_short_encrypted">使用加密时，新密码至少需要 8 个字符</string>
     <string name="library_new">新建资料库</string>

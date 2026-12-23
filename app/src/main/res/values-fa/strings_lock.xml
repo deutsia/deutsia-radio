@@ -9,7 +9,7 @@
     <string name="library_trouble_other">مشکلی پیش آمد. شاید حافظه پر باشد. چیزی حذف نشده است. کمی فضا خالی کنید و دوباره امتحان کنید.</string>
     <string name="proxy_password_unreadable">رمز عبور ذخیره‌شده فعلاً خوانده نمی‌شود. تا وقتی رمز تازه‌ای وارد نکنید، همان می‌ماند.</string>
     <string name="library_trouble_lock_lost">داده‌های قفل برنامه موجود نیست یا آسیب دیده است. ایستگاه‌های شما حذف نشده‌اند.</string>
-    <string name="lock_earlier_password">کتابخانه شما هنوز از رمز عبور قبلی استفاده می‌کند. همان را وارد کنید.</string>
+    <string name="lock_earlier_password">این رمز عبور برنامه است، اما کتابخانه شما را باز نمی‌کند. رمزی را که پیش از آن داشتید وارد کنید. اگر آن هم بازش نکرد، نسخه قدیمی‌تری از برنامه کلید را از دست داده است و دیگر هیچ‌کس نمی‌تواند کتابخانه را باز کند.</string>
     <string name="lock_no_memory">حافظه آزاد کافی نیست. برنامه‌های دیگر را ببندید و دوباره امتحان کنید.</string>
     <string name="auth_error_password_too_short_encrypted">با رمزگذاری، رمز عبور جدید باید حداقل ۸ کاراکتر باشد</string>
     <string name="library_new">شروع کتابخانه جدید</string>

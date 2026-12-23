@@ -9,7 +9,7 @@
     <string name="library_trouble_other">問題が発生しました。ストレージがいっぱいかもしれません。何も削除されていません。空き容量を増やして、もう一度お試しください。</string>
     <string name="proxy_password_unreadable">保存されているパスワードを現在読み取れません。新しいパスワードを入力しない限り、そのまま残ります。</string>
     <string name="library_trouble_lock_lost">アプリロックのデータがないか、壊れています。放送局は削除されていません。</string>
-    <string name="lock_earlier_password">ライブラリはまだ以前のパスワードを使っています。以前のものを入力してください。</string>
+    <string name="lock_earlier_password">これはアプリのパスワードですが、ライブラリは開けません。その前に使っていたものを入力してください。それでも開けない場合は、以前のバージョンのアプリが鍵を失っており、ライブラリはもう誰にも開けません。</string>
     <string name="lock_no_memory">空きメモリが足りません。ほかのアプリを閉じて、もう一度お試しください。</string>
     <string name="auth_error_password_too_short_encrypted">暗号化を使う場合、新しいパスワードは8文字以上必要です</string>
     <string name="library_new">新しいライブラリを始める</string>

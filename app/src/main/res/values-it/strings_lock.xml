@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Qualcosa è andato storto. Forse la memoria è piena. Nulla è stato eliminato. Libera spazio e riprova.</string>
     <string name="proxy_password_unreadable">Al momento la password salvata non può essere letta. Resta com\'è se non ne inserisci una nuova.</string>
     <string name="library_trouble_lock_lost">I dati del blocco dell\'app mancano o sono danneggiati. Le tue stazioni non sono state eliminate.</string>
-    <string name="lock_earlier_password">La tua libreria usa ancora una password precedente. Inserisci quella.</string>
+    <string name="lock_earlier_password">Questa è la password dell\'app, ma non apre la tua libreria. Inserisci quella che avevi prima. Se nemmeno quella la apre, una versione precedente dell\'app ha perso la chiave e nessuno può più aprire la libreria.</string>
     <string name="lock_no_memory">Non c\'è abbastanza memoria libera. Chiudi altre app e riprova.</string>
     <string name="auth_error_password_too_short_encrypted">Con la crittografia una nuova password richiede almeno 8 caratteri</string>
     <string name="library_new">Inizia una nuova libreria</string>

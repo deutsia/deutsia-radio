@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Bir şeyler ters gitti. Depolama alanı dolu olabilir. Hiçbir şey silinmedi. Biraz yer aç ve tekrar dene.</string>
     <string name="proxy_password_unreadable">Kayıtlı şifre şu anda okunamıyor. Yeni bir şifre girmezsen olduğu gibi kalır.</string>
     <string name="library_trouble_lock_lost">Uygulama kilidinin verileri eksik veya bozuk. İstasyonların silinmedi.</string>
-    <string name="lock_earlier_password">Kitaplığın hâlâ önceki bir şifreyi kullanıyor. Onu gir.</string>
+    <string name="lock_earlier_password">Bu, uygulamanın şifresi, ama kitaplığını açmıyor. Bundan önceki şifreni gir. O da açmazsa uygulamanın eski bir sürümü anahtarı kaybetmiştir ve kitaplığı artık kimse açamaz.</string>
     <string name="lock_no_memory">Yeterli boş bellek yok. Diğer uygulamaları kapatıp yeniden dene.</string>
     <string name="auth_error_password_too_short_encrypted">Şifrelemede yeni bir şifre en az 8 karakter olmalıdır</string>
     <string name="library_new">Yeni kitaplık başlat</string>

@@ -28,7 +28,7 @@ import javax.crypto.spec.SecretKeySpec
 /** Why a password did not open anything. Nothing has changed then. */
 internal enum class Refusal(@StringRes val text: Int) {
     WRONG_PASSWORD(R.string.auth_error_wrong_password),
-    /** It is the one of the app, but the library still has the one before. */
+    /** It is the one of the app, but the library has the one before, or a key that an old version has lost. */
     EARLIER_PASSWORD(R.string.lock_earlier_password),
     KEY_STORE(R.string.library_trouble_key_store),
     NO_MEMORY(R.string.lock_no_memory),

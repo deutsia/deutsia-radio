@@ -7,6 +7,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
@@ -100,6 +101,18 @@ class AuthenticationActivity : AppCompatActivity() {
         model.busy.observe(this, ::setBusy)
         // Only comes while this screen is seen. Otherwise the app was left, and LibraryLock has locked it.
         model.answer.observe(this) { if (it != null) take(it) }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // The app was left with the question open, which has locked it. The password comes first again.
+        val asked = (model.answer.value as? LoginModel.Answer.NotEncrypted)?.unlocked
+        if (asked != null && !LibraryLock.isWaiting(asked)) {
+            model.taken()
+            question?.dismiss()
+            passwordInput.text?.clear()
+            showLogin()
+        }
     }
 
     override fun onDestroy() {
@@ -213,7 +226,12 @@ class AuthenticationActivity : AppCompatActivity() {
                 model.taken()
                 showError(getString(answer.why.text))
                 when (answer.why) {
-                    Refusal.WRONG_PASSWORD, Refusal.EARLIER_PASSWORD -> passwordInput.text?.clear()
+                    Refusal.WRONG_PASSWORD -> passwordInput.text?.clear()
+                    // 1.8.1 ended itself before it had stored the key of a new password. Nothing opens the library then.
+                    Refusal.EARLIER_PASSWORD -> {
+                        passwordInput.text?.clear()
+                        newLibraryButton.visibility = View.VISIBLE
+                    }
                     // The key can be lost for good, for example after a restored backup
                     Refusal.KEY_STORE -> newLibraryButton.visibility = View.VISIBLE
                     // The password may be right, so it stays
@@ -239,6 +257,7 @@ class AuthenticationActivity : AppCompatActivity() {
             .setNegativeButton(R.string.library_plain_keep) { _, _ -> model.taken(); model.keepPlain(answer.unlocked) }
             .setCancelable(false)
             .show()
+            .wrapped()
     }
 
     private fun askForNewLibrary() {
@@ -249,20 +268,25 @@ class AuthenticationActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             val side = (24 * resources.displayMetrics.density).toInt()
             setPadding(side, side / 3, side, 0)
+            addView(TextView(context).apply {
+                setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+                text = "${getString(R.string.library_new_message)}\n\n${getString(R.string.library_new_password)}"
+                setPadding(0, 0, 0, side / 3)
+            })
             addView(password)
             addView(again)
         }
         question?.dismiss()
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.library_new_title)
-            .setMessage(
-                if (needsPassword) "${getString(R.string.library_new_message)}\n\n${getString(R.string.library_new_password)}"
-                else getString(R.string.library_new_message)
-            )
-            .apply { if (needsPassword) setView(fields) }
+            .apply {
+                // The text scrolls together with the fields, or large text would push the buttons off the screen
+                if (needsPassword) setView(ScrollView(context).apply { addView(fields) }) else setMessage(R.string.library_new_message)
+            }
             .setPositiveButton(R.string.library_new, null)
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .wrapped()
         question = dialog
         dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
@@ -281,11 +305,21 @@ class AuthenticationActivity : AppCompatActivity() {
         }
     }
 
+    /** Large text: the title and the buttons may take several lines instead of being cut off. */
+    private fun AlertDialog.wrapped() = apply {
+        findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.run { isSingleLine = false; maxLines = Int.MAX_VALUE; ellipsize = null }
+        for (which in intArrayOf(AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE)) {
+            getButton(which)?.run { isSingleLine = false; maxLines = Int.MAX_VALUE; ellipsize = null }
+        }
+    }
+
     private fun passwordField(@StringRes hint: Int) = TextInputLayout(this).apply {
         this.hint = getString(hint)
         endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
         addView(TextInputEditText(context).apply {
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            // Android shows passwords, and with them the hint, in a monospaced font
+            typeface = android.graphics.Typeface.DEFAULT
         })
     }
 
@@ -303,6 +337,7 @@ class AuthenticationActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+            .wrapped()
     }
 
     private fun removeLock() {

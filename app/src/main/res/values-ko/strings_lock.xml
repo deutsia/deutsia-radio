@@ -9,7 +9,7 @@
     <string name="library_trouble_other">문제가 발생했습니다. 저장 공간이 가득 찼을 수 있습니다. 삭제된 것은 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
     <string name="proxy_password_unreadable">저장된 비밀번호를 지금 읽을 수 없습니다. 새 비밀번호를 입력하지 않으면 그대로 유지됩니다.</string>
     <string name="library_trouble_lock_lost">앱 잠금 데이터가 없거나 손상되었습니다. 방송국은 삭제되지 않았습니다.</string>
-    <string name="lock_earlier_password">라이브러리가 아직 이전 비밀번호를 사용합니다. 이전 비밀번호를 입력하세요.</string>
+    <string name="lock_earlier_password">앱의 비밀번호는 맞지만 라이브러리가 열리지 않습니다. 그 전에 쓰던 비밀번호를 입력하세요. 그것으로도 열리지 않으면 이전 버전의 앱이 키를 잃어버린 것이며, 이제 아무도 라이브러리를 열 수 없습니다.</string>
     <string name="lock_no_memory">여유 메모리가 부족합니다. 다른 앱을 닫고 다시 시도하세요.</string>
     <string name="auth_error_password_too_short_encrypted">암호화를 사용할 때 새 비밀번호는 8자 이상이어야 합니다</string>
     <string name="library_new">새 라이브러리 시작</string>

@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
     <string name="proxy_password_unreadable">Hiện không đọc được mật khẩu đã lưu. Mật khẩu vẫn giữ nguyên nếu bạn không nhập mật khẩu mới.</string>
     <string name="library_trouble_lock_lost">Dữ liệu khóa ứng dụng bị thiếu hoặc bị hỏng. Các đài của bạn không bị xóa.</string>
-    <string name="lock_earlier_password">Thư viện của bạn vẫn dùng mật khẩu trước đây. Hãy nhập mật khẩu đó.</string>
+    <string name="lock_earlier_password">Đây là mật khẩu của ứng dụng, nhưng nó không mở được thư viện của bạn. Hãy nhập mật khẩu bạn dùng trước đó. Nếu mật khẩu đó cũng không mở được thì một phiên bản cũ của ứng dụng đã làm mất khóa, và không ai còn mở được thư viện nữa.</string>
     <string name="lock_no_memory">Không đủ bộ nhớ trống. Hãy đóng các ứng dụng khác rồi thử lại.</string>
     <string name="auth_error_password_too_short_encrypted">Khi dùng mã hóa, mật khẩu mới phải có ít nhất 8 ký tự</string>
     <string name="library_new">Bắt đầu thư viện mới</string>

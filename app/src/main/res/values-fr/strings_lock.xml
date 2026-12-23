@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Un problème est survenu. Le stockage est peut-être plein. Rien n\'a été supprimé. Libérez de l\'espace et réessayez.</string>
     <string name="proxy_password_unreadable">Le mot de passe enregistré est illisible pour le moment. Il reste inchangé si vous n\'en saisissez pas un nouveau.</string>
     <string name="library_trouble_lock_lost">Les données du verrouillage de l\'application manquent ou sont endommagées. Tes stations n\'ont pas été supprimées.</string>
-    <string name="lock_earlier_password">Ta bibliothèque utilise encore un ancien mot de passe. Saisis celui-là.</string>
+    <string name="lock_earlier_password">C\'est le mot de passe de l\'application, mais il n\'ouvre pas ta bibliothèque. Saisis celui que tu avais avant. S\'il ne l\'ouvre pas non plus, une ancienne version de l\'application a perdu la clé et plus personne ne peut ouvrir la bibliothèque.</string>
     <string name="lock_no_memory">Il n\'y a pas assez de mémoire libre. Ferme d\'autres applications et réessaie.</string>
     <string name="auth_error_password_too_short_encrypted">Avec le chiffrement, un nouveau mot de passe doit contenir au moins 8 caractères</string>
     <string name="library_new">Commencer une nouvelle bibliothèque</string>

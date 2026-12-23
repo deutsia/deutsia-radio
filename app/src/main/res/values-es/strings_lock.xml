@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Algo ha fallado. Quizá el almacenamiento esté lleno. No se ha borrado nada. Libera espacio e inténtalo de nuevo.</string>
     <string name="proxy_password_unreadable">Ahora no se puede leer la contraseña guardada. Se queda como está si no introduces una nueva.</string>
     <string name="library_trouble_lock_lost">Los datos del bloqueo de la aplicación faltan o están dañados. Tus emisoras no se han borrado.</string>
-    <string name="lock_earlier_password">Tu biblioteca todavía usa una contraseña anterior. Escribe esa.</string>
+    <string name="lock_earlier_password">Esta es la contraseña de la aplicación, pero no abre tu biblioteca. Escribe la que tenías antes. Si esa tampoco la abre, una versión anterior de la aplicación ha perdido la clave y ya nadie puede abrir la biblioteca.</string>
     <string name="lock_no_memory">No hay suficiente memoria libre. Cierra otras aplicaciones e inténtalo de nuevo.</string>
     <string name="auth_error_password_too_short_encrypted">Con cifrado, una contraseña nueva necesita al menos 8 caracteres</string>
     <string name="library_new">Empezar una biblioteca nueva</string>

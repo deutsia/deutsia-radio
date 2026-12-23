@@ -9,7 +9,7 @@
     <string name="library_trouble_other">Etwas ist schiefgegangen. Vielleicht ist der Speicher voll. Es wurde nichts gelöscht. Schaffe etwas Platz und versuche es noch einmal.</string>
     <string name="proxy_password_unreadable">Das gespeicherte Passwort kann gerade nicht gelesen werden. Es bleibt, wie es ist, wenn du kein neues eingibst.</string>
     <string name="library_trouble_lock_lost">Die Daten der App-Sperre fehlen oder sind beschädigt. Deine Sender wurden nicht gelöscht.</string>
-    <string name="lock_earlier_password">Deine Bibliothek benutzt noch ein früheres Passwort. Gib dieses ein.</string>
+    <string name="lock_earlier_password">Das ist das Passwort der App, aber es öffnet deine Bibliothek nicht. Gib das ein, das du davor hattest. Wenn auch das sie nicht öffnet, hat eine ältere Version der App den Schlüssel verloren, und niemand kann die Bibliothek mehr öffnen.</string>
     <string name="lock_no_memory">Es ist nicht genug Arbeitsspeicher frei. Schließe andere Apps und versuche es noch einmal.</string>
     <string name="auth_error_password_too_short_encrypted">Mit Verschlüsselung braucht ein neues Passwort mindestens 8 Zeichen</string>
     <string name="library_new">Neue Bibliothek beginnen</string>

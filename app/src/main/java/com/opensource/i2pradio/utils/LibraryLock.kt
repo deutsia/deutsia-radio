@@ -306,7 +306,7 @@ internal object LibraryLock {
     fun publish(context: Context, unlocked: Unlocked): Boolean {
         check(!unlocked.isUndecided)
         val isValid = synchronized(guard) {
-            (pending === unlocked && unlocked.generation == generation.get()).also {
+            isWaiting(unlocked).also {
                 if (it) {
                     pending = null
                     if (unlocked.database != null) key = unlocked.proof.opened.secret.copyOf()
@@ -368,6 +368,9 @@ internal object LibraryLock {
         afterStep("fenced")
         return keys.following(old = OldLock.FENCED, oldMark = mark)
     }
+
+    /** Whether [unlocked] can still be used: the app was not left since. */
+    fun isWaiting(unlocked: Unlocked): Boolean = synchronized(guard) { pending === unlocked && unlocked.generation == generation.get() }
 
     /** Forget a login that nobody will [publish]. */
     fun discard() {
@@ -483,7 +486,7 @@ internal object LibraryLock {
     private fun decided(app: Context, unlocked: Unlocked): Proof {
         synchronized(guard) {
             // Otherwise the app was left, and what the password has opened is gone
-            if (pending !== unlocked || unlocked.generation != generation.get()) throw RefusedException(Refusal.FAILED)
+            if (!isWaiting(unlocked)) throw RefusedException(Refusal.FAILED)
             pending = null
         }
         RadioDatabase.withFile {

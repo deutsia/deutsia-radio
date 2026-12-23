@@ -130,6 +130,26 @@ class UpgradeTest {
         own.opensWith(OLD, true, ALL)
     }
 
+    /** 1.8.1 ends itself less than 100 ms after a change of the password. Android 8 and later only write the new salt after that. */
+    @Test
+    fun aLibraryWhoseKeyAnOldVersionHasLostMakesWayForANewOne() {
+        own.makeOld(10, ALL)
+        own.oldSettings(true, NEW)
+        own.encryptOld(NEW, salt = ByteArray(32) { 99 })
+        val lost = own.file.readBytes()
+        own.restart()
+        assertEquals(Refusal.EARLIER_PASSWORD, own.refusal(NEW))
+        assertEquals(Refusal.WRONG_PASSWORD, own.refusal(OLD))
+        assertTrue(LibraryLock.needsPasswordForNew(context))
+        assertTrue(LibraryLock.publish(context, LibraryLock.startNew(context, NEW.toCharArray())))
+        runBlocking { LibraryLock.tidying?.join() }
+        own.add("New")
+        own.opensWith(NEW, true, listOf("New"))
+        val kept = own.lock.listFiles()!!.single { it.isDirectory }.listFiles()!!.associate { it.name to it.readBytes() }
+        assertArrayEquals(lost, kept[own.file.name])
+        assertTrue(kept.keys.containsAll(listOf("db_encryption_prefs.xml", "encrypted_auth.xml")))
+    }
+
     @Test
     fun noInterruptionOfTheUpgradeLosesAStation() {
         oldEncrypted()
