@@ -25,6 +25,7 @@ import com.opensource.i2pradio.ui.Choice
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.LoginModel
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.passwordField
 import com.opensource.i2pradio.ui.showChoices
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.LibraryLock
@@ -298,8 +299,8 @@ class AuthenticationActivity : AppCompatActivity() {
     private fun askForNewLibrary() {
         val needsPassword = LibraryLock.needsPasswordForNew(this)
         val hasLock = !needsPassword && PreferencesHelper.isAppLockEnabled(this) && LibraryLock.hasPassword(this)
-        val password = passwordField(R.string.auth_dialog_new_password)
-        val again = passwordField(R.string.auth_dialog_confirm_password)
+        val password = passwordField(this, R.string.auth_dialog_new_password)
+        val again = passwordField(this, R.string.auth_dialog_confirm_password)
         val message = listOfNotNull(
             R.string.library_new_message,
             R.string.library_new_password.takeIf { needsPassword },
@@ -334,16 +335,6 @@ class AuthenticationActivity : AppCompatActivity() {
         question?.dismiss()
         val choices = listOf(Choice(yes, onYes), Choice(no) { it.dismiss(); onNo() })
         question = showChoices(this, title, message, choices, fields, isCancelable, isSecret = true)
-    }
-
-    private fun passwordField(@StringRes hint: Int) = TextInputLayout(this).apply {
-        this.hint = getString(hint)
-        endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        addView(TextInputEditText(context).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-            // Android shows passwords, and with them the hint, in a monospaced font
-            typeface = android.graphics.Typeface.DEFAULT
-        })
     }
 
     private fun askToRemoveLock() = ask(

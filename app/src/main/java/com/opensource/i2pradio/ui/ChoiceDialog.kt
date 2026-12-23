@@ -1,6 +1,8 @@
 package com.opensource.i2pradio.ui
 
 import android.content.Context
+import android.graphics.Typeface
+import android.text.InputType
 import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
@@ -13,6 +15,8 @@ import com.google.android.material.R as Material
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
 
 /** @param action closes the dialog itself, which may first have to say what is wrong */
 internal class Choice(@StringRes val text: Int, val action: (AlertDialog) -> Unit)
@@ -21,6 +25,7 @@ internal class Choice(@StringRes val text: Int, val action: (AlertDialog) -> Uni
  * A question that shows all of its choices, also with large text: there the title and the buttons scroll with the rest,
  * because beside them no room would be left for one of them.
  *
+ * @param message can be empty
  * @param choices the first one is what the dialog is about. Up to three.
  * @param isSecret no picture of it may be made
  */
@@ -44,7 +49,7 @@ internal fun showChoices(
     if (isLarge && title != null) {
         ViewCompat.setAccessibilityHeading(add(context.getString(title), Material.style.TextAppearance_Material3_TitleLarge, Material.attr.colorOnSurface), true)
     }
-    if (isLarge || fields.isNotEmpty()) add(message, Material.style.TextAppearance_Material3_BodyMedium, Material.attr.colorOnSurfaceVariant)
+    if (message.isNotEmpty() && (isLarge || fields.isNotEmpty())) add(message, Material.style.TextAppearance_Material3_BodyMedium, Material.attr.colorOnSurfaceVariant)
     fields.forEach(content::addView)
 
     val builder = MaterialAlertDialogBuilder(context).setCancelable(isCancelable)
@@ -78,6 +83,16 @@ internal fun showChoices(
         }
     }
     return dialog
+}
+
+internal fun passwordField(context: Context, @StringRes hint: Int) = TextInputLayout(context).apply {
+    this.hint = context.getString(hint)
+    endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+    addView(TextInputEditText(context).apply {
+        inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        // Android shows passwords, and with them the hint, in a monospaced font
+        typeface = Typeface.DEFAULT
+    })
 }
 
 private fun TextView.wrap() {

@@ -29,6 +29,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Backups**: Nothing of the app is copied to a cloud or another phone, also not by a transfer from phone to phone on Android 12 and later
 - **Changing the encryption**: If it is interrupted, or the settings of the encryption can't be read or written, the library stays as it was. An unfinished copy can no longer take its place
 - **Passwords of proxies**: They only count as saved when they are on the storage. A saved one that can't be read at the moment is no longer replaced by an empty one
+- **Password questions in Settings**: With large text the field and the buttons were out of reach, so encryption could not be turned on. Now the whole question scrolls. A mistake is shown beside the field, and what you typed stays
 - **Language of the login screen**: It follows the language chosen in the app
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484

@@ -2187,71 +2187,45 @@ class SettingsFragment : Fragment(), Place {
         }
     }
 
+    /** @param onAnswer gets what was typed. It sets an error on a field, or closes the dialog. */
+    private fun askForPasswords(
+        title: Int, message: Int?, yes: Int, hints: List<Int>, onCancel: () -> Unit = {}, onAnswer: (AlertDialog, List<TextInputLayout>, List<String>) -> Unit
+    ) {
+        val fields = hints.map { passwordField(requireContext(), it) }
+        showChoices(requireContext(), title, message?.let(::getString).orEmpty(), listOf(
+            Choice(yes) { dialog ->
+                fields.forEach { it.error = null }
+                onAnswer(dialog, fields, fields.map { it.editText?.text.toString() })
+            },
+            Choice(android.R.string.cancel) { it.cancel() }
+        ), fields).setOnCancelListener { onCancel() }
+    }
+
+    /** Whether the last two of [typed] are a new password. If not, its field says why. */
+    private fun isNewPassword(fields: List<TextInputLayout>, typed: List<String>, forEncrypted: Boolean): Boolean {
+        val (field, again) = fields.takeLast(2)
+        val (password, repeated) = typed.takeLast(2)
+        when {
+            password.length < (if (forEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else 4) ->
+                field.error = getString(if (forEncrypted) R.string.auth_error_password_too_short_encrypted else R.string.auth_error_password_too_short)
+            password != repeated -> again.error = getString(R.string.auth_error_passwords_dont_match)
+            else -> return true
+        }
+        return false
+    }
+
+    private val newPasswordHints = listOf(R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password)
+
     /**
      * Show dialog to set password for the first time
      */
-    private fun showSetPasswordDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
-
-        // Create password input fields
-        val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_dialog_new_password)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
+    private fun showSetPasswordDialog() = askForPasswords(
+        R.string.auth_dialog_title, null, R.string.auth_dialog_set, newPasswordHints, onCancel = { appLockSwitch?.isChecked = false }
+    ) { dialog, fields, typed ->
+        if (isNewPassword(fields, typed, forEncrypted = false)) {
+            dialog.dismiss()
+            setPassword(typed[0])
         }
-        val passwordInput = TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        passwordLayout.addView(passwordInput)
-
-        val confirmLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_dialog_confirm_password)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        }
-        val confirmInput = TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        confirmLayout.addView(confirmInput)
-
-        // Add to container
-        (container as? android.view.ViewGroup)?.apply {
-            removeAllViews()
-            addView(passwordLayout)
-            addView(confirmLayout)
-        }
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.auth_dialog_title)
-            .setView(dialogView)
-            .setPositiveButton(R.string.auth_dialog_set) { _, _ ->
-                val password = passwordInput.text.toString()
-                val confirm = confirmInput.text.toString()
-
-                when {
-                    password.length < 4 -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
-                        }
-                        appLockSwitch?.isChecked = false
-                    }
-                    password != confirm -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
-                        }
-                        appLockSwitch?.isChecked = false
-                    }
-                    else -> setPassword(password)
-                }
-            }
-            .setNegativeButton(android.R.string.cancel) { _, _ ->
-                appLockSwitch?.isChecked = false
-            }
-            .setOnCancelListener {
-                appLockSwitch?.isChecked = false
-            }
-            .create()
-
-        dialog.show()
     }
 
     /** Shown while a password is hashed, which takes seconds on old phones. */
@@ -2301,75 +2275,14 @@ class SettingsFragment : Fragment(), Place {
     /**
      * Show dialog to change existing password
      */
-    private fun showChangePasswordDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
-
-        // Create password input fields
-        val currentLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_dialog_current_password)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
+    private fun showChangePasswordDialog() = askForPasswords(
+        R.string.auth_dialog_change_title, R.string.auth_dialog_change_message, R.string.auth_dialog_change,
+        listOf(R.string.auth_dialog_current_password) + newPasswordHints
+    ) { dialog, fields, typed ->
+        if (isNewPassword(fields, typed, forEncrypted = LibraryLock.isEncrypted(requireContext()))) {
+            dialog.dismiss()
+            changePassword(typed[0], typed[1])
         }
-        val currentInput = TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        currentLayout.addView(currentInput)
-
-        val newLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_dialog_new_password)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        }
-        val newInput = TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        newLayout.addView(newInput)
-
-        val confirmLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_dialog_confirm_password)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        }
-        val confirmInput = TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        confirmLayout.addView(confirmInput)
-
-        // Add to container
-        (container as? android.view.ViewGroup)?.apply {
-            removeAllViews()
-            addView(currentLayout)
-            addView(newLayout)
-            addView(confirmLayout)
-        }
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.auth_dialog_change_title)
-            .setMessage(R.string.auth_dialog_change_message)
-            .setView(dialogView)
-            .setPositiveButton(R.string.auth_dialog_change) { _, _ ->
-                val currentPassword = currentInput.text.toString()
-                val newPassword = newInput.text.toString()
-                val confirm = confirmInput.text.toString()
-
-                val isEncrypted = LibraryLock.isEncrypted(requireContext())
-                when {
-                    newPassword.length < (if (isEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else 4) -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            val text = if (isEncrypted) R.string.auth_error_password_too_short_encrypted else R.string.auth_error_password_too_short
-                            Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    newPassword != confirm -> {
-                        if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_passwords_dont_match, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                    else -> changePassword(currentPassword, newPassword)
-                }
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .create()
-
-        dialog.show()
     }
 
     private fun changePassword(currentPassword: String, newPassword: String) {
@@ -2739,70 +2652,24 @@ class SettingsFragment : Fragment(), Place {
     /**
      * Show password prompt for enabling database encryption
      */
-    private fun showPasswordPromptForEncryption(switch: MaterialSwitch) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
-
-        // Create password input field
-        val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_password_hint)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        }
-        val passwordInput = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        passwordLayout.addView(passwordInput)
-
-        // Add to container
-        (container as? android.view.ViewGroup)?.apply {
-            removeAllViews()
-            addView(passwordLayout)
-        }
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.auth_enter_password_to_encrypt)
-            .setMessage(R.string.auth_password_for_encryption)
-            .setView(dialogView)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val password = passwordInput.text.toString()
-
-                if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, switch)
-                else setDatabaseEncrypted(true, password, switch)
-            }
-            .setNegativeButton(android.R.string.cancel) { _, _ ->
-                resetEncryptionSwitch(switch, false)
-            }
-            .setOnCancelListener {
-                resetEncryptionSwitch(switch, false)
-            }
-            .create()
-
-        dialog.show()
+    private fun showPasswordPromptForEncryption(switch: MaterialSwitch) = askForPasswords(
+        R.string.auth_enter_password_to_encrypt, R.string.auth_password_for_encryption, android.R.string.ok, listOf(R.string.auth_password_hint),
+        onCancel = { resetEncryptionSwitch(switch, false) }
+    ) { dialog, _, (password) ->
+        dialog.dismiss()
+        if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, switch)
+        else setDatabaseEncrypted(true, password, switch)
     }
 
     /** The password of the app is too short for an encrypted library. It gets a new one in the same step. */
-    private fun showNewPasswordForEncryption(currentPassword: String, switch: MaterialSwitch) {
-        val fields = listOf(R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password).map {
-            com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-                hint = getString(it)
-                endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-                addView(TextInputEditText(requireContext()).apply {
-                    inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-                })
-            }
+    private fun showNewPasswordForEncryption(currentPassword: String, switch: MaterialSwitch) = askForPasswords(
+        R.string.auth_dialog_change_title, R.string.encrypt_new_password, android.R.string.ok, newPasswordHints,
+        onCancel = { resetEncryptionSwitch(switch, false) }
+    ) { dialog, fields, typed ->
+        if (isNewPassword(fields, typed, forEncrypted = true)) {
+            dialog.dismiss()
+            setDatabaseEncrypted(true, currentPassword, switch, typed[0])
         }
-        showChoices(requireContext(), R.string.auth_dialog_change_title, getString(R.string.encrypt_new_password), listOf(
-            Choice(android.R.string.ok) { dialog ->
-                val (password, again) = fields.map { it.editText?.text.toString() }
-                fields[0].error = getString(R.string.auth_error_password_too_short_encrypted).takeIf { password.length < LibraryLock.MIN_LENGTH_ENCRYPTED }
-                fields[1].error = getString(R.string.auth_error_passwords_dont_match).takeIf { fields[0].error == null && password != again }
-                if (fields.all { it.error == null }) {
-                    dialog.dismiss()
-                    setDatabaseEncrypted(true, currentPassword, switch, password)
-                }
-            },
-            Choice(android.R.string.cancel) { it.cancel() }
-        ), fields).setOnCancelListener { resetEncryptionSwitch(switch, false) }
     }
 
     private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch, newPassword: String? = null) {
@@ -2838,44 +2705,12 @@ class SettingsFragment : Fragment(), Place {
     /**
      * Show password prompt for disabling database encryption
      */
-    private fun showPasswordPromptForDecryption(switch: MaterialSwitch) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_configure_proxy, null)
-        val container = dialogView.findViewById<View>(R.id.proxyConfigContainer)
-
-        // Create password input field
-        val passwordLayout = com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
-            hint = getString(R.string.auth_password_hint)
-            endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
-        }
-        val passwordInput = com.google.android.material.textfield.TextInputEditText(requireContext()).apply {
-            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
-        }
-        passwordLayout.addView(passwordInput)
-
-        // Add to container
-        (container as? android.view.ViewGroup)?.apply {
-            removeAllViews()
-            addView(passwordLayout)
-        }
-
-        val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.auth_enter_password_to_decrypt)
-            .setMessage(R.string.auth_password_for_decryption)
-            .setView(dialogView)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
-                val password = passwordInput.text.toString()
-
-                setDatabaseEncrypted(false, password, switch)
-            }
-            .setNegativeButton(android.R.string.cancel) { _, _ ->
-                resetEncryptionSwitch(switch, true)
-            }
-            .setOnCancelListener {
-                resetEncryptionSwitch(switch, true)
-            }
-            .create()
-
-        dialog.show()
+    private fun showPasswordPromptForDecryption(switch: MaterialSwitch) = askForPasswords(
+        R.string.auth_enter_password_to_decrypt, R.string.auth_password_for_decryption, android.R.string.ok, listOf(R.string.auth_password_hint),
+        onCancel = { resetEncryptionSwitch(switch, true) }
+    ) { dialog, _, (password) ->
+        dialog.dismiss()
+        setDatabaseEncrypted(false, password, switch)
     }
 
     companion object {
