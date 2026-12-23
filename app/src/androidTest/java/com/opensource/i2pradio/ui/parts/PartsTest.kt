@@ -70,6 +70,20 @@ class PartsTest {
         assertEquals(1, liked)
     }
 
+    /** The mini player and the dial keep one plate and give it the next station. */
+    @Test
+    fun aPlateChangesItsLettersWithTheStation() {
+        val old = PlateLook("Sm", StationColor.entries[0], PlatePattern.entries[0])
+        var look by mutableStateOf(old)
+        rule.setContent { RadioTheme(Look()) { StationArt(null, false, look, 50.dp, Modifier.testTag("art")) } }
+        fun drawn() = rule.onNodeWithTag("art").captureToImage().asAndroidBitmap()
+        val before = drawn()
+        rule.runOnIdle { look = old.copy(letters = "An") }
+        assertTrue("The letters of the station before", !drawn().sameAs(before))
+        rule.runOnIdle { look = old }
+        assertTrue(drawn().sameAs(before))
+    }
+
     @Test
     fun theFixOfABlockedStripIsReachableAtEveryTextSize() {
         val strip = RouteUiState(RouteInputs(ForceFlags(torAll = true))).strip()

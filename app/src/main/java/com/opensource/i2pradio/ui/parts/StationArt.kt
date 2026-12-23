@@ -171,7 +171,7 @@ internal fun Plate(look: PlateLook, size: Dp) {
     // Arabic and Burmese letters reach far below the line, where the corner would cut them.
     val line = if (runs.any { it.script == Script.ARABIC || it.script == Script.BURMESE }) 38 else 49
     Text(
-        remember(runs, sp) { AnnotatedString(look.letters).withScripts(style, runs) },
+        remember(look.letters, runs, sp) { AnnotatedString(look.letters).withScripts(style, runs) },
         maxLines = 1, softWrap = false, style = style,
         modifier = Modifier.layout { measurable, constraints ->
             val text = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
