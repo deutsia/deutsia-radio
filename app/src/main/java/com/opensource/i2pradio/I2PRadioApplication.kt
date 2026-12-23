@@ -1,6 +1,7 @@
 package com.opensource.i2pradio
 
 import android.app.Application
+import android.util.Log
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.recording.RecordingScheduler
@@ -11,6 +12,7 @@ import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.OldSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -25,13 +27,14 @@ class I2PRadioApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        // Initialize SQLCipher library early
-        // This must be done before any database operations
-        DatabaseEncryptionManager.initializeSQLCipher(this)
-
         // The app may have been killed while the library was being encrypted, decrypted or
         // given a new password
-        DatabaseEncryptionManager.finishConversion(this, RadioDatabase.NAME)
+        try {
+            DatabaseEncryptionManager.finishConversion(this, RadioDatabase.NAME)
+        } catch (e: OldSettings.UnreadableException) {
+            // Nothing has changed, and the library is not opened before it is known. The next start tries again.
+            Log.e("I2PRadioApplication", "The settings of the encryption can't be read", e)
+        }
 
         appScope.launch(Dispatchers.IO) { UnfinishedRecordings.finishAll(this@I2PRadioApplication) }
         // After a force stop or an update there is no alarm any more

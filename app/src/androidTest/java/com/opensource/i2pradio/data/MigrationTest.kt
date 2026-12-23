@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.data
 
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteException
 import androidx.room.Room
 import androidx.room.testing.MigrationTestHelper
 import androidx.sqlite.db.SupportSQLiteDatabase
@@ -10,16 +12,16 @@ import com.opensource.i2pradio.recording.ScheduleTiming
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import net.sqlcipher.database.SupportFactory
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.junit.runners.Parameterized
 
-/** The database is wiped if a migration is missing, and can't be opened if one is wrong. */
+/** The library can't be opened if a migration is missing or wrong, and must never be deleted. */
 @RunWith(Parameterized::class)
 class MigrationTest(private val isEncrypted: Boolean) {
 
@@ -29,7 +31,7 @@ class MigrationTest(private val isEncrypted: Boolean) {
     private val factory: SupportSQLiteOpenHelper.Factory =
         if (isEncrypted) {
             DatabaseEncryptionManager.initializeSQLCipher(context)
-            SupportFactory("a key".toByteArray(), null, false)
+            CipherOpenHelperFactory("a key".toByteArray())
         } else {
             FrameworkSQLiteOpenHelperFactory()
         }
@@ -80,6 +82,87 @@ class MigrationTest(private val isEncrypted: Boolean) {
     /** The first public version. Those between 5 and 10 are passed on the way. */
     @Test
     fun theLibraryOfTheFirstReleaseIsKept() {
+        createFirstRelease()
+        assertOpensWith(stations = 3)
+    }
+
+    /** Every version that was ever encrypted or decrypted by a release that loses it. */
+    @Test
+    fun anOlderLibraryWithoutItsVersionIsKept() {
+        for (version in 5..11) {
+            context.deleteDatabase(DB)
+            createFirstRelease()
+            change { db ->
+                RadioDatabase.MIGRATIONS.filter { it.startVersion >= 5 && it.endVersion <= version }.forEach { it.migrate(db) }
+                db.version = 0
+            }
+            assertOpensWith(stations = 3)
+        }
+    }
+
+    /** Room would delete all tables if it was told to go on without a migration. */
+    @Test
+    fun aLibraryOfANewerAppIsNotTouched() {
+        createFirstRelease()
+        var before = emptyList<List<String?>>()
+        change {
+            it.version = 99
+            before = content(it)
+        }
+        val error = runCatching { assertOpensWith(stations = 3) }.exceptionOrNull()
+        assertTrue("$error", generateSequence(error) { it.cause }.any { it is LibraryException && it.trouble == LibraryTrouble.TOO_NEW })
+        change {
+            assertEquals(99, versionBefore)
+            assertEquals(before, content(it))
+        }
+    }
+
+    /** What the framework, Room and SQLCipher do by themselves is to delete the file. */
+    @Test
+    fun aDamagedLibraryIsNotDeleted() {
+        createFirstRelease()
+        val file = context.getDatabasePath(DB)
+        val whole = file.readBytes()
+        // All but the first page
+        val damaged = whole.copyOf().also { for (i in 4096 until it.size) it[i] = (it[i].toInt() xor 0x5a).toByte() }
+        file.writeBytes(damaged)
+        val error = runCatching { assertOpensWith(stations = 3) }.exceptionOrNull()
+        assertTrue("$error", generateSequence(error) { it.cause }.any { it is SQLiteException })
+        assertTrue("It was deleted or made anew", file.length() >= damaged.size)
+        // Android 7 finds it before the helper can report it
+        val isReported = wasDamageReported || generateSequence(error) { it.cause }.any { it is SQLiteDatabaseCorruptException }
+        assertTrue("SQLite did not report the damage: $error", isReported)
+
+        file.parentFile!!.listFiles()!!.filter { it.name.startsWith(DB) }.forEach { it.delete() }
+        file.writeBytes(whole)
+        assertOpensWith(stations = 3)
+    }
+
+    private var wasDamageReported = false
+
+    /** In [change] the helper sets a version of its own. */
+    private var versionBefore: Int? = null
+
+    /** Opened as it is, without Room. */
+    private fun change(block: (SupportSQLiteDatabase) -> Unit) {
+        val callback = object : SupportSQLiteOpenHelper.Callback(5) {
+            override fun onCreate(db: SupportSQLiteDatabase) = Unit
+            override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+            override fun onDowngrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+            // Android opens it once more after a change of the version
+            override fun onConfigure(db: SupportSQLiteDatabase) {
+                if (versionBefore == null) versionBefore = db.version
+            }
+        }
+        versionBefore = null
+        val configuration = SupportSQLiteOpenHelper.Configuration.builder(context).name(DB).callback(callback).build()
+        factory.create(configuration).run {
+            block(writableDatabase)
+            close()
+        }
+    }
+
+    private fun createFirstRelease() {
         create(version = 5) { db ->
             db.execSQL(
                 "CREATE TABLE radio_stations (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, name TEXT NOT NULL, " +
@@ -102,7 +185,6 @@ class MigrationTest(private val isEncrypted: Boolean) {
                 )
             }
         }
-        assertOpensWith(stations = 3)
     }
 
     private fun create(version: Int, block: (SupportSQLiteDatabase) -> Unit) {
@@ -127,11 +209,11 @@ class MigrationTest(private val isEncrypted: Boolean) {
             }
         }
 
-    /** As the app opens it, except that a missing migration is an error here. */
+    /** As the app opens it. */
     private fun assertOpensWith(stations: Int) = runBlocking {
         val database = Room.databaseBuilder(context, RadioDatabase::class.java, DB)
             .addMigrations(*RadioDatabase.MIGRATIONS)
-            .openHelperFactory(factory)
+            .openHelperFactory(GuardedOpenHelperFactory(factory) { wasDamageReported = true })
             .build()
         try {
             val library = database.radioDao().getAllStationsSync()

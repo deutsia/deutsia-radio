@@ -1,17 +1,16 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import com.opensource.i2pradio.data.DirectoryCache
 import com.opensource.i2pradio.data.RadioDatabase
+import net.sqlcipher.DatabaseErrorHandler
 import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SupportFactory
 import java.io.File
-import java.security.GeneralSecurityException
+import java.io.IOException
 
 /**
  * Manager for optional database-level encryption using SQLCipher.
@@ -25,12 +24,11 @@ import java.security.GeneralSecurityException
  *
  * SECURITY MODEL:
  * - Database encryption key is derived from user's app password
- * - Salt is stored in EncryptedSharedPreferences (hardware-backed)
+ * - Salt is stored in EncryptedSharedPreferences (hardware-backed), see [OldSettings]
  * - Database can only be decrypted with correct password
  * - Password changes require database re-keying
  */
 object DatabaseEncryptionManager {
-    private const val ENCRYPTED_PREFS_NAME = "db_encryption_prefs"
     private const val KEY_DB_ENCRYPTION_ENABLED = "db_encryption_enabled"
     private const val KEY_DB_SALT = "db_salt"  // Changed from KEY_DB_PASSPHRASE
 
@@ -42,54 +40,36 @@ object DatabaseEncryptionManager {
     @Volatile
     private var sqlCipherInitialized = false
 
-    // Cache EncryptedSharedPreferences to avoid repeated slow initialization
-    // MasterKey creation and EncryptedSharedPreferences.create() are expensive operations
     @Volatile
-    private var cachedPrefs: android.content.SharedPreferences? = null
-    private val prefsLock = Any()
+    private var cachedPrefs: SharedPreferences? = null
 
     /**
-     * Get or create the master key for encryption
+     * Null if there are none, because the library was never encrypted. Opening them is slow, but only once.
+     * @throws OldSettings.UnreadableException
      */
-    private fun getMasterKey(context: Context): MasterKey {
-        return MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
+    private fun settings(context: Context): SharedPreferences? =
+        cachedPrefs ?: OldSettings.open(context.applicationContext, OldSettings.DATABASE)?.also { cachedPrefs = it }
+
+    private fun settingsToWrite(context: Context): SharedPreferences =
+        cachedPrefs ?: OldSettings.openOrCreate(context.applicationContext, OldSettings.DATABASE).also { cachedPrefs = it }
+
+    /** A damaged entry is as bad as a damaged file. */
+    private fun <T> SharedPreferences.read(get: SharedPreferences.() -> T): T = try {
+        get()
+    } catch (e: RuntimeException) {
+        throw OldSettings.UnreadableException("The settings of the encryption are damaged", e)
     }
 
-    /**
-     * Get EncryptedSharedPreferences for storing database encryption settings
-     * Cached to avoid repeated slow initialization (MasterKey + crypto setup)
-     */
-    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences {
-        // Fast path - return cached instance
-        cachedPrefs?.let { return it }
-
-        // Slow path - create and cache
-        synchronized(prefsLock) {
-            // Double-check after acquiring lock
-            cachedPrefs?.let { return it }
-
-            return try {
-                EncryptedSharedPreferences.create(
-                    context.applicationContext,  // Use app context to avoid leaks
-                    ENCRYPTED_PREFS_NAME,
-                    getMasterKey(context.applicationContext),
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                ).also { cachedPrefs = it }
-            } catch (e: GeneralSecurityException) {
-                throw RuntimeException("Failed to create EncryptedSharedPreferences", e)
-            }
+    /** Whether the library is encrypted. If the settings can't be read, its file tells. */
+    fun isDatabaseEncryptionEnabled(context: Context): Boolean = try {
+        settings(context)?.read { getBoolean(KEY_DB_ENCRYPTION_ENABLED, false) } ?: false
+    } catch (e: OldSettings.UnreadableException) {
+        android.util.Log.e("DatabaseEncryption", "The settings of the encryption can't be read", e)
+        try {
+            LibraryFile.kindOf(context.getDatabasePath(RadioDatabase.NAME)) == LibraryFile.Kind.ENCRYPTED
+        } catch (e: IOException) {
+            true
         }
-    }
-
-    /**
-     * Check if database encryption is enabled
-     */
-    fun isDatabaseEncryptionEnabled(context: Context): Boolean {
-        return getEncryptedPreferences(context)
-            .getBoolean(KEY_DB_ENCRYPTION_ENABLED, false)
     }
 
     /**
@@ -98,41 +78,19 @@ object DatabaseEncryptionManager {
      *
      * @param password The user's app password
      * @return The derived passphrase as ByteArray, or null if encryption is not enabled
+     * @throws OldSettings.UnreadableException also if the salt is missing. The file must not be opened
+     *   without a key then.
      */
     fun getDatabasePassphrase(context: Context, password: String): ByteArray? {
-        if (!isDatabaseEncryptionEnabled(context)) {
-            return null
-        }
-
-        val saltHex = getEncryptedPreferences(context)
-            .getString(KEY_DB_SALT, null) ?: return null
+        val settings = settings(context) ?: return null
+        if (!settings.read { getBoolean(KEY_DB_ENCRYPTION_ENABLED, false) }) return null
+        val saltHex = settings.read { getString(KEY_DB_SALT, null) }
+            ?: throw OldSettings.UnreadableException("The library is encrypted, but its salt is missing")
 
         val salt = saltHex.hexToByteArray()
 
         // Derive encryption key from password + salt
         return PasswordHashUtil.deriveKey(password, salt)
-    }
-
-    /**
-     * Get SupportFactory for Room database with password-derived encryption
-     * Requires user password to derive the encryption key
-     *
-     * @param password The user's app password
-     * @return SupportFactory for encrypted database, or null for unencrypted
-     */
-    fun getSupportFactory(context: Context, password: String): SupportFactory? {
-        val passphrase = getDatabasePassphrase(context, password) ?: return null
-
-        // Use clearPassphrase = false to prevent SupportFactory from automatically
-        // clearing the passphrase after first use. This is required for Room which
-        // may close and reopen the database multiple times (e.g., for LiveData queries).
-        //
-        // IMPORTANT: We do NOT clear the passphrase here because SupportFactory holds
-        // a reference to the ByteArray. Clearing it would zero out the passphrase that
-        // SupportFactory is using, causing "file is not a database" errors when Room
-        // reopens the database. The passphrase will remain in memory as long as the
-        // SupportFactory instance exists, which is necessary for Room's operation.
-        return SupportFactory(passphrase, null, false)
     }
 
     /**
@@ -221,9 +179,10 @@ object DatabaseEncryptionManager {
     ) {
         val converted = convertedFile(context, dbName)
         try {
+            initializeSQLCipher(context)
             deleteWithJournals(converted)
             exportDatabase(context.getDatabasePath(dbName), oldKey, converted, newKey)
-            val isStored = getEncryptedPreferences(context)
+            val isStored = settingsToWrite(context)
                 .edit()
                 .putBoolean(KEY_PENDING, true)
                 .putString(KEY_PENDING_SALT, newSalt?.toHexString())
@@ -237,21 +196,47 @@ object DatabaseEncryptionManager {
         }
     }
 
+    @Volatile
+    private var isConversionChecked = false
+
+    /**
+     * [finishConversion], if it was not possible at the start of the app. Before that nobody knows
+     * which file and which password are valid.
+     * @throws OldSettings.UnreadableException if it still can't tell, and it matters. A plain library
+     *   without a copy beside it is the valid one, whatever the settings say.
+     */
+    fun checkConversion(context: Context, dbName: String) {
+        if (isConversionChecked) return
+        try {
+            finishConversion(context, dbName)
+        } catch (e: OldSettings.UnreadableException) {
+            val isPlain = LibraryFile.kindOf(context.getDatabasePath(dbName)) == LibraryFile.Kind.PLAIN
+            if (!isPlain || convertedFile(context, dbName).exists()) throw e
+        }
+    }
+
     /**
      * Complete a conversion that [prepareConversion] has made valid, and remove what is left of one
      * that never got that far. Call it at the start of the app, before anything opens the database.
      *
      * @return false if the file could not be replaced. The old file, key and password stay valid.
+     * @throws OldSettings.UnreadableException if it can't tell which file is valid. Nothing has changed.
      */
     fun finishConversion(context: Context, dbName: String): Boolean {
-        val prefs = getEncryptedPreferences(context)
+        val prefs = settings(context)
         val dbFile = context.getDatabasePath(dbName)
         val converted = convertedFile(context, dbName)
-        if (!prefs.getBoolean(KEY_PENDING, false)) {
-            deleteWithJournals(converted)
+        if (prefs == null || !prefs.read { getBoolean(KEY_PENDING, false) }) {
+            // Without the library it can be all there is
+            if (dbFile.exists()) deleteWithJournals(converted)
+            isConversionChecked = true
             forgetLists(context)
             return true
         }
+
+        val salt = prefs.read { getString(KEY_PENDING_SALT, null) }
+        val passwordHash = prefs.read { getString(KEY_PENDING_PASSWORD_HASH, null) }
+        isConversionChecked = true
 
         // If the copy is gone, it has replaced the original already
         if (converted.exists()) {
@@ -265,9 +250,11 @@ object DatabaseEncryptionManager {
             syncDirectory(dbFile.parentFile!!)
         }
 
-        val salt = prefs.getString(KEY_PENDING_SALT, null)
-        val passwordHash = prefs.getString(KEY_PENDING_PASSWORD_HASH, null)
-        val isPasswordStored = passwordHash == null || BiometricAuthManager.storePasswordHash(context, passwordHash)
+        val isPasswordStored = passwordHash == null || try {
+            BiometricAuthManager.storePasswordHash(context, passwordHash)
+        } catch (e: OldSettings.UnreadableException) {
+            false
+        }
         val editor = prefs.edit().putBoolean(KEY_DB_ENCRYPTION_ENABLED, salt != null)
         if (salt != null) editor.putString(KEY_DB_SALT, salt) else editor.remove(KEY_DB_SALT)
         // Otherwise the next start tries again. For now the values in memory are right.
@@ -283,23 +270,30 @@ object DatabaseEncryptionManager {
         if (isDatabaseEncryptionEnabled(context)) DirectoryCache.of(context).clear()
     }
 
-    private fun android.content.SharedPreferences.Editor.removePending() =
+    private fun SharedPreferences.Editor.removePending() =
         remove(KEY_PENDING).remove(KEY_PENDING_SALT).remove(KEY_PENDING_PASSWORD_HASH)
 
     private fun abandonConversion(context: Context, converted: File) {
         // If this cannot be written the copy may still be valid, so the next start decides
-        if (getEncryptedPreferences(context).edit().removePending().commit()) deleteWithJournals(converted)
+        val isAbandoned = try {
+            settings(context)?.edit()?.removePending()?.commit() ?: true
+        } catch (e: OldSettings.UnreadableException) {
+            false
+        }
+        if (isAbandoned) deleteWithJournals(converted)
     }
 
     private fun convertedFile(context: Context, dbName: String) = File("${context.getDatabasePath(dbName)}.converted")
 
     /** A null key stands for a file that is not encrypted. */
     private fun exportDatabase(from: File, fromKey: ByteArray?, to: File, toKey: ByteArray?) {
+        // The handler of SQLCipher would delete the library
+        val keep = DatabaseErrorHandler { android.util.Log.e("DatabaseEncryption", "SQLite reports a damaged library. It is kept.") }
         val db = if (fromKey == null) {
-            SQLiteDatabase.openOrCreateDatabase(from.path, "", null, null)
+            SQLiteDatabase.openOrCreateDatabase(from.path, "", null, null, keep)
         } else {
-            // Raw bytes, as SupportFactory does it for Room
-            SQLiteDatabase.openOrCreateDatabase(from.path, fromKey, null, null)
+            // Raw bytes, as for Room
+            SQLiteDatabase.openOrCreateDatabase(from.path, fromKey, null, null, keep)
         }
         try {
             // Verify we can read the database

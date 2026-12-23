@@ -1,18 +1,25 @@
 package com.opensource.i2pradio.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabaseCorruptException
+import android.database.sqlite.SQLiteException
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryFile
+import com.opensource.i2pradio.utils.OldSettings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
@@ -233,7 +240,7 @@ abstract class RadioDatabase : RoomDatabase() {
             }
         }
 
-        /** All of them. A version without one loses the whole library, see [openDatabase]. */
+        /** All of them. A library whose version has none can't be opened. */
         internal val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
 
         /**
@@ -266,6 +273,11 @@ abstract class RadioDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * The library, opened if it is not. Never deletes or replaces one that can't be opened.
+         * @throws LibraryLockedException if the user has to log in first
+         * @throws LibraryException if it can't be opened. Then it counts as locked.
+         */
         fun getDatabase(context: Context): RadioDatabase {
             // First check without synchronization for performance
             INSTANCE?.let { return it }
@@ -277,44 +289,103 @@ abstract class RadioDatabase : RoomDatabase() {
         private fun openDatabase(context: Context): RadioDatabase =
             synchronized(this) {
                 // Check again inside synchronized block - another thread might have initialized it
-                INSTANCE ?: run {
-                    // Get SupportFactory for encryption (null if encryption disabled or no password set)
-                    val supportFactory = if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) {
-                        // Initialize SQLCipher only when encryption is enabled
-                        DatabaseEncryptionManager.initializeSQLCipher(context)
-
-                        val password = sessionPassword
-                            ?: throw IllegalStateException(
-                                "Database encryption is enabled but session password not set. " +
-                                "Call RadioDatabase.setSessionPassword() after authentication."
-                            )
-                        // Convert CharArray to String for compatibility with existing getSupportFactory
-                        val passwordString = String(password)
-                        val factory = DatabaseEncryptionManager.getSupportFactory(context, passwordString)
-                        // Zero out the temporary String from memory (best effort - JVM may still have copies)
-                        // Note: This doesn't guarantee removal but is better than nothing
-                        passwordString.toCharArray().fill(0.toChar())
-                        factory
-                    } else {
-                        null
+                INSTANCE ?: try {
+                    open(context.applicationContext).also {
+                        trouble = null
+                        INSTANCE = it
+                        scheduleSync = keepSchedulesInStep(context.applicationContext, it)
                     }
-
-                    val builder = Room.databaseBuilder(
-                        context.applicationContext,
-                        RadioDatabase::class.java,
-                        NAME
-                    )
-                        .addMigrations(*MIGRATIONS)
-                        .fallbackToDestructiveMigration()  // Handles both upgrades and downgrades if migration not found
-
-                    // Apply SQLCipher encryption if enabled
-                    if (supportFactory != null) {
-                        builder.openHelperFactory(supportFactory)
-                    }
-
-                    builder.build().also { scheduleSync = keepSchedulesInStep(context.applicationContext, it) }
-                }.also { INSTANCE = it }
+                } catch (e: LibraryLockedException) {
+                    throw e
+                } catch (e: Exception) {
+                    val reason = troubleOf(e)
+                    android.util.Log.e("RadioDatabase", "The library can't be opened: $reason", e)
+                    trouble = reason
+                    throw LibraryException(reason, e)
+                }
             }
+
+        private fun open(context: Context): RadioDatabase {
+            val file = context.getDatabasePath(NAME)
+            // The library may be the copy, and what is written to the other file would be lost
+            DatabaseEncryptionManager.checkConversion(context, NAME)
+            val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+            val expected = if (isEncrypted) LibraryFile.Kind.ENCRYPTED else LibraryFile.Kind.PLAIN
+            if (LibraryFile.kindOf(file) !in setOf(expected, LibraryFile.Kind.MISSING)) throw LibraryException(LibraryTrouble.MISMATCH)
+
+            val factory = if (isEncrypted) {
+                val password = sessionPassword ?: throw LibraryLockedException()
+                // Initialize SQLCipher only when encryption is enabled
+                DatabaseEncryptionManager.initializeSQLCipher(context)
+                val key = DatabaseEncryptionManager.getDatabasePassphrase(context, String(password))
+                // Never without a key: that would make a plain library
+                CipherOpenHelperFactory(key ?: throw LibraryException(LibraryTrouble.MISMATCH))
+            } else {
+                FrameworkSQLiteOpenHelperFactory()
+            }
+
+            val damaged = File(context.noBackupFilesDir, "$NAME.damaged")
+            val database = Room.databaseBuilder(context, RadioDatabase::class.java, NAME)
+                .addMigrations(*MIGRATIONS)
+                .openHelperFactory(GuardedOpenHelperFactory(factory) { mark(damaged) })
+                .build()
+            try {
+                // Now, because later nobody is there to catch it
+                val library = database.openHelper.writableDatabase
+                // SQLite had reported damage. Whether there is any, or the key was wrong, is only known now.
+                if (damaged.exists()) {
+                    if (!isIntact(library)) throw LibraryException(LibraryTrouble.DAMAGED)
+                    damaged.delete()
+                }
+            } catch (e: Throwable) {
+                database.close()
+                throw e
+            }
+            return database
+        }
+
+        private fun mark(file: File) {
+            try {
+                file.createNewFile()
+            } catch (e: IOException) {
+                android.util.Log.w("RadioDatabase", "The damage can't be noted", e)
+            }
+        }
+
+        private fun isIntact(library: SupportSQLiteDatabase): Boolean =
+            library.query("PRAGMA quick_check(1)").use { it.moveToFirst() && it.getString(0) == "ok" }
+
+        private fun troubleOf(e: Exception): LibraryTrouble = generateSequence<Throwable>(e) { it.cause }.firstNotNullOfOrNull {
+            when (it) {
+                is LibraryException -> it.trouble
+                is OldSettings.UnreadableException -> LibraryTrouble.KEY_STORE
+                // Also what SQLCipher says about a wrong key
+                is SQLiteException -> when {
+                    it.message.orEmpty().contains("not a database") -> LibraryTrouble.MISMATCH
+                    it is SQLiteDatabaseCorruptException -> LibraryTrouble.DAMAGED
+                    else -> null
+                }
+                else -> null
+            }
+        } ?: LibraryTrouble.OTHER
+
+        /** Why the library could not be opened the last time, null if it was open or nobody tried. */
+        @Volatile
+        var trouble: LibraryTrouble? = null
+            private set
+
+        /** Open the library unless it is open. @return false if it is locked or can't be opened, see [trouble] */
+        fun opens(context: Context): Boolean = try {
+            getDatabase(context)
+            true
+        } catch (e: IllegalStateException) {
+            false
+        }
+
+        /** The user wants to try again, maybe with the password. */
+        fun forgetTrouble() {
+            trouble = null
+        }
 
         /**
          * Alarms can't open the library, so they have a copy of what they need. It follows
@@ -333,10 +404,10 @@ abstract class RadioDatabase : RoomDatabase() {
         /** The library if it is open. Doesn't open it. */
         internal fun openOrNull(): RadioDatabase? = INSTANCE
 
-        /** Whether the library is encrypted and the user has to log in before it can be opened. */
+        /** Whether the user has to do something before the library can be opened: log in, or solve [trouble]. */
         fun isLocked(context: Context): Boolean =
-            INSTANCE == null && sessionPassword == null &&
-                DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+            INSTANCE == null && (trouble != null ||
+                sessionPassword == null && DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context))
 
         /** Close the database and run [block]. Until it ends, [getDatabase] waits. */
         fun <T> whileClosed(block: () -> T): T = fileLock.withLock {

@@ -29,6 +29,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDao
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.StreamHttpClient
@@ -359,8 +360,16 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         buildBrowsableFolder(NODE_ALL, getString(R.string.auto_node_all_stations))
     )
 
+    /** Null while it is locked or can't be opened. The car then shows no stations. */
+    private fun libraryOrNull(): RadioDao? = try {
+        RadioDatabase.getDatabase(this).radioDao()
+    } catch (e: IllegalStateException) {
+        android.util.Log.w("DeutsiaMediaLibrary", "The library is not open: ${e.message}")
+        null
+    }
+
     private fun stationsAsItems(favoritesOnly: Boolean): List<MediaItem> {
-        val dao = RadioDatabase.getDatabase(this).radioDao()
+        val dao = libraryOrNull() ?: return emptyList()
         val stations = kotlinx.coroutines.runBlocking { dao.getAllStationsSync() }
         val allowProxy = PreferencesHelper.isAndroidAutoProxyStationsAllowed(this)
         return stations
@@ -381,7 +390,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      */
     private fun loadStation(mediaId: String): RadioStation? {
         val stationId = mediaId.removePrefix(STATION_PREFIX).toLongOrNull() ?: return null
-        val dao = RadioDatabase.getDatabase(this).radioDao()
+        val dao = libraryOrNull() ?: return null
         val station = kotlinx.coroutines.runBlocking { dao.getStationById(stationId) } ?: return null
         if (needsProxy(station) &&
             !PreferencesHelper.isAndroidAutoProxyStationsAllowed(this)
@@ -400,7 +409,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      * never carries one through ExoPlayer's look-ahead data-source preparation.
      */
     private fun queueStations(): List<RadioStation> {
-        val dao = RadioDatabase.getDatabase(this).radioDao()
+        val dao = libraryOrNull() ?: return emptyList()
         val stations = kotlinx.coroutines.runBlocking { dao.getStationsByCustomOrderSync() }
         return stations.filter { !needsProxy(it) }
     }
