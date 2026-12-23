@@ -18,6 +18,15 @@ All notable changes to deutsia radio will be documented in this file.
 - **Taking a heart away keeps the station**: In Browse and in the player it used to delete stations from the directory. Opening Settings also deleted such stations when they had no heart
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
 - **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
+- **Settings in pages**: Settings opens with how the app connects and with tiles that show what is set now. Playback, Recordings, Appearance, Stations and backup, and About are pages of their own. Every setting is still there, and Privacy and lock keeps its switches for now
+- **Cream**: The color scheme Greyscale is called Cream in all languages and is what a new installation starts with. If you already have the app, your colors stay as they are. New are a pure black dark mode and a switch for the color that the radio takes from the station
+- **Usual sleep timer**: The time you set in Settings is only where the timer starts. It is no longer set back when a timer ends or is changed for one evening
+- **Export**: The app says before you save that the file is not encrypted and what is not in it
+- **Licences**: About shows the licences of the app, its fonts and its libraries
+
+### Added
+- **Scheduled recordings**: Record a station once or every week without listening. Open "Schedule" in the menu of a station, in the record sheet or under Settings > Recordings. The app says when the next one starts, how it connects, what Android still has to allow, what runs at the same time, and how the last one went. A recording waits for Tor or your proxy and never connects without them. With an encrypted library the app tells you what is stored outside of it for this
+- **Song pictures**: Settings > Privacy and lock has a switch for pictures that a station sends with a song. It is off at first, because the station then sees that you listen and when. The picture takes the route of the station
 
 ### Fixed
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
