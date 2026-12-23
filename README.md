@@ -161,7 +161,7 @@ For maximum privacy:
 1. Enable a Force mode (Tor or Custom Proxy)
 2. Disable the RadioBrowser API in settings if you don't need clearnet stations
 3. Disable cover art loading if you want to eliminate all image requests
-4. Enable database encryption to protect your local data at rest
+4. Enable database encryption to protect your library at rest
 5. Run a VPN in the background alongside InviZible Pro's proxy mode for an extra layer of protection if you don't fully trust the app or any of the APIs it connects to. Radio stations are low bandwidth, so most quality VPNs will still handle Tor and even I2P stations without issue.
 
 All Force modes are fail-safe - if the proxy goes down, traffic is blocked, not leaked. This includes DNS leak prevention - in Force modes, all DNS queries are resolved through the proxy rather than your system/ISP DNS. 
@@ -188,7 +188,7 @@ I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Clea
 SOCKS4 does not support remote DNS resolution. When using Force Custom Proxy with a SOCKS4 proxy, DNS queries are resolved locally through your system/ISP DNS, which can leak the domains you're connecting to. SOCKS5 resolves DNS through the proxy itself, preventing these leaks. If DNS privacy matters to you, use SOCKS5, http, or https instead of SOCKS4 for your custom proxy. The app will show a warning when you select SOCKS4 as a reminder.
 
 **What data does this app collect?**
-None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt all local data with SQLCipher.
+None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt your library with SQLCipher: stations, history and scheduled recordings. Proxy passwords are always encrypted. Settings and recorded audio files are not.
 
 **Does cover art load through my proxy?**
 Yes - when a Force mode is enabled (and only then); station artwork is routed through the same proxy pipeline as streams, with full DNS leak prevention. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection.

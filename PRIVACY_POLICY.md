@@ -28,7 +28,7 @@ The App stores the following data **locally on your device only**:
 
 This local data is:
 - Never transmitted to us or any third party
-- Optionally encrypted using SQLCipher (if you enable database encryption)
+- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings and recorded audio files are not encrypted
 - Protected by app lock (biometric/PIN) if enabled
 - Completely under your control and can be deleted at any time
 
@@ -70,7 +70,7 @@ The App requests the following Android permissions:
 
 ## Data Security
 
-- **Local Encryption**: Optional SQLCipher database encryption protects your local data at rest
+- **Local Encryption**: Optional SQLCipher database encryption protects your stations and listening history at rest
 - **Credential Protection**: Proxy passwords are encrypted using AES-256-GCM via Android Jetpack Security
 - **App Lock**: Optional biometric or PIN protection prevents unauthorized access
 - **No Cloud Sync**: Your data never leaves your device
