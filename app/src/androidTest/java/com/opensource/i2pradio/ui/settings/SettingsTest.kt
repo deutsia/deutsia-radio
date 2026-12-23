@@ -173,9 +173,10 @@ class SettingsTest : RealAppTest() {
             else -> emptyList()
         }
         val names = screenValue { switches(it.findViewById(R.id.privacyPage)).map { switch -> switch.contentDescription?.toString().orEmpty() } }
-        assertEquals(8, names.size)
+        assertEquals(9, names.size)
         assertEquals(names.size, names.filter { it.isNotEmpty() }.toSet().size)
         assertTrue(text(R.string.set_song_pictures) in names)
+        assertTrue(text(R.string.set_hide_names) in names)
     }
 
     private fun toasts(what: () -> Unit): List<String> {
