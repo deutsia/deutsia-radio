@@ -16,6 +16,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.shell.Tab
 import com.opensource.i2pradio.util.appScope
 import kotlinx.coroutines.Dispatchers
@@ -31,6 +32,8 @@ sealed interface Onward {
 
     /** [station] is null for a new one. */
     data class Edit(val station: RadioStation?, val fromPlayer: Boolean) : Onward
+
+    data class Schedule(val form: ScheduleForm, val fromPlayer: Boolean) : Onward
 }
 
 /** The page for one station. It outlives the screen when that is turned. */

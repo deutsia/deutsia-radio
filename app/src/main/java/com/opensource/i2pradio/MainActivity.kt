@@ -22,6 +22,7 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,13 +44,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.color.DynamicColors
 import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.recording.ScheduleAccess
+import com.opensource.i2pradio.recording.ScheduleItem
+import com.opensource.i2pradio.recording.ScheduleNeed
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
@@ -68,6 +71,12 @@ import com.opensource.i2pradio.ui.library.LibraryModel
 import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
+import com.opensource.i2pradio.ui.schedule.ScheduleForm
+import com.opensource.i2pradio.ui.schedule.ScheduleModel
+import com.opensource.i2pradio.ui.schedule.SchedulePage
+import com.opensource.i2pradio.ui.schedule.ScheduleSheets
+import com.opensource.i2pradio.ui.schedule.dayAt
+import com.opensource.i2pradio.ui.settings.SettingsShell
 import com.opensource.i2pradio.ui.shell.Dock
 import com.opensource.i2pradio.ui.shell.MiniActions
 import com.opensource.i2pradio.ui.shell.Place
@@ -86,6 +95,7 @@ import com.opensource.i2pradio.ui.state.say
 import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
@@ -94,13 +104,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
-class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
+class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShell {
     private lateinit var viewPager: ViewPager2
     private lateinit var places: View
     private lateinit var shell: View
     private lateinit var strip: ComposeView
     private lateinit var player: ComposeView
-    /** One station, to be added or changed. It takes the room of the places. */
+    /** One station or one scheduled recording, to be added or changed. It takes the room of the places. */
     private lateinit var page: ComposeView
     private lateinit var dock: ComposeView
     private lateinit var repository: RadioRepository
@@ -109,6 +119,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     private val browse: BrowseViewModel by viewModels()
     private val editor: EditorModel by viewModels()
     private val imports: ImportModel by viewModels()
+    override val schedules: ScheduleModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
     private var radioService by mutableStateOf<RadioService?>(null)
@@ -135,12 +146,15 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     /** An encrypted library is being opened, and no place is there yet. */
     private var opening by mutableStateOf(false)
 
+    /** The page for a station or for a scheduled recording is open. */
+    private val editing get() = editor.form != null || schedules.form != null
+
     /** Sheets close themselves. Then the player, the page of a station, what is open in a place, and the library before the app is left. */
     private val back = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             if (playerOpen) {
                 if (!host.goBack()) closePlayer()
-            } else if (editor.form != null) leaveEditor()
+            } else if (editing) leaveEditor()
             else if (place()?.goBack() != true) showTab(Tab.LIBRARY)
         }
     }
@@ -252,7 +266,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     /** Touching the place that is already shown takes it to its top. */
     private fun showTab(to: Tab, section: String? = null) {
-        if (to == tab && !playerOpen && editor.form == null) place()?.scrollToTop()
+        if (to == tab && !playerOpen && !editing) place()?.scrollToTop()
         leaveEditor(Onward.Place(to, section))
     }
 
@@ -265,10 +279,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                 if (!RadioDatabase.isLocked(this)) viewPager.setCurrentItem(tab.ordinal, false)
                 // If the place does not exist yet it reads the extra when it is created.
                 onward.section?.let { intent.putExtra(EXTRA_SETTINGS_SECTION, it) }
-                if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.scrollToRequestedSection()
+                if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.openRequestedSection()
             }
             is Onward.Edit -> {
                 editor.open(resources, onward.station, onward.fromPlayer)
+                showLayers()
+            }
+            is Onward.Schedule -> {
+                schedules.open(onward.form, onward.fromPlayer)
                 showLayers()
             }
         }
@@ -318,14 +336,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     /** What is covered can neither be touched nor read aloud. */
     private fun showLayers() {
-        val editing = editor.form != null
         strip.visibility = if (playerCovers) View.INVISIBLE else View.VISIBLE
         places.visibility = if (playerCovers || editing) View.INVISIBLE else View.VISIBLE
         page.visibility = if (!editing) View.GONE else if (playerCovers) View.INVISIBLE else View.VISIBLE
     }
 
     /** The sheets of the player also open from the mini player and the settings. */
-    fun openSheet(sheet: PlayerSheet) {
+    override fun openSheet(sheet: PlayerSheet) {
         host.sheet = sheet
     }
 
@@ -334,6 +351,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     override fun openRoute() = showRouteSheet()
     override fun find() = showTab(Tab.BROWSE)
     override fun pickRecordingFolder() = recordingFolder.launch(null)
+
+    @Composable
+    fun recordingFolderName() = host.recordingFolder()
+
+    override fun usualRecordingFolder() {
+        PreferencesHelper.setRecordingDirectoryUri(this, null)
+        host.folderChanged()
+    }
 
     private val recordingFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
         if (uri == null) return@registerForActivityResult
@@ -391,11 +416,48 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         }
     }
 
+    override fun schedule(station: RadioStation?) =
+        leaveEditor(Onward.Schedule(ScheduleForm.new(System.currentTimeMillis(), station), playerOpen))
+
+    override fun edit(schedule: ScheduleItem) {
+        // Its page may already be open, with changes.
+        if (schedules.form?.id == schedule.schedule.id) return closePlayer()
+        leaveEditor(Onward.Schedule(ScheduleForm.of(schedule.schedule, schedule.stationName, dayAt(System.currentTimeMillis())), playerOpen))
+    }
+
+    /** Asked for with a question of the system where it has one, else on a screen of the phone. */
+    override fun allow(need: ScheduleNeed) {
+        val permission = need.permission
+        val canAsk = permission != null && (need != ScheduleNeed.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+        if (!canAsk) return openAccess(need)
+        asked = need
+        refusedBefore = shouldShowRequestPermissionRationale(permission!!)
+        scheduleAccess.launch(permission)
+    }
+
+    private var asked: ScheduleNeed? = null
+    private var refusedBefore = false
+    private val scheduleAccess = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val need = asked ?: return@registerForActivityResult
+        asked = null
+        schedules.resumed()
+        // Refused for good: Android does not ask any more, and only its settings help.
+        if (!granted && !refusedBefore && !shouldShowRequestPermissionRationale(need.permission!!)) openAccess(need)
+    }
+
+    private fun openAccess(need: ScheduleNeed) = try {
+        startActivity(ScheduleAccess.settings(this, need))
+    } catch (_: ActivityNotFoundException) {
+        startActivity(ScheduleAccess.settings(this, ScheduleNeed.BACKGROUND))
+    }
+
     private fun stationIsGone() = Toast.makeText(this, R.string.edit_gone, Toast.LENGTH_LONG).show()
 
     /** Goes [onward], or back to where the user came from. What was typed is only thrown away after a question. */
     private fun leaveEditor(onward: Onward? = null) {
-        if (editor.askToClose(onward)) editorClosed() else closePlayer()
+        // Only one of the two pages is open.
+        val closes = if (schedules.form != null) schedules.askToClose(onward) else editor.askToClose(onward)
+        if (closes) editorClosed() else closePlayer()
     }
 
     private fun editorClosed() {
@@ -403,10 +465,12 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
         showLayers()
         shellChanged()
-        val onward = editor.onward
-        val toPlayer = editor.fromPlayer
+        val onward = editor.onward ?: schedules.onward
+        val toPlayer = editor.fromPlayer || schedules.fromPlayer
         editor.onward = null
         editor.fromPlayer = false
+        schedules.onward = null
+        schedules.fromPlayer = false
         if (onward != null) go(onward) else if (toPlayer) openPlayer()
     }
 
@@ -427,7 +491,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
      * the answer comes before the next login. A launcher of the settings, or any launcher, would not
      * even get it if this screen is made anew meanwhile, because a locked one restores nothing.
      */
-    fun pickExportFile(format: FileFormat) {
+    override fun pickExportFile(format: FileFormat) {
         exportFormat = format
         @Suppress("DEPRECATION")
         startActivityForResult(
@@ -458,8 +522,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     }
 
     private fun shellChanged() {
-        val place = if (editor.form == null) place() else null
-        back.isEnabled = playerOpen || editor.form != null || tab != Tab.LIBRARY || place?.canGoBack == true
+        val place = if (!editing) place() else null
+        back.isEnabled = playerOpen || editing || tab != Tab.LIBRARY || place?.canGoBack == true
         dock.visibility = if (place?.hidesDock == true) View.GONE else View.VISIBLE
         foldStrip()
     }
@@ -469,7 +533,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     /** The second line of the strip folds away while the list under it is scrolled. */
     private fun foldStrip() {
-        val offset = if (playerOpen || editor.form != null) 0 else place()?.scrolledBy ?: 0
+        val offset = if (playerOpen || editing) 0 else place()?.scrolledBy ?: 0
         // Two limits, because folding makes the list higher and could undo itself.
         if (offset <= 0) stripFolded = false
         else if (offset > stripFold * resources.displayMetrics.density) stripFolded = true
@@ -569,34 +633,12 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         val savedTheme = PreferencesHelper.getThemeMode(this)
         AppCompatDelegate.setDefaultNightMode(savedTheme)
 
-        // Apply color scheme theme (only if Material You is disabled)
-        // Material You takes precedence when enabled on Android 12+
-        val isMaterialYouEnabled = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
-                PreferencesHelper.isMaterialYouEnabled(this)
-
-        if (!isMaterialYouEnabled) {
-            // Apply custom color scheme based on user preference
-            val colorScheme = PreferencesHelper.getColorScheme(this)
-            val themeResId = when (colorScheme) {
-                "classic" -> R.style.Theme_I2PRadio // Greyscale
-                "blue" -> R.style.Theme_I2PRadio_Blue
-                "peach" -> R.style.Theme_I2PRadio_Peach
-                "green" -> R.style.Theme_I2PRadio_Green
-                "purple" -> R.style.Theme_I2PRadio_Purple
-                "orange" -> R.style.Theme_I2PRadio_Orange
-                else -> R.style.Theme_I2PRadio_Purple // new default
-            }
-            setTheme(themeResId)
-        } else {
-            // Apply Material You dynamic colors if enabled (Android 12+)
-            DynamicColors.applyToActivityIfAvailable(this)
-        }
-
         // The places need the library. Restoring them now would open it before the user has logged in,
         // e.g. after a rotation. They are created anew once this screen is shown after the login.
         // setupShell() still takes the chosen place, the player and the sheets from the saved state.
         isLibraryLocked = RadioDatabase.isLocked(this)
         super.onCreate(if (isLibraryLocked) null else savedInstanceState)
+        applyLook()
         setContentView(R.layout.activity_main)
 
         // Turning the phone, another theme or another language makes this screen anew, see onPause.
@@ -676,6 +718,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         routeSheetAsks = state?.getBoolean(STATE_ROUTE_SHEET_ASKS) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
         editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
+        schedules.restore(state?.getStringArrayList(STATE_SCHEDULE), state?.getBoolean(STATE_SCHEDULE_PLAYER) == true)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
         exportTo = state?.getString(STATE_EXPORT_TO)?.let(Uri::parse)
         showLayers()
@@ -705,6 +748,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                 )
                 host.Sheets()
                 ImportSheets(imports)
+                ScheduleSheets(schedules, this@MainActivity)
             }
         }
         findViewById<ComposeView>(R.id.opening).setContent {
@@ -712,10 +756,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             if (opening && tab == Tab.LIBRARY) RadioTheme(look) { Opening() }
         }
         page.setContent {
-            if (editor.form != null) RadioTheme(look) {
+            if (editing) RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
-                    EditorPage(
+                    if (schedules.form != null) SchedulePage(
+                        schedules, route, library.page?.stations, this@MainActivity, { leaveEditor() }, { schedules.save(::editorClosed) }, ::editorClosed
+                    )
+                    else EditorPage(
                         editor, library.page?.genres.orEmpty(), route.inputs.torIntegrationEnabled, { leaveEditor() }, ::saveEditor, ::pickCover, ::editorClosed
                     )
                 }
@@ -745,9 +792,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         // Left again before the library was open. The next login shows them.
         if (RadioDatabase.isLocked(this)) return
         if (viewPager.adapter == null) viewPager.adapter = Places(this)
-        else supportFragmentManager.fragments.filterIsInstance<LibraryFragment>().forEach { it.libraryOpened() }
         opening = false
         editor.libraryOpened()
+        // Every place shows something of it.
+        library.opened()
+        schedules.libraryOpened()
         viewPager.setCurrentItem(tab.ordinal, false)
         exportIfOpen()
     }
@@ -774,6 +823,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         outState.putString(STATE_SHEET, host.sheet?.name)
         outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
+        outState.putStringArrayList(STATE_SCHEDULE, schedules.form?.saved())
+        outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
         outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
         outState.putString(STATE_EXPORT_TO, exportTo?.toString())
     }
@@ -903,6 +954,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             initializeRepositories()
         }
 
+        schedules.resumed()
+
         // Refresh Tor status when app comes to foreground (only if InviZible Pro integration is enabled)
         if (PreferencesHelper.isEmbeddedTorEnabled(this)) {
             // InviZible may have been installed while this app was in the background.
@@ -1016,6 +1069,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         private const val STATE_SHEET = "shell_sheet"
         private const val STATE_EDITOR = "editor"
         private const val STATE_EDITOR_PLAYER = "editor_player"
+        private const val STATE_SCHEDULE = "schedule"
+        private const val STATE_SCHEDULE_PLAYER = "schedule_player"
         private const val STATE_EXPORT_FORMAT = "export_format"
         private const val STATE_EXPORT_TO = "export_to"
 

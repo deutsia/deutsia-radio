@@ -70,7 +70,6 @@
     <string name="genre_other">Other</string>
 
      <!-- about -->
-    <string name="about_description">deutsia radio is a free and open-source multinet radio player that brings together streams from the clearnet, Tor (.onion) and I2P networks. Enjoy your favorite stations in a Material You interface with InviZible Pro integration and configurable leak prevention</string>
 
     <!-- Browse/Discover Stations -->
     <string name="tab_browse">Browse</string>
@@ -101,7 +100,6 @@
 
     <!-- Recording Messages -->
     <string name="recording_failed">Recording failed: %s</string>
-    <string name="recording_directory_updated">Recording directory updated</string>
 
     <!-- Dialog Titles and Buttons -->
     <string name="button_save">Save</string>
@@ -109,41 +107,23 @@
     <string name="button_cancel">Cancel</string>
     <string name="button_close">Close</string>
     <string name="button_import">Import</string>
-    <string name="button_export">Export</string>
-    <string name="button_add">Add</string>
-    <string name="button_open">Open</string>
     <string name="button_apply">Apply</string>
     <string name="button_reset">Reset</string>
     <string name="button_change">Change</string>
     <string name="button_clear">Clear</string>
 
     <!-- Settings - Appearance -->
-    <string name="settings_appearance">Appearance</string>
-    <string name="settings_theme">Theme</string>
-    <string name="settings_theme_description">Choose light, dark, or system</string>
-    <string name="settings_theme_system_default">System Default</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Use wallpaper-based dynamic colors</string>
-    <string name="settings_color_scheme">Color Scheme</string>
-    <string name="settings_color_scheme_description">Choose your preferred color</string>
-    <string name="settings_color_classic">Greyscale</string>
-    <string name="settings_color_classic_default">Greyscale</string>
+    <string name="settings_color_classic">Cream</string>
     <string name="settings_color_blue">Blue</string>
-    <string name="settings_color_blue_default">Blue (Default)</string>
     <string name="settings_color_peach">Peach</string>
     <string name="settings_color_green">Green</string>
     <string name="settings_color_purple">Purple</string>
     <string name="settings_color_orange">Orange</string>
     <string name="settings_language">Language</string>
-    <string name="settings_language_description">Choose your preferred language</string>
-    <string name="settings_disable_toasts">Disable Toast Messages</string>
-    <string name="settings_disable_toasts_description">Hide popup notifications for warnings and errors</string>
 
     <!-- Language Names -->
-    <string name="language_choose">Choose Language</string>
-    <string name="language_system_default">System Default</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -165,48 +145,25 @@
     <!-- Settings - Playback -->
     <string name="settings_playback">Playback</string>
     <string name="settings_sleep_timer">Sleep Timer</string>
-    <string name="settings_sleep_timer_description">Auto-stop playback after set time</string>
     <string name="settings_sleep_timer_off">Off</string>
     <string name="settings_sleep_timer_15min">15 minutes</string>
     <string name="settings_sleep_timer_30min">30 minutes</string>
     <string name="settings_sleep_timer_45min">45 minutes</string>
     <string name="settings_sleep_timer_60min">60 minutes</string>
     <string name="settings_sleep_timer_90min">90 minutes</string>
-    <string name="settings_sleep_timer_enable">Enable Sleep Timer</string>
     <string name="settings_sleep_timer_min">1 min</string>
     <string name="settings_sleep_timer_max">12 hours</string>
-    <string name="settings_sleep_timer_presets">Quick presets</string>
     <string name="settings_sleep_timer_precision_hint">Hold slider to zoom</string>
     <string name="settings_sleep_timer_hours_label">Hours</string>
     <string name="settings_sleep_timer_minutes_label">Minutes</string>
     <string name="settings_sleep_timer_remaining">%1$s left</string>
     <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
-    <string name="settings_equalizer_description">Adjust audio frequency bands and effects</string>
-    <string name="settings_recording_directory">Recording Directory</string>
     <string name="settings_recording_directory_default">Default (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Choose custom folder...</string>
-    <string name="settings_recording_directory_clear">Clear custom folder</string>
-    <string name="settings_record_across_stations">Record Across Stations</string>
-    <string name="settings_record_across_stations_description">Keep recording when switching stations</string>
-    <string name="settings_record_all_stations">Record All Stations</string>
-    <string name="settings_record_all_stations_description">Continue with the new station\'s stream. Other formats get a new file.</string>
     <string name="settings_auto_reconnect">Auto-reconnect</string>
     <string name="settings_auto_reconnect_description">Keep retrying a dropped stream and resume when the connection returns</string>
-    <string name="settings_auto_reconnect_off">Off</string>
-    <string name="settings_auto_reconnect_on">%1$d min</string>
-    <string name="settings_reconnect_duration">Keep trying for (minutes)</string>
-    <string name="settings_reconnect_interval">Retry every (seconds)</string>
 
     <!-- Settings - Station Management -->
-    <string name="settings_station_management">Station Management</string>
-    <string name="settings_import_from_file">Import from File</string>
     <string name="settings_import_from_file_description">Import from CSV, JSON, M3U, or PLS</string>
-    <string name="settings_add_i2p_stations">Add I2P Stations</string>
-    <string name="settings_add_i2p_stations_description">%d I2P stations available</string>
-    <string name="settings_add_i2p_stations_description_generic">Add curated I2P radio stations</string>
-    <string name="settings_add_tor_stations">Add Tor Stations</string>
-    <string name="settings_add_tor_stations_description">%d Tor stations available</string>
-    <string name="settings_add_tor_stations_description_generic">Add curated Tor radio stations</string>
     <string name="settings_export_stations">Export Stations</string>
     <string name="settings_export_stations_description">Export your stations to a file</string>
 
@@ -222,10 +179,8 @@
     <string name="settings_offline_mode_note">Both APIs disabled: Browse tab shows local library only. You can still play saved stations and import stations from files.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Integrations</string>
     <string name="settings_android_auto">Android Auto support</string>
     <string name="settings_android_auto_description">Expose your stations to Google\'s Android Auto app so you can play them from a car head unit. Off by default.</string>
-    <string name="settings_android_auto_info">When enabled, only non-proxied stations appear in Android Auto. Stations that are proxied (Tor, I2P, etc) are hidden from Android Auto by default for privacy.</string>
     <string name="android_auto_warning_title">Enable Android Auto?</string>
     <string name="android_auto_warning_message">Before you turn this on, here\'s what changes:\n\n• Your clearnet stations will appear in Android Auto.\n\n• Google\'s Android Auto process will see the station name, current track, and artwork while you\'re playing.\n\n• Tor, I2P, and custom-proxy stations stay hidden by default. After you enable Android Auto, you can choose to let them show up too: Settings will warn you about the privacy trade-off before you do.\n\n• Any rule under “How the app connects” other than “%1$s” turns Android Auto off, until you choose that one again.\n\n• You can turn Android Auto off again at any time from Settings.</string>
     <string name="android_auto_warning_enable">Enable Android Auto</string>
@@ -234,7 +189,6 @@
     <string name="auto_node_all_stations">All stations</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Show proxy stations in Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">Off by default. When on, your Tor / I2P / custom-proxy stations also appear in Android Auto and play through their proxy. The audio itself is private, but the station name and metadata are visible to Google\'s Android Auto process.</string>
     <string name="aa_allow_proxy_warning_title">Show proxy stations in Android Auto?</string>
     <string name="aa_allow_proxy_warning_message">Audio for these stations will still route through their configured Tor / I2P / custom proxy on your phone: the playback itself stays proxied.\n\nBut Google\'s Android Auto process sees the station name, current track, and artwork. So while *what you\'re hearing* is not sent to Google, *the fact that you\'re listening to a specific station* will be visible to Google. If privacy is a must, don\'t use Android Auto. </string>
@@ -248,12 +202,7 @@
     <string name="aa_first_connect_text">Your clearnet stations are showing in the car. Tap to choose whether Tor, I2P, and custom-proxy stations should appear too.</string>
 
     <!-- Settings - About -->
-    <string name="settings_about">About</string>
-    <string name="settings_version">Version 1.8</string>
-    <string name="settings_view_github">View on GitHub</string>
-    <string name="settings_donate">Donate</string>
     <string name="settings_donate_description">If this app helped you out, consider donating</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copy Address</string>
 
@@ -285,7 +234,6 @@
     <string name="toast_custom_proxy_saved">Custom proxy settings saved</string>
     <string name="toast_address_copied">Address copied to clipboard</string>
     <string name="toast_metadata_copied">Song info copied to clipboard</string>
-    <string name="toast_using_default_directory">Using default directory</string>
 
     <!-- Tor Service Notification Messages -->
     <string name="tor_channel_name">Tor Connection</string>
@@ -393,7 +341,6 @@
     <string name="tor_status_detail_install_invizible">Install InviZible Pro from Play Store or F-Droid</string>
 
     <!-- Settings Fragment Tor/Proxy Status -->
-    <string name="settings_recording_directory_default_label">Default (Music/deutsia_radio)</string>
     <string name="button_off">Off</string>
 
     <!-- Import/Export Dialogs -->
@@ -401,7 +348,6 @@
     <string name="no_stations_found_in_list">No stations found in %s list</string>
     <string name="failed_to_import_stations">Failed to add %1$s stations: %2$s</string>
     <string name="failed_to_fetch_stations">Failed to fetch %s stations from server</string>
-    <string name="dialog_export_stations_title">Export Stations</string>
     <string name="no_stations_in_file">No stations found in the file</string>
     <string name="dialog_import_failed">Import Failed</string>
     <string name="button_ok">OK</string>

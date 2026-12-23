@@ -56,7 +56,6 @@
     <string name="genre_other">Outro</string>
 
      
-    <string name="about_description">deutsia radio é um reprodutor de rádio multi-rede gratuito e de código aberto que reúne transmissões de clearnet, Tor (.onion) e redes I2P. Aproveite suas estações favoritas em uma interface Material You com integração InviZible Pro e prevenção de vazamentos configurável</string>
 
     
     <string name="tab_browse">Explorar</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">Gravação falhou: %s</string>
-    <string name="recording_directory_updated">Diretório de gravação atualizado</string>
 
     
     <string name="button_save">Salvar</string>
     <string name="button_edit">Editar</string>
     <string name="button_cancel">Cancelar</string>
     <string name="button_import">Importar</string>
-    <string name="button_export">Exportar</string>
-    <string name="button_open">Abrir</string>
     <string name="button_apply">Aplicar</string>
     <string name="button_reset">Redefinir</string>
     <string name="button_change">Alterar</string>
     <string name="button_clear">Limpar</string>
 
     
-    <string name="settings_appearance">Aparência</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Escolha claro, escuro ou sistema</string>
-    <string name="settings_theme_system_default">Padrão do sistema</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Usar cores dinâmicas baseadas no papel de parede</string>
-    <string name="settings_color_scheme">Esquema de cores</string>
-    <string name="settings_color_scheme_description">Escolha sua cor preferida</string>
     <string name="settings_color_blue">Azul</string>
-    <string name="settings_color_blue_default">Azul (Padrão)</string>
     <string name="settings_color_peach">Pêssego</string>
     <string name="settings_color_green">Verde</string>
     <string name="settings_color_purple">Roxo</string>
     <string name="settings_color_orange">Laranja</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_language_description">Escolha seu idioma preferido</string>
-    <string name="settings_disable_toasts">Desativar mensagens toast</string>
-    <string name="settings_disable_toasts_description">Ocultar notificações popup de avisos e erros</string>
 
     
-    <string name="language_choose">Escolher idioma</string>
-    <string name="language_system_default">Padrão do sistema</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">Reprodução</string>
     <string name="settings_sleep_timer">Temporizador de suspensão</string>
-    <string name="settings_sleep_timer_description">Parar reprodução automaticamente após o tempo definido</string>
     <string name="settings_sleep_timer_off">Desligado</string>
     <string name="settings_sleep_timer_15min">15 minutos</string>
     <string name="settings_sleep_timer_30min">30 minutos</string>
     <string name="settings_sleep_timer_45min">45 minutos</string>
     <string name="settings_sleep_timer_60min">60 minutos</string>
     <string name="settings_sleep_timer_90min">90 minutos</string>
-    <string name="settings_sleep_timer_enable">Ativar temporizador de sono</string>
     <string name="settings_sleep_timer_min">1 min</string>
     <string name="settings_sleep_timer_max">12 horas</string>
-    <string name="settings_sleep_timer_presets">Predefinições rápidas</string>
     <string name="settings_sleep_timer_precision_hint">Segure o controle para ampliar</string>
-    <string name="settings_equalizer_description">Ajustar bandas de frequência de áudio e efeitos</string>
-    <string name="settings_recording_directory">Diretório de gravação</string>
     <string name="settings_recording_directory_default">Padrão (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Escolher pasta personalizada...</string>
-    <string name="settings_recording_directory_clear">Limpar pasta personalizada</string>
-    <string name="settings_record_across_stations">Gravar entre estações</string>
-    <string name="settings_record_across_stations_description">Continuar gravação ao trocar de estação</string>
-    <string name="settings_record_all_stations">Gravar todas as estações</string>
-    <string name="settings_record_all_stations_description">Continuar com a transmissão da nova estação. Outros formatos são gravados em um novo arquivo.</string>
 
     
-    <string name="settings_station_management">Gerenciamento de estações</string>
-    <string name="settings_import_from_file">Importar de arquivo</string>
     <string name="settings_import_from_file_description">Importar de CSV, JSON, M3U ou PLS</string>
-    <string name="settings_add_i2p_stations">Adicionar estações I2P</string>
-    <string name="settings_add_i2p_stations_description">%d estações I2P disponíveis</string>
-    <string name="settings_add_i2p_stations_description_generic">Adicionar estações de rádio I2P selecionadas</string>
-    <string name="settings_add_tor_stations">Adicionar estações Tor</string>
-    <string name="settings_add_tor_stations_description">%d estações Tor disponíveis</string>
-    <string name="settings_add_tor_stations_description_generic">Adicionar estações de rádio Tor selecionadas</string>
     <string name="settings_export_stations">Exportar estações</string>
     <string name="settings_export_stations_description">Exportar suas estações para um arquivo</string>
 
     
-    <string name="settings_about">Sobre</string>
-    <string name="settings_version">Versão 1.8</string>
-    <string name="settings_view_github">Ver no GitHub</string>
-    <string name="settings_donate">Doar</string>
     <string name="settings_donate_description">Se este aplicativo ajudou você, considere fazer uma doação</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copiar endereço</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">Configurações de proxy personalizado salvas</string>
     <string name="toast_address_copied">Endereço copiado para área de transferência</string>
     <string name="toast_metadata_copied">Informações da música copiadas para área de transferência</string>
-    <string name="toast_using_default_directory">Usando diretório padrão</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Instale o InviZible Pro da Play Store ou F-Droid</string>
 
     
-    <string name="settings_recording_directory_default_label">Padrão (Music/deutsia_radio)</string>
     <string name="button_off">Desligado</string>
 
     
     <string name="dialog_import_stations">Importar estações</string>
     <string name="no_stations_found_in_list">Nenhuma estação encontrada na lista %s</string>
     <string name="failed_to_import_stations">Falha ao importar estações %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Exportar estações</string>
     <string name="no_stations_in_file">Nenhuma estação encontrada no arquivo</string>
     <string name="dialog_import_failed">Importação falhou</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">Volume</string>
     <string name="cd_add_to_library">Adicionar à biblioteca</string>
     <string name="cd_stop">Parar</string>
-    <string name="button_add">Adicionar</string>
     <string name="failed_to_fetch_stations">Falha ao buscar estações %s do servidor</string>
     <string name="notification_i2p_not_connected">I2P não está em execução - transmissão bloqueada</string>
     <string name="now_playing_connecting">Conectando…</string>
-    <string name="settings_color_classic">Clássico</string>
-    <string name="settings_color_classic_default">Clássico (Padrão)</string>
+    <string name="settings_color_classic">Creme</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Personalizado</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">Ambas APIs desativadas: A aba Explorar mostra apenas a biblioteca local. Você ainda pode reproduzir estações salvas e importar estações de arquivos.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Integrações</string>
     <string name="settings_android_auto">Suporte a Android Auto</string>
     <string name="settings_android_auto_description">Exponha suas estações ao aplicativo Android Auto do Google para que você possa reproduzi-las a partir do central multimídia do carro. Desativado por padrão.</string>
-    <string name="settings_android_auto_info">Quando ativado, apenas estações sem proxy aparecem no Android Auto. Estações com proxy (Tor, I2P, etc) ficam ocultas do Android Auto por padrão, por privacidade.</string>
     <string name="android_auto_warning_title">Ativar o Android Auto?</string>
     <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Qualquer regra em “Como o app se conecta” diferente de “%1$s” desativa o Android Auto até você escolher essa de novo.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
     <string name="android_auto_warning_enable">Ativar Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">Todas as estações</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Mostrar estações com proxy no Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">Desativado por padrão. Quando ativado, suas estações Tor / I2P / com proxy personalizado também aparecem no Android Auto e tocam através do seu proxy. O áudio em si é privado, mas o nome da estação e os metadados ficam visíveis ao processo Android Auto do Google.</string>
     <string name="aa_allow_proxy_warning_title">Mostrar estações com proxy no Android Auto?</string>
     <string name="aa_allow_proxy_warning_message">O áudio dessas estações continuará sendo roteado através do Tor / I2P / proxy personalizado configurado no seu telefone: a reprodução em si permanece com proxy.\n\nMas o processo Android Auto do Google vê o nome da estação, a faixa atual e a capa. Então, embora *o que você está ouvindo* não seja enviado ao Google, *o fato de você estar ouvindo uma estação específica* ficará visível para o Google. Se privacidade for essencial, não use Android Auto. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">Anterior</string>
     <string name="settings_auto_reconnect">Reconexão automática</string>
     <string name="settings_auto_reconnect_description">Continuar tentando reconectar uma transmissão interrompida e retomar quando a conexão voltar</string>
-    <string name="settings_auto_reconnect_off">Desligado</string>
-    <string name="settings_auto_reconnect_on">%1$d min</string>
-    <string name="settings_reconnect_duration">Continuar tentando por (minutos)</string>
-    <string name="settings_reconnect_interval">Tentar novamente a cada (segundos)</string>
     <string name="settings_sleep_timer_hours_label">Horas</string>
     <string name="settings_sleep_timer_minutes_label">Minutos</string>
     <string name="settings_sleep_timer_remaining">%1$s restante</string>

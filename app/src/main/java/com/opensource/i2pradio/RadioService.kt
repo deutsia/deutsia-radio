@@ -796,9 +796,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             android.util.Log.d("RadioService", "Sleep timer triggered, stopping playback")
             sleepTimerRunnable = null
             sleepTimerEndTime = 0L
-            // Clear the persisted "last selected duration" so the toggle no longer
-            // appears active after the timer has fired (fixes stale-state bug).
-            PreferencesHelper.setSleepTimerMinutes(this, 0)
             broadcastSleepTimerState()
             stopPlaybackAndSelf(byTimer = true)
         }

@@ -56,7 +56,6 @@
     <string name="genre_other">Khác</string>
 
      
-    <string name="about_description">deutsia radio là trình phát radio đa mạng miễn phí và mã nguồn mở, tập hợp các luồng từ mạng clearnet, Tor (.onion) và I2P. Tận hưởng các trạm yêu thích của bạn trong giao diện Material You với tích hợp InviZible Pro và ngăn chặn rò rỉ có thể cấu hình</string>
 
     
     <string name="tab_browse">Duyệt</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">Ghi thất bại: %s</string>
-    <string name="recording_directory_updated">Đã cập nhật thư mục ghi</string>
 
     
     <string name="button_save">Lưu</string>
     <string name="button_edit">Chỉnh sửa</string>
     <string name="button_cancel">Hủy</string>
     <string name="button_import">Nhập</string>
-    <string name="button_export">Xuất</string>
-    <string name="button_open">Mở</string>
     <string name="button_apply">Áp dụng</string>
     <string name="button_reset">Đặt lại</string>
     <string name="button_change">Thay đổi</string>
     <string name="button_clear">Xóa</string>
 
     
-    <string name="settings_appearance">Giao diện</string>
-    <string name="settings_theme">Chủ đề</string>
-    <string name="settings_theme_description">Chọn sáng, tối hoặc hệ thống</string>
-    <string name="settings_theme_system_default">Mặc định hệ thống</string>
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Sử dụng màu động dựa trên hình nền</string>
-    <string name="settings_color_scheme">Bảng màu</string>
-    <string name="settings_color_scheme_description">Chọn màu ưa thích của bạn</string>
     <string name="settings_color_blue">Xanh dương</string>
-    <string name="settings_color_blue_default">Xanh dương (Mặc định)</string>
     <string name="settings_color_peach">Đào</string>
     <string name="settings_color_green">Xanh lá</string>
     <string name="settings_color_purple">Tím</string>
     <string name="settings_color_orange">Cam</string>
     <string name="settings_language">Ngôn ngữ</string>
-    <string name="settings_language_description">Chọn ngôn ngữ ưa thích của bạn</string>
-    <string name="settings_disable_toasts">Tắt thông báo toast</string>
-    <string name="settings_disable_toasts_description">Ẩn thông báo bật lên cho cảnh báo và lỗi</string>
 
     
-    <string name="language_choose">Chọn ngôn ngữ</string>
-    <string name="language_system_default">Mặc định hệ thống</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">Phát</string>
     <string name="settings_sleep_timer">Hẹn giờ ngủ</string>
-    <string name="settings_sleep_timer_description">Tự động dừng phát sau thời gian đã đặt</string>
     <string name="settings_sleep_timer_off">Tắt</string>
     <string name="settings_sleep_timer_15min">15 phút</string>
     <string name="settings_sleep_timer_30min">30 phút</string>
     <string name="settings_sleep_timer_45min">45 phút</string>
     <string name="settings_sleep_timer_60min">60 phút</string>
     <string name="settings_sleep_timer_90min">90 phút</string>
-    <string name="settings_sleep_timer_enable">Bật hẹn giờ ngủ</string>
     <string name="settings_sleep_timer_min">1 phút</string>
     <string name="settings_sleep_timer_max">12 giờ</string>
-    <string name="settings_sleep_timer_presets">Cài đặt nhanh</string>
     <string name="settings_sleep_timer_precision_hint">Giữ thanh trượt để phóng to</string>
-    <string name="settings_equalizer_description">Điều chỉnh dải tần âm thanh và hiệu ứng</string>
-    <string name="settings_recording_directory">Thư mục ghi</string>
     <string name="settings_recording_directory_default">Mặc định (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Chọn thư mục tùy chỉnh...</string>
-    <string name="settings_recording_directory_clear">Xóa thư mục tùy chỉnh</string>
-    <string name="settings_record_across_stations">Ghi xuyên các trạm</string>
-    <string name="settings_record_across_stations_description">Tiếp tục ghi khi chuyển trạm</string>
-    <string name="settings_record_all_stations">Ghi tất cả trạm</string>
-    <string name="settings_record_all_stations_description">Tiếp tục với luồng của trạm mới. Các định dạng khác được lưu vào tệp mới.</string>
 
     
-    <string name="settings_station_management">Quản lý trạm</string>
-    <string name="settings_import_from_file">Nhập từ tệp</string>
     <string name="settings_import_from_file_description">Nhập từ CSV, JSON, M3U hoặc PLS</string>
-    <string name="settings_add_i2p_stations">Thêm trạm I2P</string>
-    <string name="settings_add_i2p_stations_description">%d trạm I2P khả dụng</string>
-    <string name="settings_add_i2p_stations_description_generic">Thêm các trạm phát thanh I2P được tuyển chọn</string>
-    <string name="settings_add_tor_stations">Thêm trạm Tor</string>
-    <string name="settings_add_tor_stations_description">%d trạm Tor khả dụng</string>
-    <string name="settings_add_tor_stations_description_generic">Thêm các trạm phát thanh Tor được tuyển chọn</string>
     <string name="settings_export_stations">Xuất trạm</string>
     <string name="settings_export_stations_description">Xuất các trạm của bạn ra tệp</string>
 
     
-    <string name="settings_about">Giới thiệu</string>
-    <string name="settings_version">Phiên bản 1.8</string>
-    <string name="settings_view_github">Xem trên GitHub</string>
-    <string name="settings_donate">Quyên góp</string>
     <string name="settings_donate_description">Nếu ứng dụng này hữu ích cho bạn, hãy xem xét quyên góp</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Sao chép địa chỉ</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">Đã lưu cài đặt proxy tùy chỉnh</string>
     <string name="toast_address_copied">Đã sao chép địa chỉ vào clipboard</string>
     <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào clipboard</string>
-    <string name="toast_using_default_directory">Đang sử dụng thư mục mặc định</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Cài đặt InviZible Pro từ Play Store hoặc F-Droid</string>
 
     
-    <string name="settings_recording_directory_default_label">Mặc định (Music/deutsia_radio)</string>
     <string name="button_off">Tắt</string>
 
     
     <string name="dialog_import_stations">Nhập đài</string>
     <string name="no_stations_found_in_list">Không tìm thấy đài nào trong danh sách %s</string>
     <string name="failed_to_import_stations">Không nhập được đài %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Xuất đài</string>
     <string name="no_stations_in_file">Không tìm thấy đài nào trong tệp</string>
     <string name="dialog_import_failed">Nhập thất bại</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">Âm lượng</string>
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
-    <string name="button_add">Thêm</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
     <string name="notification_i2p_not_connected">I2P không chạy - luồng bị chặn</string>
     <string name="now_playing_connecting">Đang kết nối…</string>
-    <string name="settings_color_classic">Cổ điển</string>
-    <string name="settings_color_classic_default">Cổ điển (Mặc định)</string>
+    <string name="settings_color_classic">Kem</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Tùy chỉnh</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">Cả hai API đã tắt: Tab Duyệt chỉ hiển thị thư viện cục bộ. Bạn vẫn có thể phát các đài đã lưu và nhập đài từ tệp.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Tích hợp</string>
     <string name="settings_android_auto">Hỗ trợ Android Auto</string>
     <string name="settings_android_auto_description">Hiển thị các đài của bạn cho ứng dụng Android Auto của Google để bạn có thể phát chúng từ đầu điều khiển trên xe hơi. Mặc định tắt.</string>
-    <string name="settings_android_auto_info">Khi bật, chỉ các đài không qua proxy mới xuất hiện trong Android Auto. Các đài qua proxy (Tor, I2P, v.v.) được ẩn khỏi Android Auto theo mặc định để bảo vệ quyền riêng tư.</string>
     <string name="android_auto_warning_title">Bật Android Auto?</string>
     <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Mọi quy tắc trong “Cách ứng dụng kết nối” ngoài “%1$s” đều tắt Android Auto cho đến khi bạn chọn lại quy tắc đó.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
     <string name="android_auto_warning_enable">Bật Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">Tất cả các đài</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Hiển thị các đài proxy trong Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">Mặc định tắt. Khi bật, các đài Tor / I2P / proxy tùy chỉnh của bạn cũng sẽ xuất hiện trong Android Auto và phát qua proxy của chúng. Bản thân âm thanh vẫn riêng tư, nhưng tên đài và siêu dữ liệu sẽ hiển thị cho tiến trình Android Auto của Google.</string>
     <string name="aa_allow_proxy_warning_title">Hiển thị các đài proxy trong Android Auto?</string>
     <string name="aa_allow_proxy_warning_message">Âm thanh của các đài này vẫn sẽ được định tuyến qua Tor / I2P / proxy tùy chỉnh đã cấu hình trên điện thoại của bạn: bản thân việc phát vẫn đi qua proxy.\n\nTuy nhiên, tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa. Vì vậy, trong khi *những gì bạn đang nghe* không được gửi cho Google, *việc bạn đang nghe một đài cụ thể* sẽ hiển thị cho Google. Nếu quyền riêng tư là bắt buộc, đừng sử dụng Android Auto. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">Trước</string>
     <string name="settings_auto_reconnect">Tự động kết nối lại</string>
     <string name="settings_auto_reconnect_description">Tiếp tục thử kết nối lại luồng bị gián đoạn và tiếp tục khi có lại kết nối</string>
-    <string name="settings_auto_reconnect_off">Tắt</string>
-    <string name="settings_auto_reconnect_on">%1$d phút</string>
-    <string name="settings_reconnect_duration">Tiếp tục thử trong (phút)</string>
-    <string name="settings_reconnect_interval">Thử lại sau mỗi (giây)</string>
     <string name="settings_sleep_timer_hours_label">Giờ</string>
     <string name="settings_sleep_timer_minutes_label">Phút</string>
     <string name="settings_sleep_timer_remaining">Còn %1$s</string>

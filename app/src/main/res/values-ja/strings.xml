@@ -56,7 +56,6 @@
     <string name="genre_other">その他</string>
 
      
-    <string name="about_description">deutsia radioは、clearnet、Tor（.onion）、I2Pネットワークからのストリームをまとめた無料のオープンソースマルチネットラジオプレーヤーです。InviZible Pro統合と設定可能なリーク防止機能を備えたMaterial Youインターフェースでお気に入りのステーションをお楽しみください</string>
 
     
     <string name="tab_browse">閲覧</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">録音に失敗しました: %s</string>
-    <string name="recording_directory_updated">録音ディレクトリを更新しました</string>
 
     
     <string name="button_save">保存</string>
     <string name="button_edit">編集</string>
     <string name="button_cancel">キャンセル</string>
     <string name="button_import">インポート</string>
-    <string name="button_export">エクスポート</string>
-    <string name="button_open">開く</string>
     <string name="button_apply">適用</string>
     <string name="button_reset">リセット</string>
     <string name="button_change">変更</string>
     <string name="button_clear">クリア</string>
 
     
-    <string name="settings_appearance">外観</string>
-    <string name="settings_theme">テーマ</string>
-    <string name="settings_theme_description">ライト、ダーク、またはシステムを選択</string>
-    <string name="settings_theme_system_default">システムデフォルト</string>
     <string name="settings_theme_light">ライト</string>
     <string name="settings_theme_dark">ダーク</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">壁紙ベースの動的カラーを使用</string>
-    <string name="settings_color_scheme">配色</string>
-    <string name="settings_color_scheme_description">お好みの色を選択</string>
     <string name="settings_color_blue">青</string>
-    <string name="settings_color_blue_default">青（デフォルト）</string>
     <string name="settings_color_peach">ピーチ</string>
     <string name="settings_color_green">緑</string>
     <string name="settings_color_purple">紫</string>
     <string name="settings_color_orange">オレンジ</string>
     <string name="settings_language">言語</string>
-    <string name="settings_language_description">お好みの言語を選択してください</string>
-    <string name="settings_disable_toasts">トースト通知を無効にする</string>
-    <string name="settings_disable_toasts_description">警告とエラーのポップアップ通知を非表示にする</string>
 
     
-    <string name="language_choose">言語を選択</string>
-    <string name="language_system_default">システムデフォルト</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">再生</string>
     <string name="settings_sleep_timer">スリープタイマー</string>
-    <string name="settings_sleep_timer_description">設定時間後に再生を自動停止</string>
     <string name="settings_sleep_timer_off">オフ</string>
     <string name="settings_sleep_timer_15min">15分</string>
     <string name="settings_sleep_timer_30min">30分</string>
     <string name="settings_sleep_timer_45min">45分</string>
     <string name="settings_sleep_timer_60min">60分</string>
     <string name="settings_sleep_timer_90min">90分</string>
-    <string name="settings_sleep_timer_enable">スリープタイマーを有効化</string>
     <string name="settings_sleep_timer_min">1分</string>
     <string name="settings_sleep_timer_max">12時間</string>
-    <string name="settings_sleep_timer_presets">クイックプリセット</string>
     <string name="settings_sleep_timer_precision_hint">拡大するにはスライダーを長押し</string>
-    <string name="settings_equalizer_description">オーディオ周波数帯とエフェクトを調整</string>
-    <string name="settings_recording_directory">録音ディレクトリ</string>
     <string name="settings_recording_directory_default">デフォルト（Music/deutsia_radio）</string>
-    <string name="settings_recording_directory_choose">カスタムフォルダーを選択...</string>
-    <string name="settings_recording_directory_clear">カスタムフォルダーをクリア</string>
-    <string name="settings_record_across_stations">ステーション間で録音</string>
-    <string name="settings_record_across_stations_description">ステーション切り替え時に録音を継続</string>
-    <string name="settings_record_all_stations">すべてのステーションを録音</string>
-    <string name="settings_record_all_stations_description">新しいステーションのストリームで録音を続けます。形式が異なる場合は新しいファイルに保存します。</string>
 
     
-    <string name="settings_station_management">ステーション管理</string>
-    <string name="settings_import_from_file">ファイルからインポート</string>
     <string name="settings_import_from_file_description">CSV、JSON、M3U、またはPLSからインポート</string>
-    <string name="settings_add_i2p_stations">I2Pステーションを追加</string>
-    <string name="settings_add_i2p_stations_description">%d個のI2Pステーションが利用可能</string>
-    <string name="settings_add_i2p_stations_description_generic">厳選されたI2Pラジオステーションを追加</string>
-    <string name="settings_add_tor_stations">Torステーションを追加</string>
-    <string name="settings_add_tor_stations_description">%d個のTorステーションが利用可能</string>
-    <string name="settings_add_tor_stations_description_generic">厳選されたTorラジオステーションを追加</string>
     <string name="settings_export_stations">ステーションをエクスポート</string>
     <string name="settings_export_stations_description">ステーションをファイルにエクスポート</string>
 
     
-    <string name="settings_about">このアプリについて</string>
-    <string name="settings_version">バージョン 1.8</string>
-    <string name="settings_view_github">GitHubで見る</string>
-    <string name="settings_donate">寄付</string>
     <string name="settings_donate_description">このアプリが役に立った場合は、寄付をご検討ください</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">アドレスをコピー</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">カスタムプロキシ設定を保存しました</string>
     <string name="toast_address_copied">アドレスをクリップボードにコピーしました</string>
     <string name="toast_metadata_copied">曲情報をクリップボードにコピーしました</string>
-    <string name="toast_using_default_directory">デフォルトディレクトリを使用しています</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Play StoreまたはF-DroidからInviZible Proをインストールしてください</string>
 
     
-    <string name="settings_recording_directory_default_label">デフォルト (Music/deutsia_radio)</string>
     <string name="button_off">オフ</string>
 
     
     <string name="dialog_import_stations">ステーションをインポート</string>
     <string name="no_stations_found_in_list">%sリストにステーションが見つかりません</string>
     <string name="failed_to_import_stations">%1$sステーションのインポートに失敗しました: %2$s</string>
-    <string name="dialog_export_stations_title">ステーションをエクスポート</string>
     <string name="no_stations_in_file">ファイルにステーションが見つかりません</string>
     <string name="dialog_import_failed">インポートに失敗しました</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">音量</string>
     <string name="cd_add_to_library">ライブラリに追加</string>
     <string name="cd_stop">停止</string>
-    <string name="button_add">追加</string>
     <string name="failed_to_fetch_stations">サーバーから%sステーションの取得に失敗しました</string>
     <string name="notification_i2p_not_connected">I2Pが実行されていません - ストリームがブロックされました</string>
     <string name="now_playing_connecting">接続中…</string>
-    <string name="settings_color_classic">クラシック</string>
-    <string name="settings_color_classic_default">クラシック（デフォルト）</string>
+    <string name="settings_color_classic">クリーム</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">カスタム</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">両方のAPIが無効: 参照タブはローカルライブラリのみを表示します。保存されたステーションの再生やファイルからのステーションのインポートは引き続き可能です。</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">統合</string>
     <string name="settings_android_auto">Android Auto サポート</string>
     <string name="settings_android_auto_description">Google の Android Auto アプリにステーションを公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
-    <string name="settings_android_auto_info">有効にすると、プロキシされていないステーションのみが Android Auto に表示されます。プロキシされたステーション (Tor、I2P など) は、プライバシー保護のためデフォルトで Android Auto から非表示になります。</string>
     <string name="android_auto_warning_title">Android Auto を有効にしますか？</string>
     <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットのステーションが Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシのステーションはデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• 「アプリの接続方法」で「%1$s」以外のルールを選ぶと、これを選び直すまで Android Auto はオフになります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
     <string name="android_auto_warning_enable">Android Auto を有効にする</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">すべてのステーション</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto にプロキシステーションを表示</string>
     <string name="settings_aa_allow_proxy_stations_description">デフォルトではオフです。オンにすると、Tor / I2P / カスタムプロキシのステーションも Android Auto に表示され、それぞれのプロキシ経由で再生されます。オーディオ自体はプライベートですが、ステーション名とメタデータは Google の Android Auto プロセスから見えます。</string>
     <string name="aa_allow_proxy_warning_title">Android Auto にプロキシステーションを表示しますか？</string>
     <string name="aa_allow_proxy_warning_message">これらのステーションのオーディオは、引き続き端末上で設定された Tor / I2P / カスタムプロキシ経由でルーティングされます。再生自体はプロキシ経由のままです。\n\nしかし、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。つまり、*聴いている音声自体* は Google に送信されませんが、*特定のステーションを聴いているという事実* は Google から見えます。プライバシーが必須の場合は、Android Auto を使用しないでください。 </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">前へ</string>
     <string name="settings_auto_reconnect">自動再接続</string>
     <string name="settings_auto_reconnect_description">切断されたストリームを再試行し続け、接続が戻ったら再開します</string>
-    <string name="settings_auto_reconnect_off">オフ</string>
-    <string name="settings_auto_reconnect_on">%1$d 分</string>
-    <string name="settings_reconnect_duration">再試行を続ける時間（分）</string>
-    <string name="settings_reconnect_interval">再試行間隔（秒）</string>
     <string name="settings_sleep_timer_hours_label">時間</string>
     <string name="settings_sleep_timer_minutes_label">分</string>
     <string name="settings_sleep_timer_remaining">残り %1$s</string>

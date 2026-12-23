@@ -236,6 +236,7 @@ internal fun StationSheet(
                     if (station.isLiked) RadioIcons.heart else RadioIcons.heartEmpty, it
                 ) { shell.like(station) }
                 Tile(radioString(R.string.button_edit), RadioIcons.pencil, it, onClick = then { shell.edit(station) })
+                Tile(radioString(R.string.sch_tile), RadioIcons.calendar, it, onClick = then { shell.schedule(station) })
             }
         }
         // What a long press on the row does.

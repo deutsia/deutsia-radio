@@ -79,6 +79,8 @@ interface LibraryShell {
     fun openPlayer()
     fun like(station: RadioStation)
     fun edit(station: RadioStation)
+    /** Plans a recording, of [station] unless it is null. */
+    fun schedule(station: RadioStation?)
     fun addStation()
     /** In the directories. Without words only their place is shown. */
     fun find(words: String)

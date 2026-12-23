@@ -56,7 +56,6 @@
     <string name="genre_other">အခြား</string>
 
      
-    <string name="about_description">deutsia radio သည် clearnet၊ Tor (.onion) နှင့် I2P ကွန်ရက်များမှ ထုတ်လွှင့်မှုများကို ပေါင်းစည်းထားသော အခမဲ့ပွင့်လင်းအရင်းအမြစ် မာလ်တီနက် ရေဒီယိုပလေယာဖြစ်သည်။ InviZible Pro ပေါင်းစည်းမှုနှင့် ပြင်ဆင်နိုင်သော leak ကာကွယ်မှုဖြင့် Material You အင်တာဖေ့စ်တွင် သင့်အကြိုက်ဆုံး စတေးရှင်းများကို ခံစားပါ</string>
 
     
     <string name="tab_browse">ရှာဖွေရန်</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">ရိုက်ကူးမှု မအောင်မြင်ပါ: %s</string>
-    <string name="recording_directory_updated">ရိုက်ကူးမှု ဖိုင်တွဲကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
 
     
     <string name="button_save">သိမ်းဆည်းရန်</string>
     <string name="button_edit">ပြင်ဆင်ရန်</string>
     <string name="button_cancel">ပယ်ဖျက်ရန်</string>
     <string name="button_import">တင်သွင်းရန်</string>
-    <string name="button_export">ထုတ်ယူရန်</string>
-    <string name="button_open">ဖွင့်ရန်</string>
     <string name="button_apply">အသုံးချရန်</string>
     <string name="button_reset">ပြန်လည်သတ်မှတ်ရန်</string>
     <string name="button_change">ပြောင်းလဲရန်</string>
     <string name="button_clear">ရှင်းလင်းရန်</string>
 
     
-    <string name="settings_appearance">အသွင်အပြင်</string>
-    <string name="settings_theme">အပြင်အဆင်</string>
-    <string name="settings_theme_description">အလင်း၊ အမှောင် သို့မဟုတ် စနစ် ရွေးချယ်ပါ</string>
-    <string name="settings_theme_system_default">စနစ် မူလအတိုင်း</string>
     <string name="settings_theme_light">အလင်း</string>
     <string name="settings_theme_dark">အမှောင်</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">နောက်ခံပုံအခြေခံ ဒိုင်းနမစ်အရောင်များကို သုံးပါ</string>
-    <string name="settings_color_scheme">အရောင်အစီအစဉ်</string>
-    <string name="settings_color_scheme_description">သင့်အကြိုက် အရောင်ကို ရွေးချယ်ပါ</string>
     <string name="settings_color_blue">အပြာ</string>
-    <string name="settings_color_blue_default">အပြာ (မူလ)</string>
     <string name="settings_color_peach">ပန်းရောင်ဝါ</string>
     <string name="settings_color_green">အစိမ်း</string>
     <string name="settings_color_purple">ခရမ်းရောင်</string>
     <string name="settings_color_orange">လိမ္မော်ရောင်</string>
     <string name="settings_language">ဘာသာစကား</string>
-    <string name="settings_language_description">သင့်အကြိုက်ဆုံး ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="settings_disable_toasts">Toast မက်ဆေ့ချ်များ ပိတ်ထားရန်</string>
-    <string name="settings_disable_toasts_description">သတိပေးချက်နှင့် အမှားများအတွက် ပေါ်လာသော အသိပေးချက်များ ဖျောက်ထားရန်</string>
 
     
-    <string name="language_choose">ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="language_system_default">စနစ် မူလအတိုင်း</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">ဖွင့်ခြင်း</string>
     <string name="settings_sleep_timer">အိပ်စက် အချိန်တိုင်း</string>
-    <string name="settings_sleep_timer_description">သတ်မှတ်ချိန်ကျပြီး နောက် အလိုအလျောက် ရပ်ရန်</string>
     <string name="settings_sleep_timer_off">ပိတ်ထားသည်</string>
     <string name="settings_sleep_timer_15min">၁၅ မိနစ်</string>
     <string name="settings_sleep_timer_30min">၃၀ မိနစ်</string>
     <string name="settings_sleep_timer_45min">၄၅ မိနစ်</string>
     <string name="settings_sleep_timer_60min">၆၀ မိနစ်</string>
     <string name="settings_sleep_timer_90min">၉၀ မိနစ်</string>
-    <string name="settings_sleep_timer_enable">အိပ်စက်ချိန်သတ်မှတ်ခြင်း ဖွင့်ပါ</string>
     <string name="settings_sleep_timer_min">၁ မိနစ်</string>
     <string name="settings_sleep_timer_max">၁၂ နာရီ</string>
-    <string name="settings_sleep_timer_presets">အမြန်ကြိုတင်သတ်မှတ်မှုများ</string>
     <string name="settings_sleep_timer_precision_hint">ချဲ့ရန် slider ကို ဖိထားပါ</string>
-    <string name="settings_equalizer_description">အသံ ကြိမ်နှုန်း ဘန်းများနှင့် အကျိုးသက်ရောက်မှုများကို ညှိပါ</string>
-    <string name="settings_recording_directory">ရိုက်ကူးမှု ဖိုင်တွဲ</string>
     <string name="settings_recording_directory_default">မူလ (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">စိတ်ကြိုက် ဖိုင်တွဲကို ရွေးချယ်ပါ...</string>
-    <string name="settings_recording_directory_clear">စိတ်ကြိုက် ဖိုင်တွဲကို ရှင်းလင်းပါ</string>
-    <string name="settings_record_across_stations">စတေးရှင်းများကို ဖြတ်၍ ရိုက်ကူးရန်</string>
-    <string name="settings_record_across_stations_description">စတေးရှင်းပြောင်းသောအခါ ရိုက်ကူးမှုကို ဆက်လုပ်ပါ</string>
-    <string name="settings_record_all_stations">စတေးရှင်းအားလုံးကို ရိုက်ကူးရန်</string>
-    <string name="settings_record_all_stations_description">စတေးရှင်းအသစ်၏ ထုတ်လွှင့်မှုဖြင့် ဆက်လက်ရိုက်ကူးပါ။ အခြားဖော်မတ်များကို ဖိုင်အသစ်တွင် သိမ်းဆည်းသည်။</string>
 
     
-    <string name="settings_station_management">စတေးရှင်း စီမံခန့်ခွဲမှု</string>
-    <string name="settings_import_from_file">ဖိုင်မှ တင်သွင်းရန်</string>
     <string name="settings_import_from_file_description">CSV၊ JSON၊ M3U သို့မဟုတ် PLS မှ တင်သွင်းပါ</string>
-    <string name="settings_add_i2p_stations">I2P စတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_i2p_stations_description">%d I2P စတေးရှင်း ရရှိနိုင်</string>
-    <string name="settings_add_i2p_stations_description_generic">ရွေးချယ်ထားသော I2P ရေဒီယိုစတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_tor_stations">Tor စတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_tor_stations_description">%d Tor စတေးရှင်း ရရှိနိုင်</string>
-    <string name="settings_add_tor_stations_description_generic">ရွေးချယ်ထားသော Tor ရေဒီယိုစတေးရှင်းများ ထည့်ရန်</string>
     <string name="settings_export_stations">စတေးရှင်းများကို ထုတ်ယူရန်</string>
     <string name="settings_export_stations_description">သင့်စတေးရှင်းများကို ဖိုင်သို့ ထုတ်ယူပါ</string>
 
     
-    <string name="settings_about">အကြောင်း</string>
-    <string name="settings_version">ဗားရှင်း 1.8</string>
-    <string name="settings_view_github">GitHub တွင် ကြည့်ရန်</string>
-    <string name="settings_donate">လှူဒါန်းရန်</string>
     <string name="settings_donate_description">ဒီအက်ပ်က သင့်ကို ကူညီခဲ့ရင် လှူဒါန်းရန် စဉ်းစားပါ</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">လိပ်စာကို ကူးယူရန်</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">စိတ်ကြိုက် proxy ဆက်တင်များကို သိမ်းဆည်းပြီးပါပြီ</string>
     <string name="toast_address_copied">လိပ်စာကို clipboard သို့ ကူးယူပြီးပါပြီ</string>
     <string name="toast_metadata_copied">သီချင်းအချက်အလက်ကို clipboard သို့ ကူးယူပြီးပါပြီ</string>
-    <string name="toast_using_default_directory">မူလ ဖိုင်တွဲကို သုံးနေသည်</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Play Store သို့မဟုတ် F-Droid မှ InviZible Pro ကို ထည့်သွင်းပါ</string>
 
     
-    <string name="settings_recording_directory_default_label">မူလ (Music/deutsia_radio)</string>
     <string name="button_off">ပိတ်ထားသည်</string>
 
     
     <string name="dialog_import_stations">ဘူတာများ တင်သွင်းပါ</string>
     <string name="no_stations_found_in_list">%s စာရင်းတွင် ဘူတာများ မတွေ့ပါ</string>
     <string name="failed_to_import_stations">%1$s ဘူတာများ တင်သွင်းမှု မအောင်မြင်ပါ: %2$s</string>
-    <string name="dialog_export_stations_title">ဘူတာများ တင်ပို့ပါ</string>
     <string name="no_stations_in_file">ဖိုင်တွင် ဘူတာများ မတွေ့ပါ</string>
     <string name="dialog_import_failed">တင်သွင်းမှု မအောင်မြင်ပါ</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">အသံ</string>
     <string name="cd_add_to_library">စာကြည့်တိုက်သို့ ထည့်ပါ</string>
     <string name="cd_stop">ရပ်</string>
-    <string name="button_add">ထည့်ရန်</string>
     <string name="failed_to_fetch_stations">ဆာဗာမှ %s ဘူတာများကို ရယူရန် မအောင်မြင်ပါ</string>
     <string name="notification_i2p_not_connected">I2P အလုပ်မလုပ်ပါ - သီးခံ ပိတ်ဆို့ထား</string>
     <string name="now_playing_connecting">ချိတ်ဆက်နေသည်…</string>
-    <string name="settings_color_classic">ဂန္တဝင်</string>
-    <string name="settings_color_classic_default">ဂန္တဝင် (မူလသတ်မှတ်)</string>
+    <string name="settings_color_classic">ခရင်မ်ရောင်</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">စိတ်ကြိုက်</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">API နှစ်ခုလုံး ပိတ်ထားသည်: Browse တက်ဘ်တွင် ဒေသတွင်း စာကြည့်တိုက်သာ ပြသသည်။ သိမ်းဆည်းထားသော စတေးရှင်းများကို ဖွင့်နိုင်ပြီး ဖိုင်များမှ တင်သွင်းနိုင်ပါသည်။</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">ပေါင်းစပ်မှုများ</string>
     <string name="settings_android_auto">Android Auto ပံ့ပိုးမှု</string>
     <string name="settings_android_auto_description">သင်၏ စတေးရှင်းများကို Google ၏ Android Auto အက်ပ်သို့ ထုတ်ဖော်ပြသကာ ကားခေါင်းယူနစ်မှ ဖွင့်နိုင်စေသည်။ ပုံသေအားဖြင့် ပိတ်ထားသည်။</string>
-    <string name="settings_android_auto_info">ဖွင့်ထားသည့်အခါ၊ proxy မပါသော စတေးရှင်းများသာ Android Auto တွင် ပြသသည်။ Proxy ပါသော စတေးရှင်းများ (Tor၊ I2P စသည်) ကို ကိုယ်ရေးကာကွယ်မှုအတွက် Android Auto မှ ပုံသေအားဖြင့် ဖျောက်ထားသည်။</string>
     <string name="android_auto_warning_title">Android Auto ဖွင့်မည်လား?</string>
     <string name="android_auto_warning_message">၎င်းကို မဖွင့်မီ၊ ဤသည်မှာ ပြောင်းလဲသွားမည့်အရာများ:\n\n• သင်၏ clearnet စတေးရှင်းများသည် Android Auto တွင် ပြသလာမည်။\n\n• Google ၏ Android Auto လုပ်ငန်းစဉ်သည် သင်ဖွင့်နေစဉ် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်မည်။\n\n• Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများသည် ပုံသေအားဖြင့် ဖျောက်ထားသည်။ Android Auto ဖွင့်ပြီးနောက် သူတို့လည်း ပြသရန် ရွေးချယ်နိုင်သည်: မရွေးချယ်မီ ဆက်တင်များမှ ကိုယ်ရေးကာကွယ်မှုဆိုင်ရာ အပြန်အလှန် သတိပေးလိမ့်မည်။\n\n• “အက်ပ် ချိတ်ဆက်ပုံ” တွင် “%1$s” မှလွဲ၍ အခြားစည်းမျဉ်းတစ်ခုကို ရွေးလျှင် ၎င်းကို ပြန်ရွေးသည်အထိ Android Auto ပိတ်နေမည်။\n\n• Android Auto ကို အချိန်မရွေး ဆက်တင်များမှ ပြန်ပိတ်နိုင်သည်။</string>
     <string name="android_auto_warning_enable">Android Auto ဖွင့်မည်</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">စတေးရှင်းအားလုံး</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto တွင် proxy စတေးရှင်းများ ပြရန်</string>
     <string name="settings_aa_allow_proxy_stations_description">ပုံသေအားဖြင့် ပိတ်ထားသည်။ ဖွင့်သောအခါ၊ သင်၏ Tor / I2P / စိတ်ကြိုက်-proxy စတေးရှင်းများသည်လည်း Android Auto တွင် ပြသပြီး သူတို့၏ proxy မှ ဖွင့်မည်။ အသံကိုယ်တိုင်သည် သီးသန့်ဖြစ်သော်လည်း၊ စတေးရှင်းအမည်နှင့် metadata သည် Google ၏ Android Auto လုပ်ငန်းစဉ်တွင် မြင်နိုင်သည်။</string>
     <string name="aa_allow_proxy_warning_title">Android Auto တွင် proxy စတေးရှင်းများ ပြမည်လား?</string>
     <string name="aa_allow_proxy_warning_message">ဤစတေးရှင်းများအတွက် အသံသည် သင်၏ ဖုန်းရှိ ကွန်ဖီဂါရေးရှင်းလုပ်ထားသော Tor / I2P / စိတ်ကြိုက် proxy မှ ဆက်လက်သွားမည်: ဖွင့်ခြင်းကိုယ်တိုင် proxy ဖြင့် ဆက်ရှိနေသည်။\n\nသို့သော် Google ၏ Android Auto လုပ်ငန်းစဉ်သည် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်သည်။ ထို့ကြောင့် *သင်ကြားနေရသည့်အရာ* ကို Google သို့ မပို့သော်လည်း၊ *သင်သည် တိကျသော စတေးရှင်းတစ်ခုကို နားထောင်နေသည် ဆိုသည့်အချက်* ကို Google မြင်နိုင်မည်။ ကိုယ်ရေးကာကွယ်မှုသည် မလွဲသာဖြစ်ပါက၊ Android Auto ကို မသုံးပါနှင့်။ </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">ယခင်</string>
     <string name="settings_auto_reconnect">အလိုအလျောက် ပြန်ချိတ်ဆက်ခြင်း</string>
     <string name="settings_auto_reconnect_description">ပြတ်တောက်သွားသည့် ထုတ်လွှင့်မှုကို ဆက်လက်ကြိုးစားပြီး ချိတ်ဆက်မှု ပြန်ရလာသည့်အခါ ပြန်စပါ</string>
-    <string name="settings_auto_reconnect_off">ပိတ်ထားသည်</string>
-    <string name="settings_auto_reconnect_on">%1$d မိနစ်</string>
-    <string name="settings_reconnect_duration">ဆက်လက်ကြိုးစားရန် ကြာချိန် (မိနစ်)</string>
-    <string name="settings_reconnect_interval">ပြန်ကြိုးစားမည့် ကြားကာလ (စက္ကန့်)</string>
     <string name="settings_sleep_timer_hours_label">နာရီ</string>
     <string name="settings_sleep_timer_minutes_label">မိနစ်</string>
     <string name="settings_sleep_timer_remaining">%1$s ကျန်သည်</string>

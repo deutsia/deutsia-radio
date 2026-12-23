@@ -56,7 +56,6 @@
     <string name="genre_other">Інше</string>
 
      
-    <string name="about_description">deutsia radio — це безплатний радіоплеєр з відкритим кодом, який об\'єднує потоки з clearnet, Tor (.onion) та I2P мереж. Насолоджуйтесь улюбленими станціями в Material You інтерфейсі з інтеграцією InviZible Pro та налаштованим запобіганням витоків</string>
 
     
     <string name="tab_browse">Огляд</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">Помилка запису: %s</string>
-    <string name="recording_directory_updated">Каталог запису оновлено</string>
 
     
     <string name="button_save">Зберегти</string>
     <string name="button_edit">Редагувати</string>
     <string name="button_cancel">Скасувати</string>
     <string name="button_import">Імпорт</string>
-    <string name="button_export">Експорт</string>
-    <string name="button_open">Відкрити</string>
     <string name="button_apply">Застосувати</string>
     <string name="button_reset">Скинути</string>
     <string name="button_change">Змінити</string>
     <string name="button_clear">Очистити</string>
 
     
-    <string name="settings_appearance">Зовнішній вигляд</string>
-    <string name="settings_theme">Тема</string>
-    <string name="settings_theme_description">Виберіть світлу, темну або системну</string>
-    <string name="settings_theme_system_default">Системна</string>
     <string name="settings_theme_light">Світла</string>
     <string name="settings_theme_dark">Темна</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Використовувати динамічні кольори на основі шпалер</string>
-    <string name="settings_color_scheme">Колірна схема</string>
-    <string name="settings_color_scheme_description">Виберіть бажаний колір</string>
     <string name="settings_color_blue">Синій</string>
-    <string name="settings_color_blue_default">Синій (За замовчуванням)</string>
     <string name="settings_color_peach">Персиковий</string>
     <string name="settings_color_green">Зелений</string>
     <string name="settings_color_purple">Фіолетовий</string>
     <string name="settings_color_orange">Помаранчевий</string>
     <string name="settings_language">Мова</string>
-    <string name="settings_language_description">Виберіть бажану мову</string>
-    <string name="settings_disable_toasts">Вимкнути спливаючі повідомлення</string>
-    <string name="settings_disable_toasts_description">Приховати спливаючі сповіщення про попередження та помилки</string>
 
     
-    <string name="language_choose">Вибрати мову</string>
-    <string name="language_system_default">Системна</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">Відтворення</string>
     <string name="settings_sleep_timer">Таймер сну</string>
-    <string name="settings_sleep_timer_description">Автозупинка відтворення через встановлений час</string>
     <string name="settings_sleep_timer_off">Вимкнено</string>
     <string name="settings_sleep_timer_15min">15 хвилин</string>
     <string name="settings_sleep_timer_30min">30 хвилин</string>
     <string name="settings_sleep_timer_45min">45 хвилин</string>
     <string name="settings_sleep_timer_60min">60 хвилин</string>
     <string name="settings_sleep_timer_90min">90 хвилин</string>
-    <string name="settings_sleep_timer_enable">Увімкнути таймер сну</string>
     <string name="settings_sleep_timer_min">1 хв</string>
     <string name="settings_sleep_timer_max">12 годин</string>
-    <string name="settings_sleep_timer_presets">Швидкі налаштування</string>
     <string name="settings_sleep_timer_precision_hint">Утримуйте повзунок для збільшення</string>
-    <string name="settings_equalizer_description">Налаштування частотних смуг та ефектів</string>
-    <string name="settings_recording_directory">Каталог записів</string>
     <string name="settings_recording_directory_default">За замовчуванням (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Вибрати власну папку...</string>
-    <string name="settings_recording_directory_clear">Очистити власну папку</string>
-    <string name="settings_record_across_stations">Записувати при переключенні станцій</string>
-    <string name="settings_record_across_stations_description">Продовжувати запис при переключенні станцій</string>
-    <string name="settings_record_all_stations">Записувати всі станції</string>
-    <string name="settings_record_all_stations_description">Продовжувати запис із потоком нової станції. Інші формати зберігаються в новий файл.</string>
 
     
-    <string name="settings_station_management">Керування станціями</string>
-    <string name="settings_import_from_file">Імпорт з файлу</string>
     <string name="settings_import_from_file_description">Імпорт з CSV, JSON, M3U або PLS</string>
-    <string name="settings_add_i2p_stations">Додати I2P станції</string>
-    <string name="settings_add_i2p_stations_description">%d I2P станцій доступно</string>
-    <string name="settings_add_i2p_stations_description_generic">Додати відібрані I2P радіостанції</string>
-    <string name="settings_add_tor_stations">Додати Tor станції</string>
-    <string name="settings_add_tor_stations_description">%d Tor станцій доступно</string>
-    <string name="settings_add_tor_stations_description_generic">Додати відібрані Tor радіостанції</string>
     <string name="settings_export_stations">Експорт станцій</string>
     <string name="settings_export_stations_description">Експортувати ваші станції у файл</string>
 
     
-    <string name="settings_about">Про програму</string>
-    <string name="settings_version">Версія 1.8</string>
-    <string name="settings_view_github">Переглянути на GitHub</string>
-    <string name="settings_donate">Підтримати</string>
     <string name="settings_donate_description">Якщо цей додаток вам допоміг, розгляньте можливість підтримки</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Копіювати адресу</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">Налаштування власного проксі збережено</string>
     <string name="toast_address_copied">Адресу скопійовано в буфер обміну</string>
     <string name="toast_metadata_copied">Інформацію про пісню скопійовано в буфер обміну</string>
-    <string name="toast_using_default_directory">Використовується каталог за замовчуванням</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Встановіть InviZible Pro з Play Store або F-Droid</string>
 
     
-    <string name="settings_recording_directory_default_label">За замовчуванням (Music/deutsia_radio)</string>
     <string name="button_off">Вимк</string>
 
     
     <string name="dialog_import_stations">Імпорт станцій</string>
     <string name="no_stations_found_in_list">Станції не знайдено в списку %s</string>
     <string name="failed_to_import_stations">Не вдалося імпортувати станції %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Експорт станцій</string>
     <string name="no_stations_in_file">Станції не знайдено у файлі</string>
     <string name="dialog_import_failed">Імпорт не вдався</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">Гучність</string>
     <string name="cd_add_to_library">Додати до бібліотеки</string>
     <string name="cd_stop">Зупинити</string>
-    <string name="button_add">Додати</string>
     <string name="failed_to_fetch_stations">Не вдалося отримати станції %s із сервера</string>
     <string name="notification_i2p_not_connected">I2P не запущено - потік заблоковано</string>
     <string name="now_playing_connecting">Підключення…</string>
-    <string name="settings_color_classic">Класичний</string>
-    <string name="settings_color_classic_default">Класичний (За замовчуванням)</string>
+    <string name="settings_color_classic">Кремовий</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Власний</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">Обидва API вимкнено: вкладка «Огляд» показує лише локальну бібліотеку. Ви можете відтворювати збережені станції та імпортувати станції з файлів.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Інтеграції</string>
     <string name="settings_android_auto">Підтримка Android Auto</string>
     <string name="settings_android_auto_description">Надає ваші станції додатку Google Android Auto, щоб ви могли відтворювати їх через автомобільну магнітолу. За замовчуванням вимкнено.</string>
-    <string name="settings_android_auto_info">Коли увімкнено, в Android Auto відображаються лише станції без проксі. Станції з проксі (Tor, I2P тощо) за замовчуванням приховані з Android Auto для захисту конфіденційності.</string>
     <string name="android_auto_warning_title">Увімкнути Android Auto?</string>
     <string name="android_auto_warning_message">Перш ніж увімкнути, ось що зміниться:\n\n• Ваші clearnet-станції з\'являться в Android Auto.\n\n• Процес Google Android Auto побачить назву станції, поточний трек та обкладинку під час відтворення.\n\n• Станції Tor, I2P та з користувацьким проксі за замовчуванням залишаються прихованими. Після увімкнення Android Auto ви можете дозволити їх відображення: Налаштування попередять вас про компроміс конфіденційності перед цим.\n\n• Будь-яке правило в розділі «Як підключається застосунок», крім «%1$s», вимикає Android Auto, доки ви знову не виберете це.\n\n• Ви можете знову вимкнути Android Auto у будь-який час у Налаштуваннях.</string>
     <string name="android_auto_warning_enable">Увімкнути Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">Усі станції</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Показувати проксі-станції в Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">За замовчуванням вимкнено. Коли увімкнено, ваші станції Tor / I2P / з користувацьким проксі також відображаються в Android Auto і відтворюються через свій проксі. Сам звук залишається приватним, але назва станції та метадані видимі процесу Google Android Auto.</string>
     <string name="aa_allow_proxy_warning_title">Показувати проксі-станції в Android Auto?</string>
     <string name="aa_allow_proxy_warning_message">Звук цих станцій все одно проходитиме через налаштований Tor / I2P / користувацький проксі на вашому телефоні: саме відтворення залишається проксованим.\n\nАле процес Google Android Auto бачить назву станції, поточний трек та обкладинку. Тож хоча *те, що ви чуєте*, не надсилається до Google, *факт того, що ви слухаєте певну станцію*, буде видимий Google. Якщо конфіденційність обов\'язкова, не використовуйте Android Auto. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">Назад</string>
     <string name="settings_auto_reconnect">Автоматичне перепідключення</string>
     <string name="settings_auto_reconnect_description">Продовжувати спроби перепідключення до перерваного потоку та відновлювати, коли зʼявиться зʼєднання</string>
-    <string name="settings_auto_reconnect_off">Вимкнено</string>
-    <string name="settings_auto_reconnect_on">%1$d хв</string>
-    <string name="settings_reconnect_duration">Продовжувати спроби протягом (хвилин)</string>
-    <string name="settings_reconnect_interval">Повторювати кожні (секунд)</string>
     <string name="settings_sleep_timer_hours_label">Години</string>
     <string name="settings_sleep_timer_minutes_label">Хвилини</string>
     <string name="settings_sleep_timer_remaining">Залишилось %1$s</string>

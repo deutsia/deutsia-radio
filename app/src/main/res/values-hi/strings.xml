@@ -56,7 +56,6 @@
     <string name="genre_other">अन्य</string>
 
      
-    <string name="about_description">deutsia radio एक मुफ़्त और ओपन-सोर्स मल्टीनेट रेडियो प्लेयर है जो clearnet, Tor (.onion) और I2P नेटवर्क से स्ट्रीम को एक साथ लाता है। Material You इंटरफ़ेस में InviZible Pro एकीकरण और कॉन्फ़िगर करने योग्य लीक रोकथाम के साथ अपने पसंदीदा स्टेशनों का आनंद लें</string>
 
     
     <string name="tab_browse">ब्राउज़ करें</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">रिकॉर्डिंग विफल: %s</string>
-    <string name="recording_directory_updated">रिकॉर्डिंग निर्देशिका अपडेट हुई</string>
 
     
     <string name="button_save">सहेजें</string>
     <string name="button_edit">संपादित करें</string>
     <string name="button_cancel">रद्द करें</string>
     <string name="button_import">आयात करें</string>
-    <string name="button_export">निर्यात करें</string>
-    <string name="button_open">खोलें</string>
     <string name="button_apply">लागू करें</string>
     <string name="button_reset">रीसेट करें</string>
     <string name="button_change">बदलें</string>
     <string name="button_clear">साफ़ करें</string>
 
     
-    <string name="settings_appearance">दिखावट</string>
-    <string name="settings_theme">थीम</string>
-    <string name="settings_theme_description">हल्का, गहरा या सिस्टम चुनें</string>
-    <string name="settings_theme_system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="settings_theme_light">हल्का</string>
     <string name="settings_theme_dark">गहरा</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">वॉलपेपर-आधारित डायनामिक रंगों का उपयोग करें</string>
-    <string name="settings_color_scheme">रंग योजना</string>
-    <string name="settings_color_scheme_description">अपना पसंदीदा रंग चुनें</string>
     <string name="settings_color_blue">नीला</string>
-    <string name="settings_color_blue_default">नीला (डिफ़ॉल्ट)</string>
     <string name="settings_color_peach">आड़ू</string>
     <string name="settings_color_green">हरा</string>
     <string name="settings_color_purple">बैंगनी</string>
     <string name="settings_color_orange">नारंगी</string>
     <string name="settings_language">भाषा</string>
-    <string name="settings_language_description">अपनी पसंदीदा भाषा चुनें</string>
-    <string name="settings_disable_toasts">टोस्ट संदेश अक्षम करें</string>
-    <string name="settings_disable_toasts_description">चेतावनियों और त्रुटियों के लिए पॉपअप सूचनाएं छिपाएं</string>
 
     
-    <string name="language_choose">भाषा चुनें</string>
-    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">प्लेबैक</string>
     <string name="settings_sleep_timer">स्लीप टाइमर</string>
-    <string name="settings_sleep_timer_description">निर्धारित समय के बाद स्वचालित रूप से प्लेबैक बंद करें</string>
     <string name="settings_sleep_timer_off">बंद</string>
     <string name="settings_sleep_timer_15min">15 मिनट</string>
     <string name="settings_sleep_timer_30min">30 मिनट</string>
     <string name="settings_sleep_timer_45min">45 मिनट</string>
     <string name="settings_sleep_timer_60min">60 मिनट</string>
     <string name="settings_sleep_timer_90min">90 मिनट</string>
-    <string name="settings_sleep_timer_enable">स्लीप टाइमर सक्षम करें</string>
     <string name="settings_sleep_timer_min">1 मिनट</string>
     <string name="settings_sleep_timer_max">12 घंटे</string>
-    <string name="settings_sleep_timer_presets">त्वरित प्रीसेट</string>
     <string name="settings_sleep_timer_precision_hint">ज़ूम करने के लिए स्लाइडर को दबाए रखें</string>
-    <string name="settings_equalizer_description">ऑडियो फ़्रीक्वेंसी बैंड और प्रभाव समायोजित करें</string>
-    <string name="settings_recording_directory">रिकॉर्डिंग निर्देशिका</string>
     <string name="settings_recording_directory_default">डिफ़ॉल्ट (संगीत/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">कस्टम फ़ोल्डर चुनें...</string>
-    <string name="settings_recording_directory_clear">कस्टम फ़ोल्डर साफ़ करें</string>
-    <string name="settings_record_across_stations">स्टेशनों में रिकॉर्ड करें</string>
-    <string name="settings_record_across_stations_description">स्टेशन बदलते समय रिकॉर्डिंग जारी रखें</string>
-    <string name="settings_record_all_stations">सभी स्टेशन रिकॉर्ड करें</string>
-    <string name="settings_record_all_stations_description">नए स्टेशन की स्ट्रीम के साथ जारी रखें। अन्य फ़ॉर्मैट नई फ़ाइल में सहेजे जाते हैं।</string>
 
     
-    <string name="settings_station_management">स्टेशन प्रबंधन</string>
-    <string name="settings_import_from_file">फ़ाइल से आयात करें</string>
     <string name="settings_import_from_file_description">CSV, JSON, M3U या PLS से आयात करें</string>
-    <string name="settings_add_i2p_stations">I2P स्टेशन जोड़ें</string>
-    <string name="settings_add_i2p_stations_description">%d I2P स्टेशन उपलब्ध</string>
-    <string name="settings_add_i2p_stations_description_generic">चयनित I2P रेडियो स्टेशन जोड़ें</string>
-    <string name="settings_add_tor_stations">Tor स्टेशन जोड़ें</string>
-    <string name="settings_add_tor_stations_description">%d Tor स्टेशन उपलब्ध</string>
-    <string name="settings_add_tor_stations_description_generic">चयनित Tor रेडियो स्टेशन जोड़ें</string>
     <string name="settings_export_stations">स्टेशन निर्यात करें</string>
     <string name="settings_export_stations_description">अपने स्टेशनों को फ़ाइल में निर्यात करें</string>
 
     
-    <string name="settings_about">के बारे में</string>
-    <string name="settings_version">संस्करण 1.8</string>
-    <string name="settings_view_github">GitHub पर देखें</string>
-    <string name="settings_donate">दान करें</string>
     <string name="settings_donate_description">यदि इस ऐप ने आपकी मदद की, तो दान करने पर विचार करें</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">पता कॉपी करें</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">कस्टम प्रॉक्सी सेटिंग्स सहेजी गईं</string>
     <string name="toast_address_copied">पता क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="toast_metadata_copied">गाने की जानकारी क्लिपबोर्ड पर कॉपी की गई</string>
-    <string name="toast_using_default_directory">डिफ़ॉल्ट निर्देशिका का उपयोग किया जा रहा है</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">Play Store या F-Droid से InviZible Pro इंस्टॉल करें</string>
 
     
-    <string name="settings_recording_directory_default_label">डिफ़ॉल्ट (Music/deutsia_radio)</string>
     <string name="button_off">बंद</string>
 
     
     <string name="dialog_import_stations">स्टेशन आयात करें</string>
     <string name="no_stations_found_in_list">%s सूची में कोई स्टेशन नहीं मिला</string>
     <string name="failed_to_import_stations">%1$s स्टेशन आयात करने में विफल: %2$s</string>
-    <string name="dialog_export_stations_title">स्टेशन निर्यात करें</string>
     <string name="no_stations_in_file">फ़ाइल में कोई स्टेशन नहीं मिला</string>
     <string name="dialog_import_failed">आयात विफल</string>
     <string name="button_ok">ठीक है</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">वॉल्यूम</string>
     <string name="cd_add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="cd_stop">रोकें</string>
-    <string name="button_add">जोड़ें</string>
     <string name="failed_to_fetch_stations">सर्वर से %s स्टेशन प्राप्त करने में विफल</string>
     <string name="notification_i2p_not_connected">I2P चल नहीं रहा है - स्ट्रीम अवरुद्ध</string>
     <string name="now_playing_connecting">कनेक्ट हो रहा है…</string>
-    <string name="settings_color_classic">क्लासिक</string>
-    <string name="settings_color_classic_default">क्लासिक (डिफ़ॉल्ट)</string>
+    <string name="settings_color_classic">क्रीम</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">कस्टम</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">दोनों APIs अक्षम: ब्राउज़ टैब केवल स्थानीय लाइब्रेरी दिखाता है। आप अभी भी सहेजे गए स्टेशन चला सकते हैं और फ़ाइलों से स्टेशन आयात कर सकते हैं।</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">एकीकरण</string>
     <string name="settings_android_auto">Android Auto समर्थन</string>
     <string name="settings_android_auto_description">अपने स्टेशन Google के Android Auto ऐप को उजागर करें ताकि आप उन्हें कार हेड यूनिट से चला सकें। डिफ़ॉल्ट रूप से बंद।</string>
-    <string name="settings_android_auto_info">सक्षम होने पर, केवल गैर-प्रॉक्सी स्टेशन Android Auto में दिखाई देते हैं। प्रॉक्सी वाले स्टेशन (Tor, I2P, आदि) गोपनीयता के लिए Android Auto से डिफ़ॉल्ट रूप से छिपे रहते हैं।</string>
     <string name="android_auto_warning_title">Android Auto सक्षम करें?</string>
     <string name="android_auto_warning_message">इसे चालू करने से पहले, यहां क्या बदलता है:\n\n• आपके क्लियरनेट स्टेशन Android Auto में दिखाई देंगे।\n\n• Google की Android Auto प्रक्रिया आपके चलाते समय स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखेगी।\n\n• Tor, I2P और कस्टम-प्रॉक्सी स्टेशन डिफ़ॉल्ट रूप से छिपे रहते हैं। Android Auto सक्षम करने के बाद, आप उन्हें भी दिखाने की अनुमति दे सकते हैं: पहले सेटिंग्स आपको गोपनीयता समझौते के बारे में चेतावनी देगी।\n\n• “ऐप कैसे कनेक्ट होता है” में “%1$s” के अलावा कोई भी नियम Android Auto को बंद कर देता है, जब तक आप इसे फिर से न चुनें।\n\n• आप किसी भी समय सेटिंग्स से Android Auto को फिर से बंद कर सकते हैं।</string>
     <string name="android_auto_warning_enable">Android Auto सक्षम करें</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">सभी स्टेशन</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto में प्रॉक्सी स्टेशन दिखाएं</string>
     <string name="settings_aa_allow_proxy_stations_description">डिफ़ॉल्ट रूप से बंद। चालू होने पर, आपके Tor / I2P / कस्टम-प्रॉक्सी स्टेशन भी Android Auto में दिखाई देते हैं और अपने प्रॉक्सी के माध्यम से चलते हैं। ऑडियो स्वयं निजी है, लेकिन स्टेशन का नाम और मेटाडेटा Google की Android Auto प्रक्रिया को दिखाई देते हैं।</string>
     <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएं?</string>
     <string name="aa_allow_proxy_warning_message">इन स्टेशनों के लिए ऑडियो अभी भी आपके फ़ोन पर कॉन्फ़िगर किए गए Tor / I2P / कस्टम प्रॉक्सी के माध्यम से रूट होगा: प्लेबैक स्वयं प्रॉक्सीकृत रहता है।\n\nलेकिन Google की Android Auto प्रक्रिया स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखती है। तो जबकि *आप जो सुन रहे हैं* वह Google को नहीं भेजा जाता है, *यह तथ्य कि आप एक विशिष्ट स्टेशन सुन रहे हैं* Google को दिखाई देगा। यदि गोपनीयता अनिवार्य है, तो Android Auto का उपयोग न करें। </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">पिछला</string>
     <string name="settings_auto_reconnect">स्वतः पुनः कनेक्ट</string>
     <string name="settings_auto_reconnect_description">बाधित स्ट्रीम को पुनः प्रयास करते रहें और कनेक्शन लौटने पर फिर से शुरू करें</string>
-    <string name="settings_auto_reconnect_off">बंद</string>
-    <string name="settings_auto_reconnect_on">%1$d मिनट</string>
-    <string name="settings_reconnect_duration">इतने समय तक प्रयास करें (मिनट)</string>
-    <string name="settings_reconnect_interval">हर बार पुनः प्रयास करें (सेकंड)</string>
     <string name="settings_sleep_timer_hours_label">घंटे</string>
     <string name="settings_sleep_timer_minutes_label">मिनट</string>
     <string name="settings_sleep_timer_remaining">%1$s शेष</string>

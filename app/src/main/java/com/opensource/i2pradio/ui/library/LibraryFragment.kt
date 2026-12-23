@@ -38,13 +38,9 @@ class LibraryFragment : Fragment(), Place {
         viewLifecycleOwner.lifecycleScope.launch { shown.scrollToItem(0) }
     }
 
-    /** The first time, or anew after a login. */
-    fun libraryOpened() = model.opened()
-
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val screen = requireActivity() as MainActivity
         val states = RadioStates.get(screen)
-        model.opened()
         return ComposeView(screen).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {

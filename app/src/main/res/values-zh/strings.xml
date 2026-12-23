@@ -56,7 +56,6 @@
     <string name="genre_other">其他</string>
 
      
-    <string name="about_description">deutsia radio 是一款免费开源的多网络电台播放器，整合了来自明网、Tor（.onion）和 I2P 网络的流媒体。在具有 InviZible Pro 集成和可配置泄漏防护的 Material You 界面中享受您喜爱的电台</string>
 
     
     <string name="tab_browse">浏览</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">录制失败：%s</string>
-    <string name="recording_directory_updated">录制目录已更新</string>
 
     
     <string name="button_save">保存</string>
     <string name="button_edit">编辑</string>
     <string name="button_cancel">取消</string>
     <string name="button_import">导入</string>
-    <string name="button_export">导出</string>
-    <string name="button_open">打开</string>
     <string name="button_apply">应用</string>
     <string name="button_reset">重置</string>
     <string name="button_change">更改</string>
     <string name="button_clear">清除</string>
 
     
-    <string name="settings_appearance">外观</string>
-    <string name="settings_theme">主题</string>
-    <string name="settings_theme_description">选择浅色、深色或跟随系统</string>
-    <string name="settings_theme_system_default">系统默认</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">使用基于壁纸的动态颜色</string>
-    <string name="settings_color_scheme">配色方案</string>
-    <string name="settings_color_scheme_description">选择您喜欢的颜色</string>
     <string name="settings_color_blue">蓝色</string>
-    <string name="settings_color_blue_default">蓝色（默认）</string>
     <string name="settings_color_peach">桃色</string>
     <string name="settings_color_green">绿色</string>
     <string name="settings_color_purple">紫色</string>
     <string name="settings_color_orange">橙色</string>
     <string name="settings_language">语言</string>
-    <string name="settings_language_description">选择您偏好的语言</string>
-    <string name="settings_disable_toasts">禁用消息提示</string>
-    <string name="settings_disable_toasts_description">隐藏警告和错误的弹出通知</string>
 
     
-    <string name="language_choose">选择语言</string>
-    <string name="language_system_default">系统默认</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">播放</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
-    <string name="settings_sleep_timer_description">设定时间后自动停止播放</string>
     <string name="settings_sleep_timer_off">关闭</string>
     <string name="settings_sleep_timer_15min">15分钟</string>
     <string name="settings_sleep_timer_30min">30分钟</string>
     <string name="settings_sleep_timer_45min">45分钟</string>
     <string name="settings_sleep_timer_60min">60分钟</string>
     <string name="settings_sleep_timer_90min">90分钟</string>
-    <string name="settings_sleep_timer_enable">启用睡眠定时器</string>
     <string name="settings_sleep_timer_min">1 分钟</string>
     <string name="settings_sleep_timer_max">12 小时</string>
-    <string name="settings_sleep_timer_presets">快速预设</string>
     <string name="settings_sleep_timer_precision_hint">长按滑块以放大</string>
-    <string name="settings_equalizer_description">调整音频频段和效果</string>
-    <string name="settings_recording_directory">录制目录</string>
     <string name="settings_recording_directory_default">默认（Music/deutsia_radio）</string>
-    <string name="settings_recording_directory_choose">选择自定义文件夹...</string>
-    <string name="settings_recording_directory_clear">清除自定义文件夹</string>
-    <string name="settings_record_across_stations">跨电台录制</string>
-    <string name="settings_record_across_stations_description">切换电台时保持录制</string>
-    <string name="settings_record_all_stations">录制所有电台</string>
-    <string name="settings_record_all_stations_description">继续录制新电台的流。其他格式会保存到新文件。</string>
 
     
-    <string name="settings_station_management">电台管理</string>
-    <string name="settings_import_from_file">从文件导入</string>
     <string name="settings_import_from_file_description">从 CSV、JSON、M3U 或 PLS 导入</string>
-    <string name="settings_add_i2p_stations">添加 I2P 电台</string>
-    <string name="settings_add_i2p_stations_description">%d 个 I2P 电台可用</string>
-    <string name="settings_add_i2p_stations_description_generic">添加精选的 I2P 广播电台</string>
-    <string name="settings_add_tor_stations">添加 Tor 电台</string>
-    <string name="settings_add_tor_stations_description">%d 个 Tor 电台可用</string>
-    <string name="settings_add_tor_stations_description_generic">添加精选的 Tor 广播电台</string>
     <string name="settings_export_stations">导出电台</string>
     <string name="settings_export_stations_description">将您的电台导出到文件</string>
 
     
-    <string name="settings_about">关于</string>
-    <string name="settings_version">版本 1.8</string>
-    <string name="settings_view_github">在 GitHub 上查看</string>
-    <string name="settings_donate">捐赠</string>
     <string name="settings_donate_description">如果此应用对您有帮助，请考虑捐赠</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">复制地址</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">自定义代理设置已保存</string>
     <string name="toast_address_copied">地址已复制到剪贴板</string>
     <string name="toast_metadata_copied">歌曲信息已复制到剪贴板</string>
-    <string name="toast_using_default_directory">使用默认目录</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">从 Play Store 或 F-Droid 安装 InviZible Pro</string>
 
     
-    <string name="settings_recording_directory_default_label">默认 (Music/deutsia_radio)</string>
     <string name="button_off">关闭</string>
 
     
     <string name="dialog_import_stations">导入电台</string>
     <string name="no_stations_found_in_list">在 %s 列表中未找到电台</string>
     <string name="failed_to_import_stations">导入 %1$s 电台失败：%2$s</string>
-    <string name="dialog_export_stations_title">导出电台</string>
     <string name="no_stations_in_file">文件中未找到电台</string>
     <string name="dialog_import_failed">导入失败</string>
     <string name="button_ok">确定</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">音量</string>
     <string name="cd_add_to_library">添加到媒体库</string>
     <string name="cd_stop">停止</string>
-    <string name="button_add">添加</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
     <string name="notification_i2p_not_connected">I2P 未运行 - 流已被阻止</string>
     <string name="now_playing_connecting">正在连接…</string>
-    <string name="settings_color_classic">经典</string>
-    <string name="settings_color_classic_default">经典（默认）</string>
+    <string name="settings_color_classic">奶油色</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">自定义</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">两个 API 均已禁用：浏览标签页仅显示本地库。您仍可以播放已保存的电台并从文件导入电台。</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">集成</string>
     <string name="settings_android_auto">Android Auto 支持</string>
     <string name="settings_android_auto_description">将您的电台公开给 Google 的 Android Auto 应用，以便您可以在汽车主机上播放。默认关闭。</string>
-    <string name="settings_android_auto_info">启用后，仅非代理电台会出现在 Android Auto 中。为保护隐私，代理电台（Tor、I2P 等）默认不会在 Android Auto 中显示。</string>
     <string name="android_auto_warning_title">启用 Android Auto？</string>
     <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 在“应用的连接方式”中选择“%1$s”以外的任何规则，都会关闭 Android Auto，直到您重新选择该规则。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
     <string name="android_auto_warning_enable">启用 Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">所有电台</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">在 Android Auto 中显示代理电台</string>
     <string name="settings_aa_allow_proxy_stations_description">默认关闭。开启后，您的 Tor / I2P / 自定义代理电台也会显示在 Android Auto 中，并通过其代理播放。音频本身是私密的，但电台名称和元数据对 Google 的 Android Auto 进程可见。</string>
     <string name="aa_allow_proxy_warning_title">在 Android Auto 中显示代理电台？</string>
     <string name="aa_allow_proxy_warning_message">这些电台的音频仍将通过您手机上配置的 Tor / I2P / 自定义代理路由：播放本身保持代理状态。\n\n但 Google 的 Android Auto 进程会看到电台名称、当前曲目和封面图片。因此，虽然*您所听到的内容*不会发送给 Google，但*您正在收听特定电台这一事实*将对 Google 可见。如果隐私是必须的，请勿使用 Android Auto。 </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">上一个</string>
     <string name="settings_auto_reconnect">自动重新连接</string>
     <string name="settings_auto_reconnect_description">持续尝试重连中断的音频流，并在连接恢复时继续播放</string>
-    <string name="settings_auto_reconnect_off">关闭</string>
-    <string name="settings_auto_reconnect_on">%1$d 分钟</string>
-    <string name="settings_reconnect_duration">持续尝试时长（分钟）</string>
-    <string name="settings_reconnect_interval">重试间隔（秒）</string>
     <string name="settings_sleep_timer_hours_label">小时</string>
     <string name="settings_sleep_timer_minutes_label">分钟</string>
     <string name="settings_sleep_timer_remaining">剩余 %1$s</string>

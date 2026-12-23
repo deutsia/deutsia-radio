@@ -56,7 +56,6 @@
     <string name="genre_other">Sonstige</string>
 
      
-    <string name="about_description">deutsia radio ist ein kostenloser Open-Source-Multinetwork-Radioplayer, der Streams aus dem Clearnet, Tor (.onion) und I2P-Netzwerken zusammenführt. Genießen Sie Ihre Lieblingssender in einer Material You-Oberfläche mit InviZible Pro-Integration und konfigurierbarer Leak-Prävention</string>
 
     
     <string name="tab_browse">Entdecken</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">Aufnahme fehlgeschlagen: %s</string>
-    <string name="recording_directory_updated">Aufnahmeverzeichnis aktualisiert</string>
 
     
     <string name="button_save">Speichern</string>
     <string name="button_edit">Bearbeiten</string>
     <string name="button_cancel">Abbrechen</string>
     <string name="button_import">Importieren</string>
-    <string name="button_export">Exportieren</string>
-    <string name="button_open">Öffnen</string>
     <string name="button_apply">Anwenden</string>
     <string name="button_reset">Zurücksetzen</string>
     <string name="button_change">Ändern</string>
     <string name="button_clear">Löschen</string>
 
     
-    <string name="settings_appearance">Darstellung</string>
-    <string name="settings_theme">Design</string>
-    <string name="settings_theme_description">Wählen Sie hell, dunkel oder System</string>
-    <string name="settings_theme_system_default">Systemstandard</string>
     <string name="settings_theme_light">Light</string>
     <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Dynamische Farben basierend auf Hintergrundbild verwenden</string>
-    <string name="settings_color_scheme">Farbschema</string>
-    <string name="settings_color_scheme_description">Wählen Sie Ihre bevorzugte Farbe</string>
     <string name="settings_color_blue">Blau</string>
-    <string name="settings_color_blue_default">Blau (Standard)</string>
     <string name="settings_color_peach">Pfirsich</string>
     <string name="settings_color_green">Grün</string>
     <string name="settings_color_purple">Lila</string>
     <string name="settings_color_orange">Orange</string>
     <string name="settings_language">Sprache</string>
-    <string name="settings_language_description">Wählen Sie Ihre bevorzugte Sprache</string>
-    <string name="settings_disable_toasts">Toast-Benachrichtigungen deaktivieren</string>
-    <string name="settings_disable_toasts_description">Popup-Benachrichtigungen für Warnungen und Fehler ausblenden</string>
 
     
-    <string name="language_choose">Sprache wählen</string>
-    <string name="language_system_default">Systemstandard</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_sleep_timer">Sleep-Timer</string>
-    <string name="settings_sleep_timer_description">Wiedergabe nach eingestellter Zeit automatisch stoppen</string>
     <string name="settings_sleep_timer_off">Aus</string>
     <string name="settings_sleep_timer_15min">15 Minuten</string>
     <string name="settings_sleep_timer_30min">30 Minuten</string>
     <string name="settings_sleep_timer_45min">45 Minuten</string>
     <string name="settings_sleep_timer_60min">60 Minuten</string>
     <string name="settings_sleep_timer_90min">90 Minuten</string>
-    <string name="settings_sleep_timer_enable">Sleep-Timer aktivieren</string>
     <string name="settings_sleep_timer_min">1 Min.</string>
     <string name="settings_sleep_timer_max">12 Stunden</string>
-    <string name="settings_sleep_timer_presets">Schnellauswahl</string>
     <string name="settings_sleep_timer_precision_hint">Schieberegler halten zum Zoomen</string>
-    <string name="settings_equalizer_description">Audiofrequenzbänder und Effekte anpassen</string>
-    <string name="settings_recording_directory">Aufnahmeverzeichnis</string>
     <string name="settings_recording_directory_default">Standard (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Benutzerdefinierten Ordner wählen...</string>
-    <string name="settings_recording_directory_clear">Benutzerdefinierten Ordner löschen</string>
-    <string name="settings_record_across_stations">Über Sender hinweg aufnehmen</string>
-    <string name="settings_record_across_stations_description">Aufnahme beim Senderwechsel fortsetzen</string>
-    <string name="settings_record_all_stations">Alle Sender aufnehmen</string>
-    <string name="settings_record_all_stations_description">Mit dem Stream des neuen Senders fortfahren. Andere Formate erhalten eine neue Datei.</string>
 
     
-    <string name="settings_station_management">Senderverwaltung</string>
-    <string name="settings_import_from_file">Aus Datei importieren</string>
     <string name="settings_import_from_file_description">Aus CSV, JSON, M3U oder PLS importieren</string>
-    <string name="settings_add_i2p_stations">I2P-Sender hinzufügen</string>
-    <string name="settings_add_i2p_stations_description">%d I2P-Sender verfügbar</string>
-    <string name="settings_add_i2p_stations_description_generic">Ausgewählte I2P-Radiosender hinzufügen</string>
-    <string name="settings_add_tor_stations">Tor-Sender hinzufügen</string>
-    <string name="settings_add_tor_stations_description">%d Tor-Sender verfügbar</string>
-    <string name="settings_add_tor_stations_description_generic">Ausgewählte Tor-Radiosender hinzufügen</string>
     <string name="settings_export_stations">Sender exportieren</string>
     <string name="settings_export_stations_description">Ihre Sender in eine Datei exportieren</string>
 
     
-    <string name="settings_about">Über</string>
-    <string name="settings_version">Version 1.8</string>
-    <string name="settings_view_github">Auf GitHub ansehen</string>
-    <string name="settings_donate">Spenden</string>
     <string name="settings_donate_description">Wenn Ihnen diese App geholfen hat, ziehen Sie eine Spende in Betracht</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Adresse kopieren</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">Benutzerdefinierte Proxy-Einstellungen gespeichert</string>
     <string name="toast_address_copied">Adresse in Zwischenablage kopiert</string>
     <string name="toast_metadata_copied">Songinfo in Zwischenablage kopiert</string>
-    <string name="toast_using_default_directory">Standardverzeichnis wird verwendet</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">InviZible Pro aus Play Store oder F-Droid installieren</string>
 
     
-    <string name="settings_recording_directory_default_label">Standard (Music/deutsia_radio)</string>
     <string name="button_off">Aus</string>
 
     
     <string name="dialog_import_stations">Sender importieren</string>
     <string name="no_stations_found_in_list">Keine Sender in %s-Liste gefunden</string>
     <string name="failed_to_import_stations">Import von %1$s-Sendern fehlgeschlagen: %2$s</string>
-    <string name="dialog_export_stations_title">Sender exportieren</string>
     <string name="no_stations_in_file">Keine Sender in der Datei gefunden</string>
     <string name="dialog_import_failed">Import fehlgeschlagen</string>
     <string name="button_ok">OK</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">Lautstärke</string>
     <string name="cd_add_to_library">Zur Bibliothek hinzufügen</string>
     <string name="cd_stop">Stopp</string>
-    <string name="button_add">Hinzufügen</string>
     <string name="failed_to_fetch_stations">Fehler beim Abrufen von %s-Sendern vom Server</string>
     <string name="notification_i2p_not_connected">I2P läuft nicht - Stream blockiert</string>
     <string name="now_playing_connecting">Verbinde…</string>
-    <string name="settings_color_classic">Klassisch</string>
-    <string name="settings_color_classic_default">Klassisch (Standard)</string>
+    <string name="settings_color_classic">Creme</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Benutzerdefiniert</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">Beide APIs deaktiviert: Der Durchsuchen-Tab zeigt nur die lokale Bibliothek. Sie können weiterhin gespeicherte Sender abspielen und Sender aus Dateien importieren.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Integrationen</string>
     <string name="settings_android_auto">Android Auto-Unterstützung</string>
     <string name="settings_android_auto_description">Geben Sie Ihre Sender für Googles Android Auto-App frei, damit Sie sie über das Autoradio wiedergeben können. Standardmäßig deaktiviert.</string>
-    <string name="settings_android_auto_info">Wenn aktiviert, werden in Android Auto nur nicht-proxied Sender angezeigt. Sender, die über einen Proxy (Tor, I2P usw.) laufen, werden aus Datenschutzgründen standardmäßig in Android Auto ausgeblendet.</string>
     <string name="android_auto_warning_title">Android Auto aktivieren?</string>
     <string name="android_auto_warning_message">Bevor Sie dies aktivieren, hier was sich ändert:\n\n• Ihre Clearnet-Sender werden in Android Auto angezeigt.\n\n• Googles Android Auto-Prozess sieht während der Wiedergabe den Sendernamen, den aktuellen Titel und das Cover.\n\n• Tor-, I2P- und benutzerdefinierte Proxy-Sender bleiben standardmäßig ausgeblendet. Nach der Aktivierung von Android Auto können Sie wählen, ob diese ebenfalls angezeigt werden sollen: Die Einstellungen warnen Sie zuvor über den Datenschutz-Kompromiss.\n\n• Jede Regel unter „Wie die App sich verbindet“ außer „%1$s“ schaltet Android Auto aus, bis Sie diese wieder wählen.\n\n• Sie können Android Auto jederzeit wieder über die Einstellungen deaktivieren.</string>
     <string name="android_auto_warning_enable">Android Auto aktivieren</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">Alle Sender</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Proxy-Sender in Android Auto anzeigen</string>
     <string name="settings_aa_allow_proxy_stations_description">Standardmäßig deaktiviert. Wenn aktiviert, werden Ihre Tor- / I2P- / benutzerdefinierten Proxy-Sender ebenfalls in Android Auto angezeigt und über ihren Proxy wiedergegeben. Der Audiostream selbst bleibt privat, aber der Sendername und die Metadaten sind für Googles Android Auto-Prozess sichtbar.</string>
     <string name="aa_allow_proxy_warning_title">Proxy-Sender in Android Auto anzeigen?</string>
     <string name="aa_allow_proxy_warning_message">Das Audio dieser Sender wird weiterhin über den konfigurierten Tor- / I2P- / benutzerdefinierten Proxy auf Ihrem Telefon geleitet: Die Wiedergabe selbst bleibt proxied.\n\nAber Googles Android Auto-Prozess sieht den Sendernamen, den aktuellen Titel und das Cover. Während also *das, was Sie hören*, nicht an Google gesendet wird, ist *die Tatsache, dass Sie einen bestimmten Sender hören*, für Google sichtbar. Wenn Datenschutz ein Muss ist, verwenden Sie Android Auto nicht. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">Zurück</string>
     <string name="settings_auto_reconnect">Automatisch neu verbinden</string>
     <string name="settings_auto_reconnect_description">Einen unterbrochenen Stream weiter versuchen und fortsetzen, wenn die Verbindung zurückkehrt</string>
-    <string name="settings_auto_reconnect_off">Aus</string>
-    <string name="settings_auto_reconnect_on">%1$d Min.</string>
-    <string name="settings_reconnect_duration">Weiter versuchen für (Minuten)</string>
-    <string name="settings_reconnect_interval">Erneut versuchen alle (Sekunden)</string>
     <string name="settings_sleep_timer_hours_label">Stunden</string>
     <string name="settings_sleep_timer_minutes_label">Minuten</string>
     <string name="settings_sleep_timer_remaining">%1$s verbleibend</string>

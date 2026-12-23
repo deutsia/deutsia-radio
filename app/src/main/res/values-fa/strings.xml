@@ -56,7 +56,6 @@
     <string name="genre_other">دیگر</string>
 
      
-    <string name="about_description">deutsia radio یک پخش‌کننده رادیوی چند شبکه‌ای رایگان و متن‌باز است که جریان‌ها از شبکه‌های clearnet، Tor (.onion) و I2P را گرد هم می‌آورد. از ایستگاه‌های مورد علاقه خود در رابط Material You با یکپارچگی InviZible Pro و جلوگیری از نشت قابل پیکربندی لذت ببرید</string>
 
     
     <string name="tab_browse">مرور</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">ضبط ناموفق بود: %s</string>
-    <string name="recording_directory_updated">پوشه ضبط به‌روزرسانی شد</string>
 
     
     <string name="button_save">ذخیره</string>
     <string name="button_edit">ویرایش</string>
     <string name="button_cancel">لغو</string>
     <string name="button_import">وارد کردن</string>
-    <string name="button_export">خروجی گرفتن</string>
-    <string name="button_open">باز کردن</string>
     <string name="button_apply">اعمال</string>
     <string name="button_reset">بازنشانی</string>
     <string name="button_change">تغییر</string>
     <string name="button_clear">پاک کردن</string>
 
     
-    <string name="settings_appearance">ظاهر</string>
-    <string name="settings_theme">پوسته</string>
-    <string name="settings_theme_description">روشن، تیره یا سیستم را انتخاب کنید</string>
-    <string name="settings_theme_system_default">پیش‌فرض سیستم</string>
     <string name="settings_theme_light">روشن</string>
     <string name="settings_theme_dark">تیره</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">استفاده از رنگ‌های پویا مبتنی بر تصویر زمینه</string>
-    <string name="settings_color_scheme">طرح رنگی</string>
-    <string name="settings_color_scheme_description">رنگ مورد نظر خود را انتخاب کنید</string>
     <string name="settings_color_blue">آبی</string>
-    <string name="settings_color_blue_default">آبی (پیش‌فرض)</string>
     <string name="settings_color_peach">هلویی</string>
     <string name="settings_color_green">سبز</string>
     <string name="settings_color_purple">بنفش</string>
     <string name="settings_color_orange">نارنجی</string>
     <string name="settings_language">زبان</string>
-    <string name="settings_language_description">زبان مورد نظر خود را انتخاب کنید</string>
-    <string name="settings_disable_toasts">غیرفعال کردن پیام‌های تست</string>
-    <string name="settings_disable_toasts_description">مخفی کردن اعلان‌های بازشو برای هشدارها و خطاها</string>
 
     
-    <string name="language_choose">انتخاب زبان</string>
-    <string name="language_system_default">پیش‌فرض سیستم</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">پخش</string>
     <string name="settings_sleep_timer">تایمر خواب</string>
-    <string name="settings_sleep_timer_description">توقف خودکار پخش پس از زمان تنظیم شده</string>
     <string name="settings_sleep_timer_off">خاموش</string>
     <string name="settings_sleep_timer_15min">۱۵ دقیقه</string>
     <string name="settings_sleep_timer_30min">۳۰ دقیقه</string>
     <string name="settings_sleep_timer_45min">۴۵ دقیقه</string>
     <string name="settings_sleep_timer_60min">۶۰ دقیقه</string>
     <string name="settings_sleep_timer_90min">۹۰ دقیقه</string>
-    <string name="settings_sleep_timer_enable">فعال کردن تایمر خواب</string>
     <string name="settings_sleep_timer_min">۱ دقیقه</string>
     <string name="settings_sleep_timer_max">۱۲ ساعت</string>
-    <string name="settings_sleep_timer_presets">تنظیمات سریع</string>
     <string name="settings_sleep_timer_precision_hint">نوار لغزنده را نگه دارید تا بزرگنمایی شود</string>
-    <string name="settings_equalizer_description">تنظیم باندهای فرکانس صدا و جلوه‌ها</string>
-    <string name="settings_recording_directory">پوشه ضبط</string>
     <string name="settings_recording_directory_default">پیش‌فرض (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">انتخاب پوشه سفارشی...</string>
-    <string name="settings_recording_directory_clear">پاک کردن پوشه سفارشی</string>
-    <string name="settings_record_across_stations">ضبط در بین ایستگاه‌ها</string>
-    <string name="settings_record_across_stations_description">ادامه ضبط هنگام تغییر ایستگاه</string>
-    <string name="settings_record_all_stations">ضبط همه ایستگاه‌ها</string>
-    <string name="settings_record_all_stations_description">ادامه با جریان ایستگاه جدید. قالب‌های دیگر در فایل جدیدی ذخیره می‌شوند.</string>
 
     
-    <string name="settings_station_management">مدیریت ایستگاه</string>
-    <string name="settings_import_from_file">وارد کردن از فایل</string>
     <string name="settings_import_from_file_description">وارد کردن از CSV، JSON، M3U یا PLS</string>
-    <string name="settings_add_i2p_stations">افزودن ایستگاه‌های I2P</string>
-    <string name="settings_add_i2p_stations_description">%d ایستگاه I2P موجود</string>
-    <string name="settings_add_i2p_stations_description_generic">افزودن ایستگاه‌های رادیویی I2P منتخب</string>
-    <string name="settings_add_tor_stations">افزودن ایستگاه‌های Tor</string>
-    <string name="settings_add_tor_stations_description">%d ایستگاه Tor موجود</string>
-    <string name="settings_add_tor_stations_description_generic">افزودن ایستگاه‌های رادیویی Tor منتخب</string>
     <string name="settings_export_stations">خروجی ایستگاه‌ها</string>
     <string name="settings_export_stations_description">خروجی گرفتن ایستگاه‌های خود به فایل</string>
 
     
-    <string name="settings_about">درباره</string>
-    <string name="settings_version">نسخه 1.8</string>
-    <string name="settings_view_github">مشاهده در GitHub</string>
-    <string name="settings_donate">کمک مالی</string>
     <string name="settings_donate_description">اگر این برنامه به شما کمک کرد، کمک مالی را در نظر بگیرید</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">کپی آدرس</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">تنظیمات پروکسی سفارشی ذخیره شد</string>
     <string name="toast_address_copied">آدرس به کلیپ‌بورد کپی شد</string>
     <string name="toast_metadata_copied">اطلاعات آهنگ در کلیپ‌بورد کپی شد</string>
-    <string name="toast_using_default_directory">در حال استفاده از پوشه پیش‌فرض</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">InviZible Pro را از Play Store یا F-Droid نصب کنید</string>
 
     
-    <string name="settings_recording_directory_default_label">پیش‌فرض (Music/deutsia_radio)</string>
     <string name="button_off">خاموش</string>
 
     
     <string name="dialog_import_stations">وارد کردن ایستگاه‌ها</string>
     <string name="no_stations_found_in_list">هیچ ایستگاهی در فهرست %s یافت نشد</string>
     <string name="failed_to_import_stations">وارد کردن ایستگاه‌های %1$s ناموفق بود: %2$s</string>
-    <string name="dialog_export_stations_title">صادر کردن ایستگاه‌ها</string>
     <string name="no_stations_in_file">هیچ ایستگاهی در فایل یافت نشد</string>
     <string name="dialog_import_failed">وارد کردن ناموفق</string>
     <string name="button_ok">باشه</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">صدا</string>
     <string name="cd_add_to_library">افزودن به کتابخانه</string>
     <string name="cd_stop">توقف</string>
-    <string name="button_add">افزودن</string>
     <string name="failed_to_fetch_stations">دریافت ایستگاه‌های %s از سرور ناموفق بود</string>
     <string name="notification_i2p_not_connected">I2P در حال اجرا نیست - پخش مسدود شد</string>
     <string name="now_playing_connecting">در حال اتصال…</string>
-    <string name="settings_color_classic">کلاسیک</string>
-    <string name="settings_color_classic_default">کلاسیک (پیش‌فرض)</string>
+    <string name="settings_color_classic">کرم</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">سفارشی</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">هر دو API غیرفعال: زبانه مرور فقط کتابخانه محلی را نشان می‌دهد. می‌توانید همچنان ایستگاه‌های ذخیره شده را پخش کنید و ایستگاه‌ها را از فایل‌ها وارد کنید.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">یکپارچه‌سازی‌ها</string>
     <string name="settings_android_auto">پشتیبانی از Android Auto</string>
     <string name="settings_android_auto_description">ایستگاه‌های خود را در معرض برنامه Android Auto گوگل قرار دهید تا بتوانید آن‌ها را از سیستم‌صوتی خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
-    <string name="settings_android_auto_info">وقتی فعال باشد، فقط ایستگاه‌های بدون پراکسی در Android Auto نمایش داده می‌شوند. ایستگاه‌هایی که از پراکسی استفاده می‌کنند (Tor، I2P و غیره) به طور پیش‌فرض برای حفظ حریم خصوصی از Android Auto پنهان هستند.</string>
     <string name="android_auto_warning_title">Android Auto فعال شود؟</string>
     <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های کلیرنت شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پراکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن درباره معامله حریم خصوصی به شما هشدار می‌دهد.\n\n• هر قاعده‌ای در «برنامه چگونه وصل می‌شود» به‌جز «%1$s» Android Auto را خاموش می‌کند تا دوباره همان را انتخاب کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
     <string name="android_auto_warning_enable">فعال کردن Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">همه ایستگاه‌ها</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">نمایش ایستگاه‌های پراکسی در Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">به طور پیش‌فرض خاموش. وقتی روشن باشد، ایستگاه‌های Tor / I2P / پراکسی سفارشی شما نیز در Android Auto ظاهر می‌شوند و از طریق پراکسی خود پخش می‌شوند. خود صدا خصوصی است، اما نام ایستگاه و فراداده‌ها برای فرآیند Android Auto گوگل قابل مشاهده است.</string>
     <string name="aa_allow_proxy_warning_title">ایستگاه‌های پراکسی در Android Auto نمایش داده شوند؟</string>
     <string name="aa_allow_proxy_warning_message">صدای این ایستگاه‌ها همچنان از طریق پراکسی Tor / I2P / سفارشی پیکربندی‌شده روی تلفن شما مسیریابی می‌شود: خود پخش پراکسی‌شده باقی می‌ماند.\n\nاما فرآیند Android Auto گوگل نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند. بنابراین درحالی‌که *آنچه می‌شنوید* به گوگل ارسال نمی‌شود، *این واقعیت که به یک ایستگاه خاص گوش می‌دهید* برای گوگل قابل مشاهده خواهد بود. اگر حریم خصوصی ضروری است، از Android Auto استفاده نکنید. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">قبلی</string>
     <string name="settings_auto_reconnect">اتصال مجدد خودکار</string>
     <string name="settings_auto_reconnect_description">تلاش مجدد برای پخش قطع‌شده و ازسرگیری هنگام بازگشت اتصال</string>
-    <string name="settings_auto_reconnect_off">خاموش</string>
-    <string name="settings_auto_reconnect_on">%1$d دقیقه</string>
-    <string name="settings_reconnect_duration">ادامه تلاش به مدت (دقیقه)</string>
-    <string name="settings_reconnect_interval">تلاش مجدد هر (ثانیه)</string>
     <string name="settings_sleep_timer_hours_label">ساعت</string>
     <string name="settings_sleep_timer_minutes_label">دقیقه</string>
     <string name="settings_sleep_timer_remaining">%1$s باقی‌مانده</string>

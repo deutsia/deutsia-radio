@@ -56,7 +56,6 @@
     <string name="genre_other">أخرى</string>
 
      
-    <string name="about_description">deutsia radio هو مشغل راديو متعدد الشبكات مجاني ومفتوح المصدر يجمع البث من شبكات clearnet و Tor (.onion) و I2P. استمتع بمحطاتك المفضلة في واجهة Material You مع تكامل InviZible Pro ومنع التسرب القابل للتكوين</string>
 
     
     <string name="tab_browse">تصفح</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">فشل التسجيل: %s</string>
-    <string name="recording_directory_updated">تم تحديث دليل التسجيل</string>
 
     
     <string name="button_save">حفظ</string>
     <string name="button_edit">تعديل</string>
     <string name="button_cancel">إلغاء</string>
     <string name="button_import">استيراد</string>
-    <string name="button_export">تصدير</string>
-    <string name="button_open">فتح</string>
     <string name="button_apply">تطبيق</string>
     <string name="button_reset">إعادة تعيين</string>
     <string name="button_change">تغيير</string>
     <string name="button_clear">مسح</string>
 
     
-    <string name="settings_appearance">المظهر</string>
-    <string name="settings_theme">السمة</string>
-    <string name="settings_theme_description">اختر فاتح أو داكن أو النظام</string>
-    <string name="settings_theme_system_default">افتراضي النظام</string>
     <string name="settings_theme_light">فاتح</string>
     <string name="settings_theme_dark">داكن</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">استخدم الألوان الديناميكية المستندة إلى الخلفية</string>
-    <string name="settings_color_scheme">نظام الألوان</string>
-    <string name="settings_color_scheme_description">اختر اللون المفضل لديك</string>
     <string name="settings_color_blue">أزرق</string>
-    <string name="settings_color_blue_default">أزرق (افتراضي)</string>
     <string name="settings_color_peach">خوخي</string>
     <string name="settings_color_green">أخضر</string>
     <string name="settings_color_purple">بنفسجي</string>
     <string name="settings_color_orange">برتقالي</string>
     <string name="settings_language">اللغة</string>
-    <string name="settings_language_description">اختر لغتك المفضلة</string>
-    <string name="settings_disable_toasts">تعطيل رسائل التنبيه</string>
-    <string name="settings_disable_toasts_description">إخفاء الإشعارات المنبثقة للتحذيرات والأخطاء</string>
 
     
-    <string name="language_choose">اختيار اللغة</string>
-    <string name="language_system_default">افتراضي النظام</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">التشغيل</string>
     <string name="settings_sleep_timer">مؤقت النوم</string>
-    <string name="settings_sleep_timer_description">إيقاف التشغيل تلقائياً بعد الوقت المحدد</string>
     <string name="settings_sleep_timer_off">إيقاف</string>
     <string name="settings_sleep_timer_15min">15 دقيقة</string>
     <string name="settings_sleep_timer_30min">30 دقيقة</string>
     <string name="settings_sleep_timer_45min">45 دقيقة</string>
     <string name="settings_sleep_timer_60min">60 دقيقة</string>
     <string name="settings_sleep_timer_90min">90 دقيقة</string>
-    <string name="settings_sleep_timer_enable">تفعيل مؤقت النوم</string>
     <string name="settings_sleep_timer_min">1 دقيقة</string>
     <string name="settings_sleep_timer_max">12 ساعة</string>
-    <string name="settings_sleep_timer_presets">إعدادات سريعة</string>
     <string name="settings_sleep_timer_precision_hint">اضغط مطولاً على شريط التمرير للتكبير</string>
-    <string name="settings_equalizer_description">ضبط نطاقات تردد الصوت والتأثيرات</string>
-    <string name="settings_recording_directory">دليل التسجيل</string>
     <string name="settings_recording_directory_default">افتراضي (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">اختر مجلد مخصص...</string>
-    <string name="settings_recording_directory_clear">مسح المجلد المخصص</string>
-    <string name="settings_record_across_stations">التسجيل عبر المحطات</string>
-    <string name="settings_record_across_stations_description">الاستمرار في التسجيل عند تبديل المحطات</string>
-    <string name="settings_record_all_stations">تسجيل جميع المحطات</string>
-    <string name="settings_record_all_stations_description">المتابعة مع بث المحطة الجديدة. تُحفظ الصيغ الأخرى في ملف جديد.</string>
 
     
-    <string name="settings_station_management">إدارة المحطات</string>
-    <string name="settings_import_from_file">استيراد من ملف</string>
     <string name="settings_import_from_file_description">الاستيراد من CSV أو JSON أو M3U أو PLS</string>
-    <string name="settings_add_i2p_stations">إضافة محطات I2P</string>
-    <string name="settings_add_i2p_stations_description">%d محطة I2P متاحة</string>
-    <string name="settings_add_i2p_stations_description_generic">إضافة محطات راديو I2P منتقاة</string>
-    <string name="settings_add_tor_stations">إضافة محطات Tor</string>
-    <string name="settings_add_tor_stations_description">%d محطة Tor متاحة</string>
-    <string name="settings_add_tor_stations_description_generic">إضافة محطات راديو Tor منتقاة</string>
     <string name="settings_export_stations">تصدير المحطات</string>
     <string name="settings_export_stations_description">تصدير محطاتك إلى ملف</string>
 
     
-    <string name="settings_about">حول</string>
-    <string name="settings_version">الإصدار 1.8</string>
-    <string name="settings_view_github">عرض على GitHub</string>
-    <string name="settings_donate">تبرع</string>
     <string name="settings_donate_description">إذا ساعدك هذا التطبيق، فكر في التبرع</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">نسخ العنوان</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">تم حفظ إعدادات الوكيل المخصص</string>
     <string name="toast_address_copied">تم نسخ العنوان إلى الحافظة</string>
     <string name="toast_metadata_copied">تم نسخ معلومات الأغنية إلى الحافظة</string>
-    <string name="toast_using_default_directory">استخدام الدليل الافتراضي</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">قم بتثبيت InviZible Pro من Play Store أو F-Droid</string>
 
     
-    <string name="settings_recording_directory_default_label">افتراضي (Music/deutsia_radio)</string>
     <string name="button_off">إيقاف</string>
 
     
     <string name="dialog_import_stations">استيراد المحطات</string>
     <string name="no_stations_found_in_list">لم يتم العثور على محطات في قائمة %s</string>
     <string name="failed_to_import_stations">فشل استيراد محطات %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">تصدير المحطات</string>
     <string name="no_stations_in_file">لم يتم العثور على محطات في الملف</string>
     <string name="dialog_import_failed">فشل الاستيراد</string>
     <string name="button_ok">حسنًا</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">مستوى الصوت</string>
     <string name="cd_add_to_library">إضافة للمكتبة</string>
     <string name="cd_stop">إيقاف</string>
-    <string name="button_add">إضافة</string>
     <string name="failed_to_fetch_stations">فشل في جلب محطات %s من الخادم</string>
     <string name="notification_i2p_not_connected">I2P غير قيد التشغيل - البث محظور</string>
     <string name="now_playing_connecting">جارٍ الاتصال…</string>
-    <string name="settings_color_classic">كلاسيكي</string>
-    <string name="settings_color_classic_default">كلاسيكي (افتراضي)</string>
+    <string name="settings_color_classic">كريمي</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">مخصص</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">كلتا الواجهتين معطلتان: يعرض تبويب التصفح المكتبة المحلية فقط. يمكنك الاستمرار في تشغيل المحطات المحفوظة واستيراد محطات من الملفات.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">عمليات الدمج</string>
     <string name="settings_android_auto">دعم Android Auto</string>
     <string name="settings_android_auto_description">اكشف محطاتك لتطبيق Android Auto من Google حتى تتمكن من تشغيلها من وحدة رأس السيارة. معطّل افتراضيًا.</string>
-    <string name="settings_android_auto_info">عند التفعيل، تظهر فقط المحطات غير المعتمدة على وكيل في Android Auto. المحطات التي تستخدم وكيلًا (Tor، I2P، إلخ) مخفية افتراضيًا من Android Auto للحفاظ على الخصوصية.</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
     <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• أي قاعدة ضمن «كيف يتصل التطبيق» غير «%1$s» توقف Android Auto حتى تختار هذه القاعدة مجددًا.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">جميع المحطات</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">إظهار محطات الوكيل في Android Auto</string>
     <string name="settings_aa_allow_proxy_stations_description">معطّل افتراضيًا. عند التفعيل، ستظهر أيضًا محطات Tor / I2P / الوكيل المخصص في Android Auto وتُشغَّل عبر وكيلها. الصوت نفسه خاص، ولكن اسم المحطة والبيانات الوصفية مرئية لعملية Android Auto من Google.</string>
     <string name="aa_allow_proxy_warning_title">إظهار محطات الوكيل في Android Auto؟</string>
     <string name="aa_allow_proxy_warning_message">سيظل صوت هذه المحطات يمر عبر وكيل Tor / I2P / المخصص المكوَّن على هاتفك: يبقى التشغيل نفسه عبر الوكيل.\n\nولكن عملية Android Auto من Google ترى اسم المحطة والمقطع الحالي والغلاف. فبينما *ما تستمع إليه* لا يُرسل إلى Google، فإن *حقيقة استماعك إلى محطة معينة* ستكون مرئية لـ Google. إذا كانت الخصوصية ضرورية، فلا تستخدم Android Auto. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">السابق</string>
     <string name="settings_auto_reconnect">إعادة الاتصال تلقائياً</string>
     <string name="settings_auto_reconnect_description">متابعة محاولة إعادة الاتصال بالبث المنقطع والاستئناف عند عودة الاتصال</string>
-    <string name="settings_auto_reconnect_off">إيقاف</string>
-    <string name="settings_auto_reconnect_on">%1$d دقيقة</string>
-    <string name="settings_reconnect_duration">متابعة المحاولة لمدة (دقائق)</string>
-    <string name="settings_reconnect_interval">إعادة المحاولة كل (ثوانٍ)</string>
     <string name="settings_sleep_timer_hours_label">ساعات</string>
     <string name="settings_sleep_timer_minutes_label">دقائق</string>
     <string name="settings_sleep_timer_remaining">متبقٍ %1$s</string>

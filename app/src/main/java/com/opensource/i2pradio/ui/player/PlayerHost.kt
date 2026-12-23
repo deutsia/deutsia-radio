@@ -8,6 +8,8 @@ import android.net.Uri
 import android.os.Build
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -17,9 +19,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
@@ -39,15 +43,22 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
 import com.opensource.i2pradio.playback.TrackPictures
 import com.opensource.i2pradio.recording.RecordingStorage
+import com.opensource.i2pradio.recording.ScheduleState
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.LogoColors
+import com.opensource.i2pradio.ui.parts.SecondaryButton
+import com.opensource.i2pradio.ui.parts.SectionTitle
 import com.opensource.i2pradio.ui.parts.SongArt
 import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.aboutStation
+import com.opensource.i2pradio.ui.schedule.ScheduleLine
+import com.opensource.i2pradio.ui.schedule.ScheduleModel
+import com.opensource.i2pradio.ui.schedule.ScheduleShell
+import com.opensource.i2pradio.ui.schedule.WeekChart
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RadioStates
@@ -61,6 +72,7 @@ import com.opensource.i2pradio.ui.state.playerUi
 import com.opensource.i2pradio.ui.state.torWish
 import com.opensource.i2pradio.ui.state.waitsForTor
 import com.opensource.i2pradio.ui.theme.StationColor
+import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.util.queueAround
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +83,8 @@ import kotlinx.coroutines.withContext
 enum class PlayerSheet { SLEEP, SOUND, RECORD }
 
 /** What the player needs from the screen that it lies on. */
-interface PlayerShell {
+interface PlayerShell : ScheduleShell {
+    val schedules: ScheduleModel
     val radio: RadioService?
     fun closePlayer()
     /** The user plays or stops something, so nothing else may start by itself any more. */
@@ -396,7 +409,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                     if (was.value && !running) sheet = null
                     was.value = running
                 }
-                if (running || !was.value) SleepSheet(playback.sleepEndsAt, ::startTimer, ::moreTime, ::cancelTimer, close)
+                if (running || !was.value) SleepSheet(
+                    playback.sleepEndsAt, remember { PreferencesHelper.getSleepTimerMinutes(activity) }, ::startTimer, ::moreTime, ::cancelTimer, close
+                )
             }
             PlayerSheet.SOUND -> {
                 val radio = shell.radio?.takeIf { playback.phase.active || playback.phase == Phase.PAUSED }
@@ -415,13 +430,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                     mutableStateOf(PreferencesHelper.isRecordAcrossStationsEnabled(activity) || PreferencesHelper.isRecordAllStationsEnabled(activity))
                 }
                 var all by remember { mutableStateOf(PreferencesHelper.isRecordAllStationsEnabled(activity)) }
-                val folder by produceState<String?>(null, changes) {
-                    val uri = PreferencesHelper.getRecordingDirectoryUri(activity)
-                    value = uri?.let { withContext(Dispatchers.IO) { folderName(it) } }
-                }
                 val look = playerUi(playback, states.route.value).record
                 RecordSheet(
-                    playback.recording?.stationName ?: playback.station?.name, look, keep, all, folder,
+                    playback.recording?.stationName ?: playback.station?.name, look, keep, all, recordingFolder(),
                     RecordActions(
                         start = { startRecording(); close() },
                         stop = { stopRecording(); close() },
@@ -443,9 +454,42 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                             folderChanged()
                         }
                     ), close
-                )
+                ) {
+                    Schedules(close) {
+                        close()
+                        // Only what is in the library can be recorded without the radio.
+                        shell.schedule(playback.station?.takeIf { it.id > 0 })
+                    }
+                }
             }
         }
+    }
+
+    @Composable
+    private fun Schedules(onClose: () -> Unit, onNew: () -> Unit) {
+        val items by shell.schedules.items.collectAsStateWithLifecycle()
+        val coming = items.orEmpty().filter { it.state != ScheduleState.OFF && it.state != ScheduleState.FINISHED }
+        if (coming.isNotEmpty()) {
+            SectionTitle(radioString(R.string.sch_week), Modifier.padding(start = 6.dp, top = 12.dp, bottom = 8.dp))
+            WeekChart(coming, Modifier.padding(bottom = 8.dp))
+            coming.forEach { item ->
+                ScheduleLine(item, shell.schedules, shell) {
+                    onClose()
+                    shell.edit(item)
+                }
+            }
+        }
+        SecondaryButton(radioString(R.string.sch_new), onNew, Modifier.fillMaxWidth().padding(top = 10.dp))
+    }
+
+    /** Where recordings are saved. Null for the usual place. */
+    @Composable
+    fun recordingFolder(): String? {
+        val folder by produceState<String?>(null, changes) {
+            val uri = PreferencesHelper.getRecordingDirectoryUri(activity)
+            value = uri?.let { withContext(Dispatchers.IO) { folderName(it) } }
+        }
+        return folder
     }
 
     fun folderChanged() {
@@ -456,7 +500,6 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         runCatching { DocumentFile.fromTreeUri(activity, Uri.parse(uri))?.name }.getOrNull() ?: activity.getString(R.string.folder_custom)
 
     private fun startTimer(minutes: Int) {
-        PreferencesHelper.setSleepTimerMinutes(activity, minutes)
         tell(RadioService.ACTION_SET_SLEEP_TIMER) { putExtra(RadioService.EXTRA_SLEEP_TIMER_MINUTES, minutes) }
         sheet = null
     }
@@ -469,7 +512,6 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     private fun cancelTimer() {
         sheet = null
         tell(RadioService.ACTION_CANCEL_SLEEP_TIMER)
-        PreferencesHelper.setSleepTimerMinutes(activity, 0)
         say(R.string.sleep_timer_cancelled)
     }
 }

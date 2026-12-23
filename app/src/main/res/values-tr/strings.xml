@@ -56,7 +56,6 @@
     <string name="genre_other">Diğer</string>
 
      
-    <string name="about_description">deutsia radio, clearnet, Tor (.onion) ve I2P ağlarından yayınları bir araya getiren ücretsiz ve açık kaynaklı bir çoklu ağ radyo oynatıcısıdır. InviZible Pro entegrasyonu ve yapılandırılabilir sızıntı önleme özellikli Material You arayüzünde favori istasyonlarınızın keyfini çıkarın</string>
 
     
     <string name="tab_browse">Göz At</string>
@@ -84,45 +83,28 @@
 
     
     <string name="recording_failed">Kayıt başarısız: %s</string>
-    <string name="recording_directory_updated">Kayıt dizini güncellendi</string>
 
     
     <string name="button_save">Kaydet</string>
     <string name="button_edit">Düzenle</string>
     <string name="button_cancel">İptal</string>
     <string name="button_import">İçe Aktar</string>
-    <string name="button_export">Dışa Aktar</string>
-    <string name="button_open">Aç</string>
     <string name="button_apply">Uygula</string>
     <string name="button_reset">Sıfırla</string>
     <string name="button_change">Değiştir</string>
     <string name="button_clear">Temizle</string>
 
     
-    <string name="settings_appearance">Görünüm</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Açık, koyu veya sistem seçin</string>
-    <string name="settings_theme_system_default">Sistem Varsayılanı</string>
     <string name="settings_theme_light">Açık</string>
     <string name="settings_theme_dark">Koyu</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Duvar kağıdı tabanlı dinamik renkler kullan</string>
-    <string name="settings_color_scheme">Renk Şeması</string>
-    <string name="settings_color_scheme_description">Tercih ettiğiniz rengi seçin</string>
     <string name="settings_color_blue">Mavi</string>
-    <string name="settings_color_blue_default">Mavi (Varsayılan)</string>
     <string name="settings_color_peach">Şeftali</string>
     <string name="settings_color_green">Yeşil</string>
     <string name="settings_color_purple">Mor</string>
     <string name="settings_color_orange">Turuncu</string>
     <string name="settings_language">Dil</string>
-    <string name="settings_language_description">Tercih ettiğiniz dili seçin</string>
-    <string name="settings_disable_toasts">Toast mesajlarını devre dışı bırak</string>
-    <string name="settings_disable_toasts_description">Uyarı ve hata bildirimlerini gizle</string>
 
     
-    <string name="language_choose">Dil Seç</string>
-    <string name="language_system_default">Sistem Varsayılanı</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -150,48 +132,24 @@
     
     <string name="settings_playback">Oynatma</string>
     <string name="settings_sleep_timer">Uyku Zamanlayıcısı</string>
-    <string name="settings_sleep_timer_description">Belirlenen süreden sonra oynatmayı otomatik durdur</string>
     <string name="settings_sleep_timer_off">Kapalı</string>
     <string name="settings_sleep_timer_15min">15 dakika</string>
     <string name="settings_sleep_timer_30min">30 dakika</string>
     <string name="settings_sleep_timer_45min">45 dakika</string>
     <string name="settings_sleep_timer_60min">60 dakika</string>
     <string name="settings_sleep_timer_90min">90 dakika</string>
-    <string name="settings_sleep_timer_enable">Uyku Zamanlayıcısını Etkinleştir</string>
     <string name="settings_sleep_timer_min">1 dk</string>
     <string name="settings_sleep_timer_max">12 saat</string>
-    <string name="settings_sleep_timer_presets">Hızlı ön ayarlar</string>
     <string name="settings_sleep_timer_precision_hint">Yakınlaştırmak için kaydırıcıyı basılı tutun</string>
-    <string name="settings_equalizer_description">Ses frekans bantlarını ve efektleri ayarla</string>
-    <string name="settings_recording_directory">Kayıt Dizini</string>
     <string name="settings_recording_directory_default">Varsayılan (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Özel klasör seç...</string>
-    <string name="settings_recording_directory_clear">Özel klasörü temizle</string>
-    <string name="settings_record_across_stations">İstasyonlar Arası Kayıt</string>
-    <string name="settings_record_across_stations_description">İstasyon değiştirirken kaydı sürdür</string>
-    <string name="settings_record_all_stations">Tüm İstasyonları Kaydet</string>
-    <string name="settings_record_all_stations_description">Yeni istasyonun yayınıyla devam et. Diğer biçimler yeni bir dosyaya kaydedilir.</string>
 
     
-    <string name="settings_station_management">İstasyon Yönetimi</string>
-    <string name="settings_import_from_file">Dosyadan İçe Aktar</string>
     <string name="settings_import_from_file_description">CSV, JSON, M3U veya PLS\'den içe aktar</string>
-    <string name="settings_add_i2p_stations">I2P İstasyonlarını Ekle</string>
-    <string name="settings_add_i2p_stations_description">%d I2P istasyonu mevcut</string>
-    <string name="settings_add_i2p_stations_description_generic">Seçilmiş I2P radyo istasyonları ekle</string>
-    <string name="settings_add_tor_stations">Tor İstasyonlarını Ekle</string>
-    <string name="settings_add_tor_stations_description">%d Tor istasyonu mevcut</string>
-    <string name="settings_add_tor_stations_description_generic">Seçilmiş Tor radyo istasyonları ekle</string>
     <string name="settings_export_stations">İstasyonları Dışa Aktar</string>
     <string name="settings_export_stations_description">İstasyonlarınızı bir dosyaya aktar</string>
 
     
-    <string name="settings_about">Hakkında</string>
-    <string name="settings_version">Sürüm 1.8</string>
-    <string name="settings_view_github">GitHub\'da Görüntüle</string>
-    <string name="settings_donate">Bağış Yap</string>
     <string name="settings_donate_description">Bu uygulama işinize yaradıysa bağış yapmayı düşünün</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Adresi Kopyala</string>
 
@@ -226,7 +184,6 @@
     <string name="toast_custom_proxy_saved">Özel vekil sunucu ayarları kaydedildi</string>
     <string name="toast_address_copied">Adres panoya kopyalandı</string>
     <string name="toast_metadata_copied">Şarkı bilgisi panoya kopyalandı</string>
-    <string name="toast_using_default_directory">Varsayılan dizin kullanılıyor</string>
 
     
 
@@ -335,14 +292,12 @@
     <string name="tor_status_detail_install_invizible">InviZible Pro\'yu Play Store veya F-Droid\'den yükleyin</string>
 
     
-    <string name="settings_recording_directory_default_label">Varsayılan (Music/deutsia_radio)</string>
     <string name="button_off">Kapalı</string>
 
     
     <string name="dialog_import_stations">İstasyonları İçe Aktar</string>
     <string name="no_stations_found_in_list">%s listesinde istasyon bulunamadı</string>
     <string name="failed_to_import_stations">%1$s istasyonları içe aktarılamadı: %2$s</string>
-    <string name="dialog_export_stations_title">İstasyonları Dışa Aktar</string>
     <string name="no_stations_in_file">Dosyada istasyon bulunamadı</string>
     <string name="dialog_import_failed">İçe Aktarma Başarısız</string>
     <string name="button_ok">Tamam</string>
@@ -444,12 +399,10 @@
     <string name="cd_volume">Ses</string>
     <string name="cd_add_to_library">Kütüphaneye ekle</string>
     <string name="cd_stop">Durdur</string>
-    <string name="button_add">Ekle</string>
     <string name="failed_to_fetch_stations">Sunucudan %s istasyonları alınamadı</string>
     <string name="notification_i2p_not_connected">I2P çalışmıyor - yayın engellendi</string>
     <string name="now_playing_connecting">Bağlanıyor…</string>
-    <string name="settings_color_classic">Klasik</string>
-    <string name="settings_color_classic_default">Klasik (Varsayılan)</string>
+    <string name="settings_color_classic">Krem</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Özel</string>
@@ -476,10 +429,8 @@
     <string name="settings_offline_mode_note">Her iki API de devre dışı: Gözat sekmesi yalnızca yerel kütüphaneyi gösterir. Kayıtlı istasyonları çalmaya ve dosyalardan istasyon içe aktarmaya devam edebilirsiniz.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Entegrasyonlar</string>
     <string name="settings_android_auto">Android Auto desteği</string>
     <string name="settings_android_auto_description">İstasyonlarınızı Google\'ın Android Auto uygulamasına sunarak araç ünitesinden oynatmanıza olanak tanır. Varsayılan olarak kapalı.</string>
-    <string name="settings_android_auto_info">Etkinleştirildiğinde, Android Auto\'da yalnızca proxy kullanmayan istasyonlar görünür. Proxy kullanan istasyonlar (Tor, I2P vb.) gizlilik için Android Auto\'dan varsayılan olarak gizlenir.</string>
     <string name="android_auto_warning_title">Android Auto etkinleştirilsin mi?</string>
     <string name="android_auto_warning_message">Bunu açmadan önce, işte neler değişecek:\n\n• Clearnet istasyonlarınız Android Auto\'da görünecek.\n\n• Google\'ın Android Auto süreci, siz oynatırken istasyon adını, mevcut parçayı ve kapak görselini görecek.\n\n• Tor, I2P ve özel proxy istasyonları varsayılan olarak gizli kalır. Android Auto\'yu etkinleştirdikten sonra, onların da görünmesine izin vermeyi seçebilirsiniz: Ayarlar sizi önce gizlilik ödünü hakkında uyaracak.\n\n• “Uygulama nasıl bağlanır” altında “%1$s” dışındaki her kural, siz yeniden bunu seçene kadar Android Auto\'yu kapatır.\n\n• Android Auto\'yu istediğiniz zaman Ayarlar\'dan tekrar kapatabilirsiniz.</string>
     <string name="android_auto_warning_enable">Android Auto\'yu etkinleştir</string>
@@ -488,7 +439,6 @@
     <string name="auto_node_all_stations">Tüm istasyonlar</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto\'da proxy istasyonlarını göster</string>
     <string name="settings_aa_allow_proxy_stations_description">Varsayılan olarak kapalı. Açıldığında, Tor / I2P / özel proxy istasyonlarınız da Android Auto\'da görünür ve proxy\'leri üzerinden çalınır. Sesin kendisi özeldir, ancak istasyon adı ve meta veriler Google\'ın Android Auto süreci tarafından görülebilir.</string>
     <string name="aa_allow_proxy_warning_title">Android Auto\'da proxy istasyonları gösterilsin mi?</string>
     <string name="aa_allow_proxy_warning_message">Bu istasyonların sesi, telefonunuzdaki yapılandırılmış Tor / I2P / özel proxy üzerinden yönlendirilmeye devam edecek: oynatma proxy\'li kalır.\n\nAncak Google\'ın Android Auto süreci istasyon adını, mevcut parçayı ve kapak görselini görür. Yani *duyduğunuz şey* Google\'a gönderilmese de, *belirli bir istasyonu dinlediğiniz gerçeği* Google\'a görünür olacak. Gizlilik şartsa, Android Auto kullanmayın. </string>
@@ -511,10 +461,6 @@
     <string name="notification_action_previous">Önceki</string>
     <string name="settings_auto_reconnect">Otomatik yeniden bağlanma</string>
     <string name="settings_auto_reconnect_description">Kesilen bir yayını yeniden denemeye devam et ve bağlantı geri geldiğinde sürdür</string>
-    <string name="settings_auto_reconnect_off">Kapalı</string>
-    <string name="settings_auto_reconnect_on">%1$d dk</string>
-    <string name="settings_reconnect_duration">Şu kadar süre denemeye devam et (dakika)</string>
-    <string name="settings_reconnect_interval">Şu sıklıkta yeniden dene (saniye)</string>
     <string name="settings_sleep_timer_hours_label">Saat</string>
     <string name="settings_sleep_timer_minutes_label">Dakika</string>
     <string name="settings_sleep_timer_remaining">%1$s kaldı</string>

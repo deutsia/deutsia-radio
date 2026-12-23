@@ -90,9 +90,9 @@ import kotlin.math.roundToInt
 
 private val PRESETS = listOf(10, 15, 30, 45, 60, 120, 180, 240)
 
-/** [endsAt] is null while no timer runs. */
+/** [endsAt] is null while no timer runs. It begins with [usual] minutes. */
 @Composable
-fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> Unit, onCancel: () -> Unit, onDismiss: () -> Unit) {
+fun SleepSheet(endsAt: Long?, usual: Int, onStart: (minutes: Int) -> Unit, onLonger: () -> Unit, onCancel: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     RadioSheet(radioString(R.string.settings_sleep_timer), onDismiss) {
         if (endsAt != null) {
@@ -106,19 +106,8 @@ fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> U
             SecondaryButton(radioString(R.string.timer_cancel), onCancel, Modifier.fillMaxWidth().padding(top = 10.dp))
             return@RadioSheet
         }
-        var minutes by rememberSaveable { mutableIntStateOf(45) }
-        val last = SleepTimerUtils.MAX_DURATION_MINUTES
-        // Hours stand before minutes in every language, as on the running timer.
-        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Row(
-            Modifier.fillMaxWidth().padding(bottom = 14.dp), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)
-        ) {
-            Wheel(minutes / 60, 0..last / 60, 1, radioString(R.string.settings_sleep_timer_hours_label)) {
-                minutes = (it * 60 + minutes % 60).coerceAtMost(last)
-            }
-            Wheel(minutes % 60, 0..55, 5, radioString(R.string.settings_sleep_timer_minutes_label)) {
-                minutes = (minutes / 60 * 60 + it).coerceAtMost(last)
-            }
-        } }
+        var minutes by rememberSaveable { mutableIntStateOf(usual) }
+        LengthWheels(minutes, Modifier.padding(bottom = 14.dp)) { minutes = it }
         Stops(clock(context, wallClock(5000) + minutes * 60_000L))
         // Four beside each other, or as many as large words leave room for.
         val columns = if (LocalDensity.current.fontScale >= 1.3f) 2 else 4
@@ -146,6 +135,19 @@ fun SleepSheet(endsAt: Long?, onStart: (minutes: Int) -> Unit, onLonger: () -> U
     }
 }
 
+/** Hours and minutes of a sleep timer. */
+@Composable
+internal fun LengthWheels(minutes: Int, modifier: Modifier = Modifier, onChange: (Int) -> Unit) {
+    val last = SleepTimerUtils.MAX_DURATION_MINUTES
+    // Hours stand before minutes in every language, as on the running timer.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally)) {
+            Wheel(minutes / 60, 0..last / 60, 1, radioString(R.string.settings_sleep_timer_hours_label)) { onChange((it * 60 + minutes % 60).coerceAtMost(last)) }
+            Wheel(minutes % 60, 0..55, 5, radioString(R.string.settings_sleep_timer_minutes_label)) { onChange((minutes / 60 * 60 + it).coerceAtMost(last)) }
+        }
+    }
+}
+
 @Composable
 private fun Stops(at: String) = RadioText(
     // The time is no word of the sentence: "10:43 AM" also from right to left.
@@ -155,13 +157,20 @@ private fun Stops(at: String) = RadioText(
 
 /** A number to push up and down. A tap on the one above or below takes it. */
 @Composable
-private fun Wheel(value: Int, range: IntRange, step: Int, label: String, onChange: (Int) -> Unit) {
+internal fun Wheel(
+    value: Int, range: IntRange, step: Int, label: String,
+    /** After the last one comes the first again. */
+    round: Boolean = step > 1,
+    /** Such as "05" for minutes of a clock. */
+    digits: Int = 1,
+    onChange: (Int) -> Unit
+) {
     val c = RadioTheme.colors
     val current by rememberUpdatedState(value)
     val change by rememberUpdatedState(onChange)
     val size = range.last - range.first + step
-    // Round and round, but the hours end.
-    fun moved(by: Int): Int? = (current + by * step).let { if (it in range) it else if (step > 1) (it - range.first).mod(size) + range.first else null }
+    fun moved(by: Int): Int? = (current + by * step).let { if (it in range) it else if (round) (it - range.first).mod(size) + range.first else null }
+    fun shown(number: Int) = number.toString().padStart(digits, '0')
     var pulled by remember { mutableFloatStateOf(0f) }
     val notch = with(LocalDensity.current) { 34.dp.toPx() }
     val drag = rememberDraggableState { delta ->
@@ -185,12 +194,12 @@ private fun Wheel(value: Int, range: IntRange, step: Int, label: String, onChang
         val other = @Composable { by: Int ->
             val number = moved(by)
             Box(Modifier.fillMaxWidth().clip(RadioShapes.field).clickable(number != null) { number?.let(change) }.heightIn(min = 40.dp), Alignment.Center) {
-                RadioText((number ?: 0).toString(), Modifier.alpha(if (number == null) 0f else 1f), style = RadioType.heading.numbers.copy(fontSize = 26.sp, fontWeight = FontWeight.Medium), color = c.ink2)
+                RadioText(shown(number ?: 0), Modifier.alpha(if (number == null) 0f else 1f), style = RadioType.heading.numbers.copy(fontSize = 26.sp, fontWeight = FontWeight.Medium), color = c.ink2)
             }
         }
         other(-1)
         Box(Modifier.fillMaxWidth().clip(RadioShapes.choice).background(c.panel), Alignment.Center) {
-            RadioText(value.toString(), style = RadioType.display.numbers.copy(fontSize = 64.sp, lineHeight = 74.sp))
+            RadioText(shown(value), style = RadioType.display.numbers.copy(fontSize = 64.sp, lineHeight = 74.sp))
         }
         other(1)
         RadioText(label, style = RadioType.body.copy(fontSize = 14.sp, fontWeight = FontWeight.Medium))
@@ -366,10 +375,11 @@ class RecordActions(
     val pickFolder: () -> Unit, val usualFolder: () -> Unit
 )
 
-/** [folder] is null for the usual one. */
+/** [folder] is null for the usual one. [schedules] is below what is about the station that plays. */
 @Composable
 fun RecordSheet(
-    station: String?, look: RecordLook, keep: Boolean, oneFile: Boolean, folder: String?, actions: RecordActions, onDismiss: () -> Unit
+    station: String?, look: RecordLook, keep: Boolean, oneFile: Boolean, folder: String?, actions: RecordActions, onDismiss: () -> Unit,
+    schedules: @Composable () -> Unit = {}
 ) = RadioSheet(
     if (station != null) radioString(R.string.player_record_station, foreign(station)) else radioString(R.string.player_record), onDismiss
 ) {
@@ -392,4 +402,5 @@ fun RecordSheet(
         detail = folder?.let { foreign(it) } ?: radioString(R.string.settings_recording_directory_default), onClick = actions.pickFolder
     )
     if (folder != null) ActionChip(radioString(R.string.player_record_folder_usual), actions.usualFolder)
+    schedules()
 }
