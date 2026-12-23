@@ -52,10 +52,12 @@ class LockScreenTest {
     private var password by mutableStateOf("")
     private var unlocked = 0
     private var fingers = 0
+    private var news = 0
+    private var removed = 0
 
     private fun show(size: DpSize = DpSize(360.dp, 800.dp), scale: Float = 1f) = rule.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(scale)) {
-            RadioTheme(Look()) { LockScreen(ui, password, { password = it }, { unlocked++ }, { fingers++ }) }
+            RadioTheme(Look()) { LockScreen(ui, password, { password = it }, { unlocked++ }, { fingers++ }, { news++ }, { removed++ }) }
         }
     }
 
@@ -142,5 +144,25 @@ class LockScreenTest {
         rule.onNodeWithTag("unlock").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
         rule.onNode(hasContentDescription(text(R.string.auth_unlock_button))).performScrollTo().performClick()
         rule.runOnIdle { assertEquals(2, unlocked) }
+    }
+
+    /** When no password helps: what is wrong, and every way out, also with 200% text on a small phone. */
+    @Test
+    fun aLibraryThatCannotBeOpenedSaysWhyAndOffersTheWaysOut() {
+        ui = LockUi(R.string.library_trouble_title, R.string.library_trouble_lock_lost, asksPassword = false, action = R.string.sheet_try_again)
+        show(DpSize(320.dp, 300.dp), scale = 2f)
+        rule.onNodeWithTag("password").assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.lock_show)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.library_new)).assertDoesNotExist()
+        rule.onNodeWithText(text(R.string.lock_remove)).assertDoesNotExist()
+        ui = ui.copy(offersNewLibrary = true, offersNoLock = true)
+        rule.onNodeWithText(text(R.string.library_trouble_lock_lost)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithTag("unlock").performScrollTo().performClick()
+        rule.onNodeWithText(text(R.string.lock_remove)).performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithText(text(R.string.library_new)).performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
+        rule.runOnIdle { assertEquals(listOf(1, 1, 1), listOf(unlocked, removed, news)) }
+        ui = ui.copy(busy = true)
+        rule.onNodeWithText(text(R.string.library_new)).assertIsNotEnabled()
+        rule.onNodeWithText(text(R.string.lock_remove)).assertIsNotEnabled()
     }
 }
