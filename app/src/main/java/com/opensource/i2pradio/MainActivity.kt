@@ -331,7 +331,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     override val radio get() = radioService
     override fun chosen() = browse.endSurprise()
-    override fun openRoute() { routeSheetOpen = true }
+    override fun openRoute() = showRouteSheet()
     override fun find() = showTab(Tab.BROWSE)
     override fun pickRecordingFolder() = recordingFolder.launch(null)
 
@@ -385,7 +385,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         lifecycleScope.launch {
             val now = withContext(Dispatchers.IO) { runCatching { RadioRepository(this@MainActivity).getStationById(station.id) }.getOrNull() }
             if (now == null) return@launch stationIsGone()
-            routeSheetOpen = false
+            closeRouteSheet()
             // Its page may already be open, with changes.
             if (editor.form?.id == now.id) closePlayer() else leaveEditor(Onward.Edit(now, fromPlayer))
         }
@@ -499,7 +499,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         val number = intent.getIntExtra(EXTRA_SCROLL_TO_TAB, -1)
         // Only once: turning the screen must not go there again.
         intent.removeExtra(EXTRA_SCROLL_TO_TAB)
-        routeSheetOpen = false
+        closeRouteSheet()
         host.sheet = null
         if (number == TAB_NOW_PLAYING) return openPlayer()
         val to = Tab.entries.firstOrNull { it.number == number } ?: return
@@ -673,6 +673,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         onBackPressedDispatcher.addCallback(this, back)
         tab = Tab.entries.getOrElse(state?.getInt(STATE_TAB) ?: 0) { Tab.LIBRARY }
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
+        routeSheetAsks = state?.getBoolean(STATE_ROUTE_SHEET_ASKS) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
         editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
@@ -690,7 +691,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                 val playback by states.playback.collectAsStateWithLifecycle()
                 val browsing = tab == Tab.BROWSE && !playerOpen && browse.asksDirectories
                 RouteStripBar(
-                    route.strip(browsing), { routeSheetOpen = true }, ::act,
+                    route.strip(browsing), { showRouteSheet() }, ::act,
                     Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), folded = stripFolded
                 )
                 if (routeSheetOpen) RouteSheetView(
@@ -699,7 +700,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                         if (alsoPlayback) tellRadio(RadioService.ACTION_STOP)
                         stopTor()
                     },
-                    onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = { routeSheetOpen = false; routeSheetAsks = false },
+                    onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = ::closeRouteSheet,
                     asksFirst = routeSheetAsks
                 )
                 host.Sheets()
@@ -769,6 +770,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         outState.putInt(STATE_TAB, tab.ordinal)
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
+        outState.putBoolean(STATE_ROUTE_SHEET_ASKS, routeSheetAsks)
         outState.putString(STATE_SHEET, host.sheet?.name)
         outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
@@ -805,8 +807,17 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     /** From the page that shows how the app connects. Under a Tor rule stopping is asked first, as in the sheet. */
     fun doAboutTor(action: SheetAction) {
         if (action != SheetAction.STOP_TOR || !RadioStates.get(this).route.value.needsTor) return act(action)
-        routeSheetAsks = true
+        showRouteSheet(asks = true)
+    }
+
+    private fun showRouteSheet(asks: Boolean = false) {
+        routeSheetAsks = asks
         routeSheetOpen = true
+    }
+
+    private fun closeRouteSheet() {
+        routeSheetOpen = false
+        routeSheetAsks = false
     }
 
     private fun startTor() {
@@ -831,7 +842,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
     private fun editStation() {
         val station = RadioStates.get(this).playback.value.station ?: return
-        routeSheetOpen = false
+        closeRouteSheet()
         // Only a saved station can be edited. For another the player says what is wrong.
         if (station.id <= 0) return openPlayer()
         edit(station)
@@ -1001,6 +1012,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         private const val STATE_TAB = "shell_tab"
         private const val STATE_PLAYER = "shell_player"
         private const val STATE_ROUTE_SHEET = "shell_route_sheet"
+        private const val STATE_ROUTE_SHEET_ASKS = "shell_route_sheet_asks"
         private const val STATE_SHEET = "shell_sheet"
         private const val STATE_EDITOR = "editor"
         private const val STATE_EDITOR_PLAYER = "editor_player"
