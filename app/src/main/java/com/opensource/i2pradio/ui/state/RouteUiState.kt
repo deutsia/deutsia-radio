@@ -11,6 +11,8 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.recording.RunPhase
+import com.opensource.i2pradio.recording.RunStatus
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.player.RouteSign
 
@@ -135,6 +137,23 @@ enum class AppRule(val flags: ForceFlags) {
     }
 }
 
+/**
+ * What a scheduled recording may be connected through now. Null while it only waits: without its
+ * Tor or its proxy it sends nothing.
+ */
+val RunStatus.way: Way?
+    get() = if (phase == RunPhase.WAITING_FOR_ROUTE) null else when (network) {
+        null -> null
+        ProxyType.NONE -> Way.DIRECT
+        ProxyType.TOR -> Way.TOR
+        ProxyType.I2P -> Way.I2P
+        ProxyType.CUSTOM -> Way.PROXY
+    }
+
+/** Of several [recordings] the one to be named: what breaks the rule first, then what is seen by the most. */
+fun AppRule.toBeNamed(recordings: List<Way>): Way? =
+    recordings.minWithOrNull(compareBy<Way> { covers(it) }.thenComparator { a, b -> if (a.isLessProtectedThan(b)) -1 else if (b.isLessProtectedThan(a)) 1 else 0 })
+
 /** What the chosen station does about its route. */
 enum class Doing { NOTHING, CONNECTING, PLAYING, REFUSED }
 
@@ -156,7 +175,7 @@ data class RouteUiState(
     val tor: TorState = TorState.STOPPED,
     /** Null while no station is chosen. */
     val now: RouteNow? = null,
-    /** How a recording is connected. It can keep the route from before a rule was chosen. */
+    /** How a recording is connected, see [toBeNamed]. It can keep the route from before a rule was chosen. */
     val recording: Way? = null
 ) {
     val rule = AppRule.of(inputs.force)

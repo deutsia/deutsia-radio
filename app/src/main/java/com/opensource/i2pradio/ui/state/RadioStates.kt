@@ -11,6 +11,8 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRouteInputs
+import com.opensource.i2pradio.recording.RunStatus
+import com.opensource.i2pradio.recording.ScheduledRecordingService
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.CoroutineScope
@@ -43,12 +45,14 @@ class RadioStates private constructor(private val context: Context) {
 
     val playback: StateFlow<PlaybackUiState> = playbackFlow().stateIn(scope, sharing, last)
 
-    val route: StateFlow<RouteUiState> = combine(routeInputs(), playback) { (inputs, tor), playback ->
-        routeOf(inputs, tor, playback)
-    }.stateIn(scope, sharing, routeOf(readInputs(), TorManager.state, playback.value))
+    val route: StateFlow<RouteUiState> = combine(routeInputs(), playback, ScheduledRecordingService.running) { (inputs, tor), playback, scheduled ->
+        routeOf(inputs, tor, playback, scheduled.values)
+    }.stateIn(scope, sharing, routeOf(readInputs(), TorManager.state, playback.value, ScheduledRecordingService.running.value.values))
 
-    private fun routeOf(inputs: RouteInputs, tor: TorManager.TorState, playback: PlaybackUiState) =
-        RouteUiState(inputs, tor, playback.routeNow(TorManager.connectedSince, inputs::decide), playback.recording?.way)
+    private fun routeOf(inputs: RouteInputs, tor: TorManager.TorState, playback: PlaybackUiState, scheduled: Collection<RunStatus>) = RouteUiState(
+        inputs, tor, playback.routeNow(TorManager.connectedSince, inputs::decide),
+        AppRule.of(inputs.force).toBeNamed(listOfNotNull(playback.recording?.way) + scheduled.mapNotNull { it.way })
+    )
 
     private fun readInputs() = StreamRouteInputs.read(context, withLogin = false)
 
