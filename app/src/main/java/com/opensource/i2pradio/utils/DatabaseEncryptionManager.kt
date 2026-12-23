@@ -7,8 +7,8 @@ import android.system.Os
 import android.system.OsConstants
 import com.opensource.i2pradio.data.DirectoryCache
 import com.opensource.i2pradio.data.RadioDatabase
-import net.sqlcipher.DatabaseErrorHandler
-import net.sqlcipher.database.SQLiteDatabase
+import net.zetetic.database.DatabaseErrorHandler
+import net.zetetic.database.sqlcipher.SQLiteDatabase
 import java.io.File
 import java.io.IOException
 import java.io.RandomAccessFile
@@ -102,7 +102,7 @@ object DatabaseEncryptionManager {
         if (!sqlCipherInitialized) {
             synchronized(this) {
                 if (!sqlCipherInitialized) {
-                    SQLiteDatabase.loadLibs(context)
+                    System.loadLibrary("sqlcipher")
                     sqlCipherInitialized = true
                 }
             }
@@ -325,12 +325,12 @@ object DatabaseEncryptionManager {
     /** A null key stands for a file that is not encrypted. */
     private fun exportDatabase(from: File, fromKey: ByteArray?, to: File, toKey: ByteArray?) {
         // The handler of SQLCipher would delete the library
-        val keep = DatabaseErrorHandler { android.util.Log.e("DatabaseEncryption", "SQLite reports a damaged library. It is kept.") }
+        val keep = DatabaseErrorHandler { _, _ -> android.util.Log.e("DatabaseEncryption", "SQLite reports a damaged library. It is kept.") }
         val db = if (fromKey == null) {
-            SQLiteDatabase.openOrCreateDatabase(from.path, "", null, null, keep)
+            SQLiteDatabase.openOrCreateDatabase(from.path, "", null, keep)
         } else {
             // Raw bytes, as for Room
-            SQLiteDatabase.openOrCreateDatabase(from.path, fromKey, null, null, keep)
+            SQLiteDatabase.openOrCreateDatabase(from.path, fromKey, null, keep)
         }
         try {
             // Verify we can read the database

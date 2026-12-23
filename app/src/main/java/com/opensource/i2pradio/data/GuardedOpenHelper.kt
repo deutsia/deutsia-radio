@@ -4,9 +4,9 @@ import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.opensource.i2pradio.utils.LibraryFile
-import net.sqlcipher.DatabaseErrorHandler
-import net.sqlcipher.database.SQLiteDatabase
-import net.sqlcipher.database.SQLiteOpenHelper
+import net.zetetic.database.DatabaseErrorHandler
+import net.zetetic.database.sqlcipher.SQLiteDatabase
+import net.zetetic.database.sqlcipher.SQLiteOpenHelper
 
 /**
  * Opens the library without ever deleting it. Android, Room and SQLCipher all delete a file that
@@ -60,7 +60,7 @@ internal class GuardedOpenHelperFactory(
     }
 }
 
-/** As SupportFactory of SQLCipher, whose error handler deletes the file and can't be changed. */
+/** As SupportOpenHelperFactory of SQLCipher, but damage is reported. */
 internal class CipherOpenHelperFactory(private val key: ByteArray) : SupportSQLiteOpenHelper.Factory {
 
     override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper =
@@ -75,7 +75,7 @@ private class CipherOpenHelper(
 ) : SupportSQLiteOpenHelper {
 
     private val helper = object : SQLiteOpenHelper(
-        context, databaseName, null, callback.version, null, DatabaseErrorHandler { callback.onCorruption(it) }
+        context, databaseName, key, null, callback.version, 0, DatabaseErrorHandler { db, _ -> callback.onCorruption(db) }, null, false
     ) {
         override fun onConfigure(db: SQLiteDatabase) = callback.onConfigure(db)
         override fun onCreate(db: SQLiteDatabase) = callback.onCreate(db)
@@ -84,7 +84,7 @@ private class CipherOpenHelper(
         override fun onOpen(db: SQLiteDatabase) = callback.onOpen(db)
     }
 
-    override val writableDatabase: SupportSQLiteDatabase get() = helper.getWritableDatabase(key)
+    override val writableDatabase: SupportSQLiteDatabase get() = helper.writableDatabase
     override val readableDatabase: SupportSQLiteDatabase get() = writableDatabase
     override fun setWriteAheadLoggingEnabled(enabled: Boolean) = helper.setWriteAheadLoggingEnabled(enabled)
     override fun close() = helper.close()
