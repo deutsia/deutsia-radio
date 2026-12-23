@@ -69,7 +69,10 @@ class RadioStatesTest {
     /** The device may have a Tor of its own, which TorManager would find after a few seconds. */
     private fun tor(running: Boolean) {
         TorManager.isPortOpen = { _, _ -> running }
-        if (!running) InstrumentationRegistry.getInstrumentation().runOnMainSync { TorManager.stop() }
+        InstrumentationRegistry.getInstrumentation().runOnMainSync {
+            // A test that ended the service of Tor before this one also ended the look at the port.
+            if (running) TorManager.initialize(context) else TorManager.stop()
+        }
     }
 
     private fun send(intent: Intent) = InstrumentationRegistry.getInstrumentation().runOnMainSync {
