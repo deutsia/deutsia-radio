@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Mise à jour du chiffrement de la base de données avec le nouveau mot de passe…</string>
 
     
-    <string name="auth_unlock_app">Déverrouiller deutsia radio</string>
     <string name="auth_enter_password">Entrez votre mot de passe</string>
     <string name="auth_password_hint">Mot de passe</string>
     <string name="auth_unlock_button">Déverrouiller</string>
-    <string name="auth_use_biometric">Utiliser la biométrie</string>
     <string name="auth_error_wrong_password">Mot de passe incorrect</string>
     <string name="auth_biometric_title">Déverrouiller deutsia radio</string>
     <string name="auth_biometric_subtitle">Authentifiez-vous pour continuer</string>

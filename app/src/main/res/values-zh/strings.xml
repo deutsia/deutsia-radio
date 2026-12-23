@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">使用新密码更新数据库加密中…</string>
 
     
-    <string name="auth_unlock_app">解锁 deutsia radio</string>
     <string name="auth_enter_password">输入您的密码</string>
     <string name="auth_password_hint">密码</string>
     <string name="auth_unlock_button">解锁</string>
-    <string name="auth_use_biometric">使用生物识别</string>
     <string name="auth_error_wrong_password">密码错误</string>
     <string name="auth_biometric_title">解锁 deutsia radio</string>
     <string name="auth_biometric_subtitle">认证以继续</string>

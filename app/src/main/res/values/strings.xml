@@ -280,11 +280,9 @@
     <string name="auth_rekeying_database">Updating database encryption with new password…</string>
 
     <!-- Authentication Activity -->
-    <string name="auth_unlock_app">Unlock deutsia radio</string>
     <string name="auth_enter_password">Enter your password</string>
     <string name="auth_password_hint">Password</string>
     <string name="auth_unlock_button">Unlock</string>
-    <string name="auth_use_biometric">Use Biometric</string>
     <string name="auth_error_wrong_password">Wrong password</string>
     <string name="auth_biometric_title">Unlock deutsia radio</string>
     <string name="auth_biometric_subtitle">Authenticate to continue</string>

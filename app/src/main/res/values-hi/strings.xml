@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">नए पासवर्ड के साथ डेटाबेस एन्क्रिप्शन अपडेट हो रहा है…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio अनलॉक करें</string>
     <string name="auth_enter_password">अपना पासवर्ड दर्ज करें</string>
     <string name="auth_password_hint">पासवर्ड</string>
     <string name="auth_unlock_button">अनलॉक करें</string>
-    <string name="auth_use_biometric">बायोमेट्रिक उपयोग करें</string>
     <string name="auth_error_wrong_password">गलत पासवर्ड</string>
     <string name="auth_biometric_title">deutsia radio अनलॉक करें</string>
     <string name="auth_biometric_subtitle">जारी रखने के लिए प्रमाणीकरण करें</string>

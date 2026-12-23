@@ -233,11 +233,9 @@
     <string name="auth_rekeying_database">Actualizando cifrado de base de datos con nueva contraseña…</string>
 
     
-    <string name="auth_unlock_app">Desbloquear deutsia radio</string>
     <string name="auth_enter_password">Ingresa tu contraseña</string>
     <string name="auth_password_hint">Contraseña</string>
     <string name="auth_unlock_button">Desbloquear</string>
-    <string name="auth_use_biometric">Usar biometría</string>
     <string name="auth_error_wrong_password">Contraseña incorrecta</string>
     <string name="auth_biometric_title">Desbloquear deutsia radio</string>
     <string name="auth_biometric_subtitle">Autentícate para continuar</string>

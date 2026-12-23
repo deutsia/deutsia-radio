@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">စကားဝှက်အသစ်ဖြင့် ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို အပ်ဒိတ်လုပ်နေသည်…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio ကို သော့ဖွင့်ပါ</string>
     <string name="auth_enter_password">သင့်စကားဝှက်ကို ထည့်ပါ</string>
     <string name="auth_password_hint">စကားဝှက်</string>
     <string name="auth_unlock_button">သော့ဖွင့်ရန်</string>
-    <string name="auth_use_biometric">ဇီဝအထောက်အထား သုံးပါ</string>
     <string name="auth_error_wrong_password">စကားဝှက် မမှန်ပါ</string>
     <string name="auth_biometric_title">deutsia radio ကို သော့ဖွင့်ပါ</string>
     <string name="auth_biometric_subtitle">ဆက်လက်လုပ်ဆောင်ရန် အထောက်အထား အတည်ပြုပါ</string>

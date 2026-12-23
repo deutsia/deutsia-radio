@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">در حال به‌روزرسانی رمزنگاری پایگاه داده با رمز عبور جدید…</string>
 
     
-    <string name="auth_unlock_app">باز کردن قفل deutsia radio</string>
     <string name="auth_enter_password">رمز عبور خود را وارد کنید</string>
     <string name="auth_password_hint">رمز عبور</string>
     <string name="auth_unlock_button">باز کردن قفل</string>
-    <string name="auth_use_biometric">استفاده از بیومتریک</string>
     <string name="auth_error_wrong_password">رمز عبور اشتباه</string>
     <string name="auth_biometric_title">باز کردن قفل deutsia radio</string>
     <string name="auth_biometric_subtitle">برای ادامه احراز هویت کنید</string>

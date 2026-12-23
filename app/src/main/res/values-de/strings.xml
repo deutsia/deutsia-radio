@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Datenbankverschlüsselung wird mit neuem Passwort aktualisiert…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio entsperren</string>
     <string name="auth_enter_password">Geben Sie Ihr Passwort ein</string>
     <string name="auth_password_hint">Passwort</string>
     <string name="auth_unlock_button">Entsperren</string>
-    <string name="auth_use_biometric">Biometrie verwenden</string>
     <string name="auth_error_wrong_password">Falsches Passwort</string>
     <string name="auth_biometric_title">deutsia radio entsperren</string>
     <string name="auth_biometric_subtitle">Authentifizieren Sie sich, um fortzufahren</string>

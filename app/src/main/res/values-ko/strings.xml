@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">새 비밀번호로 데이터베이스 암호화 업데이트 중…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio 잠금 해제</string>
     <string name="auth_enter_password">비밀번호를 입력하세요</string>
     <string name="auth_password_hint">비밀번호</string>
     <string name="auth_unlock_button">잠금 해제</string>
-    <string name="auth_use_biometric">생체 인증 사용</string>
     <string name="auth_error_wrong_password">잘못된 비밀번호</string>
     <string name="auth_biometric_title">deutsia radio 잠금 해제</string>
     <string name="auth_biometric_subtitle">계속하려면 인증하세요</string>

@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Veritabanı şifrelemesi yeni şifreyle güncelleniyor…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio\'nun Kilidini Aç</string>
     <string name="auth_enter_password">Şifrenizi girin</string>
     <string name="auth_password_hint">Şifre</string>
     <string name="auth_unlock_button">Kilidi Aç</string>
-    <string name="auth_use_biometric">Biyometrik Kullan</string>
     <string name="auth_error_wrong_password">Yanlış şifre</string>
     <string name="auth_biometric_title">deutsia radio\'nun Kilidini Aç</string>
     <string name="auth_biometric_subtitle">Devam etmek için kimlik doğrulayın</string>

@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">جارٍ تحديث تشفير قاعدة البيانات بكلمة المرور الجديدة…</string>
 
     
-    <string name="auth_unlock_app">فتح قفل deutsia radio</string>
     <string name="auth_enter_password">أدخل كلمة المرور</string>
     <string name="auth_password_hint">كلمة المرور</string>
     <string name="auth_unlock_button">فتح القفل</string>
-    <string name="auth_use_biometric">استخدام القياسات الحيوية</string>
     <string name="auth_error_wrong_password">كلمة مرور خاطئة</string>
     <string name="auth_biometric_title">فتح قفل deutsia radio</string>
     <string name="auth_biometric_subtitle">المصادقة للمتابعة</string>

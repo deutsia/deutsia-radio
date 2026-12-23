@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Đang cập nhật mã hóa cơ sở dữ liệu bằng mật khẩu mới…</string>
 
     
-    <string name="auth_unlock_app">Mở khóa deutsia radio</string>
     <string name="auth_enter_password">Nhập mật khẩu của bạn</string>
     <string name="auth_password_hint">Mật khẩu</string>
     <string name="auth_unlock_button">Mở khóa</string>
-    <string name="auth_use_biometric">Sử dụng sinh trắc học</string>
     <string name="auth_error_wrong_password">Mật khẩu sai</string>
     <string name="auth_biometric_title">Mở khóa deutsia radio</string>
     <string name="auth_biometric_subtitle">Xác thực để tiếp tục</string>

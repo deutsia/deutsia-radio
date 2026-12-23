@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Aggiornamento crittografia database con nuova password…</string>
 
     
-    <string name="auth_unlock_app">Sblocca deutsia radio</string>
     <string name="auth_enter_password">Inserisci la tua password</string>
     <string name="auth_password_hint">Password</string>
     <string name="auth_unlock_button">Sblocca</string>
-    <string name="auth_use_biometric">Usa biometria</string>
     <string name="auth_error_wrong_password">Password errata</string>
     <string name="auth_biometric_title">Sblocca deutsia radio</string>
     <string name="auth_biometric_subtitle">Autenticati per continuare</string>

@@ -232,11 +232,9 @@
     <string name="auth_rekeying_database">Оновлення шифрування бази даних новим паролем…</string>
 
     
-    <string name="auth_unlock_app">Розблокувати deutsia radio</string>
     <string name="auth_enter_password">Введіть ваш пароль</string>
     <string name="auth_password_hint">Пароль</string>
     <string name="auth_unlock_button">Розблокувати</string>
-    <string name="auth_use_biometric">Використати біометрію</string>
     <string name="auth_error_wrong_password">Неправильний пароль</string>
     <string name="auth_biometric_title">Розблокувати deutsia radio</string>
     <string name="auth_biometric_subtitle">Автентифікуйтеся для продовження</string>
