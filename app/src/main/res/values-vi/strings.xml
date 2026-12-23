@@ -315,14 +315,8 @@
     <string name="settings_change_password">Thay đổi mật khẩu</string>
     <string name="settings_database_encryption">Mã hóa cơ sở dữ liệu</string>
     <string name="settings_database_encryption_description">Mã hóa toàn bộ cơ sở dữ liệu bằng SQLCipher sử dụng mật khẩu ứng dụng của bạn (yêu cầu khởi động lại)</string>
-    <string name="settings_database_encryption_warning">Cảnh báo: Đây là tính năng thử nghiệm. Đảm bảo bạn có bản sao lưu trước khi bật!</string>
-    <string name="settings_database_encryption_enable_title">Bật mã hóa cơ sở dữ liệu?</string>
-    <string name="settings_database_encryption_enable_message">Điều này sẽ mã hóa toàn bộ cơ sở dữ liệu radio của bạn bằng mật khẩu ứng dụng. Ứng dụng sẽ khởi động lại để áp dụng thay đổi.\n\nCẢNH BÁO: Đây là thử nghiệm. Đảm bảo bạn có bản sao lưu!</string>
-    <string name="settings_database_encryption_disable_title">Tắt mã hóa cơ sở dữ liệu?</string>
-    <string name="settings_database_encryption_disable_message">Điều này sẽ giải mã cơ sở dữ liệu và xóa mã hóa của bạn. Ứng dụng sẽ khởi động lại để áp dụng thay đổi.</string>
     <string name="settings_database_encryption_enabled">Đã bật mã hóa cơ sở dữ liệu</string>
     <string name="settings_database_encryption_disabled">Đã tắt mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_error">Thất bại khi thay đổi cài đặt mã hóa</string>
     <string name="settings_database_encryption_password_required_title">Yêu cầu mật khẩu ứng dụng</string>
     <string name="settings_database_encryption_password_required_message">Thư viện nhận một khóa ngẫu nhiên. Chỉ mật khẩu ứng dụng của bạn mở được khóa đó, và chỉ trên điện thoại này. Trước tiên hãy đặt mật khẩu ứng dụng có ít nhất 8 ký tự bằng cách bật \"Khóa ứng dụng\" ở trên.</string>
 

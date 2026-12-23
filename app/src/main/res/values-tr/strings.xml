@@ -315,14 +315,8 @@
     <string name="settings_change_password">Şifre Değiştir</string>
     <string name="settings_database_encryption">Veritabanı Şifrelemesi</string>
     <string name="settings_database_encryption_description">Uygulama şifrenizi kullanarak tüm veritabanını SQLCipher ile şifrele (yeniden başlatma gerektirir)</string>
-    <string name="settings_database_encryption_warning">Uyarı: Bu deneysel bir özelliktir. Etkinleştirmeden önce yedeğinizin olduğundan emin olun!</string>
-    <string name="settings_database_encryption_enable_title">Veritabanı Şifrelemesi Etkinleştirilsin mi?</string>
-    <string name="settings_database_encryption_enable_message">Bu, uygulama şifrenizi kullanarak tüm radyo veritabanınızı şifreleyecektir. Değişiklikleri uygulamak için uygulama yeniden başlatılacak.\n\nUYARI: Bu deneyseldir. Yedeğinizin olduğundan emin olun!</string>
-    <string name="settings_database_encryption_disable_title">Veritabanı Şifrelemesi Devre Dışı Bırakılsın mı?</string>
-    <string name="settings_database_encryption_disable_message">Bu, veritabanınızın şifresini çözecek ve şifrelemeyi kaldıracaktır. Değişiklikleri uygulamak için uygulama yeniden başlatılacak.</string>
     <string name="settings_database_encryption_enabled">Veritabanı şifrelemesi etkinleştirildi</string>
     <string name="settings_database_encryption_disabled">Veritabanı şifrelemesi devre dışı bırakıldı</string>
-    <string name="settings_database_encryption_error">Şifreleme ayarı değiştirilemedi</string>
     <string name="settings_database_encryption_password_required_title">Uygulama Şifresi Gerekli</string>
     <string name="settings_database_encryption_password_required_message">Kitaplık rastgele bir anahtar alır. Onu yalnızca uygulama şifreniz açar, o da yalnızca bu telefonda. Önce yukarıdaki \"Uygulama Kilidi\"ni etkinleştirerek en az 8 karakterli bir uygulama şifresi ayarlayın.</string>
 

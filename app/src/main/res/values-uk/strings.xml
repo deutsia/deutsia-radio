@@ -315,14 +315,8 @@
     <string name="settings_change_password">Змінити пароль</string>
     <string name="settings_database_encryption">Шифрування бази даних</string>
     <string name="settings_database_encryption_description">Зашифрувати всю базу даних за допомогою SQLCipher, використовуючи ваш пароль додатка (потрібен перезапуск)</string>
-    <string name="settings_database_encryption_warning">Попередження: Це експериментальна функція. Переконайтеся, що у вас є резервна копія перед увімкненням!</string>
-    <string name="settings_database_encryption_enable_title">Увімкнути шифрування бази даних?</string>
-    <string name="settings_database_encryption_enable_message">Це зашифрує всю вашу базу даних радіо, використовуючи ваш пароль додатка. Додаток перезапуститься для застосування змін.\n\nПОПЕРЕДЖЕННЯ: Це експериментально. Переконайтеся, що у вас є резервна копія!</string>
-    <string name="settings_database_encryption_disable_title">Вимкнути шифрування бази даних?</string>
-    <string name="settings_database_encryption_disable_message">Це розшифрує вашу базу даних і видалить шифрування. Додаток перезапуститься для застосування змін.</string>
     <string name="settings_database_encryption_enabled">Шифрування бази даних увімкнено</string>
     <string name="settings_database_encryption_disabled">Шифрування бази даних вимкнено</string>
-    <string name="settings_database_encryption_error">Не вдалося змінити налаштування шифрування</string>
     <string name="settings_database_encryption_password_required_title">Потрібен пароль додатка</string>
     <string name="settings_database_encryption_password_required_message">Бібліотека отримує випадковий ключ. Його відкриває лише ваш пароль додатка і лише на цьому телефоні. Спочатку встановіть пароль додатка щонайменше з 8 символів, увімкнувши \"Блокування додатка\" вище.</string>
 

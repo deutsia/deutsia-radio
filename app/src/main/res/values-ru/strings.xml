@@ -315,14 +315,8 @@
     <string name="settings_change_password">Изменить пароль</string>
     <string name="settings_database_encryption">Шифрование базы данных</string>
     <string name="settings_database_encryption_description">Зашифровать всю базу данных с помощью SQLCipher, используя ваш пароль приложения (требуется перезапуск)</string>
-    <string name="settings_database_encryption_warning">Предупреждение: Это экспериментальная функция. Убедитесь, что у вас есть резервная копия перед включением!</string>
-    <string name="settings_database_encryption_enable_title">Включить шифрование базы данных?</string>
-    <string name="settings_database_encryption_enable_message">Это зашифрует всю вашу базу данных радио, используя ваш пароль приложения. Приложение перезапустится для применения изменений.\n\nПРЕДУПРЕЖДЕНИЕ: Это экспериментально. Убедитесь, что у вас есть резервная копия!</string>
-    <string name="settings_database_encryption_disable_title">Отключить шифрование базы данных?</string>
-    <string name="settings_database_encryption_disable_message">Это расшифрует вашу базу данных и удалит шифрование. Приложение перезапустится для применения изменений.</string>
     <string name="settings_database_encryption_enabled">Шифрование базы данных включено</string>
     <string name="settings_database_encryption_disabled">Шифрование базы данных отключено</string>
-    <string name="settings_database_encryption_error">Не удалось изменить настройки шифрования</string>
     <string name="settings_database_encryption_password_required_title">Требуется пароль приложения</string>
     <string name="settings_database_encryption_password_required_message">Библиотека получает случайный ключ. Его открывает только ваш пароль приложения и только на этом телефоне. Сначала установите пароль приложения не короче 8 символов, включив \"Блокировку приложения\" выше.</string>
 

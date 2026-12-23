@@ -317,14 +317,8 @@
     <string name="settings_change_password">Cambiar contraseña</string>
     <string name="settings_database_encryption">Cifrado de base de datos</string>
     <string name="settings_database_encryption_description">Cifrar toda la base de datos con SQLCipher usando tu contraseña de aplicación (requiere reinicio)</string>
-    <string name="settings_database_encryption_warning">Advertencia: Esta es una función experimental. ¡Asegúrate de tener una copia de seguridad antes de habilitar!</string>
-    <string name="settings_database_encryption_enable_title">¿Habilitar cifrado de base de datos?</string>
-    <string name="settings_database_encryption_enable_message">Esto cifrará toda tu base de datos de radio usando tu contraseña de aplicación. La aplicación se reiniciará para aplicar los cambios.\n\nADVERTENCIA: Esto es experimental. ¡Asegúrate de tener una copia de seguridad!</string>
-    <string name="settings_database_encryption_disable_title">¿Deshabilitar cifrado de base de datos?</string>
-    <string name="settings_database_encryption_disable_message">Esto descifrará tu base de datos y eliminará el cifrado. La aplicación se reiniciará para aplicar los cambios.</string>
     <string name="settings_database_encryption_enabled">Cifrado de base de datos habilitado</string>
     <string name="settings_database_encryption_disabled">Cifrado de base de datos deshabilitado</string>
-    <string name="settings_database_encryption_error">Error al cambiar la configuración de cifrado</string>
     <string name="settings_database_encryption_password_required_title">Contraseña de aplicación requerida</string>
     <string name="settings_database_encryption_password_required_message">La biblioteca recibe una clave aleatoria. Solo tu contraseña de aplicación la abre, y solo en este teléfono. Establece primero una contraseña de aplicación de al menos 8 caracteres habilitando \"Bloqueo de aplicación\" arriba.</string>
 

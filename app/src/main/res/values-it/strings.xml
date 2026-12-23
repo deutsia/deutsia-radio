@@ -315,14 +315,8 @@
     <string name="settings_change_password">Cambia password</string>
     <string name="settings_database_encryption">Crittografia database</string>
     <string name="settings_database_encryption_description">Crittografa l\'intero database con SQLCipher usando la password dell\'app (richiede riavvio)</string>
-    <string name="settings_database_encryption_warning">Attenzione: Questa è una funzionalità sperimentale. Assicurati di avere un backup prima di abilitarla!</string>
-    <string name="settings_database_encryption_enable_title">Abilitare crittografia database?</string>
-    <string name="settings_database_encryption_enable_message">Questo crittograferà l\'intero database radio usando la password dell\'app. L\'app si riavvierà per applicare le modifiche.\n\nATTENZIONE: Questo è sperimentale. Assicurati di avere un backup!</string>
-    <string name="settings_database_encryption_disable_title">Disabilitare crittografia database?</string>
-    <string name="settings_database_encryption_disable_message">Questo decrittograferà il database e rimuoverà la crittografia. L\'app si riavvierà per applicare le modifiche.</string>
     <string name="settings_database_encryption_enabled">Crittografia database abilitata</string>
     <string name="settings_database_encryption_disabled">Crittografia database disabilitata</string>
-    <string name="settings_database_encryption_error">Impossibile modificare impostazione crittografia</string>
     <string name="settings_database_encryption_password_required_title">Password app richiesta</string>
     <string name="settings_database_encryption_password_required_message">La libreria riceve una chiave casuale. Solo la password dell\'app la apre, e solo su questo telefono. Imposta prima una password dell\'app di almeno 8 caratteri abilitando \"Blocco app\" qui sopra.</string>
 

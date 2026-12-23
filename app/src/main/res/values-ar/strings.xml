@@ -315,14 +315,8 @@
     <string name="settings_change_password">تغيير كلمة المرور</string>
     <string name="settings_database_encryption">تشفير قاعدة البيانات</string>
     <string name="settings_database_encryption_description">تشفير قاعدة البيانات بالكامل باستخدام SQLCipher بكلمة مرور التطبيق الخاصة بك (يتطلب إعادة التشغيل)</string>
-    <string name="settings_database_encryption_warning">تحذير: هذه ميزة تجريبية. تأكد من وجود نسخة احتياطية قبل التمكين!</string>
-    <string name="settings_database_encryption_enable_title">تمكين تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_enable_message">سيؤدي هذا إلى تشفير قاعدة بيانات الراديو بالكامل باستخدام كلمة مرور التطبيق. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.\n\nتحذير: هذا تجريبي. تأكد من وجود نسخة احتياطية!</string>
-    <string name="settings_database_encryption_disable_title">تعطيل تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_disable_message">سيؤدي هذا إلى فك تشفير قاعدة البيانات وإزالة التشفير. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.</string>
     <string name="settings_database_encryption_enabled">تم تمكين تشفير قاعدة البيانات</string>
     <string name="settings_database_encryption_disabled">تم تعطيل تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_error">فشل تغيير إعداد التشفير</string>
     <string name="settings_database_encryption_password_required_title">كلمة مرور التطبيق مطلوبة</string>
     <string name="settings_database_encryption_password_required_message">تحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. عيّن أولاً كلمة مرور للتطبيق من 8 أحرف على الأقل عن طريق تمكين \"قفل التطبيق\" أعلاه.</string>
 

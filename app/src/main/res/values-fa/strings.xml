@@ -315,14 +315,8 @@
     <string name="settings_change_password">تغییر رمز عبور</string>
     <string name="settings_database_encryption">رمزنگاری پایگاه داده</string>
     <string name="settings_database_encryption_description">رمزنگاری کل پایگاه داده با SQLCipher با استفاده از رمز عبور برنامه شما (نیاز به راه‌اندازی مجدد)</string>
-    <string name="settings_database_encryption_warning">هشدار: این یک ویژگی آزمایشی است. قبل از فعال‌سازی مطمئن شوید پشتیبان دارید!</string>
-    <string name="settings_database_encryption_enable_title">فعال‌سازی رمزنگاری پایگاه داده؟</string>
-    <string name="settings_database_encryption_enable_message">این کل پایگاه داده رادیوی شما را با استفاده از رمز عبور برنامه رمزنگاری می‌کند. برنامه برای اعمال تغییرات راه‌اندازی مجدد می‌شود.\n\nهشدار: این آزمایشی است. مطمئن شوید پشتیبان دارید!</string>
-    <string name="settings_database_encryption_disable_title">غیرفعال‌سازی رمزنگاری پایگاه داده؟</string>
-    <string name="settings_database_encryption_disable_message">این پایگاه داده شما را رمزگشایی کرده و رمزنگاری را حذف می‌کند. برنامه برای اعمال تغییرات راه‌اندازی مجدد می‌شود.</string>
     <string name="settings_database_encryption_enabled">رمزنگاری پایگاه داده فعال شد</string>
     <string name="settings_database_encryption_disabled">رمزنگاری پایگاه داده غیرفعال شد</string>
-    <string name="settings_database_encryption_error">تغییر تنظیم رمزنگاری ناموفق بود</string>
     <string name="settings_database_encryption_password_required_title">رمز عبور برنامه لازم است</string>
     <string name="settings_database_encryption_password_required_message">کتابخانه یک کلید تصادفی می‌گیرد. فقط رمز عبور برنامه شما آن را باز می‌کند، و فقط روی این تلفن. ابتدا با فعال‌سازی \"قفل برنامه\" در بالا، یک رمز عبور برنامه با حداقل ۸ کاراکتر تنظیم کنید.</string>
 

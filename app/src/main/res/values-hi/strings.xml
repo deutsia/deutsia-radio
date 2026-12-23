@@ -315,14 +315,8 @@
     <string name="settings_change_password">पासवर्ड बदलें</string>
     <string name="settings_database_encryption">डेटाबेस एन्क्रिप्शन</string>
     <string name="settings_database_encryption_description">अपने ऐप पासवर्ड का उपयोग करके SQLCipher के साथ संपूर्ण डेटाबेस एन्क्रिप्ट करें (पुनरारंभ आवश्यक)</string>
-    <string name="settings_database_encryption_warning">चेतावनी: यह एक प्रायोगिक सुविधा है। सक्षम करने से पहले सुनिश्चित करें कि आपके पास बैकअप है!</string>
-    <string name="settings_database_encryption_enable_title">डेटाबेस एन्क्रिप्शन सक्षम करें?</string>
-    <string name="settings_database_encryption_enable_message">यह आपके ऐप पासवर्ड का उपयोग करके आपके संपूर्ण रेडियो डेटाबेस को एन्क्रिप्ट करेगा। परिवर्तन लागू करने के लिए ऐप पुनरारंभ होगा।\n\nचेतावनी: यह प्रायोगिक है। सुनिश्चित करें कि आपके पास बैकअप है!</string>
-    <string name="settings_database_encryption_disable_title">डेटाबेस एन्क्रिप्शन अक्षम करें?</string>
-    <string name="settings_database_encryption_disable_message">यह आपके डेटाबेस को डिक्रिप्ट करेगा और एन्क्रिप्शन हटा देगा। परिवर्तन लागू करने के लिए ऐप पुनरारंभ होगा।</string>
     <string name="settings_database_encryption_enabled">डेटाबेस एन्क्रिप्शन सक्षम</string>
     <string name="settings_database_encryption_disabled">डेटाबेस एन्क्रिप्शन अक्षम</string>
-    <string name="settings_database_encryption_error">एन्क्रिप्शन सेटिंग बदलने में विफल</string>
     <string name="settings_database_encryption_password_required_title">ऐप पासवर्ड आवश्यक</string>
     <string name="settings_database_encryption_password_required_message">लाइब्रेरी को एक रैंडम कुंजी मिलती है। उसे केवल आपका ऐप पासवर्ड खोलता है, और केवल इसी फ़ोन पर। पहले ऊपर \"ऐप लॉक\" सक्षम करके कम से कम 8 वर्णों का ऐप पासवर्ड सेट करें।</string>
 

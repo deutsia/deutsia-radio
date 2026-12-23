@@ -315,14 +315,8 @@
     <string name="settings_change_password">Passwort ändern</string>
     <string name="settings_database_encryption">Datenbankverschlüsselung</string>
     <string name="settings_database_encryption_description">Gesamte Datenbank mit SQLCipher unter Verwendung Ihres App-Passworts verschlüsseln (Neustart erforderlich)</string>
-    <string name="settings_database_encryption_warning">Warnung: Dies ist eine experimentelle Funktion. Stellen Sie sicher, dass Sie ein Backup haben, bevor Sie sie aktivieren!</string>
-    <string name="settings_database_encryption_enable_title">Datenbankverschlüsselung aktivieren?</string>
-    <string name="settings_database_encryption_enable_message">Dies wird Ihre gesamte Radio-Datenbank mit Ihrem App-Passwort verschlüsseln. Die App wird neu gestartet, um die Änderungen anzuwenden.\n\nWARNUNG: Dies ist experimentell. Stellen Sie sicher, dass Sie ein Backup haben!</string>
-    <string name="settings_database_encryption_disable_title">Datenbankverschlüsselung deaktivieren?</string>
-    <string name="settings_database_encryption_disable_message">Dies wird Ihre Datenbank entschlüsseln und die Verschlüsselung entfernen. Die App wird neu gestartet, um die Änderungen anzuwenden.</string>
     <string name="settings_database_encryption_enabled">Datenbankverschlüsselung aktiviert</string>
     <string name="settings_database_encryption_disabled">Datenbankverschlüsselung deaktiviert</string>
-    <string name="settings_database_encryption_error">Fehler beim Ändern der Verschlüsselungseinstellung</string>
     <string name="settings_database_encryption_password_required_title">App-Passwort erforderlich</string>
     <string name="settings_database_encryption_password_required_message">Die Bibliothek erhält einen zufälligen Schlüssel. Nur Ihr App-Passwort öffnet ihn, und nur auf diesem Telefon. Legen Sie zuerst ein App-Passwort mit mindestens 8 Zeichen fest, indem Sie oben \"App-Sperre\" aktivieren.</string>
 

@@ -20,20 +20,6 @@ object BiometricAuthManager {
     }
 
     /**
-     * Check if biometric or device credentials are available
-     */
-    fun isBiometricOrCredentialsAvailable(context: Context): Boolean {
-        val biometricManager = BiometricManager.from(context)
-        return when (biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )) {
-            BiometricManager.BIOMETRIC_SUCCESS -> true
-            else -> false
-        }
-    }
-
-    /**
      * Show biometric authentication prompt
      */
     fun showBiometricPrompt(

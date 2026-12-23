@@ -315,14 +315,8 @@
     <string name="settings_change_password">စကားဝှက် ပြောင်းလဲရန်</string>
     <string name="settings_database_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှု</string>
     <string name="settings_database_encryption_description">သင့် အက်ပ် စကားဝှက်ကို သုံး၍ SQLCipher ဖြင့် ဒေတာဘေ့စ်တစ်ခုလုံးကို ကုဒ်ဝှက်ပါ (ပြန်လည်စတင်ရန် လိုအပ်သည်)</string>
-    <string name="settings_database_encryption_warning">သတိပေးချက်: ဒါဟာ စမ်းသပ်မှု လုပ်ဆောင်ချက်တစ်ခုပါ။ ဖွင့်မီ အရန်သိမ်းထားပါ!</string>
-    <string name="settings_database_encryption_enable_title">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်မလား?</string>
-    <string name="settings_database_encryption_enable_message">ဤသည်က သင့် အက်ပ် စကားဝှက်ကို သုံး၍ သင့် ရေဒီယို ဒေတာဘေ့စ်တစ်ခုလုံးကို ကုဒ်ဝှက်မည်။ အပြောင်းအလဲများ အသုံးချရန် အက်ပ်ကို ပြန်လည်စတင်မည်။\n\nသတိပေးချက်: ဒါဟာ စမ်းသပ်မှုပါ။ အရန်သိမ်းထားပါ!</string>
-    <string name="settings_database_encryption_disable_title">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်မလား?</string>
-    <string name="settings_database_encryption_disable_message">ဤသည်က သင့် ဒေတာဘေ့စ်ကို ကုဒ်ဖြည်ပြီး ကုဒ်ဝှက်မှုကို ဖယ်ရှားမည်။ အပြောင်းအလဲများ အသုံးချရန် အက်ပ်ကို ပြန်လည်စတင်မည်။</string>
     <string name="settings_database_encryption_enabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ပြီးပါပြီ</string>
     <string name="settings_database_encryption_disabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်ပြီးပါပြီ</string>
-    <string name="settings_database_encryption_error">ကုဒ်ဝှက်မှု ဆက်တင်ကို ပြောင်းလဲ၍ မရပါ</string>
     <string name="settings_database_encryption_password_required_title">အက်ပ် စကားဝှက် လိုအပ်သည်</string>
     <string name="settings_database_encryption_password_required_message">စာကြည့်တိုက်သည် ကျပန်းသော့တစ်ခု ရရှိသည်။ ၎င်းကို သင့် အက်ပ် စကားဝှက်ဖြင့်သာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ ဦးစွာ အပေါ်က \"အက်ပ် သော့ခတ်မှု\" ကို ဖွင့်ပြီး အနည်းဆုံး ၈ လုံးရှိသော အက်ပ် စကားဝှက်ကို သတ်မှတ်ပါ။</string>
 

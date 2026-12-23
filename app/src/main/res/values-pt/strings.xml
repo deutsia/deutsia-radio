@@ -315,14 +315,8 @@
     <string name="settings_change_password">Alterar senha</string>
     <string name="settings_database_encryption">Criptografia de banco de dados</string>
     <string name="settings_database_encryption_description">Criptografar todo o banco de dados com SQLCipher usando sua senha do aplicativo (requer reinicialização)</string>
-    <string name="settings_database_encryption_warning">Aviso: Este é um recurso experimental. Certifique-se de ter um backup antes de ativar!</string>
-    <string name="settings_database_encryption_enable_title">Ativar criptografia de banco de dados?</string>
-    <string name="settings_database_encryption_enable_message">Isso criptografará todo o seu banco de dados de rádio usando sua senha do aplicativo. O aplicativo será reiniciado para aplicar as alterações.\n\nAVISO: Isto é experimental. Certifique-se de ter um backup!</string>
-    <string name="settings_database_encryption_disable_title">Desativar criptografia de banco de dados?</string>
-    <string name="settings_database_encryption_disable_message">Isso descriptografará seu banco de dados e removerá a criptografia. O aplicativo será reiniciado para aplicar as alterações.</string>
     <string name="settings_database_encryption_enabled">Criptografia de banco de dados ativada</string>
     <string name="settings_database_encryption_disabled">Criptografia de banco de dados desativada</string>
-    <string name="settings_database_encryption_error">Falha ao alterar configuração de criptografia</string>
     <string name="settings_database_encryption_password_required_title">Senha do aplicativo necessária</string>
     <string name="settings_database_encryption_password_required_message">A biblioteca recebe uma chave aleatória. Só a sua senha do aplicativo a abre, e só neste telefone. Defina primeiro uma senha do aplicativo com pelo menos 8 caracteres ativando \"Bloqueio do aplicativo\" acima.</string>
 

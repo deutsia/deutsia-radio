@@ -5,7 +5,6 @@ import android.util.Base64
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
-import java.security.SecureRandom
 
 /**
  * The lock of the versions up to 1.8.1: a hash of the password, and a salt that makes the password the key of the
@@ -81,8 +80,8 @@ internal object LegacyLock {
             val password = OldSettings.open(context, OldSettings.PASSWORD)
             var salt = database?.getString(KEY_SALT, null)
             var hash = password?.getString(KEY_PASSWORD_HASH, null)
-            if (salt != null || database != null && encrypted) salt = random().toHex()
-            if (hash != null) hash = listOf(random(), random()).joinToString("$") { Base64.encodeToString(it, Base64.NO_WRAP) }
+            if (salt != null || database != null && encrypted) salt = PasswordHashUtil.generateSalt().toHex()
+            if (hash != null) hash = List(2) { PasswordHashUtil.generateSalt() }.joinToString("$") { Base64.encodeToString(it, Base64.NO_WRAP) }
             val isStored = (database == null || database.edit().run {
                 if (encrypted) putBoolean(KEY_ENCRYPTED, true)
                 if (salt != null) putString(KEY_SALT, salt)
@@ -95,8 +94,6 @@ internal object LegacyLock {
         android.util.Log.w("LegacyLock", "The old settings stay as they are", e)
         null
     }
-
-    private fun random() = ByteArray(32).also(SecureRandom()::nextBytes)
 
     /**
      * Complete a change that a build between 1.8.1 and the key file has begun, and remove what is left of one that

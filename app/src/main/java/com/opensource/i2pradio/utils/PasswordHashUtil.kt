@@ -26,10 +26,7 @@ object PasswordHashUtil {
     private const val SALT_LENGTH = 32 // 256 bits
     private const val HASH_LENGTH = 32 // 256 bits
 
-    /**
-     * Generate a cryptographically secure random salt
-     * Used for both password hashing and database encryption
-     */
+    /** As random as such a salt was. [LegacyLock.fence] puts it in the place of the real one. */
     fun generateSalt(): ByteArray {
         val salt = ByteArray(SALT_LENGTH)
         SecureRandom().nextBytes(salt)
@@ -106,50 +103,12 @@ object PasswordHashUtil {
     }
 
     /**
-     * Hash a password and return the result with salt for storage
+     * What versions up to 1.8.1 gave to SQLCipher as the password of the library.
      *
-     * @param password The password to hash
-     * @return Base64-encoded string in format: salt$hash
+     * @param password whoever calls this clears it
+     * @param salt 32 bytes
+     * @return 32 bytes
      */
-    fun hashPassword(password: String): String {
-        val passwordChars = password.toCharArray()
-        return try {
-            val salt = generateSalt()
-            val hash = hashPassword(passwordChars, salt)
-
-            // Format: salt$hash (both Base64-encoded)
-            val saltB64 = Base64.encodeToString(salt, Base64.NO_WRAP)
-            val hashB64 = Base64.encodeToString(hash, Base64.NO_WRAP)
-
-            // Wipe sensitive data
-            hash.fill(0)
-
-            "$saltB64\$$hashB64"
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
-        }
-    }
-
-    /**
-     * Derive a cryptographic key from a password and salt
-     * This is used for database encryption key derivation
-     *
-     * @param password The password to derive from
-     * @param salt The salt (must be 32 bytes)
-     * @return 32-byte derived key suitable for AES-256 encryption
-     */
-    fun deriveKey(password: String, salt: ByteArray): ByteArray {
-        val passwordChars = password.toCharArray()
-        return try {
-            deriveKey(passwordChars, salt)
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
-        }
-    }
-
-    /** As above. Whoever calls it clears [password]. */
     fun deriveKey(password: CharArray, salt: ByteArray): ByteArray {
         require(salt.size == SALT_LENGTH) { "Salt must be $SALT_LENGTH bytes" }
         return hashPassword(password, salt)
@@ -158,21 +117,10 @@ object PasswordHashUtil {
     /**
      * Verify a password against a stored hash using constant-time comparison
      *
-     * @param password The password to verify
+     * @param password The password to verify. Whoever calls this clears it.
      * @param storedHash The stored hash in format: salt$hash
      * @return True if password matches, false otherwise
      */
-    fun verifyPassword(password: String, storedHash: String): Boolean {
-        val passwordChars = password.toCharArray()
-        return try {
-            verifyPassword(passwordChars, storedHash)
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
-        }
-    }
-
-    /** As above. Whoever calls it clears [password]. */
     fun verifyPassword(password: CharArray, storedHash: String): Boolean {
         return try {
             // Parse stored hash

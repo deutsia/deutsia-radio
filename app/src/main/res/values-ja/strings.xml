@@ -315,14 +315,8 @@
     <string name="settings_change_password">パスワードを変更</string>
     <string name="settings_database_encryption">データベース暗号化</string>
     <string name="settings_database_encryption_description">アプリパスワードを使用してSQLCipherでデータベース全体を暗号化（再起動が必要）</string>
-    <string name="settings_database_encryption_warning">警告：これは実験的な機能です。有効にする前に必ずバックアップを取ってください！</string>
-    <string name="settings_database_encryption_enable_title">データベース暗号化を有効にしますか？</string>
-    <string name="settings_database_encryption_enable_message">これにより、アプリパスワードを使用してラジオデータベース全体が暗号化されます。変更を適用するためにアプリが再起動します。\n\n警告：これは実験的です。必ずバックアップを取ってください！</string>
-    <string name="settings_database_encryption_disable_title">データベース暗号化を無効にしますか？</string>
-    <string name="settings_database_encryption_disable_message">これにより、データベースが復号化され、暗号化が削除されます。変更を適用するためにアプリが再起動します。</string>
     <string name="settings_database_encryption_enabled">データベース暗号化が有効になりました</string>
     <string name="settings_database_encryption_disabled">データベース暗号化が無効になりました</string>
-    <string name="settings_database_encryption_error">暗号化設定の変更に失敗しました</string>
     <string name="settings_database_encryption_password_required_title">アプリパスワードが必要です</string>
     <string name="settings_database_encryption_password_required_message">ライブラリにはランダムな鍵が作られます。その鍵を開けるのはアプリパスワードだけで、この端末でしか開けません。まず上記の「アプリロック」を有効にして、8文字以上のアプリパスワードを設定してください。</string>
 
