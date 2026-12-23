@@ -86,7 +86,9 @@ fun RadioTheme(look: Look, dark: Boolean = isSystemInDarkTheme(), content: @Comp
     }
 }
 
+// The menus that pop up take the smallest one.
 private val materialShapes = Shapes(
+    extraSmall = RadioShapes.strip,
     small = RadioShapes.field, medium = RadioShapes.strip, large = RadioShapes.choice, extraLarge = RadioShapes.card
 )
 

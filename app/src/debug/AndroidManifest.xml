@@ -5,18 +5,13 @@
     <application
         android:label="Deutsia Test"
         tools:replace="android:label">
-        <!-- Its own launcher entry, so that the dial can be tried on a phone without a computer. -->
+        <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.trial.DialTrialActivity -->
         <activity
             android:name=".ui.trial.DialTrialActivity"
             android:exported="true"
             android:label="@string/trial_name"
             android:taskAffinity=".dialtrial"
-            android:theme="@android:style/Theme.Material.Light.NoActionBar">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
 
         <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.gallery.GalleryActivity -->
         <activity
