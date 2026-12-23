@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.ui
 
 import com.opensource.i2pradio.net.ProxySettings
+import android.content.Context
 import android.content.Intent
 import android.view.View
 import androidx.compose.ui.geometry.Offset
@@ -37,6 +38,14 @@ import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Rule
+
+/**
+ * The settings are written a moment after they change. The last test of a run ends the app before
+ * that, and what it had put back would be lost for every run after it.
+ */
+fun writeSettings(context: Context) {
+    check(context.getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE).edit().commit())
+}
 
 /**
  * The real activity, the real service and the real TorManager. Tor is a SOCKS proxy at the port
@@ -81,6 +90,7 @@ abstract class RealAppTest {
         tor?.close()
         server.close()
         PreferencesHelper.saveCurrentStation(context, before)
+        writeSettings(context)
     }
 
     protected fun clean() {

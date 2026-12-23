@@ -25,6 +25,7 @@ import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.writeSettings
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,6 +89,7 @@ class CarTest {
         PreferencesHelper.setForceFlags(context, rulesBefore)
         PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
         forget()
+        writeSettings(context)
         tor?.close()
         server.close()
     }
@@ -317,11 +319,11 @@ class CarTest {
         fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
             .firstOrNull { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
         fun title() = posted()?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-        fun isPlain() = posted()!!.run {
+        fun isPlain() = posted()?.run {
             title() == context.getString(R.string.media_hidden_playing) && getLargeIcon() == null &&
                 // media3 always adds the session, but Android only looks at it behind this style.
                 extras.getString(Notification.EXTRA_TEMPLATE) == null && extras.keySet().none { DIRECT in extras.get(it).toString() }
-        }
+        } == true
         try {
             PreferencesHelper.setHidesNamesOnLockScreen(context, true)
             // Longer than everything else, so that nothing new comes after the picture.
@@ -334,11 +336,51 @@ class CarTest {
             assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
             // Without anything new from the player.
             PreferencesHelper.setHidesNamesOnLockScreen(context, false)
-            wait("The name and the picture") { title() == DIRECT && posted()!!.getLargeIcon() != null }
+            wait("The name and the picture") { title() == DIRECT && posted()?.getLargeIcon() != null }
             PreferencesHelper.setHidesNamesOnLockScreen(context, true)
             wait("The neutral words") { isPlain() }
             Thread.sleep(2_000)
             assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
+        } finally {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, before)
+        }
+    }
+
+    /**
+     * Android's own media panel dismisses a notification that was one for media and is not any more,
+     * as soon as it has seen the first. The station would play on without any.
+     */
+    @Test
+    fun hidingTheNamesOfAStationThatPlaysLeavesItsNotification() {
+        val before = PreferencesHelper.hidesNamesOnLockScreen(context)
+        fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.filter { it.packageName == context.packageName }
+            .map { it.notification }.filter { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        fun titles() = posted().map { it.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() }
+        val hidden = context.getString(R.string.media_hidden_playing)
+        try {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            for (round in 1..2) {
+                wait("The name") { titles() == listOf(DIRECT) }
+                // The panel takes up to a second to read it.
+                Thread.sleep(3_000)
+                assertEquals("With names, round $round", listOf(DIRECT), titles())
+                PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+                wait("The neutral words") { titles() == listOf(hidden) }
+                Thread.sleep(3_000)
+                assertEquals("Without names, round $round", listOf(hidden), titles())
+                PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            }
+            // The one that does not stand any more must not come back with the names when it stops.
+            wait("The name") { titles() == listOf(DIRECT) }
+            main { browser!!.pause() }
+            wait("The silence") { !plays() }
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            wait("No name") { titles().none { it == DIRECT } }
+            Thread.sleep(1_000)
+            assertTrue(titles().toString(), titles().none { it == DIRECT })
         } finally {
             PreferencesHelper.setHidesNamesOnLockScreen(context, before)
         }

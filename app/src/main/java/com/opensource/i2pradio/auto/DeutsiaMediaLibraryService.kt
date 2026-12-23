@@ -115,6 +115,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private var wasEnabled = true
     private var allowedAll = false
     private var hidNames: Boolean? = null
+    private val notification by lazy { CarNotification(this) }
 
     /** The item whose title is a song now, as it was before. */
     private var original: MediaItem? = null
@@ -209,7 +210,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
             .setSessionActivity(sessionActivity)
             .build()
-        setMediaNotificationProvider(CarNotification(this))
+        setMediaNotificationProvider(notification)
         scope.launch { PreferencesHelper.changes(this@DeutsiaMediaLibraryService).drop(1).collect { settingsChanged() } }
         scope.launch { RadioDatabase.changes.collect { libraryChanged() } }
         scope.launch { namesChanged() }
@@ -229,6 +230,16 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         } catch (e: IllegalStateException) {
             // Android 12 and later: not from the background. It is not in the foreground then, and has no names to lose.
             android.util.Log.w("DeutsiaMediaLibrary", "The notification could not be made anew", e)
+        }
+    }
+
+    /** The one with names and the neutral one are two notifications, see [CarNotification]. Only the last one made stays. */
+    override fun onUpdateNotification(session: MediaSession, startInForegroundRequired: Boolean) {
+        try {
+            super.onUpdateNotification(session, startInForegroundRequired)
+        } finally {
+            // Afterwards, because Android does not let go of the one that holds the service in the foreground.
+            notification.other?.let(getSystemService(NotificationManager::class.java)::cancel)
         }
     }
 
@@ -805,6 +816,10 @@ private class StationSources(private val context: Context) : MediaSource.Factory
 private class CarNotification(private val service: MediaLibraryService) : MediaNotification.Provider {
     private val usual = DefaultMediaNotificationProvider(service).apply { setSmallIcon(R.drawable.ic_media_radio) }
 
+    /** The id that the last notification did not have. Main thread only. */
+    var other: Int? = null
+        private set
+
     override fun createNotification(
         session: MediaSession, customLayout: ImmutableList<CommandButton>,
         actionFactory: MediaNotification.ActionFactory, onChanged: MediaNotification.Provider.Callback
@@ -813,7 +828,7 @@ private class CarNotification(private val service: MediaLibraryService) : MediaN
         val normal = usual.createNotification(session, customLayout, actionFactory) {
             if (!LockScreenNames.areHidden(service)) onChanged.onNotificationChanged(it)
         }
-        if (!LockScreenNames.areHidden(service)) return normal
+        if (!LockScreenNames.areHidden(service)) return normal.also { other = NEUTRAL_ID }
         val texts = LocaleHelper.applyLanguage(service)
         val channel = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) normal.notification.channelId else ""
         val plain = NotificationCompat.Builder(service, channel)
@@ -823,11 +838,20 @@ private class CarNotification(private val service: MediaLibraryService) : MediaN
             .setOngoing(true)
             .setShowWhen(false)
             .build()
-        return MediaNotification(normal.notificationId, plain)
+        other = normal.notificationId
+        return MediaNotification(NEUTRAL_ID, plain)
     }
 
     override fun handleCustomCommand(session: MediaSession, action: String, extras: Bundle) =
         usual.handleCustomCommand(session, action, extras)
+
+    private companion object {
+        /**
+         * The neutral one is not for media. Android's media panel dismisses a notification that was one
+         * for media and is not any more, so under the same id the station would play on without any.
+         */
+        const val NEUTRAL_ID = 4102
+    }
 }
 
 private class LiveAwarePlayer(
