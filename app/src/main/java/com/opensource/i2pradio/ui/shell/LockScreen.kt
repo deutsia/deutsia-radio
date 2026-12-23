@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -39,6 +38,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -76,6 +76,8 @@ data class LockUi(
     /** Without it there is only the button, for example to try again. */
     val asksPassword: Boolean = true,
     val fingerprint: Boolean = false,
+    /** The question for the finger is up. A keyboard would stand in its way. */
+    val asksFinger: Boolean = false,
     val busy: Boolean = false,
     val error: String? = null,
     @StringRes val action: Int = R.string.auth_unlock_button
@@ -90,12 +92,18 @@ fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnl
     val c = RadioTheme.colors
     var shows by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
-    // The question for the finger comes up by itself, and a keyboard would stand in its way.
-    LaunchedEffect(ui.asksPassword) { if (ui.asksPassword && !ui.fingerprint) focus.requestFocus() }
+    // Also after the question for the finger was closed, to type instead.
+    LaunchedEffect(ui.asksPassword, ui.asksFinger) { if (ui.asksPassword && !ui.asksFinger) focus.requestFocus() }
     BoxWithConstraints(Modifier.fillMaxSize().background(c.page)) {
         val narrow = maxWidth < 380.dp
         val pad = if (narrow) 16.dp else 20.dp
-        val header = (maxHeight - 460.dp).coerceIn(56.dp, 268.dp)
+        val words = Words(
+            radioString(if (shows) R.string.lock_hide else R.string.lock_show).takeIf { ui.asksPassword },
+            radioString(R.string.lock_fingerprint).takeIf { ui.fingerprint }, radioString(ui.action)
+        )
+        val fit = fit(words, maxWidth - (12.dp + pad) * 2, if (narrow) 168.dp else 192.dp)
+        // What is left over the radio, so that the whole radio is on a screen of 360 x 800.
+        val header = (maxHeight - if (fit.stacked) 650.dp else 460.dp).coerceIn(56.dp, 268.dp)
         val aerial = minOf(header, 118.dp)
         val motion = rememberAerialMotion(ProxyType.NONE, AerialState.UP)
         val screen = maxWidth
@@ -114,9 +122,14 @@ fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnl
                         .background(c.off, RoundedCornerShape(44.dp)).padding(start = pad, end = pad, top = 24.dp, bottom = 20.dp)
                 ) {
                     RadioText(radioString(ui.title), Modifier.semantics { heading() }, RadioType.title)
+                    val line = radioString(if (ui.busy) R.string.lock_checking else ui.text)
                     RadioText(
-                        radioString(if (ui.busy) R.string.lock_checking else ui.text),
-                        Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, RadioType.body, c.offOn2
+                        line,
+                        Modifier.padding(top = 4.dp).semantics {
+                            liveRegion = LiveRegionMode.Polite
+                            // It speaks of its own accord, and the error below does not.
+                            ui.error?.let { contentDescription = "$it $line" }
+                        }, RadioType.body, c.offOn2
                     )
                     if (ui.asksPassword) RadioField(
                         radioString(R.string.auth_password_hint), password, { if (!ui.busy) onPassword(it) },
@@ -126,47 +139,60 @@ fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnl
                         actions = KeyboardActions(onDone = { onUnlock() }),
                         field = Modifier.focusRequester(focus).testTag("password"), leftToRight = true, minHeight = 66.dp
                     ) else if (ui.error != null) RadioText(ui.error, Modifier.padding(top = 12.dp), RadioType.meta, onRadio.badText)
-                    Controls(ui, shows, { shows = !shows }, onUnlock, onFingerprint, narrow, Modifier.padding(top = 20.dp))
+                    Controls(ui, words, fit, { shows = !shows }, onUnlock, onFingerprint, Modifier.padding(top = 20.dp))
                 }
             }
         }
     }
 }
 
+/** On the bars. One that is null has no bar. */
+private class Words(val show: String?, val finger: String?, val unlock: String)
+
+private class Fit(val dial: Dp, val icons: Boolean, val stacked: Boolean)
+
+/** When words are long the dial gets smaller, then the icons go, and only then the dial goes under the bars. */
+@Composable
+private fun fit(words: Words, width: Dp, dial: Dp): Fit {
+    val measurer = rememberTextMeasurer()
+    // No word is broken.
+    val longest = with(LocalDensity.current) {
+        listOfNotNull(words.show, words.finger, words.unlock).flatMap { it.split(' ') }
+            .maxOf { measurer.measure(it, RadioType.label).size.width }.toDp()
+    } + 2.dp
+    val left = width - BESIDE - SIDE * 2 - longest
+    val leftWithIcons = left - ICON - GAP
+    return when {
+        leftWithIcons >= SMALLEST_DIAL -> Fit(minOf(dial, leftWithIcons), icons = true, stacked = false)
+        left >= SMALLEST_DIAL -> Fit(minOf(dial, left), icons = false, stacked = false)
+        else -> Fit(SMALLEST_DIAL, icons = true, stacked = true)
+    }
+}
+
 @Composable
 private fun Controls(
-    ui: LockUi, shows: Boolean, onShow: () -> Unit, onUnlock: () -> Unit, onFingerprint: () -> Unit, narrow: Boolean, modifier: Modifier
-) = BoxWithConstraints(modifier.fillMaxWidth()) {
+    ui: LockUi, words: Words, fit: Fit, onShow: () -> Unit, onUnlock: () -> Unit, onFingerprint: () -> Unit, modifier: Modifier
+) {
     val c = RadioTheme.colors
-    val show = radioString(if (shows) R.string.lock_hide else R.string.lock_show)
-    val finger = radioString(R.string.lock_fingerprint)
-    val unlock = radioString(ui.action)
-    val said = listOfNotNull(show.takeIf { ui.asksPassword }, finger.takeIf { ui.fingerprint }, unlock)
-    val dial = if (narrow) 168.dp else 192.dp
-    val beside = maxWidth - dial - 12.dp
-    // The icons go before a word is broken, and then the dial goes under the bars.
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    val widest = with(density) { said.flatMap { it.split(' ') }.maxOf { measurer.measure(it, RadioType.label).size.width }.toDp() } + 2.dp
-    val stacked = widest > beside - SIDE * 2
-    val icons = stacked || widest <= beside - SIDE * 2 - ICON - GAP
-    val bars = @Composable { width: Dp ->
-        Column(Modifier.width(width), Arrangement.spacedBy(13.dp)) {
-            if (ui.asksPassword) Bar(show, RadioIcons.eye.takeIf { icons }, true, onShow)
-            if (ui.fingerprint) Bar(finger, RadioIcons.fingerprint.takeIf { icons }, !ui.busy, onFingerprint)
-            Bar(unlock, RadioIcons.lock.takeIf { icons }, !ui.busy, onUnlock, Modifier.testTag("unlock"))
+    val bars = @Composable { bars: Modifier ->
+        Column(bars, Arrangement.spacedBy(13.dp)) {
+            if (words.show != null) Bar(words.show, RadioIcons.eye.takeIf { fit.icons }, true, onShow)
+            if (words.finger != null) Bar(words.finger, RadioIcons.fingerprint.takeIf { fit.icons }, !ui.busy, onFingerprint)
+            Bar(words.unlock, RadioIcons.lock.takeIf { fit.icons }, !ui.busy, onUnlock, Modifier.testTag("unlock"))
         }
     }
-    val round = @Composable { LockDial(unlock, ui.busy, DialColors(c.dial, c.knob, c.mark, c.ink), dial, onUnlock) }
-    if (stacked) Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
-        bars(this@BoxWithConstraints.maxWidth)
+    val round = @Composable { LockDial(words.unlock, ui.busy, DialColors(c.dial, c.knob, c.mark, c.ink), fit.dial, onUnlock) }
+    if (fit.stacked) Column(modifier.fillMaxWidth(), Arrangement.spacedBy(20.dp), Alignment.CenterHorizontally) {
+        bars(Modifier.fillMaxWidth())
         round()
-    } else Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-        bars(beside)
+    } else Row(modifier.fillMaxWidth(), Arrangement.spacedBy(BESIDE), Alignment.CenterVertically) {
+        bars(Modifier.weight(1f))
         round()
     }
 }
 
+private val SMALLEST_DIAL = 140.dp
+private val BESIDE = 12.dp
 private val SIDE = 13.dp
 private val ICON = 20.dp
 private val GAP = 8.dp

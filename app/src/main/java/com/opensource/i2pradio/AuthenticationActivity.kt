@@ -103,19 +103,20 @@ class AuthenticationActivity : AppCompatActivity() {
         RadioDatabase.getDatabase(this)
     }
 
-    private fun askForFinger() = BiometricAuthManager.showBiometricPrompt(
-        activity = this,
-        title = getString(R.string.auth_biometric_title),
-        subtitle = getString(R.string.auth_biometric_subtitle),
-        negativeButtonText = getString(R.string.auth_biometric_negative),
-        onSuccess = ::unlocked,
-        onError = { message ->
-            // Not when the user closed it.
-            if (!message.contains("Cancel", ignoreCase = true)) ui = ui.copy(error = message)
-        },
-        // The question itself says that the finger was not recognized.
-        onFailed = {}
-    )
+    private fun askForFinger() {
+        ui = ui.copy(asksFinger = true, error = null)
+        BiometricAuthManager.showBiometricPrompt(
+            activity = this,
+            title = getString(R.string.auth_biometric_title),
+            subtitle = getString(R.string.auth_biometric_subtitle),
+            negativeButtonText = getString(R.string.auth_biometric_negative),
+            onSuccess = ::unlocked,
+            onError = { ui = ui.copy(asksFinger = false, error = it) },
+            onClosed = { ui = ui.copy(asksFinger = false) },
+            // The question itself says that the finger was not recognized.
+            onFailed = {}
+        )
+    }
 
     private fun unlocked() {
         password = ""

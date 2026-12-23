@@ -3,16 +3,22 @@ package com.opensource.i2pradio.ui.shell
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.DeviceConfigurationOverride
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.FontScale
 import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -23,12 +29,15 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.then
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.height
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -67,6 +76,9 @@ class LockScreenTest {
         ui = ui.copy(error = text(R.string.lock_wrong))
         show()
         rule.onNodeWithText(text(R.string.lock_wrong)).assertIsDisplayed()
+        // TalkBack reads this line of its own accord, wherever the user is.
+        rule.onNode(hasContentDescription(text(R.string.lock_wrong), substring = true))
+            .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
         rule.onNodeWithTag("password").assert(SemanticsMatcher.expectValue(SemanticsProperties.Error, text(R.string.lock_wrong)))
             .assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Password))
         rule.onNodeWithText(text(R.string.lock_show)).performClick()
@@ -81,6 +93,33 @@ class LockScreenTest {
         ui = ui.copy(fingerprint = true)
         rule.onNodeWithText(text(R.string.lock_fingerprint)).performClick()
         rule.runOnIdle { assertEquals(1, fingers) }
+    }
+
+    @Test
+    fun theFieldHasTheFocusOnceTheQuestionForTheFingerIsClosed() {
+        ui = ui.copy(fingerprint = true, asksFinger = true)
+        show()
+        rule.onNodeWithTag("password").assertIsNotFocused()
+        ui = ui.copy(asksFinger = false)
+        rule.onNodeWithTag("password").assertIsFocused()
+    }
+
+    /** With every bar and an error, on a phone of a common size. */
+    @Test
+    fun theWholeRadioIsOnTheScreenInEveryLanguage() {
+        var language by mutableStateOf("en")
+        ui = ui.copy(fingerprint = true, error = text(R.string.lock_wrong))
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(DpSize(360.dp, 728.dp)) then DeviceConfigurationOverride.Locales(LocaleList(language))
+            ) { RadioTheme(Look()) { LockScreen(ui, "invented", {}, {}, {}) } }
+        }
+        val dial = SemanticsMatcher("the dial") { it.config.getOrNull(SemanticsProperties.ContentDescription) != null && it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
+        for (next in "en ar de es fa fr hi it ja ko my pt ru tr uk vi zh".split(' ')) {
+            language = next
+            val bounds = rule.onNode(dial).getUnclippedBoundsInRoot()
+            assertTrue("$next: $bounds", bounds.bottom <= 728.dp && bounds.height >= 140.dp)
+        }
     }
 
     @Test

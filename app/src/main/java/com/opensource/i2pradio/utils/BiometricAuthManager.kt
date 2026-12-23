@@ -22,6 +22,9 @@ import java.security.GeneralSecurityException
 object BiometricAuthManager {
     private const val ENCRYPTED_PREFS_NAME = "encrypted_auth"
     private const val KEY_PASSWORD_HASH = "password_hash"
+    private val CLOSED = setOf(
+        BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_CANCELED
+    )
 
     // Cache EncryptedSharedPreferences to avoid repeated slow initialization
     // MasterKey creation and EncryptedSharedPreferences.create() are expensive operations
@@ -92,6 +95,8 @@ object BiometricAuthManager {
 
     /**
      * Show biometric authentication prompt
+     *
+     * @param onClosed the user or the system closed it, for example to type the password
      */
     fun showBiometricPrompt(
         activity: FragmentActivity,
@@ -100,6 +105,7 @@ object BiometricAuthManager {
         negativeButtonText: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
+        onClosed: () -> Unit,
         onFailed: () -> Unit
     ) {
         val executor = ContextCompat.getMainExecutor(activity)
@@ -108,7 +114,8 @@ object BiometricAuthManager {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     super.onAuthenticationError(errorCode, errString)
-                    onError(errString.toString())
+                    // The text of the first of these is that of the button.
+                    if (errorCode in CLOSED) onClosed() else onError(errString.toString())
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
