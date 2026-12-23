@@ -174,6 +174,17 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
+     * The last station, after the app was started. With an encrypted library only its id is known, so this
+     * does nothing before the login and has to be called again after it.
+     */
+    fun restoreStation() {
+        if (_currentStation.value != null) return
+        val app = getApplication<Application>()
+        PreferencesHelper.getCurrentStation(app)?.let(::setCurrentStation)
+            ?: syncCurrentStationById(PreferencesHelper.getCurrentStationId(app))
+    }
+
+    /**
      * The app was opened while the service was already running, which may have gone on
      * to another station or a recording meanwhile. Only the screen is brought up to
      * date: unlike [setCurrentStation], this must not end or switch the recording.

@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import net.zetetic.database.sqlcipher.SQLiteDatabase
 import org.junit.Assert.assertEquals
@@ -107,6 +109,12 @@ internal class OwnLibrary(val context: Context) {
     fun restart() {
         LibraryLock.forgetEverything()
         LibraryLock.start(context)
+    }
+
+    /** What a new process no longer knows of the station that played last. */
+    fun forgetStation() {
+        val field = PreferencesHelper::class.java.getDeclaredField("hiddenStation").apply { isAccessible = true }
+        @Suppress("UNCHECKED_CAST") (field.get(null) as MutableStateFlow<RadioStation?>).value = null
     }
 
     // ===== What fails =====

@@ -223,12 +223,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                 // shows it again after a fresh launch, even if the service
                 // isn't currently playing. The mini player surfaces a play
                 // button in that state so the user can resume.
-                if (viewModel.getCurrentStation() == null) {
-                    val savedStation = PreferencesHelper.getCurrentStation(this@MainActivity)
-                    if (savedStation != null) {
-                        viewModel.setCurrentStation(savedStation)
-                    }
-                }
+                viewModel.restoreStation()
                 viewModel.syncWithService(service.getActiveStationId(), service.getRunningRecording())
             }
         }
@@ -548,6 +543,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                 repository.initializePresetStations(this@MainActivity)
                 withContext(Dispatchers.Main) {
                     showPlaces()
+                    viewModel.restoreStation()
                     // The player may have asked while the library was locked.
                     host.libraryChanged()
                     showNotices()

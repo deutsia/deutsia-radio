@@ -54,6 +54,8 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 **Optional Database Encryption** via SQLCipher:
 - The library is encrypted at rest: stations, history and scheduled recordings
+- Of the station played last, only its number in the library is stored outside of it
+- Not encrypted: settings, pictures of stations and recorded audio files
 - Its key is random, and only your password on this phone opens it (Argon2id and the Android Keystore). A library from version 1.8.1 or older gets a random key when you change the password
 - App lock with biometric/PIN protection
 - Secure storage for favorites and playback data
@@ -188,7 +190,7 @@ I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Clea
 SOCKS4 does not support remote DNS resolution. When using Force Custom Proxy with a SOCKS4 proxy, DNS queries are resolved locally through your system/ISP DNS, which can leak the domains you're connecting to. SOCKS5 resolves DNS through the proxy itself, preventing these leaks. If DNS privacy matters to you, use SOCKS5, http, or https instead of SOCKS4 for your custom proxy. The app will show a warning when you select SOCKS4 as a reminder.
 
 **What data does this app collect?**
-None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt your library with SQLCipher: stations, history and scheduled recordings. Proxy passwords are always encrypted. Settings and recorded audio files are not.
+None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt your library with SQLCipher: stations, history and scheduled recordings. Proxy passwords are always encrypted. Settings, pictures of stations and recorded audio files are not.
 
 **Does cover art load through my proxy?**
 Yes - when a Force mode is enabled (and only then); station artwork is routed through the same proxy pipeline as streams, with full DNS leak prevention. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection.

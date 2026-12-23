@@ -8,11 +8,14 @@ import com.opensource.i2pradio.data.Network
 import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 object PreferencesHelper {
@@ -97,6 +100,11 @@ object PreferencesHelper {
 
     // Currently playing station persistence
     private const val KEY_CURRENT_STATION_JSON = "current_station_json"
+    /** Instead of the above while the library is encrypted. It says nothing without the library. */
+    private const val KEY_CURRENT_STATION_ID = "current_station_id"
+
+    /** The current station while the library is encrypted. */
+    private val hiddenStation = MutableStateFlow<RadioStation?>(null)
 
     fun saveThemeMode(context: Context, mode: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -1112,15 +1120,23 @@ object PreferencesHelper {
     /**
      * Save the currently playing station to persistent storage.
      * This ensures the UI can restore the station info when MainActivity is recreated.
+     * With an encrypted library only its id is stored, see [getCurrentStationId].
      */
     fun saveCurrentStation(context: Context, station: RadioStation?) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         if (station == null) {
             // Clear the saved station
+            hiddenStation.value = null
             prefs.edit()
                 .remove(KEY_CURRENT_STATION_JSON)
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            return
+        }
+        if (LibraryLock.isEncrypted(context)) {
+            hiddenStation.value = station
+            prefs.edit().hide(station.id).apply()
             return
         }
 
@@ -1162,17 +1178,37 @@ object PreferencesHelper {
 
             prefs.edit()
                 .putString(KEY_CURRENT_STATION_JSON, json.toString())
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            hiddenStation.value = null
         } catch (e: Exception) {
             android.util.Log.e("PreferencesHelper", "Error saving current station", e)
         }
     }
+
+    private fun SharedPreferences.Editor.hide(id: Long) =
+        remove(KEY_CURRENT_STATION_JSON).run { if (id > 0) putLong(KEY_CURRENT_STATION_ID, id) else remove(KEY_CURRENT_STATION_ID) }
+
+    /** The library is encrypted. The address of the last station must not stay beside it as plain text. */
+    fun hideCurrentStation(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_CURRENT_STATION_JSON)) return
+        val station = getCurrentStation(context)
+        hiddenStation.value = station
+        // At once: the app may be restarted the next moment
+        prefs.edit().hide(station?.id ?: 0).commit()
+    }
+
+    /** Of the last station, if [getCurrentStation] does not know it since the app was started. To be looked up in the library. Or 0. */
+    fun getCurrentStationId(context: Context): Long =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(KEY_CURRENT_STATION_ID, 0)
 
     /**
      * Restore the currently playing station from persistent storage.
      * Returns null if no station was saved or if deserialization fails.
      */
     fun getCurrentStation(context: Context): RadioStation? {
+        hiddenStation.value?.let { return it }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val jsonString = prefs.getString(KEY_CURRENT_STATION_JSON, null) ?: return null
 
@@ -1237,7 +1273,8 @@ object PreferencesHelper {
             if (key?.startsWith("bandwidth_") != true) trySend(Unit)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        trySend(Unit)
+        // Emits at once
+        launch { hiddenStation.collect { trySend(Unit) } }
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate()
 }

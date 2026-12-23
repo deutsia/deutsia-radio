@@ -124,13 +124,15 @@ internal object LibraryLock {
             blocked(app, LibraryTrouble.OTHER)
         }
         state = found
-        forgetLists(app)
+        hideTraces(app)
         return found
     }
 
-    /** The lists of the directories lie beside the library as plain text. They tell what was looked at. */
-    private fun forgetLists(app: Context) {
-        if (state?.isEncrypted == true) DirectoryCache.of(app).clear()
+    /** The lists of the directories and the last station lie beside the library as plain text. They tell what was looked at and heard. */
+    private fun hideTraces(app: Context) {
+        if (state?.isEncrypted != true) return
+        DirectoryCache.of(app).clear()
+        PreferencesHelper.hideCurrentStation(app)
     }
 
     private fun blocked(app: Context, trouble: LibraryTrouble, keys: KeyFile? = null): State {
@@ -299,6 +301,7 @@ internal object LibraryLock {
             if (isLost) RadioDatabase.withFile {
                 // Before the file is made: one with another beginning would not fit
                 change(app, proof.keys!!.following(now = proof.keys.now.copy(head = null)))
+                PreferencesHelper.clearCurrentStation(app)
             }
             val database = RadioDatabase.openWith(app, proof.opened.secret, mayMake = isNew)
             // Otherwise what is stored belongs to another library
@@ -669,7 +672,7 @@ internal object LibraryLock {
             is StartRules.Settled.Unknown -> blocked(app, settled.trouble, keys)
             null -> blocked(app, LibraryTrouble.OTHER, keys)
         }
-        forgetLists(app)
+        hideTraces(app)
         return settled is StartRules.Settled.Done
     }
 
@@ -715,6 +718,8 @@ internal object LibraryLock {
                 find(app)
                 throw RefusedException(Refusal.FAILED, e)
             }
+            // Its id may soon be the one of another station
+            PreferencesHelper.clearCurrentStation(app)
             RadioDatabase.damageMark(app).delete()
             fenced(app, keys, password != null).let { if (it !== keys && store(app, it)) state = State(it) }
             if (password == null && !keepsPassword) PreferencesHelper.setAppLockEnabled(app, false)

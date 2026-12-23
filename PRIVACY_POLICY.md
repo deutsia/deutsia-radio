@@ -28,7 +28,7 @@ The App stores the following data **locally on your device only**:
 
 This local data is:
 - Never transmitted to us or any third party
-- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings and recorded audio files are not encrypted
+- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings, pictures of stations and recorded audio files are not encrypted
 - Protected by app lock (biometric/PIN) if enabled
 - Completely under your control and can be deleted at any time
 

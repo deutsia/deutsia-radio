@@ -1,10 +1,12 @@
 package com.opensource.i2pradio.utils
 
+import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryLockedException
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.LibraryFile.Kind
 import kotlinx.coroutines.runBlocking
@@ -26,6 +28,7 @@ import kotlin.concurrent.thread
 class LibraryLockTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val own = OwnLibrary(context)
+    private val current = PreferencesHelper.getCurrentStation(context)
 
     @Before
     fun setUp() {
@@ -35,7 +38,10 @@ class LibraryLockTest {
     }
 
     @After
-    fun tearDown() = own.end()
+    fun tearDown() {
+        own.end()
+        PreferencesHelper.saveCurrentStation(context, current)
+    }
 
     private fun encrypted() {
         own.setPassword(OLD)
@@ -176,6 +182,47 @@ class LibraryLockTest {
         write()
         own.restart()
         assertFalse(folder.exists())
+    }
+
+    /** The address of the last station is as secret as the library. */
+    @Test
+    fun theLastStationIsOnlyKnownByItsIdWhenTheLibraryIsEncrypted() {
+        val prefs = context.getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE)
+        fun isTold() = prefs.all.values.any { "secret" in it.toString() }
+        val station = RadioStation(id = 7, name = "secret", streamUrl = "http://secret.onion/", proxyUsername = "secret user")
+        own.setPassword(OLD)
+        PreferencesHelper.saveCurrentStation(context, station)
+        own.restart()
+        assertTrue("Without encryption it stays", isTold())
+        own.setEncrypted(OLD, true)
+        assertFalse(isTold())
+        assertEquals("The app still has it", station, PreferencesHelper.getCurrentStation(context))
+
+        val next = station.copy(id = 8, isLiked = true)
+        PreferencesHelper.saveCurrentStation(context, next)
+        assertFalse(isTold())
+        assertEquals(next, PreferencesHelper.getCurrentStation(context))
+        own.forgetStation()
+        own.restart()
+        assertNull(PreferencesHelper.getCurrentStation(context))
+        assertEquals(8, PreferencesHelper.getCurrentStationId(context))
+        // From a directory, so the library does not know it
+        PreferencesHelper.saveCurrentStation(context, station.copy(id = 0))
+        assertFalse(isTold())
+        assertEquals(0, PreferencesHelper.getCurrentStationId(context))
+
+        // An older version has left it, or the app died while the library was encrypted
+        own.forgetStation()
+        prefs.edit().putString("current_station_json", "{\"name\": \"secret\"}").commit()
+        own.restart()
+        assertFalse(isTold())
+
+        PreferencesHelper.saveCurrentStation(context, station)
+        own.setEncrypted(OLD, false)
+        PreferencesHelper.saveCurrentStation(context, station)
+        own.forgetStation()
+        assertEquals(station, PreferencesHelper.getCurrentStation(context))
+        assertEquals(0, PreferencesHelper.getCurrentStationId(context))
     }
 
     // ===== Locking =====
