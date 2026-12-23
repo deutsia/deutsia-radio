@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">データベース暗号化が無効になりました</string>
     <string name="settings_database_encryption_error">暗号化設定の変更に失敗しました</string>
     <string name="settings_database_encryption_password_required_title">アプリパスワードが必要です</string>
-    <string name="settings_database_encryption_password_required_message">データベース暗号化は、アプリパスワードを使用して暗号化キーを生成します。まず、上記の「アプリロック」を有効にしてアプリパスワードを設定してください。\n\n設定後、同じパスワードを使用してデータベース暗号化を有効にできます - 別のパスワードは不要です。</string>
+    <string name="settings_database_encryption_password_required_message">ライブラリにはランダムな鍵が作られます。その鍵を開けるのはアプリパスワードだけで、この端末でしか開けません。まず上記の「アプリロック」を有効にして、8文字以上のアプリパスワードを設定してください。</string>
 
     
     <string name="auth_dialog_title">アプリパスワードを設定</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">パスワードを変更しました</string>
     <string name="auth_enter_password_to_encrypt">アプリパスワードを確認してください</string>
     <string name="auth_enter_password_to_decrypt">アプリパスワードを確認してください</string>
-    <string name="auth_password_for_encryption">データベース暗号化を有効にするには、既存のアプリパスワードを入力してください。\n\nアプリパスワードは暗号化キーの導出に使用されます。別のパスワードは不要です。</string>
+    <string name="auth_password_for_encryption">データベース暗号化を有効にするには、既存のアプリパスワードを入力してください。\n\nライブラリにはランダムな鍵が作られます。その鍵を開けるのはアプリパスワードだけで、この端末でしか開けません。別のパスワードは不要です。</string>
     <string name="auth_password_for_decryption">暗号化を無効にする前に、アプリパスワードを入力して確認し、データベースを復号化してください。</string>
     <string name="auth_encrypting_database">アプリパスワードでデータベースを暗号化中…</string>
     <string name="auth_decrypting_database">データベースを復号化中…</string>

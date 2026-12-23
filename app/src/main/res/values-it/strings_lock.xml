@@ -34,4 +34,7 @@
         <item quantity="many">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
         <item quantity="other">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
     </plurals>
+    <string name="library_new_lock_removed">Il blocco dell\'app viene rimosso. Puoi riattivarlo nelle impostazioni.</string>
+    <string name="encrypt_new_password">La tua password è troppo corta per una libreria crittografata. Scegline una nuova di almeno 8 caratteri. Diventa anche la password dell\'app.</string>
+    <string name="library_found_settings">La copia contiene stazioni che hai già, ma con un proxy, un accesso o un mi piace che manca nella tua libreria. Se le aggiungi, una stazione del genere può comparire due volte.</string>
 </resources>

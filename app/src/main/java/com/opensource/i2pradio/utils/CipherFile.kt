@@ -47,13 +47,21 @@ internal object CipherFile {
     }
 
     /**
-     * Whether [key] is the one of [file]. Changes nothing.
+     * Whether [key] is the one of [file]. Changes nothing, unless [mayRollBack].
+     *
+     * @param mayRollBack if the app was ended while it wrote, without a WAL, the file is only whole again after SQLite has
+     *   put back what the journal holds. It does so before it looks at the key, and does not need it. A half copy would be empty after that.
      * @throws SQLiteException if something else is wrong
      */
-    fun opens(file: File, key: ByteArray): Boolean = try {
-        open(file, key, SQLiteDatabase.OPEN_READONLY) { db ->
-            db.query("SELECT count(*) FROM sqlite_master").use { it.moveToFirst() }
-        }
+    fun opens(file: File, key: ByteArray, mayRollBack: Boolean = false): Boolean = try {
+        opens(file, key, SQLiteDatabase.OPEN_READONLY)
+    } catch (e: SQLiteException) {
+        if (!mayRollBack || !LibraryFile.hasRollbackJournal(file)) throw e
+        opens(file, key, SQLiteDatabase.OPEN_READWRITE)
+    }
+
+    private fun opens(file: File, key: ByteArray, flags: Int): Boolean = try {
+        open(file, key, flags) { db -> db.query("SELECT count(*) FROM sqlite_master").use { it.moveToFirst() } }
     } catch (e: SQLiteException) {
         // What SQLCipher says about a wrong key
         if (!e.message.orEmpty().contains("not a database")) throw e

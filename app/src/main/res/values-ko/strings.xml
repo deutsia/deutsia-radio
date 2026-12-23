@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">데이터베이스 암호화 비활성화됨</string>
     <string name="settings_database_encryption_error">암호화 설정 변경 실패</string>
     <string name="settings_database_encryption_password_required_title">앱 비밀번호 필요</string>
-    <string name="settings_database_encryption_password_required_message">데이터베이스 암호화는 앱 비밀번호를 사용하여 암호화 키를 생성합니다. 위에서 \"앱 잠금\"을 활성화하여 먼저 앱 비밀번호를 설정하세요.\n\n설정하면 동일한 비밀번호를 사용하여 데이터베이스 암호화를 활성화할 수 있습니다 - 별도의 비밀번호가 필요하지 않습니다.</string>
+    <string name="settings_database_encryption_password_required_message">라이브러리는 무작위 키를 받습니다. 그 키는 앱 비밀번호로만, 이 휴대전화에서만 열립니다. 먼저 위에서 \"앱 잠금\"을 활성화하여 8자 이상의 앱 비밀번호를 설정하세요.</string>
 
     
     <string name="auth_dialog_title">앱 비밀번호 설정</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">비밀번호가 성공적으로 변경됨</string>
     <string name="auth_enter_password_to_encrypt">앱 비밀번호 확인</string>
     <string name="auth_enter_password_to_decrypt">앱 비밀번호 확인</string>
-    <string name="auth_password_for_encryption">데이터베이스 암호화를 활성화하려면 기존 앱 비밀번호를 입력하세요.\n\n앱 비밀번호는 암호화 키를 생성하는 데 사용됩니다. 별도의 비밀번호가 필요하지 않습니다.</string>
+    <string name="auth_password_for_encryption">데이터베이스 암호화를 활성화하려면 기존 앱 비밀번호를 입력하세요.\n\n라이브러리는 무작위 키를 받습니다. 그 키는 앱 비밀번호로만, 이 휴대전화에서만 열립니다. 별도의 비밀번호가 필요하지 않습니다.</string>
     <string name="auth_password_for_decryption">암호화를 비활성화하기 전에 앱 비밀번호를 입력하여 데이터베이스를 확인하고 복호화하세요.</string>
     <string name="auth_encrypting_database">앱 비밀번호로 데이터베이스 암호화 중…</string>
     <string name="auth_decrypting_database">데이터베이스 복호화 중…</string>

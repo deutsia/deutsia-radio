@@ -202,11 +202,34 @@ class LibraryLockTest {
         LibraryLock.lock(context)
         isLeft.countDown()
         login.join()
+        isClosed(late!!)
+        assertNull("Nothing was opened", late!!.database)
         assertFalse(LibraryLock.publish(context, late!!))
         assertTrue(RadioDatabase.isLocked(context))
         forget(LibraryLock, "cachedSlots" to null)
+
+        // Left while the library is being opened
+        val opening = thread(start = false) { late = LibraryLock.unlock(context, OLD.toCharArray()) }
+        RadioDatabase.withFile {
+            opening.start()
+            var waited = 0
+            while (waited < 5) { Thread.sleep(50); if (opening.state == Thread.State.WAITING) waited++ else waited = 0 }
+            LibraryLock.lock(context)
+        }
+        opening.join()
+        assertFalse(late!!.database!!.isOpen)
+        isClosed(late!!)
+        assertFalse(LibraryLock.publish(context, late!!))
         own.logIn(OLD)
         assertEquals(ALL, own.names())
+    }
+
+    /** Before anybody asks for the result. */
+    private fun isClosed(login: LibraryLock.Unlocked) {
+        assertTrue(login.proof.opened.secret.all { it == 0.toByte() })
+        assertTrue(login.proof.opened.stretched.all { it == 0.toByte() })
+        assertNull(LibraryLock::class.java.getDeclaredField("pending").apply { isAccessible = true }.get(null))
+        assertTrue("Something has the library open", RadioDatabase.awaitRelease(own.file))
     }
 
     private fun phoneOf(slots: PasswordSlots) =
@@ -378,11 +401,163 @@ class LibraryLockTest {
         file.writeBytes(library)
         assertTrue("The old library can still be opened", CipherFile.opens(file, opened.secret))
 
-        // Dead between the old library and the new one: the old lock still counts, and the choice comes again
-        moments.single { it.name == "moved" }.comeBack()
-        assertTrue(LibraryLock.isEncrypted(context))
+        // Dead between the old library and the new one: the old one is back as it was, and the choice comes again
+        val between = moments.filter { it.name == "moving" || it.name == "moved" }
+        assertTrue("$between", between.size >= 2)
+        for (moment in between) {
+            moment.comeBack()
+            assertEquals(LibraryTrouble.MISMATCH, LibraryLock.trouble)
+            assertArrayEquals(library.copyOf().also { it[0]++ }, own.file.readBytes())
+            assertArrayEquals(keys, own.keyFile.readBytes())
+            assertTrue(own.lock.listFiles()!!.none { it.isDirectory })
+        }
+        // Dead after the new key file was stored: only that one counts
+        moments.last().comeBack()
+        own.opensWith(NEW, true, emptyList())
+    }
+
+    /** What is only in the journal belongs to the library, wherever the app dies. */
+    @Test
+    fun aHalfMovedLibraryComesBackWithItsJournal() {
+        encrypted()
+        own.restart()
         own.logIn(OLD)
-        assertEquals(LibraryNotice.GONE, LibraryLock.takeNotice())
+        own.add("Late")
+        val files = own.files().associate { it.name to it.readBytes() }
+        assertTrue(files.getValue("${own.file.name}-wal").isNotEmpty())
+        LibraryLock.forgetEverything()
+        own.clear()
+        files.forEach { (name, bytes) -> if (!name.endsWith("-shm")) File(own.file.parentFile, name).writeBytes(bytes) }
+        LibraryLock.start(context)
+        val moments = own.moments { LibraryLock.discard(); LibraryLock.startNew(context, NEW.toCharArray()); LibraryLock.discard() }
+        val moving = moments.filter { it.name == "moving" }
+        assertEquals(2, moving.size)
+        for (moment in moving) {
+            moment.comeBack()
+            own.logIn(OLD)
+            assertEquals(ALL + "Late", own.names())
+        }
+    }
+
+    @Test
+    fun aNewLibraryThatFailsLeavesTheOldOne() {
+        encrypted()
+        own.restart()
+        LibraryLock.afterStep = { if (it == "moved") assertTrue(own.lock.setWritable(false)) }
+        try {
+            // The folder of the old library can't be removed then either, but everything that counts is back
+            assertEquals(Refusal.FAILED, assertThrows(RefusedException::class.java) { LibraryLock.startNew(context, NEW.toCharArray()) }.why)
+        } finally {
+            LibraryLock.afterStep = {}
+            assertTrue(own.lock.setWritable(true))
+        }
+        assertNull(LibraryLock.trouble)
+        own.logIn(OLD)
+        assertNull(LibraryLock.takeNotice())
+        assertEquals("Without a new start", ALL, own.names())
+        own.opensWith(OLD, true, ALL)
+    }
+
+    /** As [aQueryThatStillRunsIsWaitedFor]. */
+    @Test
+    fun aNewLibraryWaitsForAQueryToo() {
+        own.setPassword(OLD)
+        val library = RadioDatabase.getDatabase(context).openHelper.writableDatabase
+        val steps = Collections.synchronizedList(mutableListOf<String>())
+        LibraryLock.afterStep = { steps += it }
+        val query = thread {
+            library.query("SELECT 1").use { cursor -> cursor.moveToFirst() }
+            library.query("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 8000000) SELECT count(*) FROM n").use { it.moveToFirst() }
+            steps += "the query has ended"
+        }
+        Thread.sleep(300)
+        assertTrue("The query was too short for this phone", query.isAlive)
+        assertTrue(LibraryLock.publish(context, LibraryLock.startNew(context, null)))
+        query.join()
+        assertEquals("$steps", "the query has ended", steps.first())
+        own.add("New")
+        own.opensWith(OLD, false, listOf("New"))
+    }
+
+    /** Journals that a killed process has left are nobody's. */
+    @Test
+    fun onlyAnOpenLibraryIsWaitedFor() {
+        own.close()
+        File("${own.file.path}-wal").writeText("left")
+        val began = System.nanoTime()
+        assertTrue(RadioDatabase.awaitRelease(own.file))
+        assertTrue(System.nanoTime() - began < 2_000_000_000)
+        File("${own.file.path}-wal").delete()
+    }
+
+    /** Whoever starts a new library does not get past a lock that still works. */
+    @Test
+    fun aNewPlainLibraryKeepsThePasswordIfItCan() {
+        own.setPassword(OLD)
+        PreferencesHelper.setAppLockEnabled(context, true)
+        own.restart()
+        assertTrue(LibraryLock.keepsPassword(context))
+        val started = LibraryLock.startNew(context, null)
+        assertTrue(started.asksForPassword)
+        assertTrue(LibraryLock.publish(context, started))
+        runBlocking { LibraryLock.tidying?.join() }
+        assertTrue(PreferencesHelper.isAppLockEnabled(context))
+        assertEquals(emptyList<String>(), own.names())
+        assertEquals(Refusal.WRONG_PASSWORD, own.refusal(NEW))
+        own.opensWith(OLD, false, emptyList())
+
+        LibraryLock.forgetEverything()
+        own.lock.listFiles()!!.filter { it.isFile }.forEach { it.delete() }
+        LibraryLock.start(context)
+        assertEquals(LibraryTrouble.LOCK_LOST, LibraryLock.trouble)
+        assertFalse(LibraryLock.keepsPassword(context))
+        assertFalse(LibraryLock.startNew(context, null).asksForPassword)
+        assertFalse(LibraryLock.hasPassword(context))
+        assertFalse(PreferencesHelper.isAppLockEnabled(context))
+    }
+
+    @Test
+    fun encryptionNeedsALongPassword() {
+        own.setPassword("1234")
+        assertEquals(Refusal.TOO_SHORT, assertThrows(RefusedException::class.java) { own.setEncrypted("1234", true) }.why)
+        fun encrypt(password: String, new: String) = LibraryLock.setEncrypted(context, password.toCharArray(), true, new.toCharArray()) {}
+        assertEquals(Refusal.TOO_SHORT, assertThrows(RefusedException::class.java) { encrypt("1234", "1234567") }.why)
+        assertEquals(Refusal.WRONG_PASSWORD, assertThrows(RefusedException::class.java) { encrypt("4321", NEW) }.why)
+        own.opensWith("1234", false, ALL)
+        encrypt("1234", NEW)
+        own.opensWith(NEW, true, ALL)
+        assertEquals(Refusal.WRONG_PASSWORD, own.refusal("1234"))
+        own.setEncrypted(NEW, false)
+        own.opensWith(NEW, false, ALL)
+    }
+
+    /** The key file is as it should be, but the key of the phone is gone. The stations are not. */
+    @Test
+    fun theLockOfAPlainLibraryCanBeRemovedIfThePhoneHasLostItsKey() {
+        own.setPassword(OLD)
+        PreferencesHelper.setAppLockEnabled(context, true)
+        own.restart()
+        own.slots(beforeKeystore = { throw java.security.GeneralSecurityException("For the test") })
+        assertFalse(LibraryLock.canRemoveLock(context))
+        assertEquals(Refusal.KEY_STORE, own.refusal(OLD))
+        assertTrue(LibraryLock.canRemoveLock(context))
+        own.realSlots()
+        assertEquals("It was only for a moment", null, own.refusal(OLD))
+        assertFalse(LibraryLock.canRemoveLock(context))
+        own.slots(beforeKeystore = { throw java.security.GeneralSecurityException("For the test") })
+        own.refusal(OLD)
+        LibraryLock.removeLock(context)
+        assertFalse(LibraryLock.canRemoveLock(context))
+        assertFalse(LibraryLock.hasPassword(context))
+        own.restart()
+        assertEquals(ALL, own.names())
+
+        own.realSlots()
+        encrypted()
+        own.restart()
+        own.slots(beforeKeystore = { throw java.security.GeneralSecurityException("For the test") })
+        assertEquals(Refusal.KEY_STORE, own.refusal(OLD))
+        assertFalse(LibraryLock.canRemoveLock(context))
     }
 
     // ===== What fails =====

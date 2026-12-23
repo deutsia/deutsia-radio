@@ -326,7 +326,7 @@
     <string name="settings_database_encryption_disabled">Cifrado de base de datos deshabilitado</string>
     <string name="settings_database_encryption_error">Error al cambiar la configuración de cifrado</string>
     <string name="settings_database_encryption_password_required_title">Contraseña de aplicación requerida</string>
-    <string name="settings_database_encryption_password_required_message">El cifrado de base de datos usa tu contraseña de aplicación para generar la clave de cifrado. Por favor establece primero una contraseña de aplicación habilitando \"Bloqueo de aplicación\" arriba.\n\nUna vez configurada, puedes habilitar el cifrado de base de datos usando la misma contraseña - no se necesita contraseña separada.</string>
+    <string name="settings_database_encryption_password_required_message">La biblioteca recibe una clave aleatoria. Solo tu contraseña de aplicación la abre, y solo en este teléfono. Establece primero una contraseña de aplicación de al menos 8 caracteres habilitando \"Bloqueo de aplicación\" arriba.</string>
 
     
     <string name="auth_dialog_title">Establecer contraseña de aplicación</string>
@@ -346,7 +346,7 @@
     <string name="auth_password_changed">Contraseña cambiada exitosamente</string>
     <string name="auth_enter_password_to_encrypt">Verifica tu contraseña de aplicación</string>
     <string name="auth_enter_password_to_decrypt">Verifica tu contraseña de aplicación</string>
-    <string name="auth_password_for_encryption">Ingresa tu contraseña de aplicación existente para habilitar el cifrado de base de datos.\n\nTu contraseña de aplicación se usará para derivar la clave de cifrado. No se necesita contraseña separada.</string>
+    <string name="auth_password_for_encryption">Ingresa tu contraseña de aplicación existente para habilitar el cifrado de base de datos.\n\nLa biblioteca recibe una clave aleatoria. Solo tu contraseña de aplicación la abre, y solo en este teléfono. No se necesita contraseña separada.</string>
     <string name="auth_password_for_decryption">Ingresa tu contraseña de aplicación para verificar y descifrar la base de datos antes de deshabilitar el cifrado.</string>
     <string name="auth_encrypting_database">Cifrando base de datos con tu contraseña de aplicación…</string>
     <string name="auth_decrypting_database">Descifrando base de datos…</string>

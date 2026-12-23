@@ -1,9 +1,12 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import java.io.File
+import java.io.IOException
 import javax.crypto.Cipher
 
 /**
@@ -36,16 +39,22 @@ internal object Leftovers {
         return try { close(File(library.parentFile, leftover.file), key, to) } finally { key.fill(0) }
     }
 
-    /** The library is decrypted, so nothing would open the copy any more. A plain one takes its place. */
+    /**
+     * The library is decrypted, so nothing would open the copy any more. A plain one takes its place, under the same name:
+     * under another one there may be a second copy.
+     * @throws java.io.IOException or whatever else is wrong. The copy still needs its key then.
+     */
     fun decrypt(library: File, leftover: LeftoverKey, libraryKey: ByteArray) {
         val file = File(library.parentFile, leftover.file)
-        val plain = File(library.path + DECRYPTED)
-        if (!file.exists() || plain.exists()) return
+        if (LibraryFile.kindOf(file) != LibraryFile.Kind.ENCRYPTED) return
         val key = open(leftover, libraryKey)
         val unfinished = LibraryFile.unfinished(library)
         try {
             CipherFile.copy(file, key, unfinished, null)
-            if (unfinished.renameTo(plain)) LibraryFile.deleteWithJournals(file)
+            // Written back already
+            LibraryFile.deleteJournals(file)
+            if (!unfinished.renameTo(file)) throw IOException("${file.name} can't be replaced")
+            syncFolder(library.parentFile!!)
         } finally {
             key.fill(0)
             LibraryFile.deleteWithJournals(unfinished)
@@ -53,17 +62,25 @@ internal object Leftovers {
     }
 
     /** A copy, and what the library lacks of it. */
-    class Found(val file: File, val stations: List<RadioStation>)
+    class Found(
+        val file: File,
+        val stations: List<RadioStation>,
+        /** The library has these too, but without the proxy or the login that they have here. */
+        val withSettings: List<RadioStation> = emptyList(),
+        /** Stations of the library that are only liked here. */
+        val liked: List<Long> = emptyList()
+    )
 
     /**
      * Look into the copies that can be opened, and delete those that hold nothing new. The library must be open.
+     * The order of the stations and the list of visited ones don't count as new: nobody could add them to another library.
      * One that can't be opened is kept, and nobody is asked about it.
      */
     suspend fun find(context: Context): List<Found> {
         val library = context.getDatabasePath(RadioDatabase.NAME)
         val files = of(library)
         if (files.isEmpty()) return emptyList()
-        val known = RadioDatabase.getDatabase(context).radioDao().getAllStationsSync().map { it.streamUrl to it.name }.toSet()
+        val known = RadioDatabase.getDatabase(context).radioDao().getAllStationsSync().groupBy { it.streamUrl to it.name }
         val leftover = LibraryLock.leftover(context)
         return files.mapNotNull { file ->
             try {
@@ -74,15 +91,36 @@ internal object Leftovers {
                     try { stationsOf(context, file, key) } finally { key.fill(0); libraryKey.fill(0) }
                 }
                 val missing = stations.filter { (it.streamUrl to it.name) !in known }
-                if (missing.isEmpty()) {
+                val withSettings = stations.filter { station ->
+                    hasSettings(station) && known[station.streamUrl to station.name]?.none { hasSameSettings(context, station, it) } == true
+                }
+                val liked = stations.filter { it.isLiked }.mapNotNull { station ->
+                    known[station.streamUrl to station.name]?.takeIf { same -> same.none { it.isLiked } }?.first()?.id
+                }
+                if (missing.isEmpty() && withSettings.isEmpty() && liked.isEmpty()) {
                     delete(context, file)
                     null
-                } else Found(file, missing)
+                } else Found(file, missing, withSettings, liked)
             } catch (e: Exception) {
                 android.util.Log.w("Leftovers", "${file.name} can't be opened. It is kept.", e)
                 null
             }
         }
+    }
+
+    private fun hasSettings(station: RadioStation) = with(station) {
+        useProxy || getProxyTypeEnum() != ProxyType.NONE || proxyHost.isNotEmpty() || proxyUsername.isNotEmpty() || proxyPassword.isNotEmpty()
+    }
+
+    private fun hasSameSettings(context: Context, one: RadioStation, other: RadioStation): Boolean {
+        fun settingsOf(station: RadioStation) = with(station) {
+            listOf(useProxy, proxyType, proxyHost, proxyPort, customProxyProtocol, proxyUsername, proxyAuthType,
+                proxyDnsResolution, proxyConnectionTimeout, proxyBypassLocalAddresses)
+        }
+        // Each is encrypted in its own way. One that can't be read is not the same.
+        fun passwordOf(station: RadioStation) = RadioStationPasswordHelper.getPasswordOrNull(context, station).orEmpty()
+        return settingsOf(one) == settingsOf(other) &&
+            (one.proxyPassword == other.proxyPassword || passwordOf(one).let { it.isNotEmpty() && it == passwordOf(other) })
     }
 
     /** Room brings the copy to the version of today, whichever it had. */
@@ -91,9 +129,14 @@ internal object Leftovers {
         return try { database.radioDao().getAllStationsSync() } finally { database.close() }
     }
 
-    /** All of them or none. Only then the copy is deleted. */
+    /**
+     * All of them or none. Only then the copy is deleted. A station with other settings comes beside the one that is there:
+     * only the user knows which is right.
+     */
     suspend fun add(context: Context, found: Found) {
-        RadioDatabase.getDatabase(context).radioDao().insertStations(found.stations.map { it.copy(id = 0) })
+        val library = RadioDatabase.getDatabase(context).radioDao()
+        found.liked.forEach { library.setLiked(it, true) }
+        library.insertStations((found.stations + found.withSettings).map { it.copy(id = 0) })
         delete(context, found.file)
     }
 

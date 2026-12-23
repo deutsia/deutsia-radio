@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်ပြီးပါပြီ</string>
     <string name="settings_database_encryption_error">ကုဒ်ဝှက်မှု ဆက်တင်ကို ပြောင်းလဲ၍ မရပါ</string>
     <string name="settings_database_encryption_password_required_title">အက်ပ် စကားဝှက် လိုအပ်သည်</string>
-    <string name="settings_database_encryption_password_required_message">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုသည် ကုဒ်ဝှက်မှု သော့ကို ဖန်တီးရန် သင့် အက်ပ် စကားဝှက်ကို သုံးသည်။ ဦးစွာ အပေါ်က \"အက်ပ် သော့ခတ်မှု\" ကို ဖွင့်ပြီး အက်ပ် စကားဝှက်ကို သတ်မှတ်ပါ။\n\nသတ်မှတ်ပြီးရင် တူညီသော စကားဝှက်ကို သုံး၍ ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်နိုင်ပါသည် - သီးခြား စကားဝှက် မလိုပါ။</string>
+    <string name="settings_database_encryption_password_required_message">စာကြည့်တိုက်သည် ကျပန်းသော့တစ်ခု ရရှိသည်။ ၎င်းကို သင့် အက်ပ် စကားဝှက်ဖြင့်သာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ ဦးစွာ အပေါ်က \"အက်ပ် သော့ခတ်မှု\" ကို ဖွင့်ပြီး အနည်းဆုံး ၈ လုံးရှိသော အက်ပ် စကားဝှက်ကို သတ်မှတ်ပါ။</string>
 
     
     <string name="auth_dialog_title">အက်ပ် စကားဝှက် သတ်မှတ်ရန်</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">စကားဝှက်ကို ပြောင်းလဲပြီးပါပြီ</string>
     <string name="auth_enter_password_to_encrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
     <string name="auth_enter_password_to_decrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
-    <string name="auth_password_for_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ရန် သင့် လက်ရှိ အက်ပ် စကားဝှက်ကို ထည့်ပါ။\n\nကုဒ်ဝှက်မှု သော့ကို ဖန်တီးရန် သင့် အက်ပ် စကားဝှက်ကို သုံးမည်။ သီးခြား စကားဝှက် မလိုပါ။</string>
+    <string name="auth_password_for_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ရန် သင့် လက်ရှိ အက်ပ် စကားဝှက်ကို ထည့်ပါ။\n\nစာကြည့်တိုက်သည် ကျပန်းသော့တစ်ခု ရရှိသည်။ ၎င်းကို သင့် အက်ပ် စကားဝှက်ဖြင့်သာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ သီးခြား စကားဝှက် မလိုပါ။</string>
     <string name="auth_password_for_decryption">ကုဒ်ဝှက်မှုကို ပိတ်မီ ဒေတာဘေ့စ်ကို အတည်ပြုပြီး ကုဒ်ဖြည်ရန် သင့် အက်ပ် စကားဝှက်ကို ထည့်ပါ။</string>
     <string name="auth_encrypting_database">သင့် အက်ပ် စကားဝှက်ဖြင့် ဒေတာဘေ့စ်ကို ကုဒ်ဝှက်နေသည်…</string>
     <string name="auth_decrypting_database">ဒေတာဘေ့စ်ကို ကုဒ်ဖြည်နေသည်…</string>

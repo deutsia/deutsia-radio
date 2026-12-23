@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Criptografia de banco de dados desativada</string>
     <string name="settings_database_encryption_error">Falha ao alterar configuração de criptografia</string>
     <string name="settings_database_encryption_password_required_title">Senha do aplicativo necessária</string>
-    <string name="settings_database_encryption_password_required_message">A criptografia de banco de dados usa sua senha do aplicativo para gerar a chave de criptografia. Por favor, defina primeiro uma senha do aplicativo ativando \"Bloqueio do aplicativo\" acima.\n\nUma vez configurada, você pode ativar a criptografia do banco de dados usando a mesma senha - nenhuma senha separada necessária.</string>
+    <string name="settings_database_encryption_password_required_message">A biblioteca recebe uma chave aleatória. Só a sua senha do aplicativo a abre, e só neste telefone. Defina primeiro uma senha do aplicativo com pelo menos 8 caracteres ativando \"Bloqueio do aplicativo\" acima.</string>
 
     
     <string name="auth_dialog_title">Definir senha do aplicativo</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Senha alterada com sucesso</string>
     <string name="auth_enter_password_to_encrypt">Verifique sua senha do aplicativo</string>
     <string name="auth_enter_password_to_decrypt">Verifique sua senha do aplicativo</string>
-    <string name="auth_password_for_encryption">Insira sua senha existente do aplicativo para ativar a criptografia de banco de dados.\n\nSua senha do aplicativo será usada para derivar a chave de criptografia. Nenhuma senha separada é necessária.</string>
+    <string name="auth_password_for_encryption">Insira sua senha existente do aplicativo para ativar a criptografia de banco de dados.\n\nA biblioteca recebe uma chave aleatória. Só a sua senha do aplicativo a abre, e só neste telefone. Nenhuma senha separada é necessária.</string>
     <string name="auth_password_for_decryption">Insira sua senha do aplicativo para verificar e descriptografar o banco de dados antes de desativar a criptografia.</string>
     <string name="auth_encrypting_database">Criptografando banco de dados com sua senha do aplicativo…</string>
     <string name="auth_decrypting_database">Descriptografando banco de dados…</string>

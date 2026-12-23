@@ -221,6 +221,75 @@ class UpgradeTest {
         own.opensWith(NEW, false, ALL)
     }
 
+    /** As above, but the phone can't make or use the new lock. Then only the old settings open the library, and must stay. */
+    @Test
+    fun anOldVersionHasChangedThePasswordAndTheNewLockFails() {
+        fun oldVersion(isEncrypted: Boolean, password: String, salt: ByteArray, names: List<String>) {
+            LibraryLock.forgetEverything()
+            own.clear()
+            own.makeOld(10, names)
+            if (isEncrypted) own.encryptOld(password, salt = salt)
+            own.oldSettings(if (isEncrypted) true else null, password, salt)
+        }
+        for (isEncrypted in listOf(true, false)) for (fails in listOf("Argon2", "the test of what was stored")) {
+            val what = "$isEncrypted $fails"
+            own.end()
+            own.begin()
+            oldVersion(isEncrypted, OLD, own.salt, ALL)
+            own.restart()
+            own.logIn(OLD)
+            val before = own.keyFile.readBytes()
+            oldVersion(isEncrypted, NEW, ByteArray(32) { 77 }, ALL + "Z")
+            own.restart()
+            var runs = 0
+            // With a plain library the lock of before is tried first
+            if (fails == "Argon2") own.slots { if (isEncrypted || ++runs > 1) throw OutOfMemoryError("For the test") }
+            else own.slots(beforeKeystore = {
+                if (!own.keyFile.readBytes().contentEquals(before)) throw java.security.GeneralSecurityException("For the test")
+            })
+            val unlocked = own.logIn(NEW)
+            assertNull(what, unlocked.proof.keys)
+            assertEquals(what, ALL + "Z", own.names())
+            assertArrayEquals(what, before, own.keyFile.readBytes())
+            assertEquals(what, OldLock.KEPT, keys().old)
+            assertTrue(what, PasswordHashUtil.verifyPassword(NEW, LegacyLock.read(context).passwordHash!!))
+            own.realSlots()
+            own.opensWith(NEW, isEncrypted, ALL + "Z")
+            own.opensWith(NEW, isEncrypted, ALL + "Z")
+            assertEquals(what, OldLock.FENCED, keys().old)
+        }
+    }
+
+    /** Phones with little memory do without a WAL. If 1.8.1 was ended while it wrote, SQLite first has to put back what was there. */
+    @Test
+    fun aChangeThatWasCutOffIsRolledBack() {
+        oldEncrypted()
+        val whole = own.file.readBytes()
+        val db = net.zetetic.database.sqlcipher.SQLiteDatabase.openOrCreateDatabase(own.file.path, PasswordHashUtil.deriveKey(OLD, own.salt), null, null)
+        db.query("PRAGMA journal_mode = TRUNCATE").use { it.moveToFirst() }
+        db.query("PRAGMA cache_size = 5").use { it.moveToFirst() }
+        db.beginTransaction()
+        db.execSQL("DELETE FROM radio_stations")
+        db.execSQL("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 2000) " +
+            "INSERT INTO radio_stations (name, streamUrl) SELECT 'Half ' || i || hex(randomblob(200)), 'http://half.example/' || i FROM n")
+        val files = own.files().associate { it.name to it.readBytes() }
+        db.endTransaction()
+        db.close()
+        assertFalse(files.getValue(own.file.name).contentEquals(whole))
+        assertTrue(files.getValue("${own.file.name}-journal").let { it.isNotEmpty() && it[0] != 0.toByte() })
+        own.clear()
+        files.forEach { (name, bytes) -> File(own.file.parentFile, name).writeBytes(bytes) }
+        val head = LibraryFile.headOf(own.file)!!
+        val key = LegacyLock.fileKey(PasswordHashUtil.deriveKey(OLD, own.salt), head)
+        assertThrows("Without it there would be no need for this", android.database.sqlite.SQLiteException::class.java) { CipherFile.opens(own.file, key) }
+        own.restart()
+        assertEquals(Refusal.WRONG_PASSWORD, own.refusal(NEW))
+        assertFalse(own.keyFile.exists())
+        own.logIn(OLD)
+        assertEquals(ALL, own.names())
+        own.opensWith(OLD, true, ALL)
+    }
+
     @Test
     fun theFlagSaysEncryptedAndTheFileIsPlain() {
         own.makeOld(10, ALL)
@@ -385,6 +454,59 @@ class UpgradeTest {
         own.setEncrypted(OLD, false)
         own.restart()
         assertEquals(listOf("X"), found().single().stations.map { it.name })
+    }
+
+    /** With a plain copy beside it, too. Both can still be added afterwards. */
+    @Test
+    fun noCopyLosesItsKeyWhenTheLibraryIsDecrypted() {
+        own.makeOld(10, listOf("X"))
+        own.encryptOld(OLD, to = leftover("encrypted"))
+        own.makeOld(9, listOf("E"), leftover("decrypted"))
+        oldEncrypted()
+        own.restart()
+        own.logIn(OLD)
+        assertNotNull(keys().now.leftover)
+        // If the copy can't be converted, nothing is
+        val copy = leftover("encrypted").readBytes()
+        leftover("encrypted").writeBytes(copy.copyOf().also { for (i in 4096 until it.size) it[i] = (it[i].toInt() xor 0x5a).toByte() })
+        assertEquals(Refusal.FAILED, assertThrows(RefusedException::class.java) { own.setEncrypted(OLD, false) }.why)
+        assertNotNull(keys().now.leftover)
+        leftover("encrypted").writeBytes(copy)
+        own.setEncrypted(OLD, false)
+        own.setEncrypted(OLD, true)
+        own.setEncrypted(OLD, false)
+        own.restart()
+        assertEquals(listOf("E", "X"), found().flatMap { it.stations }.map { it.name }.sorted())
+        own.opensWith(OLD, false, ALL)
+    }
+
+    /** The user has added the stations again, without what only the copy knows. */
+    @Test
+    fun aProxyOrALikeThatOnlyTheCopyHasIsOffered() {
+        fun put(name: String, password: String, liked: Boolean = false) = runBlocking {
+            val station = OwnLibrary.station(name).copy(isLiked = liked, useProxy = password.isNotEmpty(), proxyType = if (password.isEmpty()) "NONE" else "CUSTOM",
+                proxyHost = if (password.isEmpty()) "" else "proxy.example", proxyUsername = if (password.isEmpty()) "" else "user")
+            RadioDatabase.getDatabase(context).radioDao().insertStation(com.opensource.i2pradio.data.RadioStationPasswordHelper.withNewPassword(context, station, password))
+        }
+        own.restart()
+        put("A", "secret"); put("B", "secret"); put("C", "", liked = true); put("D", ""); put("E", "secret")
+        LibraryLock.forgetEverything()
+        assertFalse(LibraryFile.hasOpenJournal(own.file))
+        assertTrue(own.file.renameTo(leftover("decrypted")))
+        LibraryFile.deleteJournals(own.file)
+        own.restart()
+        // B has the same login, encrypted in another way, and D has a proxy that the copy does not know
+        put("A", ""); put("B", "secret"); put("C", ""); put("D", "secret"); put("E", "other")
+        val found = found().single()
+        assertEquals(emptyList<String>(), found.stations.map { it.name })
+        assertEquals(listOf("A", "E"), found.withSettings.map { it.name }.sorted())
+        assertEquals(1, found.liked.size)
+        runBlocking { Leftovers.add(context, found) }
+        assertFalse(leftover("decrypted").exists())
+        assertEquals(listOf("A", "A", "B", "C", "D", "E", "E"), own.names())
+        val all = runBlocking { RadioDatabase.getDatabase(context).radioDao().getAllStationsSync() }
+        assertEquals(listOf("C"), all.filter { it.isLiked }.map { it.name })
+        assertEquals(listOf("", "secret"), all.filter { it.name == "A" }.map { com.opensource.i2pradio.data.RadioStationPasswordHelper.getDecryptedPassword(context, it) }.sorted())
     }
 
     // ===== Builds between 1.8.1 and the key file =====

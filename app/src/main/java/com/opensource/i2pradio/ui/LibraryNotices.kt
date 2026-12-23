@@ -67,13 +67,15 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
             ask(found.drop(1))
         }
         val count = first.stations.size
-        shown = MaterialAlertDialogBuilder(activity)
-            .setMessage(activity.resources.getQuantityString(R.plurals.library_found, count, NumberFormat.getInstance().format(count)))
-            .setPositiveButton(R.string.library_found_add) { _, _ -> answer { Leftovers.add(app, first) } }
-            .setNegativeButton(R.string.library_found_delete) { _, _ -> answer { Leftovers.delete(app, first.file) } }
-            .setNeutralButton(R.string.library_found_later) { _, _ -> isAsked = true }
-            .setCancelable(false)
-            .show()
+        val text = listOfNotNull(
+            activity.resources.getQuantityString(R.plurals.library_found, count, NumberFormat.getInstance().format(count)).takeIf { count > 0 },
+            activity.getString(R.string.library_found_settings).takeIf { first.withSettings.isNotEmpty() || first.liked.isNotEmpty() }
+        )
+        shown = showChoices(activity, null, text.joinToString("\n\n"), listOf(
+            Choice(R.string.library_found_add) { it.dismiss(); answer { Leftovers.add(app, first) } },
+            Choice(R.string.library_found_delete) { it.dismiss(); answer { Leftovers.delete(app, first.file) } },
+            Choice(R.string.library_found_later) { it.dismiss(); isAsked = true }
+        ), isCancelable = false)
     }
 
     /** The library is locked, or the screen goes. What is not answered is asked again. */

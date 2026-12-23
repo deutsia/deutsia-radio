@@ -32,4 +32,7 @@
     <plurals name="library_found">
         <item quantity="other">Tìm thấy %1$s đài từ một thay đổi bị gián đoạn mà thư viện của bạn không có.</item>
     </plurals>
+    <string name="library_new_lock_removed">Khóa ứng dụng sẽ bị gỡ bỏ. Bạn có thể đặt lại trong phần cài đặt.</string>
+    <string name="encrypt_new_password">Mật khẩu của bạn quá ngắn cho một thư viện được mã hóa. Hãy chọn mật khẩu mới có ít nhất 8 ký tự. Nó cũng trở thành mật khẩu của ứng dụng.</string>
+    <string name="library_found_settings">Bản sao có những đài bạn đã có, nhưng kèm proxy, thông tin đăng nhập hoặc lượt thích mà thư viện của bạn không có. Nếu bạn thêm chúng, một đài như vậy có thể xuất hiện hai lần.</string>
 </resources>

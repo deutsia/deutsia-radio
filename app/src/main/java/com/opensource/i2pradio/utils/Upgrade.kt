@@ -49,7 +49,7 @@ internal class Upgrade(
             val salt = old.salt ?: throw LibraryException(LibraryTrouble.MISMATCH)
             val stretched = stretched ?: LegacyLock.stretch(password, salt).also { stretched = it }
             val key = LegacyLock.fileKey(stretched, LibraryFile.headOf(file)!!)
-            return key.takeIf { CipherFile.opens(file, it) }
+            return key.takeIf { CipherFile.opens(file, it, mayRollBack = file == library) }
         }
 
         private val isRight by lazy { old.passwordHash != null && PasswordHashUtil.verifyPassword(password, old.passwordHash) }

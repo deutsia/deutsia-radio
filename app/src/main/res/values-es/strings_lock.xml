@@ -34,4 +34,7 @@
         <item quantity="many">Se han encontrado %1$s emisoras de un cambio interrumpido que faltan en tu biblioteca.</item>
         <item quantity="other">Se han encontrado %1$s emisoras de un cambio interrumpido que faltan en tu biblioteca.</item>
     </plurals>
+    <string name="library_new_lock_removed">Se quita el bloqueo de la aplicación. Puedes volver a ponerlo en los ajustes.</string>
+    <string name="encrypt_new_password">Tu contraseña es demasiado corta para una biblioteca cifrada. Elige una nueva de al menos 8 caracteres. También será la contraseña de la aplicación.</string>
+    <string name="library_found_settings">La copia tiene emisoras que ya tienes, pero con un proxy, un inicio de sesión o un me gusta que falta en tu biblioteca. Si las añades, una emisora así puede aparecer dos veces.</string>
 </resources>

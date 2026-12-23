@@ -33,4 +33,7 @@
         <item quantity="one">%1$s Sender aus einer unterbrochenen Änderung gefunden, der in deiner Bibliothek fehlt.</item>
         <item quantity="other">%1$s Sender aus einer unterbrochenen Änderung gefunden, die in deiner Bibliothek fehlen.</item>
     </plurals>
+    <string name="library_new_lock_removed">Die App-Sperre wird entfernt. Du kannst sie in den Einstellungen wieder einrichten.</string>
+    <string name="encrypt_new_password">Dein Passwort ist zu kurz für eine verschlüsselte Bibliothek. Wähle ein neues mit mindestens 8 Zeichen. Es wird auch das Passwort der App.</string>
+    <string name="library_found_settings">Die Kopie enthält Sender, die du schon hast, aber mit einem Proxy, einer Anmeldung oder einem Like, die in deiner Bibliothek fehlen. Wenn du sie hinzufügst, kann ein solcher Sender doppelt erscheinen.</string>
 </resources>

@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">تم تعطيل تشفير قاعدة البيانات</string>
     <string name="settings_database_encryption_error">فشل تغيير إعداد التشفير</string>
     <string name="settings_database_encryption_password_required_title">كلمة مرور التطبيق مطلوبة</string>
-    <string name="settings_database_encryption_password_required_message">يستخدم تشفير قاعدة البيانات كلمة مرور التطبيق لإنشاء مفتاح التشفير. يرجى تعيين كلمة مرور للتطبيق أولاً عن طريق تمكين \"قفل التطبيق\" أعلاه.\n\nبمجرد التعيين، يمكنك تمكين تشفير قاعدة البيانات باستخدام نفس كلمة المرور - لا حاجة لكلمة مرور منفصلة.</string>
+    <string name="settings_database_encryption_password_required_message">تحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. عيّن أولاً كلمة مرور للتطبيق من 8 أحرف على الأقل عن طريق تمكين \"قفل التطبيق\" أعلاه.</string>
 
     
     <string name="auth_dialog_title">تعيين كلمة مرور التطبيق</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
     <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
     <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nسيتم استخدام كلمة مرور التطبيق لاشتقاق مفتاح التشفير. لا حاجة لكلمة مرور منفصلة.</string>
+    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nتحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. لا حاجة لكلمة مرور منفصلة.</string>
     <string name="auth_password_for_decryption">أدخل كلمة مرور التطبيق للتحقق وفك تشفير قاعدة البيانات قبل تعطيل التشفير.</string>
     <string name="auth_encrypting_database">جارٍ تشفير قاعدة البيانات بكلمة مرور التطبيق…</string>
     <string name="auth_decrypting_database">جارٍ فك تشفير قاعدة البيانات…</string>

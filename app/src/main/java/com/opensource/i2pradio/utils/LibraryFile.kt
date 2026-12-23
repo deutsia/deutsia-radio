@@ -48,8 +48,8 @@ internal object LibraryFile {
 
     fun hasOpenJournal(file: File) = File("${file.path}-wal").length() > 0
 
-    /** SQLite removes both when the last connection ends properly. */
-    fun hasJournals(file: File) = File("${file.path}-wal").exists() || File("${file.path}-shm").exists()
+    /** Where Android does without the first one, on phones with little memory. It holds what the file was before a change. */
+    fun hasRollbackJournal(file: File) = File("${file.path}-journal").length() > 0
 
     /** They must not be applied to another file under the same name. */
     fun deleteJournals(file: File) = JOURNALS.forEach { File(file.path + it).delete() }

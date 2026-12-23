@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Đã tắt mã hóa cơ sở dữ liệu</string>
     <string name="settings_database_encryption_error">Thất bại khi thay đổi cài đặt mã hóa</string>
     <string name="settings_database_encryption_password_required_title">Yêu cầu mật khẩu ứng dụng</string>
-    <string name="settings_database_encryption_password_required_message">Mã hóa cơ sở dữ liệu sử dụng mật khẩu ứng dụng của bạn để tạo khóa mã hóa. Vui lòng đặt mật khẩu ứng dụng trước bằng cách bật \"Khóa ứng dụng\" ở trên.\n\nSau khi đặt, bạn có thể bật mã hóa cơ sở dữ liệu bằng cùng mật khẩu - không cần mật khẩu riêng.</string>
+    <string name="settings_database_encryption_password_required_message">Thư viện nhận một khóa ngẫu nhiên. Chỉ mật khẩu ứng dụng của bạn mở được khóa đó, và chỉ trên điện thoại này. Trước tiên hãy đặt mật khẩu ứng dụng có ít nhất 8 ký tự bằng cách bật \"Khóa ứng dụng\" ở trên.</string>
 
     
     <string name="auth_dialog_title">Đặt mật khẩu ứng dụng</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
     <string name="auth_enter_password_to_encrypt">Xác minh mật khẩu ứng dụng của bạn</string>
     <string name="auth_enter_password_to_decrypt">Xác minh mật khẩu ứng dụng của bạn</string>
-    <string name="auth_password_for_encryption">Nhập mật khẩu ứng dụng hiện có của bạn để bật mã hóa cơ sở dữ liệu.\n\nMật khẩu ứng dụng của bạn sẽ được sử dụng để tạo khóa mã hóa. Không cần mật khẩu riêng.</string>
+    <string name="auth_password_for_encryption">Nhập mật khẩu ứng dụng hiện có của bạn để bật mã hóa cơ sở dữ liệu.\n\nThư viện nhận một khóa ngẫu nhiên. Chỉ mật khẩu ứng dụng của bạn mở được khóa đó, và chỉ trên điện thoại này. Không cần mật khẩu riêng.</string>
     <string name="auth_password_for_decryption">Nhập mật khẩu ứng dụng của bạn để xác minh và giải mã cơ sở dữ liệu trước khi tắt mã hóa.</string>
     <string name="auth_encrypting_database">Đang mã hóa cơ sở dữ liệu bằng mật khẩu ứng dụng của bạn…</string>
     <string name="auth_decrypting_database">Đang giải mã cơ sở dữ liệu…</string>

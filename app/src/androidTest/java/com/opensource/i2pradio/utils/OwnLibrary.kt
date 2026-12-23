@@ -70,7 +70,7 @@ internal class OwnLibrary(val context: Context) {
     /** Everything on the disk that belongs to the library, as it is now. */
     inner class Moment(val name: String) {
         private val files = files().associate { it.name to it.readBytes() }
-        private val keys = lock.listFiles().orEmpty().filter { it.isFile }.associate { it.name to it.readBytes() }
+        private val keys = lock.walk().filter { it.isFile }.associate { it.relativeTo(lock).path to it.readBytes() }
         private val settings = SETTINGS.associateWith { raw(it).all }
         private val marks = marks()
 
@@ -82,7 +82,7 @@ internal class OwnLibrary(val context: Context) {
             files.forEach { (name, bytes) -> File(file.parentFile, name).writeBytes(bytes) }
             lock.deleteRecursively()
             lock.mkdirs()
-            keys.forEach { (name, bytes) -> File(lock, name).writeBytes(bytes) }
+            keys.forEach { (name, bytes) -> File(lock, name).apply { parentFile!!.mkdirs() }.writeBytes(bytes) }
             settings.forEach { (name, entries) -> write(name, entries) }
             setMarks(marks)
             before()
@@ -108,6 +108,24 @@ internal class OwnLibrary(val context: Context) {
         LibraryLock.forgetEverything()
         LibraryLock.start(context)
     }
+
+    // ===== What fails =====
+
+    private val phone = PasswordSlots::class.java.getDeclaredField("phone").apply { isAccessible = true }.get(PasswordSlots.of(context)) as PhoneKeys
+
+    /** Until [realSlots]. Neither says what it asks for. */
+    fun slots(isLowRam: Boolean = false, beforeKeystore: () -> Unit = {}, beforeArgon2: () -> Unit = {}) {
+        val keys = object : PhoneKeys {
+            override fun make(alias: String) { beforeKeystore(); phone.make(alias) }
+            override fun hmac(alias: String, data: ByteArray): ByteArray { beforeKeystore(); return phone.hmac(alias, data) }
+        }
+        val stretcher = object : Stretcher {
+            override fun stretch(password: ByteArray, salt: ByteArray, cost: Cost): ByteArray { beforeArgon2(); return Argon2.stretch(password, salt, cost) }
+        }
+        forget(LibraryLock, "cachedSlots" to PasswordSlots(stretcher, keys, isLowRam) {})
+    }
+
+    fun realSlots() = forget(LibraryLock, "cachedSlots" to null)
 
     // ===== The library through the app =====
 

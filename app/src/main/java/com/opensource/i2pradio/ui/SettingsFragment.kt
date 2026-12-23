@@ -2766,7 +2766,8 @@ class SettingsFragment : Fragment(), Place {
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 val password = passwordInput.text.toString()
 
-                setDatabaseEncrypted(true, password, switch)
+                if (password.length < LibraryLock.MIN_LENGTH_ENCRYPTED) showNewPasswordForEncryption(password, switch)
+                else setDatabaseEncrypted(true, password, switch)
             }
             .setNegativeButton(android.R.string.cancel) { _, _ ->
                 resetEncryptionSwitch(switch, false)
@@ -2779,14 +2780,39 @@ class SettingsFragment : Fragment(), Place {
         dialog.show()
     }
 
-    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch) {
+    /** The password of the app is too short for an encrypted library. It gets a new one in the same step. */
+    private fun showNewPasswordForEncryption(currentPassword: String, switch: MaterialSwitch) {
+        val fields = listOf(R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password).map {
+            com.google.android.material.textfield.TextInputLayout(requireContext()).apply {
+                hint = getString(it)
+                endIconMode = com.google.android.material.textfield.TextInputLayout.END_ICON_PASSWORD_TOGGLE
+                addView(TextInputEditText(requireContext()).apply {
+                    inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                })
+            }
+        }
+        showChoices(requireContext(), R.string.auth_dialog_change_title, getString(R.string.encrypt_new_password), listOf(
+            Choice(android.R.string.ok) { dialog ->
+                val (password, again) = fields.map { it.editText?.text.toString() }
+                fields[0].error = getString(R.string.auth_error_password_too_short_encrypted).takeIf { password.length < LibraryLock.MIN_LENGTH_ENCRYPTED }
+                fields[1].error = getString(R.string.auth_error_passwords_dont_match).takeIf { fields[0].error == null && password != again }
+                if (fields.all { it.error == null }) {
+                    dialog.dismiss()
+                    setDatabaseEncrypted(true, currentPassword, switch, password)
+                }
+            },
+            Choice(android.R.string.cancel) { it.cancel() }
+        ), fields).setOnCancelListener { resetEncryptionSwitch(switch, false) }
+    }
+
+    private fun setDatabaseEncrypted(encrypt: Boolean, password: String, switch: MaterialSwitch, newPassword: String? = null) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
         appScope.launch(Dispatchers.Main) {
             val error = withContext(Dispatchers.Default) {
                 refusalOf {
-                    LibraryLock.setEncrypted(app, password.toCharArray(), encrypt) {
+                    LibraryLock.setEncrypted(app, password.toCharArray(), encrypt, newPassword?.toCharArray()) {
                         restartApp(app, texts.getString(
                             if (encrypt) R.string.settings_database_encryption_enabled
                             else R.string.settings_database_encryption_disabled

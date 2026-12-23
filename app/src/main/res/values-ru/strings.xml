@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Шифрование базы данных отключено</string>
     <string name="settings_database_encryption_error">Не удалось изменить настройки шифрования</string>
     <string name="settings_database_encryption_password_required_title">Требуется пароль приложения</string>
-    <string name="settings_database_encryption_password_required_message">Шифрование базы данных использует ваш пароль приложения для генерации ключа шифрования. Сначала установите пароль приложения, включив \"Блокировку приложения\" выше.\n\nПосле установки вы сможете включить шифрование базы данных, используя тот же пароль - отдельный пароль не требуется.</string>
+    <string name="settings_database_encryption_password_required_message">Библиотека получает случайный ключ. Его открывает только ваш пароль приложения и только на этом телефоне. Сначала установите пароль приложения не короче 8 символов, включив \"Блокировку приложения\" выше.</string>
 
     
     <string name="auth_dialog_title">Установить пароль приложения</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Пароль успешно изменён</string>
     <string name="auth_enter_password_to_encrypt">Подтвердите ваш пароль приложения</string>
     <string name="auth_enter_password_to_decrypt">Подтвердите ваш пароль приложения</string>
-    <string name="auth_password_for_encryption">Введите ваш существующий пароль приложения для включения шифрования базы данных.\n\nВаш пароль приложения будет использован для получения ключа шифрования. Отдельный пароль не требуется.</string>
+    <string name="auth_password_for_encryption">Введите ваш существующий пароль приложения для включения шифрования базы данных.\n\nБиблиотека получает случайный ключ. Его открывает только ваш пароль приложения и только на этом телефоне. Отдельный пароль не требуется.</string>
     <string name="auth_password_for_decryption">Введите ваш пароль приложения для подтверждения и расшифровки базы данных перед отключением шифрования.</string>
     <string name="auth_encrypting_database">Шифрование базы данных вашим паролем приложения…</string>
     <string name="auth_decrypting_database">Расшифровка базы данных…</string>

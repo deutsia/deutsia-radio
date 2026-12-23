@@ -43,6 +43,7 @@ import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OwnLibrary
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -204,6 +205,36 @@ class EncryptedLibraryTest {
     private fun dialTurns() {
         wait("The next station") { shown(hasTestTag("next") and hasContentDescription(NAMES[2], substring = true)) }
         wait("The previous station") { shown(hasTestTag("previous") and hasContentDescription(NAMES[0], substring = true)) }
+    }
+
+    /** Whoever opens the app next must not find it filled in, also if the password was right and the login still ran. */
+    @Test
+    fun noPasswordWaitsForTheNextOne() {
+        open(MainActivity.TAB_LIBRARY)
+        fun field() = login().findViewById<EditText>(R.id.passwordInput)
+        for (isTapped in listOf(false, true)) {
+            val login = login()
+            val isLeft = CountDownLatch(1)
+            if (isTapped) own.slots { isLeft.await() }
+            test.runOnMainSync {
+                login.findViewById<EditText>(R.id.passwordInput).setText(PASSWORD)
+                if (isTapped) login.findViewById<View>(R.id.unlockButton).performClick()
+            }
+            test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            wait("The end") { stageOf(login) == Stage.STOPPED }
+            isLeft.countDown()
+            own.realSlots()
+            // The screen is not told before it is seen again
+            Thread.sleep(2_000)
+            assertTrue(RadioDatabase.awaitRelease(own.file))
+            open()
+            assertEquals("", field().text.toString())
+            Thread.sleep(1_000)
+            assertTrue(resumed() is AuthenticationActivity)
+            assertTrue(RadioDatabase.isLocked(context))
+        }
+        logIn()
+        libraryIsShown()
     }
 
     @Test

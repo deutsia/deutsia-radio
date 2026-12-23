@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">डेटाबेस एन्क्रिप्शन अक्षम</string>
     <string name="settings_database_encryption_error">एन्क्रिप्शन सेटिंग बदलने में विफल</string>
     <string name="settings_database_encryption_password_required_title">ऐप पासवर्ड आवश्यक</string>
-    <string name="settings_database_encryption_password_required_message">डेटाबेस एन्क्रिप्शन एन्क्रिप्शन कुंजी उत्पन्न करने के लिए आपके ऐप पासवर्ड का उपयोग करता है। कृपया पहले ऊपर \"ऐप लॉक\" सक्षम करके एक ऐप पासवर्ड सेट करें।\n\nएक बार सेट हो जाने पर, आप उसी पासवर्ड का उपयोग करके डेटाबेस एन्क्रिप्शन सक्षम कर सकते हैं - कोई अलग पासवर्ड आवश्यक नहीं।</string>
+    <string name="settings_database_encryption_password_required_message">लाइब्रेरी को एक रैंडम कुंजी मिलती है। उसे केवल आपका ऐप पासवर्ड खोलता है, और केवल इसी फ़ोन पर। पहले ऊपर \"ऐप लॉक\" सक्षम करके कम से कम 8 वर्णों का ऐप पासवर्ड सेट करें।</string>
 
     
     <string name="auth_dialog_title">ऐप पासवर्ड सेट करें</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
     <string name="auth_enter_password_to_encrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
     <string name="auth_enter_password_to_decrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
-    <string name="auth_password_for_encryption">डेटाबेस एन्क्रिप्शन सक्षम करने के लिए अपना मौजूदा ऐप पासवर्ड दर्ज करें।\n\nआपके ऐप पासवर्ड का उपयोग एन्क्रिप्शन कुंजी प्राप्त करने के लिए किया जाएगा। कोई अलग पासवर्ड आवश्यक नहीं।</string>
+    <string name="auth_password_for_encryption">डेटाबेस एन्क्रिप्शन सक्षम करने के लिए अपना मौजूदा ऐप पासवर्ड दर्ज करें।\n\nलाइब्रेरी को एक रैंडम कुंजी मिलती है। उसे केवल आपका ऐप पासवर्ड खोलता है, और केवल इसी फ़ोन पर। कोई अलग पासवर्ड आवश्यक नहीं।</string>
     <string name="auth_password_for_decryption">एन्क्रिप्शन अक्षम करने से पहले डेटाबेस को सत्यापित और डिक्रिप्ट करने के लिए अपना ऐप पासवर्ड दर्ज करें।</string>
     <string name="auth_encrypting_database">आपके ऐप पासवर्ड के साथ डेटाबेस एन्क्रिप्ट हो रहा है…</string>
     <string name="auth_decrypting_database">डेटाबेस डिक्रिप्ट हो रहा है…</string>

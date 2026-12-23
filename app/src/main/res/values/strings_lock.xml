@@ -35,4 +35,7 @@
         <item quantity="one">Found %1$s station from an interrupted change that is not in your library.</item>
         <item quantity="other">Found %1$s stations from an interrupted change that are not in your library.</item>
     </plurals>
+    <string name="library_new_lock_removed">The app lock is removed. You can set it again in the settings.</string>
+    <string name="encrypt_new_password">Your password is too short for an encrypted library. Choose a new one with at least 8 characters. It also becomes the password of the app.</string>
+    <string name="library_found_settings">The copy has stations that you already have, but with a proxy, a login or a like that is missing in your library. If you add them, such a station can appear twice.</string>
 </resources>

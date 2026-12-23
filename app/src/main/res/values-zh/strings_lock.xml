@@ -32,4 +32,7 @@
     <plurals name="library_found">
         <item quantity="other">从中断的更改中找到 %1$s 个资料库里没有的电台。</item>
     </plurals>
+    <string name="library_new_lock_removed">应用锁会被移除。你可以在设置中重新启用。</string>
+    <string name="encrypt_new_password">你的密码对加密的资料库来说太短。请选择至少 8 个字符的新密码。它也会成为应用的密码。</string>
+    <string name="library_found_settings">副本中有你已有的电台，但带有你的资料库里没有的代理、登录信息或喜欢标记。如果添加，这样的电台可能会出现两次。</string>
 </resources>

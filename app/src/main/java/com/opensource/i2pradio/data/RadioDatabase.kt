@@ -2,6 +2,9 @@ package com.opensource.i2pradio.data
 
 import android.content.Context
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.StructStat
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import androidx.room.Database
@@ -302,7 +305,6 @@ abstract class RadioDatabase : RoomDatabase() {
             if (kind != expected && !(kind == LibraryFile.Kind.MISSING && mayMake)) throw LibraryException(LibraryTrouble.MISMATCH)
             if (kind == LibraryFile.Kind.MISSING) LibraryFile.deleteJournals(file)
 
-            mayBeInUse = true
             val damaged = damageMark(context)
             val database = build(context, NAME, key) { mark(damaged) }
             try {
@@ -410,10 +412,6 @@ abstract class RadioDatabase : RoomDatabase() {
         /** Run [block] while nothing can open the library or replace its file. */
         internal fun <T> withFile(block: () -> T): T = fileLock.withLock(block)
 
-        // Whether this process has opened the library since the last time it was seen released
-        @Volatile
-        private var mayBeInUse = false
-
         /**
          * A query that still runs keeps its connection when the library is closed. When that ends at last, SQLite deletes the
          * journal by its name, and it must not be the one of another library then.
@@ -421,13 +419,22 @@ abstract class RadioDatabase : RoomDatabase() {
          */
         internal fun awaitRelease(library: File): Boolean {
             val end = SystemClock.elapsedRealtime() + RELEASE_TIME
-            while (mayBeInUse && LibraryFile.hasJournals(library)) {
+            while (isInUse(library)) {
                 if (SystemClock.elapsedRealtime() > end) return false
                 Thread.sleep(20)
             }
-            mayBeInUse = false
             return true
         }
+
+        /** Whether this process has [library] open. Journals alone don't tell: a process that was killed leaves them too. */
+        private fun isInUse(library: File): Boolean {
+            val file = statOf(library.path) ?: return false
+            return File("/proc/self/fd").list().orEmpty().any { open ->
+                statOf("/proc/self/fd/$open")?.let { it.st_ino == file.st_ino && it.st_dev == file.st_dev } == true
+            }
+        }
+
+        private fun statOf(path: String): StructStat? = try { Os.stat(path) } catch (e: ErrnoException) { null }
 
         /** Close the database and run [block]. Until it ends, [getDatabase] waits. */
         fun <T> whileClosed(block: () -> T): T = fileLock.withLock {

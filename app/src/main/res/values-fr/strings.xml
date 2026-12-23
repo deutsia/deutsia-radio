@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Chiffrement de la base de données désactivé</string>
     <string name="settings_database_encryption_error">Échec de modification du paramètre de chiffrement</string>
     <string name="settings_database_encryption_password_required_title">Mot de passe d\'application requis</string>
-    <string name="settings_database_encryption_password_required_message">Le chiffrement de la base de données utilise votre mot de passe d\'application pour générer la clé de chiffrement. Veuillez d\'abord définir un mot de passe d\'application en activant « Verrouillage de l\'application » ci-dessus.\n\nUne fois défini, vous pouvez activer le chiffrement de la base de données en utilisant le même mot de passe - aucun mot de passe séparé n\'est nécessaire.</string>
+    <string name="settings_database_encryption_password_required_message">La bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Définissez d\'abord un mot de passe d\'application d\'au moins 8 caractères en activant « Verrouillage de l\'application » ci-dessus.</string>
 
     
     <string name="auth_dialog_title">Définir le mot de passe de l\'application</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Mot de passe modifié avec succès</string>
     <string name="auth_enter_password_to_encrypt">Vérifiez votre mot de passe d\'application</string>
     <string name="auth_enter_password_to_decrypt">Vérifiez votre mot de passe d\'application</string>
-    <string name="auth_password_for_encryption">Entrez votre mot de passe d\'application existant pour activer le chiffrement de la base de données.\n\nVotre mot de passe d\'application sera utilisé pour dériver la clé de chiffrement. Aucun mot de passe séparé n\'est nécessaire.</string>
+    <string name="auth_password_for_encryption">Entrez votre mot de passe d\'application existant pour activer le chiffrement de la base de données.\n\nLa bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Aucun mot de passe séparé n\'est nécessaire.</string>
     <string name="auth_password_for_decryption">Entrez votre mot de passe d\'application pour vérifier et déchiffrer la base de données avant de désactiver le chiffrement.</string>
     <string name="auth_encrypting_database">Chiffrement de la base de données avec votre mot de passe d\'application…</string>
     <string name="auth_decrypting_database">Déchiffrement de la base de données…</string>

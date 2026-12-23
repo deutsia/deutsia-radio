@@ -34,4 +34,7 @@
         <item quantity="many">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
         <item quantity="other">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
     </plurals>
+    <string name="library_new_lock_removed">O bloqueio do app é removido. Você pode ativá-lo de novo nas configurações.</string>
+    <string name="encrypt_new_password">Sua senha é curta demais para uma biblioteca criptografada. Escolha uma nova com pelo menos 8 caracteres. Ela também passa a ser a senha do app.</string>
+    <string name="library_found_settings">A cópia tem estações que você já tem, mas com um proxy, um login ou uma curtida que falta na sua biblioteca. Se você as adicionar, uma estação dessas pode aparecer duas vezes.</string>
 </resources>

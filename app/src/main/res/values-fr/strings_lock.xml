@@ -34,4 +34,7 @@
         <item quantity="many">%1$s stations d\'une modification interrompue manquent dans ta bibliothèque.</item>
         <item quantity="other">%1$s stations d\'une modification interrompue manquent dans ta bibliothèque.</item>
     </plurals>
+    <string name="library_new_lock_removed">Le verrouillage de l\'application est retiré. Tu peux le remettre dans les paramètres.</string>
+    <string name="encrypt_new_password">Ton mot de passe est trop court pour une bibliothèque chiffrée. Choisis-en un nouveau d\'au moins 8 caractères. Il devient aussi le mot de passe de l\'application.</string>
+    <string name="library_found_settings">La copie contient des stations que tu as déjà, mais avec un proxy, un identifiant ou un j\'aime qui manque dans ta bibliothèque. Si tu les ajoutes, une telle station peut apparaître deux fois.</string>
 </resources>

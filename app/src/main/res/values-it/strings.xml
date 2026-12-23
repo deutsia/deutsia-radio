@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Crittografia database disabilitata</string>
     <string name="settings_database_encryption_error">Impossibile modificare impostazione crittografia</string>
     <string name="settings_database_encryption_password_required_title">Password app richiesta</string>
-    <string name="settings_database_encryption_password_required_message">La crittografia del database usa la password dell\'app per generare la chiave di crittografia. Imposta prima una password dell\'app abilitando \"Blocco app\" qui sopra.\n\nUna volta impostata, puoi abilitare la crittografia del database usando la stessa password - non serve una password separata.</string>
+    <string name="settings_database_encryption_password_required_message">La libreria riceve una chiave casuale. Solo la password dell\'app la apre, e solo su questo telefono. Imposta prima una password dell\'app di almeno 8 caratteri abilitando \"Blocco app\" qui sopra.</string>
 
     
     <string name="auth_dialog_title">Imposta password app</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Password modificata con successo</string>
     <string name="auth_enter_password_to_encrypt">Verifica password app</string>
     <string name="auth_enter_password_to_decrypt">Verifica password app</string>
-    <string name="auth_password_for_encryption">Inserisci la password dell\'app esistente per abilitare la crittografia del database.\n\nLa password dell\'app verrà usata per derivare la chiave di crittografia. Nessuna password separata necessaria.</string>
+    <string name="auth_password_for_encryption">Inserisci la password dell\'app esistente per abilitare la crittografia del database.\n\nLa libreria riceve una chiave casuale. Solo la password dell\'app la apre, e solo su questo telefono. Nessuna password separata necessaria.</string>
     <string name="auth_password_for_decryption">Inserisci la password dell\'app per verificare e decrittografare il database prima di disabilitare la crittografia.</string>
     <string name="auth_encrypting_database">Crittografia database con password app…</string>
     <string name="auth_decrypting_database">Decrittografia database…</string>

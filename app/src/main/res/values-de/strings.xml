@@ -324,7 +324,7 @@
     <string name="settings_database_encryption_disabled">Datenbankverschlüsselung deaktiviert</string>
     <string name="settings_database_encryption_error">Fehler beim Ändern der Verschlüsselungseinstellung</string>
     <string name="settings_database_encryption_password_required_title">App-Passwort erforderlich</string>
-    <string name="settings_database_encryption_password_required_message">Die Datenbankverschlüsselung verwendet Ihr App-Passwort zur Generierung des Verschlüsselungsschlüssels. Bitte legen Sie zuerst ein App-Passwort fest, indem Sie oben \"App-Sperre\" aktivieren.\n\nNach der Einrichtung können Sie die Datenbankverschlüsselung mit demselben Passwort aktivieren - kein separates Passwort erforderlich.</string>
+    <string name="settings_database_encryption_password_required_message">Die Bibliothek erhält einen zufälligen Schlüssel. Nur Ihr App-Passwort öffnet ihn, und nur auf diesem Telefon. Legen Sie zuerst ein App-Passwort mit mindestens 8 Zeichen fest, indem Sie oben \"App-Sperre\" aktivieren.</string>
 
     
     <string name="auth_dialog_title">App-Passwort festlegen</string>
@@ -344,7 +344,7 @@
     <string name="auth_password_changed">Passwort erfolgreich geändert</string>
     <string name="auth_enter_password_to_encrypt">Bestätigen Sie Ihr App-Passwort</string>
     <string name="auth_enter_password_to_decrypt">Bestätigen Sie Ihr App-Passwort</string>
-    <string name="auth_password_for_encryption">Geben Sie Ihr bestehendes App-Passwort ein, um die Datenbankverschlüsselung zu aktivieren.\n\nIhr App-Passwort wird verwendet, um den Verschlüsselungsschlüssel abzuleiten. Kein separates Passwort erforderlich.</string>
+    <string name="auth_password_for_encryption">Geben Sie Ihr bestehendes App-Passwort ein, um die Datenbankverschlüsselung zu aktivieren.\n\nDie Bibliothek erhält einen zufälligen Schlüssel. Nur Ihr App-Passwort öffnet ihn, und nur auf diesem Telefon. Kein separates Passwort erforderlich.</string>
     <string name="auth_password_for_decryption">Geben Sie Ihr App-Passwort ein, um zu verifizieren und die Datenbank zu entschlüsseln, bevor die Verschlüsselung deaktiviert wird.</string>
     <string name="auth_encrypting_database">Datenbank wird mit Ihrem App-Passwort verschlüsselt…</string>
     <string name="auth_decrypting_database">Datenbank wird entschlüsselt…</string>

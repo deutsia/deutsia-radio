@@ -72,6 +72,10 @@ internal object LibraryLock {
     @Volatile
     private var cachedSlots: PasswordSlots? = null
 
+    /** The Keystore has refused the right to try the password of a plain library, since the last start or login. */
+    @Volatile
+    private var isPasswordUseless = false
+
     /** For the tests: called with a name after every step that changes something on the disk. */
     @Volatile
     var afterStep: (String) -> Unit = {}
@@ -105,7 +109,9 @@ internal object LibraryLock {
     )
 
     private fun find(app: Context): State {
+        isPasswordUseless = false
         val found = try {
+            bringBackLibrary(app)
             when (val start = rules(app).run()) {
                 is Start.Open -> State(start.keys)
                 is Start.Locked -> State(start.keys)
@@ -242,6 +248,9 @@ internal object LibraryLock {
         /** The encrypted library, open. */
         val database: RadioDatabase? = null,
         val notice: LibraryNotice? = null,
+        /** The app still has the password of before, and nobody has entered it. */
+        val asksForPassword: Boolean = false,
+        private val password: CharArray? = null,
         val afterwards: () -> Unit = {}
     ) {
         /** It should be encrypted and is not. The user decides with [keepPlain] or [encryptAgain]. */
@@ -250,12 +259,13 @@ internal object LibraryLock {
         fun discard() {
             database?.close()
             proof.opened.wipe()
+            password?.fill('\u0000')
         }
     }
 
     /**
-     * Try the password, and open an encrypted library with it. Goes on if the user leaves the app meanwhile, but
-     * then [publish] refuses the result.
+     * Try the password, and open an encrypted library with it. If the user leaves the app meanwhile, an upgrade is still
+     * completed, but nothing stays open, and [publish] refuses the result.
      *
      * @throws RefusedException
      * @throws LibraryException
@@ -264,14 +274,26 @@ internal object LibraryLock {
         val app = context.applicationContext
         val began = generation.get()
         discard()
-        open(app, prove(app, password), began, password)
+        isPasswordUseless = false
+        val proof = try {
+            prove(app, password)
+        } catch (e: RefusedException) {
+            isPasswordUseless = e.why == Refusal.KEY_STORE && !isEncrypted(app)
+            throw e
+        }
+        open(app, proof, began, password)
     }
 
-    private fun open(app: Context, proof: Proof, began: Int, password: CharArray, notice: LibraryNotice? = proof.notice): Unlocked {
+    private fun open(
+        app: Context, proof: Proof, began: Int, password: CharArray, notice: LibraryNotice? = proof.notice, asksForPassword: Boolean = false
+    ): Unlocked {
         val slot = proof.opened.slot
         val copy = if (slot != null && slots(app).isWeak(slot)) password.copyOf() else null
-        val afterwards = { tidy(app, copy, proof.opened) }
-        val unlocked = if (!proof.isEncrypted) Unlocked(began, proof, notice = notice, afterwards = afterwards) else try {
+        fun unlocked(database: RadioDatabase?, notice: LibraryNotice?) =
+            Unlocked(began, proof, database, notice, asksForPassword, copy) { tidy(app, copy, proof) }
+        // Also if the app was left meanwhile: then nothing is opened at all
+        if (!proof.isEncrypted || generation.get() != began) return waiting(unlocked(null, notice))
+        val unlocked = try {
             val isNew = LibraryFile.kindOf(libraryOf(app)) == Kind.MISSING
             val isLost = isNew && proof.keys?.now?.head != null
             if (isLost) RadioDatabase.withFile {
@@ -279,15 +301,21 @@ internal object LibraryLock {
                 change(app, proof.keys!!.following(now = proof.keys.now.copy(head = null)))
             }
             val database = RadioDatabase.openWith(app, proof.opened.secret, mayMake = isNew)
-            rememberHead(app)
-            Unlocked(began, proof, database, notice ?: LibraryNotice.GONE.takeIf { isLost }, afterwards)
+            // Otherwise what is stored belongs to another library
+            if (proof.keys != null) rememberHead(app)
+            unlocked(database, notice ?: LibraryNotice.GONE.takeIf { isLost })
         } catch (e: Exception) {
             copy?.fill('\u0000')
             proof.opened.wipe()
             throw e
         }
-        synchronized(guard) { pending = unlocked }
-        return unlocked
+        return waiting(unlocked)
+    }
+
+    /** It waits for [publish], unless the app was left since the login began. Then nobody would come for it, and it is worth nothing. */
+    private fun waiting(unlocked: Unlocked): Unlocked = unlocked.also {
+        val counts = synchronized(guard) { (generation.get() == it.generation).also { isValid -> if (isValid) pending = it } }
+        if (!counts) it.discard()
     }
 
     private fun rememberHead(app: Context) = RadioDatabase.withFile {
@@ -328,11 +356,14 @@ internal object LibraryLock {
     var tidying: Job? = null
         private set
 
-    private fun tidy(app: Context, password: CharArray?, opened: PasswordSlots.Opened): Unit = try {
-        // Not in the process that did the upgrade: the new lock has to have worked once
-        if (!isJustUpgraded) RadioDatabase.withFile {
+    private fun tidy(app: Context, password: CharArray?, proof: Proof): Unit = try {
+        val opened = proof.opened
+        // Not in the process that did the upgrade: the new lock has to have worked once.
+        // And only if this login came through it. If a new one could not be made, the old settings are all that opens the library.
+        if (!isJustUpgraded && proof.keys != null && opened.slot != null) RadioDatabase.withFile {
             val keys = state?.keys
-            if (keys != null && keys.old == OldLock.KEPT && keys.next == null) {
+            val isOurs = keys?.now?.password?.key?.contentEquals(opened.slot.key) == true
+            if (keys != null && isOurs && keys.old == OldLock.KEPT && keys.next == null) {
                 val fenced = fenced(app, keys, keys.now.isEncrypted)
                 if (fenced !== keys && store(app, fenced)) state = State(fenced)
             }
@@ -342,7 +373,7 @@ internal object LibraryLock {
         Unit
     } finally {
         password?.fill('\u0000')
-        opened.wipe()
+        proof.opened.wipe()
     }
 
     private fun strengthen(app: Context, password: CharArray, opened: PasswordSlots.Opened) {
@@ -453,8 +484,9 @@ internal object LibraryLock {
             afterStep("upgraded")
             return@withFile proof
         }
-        // The library is opened all the same, and the next login tries again
+        // The library is opened all the same, and the next login tries again. What was stored may not open, and must not count.
         if (before == null) storeOf(app).remove()
+        else if ((storeOf(app).read() as? KeyFileStore.Found.Valid)?.keys?.sequence != before.sequence) storeOf(app).write(before)
         if (!proof.canDoWithout(old)) throw RefusedException(Refusal.FAILED)
         Proof(null, proof.opened, proof.isEncrypted, proof.notice)
     }
@@ -474,7 +506,7 @@ internal object LibraryLock {
     /** The user leaves it as it is. @return what can be published */
     fun keepPlain(context: Context, unlocked: Unlocked): Unlocked = synchronized(unlocking) {
         val proof = decided(context.applicationContext, unlocked)
-        Unlocked(unlocked.generation, proof, afterwards = { proof.opened.wipe() }).also { synchronized(guard) { pending = it } }
+        waiting(Unlocked(unlocked.generation, proof, afterwards = { proof.opened.wipe() }))
     }
 
     /** The user wants it encrypted, with the same password. @param onConverted see [setEncrypted] */
@@ -535,15 +567,19 @@ internal object LibraryLock {
 
     /**
      * Encrypt the library, or decrypt it.
+     * @param newPassword the app has it from then on. Encryption needs one if [password] is shorter than [MIN_LENGTH_ENCRYPTED].
      * @param onConverted runs before anything can open the library again. Should end the process,
      *   because screens still hold the old one.
      * @throws RefusedException [LibraryException]
      */
-    fun setEncrypted(context: Context, password: CharArray, encrypt: Boolean, onConverted: () -> Unit) = synchronized(unlocking) {
+    fun setEncrypted(
+        context: Context, password: CharArray, encrypt: Boolean, newPassword: CharArray? = null, onConverted: () -> Unit
+    ) = synchronized(unlocking) {
         val app = context.applicationContext
+        if (encrypt && (newPassword ?: password).size < MIN_LENGTH_ENCRYPTED) throw RefusedException(Refusal.TOO_SHORT)
         val proof = proveForChange(app, password)
         check(proof.isEncrypted != encrypt) { "Nothing to change" }
-        convert(app, proof, encrypt, null, onConverted)
+        convert(app, proof, encrypt, newPassword, onConverted)
     }
 
     private fun proveForChange(app: Context, password: CharArray): Proof = prove(app, password).also {
@@ -642,6 +678,9 @@ internal object LibraryLock {
     /** Whether the new library will be encrypted too, which needs a password. */
     fun needsPasswordForNew(context: Context): Boolean = isEncrypted(context)
 
+    /** Whether a new library leaves the app its password: it is plain, and only the library itself is the problem. */
+    fun keepsPassword(context: Context): Boolean = ready(context).run { !isEncrypted && keys?.now?.password != null }
+
     /**
      * Begin with an empty library. Everything that belongs to the old one is moved into a folder of its own, so that
      * a later version, or somebody with the means, can still open it.
@@ -657,52 +696,85 @@ internal object LibraryLock {
         val secret = newSecret()
         val opened = password?.let { slots(app).create(it, secret, state?.keys?.now?.password) }
             ?: PasswordSlots.Opened(null, secret, ByteArray(0))
-        val keys = KeyFile((state?.keys?.sequence ?: 0) + 1, LockState(password != null, null, opened.slot))
+        val keepsPassword = password == null && keepsPassword(app)
+        val keys = state!!.keys.let { old ->
+            if (keepsPassword) old!!.following(now = LockState(false, null, old.now.password))
+            else KeyFile((old?.sequence ?: 0) + 1, LockState(password != null, null, opened.slot))
+        }
         RadioDatabase.withFile {
             RadioDatabase.closeDatabase()
-            keepOldLibrary(app)
-            afterStep("moved")
-            change(app, keys)
+            if (!RadioDatabase.awaitRelease(libraryOf(app))) throw RefusedException(Refusal.FAILED)
+            try {
+                val folder = keepOldLibrary(app)
+                afterStep("moved")
+                change(app, keys)
+                File(folder, MOVING).delete()
+            } catch (e: Exception) {
+                android.util.Log.e("LibraryLock", "The old library can't be put aside", e)
+                // As at a start: either the old one comes back, or the new lock is stored after all
+                find(app)
+                throw RefusedException(Refusal.FAILED, e)
+            }
+            RadioDatabase.damageMark(app).delete()
             fenced(app, keys, password != null).let { if (it !== keys && store(app, it)) state = State(it) }
-            if (password == null) PreferencesHelper.setAppLockEnabled(app, false)
+            if (password == null && !keepsPassword) PreferencesHelper.setAppLockEnabled(app, false)
         }
         RadioDatabase.forgetTrouble()
-        open(app, Proof(state!!.keys, opened, password != null), began, password ?: CharArray(0), LibraryNotice.NEW)
+        open(app, Proof(state!!.keys, opened, password != null), began, password ?: CharArray(0), LibraryNotice.NEW, asksForPassword = keepsPassword)
     }
 
-    private fun keepOldLibrary(app: Context) {
+    /** In a folder of [keepOldLibrary]: the old library still counts, until another key file is stored. */
+    private const val MOVING = "moving"
+
+    /** @return the folder that has everything now. While it is marked, [bringBackLibrary] takes it back. */
+    private fun keepOldLibrary(app: Context): File {
         val library = libraryOf(app)
         val folder = File(folderOf(app), "kept-${System.currentTimeMillis()}-${newSecret().copyOf(4).toHex()}")
-        val moved = mutableListOf<Pair<File, File>>()
-        try {
-            if (!folder.mkdirs()) throw IOException("${folder.name} can't be made")
-            // The keys first, and only as a copy
-            val settings = listOf(OldSettings.DATABASE, OldSettings.PASSWORD).map { File(app.dataDir, "shared_prefs/$it.xml") }
-            (storeOf(app).files + settings).filter { it.exists() }.forEach { file ->
-                File(folder, file.name).outputStream().use {
-                    it.write(file.readBytes())
-                    it.fd.sync()
-                }
+        fun write(name: String, bytes: ByteArray) = File(folder, name).outputStream().use {
+            it.write(bytes)
+            it.fd.sync()
+        }
+        if (!folder.mkdirs()) throw IOException("${folder.name} can't be made")
+        // The keys first, and only as a copy
+        val settings = listOf(OldSettings.DATABASE, OldSettings.PASSWORD).map { File(app.dataDir, "shared_prefs/$it.xml") }
+        (storeOf(app).files + settings).filter { it.exists() }.forEach { write(it.name, it.readBytes()) }
+        write(MOVING, ByteArray(0))
+        if (!syncFolder(folder) || !syncFolder(folder.parentFile!!)) throw IOException("${folder.name} is not on the disk")
+        // The library itself last
+        val files = library.parentFile!!.listFiles().orEmpty().filter { it.name.startsWith(library.name) }.sortedBy { it == library }
+        files.forEach { file ->
+            if (!file.renameTo(File(folder, file.name))) throw IOException("${file.name} can't be moved")
+            afterStep("moving")
+        }
+        syncFolder(library.parentFile!!)
+        syncFolder(folder)
+        return folder
+    }
+
+    /** A new library was begun, and the app ended before its key file was stored. Without its journals the old one could be damaged. */
+    private fun bringBackLibrary(app: Context) {
+        val library = libraryOf(app)
+        val keyFile = storeOf(app).files.first()
+        fun bytesOf(file: File) = if (file.exists()) file.readBytes() else null
+        folderOf(app).listFiles().orEmpty().filter { File(it, MOVING).exists() }.forEach { folder ->
+            // Another one than when it was put aside: the new library counts
+            if (!bytesOf(File(folder, keyFile.name)).contentEquals(bytesOf(keyFile))) {
+                File(folder, MOVING).delete()
+                return@forEach
             }
-            syncFolder(folder)
-            syncFolder(folder.parentFile!!)
-            library.parentFile!!.listFiles().orEmpty().filter { it.name.startsWith(library.name) }.forEach { file ->
-                val to = File(folder, file.name)
-                if (!file.renameTo(to)) throw IOException("${file.name} can't be moved")
-                moved += file to to
+            folder.listFiles().orEmpty().filter { it.name.startsWith(library.name) }.forEach { file ->
+                val to = File(library.parentFile, file.name)
+                if (to.exists() || !file.renameTo(to)) throw IOException("${file.name} can't be brought back")
             }
             syncFolder(library.parentFile!!)
-            syncFolder(folder)
-            RadioDatabase.damageMark(app).delete()
-        } catch (e: IOException) {
-            moved.forEach { (from, to) -> to.renameTo(from) }
-            throw RefusedException(Refusal.FAILED, e)
+            // Only copies are left
+            folder.deleteRecursively()
         }
     }
 
-    /** Only the data of the lock is missing. Everything else could be read without the app too. */
+    /** Only the data of the lock is missing, or the Keystore has lost its key. Everything else could be read without the app too. */
     fun canRemoveLock(context: Context): Boolean =
-        trouble in setOf(LibraryTrouble.LOCK_LOST, LibraryTrouble.KEY_STORE) && isPlainAndAlone(context)
+        (trouble in setOf(LibraryTrouble.LOCK_LOST, LibraryTrouble.KEY_STORE) || isPasswordUseless) && isPlainAndAlone(context)
 
     /** @throws RefusedException */
     fun removeLock(context: Context) {
@@ -712,6 +784,7 @@ internal object LibraryLock {
             val begun = begin(app)
             if (begun.keys == null) throw RefusedException(Refusal.FAILED)
             state = begun
+            isPasswordUseless = false
         }
         PreferencesHelper.setAppLockEnabled(app, false)
         RadioDatabase.forgetTrouble()

@@ -33,4 +33,7 @@
         <item quantity="one">Yarıda kalan bir değişiklikten, kitaplığında olmayan %1$s istasyon bulundu.</item>
         <item quantity="other">Yarıda kalan bir değişiklikten, kitaplığında olmayan %1$s istasyon bulundu.</item>
     </plurals>
+    <string name="library_new_lock_removed">Uygulama kilidi kaldırılır. Ayarlardan yeniden kurabilirsin.</string>
+    <string name="encrypt_new_password">Şifren, şifrelenmiş bir kitaplık için çok kısa. En az 8 karakterli yeni bir şifre seç. Bu, uygulamanın da şifresi olur.</string>
+    <string name="library_found_settings">Kopyada zaten sende olan istasyonlar var, ama kitaplığında olmayan bir proxy, giriş bilgisi veya beğeniyle. Eklersen böyle bir istasyon iki kez görünebilir.</string>
 </resources>
