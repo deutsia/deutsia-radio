@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.UiAutomation
-import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
@@ -41,8 +40,8 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.StationImportExport
-import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.OwnLibrary
 import java.io.File
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -52,7 +51,6 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -66,16 +64,14 @@ class EncryptedLibraryTest {
     private val context = test.targetContext
     private val current = PreferencesHelper.getCurrentStation(context)
     private val view = PreferencesHelper.getLibraryView(context)
+    private val own = OwnLibrary(context)
     private var stations = emptyList<RadioStation>()
 
     @Before
     fun setUp() {
-        // A run that was killed can have left it encrypted, with its stations.
-        if (BiometricAuthManager.verifyPassword(context, PASSWORD)) decrypt()
-        assumeFalse(BiometricAuthManager.hasPassword(context))
-        assumeFalse(DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context))
+        own.begin()
+        own.restart()
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
-        forget()
         stations = runBlocking {
             val library = RadioRepository(context)
             NAMES.map { name ->
@@ -85,8 +81,8 @@ class EncryptedLibraryTest {
         }
         PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME))
         PreferencesHelper.saveCurrentStation(context, stations[1])
-        BiometricAuthManager.setPassword(context, PASSWORD)
-        DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, null, PASSWORD) {}
+        own.setPassword(PASSWORD)
+        own.setEncrypted(PASSWORD, true)
     }
 
     @After
@@ -95,23 +91,11 @@ class EncryptedLibraryTest {
             Stage.entries.flatMap(ActivityLifecycleMonitorRegistry.getInstance()::getActivitiesInStage).forEach(Activity::finish)
         }
         test.waitForIdleSync()
-        if (BiometricAuthManager.verifyPassword(context, PASSWORD)) decrypt()
-        forget()
+        // Room ends the process if a list is still being read when its library is closed
+        Thread.sleep(3_000)
+        own.end()
         PreferencesHelper.setLibraryView(context, view)
         PreferencesHelper.saveCurrentStation(context, current)
-    }
-
-    private fun forget() = runBlocking {
-        RadioRepository(context).run { getAllStationsSync().filter { it.genre == GENRE }.forEach { deleteStation(it) } }
-    }
-
-    private fun decrypt() {
-        if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) {
-            DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, PASSWORD, null) {}
-        }
-        BiometricAuthManager.clearPassword(context)
-        // The process of the last test ends at once, before that is on the disk.
-        context.getSharedPreferences("encrypted_auth", Context.MODE_PRIVATE).edit().commit()
     }
 
     private fun wait(what: String, done: () -> Boolean) = try {
@@ -261,8 +245,7 @@ class EncryptedLibraryTest {
         libraryIsShown()
         repeat(3) {
             onScreen {
-                RadioDatabase.clearSessionPassword()
-                RadioDatabase.closeDatabase()
+                LibraryLock.lock(context)
                 it.recreate()
             }
             logIn()
@@ -413,11 +396,10 @@ class EncryptedLibraryTest {
     /** Why export and import must not take every CancellationException for their own end. */
     @Test
     fun aClosedLibraryLooksLikeACancellation() = runBlocking {
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        own.logIn(PASSWORD)
         val library = RadioRepository(context)
         assertTrue(library.getStationsByCustomOrderSync().size >= NAMES.size)
-        RadioDatabase.clearSessionPassword()
-        RadioDatabase.closeDatabase()
+        LibraryLock.lock(context)
         val error = runCatching { library.getStationsByCustomOrderSync() }.exceptionOrNull()
         assertTrue("$error", error is CancellationException)
         // This coroutine was not cancelled.

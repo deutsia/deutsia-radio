@@ -9,7 +9,7 @@ import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.recording.ScheduleTiming
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.CipherFile
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -30,8 +30,8 @@ class MigrationTest(private val isEncrypted: Boolean) {
 
     private val factory: SupportSQLiteOpenHelper.Factory =
         if (isEncrypted) {
-            DatabaseEncryptionManager.initializeSQLCipher(context)
-            CipherOpenHelperFactory("a key".toByteArray())
+            CipherFile.load()
+            CipherOpenHelperFactory(CipherFile.rawKey(ByteArray(32) { it.toByte() }))
         } else {
             FrameworkSQLiteOpenHelperFactory()
         }

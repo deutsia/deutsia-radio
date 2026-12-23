@@ -56,8 +56,9 @@ import com.opensource.i2pradio.util.SleepTimerUtils
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
-import com.opensource.i2pradio.utils.PasswordHashUtil
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.Refusal
+import com.opensource.i2pradio.utils.RefusedException
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -2091,7 +2092,7 @@ class SettingsFragment : Fragment(), Place {
 
             if (isChecked) {
                 // Enabling app lock - check if password is set
-                if (!BiometricAuthManager.hasPassword(requireContext())) {
+                if (!LibraryLock.hasPassword(requireContext())) {
                     // No password set, show password setup dialog
                     showSetPasswordDialog()
                 } else {
@@ -2108,7 +2109,7 @@ class SettingsFragment : Fragment(), Place {
 
         // Set Password Button
         setPasswordButton?.setOnClickListener {
-            if (BiometricAuthManager.hasPassword(requireContext())) {
+            if (LibraryLock.hasPassword(requireContext())) {
                 showChangePasswordDialog()
             } else {
                 showSetPasswordDialog()
@@ -2165,7 +2166,7 @@ class SettingsFragment : Fragment(), Place {
      */
     private fun updateAuthenticationUIVisibility() {
         val isAppLockEnabled = PreferencesHelper.isAppLockEnabled(requireContext())
-        val hasPassword = BiometricAuthManager.hasPassword(requireContext())
+        val hasPassword = LibraryLock.hasPassword(requireContext())
         val isBiometricAvailable = BiometricAuthManager.isBiometricAvailable(requireContext())
 
         if (isAppLockEnabled && hasPassword) {
@@ -2262,19 +2263,29 @@ class SettingsFragment : Fragment(), Place {
         if (isAdded) dismiss()
     }
 
+    /** Null if it worked. */
+    private fun refusalOf(work: () -> Unit): Refusal? = try {
+        work()
+        null
+    } catch (e: RefusedException) {
+        e.why
+    } catch (e: Exception) {
+        android.util.Log.e("SettingsFragment", "The lock can't be changed", e)
+        Refusal.FAILED
+    }
+
+    private fun textOf(refusal: Refusal): Int = when (refusal) {
+        Refusal.FAILED -> R.string.auth_error_password_not_saved
+        else -> refusal.text
+    }
+
     private fun setPassword(password: String) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
-            val stored = withContext(Dispatchers.Default) {
-                try {
-                    BiometricAuthManager.setPassword(app, password)
-                } catch (e: Exception) {
-                    android.util.Log.e("SettingsFragment", "Failed to store the password", e)
-                    false
-                }
-            }
+            val refusal = withContext(Dispatchers.Default) { refusalOf { LibraryLock.setPassword(app, password.toCharArray()) } }
+            val stored = refusal == null
             // Only now: nobody could open a lock without a password.
             if (stored) PreferencesHelper.setAppLockEnabled(app, true)
             progress.close()
@@ -2283,7 +2294,7 @@ class SettingsFragment : Fragment(), Place {
                 updateAuthenticationUIVisibility()
                 updateDatabaseEncryptionSwitchState()
             }
-            showToast(app, texts.getString(if (stored) R.string.auth_password_set else R.string.auth_error_password_not_saved))
+            showToast(app, texts.getString(refusal?.let(::textOf) ?: R.string.auth_password_set))
         }
     }
 
@@ -2339,10 +2350,12 @@ class SettingsFragment : Fragment(), Place {
                 val newPassword = newInput.text.toString()
                 val confirm = confirmInput.text.toString()
 
+                val isEncrypted = LibraryLock.isEncrypted(requireContext())
                 when {
-                    newPassword.length < 4 -> {
+                    newPassword.length < (if (isEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else 4) -> {
                         if (!PreferencesHelper.isToastMessagesDisabled(requireContext())) {
-                            Toast.makeText(requireContext(), R.string.auth_error_password_too_short, Toast.LENGTH_SHORT).show()
+                            val text = if (isEncrypted) R.string.auth_error_password_too_short_encrypted else R.string.auth_error_password_too_short
+                            Toast.makeText(requireContext(), text, Toast.LENGTH_SHORT).show()
                         }
                     }
                     newPassword != confirm -> {
@@ -2362,31 +2375,15 @@ class SettingsFragment : Fragment(), Place {
     private fun changePassword(currentPassword: String, newPassword: String) {
         val app = requireContext().applicationContext
         val texts = resources
-        val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(app)
+        val isEncrypted = LibraryLock.isEncrypted(app)
         val progress = showProgress(if (isEncrypted) R.string.auth_rekeying_database else R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
             val error = withContext(Dispatchers.Default) {
-                try {
-                    if (!BiometricAuthManager.verifyPassword(app, currentPassword)) {
-                        R.string.auth_error_current_password_wrong
-                    } else {
-                        val hash = PasswordHashUtil.hashPassword(newPassword)
-                        if (isEncrypted) {
-                            // Stores the hash too: the password and the key must change together
-                            DatabaseEncryptionManager.convertDatabase(
-                                app, RadioDatabase.NAME, currentPassword, newPassword, hash
-                            ) { restartApp(app, texts.getString(R.string.auth_password_changed)) }
-                            null
-                        } else if (BiometricAuthManager.storePasswordHash(app, hash)) {
-                            null
-                        } else {
-                            R.string.auth_error_password_not_saved
-                        }
+                refusalOf {
+                    LibraryLock.changePassword(app, currentPassword.toCharArray(), newPassword.toCharArray()) {
+                        restartApp(app, texts.getString(R.string.auth_password_changed))
                     }
-                } catch (e: Exception) {
-                    android.util.Log.e("SettingsFragment", "Failed to change the password", e)
-                    R.string.auth_error_password_not_saved
-                }
+                }?.let { if (it == Refusal.WRONG_PASSWORD) R.string.auth_error_current_password_wrong else textOf(it) }
             }
             progress.close()
             showToast(app, texts.getString(error ?: R.string.auth_password_changed))
@@ -2397,7 +2394,7 @@ class SettingsFragment : Fragment(), Place {
      * Setup database encryption controls
      */
     private fun setupDatabaseEncryptionControls() {
-        val isEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(requireContext())
+        val isEncryptionEnabled = LibraryLock.isEncrypted(requireContext())
         databaseEncryptionSwitch?.isChecked = isEncryptionEnabled
 
         // Update switch enabled state based on whether password is set
@@ -2412,7 +2409,7 @@ class SettingsFragment : Fragment(), Place {
 
             if (isChecked) {
                 // Check if app password is set before allowing encryption
-                if (!com.opensource.i2pradio.utils.BiometricAuthManager.hasPassword(requireContext())) {
+                if (!LibraryLock.hasPassword(requireContext())) {
                     // Show dialog explaining password requirement
                     MaterialAlertDialogBuilder(requireContext())
                         .setTitle(R.string.settings_database_encryption_password_required_title)
@@ -2442,8 +2439,8 @@ class SettingsFragment : Fragment(), Place {
      * Update database encryption switch enabled state based on password availability
      */
     private fun updateDatabaseEncryptionSwitchState() {
-        val hasPassword = com.opensource.i2pradio.utils.BiometricAuthManager.hasPassword(requireContext())
-        val isEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(requireContext())
+        val hasPassword = LibraryLock.hasPassword(requireContext())
+        val isEncryptionEnabled = LibraryLock.isEncrypted(requireContext())
 
         // Enable switch only if password is set OR encryption is already enabled
         // (allow disabling even if password was removed)
@@ -2736,11 +2733,7 @@ class SettingsFragment : Fragment(), Place {
         if (!PreferencesHelper.isToastMessagesDisabled(app)) {
             Handler(Looper.getMainLooper()).post { Toast.makeText(app, message, Toast.LENGTH_SHORT).show() }
         }
-        val intent = app.packageManager.getLaunchIntentForPackage(app.packageName)
-        intent?.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        intent?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        intent?.let { app.startActivity(it) }
-        android.os.Process.killProcess(android.os.Process.myPid())
+        restartApp(app)
     }
 
     /**
@@ -2792,27 +2785,14 @@ class SettingsFragment : Fragment(), Place {
         val progress = showProgress(if (encrypt) R.string.auth_encrypting_database else R.string.auth_decrypting_database)
         appScope.launch(Dispatchers.Main) {
             val error = withContext(Dispatchers.Default) {
-                try {
-                    if (BiometricAuthManager.verifyPassword(app, password)) {
-                        DatabaseEncryptionManager.convertDatabase(
-                            app,
-                            RadioDatabase.NAME,
-                            oldPassword = password.takeUnless { encrypt },
-                            newPassword = password.takeIf { encrypt }
-                        ) {
-                            restartApp(app, texts.getString(
-                                if (encrypt) R.string.settings_database_encryption_enabled
-                                else R.string.settings_database_encryption_disabled
-                            ))
-                        }
-                        null
-                    } else {
-                        texts.getString(R.string.auth_error_wrong_password)
+                refusalOf {
+                    LibraryLock.setEncrypted(app, password.toCharArray(), encrypt) {
+                        restartApp(app, texts.getString(
+                            if (encrypt) R.string.settings_database_encryption_enabled
+                            else R.string.settings_database_encryption_disabled
+                        ))
                     }
-                } catch (e: Exception) {
-                    android.util.Log.e("SettingsFragment", "Failed to change the database encryption", e)
-                    "${texts.getString(R.string.settings_database_encryption_error)}: ${e.message}"
-                }
+                }?.let { texts.getString(it.text) }
             }
             progress.close()
             if (error != null) {

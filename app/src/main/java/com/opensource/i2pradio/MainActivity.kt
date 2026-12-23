@@ -86,7 +86,8 @@ import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
-import com.opensource.i2pradio.utils.BiometricAuthManager
+import com.opensource.i2pradio.ui.LibraryNotices
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -506,6 +507,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         showTab(to, section)
     }
 
+    private val notices by lazy { LibraryNotices(this) }
+
+    /** Once the user is in and the library is open, whichever comes last. */
+    private fun showNotices() {
+        if (isAuthenticated && repositoriesInitialized) notices.show()
+    }
+
     /**
      * Initialize repositories and load preset stations
      * This is called either immediately in onCreate() if no encryption,
@@ -513,7 +521,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
      *
      * When database encryption is enabled, repository initialization involves:
      * - SQLCipher native library loading
-     * - Encrypted database opening with key derivation
+     * - Opening the encrypted database and bringing it to the version of this app
      * These operations are CPU-intensive and must run off the main thread to avoid ANR.
      */
     private fun initializeRepositories() {
@@ -521,11 +529,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             return  // Already initialized
         }
 
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         if (isDbEncryptionEnabled) {
             opening = true
-            // With database encryption, initialization is slow (SQLCipher + key derivation)
+            // With database encryption, initialization can be slow
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
@@ -542,6 +550,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
                     showPlaces()
                     // The player may have asked while the library was locked.
                     host.libraryChanged()
+                    showNotices()
                 }
             }
         } else {
@@ -554,7 +563,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
 
             lifecycleScope.launch(Dispatchers.IO) {
                 repository.initializePresetStations(this@MainActivity)
-                withContext(Dispatchers.Main) { host.libraryChanged() }
+                withContext(Dispatchers.Main) {
+                    host.libraryChanged()
+                    showNotices()
+                }
             }
         }
     }
@@ -605,7 +617,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         viewModel.staysUnlocked = false
 
         // Check if database encryption is enabled
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         // If database encryption is NOT enabled, initialize repositories immediately
         // If it IS enabled, we'll initialize after authentication in onResume()
@@ -860,8 +872,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         // Check if authentication is required
         val isAppLockEnabled = PreferencesHelper.isAppLockEnabled(this)
         val requireAuthOnLaunch = PreferencesHelper.isRequireAuthOnLaunch(this)
-        val hasPassword = BiometricAuthManager.hasPassword(this)
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val hasPassword = LibraryLock.hasPassword(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         // Show authentication if:
         // 1. Password is set AND
@@ -870,9 +882,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         //    b) Database encryption is enabled AND not authenticated
         // Note: Database encryption ALWAYS requires authentication on launch
         // A library that can't be opened is explained there too
-        val shouldAuthenticate = RadioDatabase.trouble != null || hasPassword &&
-            ((isAppLockEnabled && requireAuthOnLaunch && !isAuthenticated) ||
-             (isDbEncryptionEnabled && !isAuthenticated))
+        val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated &&
+            (isDbEncryptionEnabled || hasPassword && isAppLockEnabled && requireAuthOnLaunch)
 
         if (shouldAuthenticate) {
             // The screen may have been turned before the login of its predecessor came up. One is enough.
@@ -884,6 +895,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
             isAuthenticated = true
             // Initialize repositories if not already done (for non-encrypted case)
             initializeRepositories()
+            showNotices()
         }
 
         // Refresh Tor status when app comes to foreground (only if InviZible Pro integration is enabled)
@@ -906,12 +918,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
         // Reset authentication state when app goes to background
         isAuthenticated = false
 
-        // Clear session password for database encryption
-        com.opensource.i2pradio.data.RadioDatabase.clearSessionPassword()
-
-        // Close database to ensure it's re-opened with fresh authentication next time
-        if (com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)) {
-            com.opensource.i2pradio.data.RadioDatabase.closeDatabase()
+        notices.dismiss()
+        // An encrypted library is closed, and only the password opens it again
+        LibraryLock.lock(this)
+        if (LibraryLock.isEncrypted(this)) {
             // Reset repositories flag so they get re-initialized after authentication on resume
             repositoriesInitialized = false
         }
@@ -920,12 +930,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         // A login that ends in another way, such as by a link to this screen, has not let anybody in.
-        if (requestCode == REQUEST_CODE_AUTHENTICATION && resultCode == RESULT_OK) {
+        // And one that was locked again since asks again.
+        if (requestCode == REQUEST_CODE_AUTHENTICATION && resultCode == RESULT_OK && !RadioDatabase.isLocked(this)) {
             isAuthenticated = true
 
             // Initialize repositories now that user is authenticated
             // This is especially important for database encryption case
             initializeRepositories()
+            showNotices()
         }
         if (requestCode == REQUEST_CODE_EXPORT) {
             exportTo = data?.data?.takeIf { resultCode == RESULT_OK }

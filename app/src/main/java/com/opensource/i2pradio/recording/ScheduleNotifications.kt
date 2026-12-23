@@ -13,7 +13,7 @@ import androidx.core.app.NotificationCompat
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.LocaleHelper
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import java.util.Date
 
 /**
@@ -90,7 +90,7 @@ internal object ScheduleNotifications {
     }
 
     /** A name from an encrypted library is only for those who can open it. */
-    private fun hidesNames(context: Context) = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+    private fun hidesNames(context: Context) = LibraryLock.isEncrypted(context)
 
     private fun shown(texts: Context, stationName: String, hidesName: Boolean): String =
         if (hidesName) texts.getString(R.string.schedule_notification_title) else stationName

@@ -3,6 +3,7 @@ package com.opensource.i2pradio.data
 import android.content.Context
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
+import com.opensource.i2pradio.utils.CipherFile
 import com.opensource.i2pradio.utils.LibraryFile
 import net.zetetic.database.DatabaseErrorHandler
 import net.zetetic.database.sqlcipher.SQLiteDatabase
@@ -19,14 +20,33 @@ internal class GuardedOpenHelperFactory(
     private val onDamage: () -> Unit = {}
 ) : SupportSQLiteOpenHelper.Factory {
 
-    override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper = factory.create(
+    override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper = OnceOpen(factory.create(
         SupportSQLiteOpenHelper.Configuration.builder(configuration.context)
             .name(configuration.name)
             .callback(Guard(configuration.callback, onDamage))
             .noBackupDirectory(configuration.useNoBackupDirectory)
             .allowDataLossOnRecovery(false)
             .build()
-    )
+    ))
+
+    /**
+     * What was closed stays closed. Room may still ask for it when a late query comes, and SQLite would then make an
+     * empty library if the file was moved, or open it with the key of before.
+     */
+    private class OnceOpen(private val helper: SupportSQLiteOpenHelper) : SupportSQLiteOpenHelper by helper {
+        @Volatile
+        private var isClosed = false
+
+        override val writableDatabase: SupportSQLiteDatabase
+            get() = if (isClosed) throw LibraryLockedException() else helper.writableDatabase
+        override val readableDatabase: SupportSQLiteDatabase
+            get() = if (isClosed) throw LibraryLockedException() else helper.readableDatabase
+
+        override fun close() {
+            isClosed = true
+            helper.close()
+        }
+    }
 
     private class Guard(
         private val callback: SupportSQLiteOpenHelper.Callback,
@@ -60,11 +80,17 @@ internal class GuardedOpenHelperFactory(
     }
 }
 
-/** As SupportOpenHelperFactory of SQLCipher, but damage is reported. */
-internal class CipherOpenHelperFactory(private val key: ByteArray) : SupportSQLiteOpenHelper.Factory {
+/**
+ * As SupportOpenHelperFactory of SQLCipher, but damage is reported, and the key is wiped when the library is closed.
+ * @param rawKey see [CipherFile.rawKey]. A password would be stretched for every connection. Every library gets a copy.
+ */
+internal class CipherOpenHelperFactory(private val rawKey: ByteArray) : SupportSQLiteOpenHelper.Factory {
+    init {
+        require(CipherFile.isRawKey(rawKey)) { "Not a raw key" }
+    }
 
     override fun create(configuration: SupportSQLiteOpenHelper.Configuration): SupportSQLiteOpenHelper =
-        CipherOpenHelper(configuration.context, configuration.name, configuration.callback, key)
+        CipherOpenHelper(configuration.context, configuration.name, configuration.callback, rawKey.copyOf())
 }
 
 private class CipherOpenHelper(
@@ -87,5 +113,9 @@ private class CipherOpenHelper(
     override val writableDatabase: SupportSQLiteDatabase get() = helper.writableDatabase
     override val readableDatabase: SupportSQLiteDatabase get() = writableDatabase
     override fun setWriteAheadLoggingEnabled(enabled: Boolean) = helper.setWriteAheadLoggingEnabled(enabled)
-    override fun close() = helper.close()
+
+    override fun close() {
+        helper.close()
+        key.fill(0)
+    }
 }

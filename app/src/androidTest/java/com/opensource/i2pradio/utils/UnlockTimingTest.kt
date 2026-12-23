@@ -8,9 +8,9 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import kotlinx.coroutines.runBlocking
-import net.zetetic.database.sqlcipher.SQLiteDatabase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -42,66 +42,83 @@ class UnlockTimingTest {
 
     private fun prepare() {
         // Otherwise the settings of another test would be lost.
-        assertFalse(BiometricAuthManager.hasPassword(context))
-        assertFalse(DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context))
-        DatabaseEncryptionManager.initializeSQLCipher(context)
+        assertFalse(LibraryLock.hasPassword(context))
         runBlocking {
             val library = RadioRepository(context)
             repeat(STATIONS - library.getAllStationsSync().size) {
                 library.insertStation(RadioStation(name = "Station $it", streamUrl = "http://127.0.0.1:9/$it", genre = GENRE))
             }
         }
-        assertTrue(BiometricAuthManager.setPassword(context, PASSWORD))
-        convert(null, PASSWORD)
+        LibraryLock.setPassword(context, PASSWORD.toCharArray())
+        switchTo(true)
         lock()
     }
+
+    private var current = PASSWORD
 
     private fun repeatAll() {
         try {
             measure("login") { login() }
-            measure("wrong password", prepare = {}) { assertFalse(BiometricAuthManager.verifyPassword(context, "wrong")) }
+            measure("wrong password") {
+                assertThrows(RefusedException::class.java) { LibraryLock.unlock(context, "wrong".toCharArray()) }
+            }
             parts()
-
-            var current = PASSWORD
             measure("password change") {
                 val next = if (current == PASSWORD) OTHER else PASSWORD
-                assertTrue(BiometricAuthManager.verifyPassword(context, current))
-                convert(current, next, PasswordHashUtil.hashPassword(next))
+                LibraryLock.changePassword(context, current.toCharArray(), next.toCharArray()) {}
                 current = next
-            }
-            var isEncrypted = true
-            fun switchTo(encrypted: Boolean) {
-                if (isEncrypted == encrypted) return
-                assertTrue(BiometricAuthManager.verifyPassword(context, current))
-                convert(current.takeUnless { encrypted }, current.takeIf { encrypted })
-                isEncrypted = encrypted
             }
             measure("encryption off", prepare = { switchTo(true) }) { switchTo(false) }
             measure("encryption on", prepare = { switchTo(false) }) { switchTo(true) }
+            switchTo(false)
+            measure("password change, not encrypted") {
+                val next = if (current == PASSWORD) OTHER else PASSWORD
+                LibraryLock.changePassword(context, current.toCharArray(), next.toCharArray()) {}
+                current = next
+            }
         } finally {
             clean()
         }
+        upgrade()
     }
 
-    /** What the user waits for: the check of the password, the key, the open library and its stations. */
+    /** Up to the restart of the app. */
+    private fun switchTo(encrypted: Boolean) {
+        if (LibraryLock.isEncrypted(context) != encrypted) LibraryLock.setEncrypted(context, current.toCharArray(), encrypted) {}
+        assertEquals(encrypted, LibraryLock.isEncrypted(context))
+    }
+
+    /** What the user waits for: the key, the open library and its stations. */
     private fun login(name: String? = null) {
         val start = System.nanoTime()
-        assertTrue(BiometricAuthManager.verifyPassword(context, PASSWORD))
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        val unlocked = LibraryLock.unlock(context, current.toCharArray())
+        assertTrue(LibraryLock.publish(context, unlocked))
         val stations = runBlocking { RadioDatabase.getDatabase(context).radioDao().getAllStationsSync() }
         if (name != null) log(name, listOf(System.nanoTime() - start))
         assertTrue("Only ${stations.size} stations", stations.size >= STATIONS)
     }
 
     private fun parts() {
-        val salt = PasswordHashUtil.generateSalt()
-        measure("part A, PBKDF2 of the app") { PasswordHashUtil.deriveKey(PASSWORD, salt) }
-        val key = DatabaseEncryptionManager.getDatabasePassphrase(context, PASSWORD)!!
-        measure("part B, SQLCipher opens the file") {
-            SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(RadioDatabase.NAME).path, key, null, null).run {
-                rawQuery("SELECT count(*) FROM radio_stations", null).use { it.moveToFirst() }
-                close()
-            }
+        val salt = ByteArray(16)
+        measure("part K, Argon2id") { Argon2.stretch(PASSWORD.toByteArray(), salt, PasswordSlots.STRONG) }
+        val slots = PasswordSlots.of(context)
+        val opened = slots.create(PASSWORD.toCharArray(), newSecret())
+        measure("part Keystore, opening the slot") { slots.unwrap(opened.slot!!, opened.stretched) }
+    }
+
+    /** The first login after the update from 1.8.1. */
+    private fun upgrade() {
+        val own = OwnLibrary(context)
+        val names = List(STATIONS) { "Station $it" }
+        own.begin()
+        try {
+            own.makeOld(10, names)
+            own.oldSettings(true, PASSWORD)
+            own.encryptOld(PASSWORD)
+            val before = own.Moment("before")
+            measure("first login after the update", prepare = { before.comeBack() }) { login() }
+        } finally {
+            own.end()
         }
     }
 
@@ -121,30 +138,25 @@ class UnlockTimingTest {
         Log.i("UnlockTiming", "$name: median $median ms, slowest ${times.last()} ms, runs ${times.size}")
     }
 
-    /** Up to the restart of the app. */
-    private fun convert(from: String?, to: String?, hash: String? = null) {
-        var isDone = false
-        DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, from, to, hash) { isDone = true }
-        assertTrue(isDone)
-    }
-
     private fun lock() {
-        RadioDatabase.clearSessionPassword()
+        runBlocking { LibraryLock.tidying?.join() }
+        LibraryLock.lock(context)
         RadioDatabase.closeDatabase()
     }
 
     private fun clean() {
         lock()
-        if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) {
-            convert(listOf(PASSWORD, OTHER).single { BiometricAuthManager.verifyPassword(context, it) }, null)
-        }
-        BiometricAuthManager.clearPassword(context)
-        // The process ends at once, before that is on the disk.
-        context.getSharedPreferences("encrypted_auth", Context.MODE_PRIVATE).edit().commit()
         runBlocking {
+            if (LibraryLock.isEncrypted(context)) switchTo(false)
             RadioRepository(context).run { getAllStationsSync().filter { it.genre == GENRE }.forEach { deleteStation(it) } }
         }
-        assertEquals(false, BiometricAuthManager.hasPassword(context))
+        RadioDatabase.closeDatabase()
+        // The app offers no way back to no password
+        LibraryLock.forgetEverything()
+        java.io.File(context.noBackupFilesDir, "lock").deleteRecursively()
+        context.getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE).edit().remove("lock_file_made").remove("old_lock_counts").commit()
+        LibraryLock.start(context)
+        assertFalse(LibraryLock.hasPassword(context))
     }
 
     private companion object {

@@ -124,6 +124,29 @@
                 app:cornerRadius="12dp"
                 app:icon="@android:drawable/ic_lock_lock" />
 
+            <!-- Ways out when the password does not help -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/removeLockButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/lock_remove"
+                android:textSize="14sp"
+                android:visibility="gone"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/newLibraryButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/library_new"
+                android:textSize="14sp"
+                android:visibility="gone"
+                app:cornerRadius="12dp" />
+
         </LinearLayout>
 
     </com.google.android.material.card.MaterialCardView>

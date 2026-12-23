@@ -11,9 +11,8 @@ import androidx.test.runner.lifecycle.Stage
 import com.opensource.i2pradio.AuthenticationActivity
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
-import com.opensource.i2pradio.utils.OldSettings
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.OwnLibrary
 import com.opensource.i2pradio.utils.forget
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -34,19 +33,15 @@ class LibraryTroubleTest {
     private val test = InstrumentationRegistry.getInstrumentation()
     private val context = test.targetContext
     private val file = context.getDatabasePath(RadioDatabase.NAME)
-    private val aside = File(context.noBackupFilesDir, "library_aside")
+    private val own = OwnLibrary(context)
 
-    private fun files() = file.parentFile!!.listFiles().orEmpty().filter { it.name.startsWith(RadioDatabase.NAME) }
+    private fun files() = own.files()
 
     @Before
     fun setUp() {
-        // Not a skip: a run that was cut off can have left it encrypted
-        assertFalse(BiometricAuthManager.hasPassword(context))
-        assertFalse(DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context))
+        own.begin()
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
-        RadioDatabase.closeDatabase()
-        aside.mkdirs()
-        files().forEach { it.renameTo(File(aside, it.name)) }
+        own.restart()
         runBlocking {
             val library = RadioDatabase.getDatabase(context).radioDao()
             repeat(STATIONS) { library.insertStation(RadioStation(name = "Station $it", streamUrl = "http://127.0.0.1:9/$it")) }
@@ -66,17 +61,7 @@ class LibraryTroubleTest {
         test.waitForIdleSync()
         // Room ends the process if a list is still being read when its library is closed
         if (wasShown) Thread.sleep(3_000)
-        RadioDatabase.clearSessionPassword()
-        RadioDatabase.closeDatabase()
-        if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) {
-            DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, PASSWORD, null) {}
-        }
-        BiometricAuthManager.clearPassword(context)
-        context.getSharedPreferences("encrypted_auth", 0).edit().commit()
-        files().forEach { it.delete() }
-        aside.listFiles().orEmpty().forEach { it.renameTo(File(file.parentFile, it.name)) }
-        aside.delete()
-        RadioDatabase.forgetTrouble()
+        own.end()
     }
 
     private fun cannotOpen(trouble: LibraryTrouble) {
@@ -104,8 +89,14 @@ class LibraryTroubleTest {
     }
 
     private fun encrypt() {
-        BiometricAuthManager.setPassword(context, PASSWORD)
-        DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, null, PASSWORD) {}
+        own.setPassword(PASSWORD)
+        own.setEncrypted(PASSWORD, true)
+    }
+
+    /** As after a login, whatever has become of the file since. */
+    private fun logIn() {
+        own.logIn(PASSWORD)
+        RadioDatabase.closeDatabase()
     }
 
     @Test
@@ -131,7 +122,7 @@ class LibraryTroubleTest {
         hasAllStations()
         setVersion(0)
         encrypt()
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        logIn()
         hasAllStations()
     }
 
@@ -152,8 +143,8 @@ class LibraryTroubleTest {
     fun aPlainFileIsNotTakenForTheEncryptedOne() {
         val plain = file.readBytes()
         encrypt()
+        logIn()
         val encrypted = file.readBytes()
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
         file.writeBytes(plain)
         cannotOpen(LibraryTrouble.MISMATCH)
         file.writeBytes(encrypted)
@@ -163,18 +154,20 @@ class LibraryTroubleTest {
     @Test
     fun aWrongKeyDoesNotDeleteAnEncryptedLibrary() {
         encrypt()
-        // As if the password had changed without the file
-        RadioDatabase.setSessionPassword("another one".toCharArray())
+        logIn()
+        // As if the file had changed without the key
+        forget(LibraryLock, "key" to ByteArray(32))
         cannotOpen(LibraryTrouble.MISMATCH)
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        RadioDatabase.forgetTrouble()
+        logIn()
         hasAllStations()
     }
 
     @Test
     fun aDamagedEncryptedLibraryIsKept() {
         encrypt()
+        logIn()
         val whole = file.readBytes()
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
         file.writeBytes(whole.copyOf().also { for (i in 4096 until it.size) it[i] = (it[i].toInt() xor 0x5a).toByte() })
         val size = file.length()
         assertTrue(runCatching { runBlocking { RadioDatabase.getDatabase(context).radioDao().getAllStationsSync() } }.isFailure)
@@ -185,78 +178,6 @@ class LibraryTroubleTest {
         files().forEach { it.delete() }
         file.writeBytes(whole)
         hasAllStations()
-    }
-
-    /** As at a new start of the app. */
-    private fun forgetSettings() = forget(DatabaseEncryptionManager, "cachedPrefs" to null, "isConversionChecked" to false)
-
-    /** The settings hold only [entries], as at a new start of the app. Afterwards they are as before. */
-    private fun withSettings(vararg entries: Pair<String, String>, block: () -> Unit) {
-        val settings = context.getSharedPreferences(OldSettings.DATABASE, 0)
-        val before = settings.all
-        fun write(all: List<Pair<String, String>>) {
-            // Not the one from before: that can have been deleted
-            context.getSharedPreferences(OldSettings.DATABASE, 0).edit().clear().apply { all.forEach { (key, value) -> putString(key, value) } }.commit()
-            forgetSettings()
-        }
-        try {
-            write(entries.toList())
-            block()
-        } finally {
-            write(before.map { (key, value) -> key to value as String })
-        }
-    }
-
-    /** A plain library needs no settings. Only a second file beside it leaves open which one is valid. */
-    @Test
-    fun unreadableSettingsMatterOnlyBesideACopy() {
-        val copy = File("${file.path}.converted")
-        withSettings("a damaged file" to "has no keysets") {
-            hasAllStations()
-
-            copy.writeText("maybe the valid one")
-            forgetSettings()
-            cannotOpen(LibraryTrouble.KEY_STORE)
-            assertEquals("maybe the valid one", copy.readText())
-            copy.delete()
-        }
-        hasAllStations()
-    }
-
-    /** The copy would be encrypted with a salt that is stored nowhere, and shut the library at the next start. */
-    @Test
-    fun encryptionIsNotSwitchedOnWithUnreadableSettings() {
-        BiometricAuthManager.setPassword(context, PASSWORD)
-        withSettings("a damaged file" to "has no keysets") {
-            hasAllStations()
-            assertThrows(OldSettings.UnreadableException::class.java) {
-                DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, null, PASSWORD) {}
-            }
-            assertEquals(emptyList<File>(), files().filter { ".convert" in it.name })
-            forgetSettings()
-            hasAllStations()
-        }
-        hasAllStations()
-    }
-
-    /** The app ended between the two keysets. Nothing else was in the file yet, so no copy can be valid. */
-    @Test
-    fun settingsWithOnlyOneKeysetAreMadeAnew() {
-        val keyset = "__androidx_security_crypto_encrypted_prefs_key_keyset__"
-        val copy = File("${file.path}.converted")
-        withSettings(keyset to "12ab") {
-            copy.writeText("maybe finished, but its salt was never stored")
-            hasAllStations()
-            assertFalse(copy.exists())
-        }
-        withSettings(keyset to "12ab") {
-            encrypt()
-            RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
-            hasAllStations()
-            forgetSettings()
-            hasAllStations()
-            DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, PASSWORD, null) {}
-        }
     }
 
     private fun wait(what: String, done: (Activity) -> Boolean) {

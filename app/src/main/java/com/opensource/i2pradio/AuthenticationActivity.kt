@@ -1,26 +1,33 @@
 package com.opensource.i2pradio
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.os.Bundle
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
-import com.google.android.material.progressindicator.LinearProgressIndicator
+import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.annotation.StringRes
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textfield.TextInputEditText
 import com.google.android.material.textfield.TextInputLayout
-import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.LoginModel
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
-import com.opensource.i2pradio.utils.OldSettings
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.Refusal
+import com.opensource.i2pradio.utils.RefusedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -39,8 +46,18 @@ class AuthenticationActivity : AppCompatActivity() {
     private lateinit var explanation: TextView
     private lateinit var unlockButton: MaterialButton
     private lateinit var biometricButton: MaterialButton
-    private var progressBar: LinearProgressIndicator? = null
-    private var isVerifying = false  // Prevent multiple verification attempts
+    private lateinit var newLibraryButton: MaterialButton
+    private lateinit var removeLockButton: MaterialButton
+    private lateinit var progressBar: LinearProgressIndicator
+    private var question: AlertDialog? = null
+
+    /** What is slow goes on in there while this screen is made anew. */
+    private val model: LoginModel by viewModels()
+
+    /** Whoever can open the phone may take the lock of the app away, if its data is lost. */
+    private val phoneUnlocked = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (it.resultCode == RESULT_OK) removeLock()
+    }
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(LocaleHelper.applyLanguage(newBase))
@@ -48,6 +65,8 @@ class AuthenticationActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Neither the password nor the list of apps in use should end up in a picture
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_authentication)
 
         // Initialize views
@@ -70,10 +89,22 @@ class AuthenticationActivity : AppCompatActivity() {
             }
         }
 
-        // Initialize progress bar (optional - may not be in all layouts)
         progressBar = findViewById(R.id.progressBar)
+        newLibraryButton = findViewById(R.id.newLibraryButton)
+        newLibraryButton.setOnClickListener { askForNewLibrary() }
+        removeLockButton = findViewById(R.id.removeLockButton)
+        removeLockButton.setOnClickListener { askToRemoveLock() }
 
+        // The slow part may have begun on the screen before this one
         RadioDatabase.trouble?.let(::showTrouble) ?: showLogin()
+        model.busy.observe(this, ::setBusy)
+        // Only comes while this screen is seen. Otherwise the app was left, and LibraryLock has locked it.
+        model.answer.observe(this) { if (it != null) take(it) }
+    }
+
+    override fun onDestroy() {
+        question?.dismiss()
+        super.onDestroy()
     }
 
     private fun showTrouble(trouble: LibraryTrouble) {
@@ -84,35 +115,41 @@ class AuthenticationActivity : AppCompatActivity() {
         errorText.visibility = View.GONE
         unlockButton.setText(R.string.sheet_try_again)
         unlockButton.setOnClickListener { openAgain() }
+        // The other reasons can go away by themselves
+        newLibraryButton.visibility = if (trouble == LibraryTrouble.OTHER) View.GONE else View.VISIBLE
+        removeLockButton.visibility = if (LibraryLock.canRemoveLock(this)) View.VISIBLE else View.GONE
     }
 
     /** An encrypted library needs its password again. Another one is opened now. */
     private fun openAgain() {
-        if (isVerifying) return
+        if (model.busy.value == true) return
         setBusy(true)
         lifecycleScope.launch {
             val app = applicationContext
             val needsLogin = withContext(Dispatchers.IO) {
-                val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(app)
-                if (isEncrypted) RadioDatabase.forgetTrouble() else RadioDatabase.opens(app)
-                BiometricAuthManager.hasPassword(app) &&
-                    (isEncrypted || PreferencesHelper.isAppLockEnabled(app) && PreferencesHelper.isRequireAuthOnLaunch(app))
+                RadioDatabase.forgetTrouble()
+                if (LibraryLock.trouble != null) LibraryLock.start(app)
+                val isEncrypted = LibraryLock.isEncrypted(app)
+                if (!isEncrypted) RadioDatabase.opens(app)
+                isEncrypted || LibraryLock.hasPassword(app) && PreferencesHelper.isAppLockEnabled(app) && PreferencesHelper.isRequireAuthOnLaunch(app)
             }
             setBusy(false)
-            val trouble = RadioDatabase.trouble
-            when {
-                trouble != null -> showTrouble(trouble)
-                needsLogin -> showLogin()
-                else -> unlockSuccess()
-            }
+            goOn(needsLogin)
+        }
+    }
+
+    private fun goOn(needsLogin: Boolean) {
+        val trouble = RadioDatabase.trouble
+        when {
+            trouble != null -> showTrouble(trouble)
+            needsLogin -> showLogin()
+            else -> unlockSuccess()
         }
     }
 
     private fun setBusy(busy: Boolean) {
-        isVerifying = busy
-        unlockButton.isEnabled = !busy
-        biometricButton.isEnabled = !busy
-        progressBar?.visibility = if (busy) View.VISIBLE else View.GONE
+        listOf(unlockButton, biometricButton, newLibraryButton, removeLockButton).forEach { it.isEnabled = !busy }
+        progressBar.visibility = if (busy) View.VISIBLE else View.GONE
     }
 
     private fun showLogin() {
@@ -121,13 +158,15 @@ class AuthenticationActivity : AppCompatActivity() {
         passwordInputLayout.visibility = View.VISIBLE
         unlockButton.setText(R.string.auth_unlock_button)
         unlockButton.setOnClickListener { attemptPasswordUnlock() }
+        newLibraryButton.visibility = View.GONE
+        removeLockButton.visibility = View.GONE
 
         // Setup biometric button
         val isBiometricEnabled = PreferencesHelper.isBiometricEnabled(this)
         val isBiometricAvailable = BiometricAuthManager.isBiometricAvailable(this)
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
-        // Disable biometric auth if database encryption is enabled (requires password for key derivation)
+        // Disable biometric auth if database encryption is enabled (only the password opens the key)
         if (isBiometricEnabled && isBiometricAvailable && !isDbEncryptionEnabled) {
             biometricButton.visibility = View.VISIBLE
             biometricButton.setOnClickListener {
@@ -144,79 +183,137 @@ class AuthenticationActivity : AppCompatActivity() {
         passwordInput.requestFocus()
     }
 
-    /**
-     * Attempt to unlock with password
-     * Runs password verification on background thread to avoid UI blocking
-     * (PBKDF2 with 600k iterations is CPU-intensive)
-     */
     private fun attemptPasswordUnlock() {
         // Prevent multiple simultaneous verification attempts
-        if (isVerifying) return
-
-        val password = passwordInput.text.toString()
-
+        if (model.busy.value == true) return
+        val password = passwordOf(passwordInput)
         if (password.isEmpty()) {
             showError(getString(R.string.auth_error_wrong_password))
             return
         }
-
-        // Show loading state
-        setBusy(true)
         errorText.visibility = View.GONE
+        model.unlock(password)
+    }
 
-        // Run password verification on background thread
-        // PBKDF2 with 600k iterations is CPU-intensive and would block UI
-        lifecycleScope.launch {
-            var trouble: LibraryTrouble? = null
-            val isValid = withContext(Dispatchers.Default) {
-                try {
-                    DatabaseEncryptionManager.checkConversion(this@AuthenticationActivity, RadioDatabase.NAME)
-                    BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password) && run {
-                        openEncryptedDatabase(password)
-                        true
-                    }
-                } catch (e: OldSettings.UnreadableException) {
-                    trouble = LibraryTrouble.KEY_STORE
-                    false
-                } catch (e: LibraryException) {
-                    // The next try begins with the password
-                    RadioDatabase.clearSessionPassword()
-                    trouble = e.trouble
-                    false
+    /** Not as a String, which stays in memory. Whoever takes it wipes it. */
+    private fun passwordOf(input: TextInputEditText): CharArray {
+        val text = input.text ?: return CharArray(0)
+        return CharArray(text.length) { text[it] }
+    }
+
+    private fun take(answer: LoginModel.Answer) {
+        when (answer) {
+            is LoginModel.Answer.Right -> {
+                model.taken()
+                // In one step: from here on leaving the app locks it again
+                if (LibraryLock.publish(this, answer.unlocked)) unlockSuccess() else showLogin()
+            }
+            is LoginModel.Answer.NotEncrypted -> askToEncrypt(answer)
+            is LoginModel.Answer.Refused -> {
+                model.taken()
+                showError(getString(answer.why.text))
+                when (answer.why) {
+                    Refusal.WRONG_PASSWORD, Refusal.EARLIER_PASSWORD -> passwordInput.text?.clear()
+                    // The key can be lost for good, for example after a restored backup
+                    Refusal.KEY_STORE -> newLibraryButton.visibility = View.VISIBLE
+                    // The password may be right, so it stays
+                    else -> Unit
                 }
             }
-
-            // Back on main thread
-            setBusy(false)
-
-            val reason = trouble
-            if (reason == LibraryTrouble.KEY_STORE) {
-                // The password may be right, so it stays
-                RadioDatabase.forgetTrouble()
-                showError(getString(reason.text))
-            } else if (reason != null) {
-                showTrouble(reason)
-            } else if (isValid) {
-                unlockSuccess()
-            } else {
-                showError(getString(R.string.auth_error_wrong_password))
-                passwordInput.text?.clear()
+            is LoginModel.Answer.Trouble -> {
+                model.taken()
+                showTrouble(answer.trouble)
             }
         }
     }
 
-    /**
-     * Set the session password if the database is encrypted, and derive its key now.
-     * Otherwise the first screen that needs the database would do so on the main thread.
-     */
-    private fun openEncryptedDatabase(password: String) {
-        if (!DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)) return
-        // SECURITY: Convert to CharArray for secure memory handling
-        val passwordChars = password.toCharArray()
-        RadioDatabase.setSessionPassword(passwordChars)
-        // Zero out local CharArray copy (RadioDatabase made its own copy)
-        passwordChars.fill(0.toChar())
-        RadioDatabase.getDatabase(this)
+    // ===== Questions =====
+
+    /** The answer is taken when the user has decided, so that the question comes again on a screen that is made anew. */
+    private fun askToEncrypt(answer: LoginModel.Answer.NotEncrypted) {
+        question?.dismiss()
+        question = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.library_plain_title)
+            .setMessage(R.string.library_plain_message)
+            .setPositiveButton(R.string.library_plain_encrypt) { _, _ -> model.taken(); model.encryptAgain(answer.unlocked) }
+            .setNegativeButton(R.string.library_plain_keep) { _, _ -> model.taken(); model.keepPlain(answer.unlocked) }
+            .setCancelable(false)
+            .show()
+    }
+
+    private fun askForNewLibrary() {
+        val needsPassword = LibraryLock.needsPasswordForNew(this)
+        val password = passwordField(R.string.auth_dialog_new_password)
+        val again = passwordField(R.string.auth_dialog_confirm_password)
+        val fields = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val side = (24 * resources.displayMetrics.density).toInt()
+            setPadding(side, side / 3, side, 0)
+            addView(password)
+            addView(again)
+        }
+        question?.dismiss()
+        val dialog = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.library_new_title)
+            .setMessage(
+                if (needsPassword) "${getString(R.string.library_new_message)}\n\n${getString(R.string.library_new_password)}"
+                else getString(R.string.library_new_message)
+            )
+            .apply { if (needsPassword) setView(fields) }
+            .setPositiveButton(R.string.library_new, null)
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+        question = dialog
+        dialog.window?.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val chosen = passwordOf(password.editText as TextInputEditText)
+            val repeated = passwordOf(again.editText as TextInputEditText)
+            password.error = getString(R.string.auth_error_password_too_short_encrypted)
+                .takeIf { needsPassword && chosen.size < LibraryLock.MIN_LENGTH_ENCRYPTED }
+            again.error = getString(R.string.auth_error_passwords_dont_match).takeIf { password.error == null && !chosen.contentEquals(repeated) }
+            repeated.fill('\u0000')
+            if (password.error == null && again.error == null) {
+                dialog.dismiss()
+                model.startNew(chosen.takeIf { needsPassword })
+            } else {
+                chosen.fill('\u0000')
+            }
+        }
+    }
+
+    private fun passwordField(@StringRes hint: Int) = TextInputLayout(this).apply {
+        this.hint = getString(hint)
+        endIconMode = TextInputLayout.END_ICON_PASSWORD_TOGGLE
+        addView(TextInputEditText(context).apply {
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        })
+    }
+
+    private fun askToRemoveLock() {
+        question?.dismiss()
+        question = MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.lock_remove_title)
+            .setMessage(R.string.lock_remove_message)
+            .setPositiveButton(R.string.lock_remove) { _, _ ->
+                val keyguard = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+                @Suppress("DEPRECATION")
+                val request = keyguard.createConfirmDeviceCredentialIntent(getString(R.string.lock_remove_title), null)
+                // Null if the phone has no lock of its own
+                if (request != null) phoneUnlocked.launch(request) else removeLock()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun removeLock() {
+        // It may have become readable meanwhile
+        if (LibraryLock.canRemoveLock(this)) try {
+            LibraryLock.removeLock(this)
+        } catch (e: RefusedException) {
+            showError(getString(e.why.text))
+            return
+        }
+        openAgain()
     }
 
     /**

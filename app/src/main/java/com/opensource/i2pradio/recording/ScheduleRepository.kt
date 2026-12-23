@@ -7,7 +7,7 @@ import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.ScheduledRecording
 import com.opensource.i2pradio.data.StationName
 import com.opensource.i2pradio.util.appScope
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -197,6 +197,6 @@ class ScheduleRepository internal constructor(
          * also stored outside the library that is encrypted with their password.
          */
         fun needsEncryptionNote(context: Context): Boolean =
-            DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+            LibraryLock.isEncrypted(context)
     }
 }
