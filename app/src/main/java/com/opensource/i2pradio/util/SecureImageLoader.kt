@@ -14,6 +14,7 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.state.AppRule
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import okhttp3.ConnectionPool
@@ -33,8 +34,8 @@ object SecureImageLoader {
 
     private const val TAG = "SecureImageLoader"
 
-    // One loader per route: usually one, two when Tor or I2P stations are shown.
-    private val loaders = mutableMapOf<StreamRoute, ImageLoader>()
+    // One loader per rule and route: usually one, two when Tor or I2P stations are shown.
+    private val loaders = mutableMapOf<Pair<AppRule, StreamRoute>, ImageLoader>()
 
     // Of all loaders, so that one call reaches everything that is on its way.
     private val requests = Dispatcher()
@@ -47,8 +48,10 @@ object SecureImageLoader {
      */
     @Synchronized
     fun getImageLoader(context: Context, uri: String?, isHiddenStation: Boolean): ImageLoader {
+        // Read before the route: if the rule changes in between, the loader refuses.
+        val rule = AppRule.of(StreamRouteInputs.forceFlags(context))
         val route = StreamRouteInputs.decideImage(context, uri.orEmpty(), isHiddenStation)
-        return loaders.getOrPut(route) { buildImageLoader(context.applicationContext, route) }
+        return loaders.getOrPut(rule to route) { buildImageLoader(context.applicationContext, rule, route) }
     }
 
     suspend fun execute(context: Context, request: ImageRequest, isHiddenStation: Boolean): ImageResult {
@@ -72,7 +75,8 @@ object SecureImageLoader {
 
     /**
      * The rule of the app or its proxy was changed. A picture that still loads the old way ends,
-     * and connections that were kept for the next one are closed.
+     * and connections that were kept for the next one are closed. One that has not asked for its
+     * connection yet is refused by [isStillAllowed].
      */
     fun rulesChanged() {
         requests.cancelAll()
@@ -117,7 +121,7 @@ object SecureImageLoader {
         android.util.Log.d(TAG, "Image cache cleared")
     }
 
-    private fun buildImageLoader(context: Context, route: StreamRoute): ImageLoader {
+    private fun buildImageLoader(context: Context, rule: AppRule, route: StreamRoute): ImageLoader {
         android.util.Log.d(TAG, "Image route: $route")
         val client = if (route is StreamRoute.Blocked) {
             StreamHttpClient.blocked()
@@ -125,7 +129,7 @@ object SecureImageLoader {
             StreamHttpClient.apply(OkHttpClient.Builder().dispatcher(requests).connectionPool(connections), route)
                 // Images queue up. Do not send one that waited while the route went away.
                 .addInterceptor { chain ->
-                    if (!isStillAllowed(context, route)) throw IOException("Image blocked: the route changed")
+                    if (!isStillAllowed(context, rule, route)) throw IOException("Image blocked: the route changed")
                     chain.proceed(chain.request())
                 }
                 .build()
@@ -133,9 +137,13 @@ object SecureImageLoader {
         return ImageLoader.Builder(context).okHttpClient(client).build()
     }
 
-    private fun isStillAllowed(context: Context, route: StreamRoute): Boolean = when {
-        route is StreamRoute.Direct -> !StreamRouteInputs.forceFlags(context).any
-        route is StreamRoute.Proxied && route.source == SettingsSource.TOR_MANAGER -> TorManager.isConnected()
+    /** The route was chosen under [rule]. Another rule may send the same image another way. */
+    private fun isStillAllowed(context: Context, rule: AppRule, route: StreamRoute): Boolean = when {
+        AppRule.of(StreamRouteInputs.forceFlags(context)) != rule -> false
+        route !is StreamRoute.Proxied -> true
+        route.source == SettingsSource.TOR_MANAGER -> TorManager.isConnected()
+        route.source == SettingsSource.GLOBAL ->
+            PreferencesHelper.getCustomProxy(context).let { it.copy(host = it.host.trim()) } == route.proxy
         else -> true
     }
 }
