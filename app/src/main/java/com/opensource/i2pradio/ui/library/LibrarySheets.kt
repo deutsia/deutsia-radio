@@ -207,14 +207,18 @@ private fun DeleteSheet(model: LibraryModel, onClose: () -> Unit) {
 }
 
 @Composable
-private fun StationSheet(model: LibraryModel, page: LibraryPage, station: RadioStation, shell: LibraryShell, told: RouteTold, onClose: () -> Unit) {
+internal fun StationSheet(
+    model: LibraryModel, page: LibraryPage, station: RadioStation, shell: LibraryShell, told: RouteTold, onClose: () -> Unit,
+    /** Whether the list under it is the library, where a station can be moved and selected. */
+    inLibrary: Boolean = true
+) {
     val c = RadioTheme.colors
     fun then(what: () -> Unit) = { onClose(); what() }
     val about = aboutStation(station).ifEmpty { null }?.let { foreign(it) }
     RadioSheet(foreign(station.name), onClose, leading = { StationArt(station, 62.dp) }, detail = about) {
         RouteBox(station, told)
         Column(Modifier.padding(top = 10.dp, bottom = 10.dp), Arrangement.spacedBy(8.dp)) {
-            if (page.view.whole && page.view.sort == SortOrder.CUSTOM) {
+            if (inLibrary && page.view.whole && page.view.sort == SortOrder.CUSTOM) {
                 val at = page.shown.indexOfFirst { it.id == station.id }
                 // The list lies under the sheet, so this is where the station is seen to move.
                 RadioText(
@@ -235,7 +239,7 @@ private fun StationSheet(model: LibraryModel, page: LibraryPage, station: RadioS
             }
         }
         // What a long press on the row does.
-        Line(radioString(R.string.lib_select), RadioIcons.check, c.ink, "select", then { model.select(station) })
+        if (inLibrary) Line(radioString(R.string.lib_select), RadioIcons.check, c.ink, "select", then { model.select(station) })
         val accessibility = LocalAccessibilityManager.current
         Line(radioString(R.string.button_delete), RadioIcons.trash, c.badText, "delete") {
             // Some people need longer, and tell the system so.

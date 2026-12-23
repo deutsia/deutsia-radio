@@ -40,6 +40,7 @@ object PreferencesHelper {
     // Only read, from before there could be several
     private const val KEY_GENRE_FILTER = "genre_filter"
     private const val KEY_DIAL_TURNED = "dial_turned"
+    private const val KEY_PINNED_PLACES = "pinned_places"
     private const val KEY_FORCE_TOR_ALL = "force_tor_all"
     private const val KEY_FORCE_TOR_EXCEPT_I2P = "force_tor_except_i2p"
     private const val KEY_RECORD_ACROSS_STATIONS = "record_across_stations"
@@ -231,6 +232,14 @@ object PreferencesHelper {
             .putString(KEY_SORT_ORDER, view.sort.name)
             .putLong(KEY_LIBRARY_SEED, view.seed)
             .apply()
+    }
+
+    /** Countries that stand on top of the list of places, as ISO codes. */
+    fun getPinnedPlaces(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_PINNED_PLACES, null)?.toSet() ?: setOf("DE", "US")
+
+    fun setPinnedPlaces(context: Context, codes: Set<String>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putStringSet(KEY_PINNED_PLACES, codes).apply()
     }
 
     // The player says once that its dial can be turned

@@ -1,19 +1,23 @@
 package com.opensource.i2pradio.ui.parts
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.opensource.i2pradio.ui.theme.RadioTheme
 
 /** The icons of the app on a 24 grid. Own drawings. The route signs are in ui.player. */
 object RadioIcons {
@@ -39,6 +43,8 @@ object RadioIcons {
         line = "M6 4v16M12 4v16M18 4v16",
         fill = dot(6f, 15f, 3.2f) + dot(12f, 8f, 3.2f) + dot(18f, 13f, 3.2f)
     )
+    val history by stroked("M4 12a8 8 0 1 0 2.600-5.900M4 4v4h4M12 8v4.500l3 2")
+    val list by stroked("M4 7h2M10 7h10M4 12h2M10 12h10M4 17h2M10 17h10", mirrored = true)
     val waiting by stroked(dot(12f, 12f, 8f) + "M12 7.5V12l3 2")
     val volume by stroked("${SPEAKER}M15.5 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6")
     val mute by stroked("${SPEAKER}M15.5 9.5l5 5M20.5 9.5l-5 5")
@@ -93,3 +99,15 @@ object RadioIcons {
 @Composable
 internal fun Glyph(icon: ImageVector, size: Dp, tint: Color = LocalContentColor.current, modifier: Modifier = Modifier) =
     Icon(icon, null, modifier.size(size), tint)
+
+/** The dial of the radio in small: the sign of the tuner and of a surprise. */
+@Composable
+internal fun Knob(size: Dp) {
+    val ring = LocalContentColor.current
+    val mark = RadioTheme.colors.mark
+    Canvas(Modifier.size(size)) {
+        val unit = this.size.width / 24
+        drawCircle(ring, 9 * unit, style = Stroke(2 * unit))
+        drawLine(mark, Offset(12 * unit, 12 * unit), Offset(7.8f * unit, 7.8f * unit), 3 * unit, StrokeCap.Round)
+    }
+}

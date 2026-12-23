@@ -107,12 +107,16 @@ fun ChoiceChip(
     /** For a filter that a tap takes away again. */
     removable: Boolean = false,
     enabled: Boolean = true,
+    /** It shows what is chosen, and a tap opens the other choices. */
+    opens: Boolean = false,
     leading: (@Composable () -> Unit)? = null
 ) = Chip(
     text, fill = if (selected) RadioTheme.colors.ink else RadioTheme.colors.panel, border = null,
     words = if (selected) RadioTheme.colors.page else RadioTheme.colors.ink,
-    modifier, Modifier.selectable(selected, enabled, if (removable) Role.Button else Role.RadioButton, onClick = onClick),
-    minHeight = 40.dp, leading, trailing = if (removable) RadioIcons.close else null
+    modifier,
+    if (opens) Modifier.clickable(enabled, role = Role.Button, onClick = onClick)
+    else Modifier.selectable(selected, enabled, if (removable) Role.Button else Role.RadioButton, onClick = onClick),
+    minHeight = 40.dp, leading, trailing = if (removable) RadioIcons.close else if (opens) RadioIcons.down else null
 )
 
 /** A small button. */

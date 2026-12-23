@@ -151,7 +151,8 @@ data class RouteUiState(
 ) {
     val rule = AppRule.of(inputs.force)
 
-    private val directoryRoute = inputs.decide(ProxyType.NONE, ProxySettings(), "https://directory.invalid/")
+    /** Changes when a search would go another way, or could go at all again. */
+    internal val directoryRoute = inputs.decide(ProxyType.NONE, ProxySettings(), "https://directory.invalid/")
 
     /** How searches and the lists of the directories travel. */
     val directory = directoryRoute.way

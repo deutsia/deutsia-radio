@@ -18,9 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -37,11 +34,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -52,7 +46,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.R
@@ -66,6 +59,7 @@ import com.opensource.i2pradio.ui.parts.IconAction
 import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.parts.RowAction
 import com.opensource.i2pradio.ui.parts.RowNow
+import com.opensource.i2pradio.ui.parts.SearchField
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.StationRow
 import com.opensource.i2pradio.ui.state.PlaybackUiState
@@ -214,34 +208,15 @@ private fun SearchAndAdd(model: LibraryModel) {
 
 @Composable
 private fun SearchHeader(query: String, onSearch: (String) -> Unit, onClose: () -> Unit) {
-    val c = RadioTheme.colors
     val focus = remember { FocusRequester() }
-    val keyboard = LocalSoftwareKeyboardController.current
     // The words of the model come back a moment later, which must not undo what was typed meanwhile.
     var words by remember { mutableStateOf(query) }
     LaunchedEffect(Unit) { if (query.isEmpty()) focus.requestFocus() }
-    val label = radioString(R.string.lib_search_hint)
-    Row(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 4.dp).clip(RadioShapes.round)
-            .background(c.panel).heightIn(min = 52.dp).padding(start = 18.dp, end = 2.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically
-    ) {
-        Glyph(RadioIcons.search, 22.dp)
-        BasicTextField(
-            words, { words = it; onSearch(it) },
-            Modifier.weight(1f).focusRequester(focus).testTag("search").semantics { contentDescription = label },
-            textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
-            singleLine = true, cursorBrush = SolidColor(c.ink),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() })
-        ) { field ->
-            Box(Modifier.padding(vertical = 8.dp), Alignment.CenterStart) {
-                if (words.isEmpty()) RadioText(label, Modifier.clearAndSetSemantics {}, RadioType.body, c.ink2, maxLines = 2)
-                field()
-            }
-        }
-        IconAction(RadioIcons.close, radioString(R.string.lib_search_close), onClose, size = 20.dp)
-    }
+    SearchField(
+        words, { words = it; onSearch(it) }, radioString(R.string.lib_search_hint),
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 4.dp), focus,
+        closeLabel = radioString(R.string.lib_search_close), onClose = onClose
+    )
 }
 
 @Composable
@@ -373,7 +348,11 @@ internal fun Message(title: String, detail: String, actions: @Composable () -> U
 
 /** Above the dock, for as long as it can be taken back. */
 @Composable
-private fun UndoBar(name: String, onUndo: () -> Unit) {
+internal fun UndoBar(name: String, onUndo: () -> Unit) =
+    MessageBar(radioString(R.string.lib_deleted, foreign(name)), radioString(R.string.lib_undo), onUndo)
+
+@Composable
+internal fun MessageBar(text: String, action: String, onAction: () -> Unit) {
     val c = RadioTheme.colors
     CompositionLocalProvider(LocalContentColor provides c.page) {
         Row(
@@ -381,8 +360,8 @@ private fun UndoBar(name: String, onUndo: () -> Unit) {
                 .heightIn(min = 56.dp).padding(start = 18.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            RadioText(radioString(R.string.lib_deleted, foreign(name)), Modifier.weight(1f), RadioType.body.copy(fontSize = 15.sp), maxLines = 3)
-            TextAction(radioString(R.string.lib_undo), onUndo)
+            RadioText(text, Modifier.weight(1f), RadioType.body.copy(fontSize = 15.sp), maxLines = 3)
+            TextAction(action, onAction)
         }
     }
 }
@@ -421,17 +400,20 @@ fun Opening() {
             radioString(R.string.lib_opening), Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
             color = c.ink2
         )
-        repeat(6) { i ->
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-                Arrangement.spacedBy(13.dp), Alignment.CenterVertically
-            ) {
-                Box(Modifier.size(52.dp).background(c.panel, RadioShapes.field))
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(150.dp + (i * 37 % 70).dp, 13.dp).background(c.panel, RadioShapes.round))
-                    Box(Modifier.size(90.dp + (i * 23 % 50).dp, 11.dp).background(c.panel, RadioShapes.round))
-                }
-            }
-        }
+        repeat(6) { WaitingRow(it) }
+    }
+}
+
+/** Where a station will be. */
+@Composable
+internal fun WaitingRow(i: Int) = Row(
+    Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+    Arrangement.spacedBy(13.dp), Alignment.CenterVertically
+) {
+    val panel = RadioTheme.colors.panel
+    Box(Modifier.size(52.dp).background(panel, RadioShapes.field))
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.size(150.dp + (i * 37 % 70).dp, 13.dp).background(panel, RadioShapes.round))
+        Box(Modifier.size(90.dp + (i * 23 % 50).dp, 11.dp).background(panel, RadioShapes.round))
     }
 }

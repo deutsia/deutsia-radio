@@ -28,6 +28,9 @@ private val KNOWN = mapOf(
 
 private val BY_KEY = KNOWN.mapKeys { genreKey(it.key) }
 
+/** Those that can be asked for in a directory. */
+internal val KNOWN_GENRES: Set<String> = KNOWN.keys - "Other"
+
 /** What a station without a genre has. */
 const val OTHER = "Other"
 
