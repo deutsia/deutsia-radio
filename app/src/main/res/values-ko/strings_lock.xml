@@ -8,4 +8,28 @@
     <string name="library_trouble_too_new">이전에 더 새로운 버전의 앱을 사용했습니다. 방송국은 그대로 있습니다. 더 새로운 버전을 다시 설치하세요.</string>
     <string name="library_trouble_other">문제가 발생했습니다. 저장 공간이 가득 찼을 수 있습니다. 삭제된 것은 없습니다. 공간을 확보한 후 다시 시도하세요.</string>
     <string name="proxy_password_unreadable">저장된 비밀번호를 지금 읽을 수 없습니다. 새 비밀번호를 입력하지 않으면 그대로 유지됩니다.</string>
+    <string name="library_trouble_lock_lost">앱 잠금 데이터가 없거나 손상되었습니다. 방송국은 삭제되지 않았습니다.</string>
+    <string name="lock_earlier_password">라이브러리가 아직 이전 비밀번호를 사용합니다. 이전 비밀번호를 입력하세요.</string>
+    <string name="lock_no_memory">여유 메모리가 부족합니다. 다른 앱을 닫고 다시 시도하세요.</string>
+    <string name="auth_error_password_too_short_encrypted">암호화를 사용할 때 새 비밀번호는 8자 이상이어야 합니다</string>
+    <string name="library_new">새 라이브러리 시작</string>
+    <string name="library_new_title">새 라이브러리를 시작할까요?</string>
+    <string name="library_new_message">방송국이 없는 상태로 시작합니다. 이전 라이브러리는 삭제되지 않습니다. 앱의 폴더에 보관되지만 지금은 앱에서 열 수 없습니다.</string>
+    <string name="library_new_password">새 라이브러리도 암호화됩니다. 사용할 비밀번호를 정하세요.</string>
+    <string name="library_new_done">새 라이브러리를 시작했습니다. 이전 라이브러리는 보관했습니다.</string>
+    <string name="lock_remove">앱 잠금 해제</string>
+    <string name="lock_remove_title">앱 잠금을 해제할까요?</string>
+    <string name="lock_remove_message">앞으로 앱이 비밀번호 없이 열립니다. 방송국은 그대로 남습니다. 설정에서 새 비밀번호를 정할 수 있습니다.</string>
+    <string name="library_plain_title">라이브러리가 더 이상 암호화되어 있지 않습니다</string>
+    <string name="library_plain_message">방송국 파일이 암호화되어 있어야 하지만 그렇지 않습니다. 비밀번호로 다시 암호화할까요?</string>
+    <string name="library_plain_encrypt">다시 암호화</string>
+    <string name="library_plain_keep">암호화하지 않음</string>
+    <string name="library_gone">방송국 파일이 없었습니다. 암호화된 새 라이브러리를 만들었습니다.</string>
+    <string name="library_gone_copy">방송국 파일이 없었습니다. 암호화된 새 라이브러리를 만들었습니다. 중단된 비밀번호 변경의 사본이 있지만 아무도 열 수 없습니다. 사본은 보관했습니다.</string>
+    <string name="library_found_add">추가</string>
+    <string name="library_found_delete">삭제</string>
+    <string name="library_found_later">나중에</string>
+    <plurals name="library_found">
+        <item quantity="other">중단된 변경에서 라이브러리에 없는 방송국 %1$s개를 찾았습니다.</item>
+    </plurals>
 </resources>

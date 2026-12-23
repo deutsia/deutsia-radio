@@ -8,4 +8,28 @@
     <string name="library_trouble_too_new">Trước đó đã dùng một phiên bản ứng dụng mới hơn. Các đài của bạn vẫn còn. Hãy cài lại phiên bản mới hơn.</string>
     <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
     <string name="proxy_password_unreadable">Hiện không đọc được mật khẩu đã lưu. Mật khẩu vẫn giữ nguyên nếu bạn không nhập mật khẩu mới.</string>
+    <string name="library_trouble_lock_lost">Dữ liệu khóa ứng dụng bị thiếu hoặc bị hỏng. Các đài của bạn không bị xóa.</string>
+    <string name="lock_earlier_password">Thư viện của bạn vẫn dùng mật khẩu trước đây. Hãy nhập mật khẩu đó.</string>
+    <string name="lock_no_memory">Không đủ bộ nhớ trống. Hãy đóng các ứng dụng khác rồi thử lại.</string>
+    <string name="auth_error_password_too_short_encrypted">Khi dùng mã hóa, mật khẩu mới phải có ít nhất 8 ký tự</string>
+    <string name="library_new">Bắt đầu thư viện mới</string>
+    <string name="library_new_title">Bắt đầu thư viện mới?</string>
+    <string name="library_new_message">Bạn bắt đầu mà không có đài nào. Thư viện cũ không bị xóa. Nó được giữ trong một thư mục của ứng dụng, nhưng hiện ứng dụng không mở được.</string>
+    <string name="library_new_password">Thư viện mới cũng được mã hóa. Hãy chọn mật khẩu cho thư viện này.</string>
+    <string name="library_new_done">Đã bắt đầu thư viện mới. Thư viện cũ được giữ lại.</string>
+    <string name="lock_remove">Bỏ khóa ứng dụng</string>
+    <string name="lock_remove_title">Bỏ khóa ứng dụng?</string>
+    <string name="lock_remove_message">Sau đó ứng dụng sẽ mở mà không cần mật khẩu. Các đài của bạn vẫn còn. Bạn có thể đặt mật khẩu mới trong phần cài đặt.</string>
+    <string name="library_plain_title">Thư viện của bạn không còn được mã hóa</string>
+    <string name="library_plain_message">Tệp chứa các đài của bạn đáng lẽ phải được mã hóa, nhưng không phải vậy. Bạn có muốn mã hóa lại bằng mật khẩu của mình không?</string>
+    <string name="library_plain_encrypt">Mã hóa lại</string>
+    <string name="library_plain_keep">Để không mã hóa</string>
+    <string name="library_gone">Tệp chứa các đài của bạn đã biến mất. Một thư viện mới được mã hóa đã được tạo.</string>
+    <string name="library_gone_copy">Tệp chứa các đài của bạn đã biến mất. Một thư viện mới được mã hóa đã được tạo. Có một bản sao từ lần đổi mật khẩu bị gián đoạn, nhưng không ai mở được. Bản sao đó được giữ lại.</string>
+    <string name="library_found_add">Thêm</string>
+    <string name="library_found_delete">Xóa</string>
+    <string name="library_found_later">Để sau</string>
+    <plurals name="library_found">
+        <item quantity="other">Tìm thấy %1$s đài từ một thay đổi bị gián đoạn mà thư viện của bạn không có.</item>
+    </plurals>
 </resources>

@@ -49,6 +49,9 @@ internal object OldSettings {
         return create(context, file, alias)
     }
 
+    /** Whether there is anything in it. Does not ask the Keystore, and can be true for a damaged one. */
+    fun exists(context: Context, file: String): Boolean = !holdsNothing(context, file)
+
     /**
      * Makes the file if there is none, but only if that can't replace the key of another one.
      * @throws UnreadableException

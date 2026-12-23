@@ -8,4 +8,28 @@
     <string name="library_trouble_too_new">ယခင်က အက်ပ်၏ ဗားရှင်းအသစ်ကို သုံးခဲ့သည်။ သင့်ဌာနများ ရှိနေသေးသည်။ ဗားရှင်းအသစ်ကို ပြန်ထည့်သွင်းပါ။</string>
     <string name="library_trouble_other">တစ်ခုခု မှားယွင်းသွားသည်။ သိုလှောင်ခန်း ပြည့်နေနိုင်သည်။ မည်သည့်အရာမျှ မဖျက်ထားပါ။ နေရာအနည်းငယ် ရှင်းပြီး ထပ်ကြိုးစားပါ။</string>
     <string name="proxy_password_unreadable">သိမ်းထားသော စကားဝှက်ကို ယခု ဖတ်၍ မရပါ။ အသစ် မထည့်လျှင် မူလအတိုင်း ရှိနေမည်။</string>
+    <string name="library_trouble_lock_lost">အက်ပ်လော့ခ်၏ ဒေတာ မရှိပါ သို့မဟုတ် ပျက်စီးနေသည်။ သင့်ဌာနများကို မဖျက်ထားပါ။</string>
+    <string name="lock_earlier_password">သင့်စာကြည့်တိုက်သည် ယခင်စကားဝှက်ကို သုံးနေဆဲဖြစ်သည်။ ထိုစကားဝှက်ကို ထည့်ပါ။</string>
+    <string name="lock_no_memory">လွတ်နေသော မှတ်ဉာဏ် မလုံလောက်ပါ။ အခြားအက်ပ်များကို ပိတ်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="auth_error_password_too_short_encrypted">ကုဒ်ဝှက်ခြင်းသုံးလျှင် စကားဝှက်အသစ်သည် အနည်းဆုံး ၈ လုံး ရှိရမည်</string>
+    <string name="library_new">စာကြည့်တိုက်အသစ် စရန်</string>
+    <string name="library_new_title">စာကြည့်တိုက်အသစ် စမလား။</string>
+    <string name="library_new_message">ဌာနများမပါဘဲ စပါမည်။ စာကြည့်တိုက်ဟောင်းကို မဖျက်ပါ။ အက်ပ်၏ ဖိုင်တွဲတစ်ခုတွင် သိမ်းထားသော်လည်း လောလောဆယ် အက်ပ်က ဖွင့်၍မရပါ။</string>
+    <string name="library_new_password">စာကြည့်တိုက်အသစ်ကိုလည်း ကုဒ်ဝှက်မည်။ ၎င်းအတွက် စကားဝှက် ရွေးပါ။</string>
+    <string name="library_new_done">စာကြည့်တိုက်အသစ် စပြီးပါပြီ။ အဟောင်းကို သိမ်းထားသည်။</string>
+    <string name="lock_remove">အက်ပ်လော့ခ် ဖယ်ရှားရန်</string>
+    <string name="lock_remove_title">အက်ပ်လော့ခ် ဖယ်ရှားမလား။</string>
+    <string name="lock_remove_message">ထို့နောက် အက်ပ်သည် စကားဝှက်မပါဘဲ ပွင့်မည်။ သင့်ဌာနများ ကျန်ရှိမည်။ ဆက်တင်များတွင် စကားဝှက်အသစ် သတ်မှတ်နိုင်သည်။</string>
+    <string name="library_plain_title">သင့်စာကြည့်တိုက်ကို ကုဒ်ဝှက်မထားတော့ပါ</string>
+    <string name="library_plain_message">သင့်ဌာနများပါသော ဖိုင်ကို ကုဒ်ဝှက်ထားသင့်သော်လည်း မဝှက်ထားပါ။ သင့်စကားဝှက်ဖြင့် ပြန်ကုဒ်ဝှက်လိုပါသလား။</string>
+    <string name="library_plain_encrypt">ပြန်ကုဒ်ဝှက်ရန်</string>
+    <string name="library_plain_keep">ကုဒ်မဝှက်ဘဲ ထားရန်</string>
+    <string name="library_gone">သင့်ဌာနများပါသော ဖိုင် ပျောက်နေသည်။ ကုဒ်ဝှက်ထားသော စာကြည့်တိုက်အသစ် ပြုလုပ်ပြီးပါပြီ။</string>
+    <string name="library_gone_copy">သင့်ဌာနများပါသော ဖိုင် ပျောက်နေသည်။ ကုဒ်ဝှက်ထားသော စာကြည့်တိုက်အသစ် ပြုလုပ်ပြီးပါပြီ။ မပြီးဆုံးခဲ့သော စကားဝှက်ပြောင်းလဲမှုမှ မိတ္တူတစ်ခု ရှိသော်လည်း မည်သူမျှ ဖွင့်၍မရပါ။ ၎င်းကို သိမ်းထားသည်။</string>
+    <string name="library_found_add">ထည့်ရန်</string>
+    <string name="library_found_delete">ဖျက်ရန်</string>
+    <string name="library_found_later">နောက်မှ</string>
+    <plurals name="library_found">
+        <item quantity="other">မပြီးဆုံးခဲ့သော ပြောင်းလဲမှုမှ သင့်စာကြည့်တိုက်တွင် မရှိသော ဌာန %1$s ခု တွေ့ရှိသည်။</item>
+    </plurals>
 </resources>

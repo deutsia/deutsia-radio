@@ -8,4 +8,30 @@
     <string name="library_trouble_too_new">Antes se usó una versión más nueva de la aplicación. Tus emisoras siguen ahí. Vuelve a instalar la versión más nueva.</string>
     <string name="library_trouble_other">Algo ha fallado. Quizá el almacenamiento esté lleno. No se ha borrado nada. Libera espacio e inténtalo de nuevo.</string>
     <string name="proxy_password_unreadable">Ahora no se puede leer la contraseña guardada. Se queda como está si no introduces una nueva.</string>
+    <string name="library_trouble_lock_lost">Los datos del bloqueo de la aplicación faltan o están dañados. Tus emisoras no se han borrado.</string>
+    <string name="lock_earlier_password">Tu biblioteca todavía usa una contraseña anterior. Escribe esa.</string>
+    <string name="lock_no_memory">No hay suficiente memoria libre. Cierra otras aplicaciones e inténtalo de nuevo.</string>
+    <string name="auth_error_password_too_short_encrypted">Con cifrado, una contraseña nueva necesita al menos 8 caracteres</string>
+    <string name="library_new">Empezar una biblioteca nueva</string>
+    <string name="library_new_title">¿Empezar una biblioteca nueva?</string>
+    <string name="library_new_message">Empiezas sin emisoras. La biblioteca antigua no se borra. Se guarda en una carpeta de la aplicación, pero por ahora la aplicación no puede abrirla.</string>
+    <string name="library_new_password">La biblioteca nueva también se cifra. Elige una contraseña para ella.</string>
+    <string name="library_new_done">Se ha empezado una biblioteca nueva. La antigua se ha guardado.</string>
+    <string name="lock_remove">Quitar el bloqueo</string>
+    <string name="lock_remove_title">¿Quitar el bloqueo de la aplicación?</string>
+    <string name="lock_remove_message">La aplicación se abrirá entonces sin contraseña. Tus emisoras se quedan. Puedes poner una contraseña nueva en los ajustes.</string>
+    <string name="library_plain_title">Tu biblioteca ya no está cifrada</string>
+    <string name="library_plain_message">El archivo con tus emisoras debería estar cifrado, pero no lo está. ¿Quieres cifrarlo de nuevo con tu contraseña?</string>
+    <string name="library_plain_encrypt">Cifrar de nuevo</string>
+    <string name="library_plain_keep">Dejar sin cifrar</string>
+    <string name="library_gone">El archivo con tus emisoras no estaba. Se ha creado una biblioteca nueva y cifrada.</string>
+    <string name="library_gone_copy">El archivo con tus emisoras no estaba. Se ha creado una biblioteca nueva y cifrada. Hay una copia de un cambio de contraseña interrumpido, pero nadie puede abrirla. Se ha guardado.</string>
+    <string name="library_found_add">Añadirlas</string>
+    <string name="library_found_delete">Borrarlas</string>
+    <string name="library_found_later">Más tarde</string>
+    <plurals name="library_found">
+        <item quantity="one">Se ha encontrado %1$s emisora de un cambio interrumpido que falta en tu biblioteca.</item>
+        <item quantity="many">Se han encontrado %1$s emisoras de un cambio interrumpido que faltan en tu biblioteca.</item>
+        <item quantity="other">Se han encontrado %1$s emisoras de un cambio interrumpido que faltan en tu biblioteca.</item>
+    </plurals>
 </resources>

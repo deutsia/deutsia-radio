@@ -8,4 +8,28 @@
     <string name="library_trouble_too_new">之前使用过更新版本的应用。你的电台还在。请重新安装更新的版本。</string>
     <string name="library_trouble_other">出了点问题。存储空间可能已满。没有删除任何内容。请腾出一些空间后再试。</string>
     <string name="proxy_password_unreadable">目前无法读取已保存的密码。如果不输入新密码，它将保持不变。</string>
+    <string name="library_trouble_lock_lost">应用锁的数据缺失或已损坏。你的电台没有被删除。</string>
+    <string name="lock_earlier_password">你的资料库仍在使用以前的密码。请输入那个密码。</string>
+    <string name="lock_no_memory">可用内存不足。请关闭其他应用后重试。</string>
+    <string name="auth_error_password_too_short_encrypted">使用加密时，新密码至少需要 8 个字符</string>
+    <string name="library_new">新建资料库</string>
+    <string name="library_new_title">要新建资料库吗？</string>
+    <string name="library_new_message">新资料库里没有电台。旧资料库不会被删除，会保留在应用的文件夹中，但应用目前无法打开它。</string>
+    <string name="library_new_password">新资料库也会加密。请为它设置密码。</string>
+    <string name="library_new_done">已新建资料库。旧资料库已保留。</string>
+    <string name="lock_remove">移除应用锁</string>
+    <string name="lock_remove_title">要移除应用锁吗？</string>
+    <string name="lock_remove_message">之后应用无需密码即可打开。你的电台会保留。你可以在设置中设置新密码。</string>
+    <string name="library_plain_title">你的资料库不再加密</string>
+    <string name="library_plain_message">存放电台的文件本应加密，但现在没有加密。要用你的密码重新加密吗？</string>
+    <string name="library_plain_encrypt">重新加密</string>
+    <string name="library_plain_keep">保持不加密</string>
+    <string name="library_gone">存放电台的文件不见了。已创建新的加密资料库。</string>
+    <string name="library_gone_copy">存放电台的文件不见了。已创建新的加密资料库。有一份来自中断的密码更改的副本，但没有人能打开它。该副本已保留。</string>
+    <string name="library_found_add">添加</string>
+    <string name="library_found_delete">删除</string>
+    <string name="library_found_later">以后再说</string>
+    <plurals name="library_found">
+        <item quantity="other">从中断的更改中找到 %1$s 个资料库里没有的电台。</item>
+    </plurals>
 </resources>

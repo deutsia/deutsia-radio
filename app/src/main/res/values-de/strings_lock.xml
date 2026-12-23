@@ -8,4 +8,29 @@
     <string name="library_trouble_too_new">Vorher wurde eine neuere Version der App benutzt. Deine Sender sind noch da. Installiere wieder die neuere Version.</string>
     <string name="library_trouble_other">Etwas ist schiefgegangen. Vielleicht ist der Speicher voll. Es wurde nichts gelöscht. Schaffe etwas Platz und versuche es noch einmal.</string>
     <string name="proxy_password_unreadable">Das gespeicherte Passwort kann gerade nicht gelesen werden. Es bleibt, wie es ist, wenn du kein neues eingibst.</string>
+    <string name="library_trouble_lock_lost">Die Daten der App-Sperre fehlen oder sind beschädigt. Deine Sender wurden nicht gelöscht.</string>
+    <string name="lock_earlier_password">Deine Bibliothek benutzt noch ein früheres Passwort. Gib dieses ein.</string>
+    <string name="lock_no_memory">Es ist nicht genug Arbeitsspeicher frei. Schließe andere Apps und versuche es noch einmal.</string>
+    <string name="auth_error_password_too_short_encrypted">Mit Verschlüsselung braucht ein neues Passwort mindestens 8 Zeichen</string>
+    <string name="library_new">Neue Bibliothek beginnen</string>
+    <string name="library_new_title">Neue Bibliothek beginnen?</string>
+    <string name="library_new_message">Du beginnst ohne Sender. Die alte Bibliothek wird nicht gelöscht. Sie bleibt in einem Ordner der App, aber die App kann sie im Moment nicht öffnen.</string>
+    <string name="library_new_password">Auch die neue Bibliothek wird verschlüsselt. Wähle ein Passwort dafür.</string>
+    <string name="library_new_done">Eine neue Bibliothek wurde begonnen. Die alte wurde aufgehoben.</string>
+    <string name="lock_remove">App-Sperre entfernen</string>
+    <string name="lock_remove_title">App-Sperre entfernen?</string>
+    <string name="lock_remove_message">Die App öffnet sich dann ohne Passwort. Deine Sender bleiben. Ein neues Passwort kannst du in den Einstellungen festlegen.</string>
+    <string name="library_plain_title">Deine Bibliothek ist nicht mehr verschlüsselt</string>
+    <string name="library_plain_message">Die Datei mit deinen Sendern sollte verschlüsselt sein, ist es aber nicht. Möchtest du sie wieder mit deinem Passwort verschlüsseln?</string>
+    <string name="library_plain_encrypt">Wieder verschlüsseln</string>
+    <string name="library_plain_keep">Unverschlüsselt lassen</string>
+    <string name="library_gone">Die Datei mit deinen Sendern war weg. Eine neue, verschlüsselte Bibliothek wurde angelegt.</string>
+    <string name="library_gone_copy">Die Datei mit deinen Sendern war weg. Eine neue, verschlüsselte Bibliothek wurde angelegt. Es gibt eine Kopie von einer unterbrochenen Passwortänderung, aber niemand kann sie öffnen. Sie wurde aufgehoben.</string>
+    <string name="library_found_add">Hinzufügen</string>
+    <string name="library_found_delete">Löschen</string>
+    <string name="library_found_later">Später</string>
+    <plurals name="library_found">
+        <item quantity="one">%1$s Sender aus einer unterbrochenen Änderung gefunden, der in deiner Bibliothek fehlt.</item>
+        <item quantity="other">%1$s Sender aus einer unterbrochenen Änderung gefunden, die in deiner Bibliothek fehlen.</item>
+    </plurals>
 </resources>

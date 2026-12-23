@@ -10,23 +10,57 @@ internal object LibraryFile {
 
     private val PLAIN_HEADER = "SQLite format 3\u0000".toByteArray()
 
+    /** So many bytes tell one library from another: the plain header, or the salt of SQLCipher. */
+    const val HEAD = 16
+
     /**
      * Everything that does not begin like a plain database counts as encrypted.
      * @throws IOException if it can't be read
      */
-    fun kindOf(file: File): Kind {
-        if (!file.exists() || file.length() == 0L) return Kind.MISSING
-        val header = ByteArray(PLAIN_HEADER.size)
-        var read = 0
+    fun kindOf(file: File): Kind = kindOf(headOf(file))
+
+    fun kindOf(head: ByteArray?): Kind = when {
+        head == null -> Kind.MISSING
+        head.contentEquals(PLAIN_HEADER) -> Kind.PLAIN
+        else -> Kind.ENCRYPTED
+    }
+
+    /**
+     * How the file begins. A shorter one is filled up so that it does not look like a plain library. Null if there is none, or an empty one.
+     * @throws IOException if it can't be read
+     */
+    fun headOf(file: File): ByteArray? {
+        if (!file.exists() || file.length() == 0L) return null
+        val head = ByteArray(HEAD) { -1 }
         file.inputStream().use {
-            while (read < header.size) {
-                val count = it.read(header, read, header.size - read)
+            var read = 0
+            while (read < head.size) {
+                val count = it.read(head, read, head.size - read)
                 if (count < 0) break
                 read += count
             }
         }
-        return if (read == header.size && header.contentEquals(PLAIN_HEADER)) Kind.PLAIN else Kind.ENCRYPTED
+        return head
     }
+
+    /** The journals of a database. What is in the first one is not in the file yet. */
+    private val JOURNALS = listOf("-wal", "-shm", "-journal")
+
+    fun hasOpenJournal(file: File) = File("${file.path}-wal").length() > 0
+
+    /** They must not be applied to another file under the same name. */
+    fun deleteJournals(file: File) = JOURNALS.forEach { File(file.path + it).delete() }
+
+    fun deleteWithJournals(file: File) {
+        file.delete()
+        deleteJournals(file)
+    }
+
+    /** The converted copy while it is written. Under this name it is never valid. */
+    fun unfinished(library: File) = File("${library.path}.converting")
+
+    /** The complete copy, until it replaces the library. */
+    fun converted(library: File) = File("${library.path}.converted")
 
     /**
      * Up to 1.8.1 the version was lost when a library was encrypted or decrypted. Room takes such a

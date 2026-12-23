@@ -52,3 +52,6 @@
 }
 
 # Coil needs no keep rule. One would also keep all of Compose through coil-compose.
+
+# Its native code writes to these classes, and the library brings no rules of its own
+-keep class com.lambdapioneer.argon2kt.** { *; }

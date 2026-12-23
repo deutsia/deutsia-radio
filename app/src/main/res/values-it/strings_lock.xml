@@ -8,4 +8,30 @@
     <string name="library_trouble_too_new">In precedenza è stata usata una versione più recente dell\'app. Le tue stazioni ci sono ancora. Installa di nuovo la versione più recente.</string>
     <string name="library_trouble_other">Qualcosa è andato storto. Forse la memoria è piena. Nulla è stato eliminato. Libera spazio e riprova.</string>
     <string name="proxy_password_unreadable">Al momento la password salvata non può essere letta. Resta com\'è se non ne inserisci una nuova.</string>
+    <string name="library_trouble_lock_lost">I dati del blocco dell\'app mancano o sono danneggiati. Le tue stazioni non sono state eliminate.</string>
+    <string name="lock_earlier_password">La tua libreria usa ancora una password precedente. Inserisci quella.</string>
+    <string name="lock_no_memory">Non c\'è abbastanza memoria libera. Chiudi altre app e riprova.</string>
+    <string name="auth_error_password_too_short_encrypted">Con la crittografia una nuova password richiede almeno 8 caratteri</string>
+    <string name="library_new">Inizia una nuova libreria</string>
+    <string name="library_new_title">Iniziare una nuova libreria?</string>
+    <string name="library_new_message">Inizi senza stazioni. La vecchia libreria non viene eliminata. Resta in una cartella dell\'app, ma per ora l\'app non può aprirla.</string>
+    <string name="library_new_password">Anche la nuova libreria è crittografata. Scegli una password.</string>
+    <string name="library_new_done">È stata iniziata una nuova libreria. La vecchia è stata conservata.</string>
+    <string name="lock_remove">Rimuovi il blocco dell\'app</string>
+    <string name="lock_remove_title">Rimuovere il blocco dell\'app?</string>
+    <string name="lock_remove_message">L\'app si aprirà allora senza password. Le tue stazioni restano. Puoi impostare una nuova password nelle impostazioni.</string>
+    <string name="library_plain_title">La tua libreria non è più crittografata</string>
+    <string name="library_plain_message">Il file con le tue stazioni dovrebbe essere crittografato, ma non lo è. Vuoi crittografarlo di nuovo con la tua password?</string>
+    <string name="library_plain_encrypt">Crittografa di nuovo</string>
+    <string name="library_plain_keep">Lascia senza crittografia</string>
+    <string name="library_gone">Il file con le tue stazioni non c\'era più. È stata creata una nuova libreria crittografata.</string>
+    <string name="library_gone_copy">Il file con le tue stazioni non c\'era più. È stata creata una nuova libreria crittografata. Esiste una copia di un cambio di password interrotto, ma nessuno può aprirla. È stata conservata.</string>
+    <string name="library_found_add">Aggiungile</string>
+    <string name="library_found_delete">Eliminale</string>
+    <string name="library_found_later">Più tardi</string>
+    <plurals name="library_found">
+        <item quantity="one">Trovata %1$s stazione di una modifica interrotta che manca nella tua libreria.</item>
+        <item quantity="many">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
+        <item quantity="other">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
+    </plurals>
 </resources>

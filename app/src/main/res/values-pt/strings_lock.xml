@@ -8,4 +8,30 @@
     <string name="library_trouble_too_new">Uma versão mais nova do aplicativo foi usada antes. Suas estações continuam lá. Instale a versão mais nova novamente.</string>
     <string name="library_trouble_other">Algo deu errado. Talvez o armazenamento esteja cheio. Nada foi excluído. Libere espaço e tente novamente.</string>
     <string name="proxy_password_unreadable">A senha salva não pode ser lida no momento. Ela fica como está se você não digitar uma nova.</string>
+    <string name="library_trouble_lock_lost">Os dados do bloqueio do app estão ausentes ou danificados. Suas estações não foram apagadas.</string>
+    <string name="lock_earlier_password">Sua biblioteca ainda usa uma senha anterior. Digite essa senha.</string>
+    <string name="lock_no_memory">Não há memória livre suficiente. Feche outros apps e tente de novo.</string>
+    <string name="auth_error_password_too_short_encrypted">Com criptografia, uma nova senha precisa de pelo menos 8 caracteres</string>
+    <string name="library_new">Começar uma nova biblioteca</string>
+    <string name="library_new_title">Começar uma nova biblioteca?</string>
+    <string name="library_new_message">Você começa sem estações. A biblioteca antiga não é apagada. Ela fica em uma pasta do app, mas no momento o app não consegue abri-la.</string>
+    <string name="library_new_password">A nova biblioteca também é criptografada. Escolha uma senha para ela.</string>
+    <string name="library_new_done">Uma nova biblioteca foi iniciada. A antiga foi guardada.</string>
+    <string name="lock_remove">Remover o bloqueio do app</string>
+    <string name="lock_remove_title">Remover o bloqueio do app?</string>
+    <string name="lock_remove_message">O app então abre sem senha. Suas estações ficam. Você pode definir uma nova senha nas configurações.</string>
+    <string name="library_plain_title">Sua biblioteca não está mais criptografada</string>
+    <string name="library_plain_message">O arquivo com suas estações deveria estar criptografado, mas não está. Quer criptografá-lo de novo com sua senha?</string>
+    <string name="library_plain_encrypt">Criptografar de novo</string>
+    <string name="library_plain_keep">Deixar sem criptografia</string>
+    <string name="library_gone">O arquivo com suas estações tinha sumido. Uma nova biblioteca criptografada foi criada.</string>
+    <string name="library_gone_copy">O arquivo com suas estações tinha sumido. Uma nova biblioteca criptografada foi criada. Existe uma cópia de uma troca de senha interrompida, mas ninguém consegue abri-la. Ela foi guardada.</string>
+    <string name="library_found_add">Adicionar</string>
+    <string name="library_found_delete">Apagar</string>
+    <string name="library_found_later">Mais tarde</string>
+    <plurals name="library_found">
+        <item quantity="one">Encontrada %1$s estação de uma alteração interrompida que falta na sua biblioteca.</item>
+        <item quantity="many">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
+        <item quantity="other">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
+    </plurals>
 </resources>

@@ -9,4 +9,30 @@
     <string name="library_trouble_other">Something went wrong. Maybe the storage is full. Nothing was deleted. Free some space and try again.</string>
     <!-- Under the password of the proxy for the whole app -->
     <string name="proxy_password_unreadable">The saved password can\'t be read at the moment. It stays as it is unless you enter a new one.</string>
+    <string name="library_trouble_lock_lost">The data of the app lock is missing or damaged. Your stations were not deleted.</string>
+    <string name="lock_earlier_password">Your library still uses an earlier password. Enter that one.</string>
+    <string name="lock_no_memory">There is not enough free memory. Close other apps and try again.</string>
+    <string name="auth_error_password_too_short_encrypted">With encryption, a new password needs at least 8 characters</string>
+    <string name="library_new">Start a new library</string>
+    <string name="library_new_title">Start a new library?</string>
+    <string name="library_new_message">You begin without stations. The old library is not deleted. It is kept in a folder of the app, but the app can\'t open it at the moment.</string>
+    <string name="library_new_password">The new library is encrypted too. Choose a password for it.</string>
+    <string name="library_new_done">A new library was started. The old one was kept.</string>
+    <string name="lock_remove">Remove the app lock</string>
+    <string name="lock_remove_title">Remove the app lock?</string>
+    <string name="lock_remove_message">The app then opens without a password. Your stations stay. You can set a new password in the settings.</string>
+    <string name="library_plain_title">Your library is not encrypted any more</string>
+    <string name="library_plain_message">The file with your stations should be encrypted, but it is not. Do you want to encrypt it again with your password?</string>
+    <string name="library_plain_encrypt">Encrypt again</string>
+    <string name="library_plain_keep">Keep without encryption</string>
+    <string name="library_gone">The file with your stations was gone. A new, encrypted library was made.</string>
+    <string name="library_gone_copy">The file with your stations was gone. A new, encrypted library was made. There is a copy from an interrupted password change, but nobody can open it. It was kept.</string>
+    <string name="library_found_add">Add them</string>
+    <string name="library_found_delete">Delete them</string>
+    <string name="library_found_later">Later</string>
+    <!-- Copies that old versions have left when they were ended -->
+    <plurals name="library_found">
+        <item quantity="one">Found %1$s station from an interrupted change that is not in your library.</item>
+        <item quantity="other">Found %1$s stations from an interrupted change that are not in your library.</item>
+    </plurals>
 </resources>

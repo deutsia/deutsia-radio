@@ -8,4 +8,29 @@
     <string name="library_trouble_too_new">پیش‌تر نسخهٔ جدیدتری از برنامه استفاده شده است. ایستگاه‌های شما هنوز هستند. نسخهٔ جدیدتر را دوباره نصب کنید.</string>
     <string name="library_trouble_other">مشکلی پیش آمد. شاید حافظه پر باشد. چیزی حذف نشده است. کمی فضا خالی کنید و دوباره امتحان کنید.</string>
     <string name="proxy_password_unreadable">رمز عبور ذخیره‌شده فعلاً خوانده نمی‌شود. تا وقتی رمز تازه‌ای وارد نکنید، همان می‌ماند.</string>
+    <string name="library_trouble_lock_lost">داده‌های قفل برنامه موجود نیست یا آسیب دیده است. ایستگاه‌های شما حذف نشده‌اند.</string>
+    <string name="lock_earlier_password">کتابخانه شما هنوز از رمز عبور قبلی استفاده می‌کند. همان را وارد کنید.</string>
+    <string name="lock_no_memory">حافظه آزاد کافی نیست. برنامه‌های دیگر را ببندید و دوباره امتحان کنید.</string>
+    <string name="auth_error_password_too_short_encrypted">با رمزگذاری، رمز عبور جدید باید حداقل ۸ کاراکتر باشد</string>
+    <string name="library_new">شروع کتابخانه جدید</string>
+    <string name="library_new_title">کتابخانه جدید شروع شود؟</string>
+    <string name="library_new_message">بدون ایستگاه شروع می‌کنید. کتابخانه قدیمی حذف نمی‌شود. در پوشه‌ای از برنامه نگه داشته می‌شود، اما برنامه فعلاً نمی‌تواند آن را باز کند.</string>
+    <string name="library_new_password">کتابخانه جدید هم رمزگذاری می‌شود. برای آن یک رمز عبور انتخاب کنید.</string>
+    <string name="library_new_done">کتابخانه جدیدی شروع شد. کتابخانه قدیمی نگه داشته شد.</string>
+    <string name="lock_remove">برداشتن قفل برنامه</string>
+    <string name="lock_remove_title">قفل برنامه برداشته شود؟</string>
+    <string name="lock_remove_message">پس از آن برنامه بدون رمز عبور باز می‌شود. ایستگاه‌های شما می‌مانند. می‌توانید در تنظیمات رمز عبور جدیدی تعیین کنید.</string>
+    <string name="library_plain_title">کتابخانه شما دیگر رمزگذاری‌شده نیست</string>
+    <string name="library_plain_message">فایل ایستگاه‌های شما باید رمزگذاری‌شده باشد، اما نیست. می‌خواهید دوباره با رمز عبورتان رمزگذاری شود؟</string>
+    <string name="library_plain_encrypt">رمزگذاری دوباره</string>
+    <string name="library_plain_keep">بدون رمزگذاری بماند</string>
+    <string name="library_gone">فایل ایستگاه‌های شما وجود نداشت. کتابخانه جدید و رمزگذاری‌شده‌ای ساخته شد.</string>
+    <string name="library_gone_copy">فایل ایستگاه‌های شما وجود نداشت. کتابخانه جدید و رمزگذاری‌شده‌ای ساخته شد. نسخه‌ای از یک تغییر رمز عبور ناتمام هست، اما هیچ‌کس نمی‌تواند آن را باز کند. آن نسخه نگه داشته شد.</string>
+    <string name="library_found_add">افزودن</string>
+    <string name="library_found_delete">حذف</string>
+    <string name="library_found_later">بعداً</string>
+    <plurals name="library_found">
+        <item quantity="one">%1$s ایستگاه از یک تغییر ناتمام پیدا شد که در کتابخانه شما نیست.</item>
+        <item quantity="other">%1$s ایستگاه از یک تغییر ناتمام پیدا شد که در کتابخانه شما نیست.</item>
+    </plurals>
 </resources>

@@ -9,6 +9,8 @@ enum class LibraryTrouble(@StringRes val text: Int) {
     KEY_STORE(R.string.library_trouble_key_store),
     /** The settings say encrypted and the file is not, or the other way round. */
     MISMATCH(R.string.library_trouble_mismatch),
+    /** The key file is gone or damaged, see KeyFile. */
+    LOCK_LOST(R.string.library_trouble_lock_lost),
     DAMAGED(R.string.library_trouble_damaged),
     /** A newer version of the app has changed it. */
     TOO_NEW(R.string.library_trouble_too_new),

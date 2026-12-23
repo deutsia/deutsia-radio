@@ -8,4 +8,30 @@
     <string name="library_trouble_too_new">Une version plus récente de l\'application a été utilisée auparavant. Vos stations sont toujours là. Réinstallez la version plus récente.</string>
     <string name="library_trouble_other">Un problème est survenu. Le stockage est peut-être plein. Rien n\'a été supprimé. Libérez de l\'espace et réessayez.</string>
     <string name="proxy_password_unreadable">Le mot de passe enregistré est illisible pour le moment. Il reste inchangé si vous n\'en saisissez pas un nouveau.</string>
+    <string name="library_trouble_lock_lost">Les données du verrouillage de l\'application manquent ou sont endommagées. Tes stations n\'ont pas été supprimées.</string>
+    <string name="lock_earlier_password">Ta bibliothèque utilise encore un ancien mot de passe. Saisis celui-là.</string>
+    <string name="lock_no_memory">Il n\'y a pas assez de mémoire libre. Ferme d\'autres applications et réessaie.</string>
+    <string name="auth_error_password_too_short_encrypted">Avec le chiffrement, un nouveau mot de passe doit contenir au moins 8 caractères</string>
+    <string name="library_new">Commencer une nouvelle bibliothèque</string>
+    <string name="library_new_title">Commencer une nouvelle bibliothèque ?</string>
+    <string name="library_new_message">Tu commences sans station. L\'ancienne bibliothèque n\'est pas supprimée. Elle est gardée dans un dossier de l\'application, mais l\'application ne peut pas l\'ouvrir pour le moment.</string>
+    <string name="library_new_password">La nouvelle bibliothèque est chiffrée aussi. Choisis un mot de passe.</string>
+    <string name="library_new_done">Une nouvelle bibliothèque a été commencée. L\'ancienne a été gardée.</string>
+    <string name="lock_remove">Retirer le verrouillage</string>
+    <string name="lock_remove_title">Retirer le verrouillage de l\'application ?</string>
+    <string name="lock_remove_message">L\'application s\'ouvrira alors sans mot de passe. Tes stations restent. Tu peux définir un nouveau mot de passe dans les paramètres.</string>
+    <string name="library_plain_title">Ta bibliothèque n\'est plus chiffrée</string>
+    <string name="library_plain_message">Le fichier de tes stations devrait être chiffré, mais il ne l\'est pas. Veux-tu le chiffrer de nouveau avec ton mot de passe ?</string>
+    <string name="library_plain_encrypt">Chiffrer de nouveau</string>
+    <string name="library_plain_keep">Laisser sans chiffrement</string>
+    <string name="library_gone">Le fichier de tes stations avait disparu. Une nouvelle bibliothèque chiffrée a été créée.</string>
+    <string name="library_gone_copy">Le fichier de tes stations avait disparu. Une nouvelle bibliothèque chiffrée a été créée. Il existe une copie d\'un changement de mot de passe interrompu, mais personne ne peut l\'ouvrir. Elle a été gardée.</string>
+    <string name="library_found_add">Les ajouter</string>
+    <string name="library_found_delete">Les supprimer</string>
+    <string name="library_found_later">Plus tard</string>
+    <plurals name="library_found">
+        <item quantity="one">%1$s station d\'une modification interrompue manque dans ta bibliothèque.</item>
+        <item quantity="many">%1$s stations d\'une modification interrompue manquent dans ta bibliothèque.</item>
+        <item quantity="other">%1$s stations d\'une modification interrompue manquent dans ta bibliothèque.</item>
+    </plurals>
 </resources>

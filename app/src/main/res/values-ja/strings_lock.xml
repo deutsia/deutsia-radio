@@ -8,4 +8,28 @@
     <string name="library_trouble_too_new">以前に新しいバージョンのアプリが使われていました。放送局は残っています。新しいバージョンをもう一度インストールしてください。</string>
     <string name="library_trouble_other">問題が発生しました。ストレージがいっぱいかもしれません。何も削除されていません。空き容量を増やして、もう一度お試しください。</string>
     <string name="proxy_password_unreadable">保存されているパスワードを現在読み取れません。新しいパスワードを入力しない限り、そのまま残ります。</string>
+    <string name="library_trouble_lock_lost">アプリロックのデータがないか、壊れています。放送局は削除されていません。</string>
+    <string name="lock_earlier_password">ライブラリはまだ以前のパスワードを使っています。以前のものを入力してください。</string>
+    <string name="lock_no_memory">空きメモリが足りません。ほかのアプリを閉じて、もう一度お試しください。</string>
+    <string name="auth_error_password_too_short_encrypted">暗号化を使う場合、新しいパスワードは8文字以上必要です</string>
+    <string name="library_new">新しいライブラリを始める</string>
+    <string name="library_new_title">新しいライブラリを始めますか？</string>
+    <string name="library_new_message">放送局がない状態から始まります。古いライブラリは削除されません。アプリのフォルダに残りますが、今のところアプリでは開けません。</string>
+    <string name="library_new_password">新しいライブラリも暗号化されます。パスワードを決めてください。</string>
+    <string name="library_new_done">新しいライブラリを始めました。古いものは残してあります。</string>
+    <string name="lock_remove">アプリロックを解除</string>
+    <string name="lock_remove_title">アプリロックを解除しますか？</string>
+    <string name="lock_remove_message">これ以降、アプリはパスワードなしで開きます。放送局はそのまま残ります。新しいパスワードは設定で決められます。</string>
+    <string name="library_plain_title">ライブラリは暗号化されていません</string>
+    <string name="library_plain_message">放送局のファイルは暗号化されているはずですが、されていません。パスワードでもう一度暗号化しますか？</string>
+    <string name="library_plain_encrypt">もう一度暗号化</string>
+    <string name="library_plain_keep">暗号化しない</string>
+    <string name="library_gone">放送局のファイルがありませんでした。暗号化された新しいライブラリを作成しました。</string>
+    <string name="library_gone_copy">放送局のファイルがありませんでした。暗号化された新しいライブラリを作成しました。中断されたパスワード変更のコピーがありますが、誰にも開けません。コピーは残してあります。</string>
+    <string name="library_found_add">追加する</string>
+    <string name="library_found_delete">削除する</string>
+    <string name="library_found_later">あとで</string>
+    <plurals name="library_found">
+        <item quantity="other">中断された変更から、ライブラリにない放送局が%1$s件見つかりました。</item>
+    </plurals>
 </resources>

@@ -151,7 +151,7 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.10.0")
     implementation("androidx.media:media:1.7.0")
 
-    // Security - EncryptedSharedPreferences for secure password storage
+    // EncryptedSharedPreferences, for the settings of versions up to 1.8.1, the proxy logins and the scheduled recordings
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // Biometric authentication
@@ -159,6 +159,8 @@ dependencies {
 
     // SQLCipher for database encryption
     implementation("net.zetetic:sqlcipher-android:4.22.0")
+    // Argon2id, which makes guessing passwords slow
+    implementation("com.lambdapioneer.argon2kt:argon2kt:1.6.0")
     implementation("androidx.sqlite:sqlite-ktx:2.6.2")
     androidTestImplementation("androidx.room:room-testing:2.8.4")
     // What room-testing needs. Tests get the version of the app, where Navigation brings an older one.
@@ -168,6 +170,8 @@ dependencies {
     testImplementation("io.mockk:mockk:1.14.7")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    // To compare with, for Argon2id and PBKDF2
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
     // Android's own org.json is only a stub in unit tests
     testImplementation("org.json:json:20240303")
 }

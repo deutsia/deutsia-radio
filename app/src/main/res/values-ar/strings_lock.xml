@@ -8,4 +8,33 @@
     <string name="library_trouble_too_new">استُخدم من قبل إصدار أحدث من التطبيق. محطاتك ما زالت موجودة. ثبّت الإصدار الأحدث من جديد.</string>
     <string name="library_trouble_other">حدث خطأ ما. ربما امتلأت مساحة التخزين. لم يُحذف شيء. وفّر بعض المساحة ثم حاول مرة أخرى.</string>
     <string name="proxy_password_unreadable">لا يمكن قراءة كلمة المرور المحفوظة في الوقت الحالي. ستبقى كما هي ما لم تُدخل كلمة مرور جديدة.</string>
+    <string name="library_trouble_lock_lost">بيانات قفل التطبيق مفقودة أو تالفة. لم تُحذف محطاتك.</string>
+    <string name="lock_earlier_password">ما زالت مكتبتك تستخدم كلمة مرور سابقة. أدخل تلك الكلمة.</string>
+    <string name="lock_no_memory">لا توجد ذاكرة حرة كافية. أغلق التطبيقات الأخرى ثم حاول مرة أخرى.</string>
+    <string name="auth_error_password_too_short_encrypted">مع التشفير، يجب أن تتكون كلمة المرور الجديدة من 8 أحرف على الأقل</string>
+    <string name="library_new">بدء مكتبة جديدة</string>
+    <string name="library_new_title">هل تريد بدء مكتبة جديدة؟</string>
+    <string name="library_new_message">ستبدأ بلا محطات. لن تُحذف المكتبة القديمة. ستبقى في مجلد تابع للتطبيق، لكن التطبيق لا يستطيع فتحها حاليًا.</string>
+    <string name="library_new_password">المكتبة الجديدة مشفّرة أيضًا. اختر كلمة مرور لها.</string>
+    <string name="library_new_done">بدأت مكتبة جديدة. احتُفظ بالمكتبة القديمة.</string>
+    <string name="lock_remove">إزالة قفل التطبيق</string>
+    <string name="lock_remove_title">هل تريد إزالة قفل التطبيق؟</string>
+    <string name="lock_remove_message">سيُفتح التطبيق بعد ذلك بلا كلمة مرور. ستبقى محطاتك. يمكنك تعيين كلمة مرور جديدة في الإعدادات.</string>
+    <string name="library_plain_title">لم تعد مكتبتك مشفّرة</string>
+    <string name="library_plain_message">يُفترض أن يكون ملف محطاتك مشفّرًا، لكنه ليس كذلك. هل تريد تشفيره من جديد بكلمة مرورك؟</string>
+    <string name="library_plain_encrypt">تشفير من جديد</string>
+    <string name="library_plain_keep">إبقاؤها بلا تشفير</string>
+    <string name="library_gone">كان ملف محطاتك مفقودًا. أُنشئت مكتبة جديدة مشفّرة.</string>
+    <string name="library_gone_copy">كان ملف محطاتك مفقودًا. أُنشئت مكتبة جديدة مشفّرة. توجد نسخة من تغيير كلمة مرور لم يكتمل، لكن لا أحد يستطيع فتحها. احتُفظ بها.</string>
+    <string name="library_found_add">إضافتها</string>
+    <string name="library_found_delete">حذفها</string>
+    <string name="library_found_later">لاحقًا</string>
+    <plurals name="library_found">
+        <item quantity="zero">عُثر على %1$s محطة من تغيير لم يكتمل، وهي غير موجودة في مكتبتك.</item>
+        <item quantity="one">عُثر على محطة واحدة (%1$s) من تغيير لم يكتمل، وهي غير موجودة في مكتبتك.</item>
+        <item quantity="two">عُثر على محطتين (%1$s) من تغيير لم يكتمل، وهما غير موجودتين في مكتبتك.</item>
+        <item quantity="few">عُثر على %1$s محطات من تغيير لم يكتمل، وهي غير موجودة في مكتبتك.</item>
+        <item quantity="many">عُثر على %1$s محطة من تغيير لم يكتمل، وهي غير موجودة في مكتبتك.</item>
+        <item quantity="other">عُثر على %1$s محطة من تغيير لم يكتمل، وهي غير موجودة في مكتبتك.</item>
+    </plurals>
 </resources>
