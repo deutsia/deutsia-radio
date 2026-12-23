@@ -202,16 +202,10 @@
     <string name="settings_change_password">Changer le mot de passe</string>
     <string name="settings_database_encryption">Chiffrement de la base de données</string>
     <string name="settings_database_encryption_description">Chiffrer toute la base de données avec SQLCipher en utilisant votre mot de passe d\'application (nécessite un redémarrage)</string>
-    <string name="settings_database_encryption_warning">Attention : Il s\'agit d\'une fonctionnalité expérimentale. Assurez-vous d\'avoir une sauvegarde avant de l\'activer !</string>
-    <string name="settings_database_encryption_enable_title">Activer le chiffrement de la base de données ?</string>
-    <string name="settings_database_encryption_enable_message">Cela chiffrera toute votre base de données radio en utilisant votre mot de passe d\'application. L\'application redémarrera pour appliquer les modifications.\n\nATTENTION : C\'est expérimental. Assurez-vous d\'avoir une sauvegarde !</string>
-    <string name="settings_database_encryption_disable_title">Désactiver le chiffrement de la base de données ?</string>
-    <string name="settings_database_encryption_disable_message">Cela déchiffrera votre base de données et supprimera le chiffrement. L\'application redémarrera pour appliquer les modifications.</string>
     <string name="settings_database_encryption_enabled">Chiffrement de la base de données activé</string>
     <string name="settings_database_encryption_disabled">Chiffrement de la base de données désactivé</string>
-    <string name="settings_database_encryption_error">Échec de modification du paramètre de chiffrement</string>
     <string name="settings_database_encryption_password_required_title">Mot de passe d\'application requis</string>
-    <string name="settings_database_encryption_password_required_message">Le chiffrement de la base de données utilise votre mot de passe d\'application pour générer la clé de chiffrement. Veuillez d\'abord définir un mot de passe d\'application en activant « Verrouillage de l\'application » ci-dessus.\n\nUne fois défini, vous pouvez activer le chiffrement de la base de données en utilisant le même mot de passe - aucun mot de passe séparé n\'est nécessaire.</string>
+    <string name="settings_database_encryption_password_required_message">La bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Définissez d\'abord un mot de passe d\'application d\'au moins 8 caractères en activant « Verrouillage de l\'application » ci-dessus.</string>
 
     
     <string name="auth_dialog_title">Définir le mot de passe de l\'application</string>
@@ -231,7 +225,7 @@
     <string name="auth_password_changed">Mot de passe modifié avec succès</string>
     <string name="auth_enter_password_to_encrypt">Vérifiez votre mot de passe d\'application</string>
     <string name="auth_enter_password_to_decrypt">Vérifiez votre mot de passe d\'application</string>
-    <string name="auth_password_for_encryption">Entrez votre mot de passe d\'application existant pour activer le chiffrement de la base de données.\n\nVotre mot de passe d\'application sera utilisé pour dériver la clé de chiffrement. Aucun mot de passe séparé n\'est nécessaire.</string>
+    <string name="auth_password_for_encryption">Entrez votre mot de passe d\'application existant pour activer le chiffrement de la base de données.\n\nLa bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Aucun mot de passe séparé n\'est nécessaire.</string>
     <string name="auth_password_for_decryption">Entrez votre mot de passe d\'application pour vérifier et déchiffrer la base de données avant de désactiver le chiffrement.</string>
     <string name="auth_encrypting_database">Chiffrement de la base de données avec votre mot de passe d\'application…</string>
     <string name="auth_decrypting_database">Déchiffrement de la base de données…</string>

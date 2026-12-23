@@ -202,16 +202,10 @@
     <string name="settings_change_password">تغییر رمز عبور</string>
     <string name="settings_database_encryption">رمزنگاری پایگاه داده</string>
     <string name="settings_database_encryption_description">رمزنگاری کل پایگاه داده با SQLCipher با استفاده از رمز عبور برنامه شما (نیاز به راه‌اندازی مجدد)</string>
-    <string name="settings_database_encryption_warning">هشدار: این یک ویژگی آزمایشی است. قبل از فعال‌سازی مطمئن شوید پشتیبان دارید!</string>
-    <string name="settings_database_encryption_enable_title">فعال‌سازی رمزنگاری پایگاه داده؟</string>
-    <string name="settings_database_encryption_enable_message">این کل پایگاه داده رادیوی شما را با استفاده از رمز عبور برنامه رمزنگاری می‌کند. برنامه برای اعمال تغییرات راه‌اندازی مجدد می‌شود.\n\nهشدار: این آزمایشی است. مطمئن شوید پشتیبان دارید!</string>
-    <string name="settings_database_encryption_disable_title">غیرفعال‌سازی رمزنگاری پایگاه داده؟</string>
-    <string name="settings_database_encryption_disable_message">این پایگاه داده شما را رمزگشایی کرده و رمزنگاری را حذف می‌کند. برنامه برای اعمال تغییرات راه‌اندازی مجدد می‌شود.</string>
     <string name="settings_database_encryption_enabled">رمزنگاری پایگاه داده فعال شد</string>
     <string name="settings_database_encryption_disabled">رمزنگاری پایگاه داده غیرفعال شد</string>
-    <string name="settings_database_encryption_error">تغییر تنظیم رمزنگاری ناموفق بود</string>
     <string name="settings_database_encryption_password_required_title">رمز عبور برنامه لازم است</string>
-    <string name="settings_database_encryption_password_required_message">رمزنگاری پایگاه داده از رمز عبور برنامه شما برای تولید کلید رمزنگاری استفاده می‌کند. لطفاً ابتدا با فعال‌سازی \"قفل برنامه\" در بالا، رمز عبور برنامه را تنظیم کنید.\n\nپس از تنظیم، می‌توانید رمزنگاری پایگاه داده را با استفاده از همان رمز عبور فعال کنید - نیازی به رمز عبور جداگانه نیست.</string>
+    <string name="settings_database_encryption_password_required_message">کتابخانه یک کلید تصادفی می‌گیرد. فقط رمز عبور برنامه شما آن را باز می‌کند، و فقط روی این تلفن. ابتدا با فعال‌سازی \"قفل برنامه\" در بالا، یک رمز عبور برنامه با حداقل ۸ کاراکتر تنظیم کنید.</string>
 
     
     <string name="auth_dialog_title">تنظیم رمز عبور برنامه</string>
@@ -231,7 +225,7 @@
     <string name="auth_password_changed">رمز عبور با موفقیت تغییر کرد</string>
     <string name="auth_enter_password_to_encrypt">تأیید رمز عبور برنامه خود</string>
     <string name="auth_enter_password_to_decrypt">تأیید رمز عبور برنامه خود</string>
-    <string name="auth_password_for_encryption">رمز عبور موجود برنامه خود را برای فعال‌سازی رمزنگاری پایگاه داده وارد کنید.\n\nرمز عبور برنامه شما برای استخراج کلید رمزنگاری استفاده خواهد شد. نیازی به رمز عبور جداگانه نیست.</string>
+    <string name="auth_password_for_encryption">رمز عبور موجود برنامه خود را برای فعال‌سازی رمزنگاری پایگاه داده وارد کنید.\n\nکتابخانه یک کلید تصادفی می‌گیرد. فقط رمز عبور برنامه شما آن را باز می‌کند، و فقط روی این تلفن. نیازی به رمز عبور جداگانه نیست.</string>
     <string name="auth_password_for_decryption">رمز عبور برنامه خود را برای تأیید و رمزگشایی پایگاه داده قبل از غیرفعال کردن رمزنگاری وارد کنید.</string>
     <string name="auth_encrypting_database">در حال رمزنگاری پایگاه داده با رمز عبور برنامه شما…</string>
     <string name="auth_decrypting_database">در حال رمزگشایی پایگاه داده…</string>

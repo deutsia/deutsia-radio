@@ -63,7 +63,7 @@ class ConnectionModel(private val app: Application) : AndroidViewModel(app) {
     fun openProxy() {
         proxyScroll = ScrollState(0)
         if (form == began) {
-            began = ProxyForm.of(PreferencesHelper.getCustomProxy(app))
+            began = ProxyForm.of(PreferencesHelper.getCustomProxy(app), PreferencesHelper.getCustomProxyPasswordOrNull(app))
             form = began
             errors = emptyMap()
             tries = 0
@@ -130,10 +130,14 @@ class ConnectionModel(private val app: Application) : AndroidViewModel(app) {
         return errors.isEmpty()
     }
 
+    /** What [save] did. All else is saved even if the password could not be. */
+    var passwordSaved = true
+        private set
+
     /** False if something has to be corrected first. */
     fun save(): Boolean {
         if (!isValid()) return false
-        Connections.setProxy(app, form.settings())
+        passwordSaved = Connections.setProxy(app, form.settings(), keepsPassword = began.password == null && form.password.isNullOrEmpty())
         began = form
         page = ConnectionPage.RULES
         return true

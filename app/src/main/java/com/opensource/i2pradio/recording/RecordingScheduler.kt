@@ -9,7 +9,7 @@ import android.content.pm.PackageManager
 import android.util.Log
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.util.appScope
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -99,7 +99,7 @@ object RecordingScheduler {
     private fun catchUp(context: Context) {
         if (!ScheduleCopyMark.get(context).isSet || RadioDatabase.openOrNull() != null) return
         try {
-            if (!DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) RadioDatabase.getDatabase(context)
+            if (!LibraryLock.isEncrypted(context)) RadioDatabase.getDatabase(context)
         } catch (e: Exception) {
             Log.w(TAG, "The library can't be opened: ${e.javaClass.simpleName}")
         }

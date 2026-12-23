@@ -250,16 +250,10 @@
     <string name="settings_change_password">Change Password</string>
     <string name="settings_database_encryption">Database Encryption</string>
     <string name="settings_database_encryption_description">Encrypt entire database with SQLCipher using your app password (requires restart)</string>
-    <string name="settings_database_encryption_warning">Warning: This is an experimental feature. Make sure you have a backup before enabling!</string>
-    <string name="settings_database_encryption_enable_title">Enable Database Encryption?</string>
-    <string name="settings_database_encryption_enable_message">This will encrypt your entire radio database using your app password. The app will restart to apply changes.\n\nWARNING: This is experimental. Make sure you have a backup!</string>
-    <string name="settings_database_encryption_disable_title">Disable Database Encryption?</string>
-    <string name="settings_database_encryption_disable_message">This will decrypt your database and remove encryption. The app will restart to apply changes.</string>
     <string name="settings_database_encryption_enabled">Database encryption enabled</string>
     <string name="settings_database_encryption_disabled">Database encryption disabled</string>
-    <string name="settings_database_encryption_error">Failed to change encryption setting</string>
     <string name="settings_database_encryption_password_required_title">App Password Required</string>
-    <string name="settings_database_encryption_password_required_message">Database encryption uses your app password to generate the encryption key. Please set an app password first by enabling \"App Lock\" above.\n\nOnce set, you can enable database encryption using the same password - no separate password needed.</string>
+    <string name="settings_database_encryption_password_required_message">The library gets a random key. Only your app password opens it, and only on this phone. Set an app password with at least 8 characters first: turn on \"App Lock\" above.</string>
 
     <!-- Authentication Dialog -->
     <string name="auth_dialog_title">Set App Password</string>
@@ -279,7 +273,7 @@
     <string name="auth_password_changed">Password changed successfully</string>
     <string name="auth_enter_password_to_encrypt">Verify Your App Password</string>
     <string name="auth_enter_password_to_decrypt">Verify Your App Password</string>
-    <string name="auth_password_for_encryption">Enter your existing app password to enable database encryption.\n\nYour app password will be used to derive the encryption key. No separate password is needed.</string>
+    <string name="auth_password_for_encryption">Enter your existing app password to enable database encryption.\n\nThe library gets a random key. Only your app password opens it, and only on this phone. No separate password is needed.</string>
     <string name="auth_password_for_decryption">Enter your app password to verify and decrypt the database before disabling encryption.</string>
     <string name="auth_encrypting_database">Encrypting database with your app password…</string>
     <string name="auth_decrypting_database">Decrypting database…</string>

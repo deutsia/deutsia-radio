@@ -202,16 +202,10 @@
     <string name="settings_change_password">更改密码</string>
     <string name="settings_database_encryption">数据库加密</string>
     <string name="settings_database_encryption_description">使用您的应用密码通过 SQLCipher 加密整个数据库（需要重启）</string>
-    <string name="settings_database_encryption_warning">警告：这是一个实验性功能。启用前请确保您有备份！</string>
-    <string name="settings_database_encryption_enable_title">启用数据库加密？</string>
-    <string name="settings_database_encryption_enable_message">这将使用您的应用密码加密整个电台数据库。应用将重启以应用更改。\n\n警告：这是实验性的。请确保您有备份！</string>
-    <string name="settings_database_encryption_disable_title">禁用数据库加密？</string>
-    <string name="settings_database_encryption_disable_message">这将解密您的数据库并移除加密。应用将重启以应用更改。</string>
     <string name="settings_database_encryption_enabled">数据库加密已启用</string>
     <string name="settings_database_encryption_disabled">数据库加密已禁用</string>
-    <string name="settings_database_encryption_error">更改加密设置失败</string>
     <string name="settings_database_encryption_password_required_title">需要应用密码</string>
-    <string name="settings_database_encryption_password_required_message">数据库加密使用您的应用密码来生成加密密钥。请先通过启用上面的"应用锁"来设置应用密码。\n\n设置后，您可以使用相同的密码启用数据库加密 - 无需单独的密码。</string>
+    <string name="settings_database_encryption_password_required_message">资料库会获得一个随机密钥。只有您的应用密码能打开它，而且只能在这部手机上打开。请先启用上面的“应用锁”，设置至少 8 个字符的应用密码。</string>
 
     
     <string name="auth_dialog_title">设置应用密码</string>
@@ -231,7 +225,7 @@
     <string name="auth_password_changed">密码更改成功</string>
     <string name="auth_enter_password_to_encrypt">验证您的应用密码</string>
     <string name="auth_enter_password_to_decrypt">验证您的应用密码</string>
-    <string name="auth_password_for_encryption">输入您现有的应用密码以启用数据库加密。\n\n您的应用密码将用于派生加密密钥。无需单独的密码。</string>
+    <string name="auth_password_for_encryption">输入您现有的应用密码以启用数据库加密。\n\n资料库会获得一个随机密钥。只有您的应用密码能打开它，而且只能在这部手机上打开。无需单独的密码。</string>
     <string name="auth_password_for_decryption">输入您的应用密码以验证并在禁用加密前解密数据库。</string>
     <string name="auth_encrypting_database">使用您的应用密码加密数据库中…</string>
     <string name="auth_decrypting_database">解密数据库中…</string>

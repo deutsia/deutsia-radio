@@ -14,7 +14,8 @@ data class ProxyForm(
     val host: String = "",
     val port: String = "8080",
     val user: String = "",
-    val password: String = "",
+    /** Null if the saved one can't be read now. It then stays as it is. */
+    val password: String? = "",
     val auth: ProxyAuthType = ProxyAuthType.NONE,
     val timeout: String = "30"
 ) {
@@ -28,15 +29,15 @@ data class ProxyForm(
     private fun seconds() = if (timeout.isBlank()) 30 else timeout.trim().toIntOrNull() ?: 0
 
     /** Only without [errors]. */
-    fun settings() = ProxySettings(host.trim(), port.trim().toInt(), protocol.name, user, password, auth.name, seconds())
+    fun settings() = ProxySettings(host.trim(), port.trim().toInt(), protocol.name, user, password.orEmpty(), auth.name, seconds())
 
     // The generated version would print the login.
     override fun toString() = "ProxyForm($protocol)"
 
     companion object {
         /** Nothing stored has a protocol that nobody chose. */
-        fun of(proxy: ProxySettings) = if (proxy.host.isBlank()) ProxyForm() else ProxyForm(
-            ProxyProtocol.fromString(proxy.protocol), proxy.host, proxy.port.toString(), proxy.username, proxy.password,
+        fun of(proxy: ProxySettings, password: String? = proxy.password) = if (proxy.host.isBlank()) ProxyForm() else ProxyForm(
+            ProxyProtocol.fromString(proxy.protocol), proxy.host, proxy.port.toString(), proxy.username, password,
             ProxyAuthType.fromString(proxy.authType), proxy.connectionTimeoutSeconds.takeIf { it > 0 }?.toString() ?: "30"
         )
     }

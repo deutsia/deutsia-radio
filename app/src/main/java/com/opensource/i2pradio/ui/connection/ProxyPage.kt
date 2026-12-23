@@ -106,11 +106,12 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
         )
         var seen by remember { mutableStateOf(false) }
         RadioField(
-            radioString(R.string.hint_password_optional), form.password, { model.change(form.copy(password = it)) }, Modifier.testTag("password"),
+            radioString(R.string.hint_password_optional), form.password.orEmpty(), { model.change(form.copy(password = it)) }, Modifier.testTag("password"),
             keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
             visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
         )
-        if (form.password.isNotEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
+        if (form.password == null) RadioText(radioString(R.string.proxy_password_unreadable), Modifier.padding(horizontal = 6.dp), RadioType.meta, muted)
+        if (!form.password.isNullOrEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
         val timeout = @Composable { modifier: Modifier ->
             RadioField(
                 radioString(R.string.conn_give_up), form.timeout, { model.change(form.copy(timeout = it)) }, modifier.testTag("timeout"),
@@ -119,7 +120,7 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
                 field = Modifier.focusRequester(focus.getValue(ProxyField.TIMEOUT)), leftToRight = true
             )
         }
-        if (!asksForLoginWay(form.protocol, form.user, form.password)) timeout(Modifier.fillMaxWidth())
+        if (!asksForLoginWay(form.protocol, form.user, form.password.orEmpty())) timeout(Modifier.fillMaxWidth())
         else SideBySide(large, 0.75f, { modifier ->
             Row(
                 modifier.fillMaxWidth().clip(RadioShapes.field).background(RadioTheme.colors.panel)
@@ -154,8 +155,11 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
             Modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp), RadioType.meta, muted
         )
         val saved = radioString(R.string.toast_custom_proxy_saved)
+        val notSaved = radioString(R.string.auth_error_password_not_saved)
         PrimaryButton(radioString(R.string.button_save), {
-            if (model.save()) appScope.launch { showToast(app, saved) }
+            if (model.save()) appScope.launch {
+                if (model.passwordSaved) showToast(app, saved) else showToast(app, notSaved, isFailure = true)
+            }
         }, Modifier.fillMaxWidth().testTag("save"))
         SecondaryButton(radioString(R.string.conn_clear), { asksToClear = true }, Modifier.fillMaxWidth())
     }

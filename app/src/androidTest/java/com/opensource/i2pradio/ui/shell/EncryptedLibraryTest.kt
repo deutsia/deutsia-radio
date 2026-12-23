@@ -18,12 +18,15 @@ import android.accessibilityservice.AccessibilityService
 import android.app.Activity
 import android.app.Instrumentation
 import android.app.UiAutomation
-import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
+import android.view.View
+import android.view.WindowManager
+import android.widget.CompoundButton
+import android.widget.EditText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyAncestor
@@ -40,10 +43,20 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.ViewAssertion
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.action.ViewActions.replaceText
+import androidx.test.espresso.assertion.ViewAssertions.matches
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.withId
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.viewpager2.widget.ViewPager2
+import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.AuthenticationActivity
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
@@ -56,19 +69,21 @@ import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.util.StationImportExport
-import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.OwnLibrary
 import java.io.File
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.Description
+import org.hamcrest.TypeSafeMatcher
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Assume.assumeFalse
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -82,16 +97,14 @@ class EncryptedLibraryTest {
     private val context = test.targetContext
     private val current = PreferencesHelper.getCurrentStation(context)
     private val view = PreferencesHelper.getLibraryView(context)
+    private val own = OwnLibrary(context)
     private var stations = emptyList<RadioStation>()
 
     @Before
     fun setUp() {
-        // A run that was killed can have left it encrypted, with its stations.
-        if (BiometricAuthManager.verifyPassword(context, PASSWORD)) decrypt()
-        assumeFalse(BiometricAuthManager.hasPassword(context))
-        assumeFalse(DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context))
+        own.begin()
+        own.restart()
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
-        forget()
         stations = runBlocking {
             val library = RadioRepository(context)
             NAMES.map { name ->
@@ -101,8 +114,8 @@ class EncryptedLibraryTest {
         }
         PreferencesHelper.setLibraryView(context, LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME))
         PreferencesHelper.saveCurrentStation(context, stations[1])
-        BiometricAuthManager.setPassword(context, PASSWORD)
-        DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, null, PASSWORD) {}
+        own.setPassword(PASSWORD)
+        own.setEncrypted(PASSWORD, true)
     }
 
     @After
@@ -111,23 +124,11 @@ class EncryptedLibraryTest {
             Stage.entries.flatMap(ActivityLifecycleMonitorRegistry.getInstance()::getActivitiesInStage).forEach(Activity::finish)
         }
         test.waitForIdleSync()
-        if (BiometricAuthManager.verifyPassword(context, PASSWORD)) decrypt()
-        forget()
+        // Room ends the process if a list is still being read when its library is closed
+        Thread.sleep(3_000)
+        own.end()
         PreferencesHelper.setLibraryView(context, view)
         PreferencesHelper.saveCurrentStation(context, current)
-    }
-
-    private fun forget() = runBlocking {
-        RadioRepository(context).run { getAllStationsSync().filter { it.genre == GENRE }.forEach { deleteStation(it) } }
-    }
-
-    private fun decrypt() {
-        if (DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)) {
-            DatabaseEncryptionManager.convertDatabase(context, RadioDatabase.NAME, PASSWORD, null) {}
-        }
-        BiometricAuthManager.clearPassword(context)
-        // The process of the last test ends at once, before that is on the disk.
-        context.getSharedPreferences("encrypted_auth", Context.MODE_PRIVATE).edit().commit()
     }
 
     private fun wait(what: String, done: () -> Boolean) = try {
@@ -237,6 +238,36 @@ class EncryptedLibraryTest {
         wait("The previous station") { shown(hasTestTag("previous") and hasContentDescription(NAMES[0], substring = true)) }
     }
 
+    /** Whoever opens the app next must not find it filled in, also if the password was right and the login still ran. */
+    @Test
+    fun noPasswordWaitsForTheNextOne() {
+        open(MainActivity.TAB_LIBRARY)
+        fun typed() = rule.onNodeWithTag("password").fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+        for (isTapped in listOf(false, true)) {
+            val login = login()
+            val isLeft = CountDownLatch(1)
+            if (isTapped) own.slots { isLeft.await() }
+            rule.onNodeWithTag("password").performTextReplacement(PASSWORD)
+            assertEquals(PASSWORD.length, typed().length)
+            if (isTapped) rule.onNodeWithTag("unlock").performSemanticsAction(SemanticsActions.OnClick)
+            test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            wait("The end") { stageOf(login) == Stage.STOPPED }
+            isLeft.countDown()
+            own.realSlots()
+            // The screen is not told before it is seen again
+            Thread.sleep(2_000)
+            assertTrue(RadioDatabase.awaitRelease(own.file))
+            open()
+            login()
+            assertEquals("", typed())
+            Thread.sleep(1_000)
+            assertTrue(resumed() is AuthenticationActivity)
+            assertTrue(RadioDatabase.isLocked(context))
+        }
+        logIn()
+        libraryIsShown()
+    }
+
     @Test
     fun everyPlaceComesBackWithoutAnotherLogin() {
         open(MainActivity.TAB_LIBRARY)
@@ -276,8 +307,7 @@ class EncryptedLibraryTest {
         libraryIsShown()
         repeat(3) {
             onScreen {
-                RadioDatabase.clearSessionPassword()
-                RadioDatabase.closeDatabase()
+                LibraryLock.lock(context)
                 it.recreate()
             }
             logIn()
@@ -365,8 +395,7 @@ class EncryptedLibraryTest {
                 test.runOnMainSync { children = car.getChildren("all_stations", 0, 1000, null) }
                 return children.get(20, TimeUnit.SECONDS).value.orEmpty().map { it.mediaMetadata.title.toString() }.filter { it in NAMES }
             }
-            RadioDatabase.clearSessionPassword()
-            RadioDatabase.closeDatabase()
+            LibraryLock.lock(context)
             assertEquals(emptyList<String>(), names())
             assertThrows(FileNotFoundException::class.java) { context.contentResolver.openInputStream(CarPictures.uriOf(context, stations[0])) }
             open(MainActivity.TAB_LIBRARY)
@@ -509,14 +538,232 @@ class EncryptedLibraryTest {
         isExported(file)
     }
 
+    /** Only its id lies beside the encrypted library, so it has to wait for the login. */
+    @Test
+    fun theLastStationComesBackAfterTheAppWasEnded() {
+        own.forgetStation()
+        open(MainActivity.TAB_NOW_PLAYING)
+        login()
+        assertEquals(null, PreferencesHelper.getCurrentStation(context))
+        logIn()
+        wait("The last station") { PreferencesHelper.getCurrentStation(context)?.id == stations[1].id }
+        dialTurns()
+    }
+
+    private fun field(hint: Int) = onView(object : TypeSafeMatcher<View>() {
+        override fun describeTo(description: Description) { description.appendText("the field ${context.getString(hint)}") }
+        override fun matchesSafely(view: View) = view is EditText && layoutOf(view)?.hint == context.getString(hint)
+    }).inRoot(isDialog())
+
+    private fun layoutOf(view: View) = generateSequence(view.parent) { it.parent }.filterIsInstance<TextInputLayout>().firstOrNull()
+
+    private fun has(text: String, error: Int?) = ViewAssertion { view, _ ->
+        assertEquals(text, (view as EditText).text.toString())
+        assertEquals(error?.let(context::getString), layoutOf(view)!!.error?.toString())
+    }
+
+    /** Also if the user wants no toasts. What was typed stays there. */
+    @Test
+    fun aWrongPasswordIsSaidBesideItsField() {
+        val isQuiet = PreferencesHelper.isToastMessagesDisabled(context)
+        PreferencesHelper.setToastMessagesDisabled(context, true)
+        try {
+            open(MainActivity.TAB_SETTINGS)
+            logIn()
+            isAt(R.string.tab_settings)
+            wait("The button") { onScreen { it.findViewById<View>(R.id.setPasswordButton) != null } }
+            onScreen { it.findViewById<View>(R.id.setPasswordButton).performClick() }
+            val typed = listOf(R.string.auth_dialog_current_password to "nicht dieses", R.string.auth_dialog_new_password to NEXT, R.string.auth_dialog_confirm_password to NEXT)
+            typed.forEach { (hint, text) -> field(hint).perform(replaceText(text)) }
+            onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click())
+            wait("The mistake") {
+                runCatching { field(typed[0].first).check(has(typed[0].second, R.string.auth_error_current_password_wrong)) }.isSuccess
+            }
+            typed.drop(1).forEach { (hint, text) -> field(hint).check(has(text, null)) }
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+
+            // The other question asks for this password only
+            onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = false }
+            for (wrong in listOf("nicht dieses", "auch nicht")) {
+                field(R.string.auth_password_hint).perform(replaceText(wrong))
+                onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+                wait("The mistake") { runCatching { field(R.string.auth_password_hint).check(has(wrong, R.string.auth_error_wrong_password)) }.isSuccess }
+            }
+            onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+            assertTrue("It is still encrypted", onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked })
+            assertTrue(LibraryLock.isEncrypted(context))
+        } finally {
+            PreferencesHelper.setToastMessagesDisabled(context, isQuiet)
+        }
+    }
+
+    /** The current one is asked for first, and tried only with the new one. */
+    @Test
+    fun aWrongShortPasswordIsAskedForAgain() {
+        own.setEncrypted(PASSWORD, false)
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The switch") { onScreen { it.findViewById<View>(R.id.databaseEncryptionSwitch) != null } }
+        onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        fun confirm() = onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+        field(R.string.auth_password_hint).perform(replaceText("falsch"))
+        confirm()
+        field(R.string.auth_dialog_new_password).perform(replaceText(NEXT))
+        field(R.string.auth_dialog_confirm_password).perform(replaceText(NEXT))
+        confirm()
+        wait("The first question") { runCatching { field(R.string.auth_password_hint).check(has("falsch", R.string.auth_error_wrong_password)) }.isSuccess }
+        // Leaving the second one leaves both
+        confirm()
+        field(R.string.auth_dialog_new_password).check(has("", null))
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        assertFalse(LibraryLock.isEncrypted(context))
+    }
+
+    /** Whoever opens the app next must not find a password in the questions of the settings, nor in a picture of them. */
+    @Test
+    fun noPasswordWaitsInTheSettings() {
+        own.setEncrypted(PASSWORD, false)
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The button") { onScreen { it.findViewById<View>(R.id.setPasswordButton) != null } }
+        fun leaveAndComeBack() {
+            val left = onScreen { it }
+            test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+            wait("The end") { stageOf(left) == Stage.STOPPED }
+            open()
+            onScreen { }
+        }
+        val isSecret = ViewAssertion { view, _ ->
+            val flags = (view.rootView.layoutParams as WindowManager.LayoutParams).flags
+            assertTrue("It can be photographed", flags and WindowManager.LayoutParams.FLAG_SECURE != 0)
+        }
+        onScreen { it.findViewById<View>(R.id.setPasswordButton).performClick() }
+        val hints = listOf(R.string.auth_dialog_current_password, R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password)
+        hints.forEach { field(it).perform(replaceText(PASSWORD)).check(isSecret) }
+        leaveAndComeBack()
+        hints.forEach { field(it).check(has("", null)) }
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+
+        // Two questions, one behind the other. The first one comes back, and is empty too.
+        onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        field(R.string.auth_password_hint).perform(replaceText("kurz")).check(isSecret)
+        onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+        field(R.string.auth_dialog_new_password).perform(replaceText(NEXT))
+        leaveAndComeBack()
+        field(R.string.auth_password_hint).check(has("", null))
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        assertFalse(LibraryLock.isEncrypted(context))
+    }
+
+    /** What the encryption does not cover is said before the password is asked for. */
+    @Test
+    fun anOpenCopyIsAskedAboutBeforeTheEncryption() {
+        own.setEncrypted(PASSWORD, false)
+        val copy = File("${own.file.path}.decrypted").apply { writeText("http://a.example") }
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The switch") { onScreen { it.findViewById<View>(R.id.databaseEncryptionSwitch) != null } }
+        fun turnOn() = onScreen { it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked = true }
+        fun answer(text: Int) = wait(context.getString(text)) {
+            runCatching { onView(withText(text)).inRoot(isDialog()).perform(click()) }.isSuccess
+        }
+        turnOn()
+        answer(android.R.string.cancel)
+        wait("The switch as before") { onScreen { !it.findViewById<CompoundButton>(R.id.databaseEncryptionSwitch).isChecked } }
+        turnOn()
+        answer(R.string.library_open_copy_keep)
+        field(R.string.auth_password_hint).check(has("", null))
+        assertTrue(copy.exists())
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+        turnOn()
+        answer(R.string.library_open_copy_delete)
+        wait("The password") { runCatching { field(R.string.auth_password_hint).check(has("", null)) }.isSuccess }
+        assertFalse(copy.exists())
+        onView(withText(android.R.string.cancel)).inRoot(isDialog()).perform(click())
+    }
+
+    /** One that was there before, or that came with the update. */
+    @Test
+    fun anOpenCopyIsSaidAfterTheLogin() {
+        val copy = File("${own.file.path}.decrypted").apply { writeText("http://a.example") }
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        wait("The question") { runCatching { onView(withText(R.string.library_open_copy_delete)).inRoot(isDialog()).perform(click()) }.isSuccess }
+        wait("The end of the copy") { !copy.exists() }
+        libraryIsShown()
+    }
+
+    private fun press(text: Int) = wait(context.getString(text)) {
+        runCatching { onView(withText(text)).inRoot(isDialog()).perform(click()) }.isSuccess
+    }
+
+    private fun staysUnasked(text: Int) {
+        val end = System.currentTimeMillis() + 4_000
+        while (System.currentTimeMillis() < end) {
+            assertFalse(context.getString(text), runCatching { onView(withText(text)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess)
+            Thread.sleep(200)
+        }
+    }
+
+    /** It can be the only copy of those stations, so nobody may offer to delete it as if it was only old. */
+    @Test
+    fun aCopyThatCouldNotBeAddedIsNotOfferedForDeletion() {
+        val copy = File("${own.file.path}.decrypted")
+        own.makeOld(10, listOf("Only here"), copy)
+        fun database() = RadioDatabase.getDatabase(context).openHelper.writableDatabase
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        wait("The question") { runCatching { onView(withText(R.string.library_open_copy_title)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+        // As if the storage was full
+        database().execSQL("CREATE TRIGGER full BEFORE INSERT ON radio_stations BEGIN SELECT RAISE(ABORT, 'full'); END")
+        press(R.string.library_found_add)
+        wait("What went wrong") { runCatching { onView(withText(R.string.library_found_failed)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+        press(android.R.string.ok)
+        staysUnasked(R.string.library_open_copy_delete)
+        assertTrue(copy.exists())
+        database().execSQL("DROP TRIGGER full")
+
+        // The next login asks again
+        leave()
+        open()
+        logIn()
+        press(R.string.library_found_add)
+        wait("The end of the copy") { !copy.exists() }
+        assertTrue("Only here" in own.names())
+        staysUnasked(R.string.library_found_failed)
+    }
+
+    /** Not in the same process, whether at once or after another login. */
+    @Test
+    fun aCopyThatWasPutOffIsNotOfferedForDeletion() {
+        val copy = File("${own.file.path}.decrypted")
+        own.makeOld(10, listOf("Only here"), copy)
+        open(MainActivity.TAB_LIBRARY)
+        try {
+            logIn()
+            press(R.string.library_found_later)
+            staysUnasked(R.string.library_open_copy_delete)
+            leave()
+            open()
+            logIn()
+            staysUnasked(R.string.library_open_copy_delete)
+            assertTrue(copy.exists())
+        } finally {
+            // A new process would ask again
+            val notices = Class.forName("com.opensource.i2pradio.ui.LibraryNotices")
+            notices.getDeclaredField("isAsked").apply { isAccessible = true }.setBoolean(null, false)
+        }
+    }
+
     /** Why export and import must not take every CancellationException for their own end. */
     @Test
     fun aClosedLibraryLooksLikeACancellation() = runBlocking {
-        RadioDatabase.setSessionPassword(PASSWORD.toCharArray())
+        own.logIn(PASSWORD)
         val library = RadioRepository(context)
         assertTrue(library.getStationsByCustomOrderSync().size >= NAMES.size)
-        RadioDatabase.clearSessionPassword()
-        RadioDatabase.closeDatabase()
+        LibraryLock.lock(context)
         val error = runCatching { library.getStationsByCustomOrderSync() }.exceptionOrNull()
         assertTrue("$error", error is CancellationException)
         // This coroutine was not cancelled.
@@ -525,6 +772,7 @@ class EncryptedLibraryTest {
 
     private companion object {
         const val PASSWORD = "nur ein Test"
+        const val NEXT = "noch ein Test"
         const val GENRE = "Encrypted test"
         val NAMES = listOf("A one", "B two", "C three")
     }

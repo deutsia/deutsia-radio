@@ -7,7 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
 import com.opensource.i2pradio.ui.PreferencesHelper
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 
 /** Whether the names of stations and songs must not be read on the locked phone. */
 object LockScreenNames {
@@ -15,8 +15,7 @@ object LockScreenNames {
      * Always with an encrypted library: its names are only for those who can open it. Also when that
      * cannot be found out. Reads a file, so not on the main thread.
      */
-    fun areHidden(context: Context): Boolean = PreferencesHelper.hidesNamesOnLockScreen(context) ||
-        runCatching { DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context) }.getOrDefault(true)
+    fun areHidden(context: Context): Boolean = PreferencesHelper.hidesNamesOnLockScreen(context) || LibraryLock.isEncrypted(context)
 }
 
 /**

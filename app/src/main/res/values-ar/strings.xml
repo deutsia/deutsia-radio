@@ -202,16 +202,10 @@
     <string name="settings_change_password">تغيير كلمة المرور</string>
     <string name="settings_database_encryption">تشفير قاعدة البيانات</string>
     <string name="settings_database_encryption_description">تشفير قاعدة البيانات بالكامل باستخدام SQLCipher بكلمة مرور التطبيق الخاصة بك (يتطلب إعادة التشغيل)</string>
-    <string name="settings_database_encryption_warning">تحذير: هذه ميزة تجريبية. تأكد من وجود نسخة احتياطية قبل التمكين!</string>
-    <string name="settings_database_encryption_enable_title">تمكين تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_enable_message">سيؤدي هذا إلى تشفير قاعدة بيانات الراديو بالكامل باستخدام كلمة مرور التطبيق. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.\n\nتحذير: هذا تجريبي. تأكد من وجود نسخة احتياطية!</string>
-    <string name="settings_database_encryption_disable_title">تعطيل تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_disable_message">سيؤدي هذا إلى فك تشفير قاعدة البيانات وإزالة التشفير. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.</string>
     <string name="settings_database_encryption_enabled">تم تمكين تشفير قاعدة البيانات</string>
     <string name="settings_database_encryption_disabled">تم تعطيل تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_error">فشل تغيير إعداد التشفير</string>
     <string name="settings_database_encryption_password_required_title">كلمة مرور التطبيق مطلوبة</string>
-    <string name="settings_database_encryption_password_required_message">يستخدم تشفير قاعدة البيانات كلمة مرور التطبيق لإنشاء مفتاح التشفير. يرجى تعيين كلمة مرور للتطبيق أولاً عن طريق تمكين \"قفل التطبيق\" أعلاه.\n\nبمجرد التعيين، يمكنك تمكين تشفير قاعدة البيانات باستخدام نفس كلمة المرور - لا حاجة لكلمة مرور منفصلة.</string>
+    <string name="settings_database_encryption_password_required_message">تحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. عيّن أولاً كلمة مرور للتطبيق من 8 أحرف على الأقل عن طريق تمكين \"قفل التطبيق\" أعلاه.</string>
 
     
     <string name="auth_dialog_title">تعيين كلمة مرور التطبيق</string>
@@ -231,7 +225,7 @@
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
     <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
     <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nسيتم استخدام كلمة مرور التطبيق لاشتقاق مفتاح التشفير. لا حاجة لكلمة مرور منفصلة.</string>
+    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nتحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. لا حاجة لكلمة مرور منفصلة.</string>
     <string name="auth_password_for_decryption">أدخل كلمة مرور التطبيق للتحقق وفك تشفير قاعدة البيانات قبل تعطيل التشفير.</string>
     <string name="auth_encrypting_database">جارٍ تشفير قاعدة البيانات بكلمة مرور التطبيق…</string>
     <string name="auth_decrypting_database">جارٍ فك تشفير قاعدة البيانات…</string>

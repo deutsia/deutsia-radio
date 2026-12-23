@@ -202,16 +202,10 @@
     <string name="settings_change_password">Змінити пароль</string>
     <string name="settings_database_encryption">Шифрування бази даних</string>
     <string name="settings_database_encryption_description">Зашифрувати всю базу даних за допомогою SQLCipher, використовуючи ваш пароль додатка (потрібен перезапуск)</string>
-    <string name="settings_database_encryption_warning">Попередження: Це експериментальна функція. Переконайтеся, що у вас є резервна копія перед увімкненням!</string>
-    <string name="settings_database_encryption_enable_title">Увімкнути шифрування бази даних?</string>
-    <string name="settings_database_encryption_enable_message">Це зашифрує всю вашу базу даних радіо, використовуючи ваш пароль додатка. Додаток перезапуститься для застосування змін.\n\nПОПЕРЕДЖЕННЯ: Це експериментально. Переконайтеся, що у вас є резервна копія!</string>
-    <string name="settings_database_encryption_disable_title">Вимкнути шифрування бази даних?</string>
-    <string name="settings_database_encryption_disable_message">Це розшифрує вашу базу даних і видалить шифрування. Додаток перезапуститься для застосування змін.</string>
     <string name="settings_database_encryption_enabled">Шифрування бази даних увімкнено</string>
     <string name="settings_database_encryption_disabled">Шифрування бази даних вимкнено</string>
-    <string name="settings_database_encryption_error">Не вдалося змінити налаштування шифрування</string>
     <string name="settings_database_encryption_password_required_title">Потрібен пароль додатка</string>
-    <string name="settings_database_encryption_password_required_message">Шифрування бази даних використовує ваш пароль додатка для генерації ключа шифрування. Спочатку встановіть пароль додатка, увімкнувши \"Блокування додатка\" вище.\n\nПісля встановлення ви зможете увімкнути шифрування бази даних, використовуючи той самий пароль - окремий пароль не потрібен.</string>
+    <string name="settings_database_encryption_password_required_message">Бібліотека отримує випадковий ключ. Його відкриває лише ваш пароль додатка і лише на цьому телефоні. Спочатку встановіть пароль додатка щонайменше з 8 символів, увімкнувши \"Блокування додатка\" вище.</string>
 
     
     <string name="auth_dialog_title">Встановити пароль додатка</string>
@@ -231,7 +225,7 @@
     <string name="auth_password_changed">Пароль успішно змінено</string>
     <string name="auth_enter_password_to_encrypt">Підтвердьте ваш пароль додатка</string>
     <string name="auth_enter_password_to_decrypt">Підтвердьте ваш пароль додатка</string>
-    <string name="auth_password_for_encryption">Введіть ваш існуючий пароль додатка для увімкнення шифрування бази даних.\n\nВаш пароль додатка буде використано для отримання ключа шифрування. Окремий пароль не потрібен.</string>
+    <string name="auth_password_for_encryption">Введіть ваш існуючий пароль додатка для увімкнення шифрування бази даних.\n\nБібліотека отримує випадковий ключ. Його відкриває лише ваш пароль додатка і лише на цьому телефоні. Окремий пароль не потрібен.</string>
     <string name="auth_password_for_decryption">Введіть ваш пароль додатка для підтвердження та розшифрування бази даних перед вимкненням шифрування.</string>
     <string name="auth_encrypting_database">Шифрування бази даних вашим паролем додатка…</string>
     <string name="auth_decrypting_database">Розшифрування бази даних…</string>

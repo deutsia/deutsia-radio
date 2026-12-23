@@ -31,6 +31,7 @@ import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.LibraryView
+import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
@@ -41,6 +42,9 @@ import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.Way
+import com.opensource.i2pradio.utils.withoutRoomForSettings
+import com.opensource.i2pradio.utils.withoutStoredPasswords
+import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -49,7 +53,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
 
 /** The library in the real app, with stations of its own beside whatever is there. */
 class LibraryTest : RealAppTest() {
@@ -351,6 +354,24 @@ class LibraryTest : RealAppTest() {
         assertEquals(listOf("Garlic", "http://garlic.i2p/live", "NONE", 4), saved.run { listOf(name, streamUrl, proxyType, displayOrder) })
         assertEquals(Way.I2P, states.route.value.wayOf(saved))
         assertNull(screenValue { ViewModelProvider(it)[EditorModel::class.java].form })
+    }
+
+    /** With full storage for the settings, or a Keystore that does not answer. */
+    @Test
+    fun aPasswordThatCannotBeStoredDoesNotLoseTheStation() = withoutStoredPasswords(context) {
+        screen.onActivity { it.addStation() }
+        see(R.string.edit_add_title)
+        val editor = editor()
+        main {
+            editor.change(StationForm(name = "Behind a proxy", address = "http://radio.invalid/b", genre = GENRE, chosen = ProxyType.CUSTOM, host = "127.0.0.1", port = "9", password = "secret"))
+        }
+        rule.waitForIdle()
+        withoutRoomForSettings(context) {
+            save()
+            wait("The station") { mine().any { it.name == "Behind a proxy" } }
+        }
+        val saved = mine().single { it.name == "Behind a proxy" }
+        assertEquals(listOf("CUSTOM", "127.0.0.1", 9, ""), saved.run { listOf(proxyType, proxyHost, proxyPort, proxyPassword) })
     }
 
     private fun editor() = screenValue { ViewModelProvider(it)[EditorModel::class.java] }

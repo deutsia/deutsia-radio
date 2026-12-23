@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">आपके स्टेशन नहीं खुल रहे हैं</string>
+    <string name="library_trouble_key_store">फ़ोन का कुंजी भंडार जवाब नहीं दे रहा है। फ़ोन को फिर से चालू करें और दोबारा कोशिश करें।</string>
+    <string name="library_trouble_mismatch">एन्क्रिप्शन की सेटिंग और आपके स्टेशनों की फ़ाइल आपस में मेल नहीं खाती हैं। कुछ भी बदला या हटाया नहीं गया है।</string>
+    <string name="library_trouble_damaged">आपके स्टेशनों की फ़ाइल ख़राब हो गई है। उसे हटाया नहीं गया है।</string>
+    <string name="library_trouble_too_new">पहले ऐप का नया संस्करण इस्तेमाल हुआ था। आपके स्टेशन अब भी मौजूद हैं। नया संस्करण फिर से इंस्टॉल करें।</string>
+    <string name="library_trouble_other">कुछ गड़बड़ हो गई। शायद स्टोरेज भर गया है। कुछ भी हटाया नहीं गया है। थोड़ी जगह खाली करें और दोबारा कोशिश करें।</string>
+    <string name="proxy_password_unreadable">सहेजा गया पासवर्ड अभी पढ़ा नहीं जा सकता। जब तक आप नया पासवर्ड नहीं डालते, वह वैसा ही रहेगा।</string>
+    <string name="library_trouble_lock_lost">ऐप लॉक का डेटा मौजूद नहीं है या खराब है। आपके स्टेशन हटाए नहीं गए।</string>
+    <string name="lock_earlier_password">यह ऐप का पासवर्ड है, लेकिन इससे आपकी लाइब्रेरी नहीं खुलती। इससे पहले वाला पासवर्ड दर्ज करें। अगर उससे भी न खुले, तो ऐप के किसी पुराने संस्करण ने कुंजी खो दी है और अब लाइब्रेरी को कोई नहीं खोल सकता।</string>
+    <string name="lock_no_memory">पर्याप्त खाली मेमोरी नहीं है। दूसरे ऐप बंद करें और फिर कोशिश करें।</string>
+    <string name="auth_error_password_too_short_encrypted">एन्क्रिप्शन के साथ नया पासवर्ड कम से कम 8 वर्ण का होना चाहिए</string>
+    <string name="library_new">नई लाइब्रेरी शुरू करें</string>
+    <string name="library_new_title">नई लाइब्रेरी शुरू करें?</string>
+    <string name="library_new_message">आप बिना स्टेशनों के शुरू करेंगे। पुरानी लाइब्रेरी हटाई नहीं जाती। वह ऐप के एक फ़ोल्डर में रहती है, लेकिन अभी ऐप उसे खोल नहीं सकता।</string>
+    <string name="library_new_password">नई लाइब्रेरी भी एन्क्रिप्ट होगी। उसके लिए पासवर्ड चुनें।</string>
+    <string name="library_new_done">नई लाइब्रेरी शुरू हो गई। पुरानी रखी गई है।</string>
+    <string name="lock_remove">ऐप लॉक हटाएँ</string>
+    <string name="lock_remove_title">ऐप लॉक हटाएँ?</string>
+    <string name="lock_remove_message">इसके बाद ऐप बिना पासवर्ड के खुलेगा। आपके स्टेशन बने रहेंगे। आप सेटिंग में नया पासवर्ड रख सकते हैं।</string>
+    <string name="library_plain_title">आपकी लाइब्रेरी अब एन्क्रिप्टेड नहीं है</string>
+    <string name="library_plain_message">आपके स्टेशनों की फ़ाइल एन्क्रिप्टेड होनी चाहिए, लेकिन नहीं है। क्या आप उसे अपने पासवर्ड से फिर एन्क्रिप्ट करना चाहते हैं?</string>
+    <string name="library_plain_encrypt">फिर एन्क्रिप्ट करें</string>
+    <string name="library_plain_keep">बिना एन्क्रिप्शन रखें</string>
+    <string name="library_gone">आपके स्टेशनों की फ़ाइल मौजूद नहीं थी। नई एन्क्रिप्टेड लाइब्रेरी बनाई गई।</string>
+    <string name="library_gone_copy">आपके स्टेशनों की फ़ाइल मौजूद नहीं थी। नई एन्क्रिप्टेड लाइब्रेरी बनाई गई। पासवर्ड बदलने के अधूरे काम की एक कॉपी है, लेकिन उसे कोई नहीं खोल सकता। उसे रखा गया है।</string>
+    <string name="library_found_add">जोड़ें</string>
+    <string name="library_found_delete">हटाएँ</string>
+    <string name="library_found_later">बाद में</string>
+    <plurals name="library_found">
+        <item quantity="one">अधूरे बदलाव से %1$s स्टेशन मिला, जो आपकी लाइब्रेरी में नहीं है।</item>
+        <item quantity="other">अधूरे बदलाव से %1$s स्टेशन मिले, जो आपकी लाइब्रेरी में नहीं हैं।</item>
+    </plurals>
+    <string name="library_new_lock_removed">ऐप लॉक हट जाएगा। आप उसे सेटिंग में फिर से लगा सकते हैं।</string>
+    <string name="encrypt_new_password">आपका पासवर्ड एन्क्रिप्टेड लाइब्रेरी के लिए बहुत छोटा है। कम से कम 8 वर्णों का नया पासवर्ड चुनें। यही ऐप का पासवर्ड भी बन जाएगा।</string>
+    <string name="library_found_settings">कॉपी में ऐसे स्टेशन हैं जो आपके पास पहले से हैं, लेकिन ऐसे प्रॉक्सी, लॉगिन या पसंद के साथ जो आपकी लाइब्रेरी में नहीं है। उन्हें जोड़ने पर ऐसा स्टेशन दो बार दिख सकता है।</string>
+    <string name="library_found_failed">स्टेशन जोड़े नहीं जा सके। कॉपी रखी गई है और अगली बार आपसे फिर पूछा जाएगा।</string>
+    <string name="library_open_copy_title">एक पुरानी कॉपी एन्क्रिप्टेड नहीं है</string>
+    <string name="library_open_copy_message">इस फ़ोन पर आपकी लाइब्रेरी की एक पुरानी कॉपी अब भी है जो एन्क्रिप्टेड नहीं है। वह नई लाइब्रेरी शुरू करने पर या कोई बदलाव बीच में रुकने पर रखी गई थी। एन्क्रिप्शन उस पर लागू नहीं होता: जो भी ऐप की फ़ाइलों तक पहुँचे, वह उसके स्टेशन पढ़ सकता है। उसमें ऐसे स्टेशन हो सकते हैं जो आपकी लाइब्रेरी में नहीं हैं। कॉपी हटाने पर वह हमेशा के लिए चली जाएगी।</string>
+    <string name="library_open_copy_delete">कॉपी हटाएँ</string>
+    <string name="library_open_copy_keep">कॉपी रखें</string>
+    <string name="encrypt_schedules_note">शेड्यूल की गई रिकॉर्डिंग को आपके पासवर्ड के बिना शुरू होना होता है। इसलिए हर शेड्यूल किए गए स्टेशन का नाम, पता और प्रॉक्सी सेटिंग (लॉगिन सहित) और रिकॉर्डिंग के समय लाइब्रेरी के बाहर भी सहेजे जाते हैं, इस डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+</resources>

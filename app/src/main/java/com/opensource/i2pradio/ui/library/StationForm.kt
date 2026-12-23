@@ -130,7 +130,8 @@ data class StationForm(
     override fun toString() = "StationForm($id)"
 
     companion object {
-        fun of(station: RadioStation, password: String): StationForm {
+        /** [password] is null if it can't be read now. It then stays as it is. */
+        fun of(station: RadioStation, password: String?): StationForm {
             val type = station.getProxyTypeEnum().takeIf { it != ProxyType.NONE }
             val form = StationForm(
                 id = station.id, name = station.name, address = station.streamUrl, genre = station.genre.takeIf { it != OTHER }.orEmpty(),

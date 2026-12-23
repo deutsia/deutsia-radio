@@ -28,6 +28,13 @@ All notable changes to deutsia radio will be documented in this file.
 - **Notification**: It says the same as the player: song, artist, station and route, or what is wrong. It has a heart, stops a recording, and can start Tor when a station needs it. The button stops instead of pausing. Since Android 13 the system draws its own pause sign there, which also stops
 - **Tor notification**: It says in your language how the app stands with Tor. Stopping there also keeps Tor from starting with the app. Under a Force Tor mode it says that playback stops too
 - **Short messages**: Switching them off now only hides confirmations. Errors, such as a failed export, recording or password change, are always shown
+- **Faster login with an encrypted library**: The app no longer stretches your password three times. Your old password still works. The first login after the update takes about as long as before, all later ones are much faster
+- **Safer encryption**: A library that you encrypt from now on has a random key of its own. One from an older version keeps its key until you change the password, which gives it a random one. Every guess at the password needs this phone and a lot of memory, so a copy of the files alone is worth much less. A new password also gives the library a new key, so whatever opened the old one opens nothing any more. A new password for an encrypted library needs at least 8 characters. If yours is shorter when you turn encryption on, the app asks for a new one
+- **Export your stations before you update**: Going back to an older version is not supported. An older version may refuse your password, and it can delete a library that the new one has changed
+- **When the library can't be opened**: You can start a new one, and the old one is kept. If only the data of the app lock is lost, you can remove the lock with the screen lock of your phone
+- **Leaving during the login**: The library stays locked, and the password is no longer in the field
+- **Old copies without encryption**: If an older copy of your library on the phone is not encrypted, the app says so when you turn encryption on or log in, and offers to delete it
+- **Password questions in Settings are private**: No screenshot or picture in the list of recent apps shows them, and the fields are empty when you come back to the app
 
 ### Added
 - **Names off the lock screen**: Settings > Privacy and lock can hide stations and songs while the phone is locked, also from displays in cars and on headsets. With an encrypted library this is always on. The notification then shows the radio instead of the logo
@@ -35,6 +42,15 @@ All notable changes to deutsia radio will be documented in this file.
 - **Song pictures**: Settings > Privacy and lock has a switch for pictures that a station sends with a song. It is off at first, because the station then sees that you listen and when. The picture takes the route of the station
 
 ### Fixed
+- **Your library is never deleted by itself**: A damaged file, an older app or a problem with the key store of the phone could end in an empty library. The file now stays as it is, and the app says why it can't be opened and lets you try again. With an encrypted library, a problem of the key store no longer looks like a wrong password, and the key that everything depends on is never replaced
+- **Stations from an interrupted change**: Older versions could leave a copy of your library behind and go on with an empty one. The app now finds it and offers to add the missing stations, also those that have a proxy, a login or a like only in the copy. If that fails, it says so and keeps the copy
+- **Password that did not fit the library**: Older versions could store a new password without encrypting the library with it. The app now says that the earlier password is needed. Older versions could also lose the key for good while changing the password, because they ended before it was saved. Nobody can open such a library, but you can start a new one
+- **Backups**: Nothing of the app is copied to a cloud or another phone, also not by a transfer from phone to phone on Android 12 and later
+- **Changing the encryption**: If it is interrupted, or the settings of the encryption can't be read or written, the library stays as it was. An unfinished copy can no longer take its place
+- **Passwords of proxies**: They only count as saved when they are on the storage. A saved one that can't be read at the moment is no longer replaced by an empty one
+- **Password questions in Settings**: With large text the field and the buttons were out of reach, so encryption could not be turned on. Now the whole question scrolls. A mistake, also a wrong password, is shown beside the field, and what you typed stays. A refused password used to be only a toast, which "Disable Toast Messages" hid
+- **Last station beside an encrypted library**: The station played last was kept in plain text among the settings, with its address and the user name of its proxy. Now only its number in the library is kept there. If the station is not in your library, the app does not remember it after it was ended
+- **Language of the login screen**: It follows the language chosen in the app
 - **Crash on Android 7-11**: Playing a station that is not a favorite no longer crashes the app #496 #498
 - **Equalizer**: The saved curve is applied again after a station change, reconnect or app restart #484
 - **Equalizer rotation crash**: Rotating the screen with the equalizer open closes it instead of crashing

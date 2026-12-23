@@ -30,6 +30,7 @@ import com.google.common.util.concurrent.ListenableFuture
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDao
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.StationRoute
@@ -47,7 +48,6 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
-import com.opensource.i2pradio.data.RadioDao
 import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.ui.LocaleHelper
 import kotlinx.coroutines.CoroutineScope
@@ -488,11 +488,11 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         buildBrowsableFolder(NODE_ALL, words(R.string.auto_node_all_stations))
     )
 
-    /** Null while an encrypted library is locked. The car then sees empty lists. */
+    /** Null while it is locked or can't be opened. The car then sees empty lists. */
     private fun libraryOrNull(): RadioDao? = try {
         RadioDatabase.getDatabase(this).radioDao()
     } catch (e: IllegalStateException) {
-        android.util.Log.w("DeutsiaMediaLibrary", "The library is not open")
+        android.util.Log.w("DeutsiaMediaLibrary", "The library is not open: ${e.message}")
         null
     }
 

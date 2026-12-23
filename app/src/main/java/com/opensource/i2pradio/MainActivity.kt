@@ -71,6 +71,7 @@ import com.opensource.i2pradio.recording.ScheduleNeed
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.LibraryNotices
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
@@ -122,7 +123,7 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.ui.theme.colorSystemBars
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
-import com.opensource.i2pradio.utils.BiometricAuthManager
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -283,12 +284,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 // shows it again after a fresh launch, even if the service
                 // isn't currently playing. The mini player surfaces a play
                 // button in that state so the user can resume.
-                if (viewModel.getCurrentStation() == null) {
-                    val savedStation = PreferencesHelper.getCurrentStation(this@MainActivity)
-                    if (savedStation != null) {
-                        viewModel.setCurrentStation(savedStation)
-                    }
-                }
+                viewModel.restoreStation()
                 viewModel.syncWithService(service.getActiveStationId(), service.getRunningRecording())
             }
         }
@@ -638,6 +634,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         showTab(to, section)
     }
 
+    private val notices by lazy { LibraryNotices(this) }
+
+    /** Once the user is in and the library is open, whichever comes last. */
+    private fun showNotices() {
+        if (isAuthenticated && repositoriesInitialized) notices.show()
+    }
+
     /**
      * Initialize repositories and load preset stations
      * This is called either immediately in onCreate() if no encryption,
@@ -645,7 +648,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
      *
      * When database encryption is enabled, repository initialization involves:
      * - SQLCipher native library loading
-     * - Encrypted database opening with key derivation
+     * - Opening the encrypted database and bringing it to the version of this app
      * These operations are CPU-intensive and must run off the main thread to avoid ANR.
      */
     private fun initializeRepositories() {
@@ -653,11 +656,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
             return  // Already initialized
         }
 
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         if (isDbEncryptionEnabled) {
             opening = true
-            // With database encryption, initialization is slow (SQLCipher + key derivation)
+            // With database encryption, initialization can be slow
             // Run on IO thread to avoid ANR
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
@@ -672,18 +675,26 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 repository.initializePresetStations(this@MainActivity)
                 withContext(Dispatchers.Main) {
                     showPlaces()
+                    viewModel.restoreStation()
                     // The player may have asked while the library was locked.
                     host.libraryChanged()
+                    showNotices()
                 }
             }
         } else {
             // Without encryption, initialization is fast enough for main thread
+            if (!RadioDatabase.opens(this)) return
             repository = RadioRepository(this)
             repositoriesInitialized = true
+            // It could not be opened when this screen was created
+            if (::viewPager.isInitialized && viewPager.adapter == null) showPlaces()
 
             lifecycleScope.launch(Dispatchers.IO) {
                 repository.initializePresetStations(this@MainActivity)
-                withContext(Dispatchers.Main) { host.libraryChanged() }
+                withContext(Dispatchers.Main) {
+                    host.libraryChanged()
+                    showNotices()
+                }
             }
         }
     }
@@ -701,7 +712,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // The places need the library. Restoring them now would open it before the user has logged in,
         // e.g. after a rotation. They are created anew once this screen is shown after the login.
         // setupShell() still takes the chosen place, the player and the sheets from the saved state.
-        isLibraryLocked = RadioDatabase.isLocked(this)
+        // If it can't be opened, this screen stays as before a login too, and that one says why.
+        isLibraryLocked = RadioDatabase.isLocked(this) || !RadioDatabase.opens(this)
         super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         applyLook()
         setContentView(R.layout.activity_main)
@@ -711,11 +723,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         viewModel.staysUnlocked = false
 
         // Check if database encryption is enabled
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         // If database encryption is NOT enabled, initialize repositories immediately
         // If it IS enabled, we'll initialize after authentication in onResume()
-        if (!isDbEncryptionEnabled || isAuthenticated) {
+        if (!isLibraryLocked && (!isDbEncryptionEnabled || isAuthenticated)) {
             initializeRepositories()
         }
 
@@ -1039,8 +1051,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // Check if authentication is required
         val isAppLockEnabled = PreferencesHelper.isAppLockEnabled(this)
         val requireAuthOnLaunch = PreferencesHelper.isRequireAuthOnLaunch(this)
-        val hasPassword = BiometricAuthManager.hasPassword(this)
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        val hasPassword = LibraryLock.hasPassword(this)
+        val isDbEncryptionEnabled = LibraryLock.isEncrypted(this)
 
         // Show authentication if:
         // 1. Password is set AND
@@ -1048,9 +1060,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         //    a) App lock is enabled AND require auth on launch is enabled AND not authenticated, OR
         //    b) Database encryption is enabled AND not authenticated
         // Note: Database encryption ALWAYS requires authentication on launch
-        val shouldAuthenticate = hasPassword &&
-            ((isAppLockEnabled && requireAuthOnLaunch && !isAuthenticated) ||
-             (isDbEncryptionEnabled && !isAuthenticated))
+        // A library that can't be opened is explained there too
+        val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated &&
+            (isDbEncryptionEnabled || hasPassword && isAppLockEnabled && requireAuthOnLaunch)
 
         if (shouldAuthenticate) {
             // The screen may have been turned before the login of its predecessor came up. One is enough.
@@ -1062,6 +1074,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
             isAuthenticated = true
             // Initialize repositories if not already done (for non-encrypted case)
             initializeRepositories()
+            showNotices()
         }
 
         schedules.resumed()
@@ -1086,12 +1099,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // Reset authentication state when app goes to background
         isAuthenticated = false
 
-        // Clear session password for database encryption
-        com.opensource.i2pradio.data.RadioDatabase.clearSessionPassword()
-
-        // Close database to ensure it's re-opened with fresh authentication next time
-        if (com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)) {
-            com.opensource.i2pradio.data.RadioDatabase.closeDatabase()
+        notices.dismiss()
+        // An encrypted library is closed, and only the password opens it again
+        LibraryLock.lock(this)
+        if (LibraryLock.isEncrypted(this)) {
             // Reset repositories flag so they get re-initialized after authentication on resume
             repositoriesInitialized = false
         }
@@ -1100,12 +1111,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         // A login that ends in another way, such as by a link to this screen, has not let anybody in.
-        if (requestCode == REQUEST_CODE_AUTHENTICATION && resultCode == RESULT_OK) {
+        // And one that was locked again since asks again.
+        if (requestCode == REQUEST_CODE_AUTHENTICATION && resultCode == RESULT_OK && !RadioDatabase.isLocked(this)) {
             isAuthenticated = true
 
             // Initialize repositories now that user is authenticated
             // This is especially important for database encryption case
             initializeRepositories()
+            showNotices()
         }
         if (requestCode == REQUEST_CODE_EXPORT) {
             exportTo = data?.data?.takeIf { resultCode == RESULT_OK }

@@ -11,7 +11,8 @@ import javax.crypto.spec.PBEKeySpec
 import javax.crypto.spec.SecretKeySpec
 
 /**
- * Secure password hashing utility using PBKDF2 with SHA-256.
+ * Password hashing with PBKDF2 and SHA-256, as all versions up to 1.8.1 did it. Only needed to
+ * open what they have left, see [LegacyLock]. New passwords are kept by [PasswordSlots].
  *
  * This implementation follows OWASP 2023 recommendations:
  * - PBKDF2-HMAC-SHA256 with 600,000 iterations
@@ -25,10 +26,7 @@ object PasswordHashUtil {
     private const val SALT_LENGTH = 32 // 256 bits
     private const val HASH_LENGTH = 32 // 256 bits
 
-    /**
-     * Generate a cryptographically secure random salt
-     * Used for both password hashing and database encryption
-     */
+    /** As random as such a salt was. [LegacyLock.fence] puts it in the place of the real one. */
     fun generateSalt(): ByteArray {
         val salt = ByteArray(SALT_LENGTH)
         SecureRandom().nextBytes(salt)
@@ -43,6 +41,7 @@ object PasswordHashUtil {
      * @return The derived hash
      */
     private fun hashPassword(password: CharArray, salt: ByteArray): ByteArray {
+        StretchCount.password.incrementAndGet()
         val factory = try {
             SecretKeyFactory.getInstance(PBKDF2_ALGORITHM)
         } catch (e: NoSuchAlgorithmException) {
@@ -87,62 +86,42 @@ object PasswordHashUtil {
         }
     }
 
-    /**
-     * Hash a password and return the result with salt for storage
-     *
-     * @param password The password to hash
-     * @return Base64-encoded string in format: salt$hash
-     */
-    fun hashPassword(password: String): String {
-        val passwordChars = password.toCharArray()
-        return try {
-            val salt = generateSalt()
-            val hash = hashPassword(passwordChars, salt)
-
-            // Format: salt$hash (both Base64-encoded)
-            val saltB64 = Base64.encodeToString(salt, Base64.NO_WRAP)
-            val hashB64 = Base64.encodeToString(hash, Base64.NO_WRAP)
-
-            // Wipe sensitive data
-            hash.fill(0)
-
-            "$saltB64\$$hashB64"
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
+    /** The first 32 bytes of PBKDF2 with SHA-512, which is what SQLCipher makes of a password. */
+    internal fun pbkdf2HmacSha512(password: ByteArray, salt: ByteArray, iterations: Int): ByteArray {
+        val mac = Mac.getInstance("HmacSHA512")
+        mac.init(SecretKeySpec(password, "HmacSHA512"))
+        mac.update(salt)
+        val block = mac.doFinal(byteArrayOf(0, 0, 0, 1))
+        val result = block.copyOf(HASH_LENGTH)
+        repeat(iterations - 1) {
+            mac.update(block)
+            mac.doFinal(block, 0)
+            for (i in result.indices) result[i] = (result[i].toInt() xor block[i].toInt()).toByte()
         }
+        block.fill(0)
+        return result
     }
 
     /**
-     * Derive a cryptographic key from a password and salt
-     * This is used for database encryption key derivation
+     * What versions up to 1.8.1 gave to SQLCipher as the password of the library.
      *
-     * @param password The password to derive from
-     * @param salt The salt (must be 32 bytes)
-     * @return 32-byte derived key suitable for AES-256 encryption
+     * @param password whoever calls this clears it
+     * @param salt 32 bytes
+     * @return 32 bytes
      */
-    fun deriveKey(password: String, salt: ByteArray): ByteArray {
+    fun deriveKey(password: CharArray, salt: ByteArray): ByteArray {
         require(salt.size == SALT_LENGTH) { "Salt must be $SALT_LENGTH bytes" }
-
-        val passwordChars = password.toCharArray()
-        return try {
-            hashPassword(passwordChars, salt)
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
-        }
+        return hashPassword(password, salt)
     }
 
     /**
      * Verify a password against a stored hash using constant-time comparison
      *
-     * @param password The password to verify
+     * @param password The password to verify. Whoever calls this clears it.
      * @param storedHash The stored hash in format: salt$hash
      * @return True if password matches, false otherwise
      */
-    fun verifyPassword(password: String, storedHash: String): Boolean {
-        val passwordChars = password.toCharArray()
-
+    fun verifyPassword(password: CharArray, storedHash: String): Boolean {
         return try {
             // Parse stored hash
             val parts = storedHash.split("$")
@@ -154,7 +133,7 @@ object PasswordHashUtil {
             val expectedHash = Base64.decode(parts[1], Base64.NO_WRAP)
 
             // Hash the provided password with the same salt
-            val actualHash = hashPassword(passwordChars, salt)
+            val actualHash = hashPassword(password, salt)
 
             // Constant-time comparison to prevent timing attacks
             val result = MessageDigest.isEqual(expectedHash, actualHash)
@@ -166,9 +145,6 @@ object PasswordHashUtil {
         } catch (e: Exception) {
             android.util.Log.e("PasswordHashUtil", "Error verifying password", e)
             false
-        } finally {
-            // Clear password from memory
-            passwordChars.fill('\u0000')
         }
     }
 }

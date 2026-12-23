@@ -28,7 +28,7 @@ The App stores the following data **locally on your device only**:
 
 This local data is:
 - Never transmitted to us or any third party
-- Optionally encrypted using SQLCipher (if you enable database encryption)
+- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings, pictures of stations and recorded audio files are not encrypted. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it
 - Protected by app lock (biometric/PIN) if enabled
 - Completely under your control and can be deleted at any time
 
@@ -70,7 +70,7 @@ The App requests the following Android permissions:
 
 ## Data Security
 
-- **Local Encryption**: Optional SQLCipher database encryption protects your local data at rest
+- **Local Encryption**: Optional SQLCipher database encryption protects your stations and listening history at rest. What it does not cover is listed above under the local data
 - **Credential Protection**: Proxy passwords are encrypted using AES-256-GCM via Android Jetpack Security
 - **App Lock**: Optional biometric or PIN protection prevents unauthorized access
 - **No Cloud Sync**: Your data never leaves your device

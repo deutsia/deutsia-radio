@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">İstasyonların açılamıyor</string>
+    <string name="library_trouble_key_store">Telefonun anahtar deposu yanıt vermiyor. Telefonu yeniden başlatıp tekrar dene.</string>
+    <string name="library_trouble_mismatch">Şifreleme ayarları ile istasyonlarının dosyası birbirine uymuyor. Hiçbir şey değiştirilmedi veya silinmedi.</string>
+    <string name="library_trouble_damaged">İstasyonlarının dosyası hasarlı. Dosya silinmedi.</string>
+    <string name="library_trouble_too_new">Daha önce uygulamanın daha yeni bir sürümü kullanıldı. İstasyonların hâlâ duruyor. Daha yeni sürümü yeniden yükle.</string>
+    <string name="library_trouble_other">Bir şeyler ters gitti. Depolama alanı dolu olabilir. Hiçbir şey silinmedi. Biraz yer aç ve tekrar dene.</string>
+    <string name="proxy_password_unreadable">Kayıtlı şifre şu anda okunamıyor. Yeni bir şifre girmezsen olduğu gibi kalır.</string>
+    <string name="library_trouble_lock_lost">Uygulama kilidinin verileri eksik veya bozuk. İstasyonların silinmedi.</string>
+    <string name="lock_earlier_password">Bu, uygulamanın şifresi, ama kitaplığını açmıyor. Bundan önceki şifreni gir. O da açmazsa uygulamanın eski bir sürümü anahtarı kaybetmiştir ve kitaplığı artık kimse açamaz.</string>
+    <string name="lock_no_memory">Yeterli boş bellek yok. Diğer uygulamaları kapatıp yeniden dene.</string>
+    <string name="auth_error_password_too_short_encrypted">Şifrelemede yeni bir şifre en az 8 karakter olmalıdır</string>
+    <string name="library_new">Yeni kitaplık başlat</string>
+    <string name="library_new_title">Yeni kitaplık başlatılsın mı?</string>
+    <string name="library_new_message">İstasyonsuz başlarsın. Eski kitaplık silinmez. Uygulamanın bir klasöründe saklanır, ancak uygulama şu anda onu açamaz.</string>
+    <string name="library_new_password">Yeni kitaplık da şifrelenir. Onun için bir şifre seç.</string>
+    <string name="library_new_done">Yeni bir kitaplık başlatıldı. Eskisi saklandı.</string>
+    <string name="lock_remove">Uygulama kilidini kaldır</string>
+    <string name="lock_remove_title">Uygulama kilidi kaldırılsın mı?</string>
+    <string name="lock_remove_message">Uygulama bundan sonra şifresiz açılır. İstasyonların kalır. Ayarlardan yeni bir şifre belirleyebilirsin.</string>
+    <string name="library_plain_title">Kitaplığın artık şifreli değil</string>
+    <string name="library_plain_message">İstasyonlarının bulunduğu dosya şifreli olmalıydı, ama değil. Şifrenle yeniden şifrelemek ister misin?</string>
+    <string name="library_plain_encrypt">Yeniden şifrele</string>
+    <string name="library_plain_keep">Şifresiz bırak</string>
+    <string name="library_gone">İstasyonlarının bulunduğu dosya kaybolmuştu. Yeni, şifreli bir kitaplık oluşturuldu.</string>
+    <string name="library_gone_copy">İstasyonlarının bulunduğu dosya kaybolmuştu. Yeni, şifreli bir kitaplık oluşturuldu. Yarıda kalan bir şifre değişikliğinden bir kopya var, ancak kimse onu açamaz. Saklandı.</string>
+    <string name="library_found_add">Ekle</string>
+    <string name="library_found_delete">Sil</string>
+    <string name="library_found_later">Daha sonra</string>
+    <plurals name="library_found">
+        <item quantity="one">Yarıda kalan bir değişiklikten, kitaplığında olmayan %1$s istasyon bulundu.</item>
+        <item quantity="other">Yarıda kalan bir değişiklikten, kitaplığında olmayan %1$s istasyon bulundu.</item>
+    </plurals>
+    <string name="library_new_lock_removed">Uygulama kilidi kaldırılır. Ayarlardan yeniden kurabilirsin.</string>
+    <string name="encrypt_new_password">Şifren, şifrelenmiş bir kitaplık için çok kısa. En az 8 karakterli yeni bir şifre seç. Bu, uygulamanın da şifresi olur.</string>
+    <string name="library_found_settings">Kopyada zaten sende olan istasyonlar var, ama kitaplığında olmayan bir proxy, giriş bilgisi veya beğeniyle. Eklersen böyle bir istasyon iki kez görünebilir.</string>
+    <string name="library_found_failed">İstasyonlar eklenemedi. Kopya saklandı ve bir dahaki sefere yeniden sorulacak.</string>
+    <string name="library_open_copy_title">Eski bir kopya şifrelenmemiş</string>
+    <string name="library_open_copy_message">Bu telefonda kitaplığının şifrelenmemiş eski bir kopyası hâlâ duruyor. Yeni bir kitaplık başlatıldığında ya da bir değişiklik yarıda kaldığında saklandı. Şifreleme onu korumaz: uygulamanın dosyalarına ulaşan herkes içindeki istasyonları okuyabilir. İçinde kitaplığında olmayan istasyonlar bulunabilir. Kopyayı silersen geri getirilemez.</string>
+    <string name="library_open_copy_delete">Kopyayı sil</string>
+    <string name="library_open_copy_keep">Kopyayı sakla</string>
+    <string name="encrypt_schedules_note">Zamanlanmış kayıtların şifren olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adı, adresi ve vekil sunucu ayarları (giriş bilgileriyle birlikte) ile kayıt saatleri, bu cihazın bir anahtarıyla şifrelenerek kitaplığın dışında da saklanır.</string>
+</resources>

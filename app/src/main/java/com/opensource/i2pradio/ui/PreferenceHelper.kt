@@ -10,11 +10,14 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 import java.util.Locale
 
@@ -105,6 +108,11 @@ object PreferencesHelper {
 
     // Currently playing station persistence
     private const val KEY_CURRENT_STATION_JSON = "current_station_json"
+    /** Instead of the above while the library is encrypted. It says nothing without the library. */
+    private const val KEY_CURRENT_STATION_ID = "current_station_id"
+
+    /** The current station while the library is encrypted. */
+    private val hiddenStation = MutableStateFlow<RadioStation?>(null)
 
     fun saveThemeMode(context: Context, mode: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -545,8 +553,13 @@ object PreferencesHelper {
         )
     }
 
-    /** Only stores it, see [setForceFlags]. The password goes to the encrypted preferences. */
-    fun setCustomProxy(context: Context, proxy: ProxySettings) = synchronized(connectionLock) {
+    /**
+     * Only stores it, see [setForceFlags]. The password goes to the encrypted preferences.
+     *
+     * @param keepsPassword leaves the saved one alone, because it could not be read
+     * @return false if the password can't be stored
+     */
+    fun setCustomProxy(context: Context, proxy: ProxySettings, keepsPassword: Boolean = false): Boolean = synchronized(connectionLock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit()
             .putString(KEY_CUSTOM_PROXY_HOST, proxy.host)
@@ -556,8 +569,9 @@ object PreferencesHelper {
             .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(proxy.authType).name)
             .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
             .apply()
-        setCustomProxyPassword(context, proxy.password)
+        val isSaved = keepsPassword || setCustomProxyPassword(context, proxy.password)
         prefs.edit().putInt(KEY_CUSTOM_PROXY_SAVES, prefs.getInt(KEY_CUSTOM_PROXY_SAVES, 0) + 1).apply()
+        isSaved
     }
 
     fun getCustomProxyHost(context: Context): String {
@@ -583,8 +597,13 @@ object PreferencesHelper {
     /**
      * Set custom proxy password (optional, for authenticated proxies)
      * Password is stored encrypted using EncryptedSharedPreferences
+     * @return false if it can't be stored
      */
-    fun setCustomProxyPassword(context: Context, password: String) {
+    fun setCustomProxyPassword(context: Context, password: String): Boolean {
+        // Save password encrypted. First, because the old one may be the only one.
+        val isSaved = PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        if (!isSaved && password.isNotEmpty()) return false
+
         // Migrate old plain-text password if it exists
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -596,12 +615,13 @@ object PreferencesHelper {
                 .remove(KEY_CUSTOM_PROXY_PASSWORD)
                 .apply()
         }
-
-        // Save password encrypted
-        PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        return isSaved
     }
 
-    fun getCustomProxyPassword(context: Context): String {
+    fun getCustomProxyPassword(context: Context): String = getCustomProxyPasswordOrNull(context) ?: ""
+
+    /** Null if it can't be read now. Whoever would store the result must leave the saved one alone then. */
+    fun getCustomProxyPasswordOrNull(context: Context): String? {
         // Check for old plain-text password first
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -613,7 +633,7 @@ object PreferencesHelper {
         }
 
         // Return encrypted password
-        return PasswordEncryptionUtil.getCustomProxyPassword(context)
+        return PasswordEncryptionUtil.getCustomProxyPasswordOrNull(context)
     }
 
     fun getCustomProxyAuthType(context: Context): String {
@@ -1049,15 +1069,23 @@ object PreferencesHelper {
     /**
      * Save the currently playing station to persistent storage.
      * This ensures the UI can restore the station info when MainActivity is recreated.
+     * With an encrypted library only its id is stored, see [getCurrentStationId].
      */
     fun saveCurrentStation(context: Context, station: RadioStation?) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         if (station == null) {
             // Clear the saved station
+            hiddenStation.value = null
             prefs.edit()
                 .remove(KEY_CURRENT_STATION_JSON)
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            return
+        }
+        if (LibraryLock.isEncrypted(context)) {
+            hiddenStation.value = station
+            prefs.edit().hide(station.id).apply()
             return
         }
 
@@ -1099,17 +1127,37 @@ object PreferencesHelper {
 
             prefs.edit()
                 .putString(KEY_CURRENT_STATION_JSON, json.toString())
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            hiddenStation.value = null
         } catch (e: Exception) {
             android.util.Log.e("PreferencesHelper", "Error saving current station", e)
         }
     }
+
+    private fun SharedPreferences.Editor.hide(id: Long) =
+        remove(KEY_CURRENT_STATION_JSON).run { if (id > 0) putLong(KEY_CURRENT_STATION_ID, id) else remove(KEY_CURRENT_STATION_ID) }
+
+    /** The library is encrypted. The address of the last station must not stay beside it as plain text. */
+    fun hideCurrentStation(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_CURRENT_STATION_JSON)) return
+        val station = getCurrentStation(context)
+        hiddenStation.value = station
+        // At once: the app may be restarted the next moment
+        prefs.edit().hide(station?.id ?: 0).commit()
+    }
+
+    /** Of the last station, if [getCurrentStation] does not know it since the app was started. To be looked up in the library. Or 0. */
+    fun getCurrentStationId(context: Context): Long =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(KEY_CURRENT_STATION_ID, 0)
 
     /**
      * Restore the currently playing station from persistent storage.
      * Returns null if no station was saved or if deserialization fails.
      */
     fun getCurrentStation(context: Context): RadioStation? {
+        hiddenStation.value?.let { return it }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val jsonString = prefs.getString(KEY_CURRENT_STATION_JSON, null) ?: return null
 
@@ -1174,7 +1222,8 @@ object PreferencesHelper {
             if (key?.startsWith("bandwidth_") != true) trySend(Unit)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
-        trySend(Unit)
+        // Emits at once
+        launch { hiddenStation.collect { trySend(Unit) } }
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate()
 }

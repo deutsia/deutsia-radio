@@ -63,8 +63,7 @@ import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.numbers
 import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
-import com.opensource.i2pradio.utils.BiometricAuthManager
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.flow.map
 
 /** What the settings ask of the app around them. */
@@ -132,8 +131,8 @@ private class LockTold(val asks: Boolean, val encrypted: Boolean)
 
 /** The same rule by which the app asks for the password when it opens. */
 private fun lockOf(context: Context): LockTold {
-    val encrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
-    val asks = BiometricAuthManager.hasPassword(context) &&
+    val encrypted = LibraryLock.isEncrypted(context)
+    val asks = LibraryLock.hasPassword(context) &&
         (encrypted || PreferencesHelper.isAppLockEnabled(context) && PreferencesHelper.isRequireAuthOnLaunch(context))
     return LockTold(asks, encrypted)
 }

@@ -33,12 +33,18 @@ object Connections {
         endOldConnections(app)
     }
 
-    /** Does not choose a rule. An empty host clears the proxy, and a rule that uses it then blocks. */
-    fun setProxy(context: Context, proxy: ProxySettings) {
+    /**
+     * Does not choose a rule. An empty host clears the proxy, and a rule that uses it then blocks.
+     *
+     * @param keepsPassword the saved one could not be read, and nobody has typed another
+     * @return false if the password can't be stored
+     */
+    fun setProxy(context: Context, proxy: ProxySettings, keepsPassword: Boolean = false): Boolean {
         val app = context.applicationContext
         val changes = PreferencesHelper.getCustomProxy(app) != proxy
-        PreferencesHelper.setCustomProxy(app, proxy)
+        val isSaved = PreferencesHelper.setCustomProxy(app, proxy, keepsPassword)
         if (changes && AppRule.of(PreferencesHelper.getForceFlags(app)).usesProxy) endOldConnections(app)
+        return isSaved
     }
 
     /** What still runs was connected by the old rule or through the old proxy. */

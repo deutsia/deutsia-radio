@@ -2,7 +2,7 @@ package com.opensource.i2pradio.data
 
 import android.content.Context
 import android.util.Log
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
@@ -56,6 +56,6 @@ class DirectoryCache(private val folder: File, private val allowed: () -> Boolea
         private val lock = Any()
 
         fun of(context: Context) =
-            DirectoryCache(File(context.cacheDir, "directories"), { !DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context) })
+            DirectoryCache(File(context.cacheDir, "directories"), { !LibraryLock.isEncrypted(context) })
     }
 }

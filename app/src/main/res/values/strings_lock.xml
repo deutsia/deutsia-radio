@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Your stations can\'t be opened</string>
+    <string name="library_trouble_key_store">The key store of the phone does not answer. Restart the phone and try again.</string>
+    <string name="library_trouble_mismatch">The settings of the encryption and the file with your stations do not fit together. Nothing was changed or deleted.</string>
+    <string name="library_trouble_damaged">The file with your stations is damaged. It was not deleted.</string>
+    <string name="library_trouble_too_new">A newer version of the app was used before. Your stations are still there. Install the newer version again.</string>
+    <string name="library_trouble_other">Something went wrong. Maybe the storage is full. Nothing was deleted. Free some space and try again.</string>
+    <!-- Under the password of the proxy for the whole app -->
+    <string name="proxy_password_unreadable">The saved password can\'t be read at the moment. It stays as it is unless you enter a new one.</string>
+    <string name="library_trouble_lock_lost">The data of the app lock is missing or damaged. Your stations were not deleted.</string>
+    <string name="lock_earlier_password">This is the password of the app, but it does not open your library. Enter the one you had before. If that one does not open it either, an older version of the app has lost the key, and nobody can open the library any more.</string>
+    <string name="lock_no_memory">There is not enough free memory. Close other apps and try again.</string>
+    <string name="auth_error_password_too_short_encrypted">With encryption, a new password needs at least 8 characters</string>
+    <string name="library_new">Start a new library</string>
+    <string name="library_new_title">Start a new library?</string>
+    <string name="library_new_message">You begin without stations. The old library is not deleted. It is kept in a folder of the app, but the app can\'t open it at the moment.</string>
+    <string name="library_new_password">The new library is encrypted too. Choose a password for it.</string>
+    <string name="library_new_done">A new library was started. The old one was kept.</string>
+    <string name="lock_remove">Remove the app lock</string>
+    <string name="lock_remove_title">Remove the app lock?</string>
+    <string name="lock_remove_message">The app then opens without a password. Your stations stay. You can set a new password in the settings.</string>
+    <string name="library_plain_title">Your library is not encrypted any more</string>
+    <string name="library_plain_message">The file with your stations should be encrypted, but it is not. Do you want to encrypt it again with your password?</string>
+    <string name="library_plain_encrypt">Encrypt again</string>
+    <string name="library_plain_keep">Keep without encryption</string>
+    <string name="library_gone">The file with your stations was gone. A new, encrypted library was made.</string>
+    <string name="library_gone_copy">The file with your stations was gone. A new, encrypted library was made. There is a copy from an interrupted password change, but nobody can open it. It was kept.</string>
+    <string name="library_found_add">Add them</string>
+    <string name="library_found_delete">Delete them</string>
+    <string name="library_found_later">Later</string>
+    <!-- Copies that old versions have left when they were ended -->
+    <plurals name="library_found">
+        <item quantity="one">Found %1$s station from an interrupted change that is not in your library.</item>
+        <item quantity="other">Found %1$s stations from an interrupted change that are not in your library.</item>
+    </plurals>
+    <string name="library_new_lock_removed">The app lock is removed. You can set it again in the settings.</string>
+    <string name="encrypt_new_password">Your password is too short for an encrypted library. Choose a new one with at least 8 characters. It also becomes the password of the app.</string>
+    <string name="library_found_settings">The copy has stations that you already have, but with a proxy, a login or a like that is missing in your library. If you add them, such a station can appear twice.</string>
+    <string name="library_found_failed">The stations could not be added. The copy was kept, and you will be asked again next time.</string>
+    <!-- Asked when encryption is turned on, or afterwards -->
+    <string name="library_open_copy_title">An old copy is not encrypted</string>
+    <string name="library_open_copy_message">This phone still has an older copy of your library that is not encrypted. It was kept when a new library was started or a change was interrupted. The encryption does not cover it: whoever gets at the files of the app can read the stations in it. It can hold stations that are not in your library. If you delete the copy, it is gone for good.</string>
+    <string name="library_open_copy_delete">Delete the copy</string>
+    <string name="library_open_copy_keep">Keep the copy</string>
+    <string name="encrypt_schedules_note">Scheduled recordings must start without your password. The name, address and proxy settings (with login) of each scheduled station and the recording times are therefore also stored outside the library, encrypted with a key of this device.</string>
+</resources>

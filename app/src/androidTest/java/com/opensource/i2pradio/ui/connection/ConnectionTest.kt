@@ -31,6 +31,7 @@ import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.withoutReadableProxyPassword
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.recording.RecordingPhase
@@ -60,6 +61,31 @@ class ConnectionTest : RealAppTest() {
     private fun openProxy() {
         link(MainActivity.TAB_SETTINGS, MainActivity.SETTINGS_SECTION_PROXY)
         see(R.string.conn_host)
+    }
+
+    /** The Keystore is back when the user saves another port. */
+    @Test
+    fun savingThePageOfTheProxyKeepsAPasswordThatItCouldNotShow() {
+        PreferencesHelper.setCustomProxy(context, mine.copy(password = "secret"))
+        withoutReadableProxyPassword(context) {
+            openProxy()
+            see(R.string.proxy_password_unreadable)
+        }
+        type("port", "8118")
+        // Typed and taken back is not typed
+        type("password", "x")
+        gone(R.string.proxy_password_unreadable)
+        type("password", "")
+        press("save")
+        wait("The port") { PreferencesHelper.getCustomProxyPort(context) == 8118 }
+        assertEquals("secret", PreferencesHelper.getCustomProxyPassword(context))
+
+        // A readable one that is taken away is gone.
+        openProxy()
+        type("password", "")
+        press("save")
+        wait("The empty password") { PreferencesHelper.getCustomProxyPassword(context).isEmpty() }
+        assertEquals(8118, PreferencesHelper.getCustomProxyPort(context))
     }
 
     private fun line(rule: AppRule) = hasText(text(rule.title)) and isSelectable()

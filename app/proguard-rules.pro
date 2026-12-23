@@ -53,7 +53,5 @@
 
 # Coil needs no keep rule. One would also keep all of Compose through coil-compose.
 
-# Keep SQLCipher classes - required for JNI native library access
-# The native libsqlcipher.so accesses fields like mNativeHandle via JNI
--keep class net.sqlcipher.** { *; }
--keep class net.sqlcipher.database.** { *; }
+# Its native code writes to these classes, and the library brings no rules of its own
+-keep class com.lambdapioneer.argon2kt.** { *; }

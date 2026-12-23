@@ -1,0 +1,143 @@
+package com.opensource.i2pradio.ui
+
+import android.content.Context
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.Leftovers
+import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.LibraryNotice
+import com.opensource.i2pradio.utils.OpenCopies
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.text.NumberFormat
+
+/** What the user has to know or decide about the library once it is open. */
+internal class LibraryNotices(private val activity: AppCompatActivity) {
+    private var shown: AlertDialog? = null
+
+    private var search: Job? = null
+
+    /** What is still being done after an answer: false if it failed. */
+    private val answers = mutableListOf<Deferred<Boolean>>()
+
+    fun show() {
+        if (shown?.isShowing == true) return
+        when (LibraryLock.takeNotice()) {
+            LibraryNotice.GONE -> tell(R.string.library_gone)
+            LibraryNotice.GONE_WITH_COPY -> tell(R.string.library_gone_copy)
+            LibraryNotice.NEW -> tell(R.string.library_new_done)
+            null -> askAboutLeftovers()
+        }
+    }
+
+    private fun tell(text: Int, next: () -> Unit = ::askAboutLeftovers) {
+        shown = MaterialAlertDialogBuilder(activity)
+            .setMessage(text)
+            .setPositiveButton(android.R.string.ok, null)
+            .setOnDismissListener { next() }
+            .show()
+    }
+
+    private fun askAboutLeftovers() {
+        if (search?.isActive == true) return
+        if (isAsked) return askAboutOpenCopies()
+        val app = activity.applicationContext
+        search = activity.lifecycleScope.launch {
+            // If one of them failed, its copy is found again
+            answers.awaitAll()
+            answers.clear()
+            val found = try {
+                withContext(Dispatchers.IO) { Leftovers.find(app) }
+            } catch (e: IllegalStateException) {
+                // Locked meanwhile. The next login asks.
+                return@launch
+            }
+            unanswered = found.map { it.file }
+            if (!activity.isFinishing && !activity.isDestroyed) ask(found)
+        }
+    }
+
+    private fun ask(found: List<Leftovers.Found>) {
+        val first = found.firstOrNull() ?: return askAboutOpenCopies()
+        val app = activity.applicationContext
+        fun answer(work: suspend () -> Unit) {
+            answers += appScope.async(Dispatchers.IO) {
+                try {
+                    work()
+                    true
+                } catch (e: Exception) {
+                    android.util.Log.w("LibraryNotices", "The copy stays", e)
+                    false
+                }
+            }
+            ask(found.drop(1))
+        }
+        val count = first.stations.size
+        val text = listOfNotNull(
+            activity.resources.getQuantityString(R.plurals.library_found, count, NumberFormat.getInstance().format(count)).takeIf { count > 0 },
+            activity.getString(R.string.library_found_settings).takeIf { first.withSettings.isNotEmpty() || first.liked.isNotEmpty() }
+        )
+        // Its own question does not come as long as this one has no answer
+        val title = R.string.library_open_copy_title.takeIf { first.isOpen && LibraryLock.isEncrypted(app) }
+        shown = showChoices(activity, title, text.joinToString("\n\n"), listOf(
+            Choice(R.string.library_found_add) { it.dismiss(); answer { Leftovers.add(app, first) } },
+            Choice(R.string.library_found_delete) { it.dismiss(); answer { Leftovers.delete(app, first.file) } },
+            Choice(R.string.library_found_later) { it.dismiss(); isAsked = true; askAboutOpenCopies() }
+        ), isCancelable = false)
+    }
+
+    /** The library is encrypted, but something else on this phone is not. */
+    private fun askAboutOpenCopies() {
+        val app = activity.applicationContext
+        search = activity.lifecycleScope.launch {
+            // What was added or deleted just now is no copy any more
+            val hasFailed = false in answers.awaitAll()
+            answers.clear()
+            if (activity.isFinishing || activity.isDestroyed) return@launch
+            if (hasFailed) return@launch tell(R.string.library_found_failed) { askAboutOpenCopies() }
+            val copies = withContext(Dispatchers.IO) { if (LibraryLock.isEncrypted(app)) OpenCopies.undecided(app, except = unanswered) else emptyList() }
+            if (copies.isEmpty() || activity.isFinishing || activity.isDestroyed) return@launch
+            shown = showOpenCopies(
+                activity, onDelete = { appScope.launch(Dispatchers.IO) { OpenCopies.delete(app, copies) } }, onKeep = { OpenCopies.keep(app, copies) }
+            )
+        }
+    }
+
+    /** The library is locked, or the screen goes. What is not answered is asked again. */
+    fun dismiss() {
+        search?.cancel()
+        shown?.setOnDismissListener(null)
+        shown?.dismiss()
+        shown = null
+    }
+
+    private companion object {
+        /** "Later" is the next start of the app. */
+        var isAsked = false
+
+        /**
+         * Copies that held something the library lacks when they were last looked at. If one is still there, the user has put it off
+         * or it could not be added. Then nobody may offer to delete it as if it was only old.
+         */
+        var unanswered = emptyList<File>()
+    }
+}
+
+/** @param onCancel null if there is nothing to cancel */
+internal fun showOpenCopies(context: Context, onDelete: () -> Unit, onKeep: () -> Unit, onCancel: (() -> Unit)? = null): AlertDialog = showChoices(
+    context, R.string.library_open_copy_title, context.getString(R.string.library_open_copy_message), listOfNotNull(
+        Choice(R.string.library_open_copy_delete) { it.dismiss(); onDelete() },
+        Choice(R.string.library_open_copy_keep) { it.dismiss(); onKeep() },
+        onCancel?.let { Choice(android.R.string.cancel) { dialog -> dialog.cancel() } }
+    ), isCancelable = onCancel != null
+).apply { if (onCancel != null) setOnCancelListener { onCancel() } }

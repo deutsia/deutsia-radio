@@ -54,6 +54,7 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.ui.parts.Glyph
 import com.opensource.i2pradio.ui.parts.RadioField
 import com.opensource.i2pradio.ui.parts.RadioIcons
+import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.player.Aerial
 import com.opensource.i2pradio.ui.player.AerialColors
 import com.opensource.i2pradio.ui.player.AerialState
@@ -80,7 +81,12 @@ data class LockUi(
     val asksFinger: Boolean = false,
     val busy: Boolean = false,
     val error: String? = null,
-    @StringRes val action: Int = R.string.auth_unlock_button
+    @StringRes val action: Int = R.string.auth_unlock_button,
+    /** Instead of [text] while it is [busy]. */
+    @StringRes val checking: Int = R.string.lock_checking,
+    /** The ways out when no password helps any more. */
+    val offersNewLibrary: Boolean = false,
+    val offersNoLock: Boolean = false
 )
 
 /**
@@ -88,7 +94,10 @@ data class LockUi(
  * field stays in sight.
  */
 @Composable
-fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnlock: () -> Unit, onFingerprint: () -> Unit) {
+fun LockScreen(
+    ui: LockUi, password: String, onPassword: (String) -> Unit, onUnlock: () -> Unit, onFingerprint: () -> Unit,
+    onNewLibrary: () -> Unit = {}, onRemoveLock: () -> Unit = {}
+) {
     val c = RadioTheme.colors
     var shows by remember { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
@@ -122,7 +131,7 @@ fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnl
                         .background(c.off, RoundedCornerShape(44.dp)).padding(start = pad, end = pad, top = 24.dp, bottom = 20.dp)
                 ) {
                     RadioText(radioString(ui.title), Modifier.semantics { heading() }, RadioType.title)
-                    val line = radioString(if (ui.busy) R.string.lock_checking else ui.text)
+                    val line = radioString(if (ui.busy) ui.checking else ui.text)
                     RadioText(
                         line,
                         Modifier.padding(top = 4.dp).semantics {
@@ -140,6 +149,9 @@ fun LockScreen(ui: LockUi, password: String, onPassword: (String) -> Unit, onUnl
                         field = Modifier.focusRequester(focus).testTag("password"), leftToRight = true, minHeight = 66.dp
                     ) else if (ui.error != null) RadioText(ui.error, Modifier.padding(top = 12.dp), RadioType.meta, onRadio.badText)
                     Controls(ui, words, fit, { shows = !shows }, onUnlock, onFingerprint, Modifier.padding(top = 20.dp))
+                    val wayOut = Modifier.padding(top = 12.dp).fillMaxWidth()
+                    if (ui.offersNoLock) SecondaryButton(radioString(R.string.lock_remove), onRemoveLock, wayOut, enabled = !ui.busy)
+                    if (ui.offersNewLibrary) SecondaryButton(radioString(R.string.library_new), onNewLibrary, wayOut, enabled = !ui.busy)
                 }
             }
         }

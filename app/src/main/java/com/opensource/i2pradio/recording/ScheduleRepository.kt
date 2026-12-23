@@ -7,7 +7,7 @@ import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.data.ScheduledRecording
 import com.opensource.i2pradio.data.StationName
 import com.opensource.i2pradio.util.appScope
-import com.opensource.i2pradio.utils.DatabaseEncryptionManager
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
@@ -150,9 +150,10 @@ class ScheduleRepository internal constructor(
                 return@withLock false
             }
             val snapshots = planned.map { (schedule, station) ->
-                ScheduleSnapshot.of(schedule, station, RadioStationPasswordHelper.getDecryptedPassword(context, station))
+                RadioStationPasswordHelper.getPasswordOrNull(context, station)?.let { ScheduleSnapshot.of(schedule, station, it) }
             }
-            val isSaved = store().replaceAll(snapshots)
+            // Without the login of its proxy a station could not be recorded. The next change tries again.
+            val isSaved = null !in snapshots && store().replaceAll(snapshots.filterNotNull())
             if (isSaved) mark.clear(step) else mark.set()
             isStoreCurrent.value = isSaved
             onSynced(schedules.map { it.id }.toSet())
@@ -196,6 +197,10 @@ class ScheduleRepository internal constructor(
          * also stored outside the library that is encrypted with their password.
          */
         fun needsEncryptionNote(context: Context): Boolean =
-            DatabaseEncryptionManager.isDatabaseEncryptionEnabled(context)
+            LibraryLock.isEncrypted(context)
+
+        /** Whether [needsEncryptionNote] will matter once the library, which is open now, is encrypted. */
+        suspend fun hasSchedules(context: Context): Boolean =
+            RadioDatabase.getDatabase(context).scheduledRecordingDao().getAll().isNotEmpty()
     }
 }
