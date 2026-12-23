@@ -579,6 +579,7 @@ internal object LibraryLock {
 
     private fun prepare(app: Context, library: File, proof: Proof, encrypt: Boolean, opened: PasswordSlots.Opened) {
         try {
+            if (!RadioDatabase.awaitRelease(library)) throw IOException("The library is still in use")
             val keys = state!!.keys!!
             val from = proof.opened.secret.takeIf { proof.isEncrypted }
             val leftover = keys.now.leftover?.let {

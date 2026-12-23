@@ -18,6 +18,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.File
+import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import kotlin.concurrent.thread
 
@@ -89,6 +90,29 @@ class LibraryLockTest {
         survives(OLD to false, OLD to true) { own.setEncrypted(OLD, true) }
         survives(OLD to true, NEW to true) { own.changePassword(OLD, NEW) }
         survives(NEW to true, NEW to false) { own.setEncrypted(NEW, false) }
+    }
+
+    /** SQLite would remove the journal of the new library when the query ends, and with it what was written there. */
+    @Test
+    fun aQueryThatStillRunsIsWaitedFor() {
+        own.setPassword(OLD)
+        val library = RadioDatabase.getDatabase(context).openHelper.writableDatabase
+        fun count(rows: Long): Long {
+            val began = System.nanoTime()
+            library.query("WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < $rows) SELECT count(*) FROM n").use { it.moveToFirst() }
+            return System.nanoTime() - began
+        }
+        count(1_000)
+        val rows = 200_000 * 4_000_000_000 / count(200_000)
+        val steps = Collections.synchronizedList(mutableListOf<String>())
+        LibraryLock.afterStep = { steps += it }
+        val query = thread { count(rows); steps += "the query has ended" }
+        Thread.sleep(500)
+        own.setEncrypted(OLD, true)
+        query.join()
+        assertEquals("$steps", "the query has ended", steps.first())
+        assertTrue("$steps", "settled" in steps)
+        own.opensWith(OLD, true, ALL)
     }
 
     /** Neither the password nor the files of before open the library after a change of the password. */

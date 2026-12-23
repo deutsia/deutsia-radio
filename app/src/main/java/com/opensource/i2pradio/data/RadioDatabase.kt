@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.data
 
 import android.content.Context
+import android.os.SystemClock
 import android.database.sqlite.SQLiteDatabaseCorruptException
 import android.database.sqlite.SQLiteException
 import androidx.room.Database
@@ -30,6 +31,7 @@ abstract class RadioDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "radio_database"
+        private const val RELEASE_TIME = 10_000L
 
         @Volatile
         private var INSTANCE: RadioDatabase? = null
@@ -300,6 +302,7 @@ abstract class RadioDatabase : RoomDatabase() {
             if (kind != expected && !(kind == LibraryFile.Kind.MISSING && mayMake)) throw LibraryException(LibraryTrouble.MISMATCH)
             if (kind == LibraryFile.Kind.MISSING) LibraryFile.deleteJournals(file)
 
+            mayBeInUse = true
             val damaged = damageMark(context)
             val database = build(context, NAME, key) { mark(damaged) }
             try {
@@ -406,6 +409,25 @@ abstract class RadioDatabase : RoomDatabase() {
 
         /** Run [block] while nothing can open the library or replace its file. */
         internal fun <T> withFile(block: () -> T): T = fileLock.withLock(block)
+
+        // Whether this process has opened the library since the last time it was seen released
+        @Volatile
+        private var mayBeInUse = false
+
+        /**
+         * A query that still runs keeps its connection when the library is closed. When that ends at last, SQLite deletes the
+         * journal by its name, and it must not be the one of another library then.
+         * @return whether nothing of this process has [library] open any more
+         */
+        internal fun awaitRelease(library: File): Boolean {
+            val end = SystemClock.elapsedRealtime() + RELEASE_TIME
+            while (mayBeInUse && LibraryFile.hasJournals(library)) {
+                if (SystemClock.elapsedRealtime() > end) return false
+                Thread.sleep(20)
+            }
+            mayBeInUse = false
+            return true
+        }
 
         /** Close the database and run [block]. Until it ends, [getDatabase] waits. */
         fun <T> whileClosed(block: () -> T): T = fileLock.withLock {

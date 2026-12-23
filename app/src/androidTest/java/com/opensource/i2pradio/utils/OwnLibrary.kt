@@ -92,6 +92,7 @@ internal class OwnLibrary(val context: Context) {
 
     /** What is on the disk after every step of [work]. */
     fun moments(work: () -> Unit): List<Moment> {
+        close()
         val moments = mutableListOf(Moment("before"))
         LibraryLock.afterStep = { moments += Moment(it) }
         try {
@@ -156,7 +157,13 @@ internal class OwnLibrary(val context: Context) {
         assertFalse(converted.exists())
         assertFalse(LibraryFile.unfinished(file).exists())
         LibraryLock.lock(context)
+        close()
+    }
+
+    /** Also a query of the rest of the app has ended then. */
+    fun close() {
         RadioDatabase.closeDatabase()
+        assertTrue(RadioDatabase.awaitRelease(file))
     }
 
     // ===== As versions up to 1.8.1 leave it =====
