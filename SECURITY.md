@@ -24,7 +24,7 @@ You should receive a response within 72 hours. If the issue is confirmed, we wil
 This app implements several security measures:
 
 - **DNS Leak Prevention**: 47+ tests ensure no DNS leaks in force proxy modes
-- **Database Encryption**: Optional SQLCipher encryption for all local data
+- **Database Encryption**: Optional SQLCipher encryption of the library, with a random key that is closed with the password (Argon2id) and a key of the Android Keystore
 - **Credential Protection**: AES-256-GCM encryption via Android Jetpack Security
 - **Proxy Enforcement**: Fail-safe proxy modes with instant disconnect detection
 

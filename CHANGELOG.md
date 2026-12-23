@@ -16,9 +16,17 @@ All notable changes to deutsia radio will be documented in this file.
 - **Taking a heart away keeps the station**: In Browse and in the player it used to delete stations from the directory. Opening Settings also deleted such stations when they had no heart
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
 - **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
+- **Faster login with an encrypted library**: The app no longer stretches your password three times. Your old password still works. The first login after the update takes about as long as before, all later ones are much faster
+- **Safer encryption**: The library has a random key of its own. Every guess at the password needs this phone and a lot of memory, so a copy of the files alone is worth much less. A new password also gives the library a new key, so whatever opened the old one opens nothing any more. A new password for an encrypted library needs at least 8 characters
+- **Export your stations before you update**: Going back to an older version is not supported. An older version may refuse your password, and it can delete a library that the new one has changed
+- **When the library can't be opened**: You can start a new one, and the old one is kept. If only the data of the app lock is lost, you can remove the lock with the screen lock of your phone
+- **Leaving during the login**: The library stays locked
 
 ### Fixed
 - **Your library is never deleted by itself**: A damaged file, an older app or a problem with the key store of the phone could end in an empty library. The file now stays as it is, and the app says why it can't be opened and lets you try again. With an encrypted library, a problem of the key store no longer looks like a wrong password, and the key that everything depends on is never replaced
+- **Stations from an interrupted change**: Older versions could leave a copy of your library behind and go on with an empty one. The app now finds it and offers to add the missing stations
+- **Password that did not fit the library**: Older versions could store a new password without encrypting the library with it. The app now says that the earlier password is needed. Older versions could also lose the key for good while changing the password, because they ended before it was saved. Nobody can open such a library, but you can start a new one
+- **Backups**: Nothing of the app is copied to a cloud or another phone, also not by a transfer from phone to phone on Android 12 and later
 - **Changing the encryption**: If it is interrupted, or the settings of the encryption can't be read or written, the library stays as it was. An unfinished copy can no longer take its place
 - **Passwords of proxies**: They only count as saved when they are on the storage. A saved one that can't be read at the moment is no longer replaced by an empty one
 - **Language of the login screen**: It follows the language chosen in the app

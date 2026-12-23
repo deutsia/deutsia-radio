@@ -53,7 +53,8 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 ## Privacy & Security
 
 **Optional Database Encryption** via SQLCipher:
-- All local data encrypted at rest (stations, settings, history)
+- The library is encrypted at rest: stations, history and scheduled recordings
+- It has a random key, which only your password on this phone opens (Argon2id and the Android Keystore)
 - App lock with biometric/PIN protection
 - Secure storage for favorites and playback data
 
@@ -123,7 +124,7 @@ npub1xxhqes35q0sua0enma3xgnn7zn0fk29838q0q96067ryf7h4369sq0f29n
 - ExoPlayer (Media3) for audio
 - OkHttp with SOCKS/HTTP proxy support
 - Coil for proxy-aware image loading
-- Room + SQLCipher for encrypted database
+- Room + SQLCipher for encrypted database, Argon2id (argon2kt) for the password
 
 ---
 
@@ -226,6 +227,7 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 - [I2P Project](https://geti2p.net/) - Anonymous networking on Android
 - Built with [Claude Code](https://github.com/anthropics/claude-code)
 - [SQLCipher](https://www.zetetic.net/sqlcipher/) - Database encryption
+- [argon2kt](https://github.com/lambdapioneer/argon2kt) - Argon2 for Android
 - [Tor/I2P Station API](http://api.deutsia.com) - Tor/I2P API, open-sourced [here](https://github.com/deutsia/Radio-Registry-API)
 ---
 
