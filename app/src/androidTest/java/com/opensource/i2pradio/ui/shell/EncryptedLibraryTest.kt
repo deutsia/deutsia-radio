@@ -1,5 +1,19 @@
 package com.opensource.i2pradio.ui.shell
 
+import android.content.ComponentName
+import androidx.media3.common.MediaItem
+import androidx.media3.session.LibraryResult
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionToken
+import com.google.common.collect.ImmutableList
+import com.google.common.util.concurrent.ListenableFuture
+import com.opensource.i2pradio.auto.AndroidAutoComponentManager
+import com.opensource.i2pradio.auto.CarPictures
+import com.opensource.i2pradio.auto.DeutsiaMediaLibraryService
+import com.opensource.i2pradio.playback.LockScreenNames
+import org.junit.Assert.assertThrows
+import java.io.FileNotFoundException
+import java.util.concurrent.TimeUnit
 import android.accessibilityservice.AccessibilityService
 import android.app.Activity
 import android.app.Instrumentation
@@ -10,8 +24,6 @@ import android.content.IntentFilter
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.net.Uri
-import android.view.View
-import android.widget.EditText
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.hasAnyAncestor
@@ -23,7 +35,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
@@ -159,12 +174,11 @@ class EncryptedLibraryTest {
 
     /** Only the password opens the library, and it is asked for once. */
     private fun logIn() {
-        val login = login()
+        login()
         assertTrue("The library is open before the login", RadioDatabase.isLocked(context))
-        test.runOnMainSync {
-            login.findViewById<EditText>(R.id.passwordInput).setText(PASSWORD)
-            login.findViewById<View>(R.id.unlockButton).performClick()
-        }
+        rule.onNodeWithTag("password").performTextReplacement(PASSWORD)
+        // Not with a finger: the keyboard still moves it.
+        rule.onNodeWithTag("unlock").performSemanticsAction(SemanticsActions.OnClick)
         wait("The app after the login") { resumed() is MainActivity }
         staysOpen()
     }
@@ -308,6 +322,36 @@ class EncryptedLibraryTest {
             logIn()
             isAt(text)
             wait("The place") { onScreen { it.findViewById<ViewPager2>(R.id.viewPager).currentItem } == Tab.entries.first { it.number == place }.ordinal }
+        }
+    }
+
+    /** A car can ask at any time. It gets empty lists, and the names once the library is open. */
+    @Test
+    fun aLockedLibraryIsEmptyInTheCar() {
+        assertTrue(LockScreenNames.areHidden(context))
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
+        lateinit var connecting: ListenableFuture<MediaBrowser>
+        try {
+            test.runOnMainSync {
+                val service = SessionToken(context, ComponentName(context, DeutsiaMediaLibraryService::class.java))
+                connecting = MediaBrowser.Builder(context, service).buildAsync()
+            }
+            val car = connecting.get(20, TimeUnit.SECONDS)
+            fun names(): List<String> {
+                lateinit var children: ListenableFuture<LibraryResult<ImmutableList<MediaItem>>>
+                test.runOnMainSync { children = car.getChildren("all_stations", 0, 1000, null) }
+                return children.get(20, TimeUnit.SECONDS).value.orEmpty().map { it.mediaMetadata.title.toString() }.filter { it in NAMES }
+            }
+            RadioDatabase.clearSessionPassword()
+            RadioDatabase.closeDatabase()
+            assertEquals(emptyList<String>(), names())
+            assertThrows(FileNotFoundException::class.java) { context.contentResolver.openInputStream(CarPictures.uriOf(context, stations[0])) }
+            open(MainActivity.TAB_LIBRARY)
+            logIn()
+            assertEquals(NAMES, names().sorted())
+        } finally {
+            test.runOnMainSync { MediaBrowser.releaseFuture(connecting) }
+            AndroidAutoComponentManager.setAndroidAutoEnabled(context, false)
         }
     }
 

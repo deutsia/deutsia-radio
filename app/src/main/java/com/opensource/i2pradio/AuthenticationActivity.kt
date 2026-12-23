@@ -1,138 +1,92 @@
 package com.opensource.i2pradio
 
+import android.content.Context
 import android.os.Bundle
-import android.view.View
-import android.view.inputmethod.EditorInfo
-import com.google.android.material.progressindicator.LinearProgressIndicator
-import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.addCallback
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.FragmentActivity
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
-import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.shell.LockScreen
+import com.opensource.i2pradio.ui.shell.LockUi
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.applyLook
+import com.opensource.i2pradio.ui.theme.colorSystemBars
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.DatabaseEncryptionManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/**
- * Activity that displays the authentication screen to unlock the app.
- * Supports both password and biometric authentication.
- */
+/** The lock of the app: it asks for the password, or for a finger. What it looks like is in [LockScreen]. */
 class AuthenticationActivity : AppCompatActivity() {
+    private var ui by mutableStateOf(LockUi(text = R.string.auth_enter_password))
 
-    private lateinit var passwordInputLayout: TextInputLayout
-    private lateinit var passwordInput: TextInputEditText
-    private lateinit var errorText: TextView
-    private lateinit var unlockButton: MaterialButton
-    private lateinit var biometricButton: MaterialButton
-    private var progressBar: LinearProgressIndicator? = null
-    private var isVerifying = false  // Prevent multiple verification attempts
+    /** Never saved: it must not outlive the screen. */
+    private var password by mutableStateOf("")
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(LocaleHelper.applyLanguage(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         applyLook()
-        setContentView(R.layout.activity_authentication)
-
-        // Initialize views
-        passwordInputLayout = findViewById(R.id.passwordInputLayout)
-        passwordInput = findViewById(R.id.passwordInput)
-        errorText = findViewById(R.id.errorText)
-        unlockButton = findViewById(R.id.unlockButton)
-        biometricButton = findViewById(R.id.biometricButton)
-
-        // Setup unlock button
-        unlockButton.setOnClickListener {
-            attemptPasswordUnlock()
-        }
-
-        // Handle enter key on password input
-        passwordInput.setOnEditorActionListener { _, actionId, _ ->
-            if (actionId == EditorInfo.IME_ACTION_DONE) {
-                attemptPasswordUnlock()
-                true
-            } else {
-                false
+        // It leaves the app instead of the lock.
+        onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
+        val isEncrypted = DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
+        ui = LockUi(
+            text = if (isEncrypted) R.string.lock_encrypted else R.string.auth_enter_password,
+            // The key of an encrypted library is made from the password, so a finger cannot open it.
+            fingerprint = !isEncrypted && PreferencesHelper.isBiometricEnabled(this) && BiometricAuthManager.isBiometricAvailable(this)
+        )
+        val look = Look.stored(this)
+        setContent {
+            RadioTheme(look) {
+                val page = RadioTheme.colors.page.toArgb()
+                LaunchedEffect(page) { colorSystemBars(page) }
+                LockScreen(
+                    ui, password,
+                    onPassword = {
+                        password = it
+                        ui = ui.copy(error = null)
+                    },
+                    onUnlock = ::unlock, onFingerprint = ::askForFinger
+                )
             }
         }
-
-        // Initialize progress bar (optional - may not be in all layouts)
-        progressBar = findViewById(R.id.progressBar)
-
-        // Setup biometric button
-        val isBiometricEnabled = PreferencesHelper.isBiometricEnabled(this)
-        val isBiometricAvailable = BiometricAuthManager.isBiometricAvailable(this)
-        val isDbEncryptionEnabled = com.opensource.i2pradio.utils.DatabaseEncryptionManager.isDatabaseEncryptionEnabled(this)
-
-        // Disable biometric auth if database encryption is enabled (requires password for key derivation)
-        if (isBiometricEnabled && isBiometricAvailable && !isDbEncryptionEnabled) {
-            biometricButton.visibility = View.VISIBLE
-            biometricButton.setOnClickListener {
-                showBiometricPrompt()
-            }
-
-            // Auto-show biometric prompt on launch
-            showBiometricPrompt()
-        } else {
-            biometricButton.visibility = View.GONE
-        }
-
-        // Focus on password input
-        passwordInput.requestFocus()
+        if (ui.fingerprint) askForFinger()
     }
 
-    /**
-     * Attempt to unlock with password
-     * Runs password verification on background thread to avoid UI blocking
-     * (PBKDF2 with 600k iterations is CPU-intensive)
-     */
-    private fun attemptPasswordUnlock() {
-        // Prevent multiple simultaneous verification attempts
-        if (isVerifying) return
-
-        val password = passwordInput.text.toString()
-
-        if (password.isEmpty()) {
-            showError(getString(R.string.auth_error_wrong_password))
-            return
-        }
-
-        // Show loading state
-        isVerifying = true
-        unlockButton.isEnabled = false
-        biometricButton.isEnabled = false
-        progressBar?.visibility = View.VISIBLE
-        errorText.visibility = View.GONE
-
-        // Run password verification on background thread
-        // PBKDF2 with 600k iterations is CPU-intensive and would block UI
+    private fun unlock() {
+        if (ui.busy) return
+        val typed = password
+        if (typed.isEmpty()) return refuse()
+        ui = ui.copy(busy = true, error = null)
         lifecycleScope.launch {
-            val isValid = withContext(Dispatchers.Default) {
-                BiometricAuthManager.verifyPassword(this@AuthenticationActivity, password) && run {
-                    openEncryptedDatabase(password)
+            // 600,000 rounds of PBKDF2 take a while.
+            val isRight = withContext(Dispatchers.Default) {
+                BiometricAuthManager.verifyPassword(this@AuthenticationActivity, typed) && run {
+                    openEncryptedDatabase(typed)
                     true
                 }
             }
-
-            // Back on main thread
-            isVerifying = false
-            unlockButton.isEnabled = true
-            biometricButton.isEnabled = true
-            progressBar?.visibility = View.GONE
-
-            if (isValid) {
-                unlockSuccess()
-            } else {
-                showError(getString(R.string.auth_error_wrong_password))
-                passwordInput.text?.clear()
-            }
+            ui = ui.copy(busy = false)
+            // A wrong one stays, because it is often only one letter.
+            if (isRight) unlocked() else refuse()
         }
+    }
+
+    private fun refuse() {
+        ui = ui.copy(error = getString(R.string.lock_wrong))
     }
 
     /**
@@ -149,80 +103,23 @@ class AuthenticationActivity : AppCompatActivity() {
         RadioDatabase.getDatabase(this)
     }
 
-    /**
-     * Show biometric authentication prompt
-     */
-    private fun showBiometricPrompt() {
-        BiometricAuthManager.showBiometricPrompt(
-            activity = this,
-            title = getString(R.string.auth_biometric_title),
-            subtitle = getString(R.string.auth_biometric_subtitle),
-            negativeButtonText = getString(R.string.auth_biometric_negative),
-            onSuccess = {
-                unlockSuccess()
-            },
-            onError = { errorMessage ->
-                // Don't show error for user cancellation
-                if (!errorMessage.contains("Cancel", ignoreCase = true)) {
-                    showError(errorMessage)
-                }
-            },
-            onFailed = {
-                showError(getString(R.string.auth_error_wrong_password))
-            }
-        )
-    }
+    private fun askForFinger() = BiometricAuthManager.showBiometricPrompt(
+        activity = this,
+        title = getString(R.string.auth_biometric_title),
+        subtitle = getString(R.string.auth_biometric_subtitle),
+        negativeButtonText = getString(R.string.auth_biometric_negative),
+        onSuccess = ::unlocked,
+        onError = { message ->
+            // Not when the user closed it.
+            if (!message.contains("Cancel", ignoreCase = true)) ui = ui.copy(error = message)
+        },
+        // The question itself says that the finger was not recognized.
+        onFailed = {}
+    )
 
-    /**
-     * Show error message
-     */
-    private fun showError(message: String) {
-        errorText.text = message
-        errorText.visibility = View.VISIBLE
-
-        // Shake animation for password input
-        passwordInputLayout.animate()
-            .translationX(-10f)
-            .setDuration(50)
-            .withEndAction {
-                passwordInputLayout.animate()
-                    .translationX(10f)
-                    .setDuration(50)
-                    .withEndAction {
-                        passwordInputLayout.animate()
-                            .translationX(-10f)
-                            .setDuration(50)
-                            .withEndAction {
-                                passwordInputLayout.animate()
-                                    .translationX(0f)
-                                    .setDuration(50)
-                                    .start()
-                            }
-                            .start()
-                    }
-                    .start()
-            }
-            .start()
-    }
-
-    /**
-     * Called when authentication is successful
-     */
-    private fun unlockSuccess() {
-        // Clear any error messages
-        errorText.visibility = View.GONE
-
-        // Finish this activity and return to the app
+    private fun unlocked() {
+        password = ""
         setResult(RESULT_OK)
         finish()
-    }
-
-    /**
-     * Prevent back button from bypassing authentication
-     */
-    override fun onBackPressed() {
-        // Move task to back instead of finishing
-        // This will minimize the app without closing it
-        moveTaskToBack(true)
     }
 }

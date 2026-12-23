@@ -266,7 +266,8 @@ fun RadioField(
     /** An address, a port or a login: never mirrored, or "http://host/" would begin with its last slash. */
     leftToRight: Boolean = false,
     /** At the end of the field, such as a button that opens a list. */
-    trailing: (@Composable () -> Unit)? = null
+    trailing: (@Composable () -> Unit)? = null,
+    minHeight: Dp = 58.dp
 ) {
     val c = RadioTheme.colors
     val touches = remember { MutableInteractionSource() }
@@ -291,7 +292,7 @@ fun RadioField(
                 Column(
                     Modifier.fillMaxWidth().clip(RadioShapes.field).background(c.panel)
                         .then(if (edge != null) Modifier.border(2.dp, edge, RadioShapes.field) else Modifier)
-                        .heightIn(min = 58.dp).padding(start = 16.dp, end = if (trailing == null) 16.dp else 52.dp, top = 9.dp, bottom = 9.dp)
+                        .heightIn(min = minHeight).padding(start = 16.dp, end = if (trailing == null) 16.dp else 52.dp, top = 9.dp, bottom = 9.dp)
                 ) {
                     RadioText(label, style = RadioType.small, color = c.ink2)
                     text()

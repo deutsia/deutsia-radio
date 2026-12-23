@@ -11,10 +11,13 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -76,6 +81,8 @@ import androidx.graphics.shapes.CornerRounding
 import androidx.graphics.shapes.Morph
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.toPath
+import com.opensource.i2pradio.ui.parts.Glyph
+import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.theme.leadingFor
 import com.opensource.i2pradio.ui.theme.scriptRuns
 import com.opensource.i2pradio.ui.theme.withScripts
@@ -319,12 +326,7 @@ fun Dial(
             drawCircle(ON_RING, 4.5.dp.toPx(), polar(r - 34.dp.toPx(), originAt), style = Stroke(2.5.dp.toPx()))
         }
         drawCircle(colors.centre, r - RING.toPx())
-        dots?.let { round ->
-            for (i in 1..7) {
-                val angle = handle.value + round.value - i * 38f
-                drawCircle(ON_RING, (6.5f - (i - 1) * 0.55f).dp.toPx(), polar(r - 24.dp.toPx(), angle))
-            }
-        }
+        dots?.let { dots(handle.value + it.value) }
         if (showHandle) rotate(handle.value) {
             pill(ON_RING, 18.dp.toPx(), 4.dp.toPx(), 40.dp.toPx())
             pill(colors.mark, 5.dp.toPx(), 10.dp.toPx(), 28.dp.toPx())
@@ -341,6 +343,34 @@ fun Dial(
             }
         }
     }
+}
+
+/** The dial of a locked radio. All of it is one button, which does the same as the bar beside it. */
+@Composable
+fun LockDial(label: String, busy: Boolean, colors: DialColors, size: Dp, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val dots = if (busy) rememberInfiniteTransition(label = "unlocking").animateFloat(
+        0f, 360f, infiniteRepeatable(tween(DOTS_ROUND_MS, easing = LinearEasing)), label = "dots"
+    ) else null
+    Box(
+        modifier.size(size).clip(CircleShape).clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label },
+        Alignment.Center
+    ) {
+        Canvas(Modifier.size(size)) {
+            drawCircle(colors.ring)
+            ticks(0, handle = null, dim = busy, start = 0f, arc = 0f)
+            drawCircle(colors.centre, this.size.width / 2 - RING.toPx())
+            dots?.let { dots(it.value) }
+        }
+        Glyph(RadioIcons.lock, 46.dp, ON_CENTRE)
+    }
+}
+
+/** They run round the ring while something is awaited. */
+private fun DrawScope.dots(from: Float) {
+    for (i in 1..7) drawCircle(
+        ON_RING, (6.5f - (i - 1) * 0.55f).dp.toPx(), polar(size.width / 2 - 24.dp.toPx(), from - i * 38f)
+    )
 }
 
 private enum class Tap { STOP, PLAY, FIX }

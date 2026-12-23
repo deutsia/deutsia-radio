@@ -97,6 +97,7 @@ import com.opensource.i2pradio.ui.state.text
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.applyLook
+import com.opensource.i2pradio.ui.theme.colorSystemBars
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.BiometricAuthManager
 import kotlinx.coroutines.Dispatchers
@@ -815,19 +816,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         schedules.libraryOpened()
         viewPager.setCurrentItem(tab.ordinal, false)
         exportIfOpen()
-    }
-
-    /** The bars of the system have the colour of the page, and signs that can be read on it. */
-    private fun colorSystemBars(page: Int) {
-        val light = ColorUtils.calculateLuminance(page) > 0.5
-        val controller = WindowCompat.getInsetsController(window, window.decorView)
-        window.statusBarColor = page
-        controller.isAppearanceLightStatusBars = light
-        // Before Android 8 the buttons are always white and need their dark ground.
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            window.navigationBarColor = page
-            controller.isAppearanceLightNavigationBars = light
-        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

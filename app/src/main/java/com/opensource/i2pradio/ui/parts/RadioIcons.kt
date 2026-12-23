@@ -34,6 +34,8 @@ object RadioIcons {
     val heartEmpty by stroked("M12 20.2S3.5 15 3.5 9A4.4 4.4 0 0 1 12 6.8 4.4 4.4 0 0 1 20.5 9C20.5 15 12 20.2 12 20.2z")
     val lock by stroked("${PADLOCK}M8 10.5V8a4 4 0 0 1 8 0v2.5")
     val lockOpen by stroked("${PADLOCK}M8 10.5V7a4 4 0 0 1 7.5-1.8")
+    val eye by stroked("M2.5 12C5 7.5 8.3 5.5 12 5.5s7 2 9.5 6.5c-2.5 4.5-5.8 6.5-9.5 6.5S5 16.5 2.5 12z" + dot(12f, 12f, 2.8f))
+    val fingerprint by stroked("M4 11.5a8 8 0 0 1 16 0V14M7.5 17.5c0.5-1.5 0.7-3.3 0.7-5.5a3.8 3.8 0 0 1 7.6 0c0 2.5-0.2 4.8-0.8 6.8M12 12c0 3.2-0.4 5.8-1.3 8M4.5 15.5c0-0.7 0.1-1.3 0.1-2")
     val warning by stroked("M12 4L21 19.5H3zM12 10v4.5M12 17v.01")
     val info by stroked(dot(12f, 12f, 8f) + "M12 11.5V16M12 8v.01")
     val record by filled(dot(12f, 12f, 7.5f))
