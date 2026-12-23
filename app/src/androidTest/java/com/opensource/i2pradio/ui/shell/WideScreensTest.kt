@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.ui.shell
 
 import android.view.View
+import android.view.ViewGroup
 import android.window.BackEvent
 import androidx.activity.BackEventCompat
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.core.view.updateLayoutParams
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -88,6 +90,28 @@ class WideScreensTest : RealAppTest() {
         window(1280, 800)
         wait("The pane") { shown(dial) && !playerShown() }
         assertTrue(seen(R.id.viewPager))
+        assertEquals(Phase.PLAYING, states.playback.value.phase)
+    }
+
+    /**
+     * While the window changes its size the places can be measured without any width. A word that
+     * cannot be measured then leaves the layout half done, and the next measuring ends the app with
+     * "layout state is not idle before measure starts".
+     */
+    @Test
+    fun thePlacesSurviveAMomentWithoutWidth() {
+        window(360, 800)
+        play(near)
+        fun atTheEnd(margin: Int) = screen.onActivity {
+            it.findViewById<View>(R.id.besidePane).updateLayoutParams<ViewGroup.MarginLayoutParams> { marginEnd = margin }
+        }
+        for (left in listOf(0, 4, 40)) {
+            atTheEnd(screenValue { it.window.decorView.width } - left)
+            wait("A width of $left") { screenValue { it.findViewById<View>(R.id.dock).width } == left }
+            rule.waitForIdle()
+        }
+        atTheEnd(0)
+        wait("The places again") { shown(isSelectable() and hasText(text(R.string.tab_browse))) }
         assertEquals(Phase.PLAYING, states.playback.value.phase)
     }
 
