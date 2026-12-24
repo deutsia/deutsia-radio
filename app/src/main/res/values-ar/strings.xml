@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">المعادل</string>
-    <string name="equalizer_no_audio">قم بتشغيل محطة أولاً</string>
-    <string name="equalizer_not_found">لم يتم العثور على تطبيق معادل. قم بتثبيت تطبيق معادل مثل Wavelet.</string>
-    <string name="equalizer_init_failed">تعذر تهيئة المعادل</string>
 
     
     <string name="sort_default">افتراضي</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">تعديل</string>
     <string name="button_cancel">إلغاء</string>
     <string name="button_import">استيراد</string>
-    <string name="button_apply">تطبيق</string>
     <string name="button_reset">إعادة تعيين</string>
     <string name="button_change">تغيير</string>
     <string name="button_clear">مسح</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">التشغيل</string>
     <string name="settings_sleep_timer">مؤقت النوم</string>
     <string name="settings_sleep_timer_off">متوقف</string>
-    <string name="settings_sleep_timer_15min">15 دقيقة</string>
-    <string name="settings_sleep_timer_30min">30 دقيقة</string>
-    <string name="settings_sleep_timer_45min">45 دقيقة</string>
-    <string name="settings_sleep_timer_60min">60 دقيقة</string>
-    <string name="settings_sleep_timer_90min">90 دقيقة</string>
-    <string name="settings_sleep_timer_min">1 دقيقة</string>
-    <string name="settings_sleep_timer_max">12 ساعة</string>
-    <string name="settings_sleep_timer_precision_hint">اضغط مطولاً على شريط التمرير للتكبير</string>
     <string name="settings_recording_directory_default">افتراضي (Music/deutsia radio)</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">تم قطع اتصال Tor</string>
-    <string name="tor_status_leak_warning">تحذير من التسرب</string>
 
     
 
-    <string name="tor_status_connecting_message">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_status_connected_message">متصل عبر Tor</string>
-    <string name="tor_control_button_install_lite">تثبيت InviZible Lite</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">مجلد مخصص</string>
 
     
-    <string name="default_genre_other">أخرى</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">كلمات المرور غير متطابقة</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور 4 أحرف على الأقل</string>
     <string name="auth_error_password_not_saved">تعذّر حفظ كلمة المرور</string>
-    <string name="auth_error_current_password_wrong">كلمة المرور الحالية غير صحيحة</string>
     <string name="auth_password_set">تم تعيين كلمة المرور بنجاح</string>
     <string name="auth_please_wait">لحظة من فضلك…</string>
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">استخدام كلمة المرور</string>
 
     
-    <string name="delete_stations_message">هل أنت متأكد من حذف %1$d محطة%2$s؟</string>
     <string name="button_delete">حذف</string>
-    <string name="deleted_stations_message">تم حذف %1$d محطة%2$s</string>
 
     
-    <string name="proxy_label_custom"> • مخصص</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">مخصص</string>
-    <string name="proxy_type_none">لا يوجد</string>
 
     
-    <string name="tor_status_not_active">Tor غير نشط</string>
-    <string name="tor_status_connecting_network">الاتصال بشبكة Tor...</string>
-    <string name="tor_status_connected_via_tor">متصل عبر Tor</string>
-    <string name="tor_status_connection_error">خطأ في الاتصال</string>
-    <string name="tor_status_invizible_required">تطبيق InviZible Pro مطلوب</string>
-    <string name="tor_status_detail_socks5">بروكسي SOCKS5 على %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">إنشاء الاتصال...</string>
-    <string name="tor_status_detail_unknown_error">حدث خطأ غير معروف</string>
-    <string name="tor_status_detail_tap_to_connect">اضغط للاتصال</string>
-    <string name="tor_status_detail_install_invizible">قم بتثبيت InviZible Pro من Play Store أو F-Droid</string>
 
     
     <string name="button_off">إيقاف</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">استيراد المحطات</string>
     <string name="no_stations_found_in_list">لم يتم العثور على محطات في قائمة %s</string>
-    <string name="failed_to_import_stations">فشل استيراد محطات %1$s: %2$s</string>
     <string name="no_stations_in_file">لم يتم العثور على محطات في الملف</string>
     <string name="dialog_import_failed">فشل الاستيراد</string>
     <string name="button_ok">حسنًا</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">لا يوجد</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">إعادة تعيين عرض النطاق للجلسة</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">إضافة للمكتبة</string>
     <string name="cd_stop">إيقاف</string>
     <string name="failed_to_fetch_stations">فشل في جلب محطات %s من الخادم</string>
-    <string name="now_playing_connecting">جارٍ الاتصال…</string>
     <string name="settings_color_classic">كريمي</string>
 
     <!-- Equalizer presets -->

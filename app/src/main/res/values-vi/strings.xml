@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">Bộ chỉnh âm</string>
-    <string name="equalizer_no_audio">Vui lòng phát một trạm trước</string>
-    <string name="equalizer_not_found">Không tìm thấy ứng dụng cân bằng. Hãy cài đặt ứng dụng cân bằng như Wavelet.</string>
-    <string name="equalizer_init_failed">Không thể khởi tạo bộ cân bằng</string>
 
     
     <string name="sort_default">Mặc định</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">Chỉnh sửa</string>
     <string name="button_cancel">Hủy</string>
     <string name="button_import">Nhập</string>
-    <string name="button_apply">Áp dụng</string>
     <string name="button_reset">Đặt lại</string>
     <string name="button_change">Thay đổi</string>
     <string name="button_clear">Xóa</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">Phát</string>
     <string name="settings_sleep_timer">Hẹn giờ ngủ</string>
     <string name="settings_sleep_timer_off">Tắt</string>
-    <string name="settings_sleep_timer_15min">15 phút</string>
-    <string name="settings_sleep_timer_30min">30 phút</string>
-    <string name="settings_sleep_timer_45min">45 phút</string>
-    <string name="settings_sleep_timer_60min">60 phút</string>
-    <string name="settings_sleep_timer_90min">90 phút</string>
-    <string name="settings_sleep_timer_min">1 phút</string>
-    <string name="settings_sleep_timer_max">12 giờ</string>
-    <string name="settings_sleep_timer_precision_hint">Giữ thanh trượt để phóng to</string>
     <string name="settings_recording_directory_default">Mặc định (Music/deutsia radio)</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor đã ngắt kết nối</string>
-    <string name="tor_status_leak_warning">Cảnh báo rò rỉ</string>
 
     
 
-    <string name="tor_status_connecting_message">Đang kết nối với Tor...</string>
-    <string name="tor_status_connected_message">Đã kết nối qua Tor</string>
-    <string name="tor_control_button_install_lite">Cài đặt InviZible Lite</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">Thư mục tùy chỉnh</string>
 
     
-    <string name="default_genre_other">Khác</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">Mật khẩu không khớp</string>
     <string name="auth_error_password_too_short">Mật khẩu phải có ít nhất 4 ký tự</string>
     <string name="auth_error_password_not_saved">Không thể lưu mật khẩu</string>
-    <string name="auth_error_current_password_wrong">Mật khẩu hiện tại không đúng</string>
     <string name="auth_password_set">Đã đặt mật khẩu thành công</string>
     <string name="auth_please_wait">Vui lòng chờ…</string>
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">Sử dụng mật khẩu</string>
 
     
-    <string name="delete_stations_message">Bạn có chắc chắn muốn xóa %1$d đài%2$s không?</string>
     <string name="button_delete">Xóa</string>
-    <string name="deleted_stations_message">Đã xóa %1$d đài%2$s</string>
 
     
-    <string name="proxy_label_custom"> • Tùy chỉnh</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Tùy chỉnh</string>
-    <string name="proxy_type_none">Không có</string>
 
     
-    <string name="tor_status_not_active">Tor không hoạt động</string>
-    <string name="tor_status_connecting_network">Đang kết nối với mạng Tor...</string>
-    <string name="tor_status_connected_via_tor">Đã kết nối qua Tor</string>
-    <string name="tor_status_connection_error">Lỗi kết nối</string>
-    <string name="tor_status_invizible_required">Yêu cầu ứng dụng InviZible Pro</string>
-    <string name="tor_status_detail_socks5">Proxy SOCKS5 tại %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Đang thiết lập kết nối...</string>
-    <string name="tor_status_detail_unknown_error">Đã xảy ra lỗi không xác định</string>
-    <string name="tor_status_detail_tap_to_connect">Nhấn để kết nối</string>
-    <string name="tor_status_detail_install_invizible">Cài đặt InviZible Pro từ Play Store hoặc F-Droid</string>
 
     
     <string name="button_off">Tắt</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">Nhập đài</string>
     <string name="no_stations_found_in_list">Không tìm thấy đài nào trong danh sách %s</string>
-    <string name="failed_to_import_stations">Không nhập được đài %1$s: %2$s</string>
     <string name="no_stations_in_file">Không tìm thấy đài nào trong tệp</string>
     <string name="dialog_import_failed">Nhập thất bại</string>
     <string name="button_ok">OK</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Không có</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Đặt lại băng thông phiên</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
-    <string name="now_playing_connecting">Đang kết nối…</string>
     <string name="settings_color_classic">Kem</string>
 
     <!-- Equalizer Preset Names -->

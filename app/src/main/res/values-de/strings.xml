@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">Equalizer</string>
-    <string name="equalizer_no_audio">Starten Sie zuerst einen Sender</string>
-    <string name="equalizer_not_found">Keine Equalizer-App gefunden. Installieren Sie eine Equalizer-App wie Wavelet.</string>
-    <string name="equalizer_init_failed">Equalizer konnte nicht initialisiert werden</string>
 
     
     <string name="sort_default">Standard</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">Bearbeiten</string>
     <string name="button_cancel">Abbrechen</string>
     <string name="button_import">Importieren</string>
-    <string name="button_apply">Anwenden</string>
     <string name="button_reset">Zurücksetzen</string>
     <string name="button_change">Ändern</string>
     <string name="button_clear">Löschen</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">Wiedergabe</string>
     <string name="settings_sleep_timer">Sleeptimer</string>
     <string name="settings_sleep_timer_off">Aus</string>
-    <string name="settings_sleep_timer_15min">15 Minuten</string>
-    <string name="settings_sleep_timer_30min">30 Minuten</string>
-    <string name="settings_sleep_timer_45min">45 Minuten</string>
-    <string name="settings_sleep_timer_60min">60 Minuten</string>
-    <string name="settings_sleep_timer_90min">90 Minuten</string>
-    <string name="settings_sleep_timer_min">1 Min.</string>
-    <string name="settings_sleep_timer_max">12 Stunden</string>
-    <string name="settings_sleep_timer_precision_hint">Schieberegler halten zum Zoomen</string>
     <string name="settings_recording_directory_default">Standard (Music/deutsia radio)</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor getrennt</string>
-    <string name="tor_status_leak_warning">Leak-Warnung</string>
 
     
 
-    <string name="tor_status_connecting_message">Verbinde mit Tor...</string>
-    <string name="tor_status_connected_message">Über Tor verbunden</string>
-    <string name="tor_control_button_install_lite">InviZible Lite installieren</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">Eigener Ordner</string>
 
     
-    <string name="default_genre_other">Sonstiges</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">Passwörter stimmen nicht überein</string>
     <string name="auth_error_password_too_short">Passwort muss mindestens 4 Zeichen lang sein</string>
     <string name="auth_error_password_not_saved">Das Passwort konnte nicht gespeichert werden</string>
-    <string name="auth_error_current_password_wrong">Aktuelles Passwort ist falsch</string>
     <string name="auth_password_set">Passwort festgelegt</string>
     <string name="auth_please_wait">Einen Moment…</string>
     <string name="auth_password_changed">Passwort geändert</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">Passwort verwenden</string>
 
     
-    <string name="delete_stations_message">Möchten Sie wirklich %1$d Sender%2$s löschen?</string>
     <string name="button_delete">Löschen</string>
-    <string name="deleted_stations_message">%1$d Sender%2$s gelöscht</string>
 
     
-    <string name="proxy_label_custom"> • Benutzerdefiniert</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Benutzerdefiniert</string>
-    <string name="proxy_type_none">Kein</string>
 
     
-    <string name="tor_status_not_active">Tor ist nicht aktiv</string>
-    <string name="tor_status_connecting_network">Verbindung zum Tor-Netzwerk...</string>
-    <string name="tor_status_connected_via_tor">Über Tor verbunden</string>
-    <string name="tor_status_connection_error">Verbindungsfehler</string>
-    <string name="tor_status_invizible_required">InviZible Pro-App erforderlich</string>
-    <string name="tor_status_detail_socks5">SOCKS5-Proxy bei %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Verbindung wird hergestellt...</string>
-    <string name="tor_status_detail_unknown_error">Unbekannter Fehler</string>
-    <string name="tor_status_detail_tap_to_connect">Tippen zum Verbinden</string>
-    <string name="tor_status_detail_install_invizible">InviZible Pro aus Play Store oder F-Droid installieren</string>
 
     
     <string name="button_off">Aus</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">Sender importieren</string>
     <string name="no_stations_found_in_list">Keine Sender in %s-Liste gefunden</string>
-    <string name="failed_to_import_stations">Import von %1$s-Sendern fehlgeschlagen: %2$s</string>
     <string name="no_stations_in_file">Keine Sender in der Datei gefunden</string>
     <string name="dialog_import_failed">Import fehlgeschlagen</string>
     <string name="button_ok">OK</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Keine</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Zähler dieser Sitzung zurücksetzen</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">Zur Bibliothek hinzufügen</string>
     <string name="cd_stop">Stopp</string>
     <string name="failed_to_fetch_stations">Fehler beim Abrufen von %s-Sendern vom Server</string>
-    <string name="now_playing_connecting">Verbinde…</string>
     <string name="settings_color_classic">Creme</string>
 
     <!-- Equalizer Preset Names -->

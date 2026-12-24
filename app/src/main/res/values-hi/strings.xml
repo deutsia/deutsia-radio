@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">इक्वलाइज़र</string>
-    <string name="equalizer_no_audio">पहले एक स्टेशन चलाएं</string>
-    <string name="equalizer_not_found">कोई इक्वलाइज़र ऐप नहीं मिला। Wavelet जैसा इक्वलाइज़र ऐप इंस्टॉल करें।</string>
-    <string name="equalizer_init_failed">इक्वलाइज़र को इनिशियलाइज़ नहीं किया जा सका</string>
 
     
     <string name="sort_default">डिफ़ॉल्ट</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">संपादित करें</string>
     <string name="button_cancel">रद्द करें</string>
     <string name="button_import">आयात करें</string>
-    <string name="button_apply">लागू करें</string>
     <string name="button_reset">रीसेट करें</string>
     <string name="button_change">बदलें</string>
     <string name="button_clear">साफ़ करें</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">प्लेबैक</string>
     <string name="settings_sleep_timer">स्लीप टाइमर</string>
     <string name="settings_sleep_timer_off">बंद</string>
-    <string name="settings_sleep_timer_15min">15 मिनट</string>
-    <string name="settings_sleep_timer_30min">30 मिनट</string>
-    <string name="settings_sleep_timer_45min">45 मिनट</string>
-    <string name="settings_sleep_timer_60min">60 मिनट</string>
-    <string name="settings_sleep_timer_90min">90 मिनट</string>
-    <string name="settings_sleep_timer_min">1 मिनट</string>
-    <string name="settings_sleep_timer_max">12 घंटे</string>
-    <string name="settings_sleep_timer_precision_hint">ज़ूम करने के लिए स्लाइडर को दबाए रखें</string>
     <string name="settings_recording_directory_default">डिफ़ॉल्ट (Music/deutsia radio)</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_status_leak_warning">लीक चेतावनी</string>
 
     
 
-    <string name="tor_status_connecting_message">Tor से कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_message">Tor के माध्यम से कनेक्ट किया गया</string>
-    <string name="tor_control_button_install_lite">InviZible Lite इंस्टॉल करें</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">कस्टम फ़ोल्डर</string>
 
     
-    <string name="default_genre_other">अन्य</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
     <string name="auth_error_password_not_saved">पासवर्ड सहेजा नहीं जा सका</string>
-    <string name="auth_error_current_password_wrong">वर्तमान पासवर्ड गलत है</string>
     <string name="auth_password_set">पासवर्ड सफलतापूर्वक सेट किया गया</string>
     <string name="auth_please_wait">एक क्षण…</string>
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">पासवर्ड उपयोग करें</string>
 
     
-    <string name="delete_stations_message">क्या आप वाकई %1$d स्टेशन%2$s को हटाना चाहते हैं?</string>
     <string name="button_delete">हटाएँ</string>
-    <string name="deleted_stations_message">%1$d स्टेशन%2$s हटा दिया गया</string>
 
     
-    <string name="proxy_label_custom"> • कस्टम</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">कस्टम</string>
-    <string name="proxy_type_none">कोई नहीं</string>
 
     
-    <string name="tor_status_not_active">Tor सक्रिय नहीं है</string>
-    <string name="tor_status_connecting_network">Tor नेटवर्क से कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_via_tor">Tor के माध्यम से कनेक्ट किया गया</string>
-    <string name="tor_status_connection_error">कनेक्शन त्रुटि</string>
-    <string name="tor_status_invizible_required">InviZible Pro ऐप की आवश्यकता है</string>
-    <string name="tor_status_detail_socks5">%1$s:%2$d पर SOCKS5 प्रॉक्सी</string>
-    <string name="tor_status_detail_establishing">कनेक्शन स्थापित हो रहा है...</string>
-    <string name="tor_status_detail_unknown_error">अज्ञात त्रुटि हुई</string>
-    <string name="tor_status_detail_tap_to_connect">कनेक्ट करने के लिए टैप करें</string>
-    <string name="tor_status_detail_install_invizible">Play Store या F-Droid से InviZible Pro इंस्टॉल करें</string>
 
     
     <string name="button_off">बंद</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">स्टेशन आयात करें</string>
     <string name="no_stations_found_in_list">%s सूची में कोई स्टेशन नहीं मिला</string>
-    <string name="failed_to_import_stations">%1$s स्टेशन आयात करने में विफल: %2$s</string>
     <string name="no_stations_in_file">फ़ाइल में कोई स्टेशन नहीं मिला</string>
     <string name="dialog_import_failed">आयात विफल</string>
     <string name="button_ok">ठीक है</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">कोई नहीं</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">सत्र बैंडविड्थ रीसेट करें</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="cd_stop">रोकें</string>
     <string name="failed_to_fetch_stations">सर्वर से %s स्टेशन प्राप्त करने में विफल</string>
-    <string name="now_playing_connecting">कनेक्ट हो रहा है…</string>
     <string name="settings_color_classic">क्रीम</string>
 
     <!-- Equalizer presets -->

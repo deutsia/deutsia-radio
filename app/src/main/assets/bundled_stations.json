@@ -37,13 +37,12 @@
       "proxyPort": 0
     },
     {
-      "name": "eQtv Ukraine",
-      "streamUrl": "http://mrkssh4b2qkrf5hl4yxrwbtuowbmjugozaa7emaybnokw5jtcydq.b32.i2p/eqtv.aac",
-      "genre": "News/Journalism",
+      "name": "Радіоточка",
+      "streamUrl": "http://mrkssh4b2qkrf5hl4yxrwbtuowbmjugozaa7emaybnokw5jtcydq.b32.i2p/tochka.aac",
+      "genre": "Pop",
       "country": "Ukraine",
       "countryCode": "UA",
       "codec": "AAC",
-      "coverArtUri": "https://i.ibb.co/6cDHCvDS/2025.png",
       "useProxy": true,
       "proxyType": "I2P",
       "proxyHost": "127.0.0.1",

@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">Ecualizador</string>
-    <string name="equalizer_no_audio">Primero inicia una estación</string>
-    <string name="equalizer_not_found">No se encontró aplicación de ecualizador. Instala una aplicación de ecualizador como Wavelet.</string>
-    <string name="equalizer_init_failed">No se pudo inicializar el ecualizador</string>
 
     
     <string name="sort_default">Predeterminado</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">Editar</string>
     <string name="button_cancel">Cancelar</string>
     <string name="button_import">Importar</string>
-    <string name="button_apply">Aplicar</string>
     <string name="button_reset">Restablecer</string>
     <string name="button_change">Cambiar</string>
     <string name="button_clear">Quitar</string>
@@ -125,14 +121,6 @@
     <string name="settings_playback">Reproducción</string>
     <string name="settings_sleep_timer">Temporizador</string>
     <string name="settings_sleep_timer_off">Apagado</string>
-    <string name="settings_sleep_timer_15min">15 minutos</string>
-    <string name="settings_sleep_timer_30min">30 minutos</string>
-    <string name="settings_sleep_timer_45min">45 minutos</string>
-    <string name="settings_sleep_timer_60min">60 minutos</string>
-    <string name="settings_sleep_timer_90min">90 minutos</string>
-    <string name="settings_sleep_timer_min">1 min</string>
-    <string name="settings_sleep_timer_max">12 horas</string>
-    <string name="settings_sleep_timer_precision_hint">Mantén presionado el control para ampliar</string>
     <string name="settings_recording_directory_default">Predeterminada (Music/deutsia radio)</string>
 
     
@@ -148,14 +136,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor desconectado</string>
-    <string name="tor_status_leak_warning">Advertencia de fuga</string>
 
     
 
-    <string name="tor_status_connecting_message">Conectando a Tor...</string>
-    <string name="tor_status_connected_message">Conectado vía Tor</string>
-    <string name="tor_control_button_install_lite">Instalar InviZible Lite</string>
 
     
 
@@ -187,7 +170,6 @@
     <string name="folder_custom">Carpeta personalizada</string>
 
     
-    <string name="default_genre_other">Otro</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -204,7 +186,6 @@
     <string name="auth_error_passwords_dont_match">Las contraseñas no coinciden</string>
     <string name="auth_error_password_too_short">La contraseña debe tener al menos 4 caracteres</string>
     <string name="auth_error_password_not_saved">No se pudo guardar la contraseña</string>
-    <string name="auth_error_current_password_wrong">La contraseña actual es incorrecta</string>
     <string name="auth_password_set">Contraseña guardada</string>
     <string name="auth_please_wait">Un momento…</string>
     <string name="auth_password_changed">Contraseña cambiada</string>
@@ -219,28 +200,11 @@
     <string name="auth_biometric_negative">Usar contraseña</string>
 
     
-    <string name="delete_stations_message">¿Estás seguro de que quieres eliminar %1$d estación%2$s?</string>
     <string name="button_delete">Eliminar</string>
-    <string name="deleted_stations_message">%1$d estación%2$s eliminada</string>
 
     
-    <string name="proxy_label_custom"> • Personalizado</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Personalizado</string>
-    <string name="proxy_type_none">Ninguno</string>
 
     
-    <string name="tor_status_not_active">Tor no está activo</string>
-    <string name="tor_status_connecting_network">Conectando a la red Tor...</string>
-    <string name="tor_status_connected_via_tor">Conectado vía Tor</string>
-    <string name="tor_status_connection_error">Error de conexión</string>
-    <string name="tor_status_invizible_required">Aplicación InviZible Pro requerida</string>
-    <string name="tor_status_detail_socks5">Proxy SOCKS5 en %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Estableciendo conexión...</string>
-    <string name="tor_status_detail_unknown_error">Ocurrió un error desconocido</string>
-    <string name="tor_status_detail_tap_to_connect">Toca para conectar</string>
-    <string name="tor_status_detail_install_invizible">Instala InviZible Pro desde Play Store o F-Droid</string>
 
     
     <string name="button_off">Desactivado</string>
@@ -248,7 +212,6 @@
     
     <string name="dialog_import_stations">Importar emisoras</string>
     <string name="no_stations_found_in_list">No se encontraron emisoras en la lista %s</string>
-    <string name="failed_to_import_stations">Error al importar estaciones %1$s: %2$s</string>
     <string name="no_stations_in_file">No se encontraron emisoras en el archivo</string>
     <string name="dialog_import_failed">Importación fallida</string>
     <string name="button_ok">OK</string>
@@ -309,13 +272,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Ninguna</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Poner la sesión a cero</string>
@@ -347,7 +303,6 @@
     <string name="cd_add_to_library">Añadir a la biblioteca</string>
     <string name="cd_stop">Detener</string>
     <string name="failed_to_fetch_stations">Error al obtener emisoras %s del servidor</string>
-    <string name="now_playing_connecting">Conectando…</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">Personalizado</string>

@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">均衡器</string>
-    <string name="equalizer_no_audio">请先播放电台</string>
-    <string name="equalizer_not_found">未找到均衡器应用。请安装 Wavelet 等均衡器应用。</string>
-    <string name="equalizer_init_failed">无法初始化均衡器</string>
 
     
     <string name="sort_default">默认</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">编辑</string>
     <string name="button_cancel">取消</string>
     <string name="button_import">导入</string>
-    <string name="button_apply">应用</string>
     <string name="button_reset">重置</string>
     <string name="button_change">更改</string>
     <string name="button_clear">清除</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">播放</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
     <string name="settings_sleep_timer_off">关闭</string>
-    <string name="settings_sleep_timer_15min">15分钟</string>
-    <string name="settings_sleep_timer_30min">30分钟</string>
-    <string name="settings_sleep_timer_45min">45分钟</string>
-    <string name="settings_sleep_timer_60min">60分钟</string>
-    <string name="settings_sleep_timer_90min">90分钟</string>
-    <string name="settings_sleep_timer_min">1 分钟</string>
-    <string name="settings_sleep_timer_max">12 小时</string>
-    <string name="settings_sleep_timer_precision_hint">长按滑块以放大</string>
     <string name="settings_recording_directory_default">默认（Music/deutsia radio）</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor已断开</string>
-    <string name="tor_status_leak_warning">泄漏警告</string>
 
     
 
-    <string name="tor_status_connecting_message">正在连接到Tor...</string>
-    <string name="tor_status_connected_message">已通过Tor连接</string>
-    <string name="tor_control_button_install_lite">安装InviZible Lite</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">自定义文件夹</string>
 
     
-    <string name="default_genre_other">其他</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">密码不匹配</string>
     <string name="auth_error_password_too_short">密码必须至少 4 个字符</string>
     <string name="auth_error_password_not_saved">无法保存密码</string>
-    <string name="auth_error_current_password_wrong">当前密码不正确</string>
     <string name="auth_password_set">密码设置成功</string>
     <string name="auth_please_wait">请稍候…</string>
     <string name="auth_password_changed">密码更改成功</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">使用密码</string>
 
     
-    <string name="delete_stations_message">确定要删除 %1$d 个电台%2$s吗？</string>
     <string name="button_delete">删除</string>
-    <string name="deleted_stations_message">已删除 %1$d 个电台%2$s</string>
 
     
-    <string name="proxy_label_custom"> • 自定义</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">自定义</string>
-    <string name="proxy_type_none">无</string>
 
     
-    <string name="tor_status_not_active">Tor 未激活</string>
-    <string name="tor_status_connecting_network">正在连接到 Tor 网络...</string>
-    <string name="tor_status_connected_via_tor">已通过 Tor 连接</string>
-    <string name="tor_status_connection_error">连接错误</string>
-    <string name="tor_status_invizible_required">需要 InviZible Pro 应用</string>
-    <string name="tor_status_detail_socks5">SOCKS5 代理：%1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">正在建立连接...</string>
-    <string name="tor_status_detail_unknown_error">发生未知错误</string>
-    <string name="tor_status_detail_tap_to_connect">点击连接</string>
-    <string name="tor_status_detail_install_invizible">从 Play Store 或 F-Droid 安装 InviZible Pro</string>
 
     
     <string name="button_off">关闭</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">导入电台</string>
     <string name="no_stations_found_in_list">在 %s 列表中未找到电台</string>
-    <string name="failed_to_import_stations">导入 %1$s 电台失败：%2$s</string>
     <string name="no_stations_in_file">文件中未找到电台</string>
     <string name="dialog_import_failed">导入失败</string>
     <string name="button_ok">确定</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">无</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">重置会话带宽</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">添加到资料库</string>
     <string name="cd_stop">停止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
-    <string name="now_playing_connecting">正在连接…</string>
     <string name="settings_color_classic">奶油色</string>
 
     <!-- Equalizer Preset Names -->

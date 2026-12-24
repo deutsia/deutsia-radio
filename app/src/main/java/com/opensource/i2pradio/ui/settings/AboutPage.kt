@@ -84,9 +84,10 @@ internal fun AboutPage(model: SettingsModel) {
 private enum class Licence(val title: String, val file: String, val what: String) {
     APACHE(
         "Apache License 2.0", "apache-2.0.txt",
-        "deutsia radio, AndroidX, Jetpack Compose, Media3, Material Components, Kotlin, kotlinx.coroutines, OkHttp, Okio, Coil, Accompanist, Guava, Gson, Tink, JSpecify"
+        "deutsia radio, AndroidX, Jetpack Compose, Media3, Material Components, Kotlin, kotlinx.coroutines, OkHttp, Okio, Coil, Accompanist, Argon2, Guava, Gson, Tink, JSpecify"
     ),
     SQLCIPHER("SQLCipher", "sqlcipher.txt", "Copyright (c) 2010 Zetetic LLC"),
+    ARGON2KT("argon2kt", "argon2kt.txt", "MIT License"),
     OPENSSL("OpenSSL", "openssl.txt", "This product includes software developed by the OpenSSL Project for use in the OpenSSL Toolkit (http://www.openssl.org/)"),
     GEOLOGICA("Geologica", "geologica-OFL.txt", "SIL Open Font License 1.1"),
     VAZIRMATN("Vazirmatn", "vazirmatn-OFL.txt", "SIL Open Font License 1.1")

@@ -6,9 +6,6 @@
 
     
     <string name="equalizer">Еквалайзер</string>
-    <string name="equalizer_no_audio">Спочатку запустіть станцію</string>
-    <string name="equalizer_not_found">Додаток еквалайзера не знайдено. Встановіть еквалайзер, наприклад Wavelet.</string>
-    <string name="equalizer_init_failed">Не вдалося ініціалізувати еквалайзер</string>
 
     
     <string name="sort_default">За замовчуванням</string>
@@ -80,7 +77,6 @@
     <string name="button_edit">Редагувати</string>
     <string name="button_cancel">Скасувати</string>
     <string name="button_import">Імпорт</string>
-    <string name="button_apply">Застосувати</string>
     <string name="button_reset">Скинути</string>
     <string name="button_change">Змінити</string>
     <string name="button_clear">Очистити</string>
@@ -124,14 +120,6 @@
     <string name="settings_playback">Відтворення</string>
     <string name="settings_sleep_timer">Таймер сну</string>
     <string name="settings_sleep_timer_off">Вимкнено</string>
-    <string name="settings_sleep_timer_15min">15 хвилин</string>
-    <string name="settings_sleep_timer_30min">30 хвилин</string>
-    <string name="settings_sleep_timer_45min">45 хвилин</string>
-    <string name="settings_sleep_timer_60min">60 хвилин</string>
-    <string name="settings_sleep_timer_90min">90 хвилин</string>
-    <string name="settings_sleep_timer_min">1 хв</string>
-    <string name="settings_sleep_timer_max">12 годин</string>
-    <string name="settings_sleep_timer_precision_hint">Утримуйте повзунок для збільшення</string>
     <string name="settings_recording_directory_default">За замовчуванням (Music/deutsia radio)</string>
 
     
@@ -147,14 +135,9 @@
     
 
     
-    <string name="tor_status_disconnected">Tor відключено</string>
-    <string name="tor_status_leak_warning">Попередження про витік</string>
 
     
 
-    <string name="tor_status_connecting_message">Підключення до Tor...</string>
-    <string name="tor_status_connected_message">Підключено через Tor</string>
-    <string name="tor_control_button_install_lite">Встановити InviZible Lite</string>
 
     
 
@@ -186,7 +169,6 @@
     <string name="folder_custom">Власна папка</string>
 
     
-    <string name="default_genre_other">Інше</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -203,7 +185,6 @@
     <string name="auth_error_passwords_dont_match">Паролі не збігаються</string>
     <string name="auth_error_password_too_short">Пароль має містити щонайменше 4 символи</string>
     <string name="auth_error_password_not_saved">Не вдалося зберегти пароль</string>
-    <string name="auth_error_current_password_wrong">Поточний пароль неправильний</string>
     <string name="auth_password_set">Пароль успішно встановлено</string>
     <string name="auth_please_wait">Хвилинку…</string>
     <string name="auth_password_changed">Пароль успішно змінено</string>
@@ -218,28 +199,11 @@
     <string name="auth_biometric_negative">Використати пароль</string>
 
     
-    <string name="delete_stations_message">Ви впевнені, що хочете видалити %1$d станці%2$s?</string>
     <string name="button_delete">Видалити</string>
-    <string name="deleted_stations_message">Видалено %1$d станці%2$s</string>
 
     
-    <string name="proxy_label_custom"> • Користувацький</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Користувацький</string>
-    <string name="proxy_type_none">Немає</string>
 
     
-    <string name="tor_status_not_active">Tor не активний</string>
-    <string name="tor_status_connecting_network">Підключення до мережі Tor...</string>
-    <string name="tor_status_connected_via_tor">Підключено через Tor</string>
-    <string name="tor_status_connection_error">Помилка підключення</string>
-    <string name="tor_status_invizible_required">Потрібен додаток InviZible Pro</string>
-    <string name="tor_status_detail_socks5">Проксі SOCKS5 на %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Встановлення з\'єднання...</string>
-    <string name="tor_status_detail_unknown_error">Виникла невідома помилка</string>
-    <string name="tor_status_detail_tap_to_connect">Торкніться для підключення</string>
-    <string name="tor_status_detail_install_invizible">Встановіть InviZible Pro з Play Store або F-Droid</string>
 
     
     <string name="button_off">Вимк.</string>
@@ -247,7 +211,6 @@
     
     <string name="dialog_import_stations">Імпорт станцій</string>
     <string name="no_stations_found_in_list">Станції не знайдено в списку %s</string>
-    <string name="failed_to_import_stations">Не вдалося імпортувати станції %1$s: %2$s</string>
     <string name="no_stations_in_file">Станції не знайдено у файлі</string>
     <string name="dialog_import_failed">Імпорт не вдався</string>
     <string name="button_ok">OK</string>
@@ -308,13 +271,6 @@
     
 
     
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Немає</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Скидання трафіку сесії</string>
@@ -346,7 +302,6 @@
     <string name="cd_add_to_library">Додати до бібліотеки</string>
     <string name="cd_stop">Зупинити</string>
     <string name="failed_to_fetch_stations">Не вдалося отримати станції %s із сервера</string>
-    <string name="now_playing_connecting">Підключення…</string>
     <string name="settings_color_classic">Кремовий</string>
 
     <!-- Equalizer Preset Names -->

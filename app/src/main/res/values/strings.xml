@@ -5,9 +5,6 @@
 
     <!-- Equalizer -->
     <string name="equalizer">Equalizer</string>
-    <string name="equalizer_no_audio">Start playing a station first</string>
-    <string name="equalizer_not_found">No equalizer app found. Install an equalizer app like Wavelet.</string>
-    <string name="equalizer_init_failed">Could not initialize equalizer</string>
     <string name="equalizer_preset_custom">Custom</string>
     <string name="equalizer_preset_flat">Flat</string>
     <string name="equalizer_preset_rock">Rock</string>
@@ -97,7 +94,6 @@
     <string name="button_cancel">Cancel</string>
     <string name="button_close">Close</string>
     <string name="button_import">Import</string>
-    <string name="button_apply">Apply</string>
     <string name="button_reset">Reset</string>
     <string name="button_change">Change</string>
     <string name="button_clear">Clear</string>
@@ -136,14 +132,6 @@
     <string name="settings_playback">Playback</string>
     <string name="settings_sleep_timer">Sleep Timer</string>
     <string name="settings_sleep_timer_off">Off</string>
-    <string name="settings_sleep_timer_15min">15 minutes</string>
-    <string name="settings_sleep_timer_30min">30 minutes</string>
-    <string name="settings_sleep_timer_45min">45 minutes</string>
-    <string name="settings_sleep_timer_60min">60 minutes</string>
-    <string name="settings_sleep_timer_90min">90 minutes</string>
-    <string name="settings_sleep_timer_min">1 min</string>
-    <string name="settings_sleep_timer_max">12 hours</string>
-    <string name="settings_sleep_timer_precision_hint">Hold slider to zoom</string>
     <string name="settings_sleep_timer_hours_label">Hours</string>
     <string name="settings_sleep_timer_minutes_label">Minutes</string>
     <string name="settings_sleep_timer_remaining">%1$s left</string>
@@ -188,14 +176,9 @@
     <string name="settings_copy_address">Copy Address</string>
 
     <!-- Tor Status Messages -->
-    <string name="tor_status_disconnected">Tor Disconnected</string>
-    <string name="tor_status_leak_warning">Leak Warning</string>
 
     <!-- Tor Status ContentDescriptions (for accessibility) -->
 
-    <string name="tor_status_connecting_message">Connecting to Tor...</string>
-    <string name="tor_status_connected_message">Connected via Tor</string>
-    <string name="tor_control_button_install_lite">Install InviZible Lite</string>
 
     <!-- Input Hints -->
     <string name="hint_genre">Genre</string>
@@ -209,7 +192,6 @@
     <!-- Default Values -->
 
     <!-- Now Playing Fragment -->
-    <string name="now_playing_connecting">Connecting…</string>
 
     <!-- Toast Messages -->
     <string name="toast_custom_proxy_saved">Your proxy settings are saved</string>
@@ -225,7 +207,6 @@
     <string name="folder_custom">Custom folder</string>
 
     <!-- AddEditRadioDialog Default Values -->
-    <string name="default_genre_other">Other</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
 
@@ -242,7 +223,6 @@
     <string name="auth_error_passwords_dont_match">Passwords don\'t match</string>
     <string name="auth_error_password_too_short">Password must be at least 4 characters</string>
     <string name="auth_error_password_not_saved">The password could not be saved</string>
-    <string name="auth_error_current_password_wrong">Current password is incorrect</string>
     <string name="auth_password_set">Password set successfully</string>
     <string name="auth_please_wait">One moment…</string>
     <string name="auth_password_changed">Password changed successfully</string>
@@ -257,28 +237,11 @@
     <string name="auth_biometric_negative">Use Password</string>
 
     <!-- Delete Confirmation Dialog -->
-    <string name="delete_stations_message">Are you sure you want to delete %1$d station%2$s?</string>
     <string name="button_delete">Delete</string>
-    <string name="deleted_stations_message">Deleted %1$d station%2$s</string>
 
     <!-- Proxy Type Labels -->
-    <string name="proxy_label_custom">• Custom</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Custom</string>
-    <string name="proxy_type_none">None</string>
 
     <!-- Tor Status Messages (TorManager) -->
-    <string name="tor_status_not_active">Tor is not active</string>
-    <string name="tor_status_connecting_network">Connecting to Tor network...</string>
-    <string name="tor_status_connected_via_tor">Connected via Tor</string>
-    <string name="tor_status_connection_error">Connection error</string>
-    <string name="tor_status_invizible_required">InviZible Pro app required</string>
-    <string name="tor_status_detail_socks5">SOCKS5 proxy at %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Establishing connection...</string>
-    <string name="tor_status_detail_unknown_error">Unknown error occurred</string>
-    <string name="tor_status_detail_tap_to_connect">Tap to connect</string>
-    <string name="tor_status_detail_install_invizible">Install InviZible Pro from Play Store or F-Droid</string>
 
     <!-- Settings Fragment Tor/Proxy Status -->
     <string name="button_off">Off</string>
@@ -286,7 +249,6 @@
     <!-- Import/Export Dialogs -->
     <string name="dialog_import_stations">Import Stations</string>
     <string name="no_stations_found_in_list">No stations found in %s list</string>
-    <string name="failed_to_import_stations">Failed to add %1$s stations: %2$s</string>
     <string name="failed_to_fetch_stations">Failed to fetch %s stations from server</string>
     <string name="no_stations_in_file">No stations found in the file</string>
     <string name="dialog_import_failed">Import Failed</string>
@@ -348,13 +310,6 @@
     <!-- Custom Proxy Messages -->
 
     <!-- Proxy Configuration Dialog -->
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">None</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     <!-- Reset Bandwidth Dialog -->
     <string name="dialog_reset_session_bandwidth">Reset this session</string>
