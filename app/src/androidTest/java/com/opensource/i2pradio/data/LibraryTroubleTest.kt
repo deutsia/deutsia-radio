@@ -3,25 +3,24 @@ package com.opensource.i2pradio.data
 import android.app.Activity
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
-import android.view.View
-import android.widget.EditText
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextReplacement
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.replaceText
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
 import androidx.viewpager2.widget.ViewPager2
-import com.google.android.material.textfield.TextInputLayout
 import com.opensource.i2pradio.AuthenticationActivity
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
@@ -30,8 +29,6 @@ import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OwnLibrary
 import com.opensource.i2pradio.utils.forget
 import kotlinx.coroutines.runBlocking
-import org.hamcrest.Description
-import org.hamcrest.TypeSafeMatcher
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -234,11 +231,16 @@ class LibraryTroubleTest {
         }
     }
 
-    private fun type(hint: Int, text: String) = onView(object : TypeSafeMatcher<View>() {
-        override fun describeTo(description: Description) { description.appendText(context.getString(hint)) }
-        override fun matchesSafely(view: View) = view is EditText &&
-            generateSequence(view.parent) { it.parent }.filterIsInstance<TextInputLayout>().firstOrNull()?.hint == context.getString(hint)
-    }).inRoot(isDialog()).perform(replaceText(text))
+    /** On the sheet, for which Compose needs a moment. */
+    private fun type(field: String, text: String) {
+        wait(field) { shown(hasTestTag(field)) }
+        rule.onNode(hasTestTag(field)).performTextReplacement(text)
+    }
+
+    private fun decide(button: String) {
+        wait(button) { shown(hasTestTag(button)) }
+        rule.onNode(hasTestTag(button)).performSemanticsAction(SemanticsActions.OnClick)
+    }
 
     private fun libraryIsShown() = wait("The library") { it is MainActivity && it.findViewById<ViewPager2>(R.id.viewPager).adapter != null }
 
@@ -270,12 +272,23 @@ class LibraryTroubleTest {
         says(R.string.library_trouble_lock_lost)
         assertFalse("An encrypted one can't lose its lock", shown(hasText(context.getString(R.string.lock_remove))))
         press(R.string.library_new)
-        type(R.string.auth_dialog_new_password, "kurz")
-        type(R.string.auth_dialog_confirm_password, "kurz")
-        answer(R.string.library_new)
-        type(R.string.auth_dialog_new_password, "noch ein Test")
-        type(R.string.auth_dialog_confirm_password, "noch ein Test")
-        answer(R.string.library_new)
+        type("NEW", "kurz")
+        type("AGAIN", "kurz")
+        decide("yes")
+        fun fails(field: String, text: Int) = wait("The mistake") {
+            rule.onAllNodes(hasTestTag(field)).fetchSemanticsNodes(false).single().config.getOrNull(SemanticsProperties.Error) == context.getString(text)
+        }
+        fails("NEW", R.string.auth_error_password_too_short_encrypted)
+        type("NEW", "noch ein Test")
+        type("AGAIN", "noch ein Text")
+        decide("yes")
+        fails("AGAIN", R.string.auth_error_passwords_dont_match)
+        type("AGAIN", "noch ein Test")
+        // Turning the screen keeps the question and what was typed in it.
+        var old: Activity? = null
+        wait("The login") { old = it; it.recreate(); true }
+        wait("The new login") { it is AuthenticationActivity && it !== old && shown(hasTestTag("AGAIN")) }
+        decide("yes")
         libraryIsShown()
         answer(android.R.string.ok)
         assertTrue(LibraryLock.isEncrypted(context))
@@ -295,10 +308,10 @@ class LibraryTroubleTest {
             open()
             says(R.string.library_trouble_lock_lost)
             press(R.string.lock_remove)
-            answer(android.R.string.cancel)
+            decide("no")
             assertTrue(RadioDatabase.isLocked(context))
             press(R.string.lock_remove)
-            answer(R.string.lock_remove)
+            decide("yes")
             libraryIsShown()
             assertFalse(PreferencesHelper.isAppLockEnabled(context))
             assertEquals(STATIONS, runBlocking { RadioDatabase.getDatabase(context).radioDao().getAllStationsSync() }.count { it.name.startsWith("Station ") })

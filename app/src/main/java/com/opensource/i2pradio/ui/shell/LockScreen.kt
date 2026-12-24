@@ -15,8 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -42,17 +40,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.ui.parts.Glyph
-import com.opensource.i2pradio.ui.parts.RadioField
+import com.opensource.i2pradio.ui.parts.PasswordInput
 import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.player.Aerial
@@ -140,15 +134,12 @@ fun LockScreen(
                             ui.error?.let { contentDescription = "$it $line" }
                         }, RadioType.body, c.offOn2
                     )
-                    if (ui.asksPassword) RadioField(
-                        radioString(R.string.auth_password_hint), password, { if (!ui.busy) onPassword(it) },
-                        Modifier.padding(top = 20.dp), ui.error,
-                        KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-                        if (shows) VisualTransformation.None else PasswordVisualTransformation(),
-                        actions = KeyboardActions(onDone = { onUnlock() }),
-                        field = Modifier.focusRequester(focus).testTag("password"), leftToRight = true, minHeight = 66.dp
+                    if (ui.asksPassword) PasswordInput(
+                        radioString(R.string.auth_password_hint), password, { if (!ui.busy) onPassword(it) }, shows, Modifier.padding(top = 20.dp), ui.error,
+                        Modifier.focusRequester(focus).testTag("password"), onUnlock, 66.dp
                     ) else if (ui.error != null) RadioText(ui.error, Modifier.padding(top = 12.dp), RadioType.meta, onRadio.badText)
                     Controls(ui, words, fit, { shows = !shows }, onUnlock, onFingerprint, Modifier.padding(top = 20.dp))
+                    // The ways out stand here. The recovery code (package 5 of the encryption plan) becomes one of them.
                     val wayOut = Modifier.padding(top = 12.dp).fillMaxWidth()
                     if (ui.offersNoLock) SecondaryButton(radioString(R.string.lock_remove), onRemoveLock, wayOut, enabled = !ui.busy)
                     if (ui.offersNewLibrary) SecondaryButton(radioString(R.string.library_new), onNewLibrary, wayOut, enabled = !ui.busy)

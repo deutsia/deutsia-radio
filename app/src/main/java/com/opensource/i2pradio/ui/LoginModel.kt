@@ -3,10 +3,15 @@ package com.opensource.i2pradio.ui
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.MutableLiveData
 import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryTrouble
+import com.opensource.i2pradio.ui.shell.LockQuestion
+import com.opensource.i2pradio.ui.shell.NewPassword
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.Refusal
@@ -23,6 +28,21 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
         class NotEncrypted(val unlocked: LibraryLock.Unlocked) : Answer
         class Refused(val why: Refusal) : Answer
         class Trouble(val trouble: LibraryTrouble) : Answer
+    }
+
+    /** Never saved: it must not outlive the screen, nor wait for whoever opens the app next. */
+    var password by mutableStateOf("")
+
+    /** The question over the lock, with what was typed in it. */
+    var question by mutableStateOf<LockQuestion?>(null)
+    val chosen = NewPassword()
+
+    /** The app is left. */
+    fun forget() {
+        password = ""
+        chosen.clear()
+        // This one has no field. What becomes of it is decided when the screen comes back.
+        if (question != LockQuestion.ENCRYPT_AGAIN) question = null
     }
 
     val busy = MutableLiveData(false)
@@ -72,6 +92,7 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
             else -> null
         }
         if (left != null) LibraryLock.discard()
+        forget()
     }
 }
 
