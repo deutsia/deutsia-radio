@@ -2,7 +2,7 @@
 
 All notable changes to deutsia radio will be documented in this file.
 
-## [Unreleased]
+## [1.9.0]
 
 - **Export your stations before you update**: Going back to an older version is not supported. An older version may refuse your password, and it can delete a library that the new one has changed
 
