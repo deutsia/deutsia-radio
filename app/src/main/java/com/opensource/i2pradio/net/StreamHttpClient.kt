@@ -14,6 +14,9 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.PasswordAuthentication
 import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import java.net.UnknownHostException
 
 /** Turns a [StreamRoute] into OkHttp settings. The only code that does so. */
@@ -42,6 +45,23 @@ object StreamHttpClient {
     }
 
     /**
+     * If Android itself has a proxy, OkHttp gives it every name and never asks [CLEARNET_ONLY_DNS].
+     * With no proxy for a hidden service, that is asked again and refuses.
+     */
+    private val CLEARNET_ONLY_PROXIES = object : ProxySelector() {
+        override fun select(uri: URI?): List<Proxy> {
+            val host = uri?.host
+            if (host == null || StreamRouter.isHiddenServiceHost(host)) return listOf(Proxy.NO_PROXY)
+            // Asked for anew: Android replaces it when its settings change.
+            return getDefault()?.select(uri).orEmpty().ifEmpty { listOf(Proxy.NO_PROXY) }
+        }
+
+        override fun connectFailed(uri: URI?, address: SocketAddress?, failure: IOException?) {
+            getDefault()?.connectFailed(uri, address, failure)
+        }
+    }
+
+    /**
      * If the proxy does not answer, Android 7 throws a NullPointerException where
      * others throw an IOException. OkHttp lets it end the app.
      */
@@ -58,7 +78,7 @@ object StreamHttpClient {
     fun apply(builder: OkHttpClient.Builder, route: StreamRoute): OkHttpClient.Builder {
         when (route) {
             is StreamRoute.Blocked -> throw IllegalStateException("No client for a blocked route: ${route.reason}")
-            is StreamRoute.Direct -> builder.dns(CLEARNET_ONLY_DNS)
+            is StreamRoute.Direct -> builder.dns(CLEARNET_ONLY_DNS).proxySelector(CLEARNET_ONLY_PROXIES)
             is StreamRoute.Proxied -> applyProxy(builder, route)
         }
         return builder

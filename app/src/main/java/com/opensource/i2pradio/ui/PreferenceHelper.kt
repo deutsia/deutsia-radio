@@ -371,7 +371,9 @@ object PreferencesHelper {
             .putBoolean(KEY_FORCE_TOR_EXCEPT_I2P, force.torExceptI2P)
             .putBoolean(KEY_FORCE_CUSTOM_PROXY, force.customProxy)
             .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, force.customProxyExceptTorI2P)
-            .apply()
+            // At once: if the phone dies now, the next start must not go by the old rule.
+            .commit()
+        Unit
     }
 
     /**

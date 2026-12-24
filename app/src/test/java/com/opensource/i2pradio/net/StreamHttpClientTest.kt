@@ -15,8 +15,11 @@ import org.junit.Test
 import java.io.DataInputStream
 import java.io.IOException
 import java.net.InetAddress
+import java.net.ProxySelector
 import java.net.ServerSocket
 import java.net.Socket
+import java.net.SocketAddress
+import java.net.URI
 import java.net.UnknownHostException
 import java.security.KeyStore
 import java.util.concurrent.CopyOnWriteArrayList
@@ -134,6 +137,28 @@ class StreamHttpClientTest {
         assertThrows(UnknownHostException::class.java) { direct.fetch(target.url("/").toString()) }
         assertEquals(1, target.requestCount)
         assertThrows(UnknownHostException::class.java) { direct.dns.lookup("X.I2P.") }
+    }
+
+    /** OkHttp gives the proxy of the phone every name, without looking it up. */
+    @Test
+    fun `direct client tells no hidden host to the proxy of the phone`() {
+        val before = ProxySelector.getDefault()
+        ProxySelector.setDefault(object : ProxySelector() {
+            override fun select(uri: URI?) = listOf(target.toProxyAddress())
+            override fun connectFailed(uri: URI?, address: SocketAddress?, failure: IOException?) = Unit
+        })
+        try {
+            val direct = client(StreamRoute.Direct)
+            target.enqueue(MockResponse().setBody("audio"))
+            assertEquals("other names go there", 200 to "audio", direct.fetch("http://radio.example/x"))
+            target.enqueue(MockResponse().setResponseCode(302).addHeader("Location", "https://abc.onion/x"))
+            for (url in listOf("http://radio.example/moved", "http://abc.onion/x", "https://abc.i2p/x")) {
+                assertThrows(url, UnknownHostException::class.java) { direct.fetch(url) }
+            }
+            assertEquals(2, target.requestCount)
+        } finally {
+            ProxySelector.setDefault(before)
+        }
     }
 
     private fun withTlsOrigin(

@@ -2507,6 +2507,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         handler.removeCallbacks(refresh)
         phoneLock.stop()
         TorManager.removeStateListener(torListener)
+        I2PManager.stopHealthChecks()
         LocalBroadcastManager.getInstance(this).unregisterReceiver(likeReceiver)
         cancelSessionDeactivation()
         mediaSession?.apply {
