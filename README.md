@@ -18,7 +18,8 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="75">](https://f-droid.org/en/packages/com.opensource.i2pradio/)
 
-[<img src="https://raw.githubusercontent.com/zapstore/zapstore/master/assets/images/badge.png" alt="Get it on Zapstore" height="55">](https://zapstore.dev/apps/naddr1qqtkxmmd9ehhqetwwdhh2unrv5hxjvnswfskg6t0qgsrrtsvcg6q8cwwhuea7cnyfelpfh5m9zncns8sza8a0pjylt6cazcrqsqqqlstmp6eny)
+[<img src="https://img.shields.io/badge/Get_it_on_Zapstore-181717?style=for-the-badge" alt="Get it on Zapstore" height="44">](https://zapstore.dev/apps/naddr1qqtkxmmd9ehhqetwwdhh2unrv5hxjvnswfskg6t0qgsrrtsvcg6q8cwwhuea7cnyfelpfh5m9zncns8sza8a0pjylt6cazcrqsqqqlstmp6eny)
+
 ---
 
 </div>
