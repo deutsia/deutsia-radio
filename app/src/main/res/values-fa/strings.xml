@@ -191,31 +191,15 @@
     <string name="default_auth_digest">خلاصه</string>
 
     
-    <string name="settings_security_privacy">امنیت و حریم خصوصی</string>
     <string name="settings_app_lock">قفل برنامه</string>
-    <string name="settings_app_lock_description">نیاز به رمز عبور یا بیومتریک برای باز کردن قفل برنامه</string>
-    <string name="settings_biometric_auth">احراز هویت بیومتریک</string>
-    <string name="settings_biometric_auth_description">استفاده از اثر انگشت یا باز کردن قفل چهره</string>
-    <string name="settings_require_auth_on_launch">نیاز به احراز هویت در راه‌اندازی</string>
-    <string name="settings_require_auth_on_launch_description">همیشه هنگام باز کردن برنامه به احراز هویت نیاز دارد</string>
-    <string name="settings_set_password">تنظیم رمز عبور</string>
     <string name="settings_change_password">تغییر رمز عبور</string>
-    <string name="settings_database_encryption">رمزنگاری پایگاه داده</string>
-    <string name="settings_database_encryption_description">رمزنگاری کل پایگاه داده با SQLCipher با استفاده از رمز عبور برنامه شما (نیاز به راه‌اندازی مجدد)</string>
-    <string name="settings_database_encryption_enabled">رمزنگاری پایگاه داده فعال شد</string>
-    <string name="settings_database_encryption_disabled">رمزنگاری پایگاه داده غیرفعال شد</string>
-    <string name="settings_database_encryption_password_required_title">رمز عبور برنامه لازم است</string>
-    <string name="settings_database_encryption_password_required_message">کتابخانه یک کلید تصادفی می‌گیرد. فقط رمز عبور برنامه شما آن را باز می‌کند، و فقط روی این تلفن. ابتدا با فعال‌سازی \"قفل برنامه\" در بالا، یک رمز عبور برنامه با حداقل ۸ کاراکتر تنظیم کنید.</string>
 
     
     <string name="auth_dialog_title">تنظیم رمز عبور برنامه</string>
-    <string name="auth_dialog_change_title">تغییر رمز عبور</string>
-    <string name="auth_dialog_change_message">توجه: اگر رمزنگاری پایگاه داده فعال است، به طور خودکار برای استفاده از رمز عبور جدید به‌روزرسانی می‌شود.</string>
     <string name="auth_dialog_current_password">رمز عبور فعلی</string>
     <string name="auth_dialog_new_password">رمز عبور جدید</string>
     <string name="auth_dialog_confirm_password">تأیید رمز عبور</string>
     <string name="auth_dialog_set">تنظیم رمز عبور</string>
-    <string name="auth_dialog_change">تغییر رمز عبور</string>
     <string name="auth_error_passwords_dont_match">رمزهای عبور مطابقت ندارند</string>
     <string name="auth_error_password_too_short">رمز عبور باید حداقل 4 کاراکتر باشد</string>
     <string name="auth_error_password_not_saved">رمز عبور ذخیره نشد</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">رمز عبور با موفقیت تنظیم شد</string>
     <string name="auth_please_wait">یک لحظه…</string>
     <string name="auth_password_changed">رمز عبور با موفقیت تغییر کرد</string>
-    <string name="auth_enter_password_to_encrypt">تأیید رمز عبور برنامه خود</string>
-    <string name="auth_enter_password_to_decrypt">تأیید رمز عبور برنامه خود</string>
-    <string name="auth_password_for_encryption">رمز عبور موجود برنامه خود را برای فعال‌سازی رمزنگاری پایگاه داده وارد کنید.\n\nکتابخانه یک کلید تصادفی می‌گیرد. فقط رمز عبور برنامه شما آن را باز می‌کند، و فقط روی این تلفن. نیازی به رمز عبور جداگانه نیست.</string>
-    <string name="auth_password_for_decryption">رمز عبور برنامه خود را برای تأیید و رمزگشایی پایگاه داده قبل از غیرفعال کردن رمزنگاری وارد کنید.</string>
-    <string name="auth_encrypting_database">در حال رمزنگاری پایگاه داده با رمز عبور برنامه شما…</string>
-    <string name="auth_decrypting_database">در حال رمزگشایی پایگاه داده…</string>
-    <string name="auth_rekeying_database">در حال به‌روزرسانی رمزنگاری پایگاه داده با رمز عبور جدید…</string>
 
     
     <string name="auth_enter_password">رمز عبور خود را وارد کنید</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P در حال اجرا نیست</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">شبکه و API</string>
-    <string name="settings_disable_radiobrowser_api">غیرفعال کردن API رادیو براوزر</string>
-    <string name="settings_disable_radiobrowser_api_description">توقف دریافت ایستگاه‌های کلیرنت از رادیو براوزر</string>
-    <string name="settings_disable_radio_registry_api">غیرفعال کردن API رجیستری رادیو</string>
-    <string name="settings_disable_radio_registry_api_description">توقف دریافت ایستگاه‌های Tor/I2P از رجیستری رادیو</string>
-    <string name="settings_disable_cover_art">غیرفعال کردن تصویر جلد</string>
-    <string name="settings_disable_cover_art_description">جلوگیری از بارگذاری تصاویر ایستگاه از سرورهای خارجی</string>
-    <string name="settings_network_api_info">برنامه فقط به این موارد متصل می‌شود: API رادیو براوزر برای ایستگاه‌های کلیرنت، API رجیستری رادیو برای ایستگاه‌های Tor/I2P، سرورهای خارجی برای تصاویر جلد، و پخش رادیو در هنگام پخش.</string>
-    <string name="settings_offline_mode_note">هر دو API غیرفعال: زبانه مرور فقط کتابخانه محلی را نشان می‌دهد. می‌توانید همچنان ایستگاه‌های ذخیره شده را پخش کنید و ایستگاه‌ها را از فایل‌ها وارد کنید.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">پشتیبانی از Android Auto</string>

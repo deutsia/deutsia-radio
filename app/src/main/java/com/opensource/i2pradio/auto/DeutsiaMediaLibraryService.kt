@@ -95,7 +95,7 @@ import java.util.concurrent.Executors
  *
  * Two-moment opt-in flow:
  *
- *  1. **Settings opt-in (Moment 1)** — handled in `SettingsFragment`. User
+ *  1. **Settings opt-in (Moment 1)** — handled on the page about Android Auto. User
  *     reads the explainer and flips the AA switch. Until they do, this
  *     service is disabled at the manifest/PackageManager level.
  *  2. **First connect (Moment 2)** — handled here. The first time Android

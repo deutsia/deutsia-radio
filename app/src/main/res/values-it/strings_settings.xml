@@ -7,7 +7,7 @@
     <string name="set_encrypted">Libreria cifrata</string>
     <string name="set_not_encrypted">Libreria non cifrata</string>
     <string name="set_song_pictures">Immagini dei brani</string>
-    <string name="set_song_pictures_detail">La stazione sceglie l’indirizzo dell’immagine e può vedere che questo dispositivo ascolta, e quando. L’immagine viene caricata lungo il percorso della stazione.</string>
+    <string name="set_song_pictures_detail">Alcune stazioni inviano con ogni brano l\'indirizzo di un\'immagine. Chi gestisce quell\'indirizzo può vedere che qualcuno ascolta, e quando. L\'immagine segue il percorso della stazione: tramite Tor per una stazione Tor, così il tuo indirizzo IP resta nascosto, ma direttamente per una stazione riprodotta direttamente.</string>
     <string name="set_retries">Riprova %1$s min</string>
     <string name="set_no_retries">Non riprova</string>
     <string name="set_equalizer_on">Equalizzatore attivo</string>

@@ -7,7 +7,7 @@
     <string name="set_encrypted">Kitaplık şifreli</string>
     <string name="set_not_encrypted">Kitaplık şifreli değil</string>
     <string name="set_song_pictures">Şarkı resimleri</string>
-    <string name="set_song_pictures_detail">Resmin adresini istasyon seçer ve bu cihazın dinlediğini ve ne zaman dinlediğini görebilir. Resim, istasyonun kendi yolundan yüklenir.</string>
+    <string name="set_song_pictures_detail">Bazı istasyonlar her şarkıyla birlikte bir resmin adresini gönderir. O adresi işleten kişi birinin dinlediğini ve ne zaman dinlediğini görebilir. Resim istasyonun yolunu izler: Tor istasyonunda Tor üzerinden gelir, böylece IP adresin gizli kalır, ama doğrudan çalan bir istasyonda doğrudan gelir.</string>
     <string name="set_retries">%1$s dk dener</string>
     <string name="set_no_retries">Yeniden denemez</string>
     <string name="set_equalizer_on">Ekolayzer açık</string>

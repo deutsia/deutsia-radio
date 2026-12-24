@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Запитує пароль під час відкриття застосунку</string>
+    <string name="prv_lock_always">Завжди ввімкнено, поки бібліотеку зашифровано</string>
+    <string name="prv_finger">Відбиток або обличчя</string>
+    <string name="prv_finger_detail">Замість пароля</string>
+    <string name="prv_encrypt">Зашифрувати список станцій</string>
+    <string name="prv_restarts">Перезапускає застосунок</string>
+    <string name="prv_outside_lead">Що залишається зовні.</string>
+    <string name="prv_outside">Налаштування, зображення станцій і записи не шифруються.</string>
+    <string name="prv_contact">До чого може підключатися застосунок</string>
+    <string name="prv_directory">Каталог станцій</string>
+    <string name="prv_directory_detail">Radio Browser. Бачить твої пошуки</string>
+    <string name="prv_hidden_directory">Каталог Tor та I2P</string>
+    <string name="prv_logos">Логотипи станцій</string>
+    <string name="prv_logos_detail">Станції Tor та I2P ніколи не завантажують свої напряму</string>
+    <string name="prv_pictures_off">Не діє, поки логотипи станцій вимкнено</string>
+    <string name="prv_stays">Що залишається на цьому телефоні</string>
+    <string name="prv_history">Запам\'ятовувати прослухані станції</string>
+    <string name="prv_history_detail">Останні 75 з огляду, час останнього прослуховування кожної станції бібліотеки та переглянуті списки. Вимкнення видаляє все це. Остання станція залишається в програвачі.</string>
+    <string name="prv_history_failed">Історію поки не вдалося видалити. Застосунок спробує знову, коли відкриється бібліотека.</string>
+    <string name="find_played_off">Прослухані станції не запам\'ятовуються</string>
+    <string name="find_played_off_detail">Це можна змінити в розділі «Приватність і блокування».</string>
+    <string name="pwd_set_text">Застосунок запитує цей пароль під час відкриття. Блокування не пускає інших у застосунок, але не шифрує твої станції.</string>
+    <string name="pwd_set_warning">Якщо ти забудеш пароль, застосунок залишиться заблокованим разом зі станціями. Спершу експортуй їх, якщо потрібна копія.</string>
+    <string name="pwd_set_button">Увімкнути блокування</string>
+    <string name="prv_no_reset">Скинути пароль не можна.</string>
+    <string name="enc_text">Твої станції, дані входу їхніх проксі та історія прослуховування зберігаються зашифрованими. Їх відкриває лише твій пароль і лише на цьому телефоні. Застосунок запитує його щоразу, коли ти його відкриваєш або повертаєшся до нього.</string>
+    <string name="enc_same">Введи пароль, який застосунок уже має.</string>
+    <string name="enc_warning">Якщо ти забудеш пароль або телефон втратить ключ, станції буде втрачено. Спершу експортуй їх, якщо потрібна копія.</string>
+    <string name="enc_button">Зашифрувати й перезапустити</string>
+    <string name="enc_export">Спершу експортувати</string>
+    <string name="dec_title">Вимкнути шифрування</string>
+    <string name="dec_text">Тоді станції зберігатимуться без шифрування. Їх зможе прочитати кожен, хто дістанеться файлів застосунку.</string>
+    <string name="dec_asks">Блокування застосунку залишається ввімкненим.</string>
+    <string name="dec_opens">Тоді застосунок відкриватиметься без пароля, бо його блокування вимкнено.</string>
+    <string name="dec_button">Розшифрувати й перезапустити</string>
+    <string name="chg_text">Станції теж отримають новий ключ. Після цього застосунок перезапуститься.</string>
+    <string name="chg_button">Змінити й перезапустити</string>
+    <string name="enc_working">Шифрування</string>
+    <string name="dec_working">Розшифрування</string>
+    <string name="chg_working">Зміна пароля</string>
+    <string name="enc_stay">Не закривай застосунок.</string>
+    <string name="enc_copying">Копіювання</string>
+    <string name="enc_then">потім перевірка й перезапуск</string>
+    <string name="enc_keeps">Старий список видаляється лише після того, як відкрився новий. Якщо не вийде, старий залишиться, і застосунок про це скаже.</string>
+    <string name="enc_only_locked">Пароль установлено, і блокування ввімкнено, але зашифрувати станції не вдалося. Можливо, пам\'ять заповнена. Спробуй ще раз.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

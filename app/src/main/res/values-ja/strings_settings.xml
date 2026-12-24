@@ -7,7 +7,7 @@
     <string name="set_encrypted">ライブラリは暗号化済み</string>
     <string name="set_not_encrypted">ライブラリは暗号化なし</string>
     <string name="set_song_pictures">曲の画像</string>
-    <string name="set_song_pictures_detail">画像のアドレスは局が決めます。局は、この端末が聴いていることとその時刻を知ることができます。画像は局と同じ経路で読み込まれます。</string>
+    <string name="set_song_pictures_detail">曲ごとに画像のアドレスを送る局があります。そのアドレスの運営者は、誰かが聴いていることとその時刻を知ることができます。画像は局と同じ経路を通ります。Tor の局なら Tor を通るので IP アドレスは隠れたままですが、直接再生する局では直接読み込まれます。</string>
     <string name="set_retries">再試行 %1$s 分</string>
     <string name="set_no_retries">再試行しない</string>
     <string name="set_equalizer_on">イコライザー オン</string>

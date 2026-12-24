@@ -1,6 +1,5 @@
 package com.opensource.i2pradio.ui
 
-import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
@@ -107,9 +106,10 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
             if (hasFailed) return@launch tell(R.string.library_found_failed) { askAboutOpenCopies() }
             val copies = withContext(Dispatchers.IO) { if (LibraryLock.isEncrypted(app)) OpenCopies.undecided(app, except = unanswered) else emptyList() }
             if (copies.isEmpty() || activity.isFinishing || activity.isDestroyed) return@launch
-            shown = showOpenCopies(
-                activity, onDelete = { appScope.launch(Dispatchers.IO) { OpenCopies.delete(app, copies) } }, onKeep = { OpenCopies.keep(app, copies) }
-            )
+            shown = showChoices(activity, R.string.library_open_copy_title, activity.getString(R.string.library_open_copy_message), listOf(
+                Choice(R.string.library_open_copy_delete) { it.dismiss(); appScope.launch(Dispatchers.IO) { OpenCopies.delete(app, copies) } },
+                Choice(R.string.library_open_copy_keep) { it.dismiss(); OpenCopies.keep(app, copies) }
+            ), isCancelable = false)
         }
     }
 
@@ -132,12 +132,3 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
         var unanswered = emptyList<File>()
     }
 }
-
-/** @param onCancel null if there is nothing to cancel */
-internal fun showOpenCopies(context: Context, onDelete: () -> Unit, onKeep: () -> Unit, onCancel: (() -> Unit)? = null): AlertDialog = showChoices(
-    context, R.string.library_open_copy_title, context.getString(R.string.library_open_copy_message), listOfNotNull(
-        Choice(R.string.library_open_copy_delete) { it.dismiss(); onDelete() },
-        Choice(R.string.library_open_copy_keep) { it.dismiss(); onKeep() },
-        onCancel?.let { Choice(android.R.string.cancel) { dialog -> dialog.cancel() } }
-    ), isCancelable = onCancel != null
-).apply { if (onCancel != null) setOnCancelListener { onCancel() } }

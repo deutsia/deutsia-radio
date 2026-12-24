@@ -191,31 +191,15 @@
     <string name="default_auth_digest">ملخص</string>
 
     
-    <string name="settings_security_privacy">الأمان &amp; الخصوصية</string>
     <string name="settings_app_lock">قفل التطبيق</string>
-    <string name="settings_app_lock_description">يتطلب كلمة مرور أو بصمة لفتح التطبيق</string>
-    <string name="settings_biometric_auth">المصادقة البيومترية</string>
-    <string name="settings_biometric_auth_description">استخدام بصمة الإصبع أو الوجه لفتح القفل</string>
-    <string name="settings_require_auth_on_launch">طلب المصادقة عند التشغيل</string>
-    <string name="settings_require_auth_on_launch_description">دائماً يتطلب المصادقة عند فتح التطبيق</string>
-    <string name="settings_set_password">تعيين كلمة مرور</string>
     <string name="settings_change_password">تغيير كلمة المرور</string>
-    <string name="settings_database_encryption">تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_description">تشفير قاعدة البيانات بالكامل باستخدام SQLCipher بكلمة مرور التطبيق الخاصة بك (يتطلب إعادة التشغيل)</string>
-    <string name="settings_database_encryption_enabled">تم تمكين تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_disabled">تم تعطيل تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_password_required_title">كلمة مرور التطبيق مطلوبة</string>
-    <string name="settings_database_encryption_password_required_message">تحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. عيّن أولاً كلمة مرور للتطبيق من 8 أحرف على الأقل عن طريق تمكين \"قفل التطبيق\" أعلاه.</string>
 
     
     <string name="auth_dialog_title">تعيين كلمة مرور التطبيق</string>
-    <string name="auth_dialog_change_title">تغيير كلمة المرور</string>
-    <string name="auth_dialog_change_message">ملاحظة: إذا تم تمكين تشفير قاعدة البيانات، فسيتم تحديثه تلقائياً لاستخدام كلمة المرور الجديدة.</string>
     <string name="auth_dialog_current_password">كلمة المرور الحالية</string>
     <string name="auth_dialog_new_password">كلمة المرور الجديدة</string>
     <string name="auth_dialog_confirm_password">تأكيد كلمة المرور</string>
     <string name="auth_dialog_set">تعيين كلمة المرور</string>
-    <string name="auth_dialog_change">تغيير كلمة المرور</string>
     <string name="auth_error_passwords_dont_match">كلمات المرور غير متطابقة</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور 4 أحرف على الأقل</string>
     <string name="auth_error_password_not_saved">تعذّر حفظ كلمة المرور</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">تم تعيين كلمة المرور بنجاح</string>
     <string name="auth_please_wait">لحظة من فضلك…</string>
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
-    <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nتحصل المكتبة على مفتاح عشوائي. لا تفتحه إلا كلمة مرور التطبيق، وعلى هذا الهاتف فقط. لا حاجة لكلمة مرور منفصلة.</string>
-    <string name="auth_password_for_decryption">أدخل كلمة مرور التطبيق للتحقق وفك تشفير قاعدة البيانات قبل تعطيل التشفير.</string>
-    <string name="auth_encrypting_database">جارٍ تشفير قاعدة البيانات بكلمة مرور التطبيق…</string>
-    <string name="auth_decrypting_database">جارٍ فك تشفير قاعدة البيانات…</string>
-    <string name="auth_rekeying_database">جارٍ تحديث تشفير قاعدة البيانات بكلمة المرور الجديدة…</string>
 
     
     <string name="auth_enter_password">أدخل كلمة المرور</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P لا يعمل</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">الشبكة والواجهة البرمجية</string>
-    <string name="settings_disable_radiobrowser_api">تعطيل واجهة RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">إيقاف جلب محطات الإنترنت العادي من RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">تعطيل واجهة Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">إيقاف جلب محطات Tor/I2P من Radio Registry</string>
-    <string name="settings_disable_cover_art">تعطيل صور الغلاف</string>
-    <string name="settings_disable_cover_art_description">منع تحميل صور المحطات من الخوادم الخارجية</string>
-    <string name="settings_network_api_info">يتصل التطبيق فقط بـ: واجهة RadioBrowser لمحطات الإنترنت العادي، وواجهة Radio Registry لمحطات Tor/I2P، والخوادم الخارجية لصور الغلاف، والبث المباشر عند التشغيل.</string>
-    <string name="settings_offline_mode_note">كلتا الواجهتين معطلتان: يعرض تبويب التصفح المكتبة المحلية فقط. يمكنك الاستمرار في تشغيل المحطات المحفوظة واستيراد محطات من الملفات.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">دعم Android Auto</string>

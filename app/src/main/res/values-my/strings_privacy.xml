@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">အက်ပ်ဖွင့်ချိန်တွင် သင့်စကားဝှက်ကို မေးသည်</string>
+    <string name="prv_lock_always">စာကြည့်တိုက်ကို ကုဒ်ဝှက်ထားသရွေ့ အမြဲဖွင့်ထားသည်</string>
+    <string name="prv_finger">လက်ဗွေ သို့မဟုတ် မျက်နှာ</string>
+    <string name="prv_finger_detail">စကားဝှက်အစား</string>
+    <string name="prv_encrypt">ဌာနစာရင်းကို ကုဒ်ဝှက်ရန်</string>
+    <string name="prv_restarts">အက်ပ်ကို ပြန်စတင်သည်</string>
+    <string name="prv_outside_lead">ပြင်ပတွင် ကျန်နေသည်များ။</string>
+    <string name="prv_outside">ဆက်တင်များ၊ ဌာနများ၏ ပုံများနှင့် အသံသွင်းဖိုင်များကို ကုဒ်မဝှက်ပါ။</string>
+    <string name="prv_contact">အက်ပ်က ဆက်သွယ်နိုင်သည့်အရာများ</string>
+    <string name="prv_directory">ဌာနလမ်းညွှန်</string>
+    <string name="prv_directory_detail">Radio Browser။ သင့်ရှာဖွေမှုများကို မြင်ရသည်</string>
+    <string name="prv_hidden_directory">Tor နှင့် I2P လမ်းညွှန်</string>
+    <string name="prv_logos">ဌာနလိုဂိုများ</string>
+    <string name="prv_logos_detail">Tor နှင့် I2P ဌာနများသည် ၎င်းတို့၏လိုဂိုကို မည်သည့်အခါမျှ တိုက်ရိုက်မရယူပါ</string>
+    <string name="prv_pictures_off">ဌာနလိုဂိုများ ပိတ်ထားစဉ် အကျိုးသက်ရောက်မှု မရှိပါ</string>
+    <string name="prv_stays">ဤဖုန်းတွင် ကျန်နေသည်များ</string>
+    <string name="prv_history">ဖွင့်ခဲ့သော ဌာနများကို မှတ်ထားရန်</string>
+    <string name="prv_history_detail">ရှာဖွေရန်မှ နောက်ဆုံး ၇၅ ခု၊ သင့်စာကြည့်တိုက်ရှိ ဌာနတစ်ခုစီကို နောက်ဆုံးဖွင့်ခဲ့ချိန်နှင့် သင်ကြည့်ခဲ့သော စာရင်းများ။ ပိတ်လိုက်လျှင် အားလုံးကို ဖျက်သည်။ ပလေယာသည် နောက်ဆုံးဌာနကို ဆက်သိမ်းထားသည်။</string>
+    <string name="prv_history_failed">မှတ်တမ်းကို မဖျက်နိုင်သေးပါ။ သင့်စာကြည့်တိုက် ပွင့်သောအခါ အက်ပ်က ထပ်ကြိုးစားမည်။</string>
+    <string name="find_played_off">ဖွင့်ခဲ့သော ဌာနများကို မှတ်မထားပါ</string>
+    <string name="find_played_off_detail">ဤအရာကို ကိုယ်ရေးကာကွယ်မှုနှင့် သော့ခတ်ခြင်းတွင် ပြောင်းနိုင်သည်။</string>
+    <string name="pwd_set_text">အက်ပ်ဖွင့်ချိန်တွင် ဤစကားဝှက်ကို မေးသည်။ လော့ခ်သည် အခြားသူများကို အက်ပ်ထဲမဝင်စေသော်လည်း သင့်ဌာနများကို ကုဒ်မဝှက်ပါ။</string>
+    <string name="pwd_set_warning">စကားဝှက်ကို မေ့သွားလျှင် အက်ပ်နှင့် သင့်ဌာနများ သော့ခတ်လျက် ကျန်နေမည်။ မိတ္တူလိုချင်လျှင် အရင်ထုတ်ယူပါ။</string>
+    <string name="pwd_set_button">လော့ခ် ဖွင့်ရန်</string>
+    <string name="prv_no_reset">ပြန်လည်သတ်မှတ်၍ မရပါ။</string>
+    <string name="enc_text">သင့်ဌာနများ၊ ၎င်းတို့၏ proxy ဝင်ရောက်မှုအချက်အလက်များနှင့် သင်ဖွင့်ခဲ့သည်များကို ကုဒ်ဝှက်၍ သိမ်းသည်။ သင့်စကားဝှက်ကသာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ အက်ပ်ကို ဖွင့်တိုင်း သို့မဟုတ် ပြန်လာတိုင်း မေးသည်။</string>
+    <string name="enc_same">အက်ပ်တွင် ရှိပြီးသား စကားဝှက်ကို ထည့်ပါ။</string>
+    <string name="enc_warning">စကားဝှက်ကို မေ့သွားလျှင် သို့မဟုတ် ဖုန်းက ၎င်း၏သော့ကို ဆုံးရှုံးလျှင် သင့်ဌာနများ ဆုံးရှုံးမည်။ မိတ္တူလိုချင်လျှင် အရင်ထုတ်ယူပါ။</string>
+    <string name="enc_button">ကုဒ်ဝှက်ပြီး ပြန်စတင်ရန်</string>
+    <string name="enc_export">အရင်ထုတ်ယူရန်</string>
+    <string name="dec_title">ကုဒ်ဝှက်ခြင်းကို ပိတ်ရန်</string>
+    <string name="dec_text">ထိုအခါ သင့်ဌာနများကို ကုဒ်မဝှက်ဘဲ သိမ်းမည်။ အက်ပ်၏ ဖိုင်များကို ရရှိသူတိုင်း ဖတ်နိုင်သည်။</string>
+    <string name="dec_asks">အက်ပ်လော့ခ် ဆက်ဖွင့်ထားသည်။</string>
+    <string name="dec_opens">အက်ပ်လော့ခ် ပိတ်ထားသောကြောင့် ထိုအခါ အက်ပ်သည် စကားဝှက်မပါဘဲ ပွင့်မည်။</string>
+    <string name="dec_button">ကုဒ်ဖြေပြီး ပြန်စတင်ရန်</string>
+    <string name="chg_text">သင့်ဌာနများလည်း သော့အသစ် ရသည်။ ထို့နောက် အက်ပ် ပြန်စတင်သည်။</string>
+    <string name="chg_button">ပြောင်းပြီး ပြန်စတင်ရန်</string>
+    <string name="enc_working">ကုဒ်ဝှက်နေသည်</string>
+    <string name="dec_working">ကုဒ်ဖြေနေသည်</string>
+    <string name="chg_working">စကားဝှက် ပြောင်းနေသည်</string>
+    <string name="enc_stay">အက်ပ်ကို မပိတ်ပါနှင့်။</string>
+    <string name="enc_copying">ကူးနေသည်</string>
+    <string name="enc_then">ထို့နောက် စစ်ဆေး၊ ပြန်စတင်</string>
+    <string name="enc_keeps">စာရင်းအသစ် ပွင့်ပြီးမှသာ စာရင်းဟောင်းကို ဖျက်သည်။ မအောင်မြင်လျှင် စာရင်းဟောင်း ကျန်ရှိပြီး အက်ပ်က ပြောပြမည်။</string>
+    <string name="enc_only_locked">စကားဝှက် သတ်မှတ်ပြီး အက်ပ်လော့ခ် ဖွင့်ထားသော်လည်း သင့်ဌာနများကို ကုဒ်မဝှက်နိုင်ခဲ့ပါ။ သိုလှောင်ခန်း ပြည့်နေနိုင်သည်။ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="enc_sentences">%1$s။ %2$s</string>
+</resources>

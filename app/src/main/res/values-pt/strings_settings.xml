@@ -7,7 +7,7 @@
     <string name="set_encrypted">Biblioteca criptografada</string>
     <string name="set_not_encrypted">Biblioteca não criptografada</string>
     <string name="set_song_pictures">Imagens das músicas</string>
-    <string name="set_song_pictures_detail">A estação escolhe o endereço da imagem e pode ver que este aparelho está ouvindo, e quando. A imagem é carregada pela rota da própria estação.</string>
+    <string name="set_song_pictures_detail">Algumas estações enviam o endereço de uma imagem com cada música. Quem mantém esse endereço pode ver que alguém está ouvindo, e quando. A imagem segue a rota da estação: pelo Tor em uma estação Tor, então seu endereço IP fica oculto, mas diretamente em uma estação que toca diretamente.</string>
     <string name="set_retries">Tenta por %1$s min</string>
     <string name="set_no_retries">Não tenta de novo</string>
     <string name="set_equalizer_on">Equalizador ativado</string>

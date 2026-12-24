@@ -7,7 +7,7 @@
     <string name="set_encrypted">Thư viện đã mã hóa</string>
     <string name="set_not_encrypted">Thư viện chưa mã hóa</string>
     <string name="set_song_pictures">Ảnh bài hát</string>
-    <string name="set_song_pictures_detail">Đài chọn địa chỉ của ảnh và có thể thấy rằng thiết bị này đang nghe, và khi nào. Ảnh được tải qua chính đường đi của đài.</string>
+    <string name="set_song_pictures_detail">Một số đài gửi địa chỉ ảnh kèm mỗi bài hát. Người vận hành địa chỉ đó có thể thấy rằng có người đang nghe, và khi nào. Ảnh đi theo đường của đài: qua Tor với đài Tor nên địa chỉ IP của bạn được giấu, nhưng trực tiếp với đài phát trực tiếp.</string>
     <string name="set_retries">Thử lại %1$s phút</string>
     <string name="set_no_retries">Không thử lại</string>
     <string name="set_equalizer_on">Bộ chỉnh âm bật</string>

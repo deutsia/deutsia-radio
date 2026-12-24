@@ -7,7 +7,7 @@
     <string name="set_encrypted">المكتبة مشفّرة</string>
     <string name="set_not_encrypted">المكتبة غير مشفّرة</string>
     <string name="set_song_pictures">صور الأغاني</string>
-    <string name="set_song_pictures_detail">تختار المحطة عنوان الصورة ويمكنها أن ترى أن هذا الجهاز يستمع ومتى. تُحمَّل الصورة عبر مسار المحطة نفسها.</string>
+    <string name="set_song_pictures_detail">ترسل بعض المحطات عنوان صورة مع كل أغنية. يمكن لمن يدير ذلك العنوان أن يرى أن أحدًا يستمع ومتى. تسلك الصورة مسار المحطة: عبر Tor لمحطة Tor فيبقى عنوان IP الخاص بك مخفيًا، لكن مباشرة لمحطة تُشغَّل مباشرة.</string>
     <string name="set_retries">يعيد المحاولة %1$s د</string>
     <string name="set_no_retries">لا يعيد المحاولة</string>
     <string name="set_equalizer_on">المعادل مفعّل</string>

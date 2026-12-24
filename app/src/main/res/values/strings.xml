@@ -158,15 +158,6 @@
     <string name="settings_export_stations_description">Export your stations to a file</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Network &amp; API</string>
-    <string name="settings_disable_radiobrowser_api">Disable RadioBrowser API</string>
-    <string name="settings_disable_radiobrowser_api_description">Stop fetching clearnet stations from RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Disable Radio Registry API</string>
-    <string name="settings_disable_radio_registry_api_description">Stop fetching Tor/I2P stations from Radio Registry</string>
-    <string name="settings_disable_cover_art">Disable Cover Art</string>
-    <string name="settings_disable_cover_art_description">Prevent loading station artwork from external servers</string>
-    <string name="settings_network_api_info">The app only connects to: RadioBrowser API for clearnet stations, Radio Registry API for Tor/I2P stations, external servers for station cover art, and radio streams when playing.</string>
-    <string name="settings_offline_mode_note">Both APIs disabled: Browse tab shows local library only. You can still play saved stations and import stations from files.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto support</string>
@@ -239,31 +230,15 @@
     <string name="default_auth_digest">Digest</string>
 
     <!-- Security & Privacy -->
-    <string name="settings_security_privacy">Security &amp; Privacy</string>
-    <string name="settings_app_lock">App Lock</string>
-    <string name="settings_app_lock_description">Require password or biometric to unlock app</string>
-    <string name="settings_biometric_auth">Biometric Authentication</string>
-    <string name="settings_biometric_auth_description">Use fingerprint or face unlock</string>
-    <string name="settings_require_auth_on_launch">Require Auth on Launch</string>
-    <string name="settings_require_auth_on_launch_description">Always require authentication when opening app</string>
-    <string name="settings_set_password">Set Password</string>
-    <string name="settings_change_password">Change Password</string>
-    <string name="settings_database_encryption">Database Encryption</string>
-    <string name="settings_database_encryption_description">Encrypt entire database with SQLCipher using your app password (requires restart)</string>
-    <string name="settings_database_encryption_enabled">Database encryption enabled</string>
-    <string name="settings_database_encryption_disabled">Database encryption disabled</string>
-    <string name="settings_database_encryption_password_required_title">App Password Required</string>
-    <string name="settings_database_encryption_password_required_message">The library gets a random key. Only your app password opens it, and only on this phone. Set an app password with at least 8 characters first: turn on \"App Lock\" above.</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_change_password">Change password</string>
 
     <!-- Authentication Dialog -->
-    <string name="auth_dialog_title">Set App Password</string>
-    <string name="auth_dialog_change_title">Change Password</string>
-    <string name="auth_dialog_change_message">Note: If database encryption is enabled, it will be automatically updated to use the new password.</string>
-    <string name="auth_dialog_current_password">Current Password</string>
-    <string name="auth_dialog_new_password">New Password</string>
-    <string name="auth_dialog_confirm_password">Confirm Password</string>
+    <string name="auth_dialog_title">Set a password</string>
+    <string name="auth_dialog_current_password">Current password</string>
+    <string name="auth_dialog_new_password">New password</string>
+    <string name="auth_dialog_confirm_password">New password again</string>
     <string name="auth_dialog_set">Set Password</string>
-    <string name="auth_dialog_change">Change Password</string>
     <string name="auth_error_passwords_dont_match">Passwords don\'t match</string>
     <string name="auth_error_password_too_short">Password must be at least 4 characters</string>
     <string name="auth_error_password_not_saved">The password could not be saved</string>
@@ -271,13 +246,6 @@
     <string name="auth_password_set">Password set successfully</string>
     <string name="auth_please_wait">One moment…</string>
     <string name="auth_password_changed">Password changed successfully</string>
-    <string name="auth_enter_password_to_encrypt">Verify Your App Password</string>
-    <string name="auth_enter_password_to_decrypt">Verify Your App Password</string>
-    <string name="auth_password_for_encryption">Enter your existing app password to enable database encryption.\n\nThe library gets a random key. Only your app password opens it, and only on this phone. No separate password is needed.</string>
-    <string name="auth_password_for_decryption">Enter your app password to verify and decrypt the database before disabling encryption.</string>
-    <string name="auth_encrypting_database">Encrypting database with your app password…</string>
-    <string name="auth_decrypting_database">Decrypting database…</string>
-    <string name="auth_rekeying_database">Updating database encryption with new password…</string>
 
     <!-- Authentication Activity -->
     <string name="auth_enter_password">Enter your password</string>

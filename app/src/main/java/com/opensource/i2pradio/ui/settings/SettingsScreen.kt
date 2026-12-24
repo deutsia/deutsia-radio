@@ -89,14 +89,17 @@ internal fun <T> stored(read: (Context) -> T): T {
 
 /** [stations] is null while the library is not open. */
 @Composable
-fun SettingsPages(
-    model: SettingsModel, schedules: ScheduleModel, shell: SettingsShell, route: RouteUiState, stations: List<RadioStation>?, sleepEndsAt: Long?,
+internal fun SettingsPages(
+    model: SettingsModel, privacy: PrivacyModel, schedules: ScheduleModel, shell: SettingsShell, route: RouteUiState, stations: List<RadioStation>?, sleepEndsAt: Long?,
     /** Where recordings are saved, null for the usual place. */
     folder: String?, onConnections: () -> Unit
 ) = when (model.page) {
     null -> SettingsIndex(model, schedules, route, stations, onConnections)
-    // Views of the old settings lie over this one.
-    SettingsPage.PRIVACY -> Unit
+    SettingsPage.PRIVACY -> PrivacyPage(model, shell)
+    SettingsPage.SET_PASSWORD -> SetPasswordPage(model, privacy)
+    SettingsPage.CHANGE_PASSWORD -> ChangePasswordPage(model, privacy)
+    SettingsPage.ENCRYPT -> EncryptPage(model, privacy)
+    SettingsPage.DECRYPT -> DecryptPage(model, privacy)
     SettingsPage.PLAYBACK -> PlaybackPage(model, shell, route, sleepEndsAt)
     SettingsPage.ANDROID_AUTO -> AndroidAutoPage(model, route)
     SettingsPage.RECORDINGS -> RecordingsPage(model, schedules, shell, folder)
@@ -127,10 +130,10 @@ internal fun SettingsTitle(title: Int, modifier: Modifier = Modifier, onBack: ()
     RadioText(radioString(title), Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() }, RadioType.heading)
 }
 
-private class LockTold(val asks: Boolean, val encrypted: Boolean)
+internal class LockTold(val asks: Boolean, val encrypted: Boolean)
 
 /** The same rule by which the app asks for the password when it opens. */
-private fun lockOf(context: Context): LockTold {
+internal fun lockOf(context: Context): LockTold {
     val encrypted = LibraryLock.isEncrypted(context)
     val asks = LibraryLock.hasPassword(context) &&
         (encrypted || PreferencesHelper.isAppLockEnabled(context) && PreferencesHelper.isRequireAuthOnLaunch(context))

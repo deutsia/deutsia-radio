@@ -7,7 +7,7 @@
     <string name="set_encrypted">Library encrypted</string>
     <string name="set_not_encrypted">Library not encrypted</string>
     <string name="set_song_pictures">Song pictures</string>
-    <string name="set_song_pictures_detail">The station chooses the address of the picture and can see that this device listens, and when. The picture is loaded over the station\'s own route.</string>
+    <string name="set_song_pictures_detail">Some stations send the address of a picture with each song. Whoever runs that address can see that somebody is listening, and when. The picture takes the route of the station: through Tor for a Tor station, so your IP address stays hidden, but directly for a station that plays directly.</string>
     <string name="set_retries">Retries %1$s min</string>
     <string name="set_no_retries">No retries</string>
     <string name="set_equalizer_on">Equalizer on</string>

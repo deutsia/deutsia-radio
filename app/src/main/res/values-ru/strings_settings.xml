@@ -7,7 +7,7 @@
     <string name="set_encrypted">Медиатека зашифрована</string>
     <string name="set_not_encrypted">Медиатека не зашифрована</string>
     <string name="set_song_pictures">Обложки песен</string>
-    <string name="set_song_pictures_detail">Станция сама выбирает адрес картинки и может видеть, что это устройство слушает её и когда. Картинка загружается тем же путём, что и станция.</string>
+    <string name="set_song_pictures_detail">Некоторые станции с каждой песней присылают адрес картинки. Владелец этого адреса может видеть, что кто-то слушает и когда. Картинка идёт тем же путём, что и станция: через Tor для станции Tor, и твой IP-адрес остаётся скрыт, но напрямую для станции, которая играет напрямую.</string>
     <string name="set_retries">Повторы %1$s мин</string>
     <string name="set_no_retries">Без повторов</string>
     <string name="set_equalizer_on">Эквалайзер включён</string>

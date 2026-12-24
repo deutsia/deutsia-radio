@@ -7,7 +7,7 @@
     <string name="set_encrypted">Bibliothek verschlüsselt</string>
     <string name="set_not_encrypted">Bibliothek nicht verschlüsselt</string>
     <string name="set_song_pictures">Bilder zu Liedern</string>
-    <string name="set_song_pictures_detail">Der Sender bestimmt die Adresse des Bildes und kann sehen, dass und wann dieses Gerät zuhört. Das Bild wird über den Weg des Senders geladen.</string>
+    <string name="set_song_pictures_detail">Manche Sender schicken zu jedem Lied die Adresse eines Bildes. Wer diese Adresse betreibt, kann sehen, dass jemand zuhört und wann. Das Bild nimmt den Weg des Senders: bei einem Tor-Sender über Tor, deine IP-Adresse bleibt dann verborgen, aber direkt bei einem Sender, der direkt spielt.</string>
     <string name="set_retries">Versucht es %1$s Min.</string>
     <string name="set_no_retries">Kein neuer Versuch</string>
     <string name="set_equalizer_on">Equalizer an</string>

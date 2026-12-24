@@ -7,7 +7,7 @@
     <string name="set_encrypted">Biblioteca cifrada</string>
     <string name="set_not_encrypted">Biblioteca sin cifrar</string>
     <string name="set_song_pictures">Imágenes de las canciones</string>
-    <string name="set_song_pictures_detail">La emisora elige la dirección de la imagen y puede ver que este dispositivo escucha, y cuándo. La imagen se carga por la ruta de la propia emisora.</string>
+    <string name="set_song_pictures_detail">Algunas emisoras envían con cada canción la dirección de una imagen. Quien gestiona esa dirección puede ver que alguien escucha, y cuándo. La imagen sigue la ruta de la emisora: por Tor en una emisora de Tor, así tu dirección IP queda oculta, pero directamente en una emisora que suena directamente.</string>
     <string name="set_retries">Reintenta %1$s min</string>
     <string name="set_no_retries">No reintenta</string>
     <string name="set_equalizer_on">Ecualizador activado</string>

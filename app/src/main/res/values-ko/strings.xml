@@ -191,31 +191,15 @@
     <string name="default_auth_digest">다이제스트</string>
 
     
-    <string name="settings_security_privacy">보안 &amp; 개인정보</string>
     <string name="settings_app_lock">앱 잠금</string>
-    <string name="settings_app_lock_description">앱 잠금 해제에 비밀번호 또는 생체 인증 필요</string>
-    <string name="settings_biometric_auth">생체 인증</string>
-    <string name="settings_biometric_auth_description">지문 또는 얼굴 잠금 해제 사용</string>
-    <string name="settings_require_auth_on_launch">실행 시 인증 요구</string>
-    <string name="settings_require_auth_on_launch_description">앱을 열 때 항상 인증 필요</string>
-    <string name="settings_set_password">비밀번호 설정</string>
     <string name="settings_change_password">비밀번호 변경</string>
-    <string name="settings_database_encryption">데이터베이스 암호화</string>
-    <string name="settings_database_encryption_description">앱 비밀번호를 사용하여 SQLCipher로 전체 데이터베이스 암호화 (재시작 필요)</string>
-    <string name="settings_database_encryption_enabled">데이터베이스 암호화 활성화됨</string>
-    <string name="settings_database_encryption_disabled">데이터베이스 암호화 비활성화됨</string>
-    <string name="settings_database_encryption_password_required_title">앱 비밀번호 필요</string>
-    <string name="settings_database_encryption_password_required_message">라이브러리는 무작위 키를 받습니다. 그 키는 앱 비밀번호로만, 이 휴대전화에서만 열립니다. 먼저 위에서 \"앱 잠금\"을 활성화하여 8자 이상의 앱 비밀번호를 설정하세요.</string>
 
     
     <string name="auth_dialog_title">앱 비밀번호 설정</string>
-    <string name="auth_dialog_change_title">비밀번호 변경</string>
-    <string name="auth_dialog_change_message">참고: 데이터베이스 암호화가 활성화된 경우 새 비밀번호를 사용하도록 자동으로 업데이트됩니다.</string>
     <string name="auth_dialog_current_password">현재 비밀번호</string>
     <string name="auth_dialog_new_password">새 비밀번호</string>
     <string name="auth_dialog_confirm_password">비밀번호 확인</string>
     <string name="auth_dialog_set">비밀번호 설정</string>
-    <string name="auth_dialog_change">비밀번호 변경</string>
     <string name="auth_error_passwords_dont_match">비밀번호가 일치하지 않습니다</string>
     <string name="auth_error_password_too_short">비밀번호는 최소 4자 이상이어야 합니다</string>
     <string name="auth_error_password_not_saved">비밀번호를 저장할 수 없습니다</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">비밀번호가 성공적으로 설정됨</string>
     <string name="auth_please_wait">잠시만 기다려 주세요…</string>
     <string name="auth_password_changed">비밀번호가 성공적으로 변경됨</string>
-    <string name="auth_enter_password_to_encrypt">앱 비밀번호 확인</string>
-    <string name="auth_enter_password_to_decrypt">앱 비밀번호 확인</string>
-    <string name="auth_password_for_encryption">데이터베이스 암호화를 활성화하려면 기존 앱 비밀번호를 입력하세요.\n\n라이브러리는 무작위 키를 받습니다. 그 키는 앱 비밀번호로만, 이 휴대전화에서만 열립니다. 별도의 비밀번호가 필요하지 않습니다.</string>
-    <string name="auth_password_for_decryption">암호화를 비활성화하기 전에 앱 비밀번호를 입력하여 데이터베이스를 확인하고 복호화하세요.</string>
-    <string name="auth_encrypting_database">앱 비밀번호로 데이터베이스 암호화 중…</string>
-    <string name="auth_decrypting_database">데이터베이스 복호화 중…</string>
-    <string name="auth_rekeying_database">새 비밀번호로 데이터베이스 암호화 업데이트 중…</string>
 
     
     <string name="auth_enter_password">비밀번호를 입력하세요</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P가 실행되고 있지 않습니다</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">네트워크 및 API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API 비활성화</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser에서 클리어넷 방송국 가져오기 중지</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API 비활성화</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry에서 Tor/I2P 방송국 가져오기 중지</string>
-    <string name="settings_disable_cover_art">커버 아트 비활성화</string>
-    <string name="settings_disable_cover_art_description">외부 서버에서 방송국 아트워크 로드 방지</string>
-    <string name="settings_network_api_info">앱은 다음에만 연결됩니다: 클리어넷 방송국용 RadioBrowser API, Tor/I2P 방송국용 Radio Registry API, 커버 아트용 외부 서버, 재생 시 라디오 스트림.</string>
-    <string name="settings_offline_mode_note">두 API 모두 비활성화됨: 탐색 탭에 로컬 라이브러리만 표시됩니다. 저장된 방송국을 재생하고 파일에서 방송국을 가져올 수 있습니다.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto 지원</string>

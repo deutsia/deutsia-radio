@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Pide tu contraseña al abrir la aplicación</string>
+    <string name="prv_lock_always">Siempre activo mientras la biblioteca esté cifrada</string>
+    <string name="prv_finger">Huella o rostro</string>
+    <string name="prv_finger_detail">En lugar de la contraseña</string>
+    <string name="prv_encrypt">Cifrar la lista de emisoras</string>
+    <string name="prv_restarts">Reinicia la aplicación</string>
+    <string name="prv_outside_lead">Lo que queda fuera.</string>
+    <string name="prv_outside">Los ajustes, las imágenes de las emisoras y las grabaciones no se cifran.</string>
+    <string name="prv_contact">Con qué puede conectarse la aplicación</string>
+    <string name="prv_directory">Directorio de emisoras</string>
+    <string name="prv_directory_detail">Radio Browser. Ve tus búsquedas</string>
+    <string name="prv_hidden_directory">Directorio de Tor e I2P</string>
+    <string name="prv_logos">Logotipos de emisoras</string>
+    <string name="prv_logos_detail">Las emisoras de Tor e I2P nunca cargan el suyo directamente</string>
+    <string name="prv_pictures_off">No tiene efecto mientras los logotipos estén desactivados</string>
+    <string name="prv_stays">Lo que se queda en este teléfono</string>
+    <string name="prv_history">Recordar las emisoras reproducidas</string>
+    <string name="prv_history_detail">Las últimas 75 de Explorar, cuándo reprodujiste por última vez cada emisora de tu biblioteca y las listas que miraste. Al desactivarlo se borra todo. El reproductor conserva la última emisora.</string>
+    <string name="prv_history_failed">El historial aún no se pudo borrar. La aplicación lo intentará de nuevo cuando se abra tu biblioteca.</string>
+    <string name="find_played_off">No se recuerdan las emisoras reproducidas</string>
+    <string name="find_played_off_detail">Puedes cambiarlo en Privacidad y bloqueo.</string>
+    <string name="pwd_set_text">La aplicación pide esta contraseña al abrirse. El bloqueo impide que otros entren en la aplicación, pero no cifra tus emisoras.</string>
+    <string name="pwd_set_warning">Si olvidas la contraseña, la aplicación queda bloqueada, y tus emisoras con ella. Expórtalas antes si quieres una copia.</string>
+    <string name="pwd_set_button">Activar el bloqueo</string>
+    <string name="prv_no_reset">No se puede restablecer.</string>
+    <string name="enc_text">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Solo tu contraseña los abre, y solo en este teléfono. La aplicación la pide cada vez que la abres o vuelves a ella.</string>
+    <string name="enc_same">Introduce la contraseña que ya tiene la aplicación.</string>
+    <string name="enc_warning">Si olvidas la contraseña o el teléfono pierde su clave, pierdes tus emisoras. Expórtalas antes si quieres una copia.</string>
+    <string name="enc_button">Cifrar y reiniciar</string>
+    <string name="enc_export">Exportar antes</string>
+    <string name="dec_title">Desactivar el cifrado</string>
+    <string name="dec_text">Tus emisoras se guardarán entonces sin cifrar. Quien acceda a los archivos de la aplicación podrá leerlas.</string>
+    <string name="dec_asks">El bloqueo de la aplicación sigue activado.</string>
+    <string name="dec_opens">La aplicación se abrirá entonces sin contraseña, porque su bloqueo está desactivado.</string>
+    <string name="dec_button">Descifrar y reiniciar</string>
+    <string name="chg_text">Tus emisoras también reciben una clave nueva. Después la aplicación se reinicia.</string>
+    <string name="chg_button">Cambiar y reiniciar</string>
+    <string name="enc_working">Cifrando</string>
+    <string name="dec_working">Descifrando</string>
+    <string name="chg_working">Cambiando la contraseña</string>
+    <string name="enc_stay">No cierres la aplicación.</string>
+    <string name="enc_copying">Copiando</string>
+    <string name="enc_then">luego comprobar, luego reiniciar</string>
+    <string name="enc_keeps">La lista antigua solo se borra cuando la nueva se ha abierto. Si falla, conservas la antigua y la aplicación te lo dice.</string>
+    <string name="enc_only_locked">La contraseña está puesta y el bloqueo está activado, pero no se pudieron cifrar tus emisoras. Quizá el almacenamiento esté lleno. Inténtalo de nuevo.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

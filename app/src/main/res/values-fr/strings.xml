@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">Sécurité &amp; confidentialité</string>
     <string name="settings_app_lock">Verrouillage de l\'application</string>
-    <string name="settings_app_lock_description">Exiger un mot de passe ou une biométrie pour déverrouiller l\'application</string>
-    <string name="settings_biometric_auth">Authentification biométrique</string>
-    <string name="settings_biometric_auth_description">Utiliser l\'empreinte digitale ou la reconnaissance faciale</string>
-    <string name="settings_require_auth_on_launch">Exiger l\'authentification au lancement</string>
-    <string name="settings_require_auth_on_launch_description">Toujours exiger l\'authentification lors de l\'ouverture de l\'application</string>
-    <string name="settings_set_password">Définir le mot de passe</string>
     <string name="settings_change_password">Changer le mot de passe</string>
-    <string name="settings_database_encryption">Chiffrement de la base de données</string>
-    <string name="settings_database_encryption_description">Chiffrer toute la base de données avec SQLCipher en utilisant votre mot de passe d\'application (nécessite un redémarrage)</string>
-    <string name="settings_database_encryption_enabled">Chiffrement de la base de données activé</string>
-    <string name="settings_database_encryption_disabled">Chiffrement de la base de données désactivé</string>
-    <string name="settings_database_encryption_password_required_title">Mot de passe d\'application requis</string>
-    <string name="settings_database_encryption_password_required_message">La bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Définissez d\'abord un mot de passe d\'application d\'au moins 8 caractères en activant « Verrouillage de l\'application » ci-dessus.</string>
 
     
     <string name="auth_dialog_title">Définir le mot de passe de l\'application</string>
-    <string name="auth_dialog_change_title">Changer le mot de passe</string>
-    <string name="auth_dialog_change_message">Remarque : Si le chiffrement de la base de données est activé, il sera automatiquement mis à jour pour utiliser le nouveau mot de passe.</string>
     <string name="auth_dialog_current_password">Mot de passe actuel</string>
     <string name="auth_dialog_new_password">Nouveau mot de passe</string>
     <string name="auth_dialog_confirm_password">Confirmer le mot de passe</string>
     <string name="auth_dialog_set">Définir le mot de passe</string>
-    <string name="auth_dialog_change">Changer le mot de passe</string>
     <string name="auth_error_passwords_dont_match">Les mots de passe ne correspondent pas</string>
     <string name="auth_error_password_too_short">Le mot de passe doit contenir au moins 4 caractères</string>
     <string name="auth_error_password_not_saved">Impossible d\'enregistrer le mot de passe</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">Mot de passe défini avec succès</string>
     <string name="auth_please_wait">Un instant…</string>
     <string name="auth_password_changed">Mot de passe modifié avec succès</string>
-    <string name="auth_enter_password_to_encrypt">Vérifiez votre mot de passe d\'application</string>
-    <string name="auth_enter_password_to_decrypt">Vérifiez votre mot de passe d\'application</string>
-    <string name="auth_password_for_encryption">Entrez votre mot de passe d\'application existant pour activer le chiffrement de la base de données.\n\nLa bibliothèque reçoit une clé aléatoire. Seul votre mot de passe d\'application l\'ouvre, et seulement sur ce téléphone. Aucun mot de passe séparé n\'est nécessaire.</string>
-    <string name="auth_password_for_decryption">Entrez votre mot de passe d\'application pour vérifier et déchiffrer la base de données avant de désactiver le chiffrement.</string>
-    <string name="auth_encrypting_database">Chiffrement de la base de données avec votre mot de passe d\'application…</string>
-    <string name="auth_decrypting_database">Déchiffrement de la base de données…</string>
-    <string name="auth_rekeying_database">Mise à jour du chiffrement de la base de données avec le nouveau mot de passe…</string>
 
     
     <string name="auth_enter_password">Entrez votre mot de passe</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P n\'est pas en cours d\'exécution</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Réseau et API</string>
-    <string name="settings_disable_radiobrowser_api">Désactiver l\'API RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Arrêter de récupérer les stations clearnet depuis RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Désactiver l\'API Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Arrêter de récupérer les stations Tor/I2P depuis Radio Registry</string>
-    <string name="settings_disable_cover_art">Désactiver les pochettes</string>
-    <string name="settings_disable_cover_art_description">Empêcher le chargement des images de stations depuis des serveurs externes</string>
-    <string name="settings_network_api_info">L\'application se connecte uniquement à : l\'API RadioBrowser pour les stations clearnet, l\'API Radio Registry pour les stations Tor/I2P, les serveurs externes pour les pochettes et les flux radio lors de la lecture.</string>
-    <string name="settings_offline_mode_note">Les deux APIs désactivées : l\'onglet Parcourir affiche uniquement la bibliothèque locale. Vous pouvez toujours lire les stations enregistrées et importer des stations depuis des fichiers.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Prise en charge d\'Android Auto</string>

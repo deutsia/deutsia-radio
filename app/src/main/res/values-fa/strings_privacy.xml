@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">هنگام باز شدن برنامه رمز عبور شما را می‌پرسد</string>
+    <string name="prv_lock_always">تا وقتی کتابخانه رمزگذاری شده باشد همیشه روشن است</string>
+    <string name="prv_finger">اثر انگشت یا چهره</string>
+    <string name="prv_finger_detail">به‌جای رمز عبور</string>
+    <string name="prv_encrypt">رمزگذاری فهرست ایستگاه‌ها</string>
+    <string name="prv_restarts">برنامه را دوباره راه‌اندازی می‌کند</string>
+    <string name="prv_outside_lead">آنچه بیرون می‌ماند.</string>
+    <string name="prv_outside">تنظیمات، تصویر ایستگاه‌ها و فایل‌های ضبط‌شده رمزگذاری نمی‌شوند.</string>
+    <string name="prv_contact">برنامه با چه چیزی می‌تواند تماس بگیرد</string>
+    <string name="prv_directory">فهرست راهنمای ایستگاه‌ها</string>
+    <string name="prv_directory_detail">Radio Browser. جست‌وجوهای شما را می‌بیند</string>
+    <string name="prv_hidden_directory">فهرست راهنمای Tor و I2P</string>
+    <string name="prv_logos">نشان ایستگاه‌ها</string>
+    <string name="prv_logos_detail">ایستگاه‌های Tor و I2P هرگز نشان خود را مستقیم بارگیری نمی‌کنند</string>
+    <string name="prv_pictures_off">تا وقتی نشان ایستگاه‌ها خاموش باشد اثری ندارد</string>
+    <string name="prv_stays">آنچه روی این گوشی می‌ماند</string>
+    <string name="prv_history">به خاطر سپردن ایستگاه‌های پخش‌شده</string>
+    <string name="prv_history_detail">۷۵ ایستگاه آخر از بخش مرور، زمان آخرین پخش هر ایستگاه کتابخانه و فهرست‌هایی که دیده‌اید. با خاموش کردن، همهٔ این‌ها حذف می‌شود. پخش‌کننده آخرین ایستگاه را نگه می‌دارد.</string>
+    <string name="prv_history_failed">سابقه هنوز حذف نشد. برنامه وقتی کتابخانه باز شود دوباره تلاش می‌کند.</string>
+    <string name="find_played_off">ایستگاه‌های پخش‌شده به خاطر سپرده نمی‌شوند</string>
+    <string name="find_played_off_detail">می‌توانید این را در حریم خصوصی و قفل تغییر دهید.</string>
+    <string name="pwd_set_text">برنامه هنگام باز شدن این رمز را می‌پرسد. قفل دیگران را از برنامه دور نگه می‌دارد، اما ایستگاه‌های شما را رمزگذاری نمی‌کند.</string>
+    <string name="pwd_set_warning">اگر رمز عبور را فراموش کنید، برنامه و ایستگاه‌های شما قفل می‌مانند. اگر نسخه‌ای می‌خواهید، اول آن‌ها را صادر کنید.</string>
+    <string name="pwd_set_button">روشن کردن قفل</string>
+    <string name="prv_no_reset">بازنشانی ممکن نیست.</string>
+    <string name="enc_text">ایستگاه‌ها، اطلاعات ورود پروکسی آن‌ها و آنچه پخش کرده‌اید رمزگذاری‌شده ذخیره می‌شوند. فقط رمز عبور شما و فقط روی همین گوشی آن‌ها را باز می‌کند. هر بار که برنامه را باز کنید یا به آن برگردید، رمز را می‌پرسد.</string>
+    <string name="enc_same">رمز عبوری را که برنامه از پیش دارد وارد کنید.</string>
+    <string name="enc_warning">اگر رمز عبور را فراموش کنید یا گوشی کلید خود را از دست بدهد، ایستگاه‌های شما از دست می‌روند. اگر نسخه‌ای می‌خواهید، اول آن‌ها را صادر کنید.</string>
+    <string name="enc_button">رمزگذاری و راه‌اندازی دوباره</string>
+    <string name="enc_export">اول صادر کردن</string>
+    <string name="dec_title">خاموش کردن رمزگذاری</string>
+    <string name="dec_text">آن‌گاه ایستگاه‌های شما بدون رمزگذاری ذخیره می‌شوند. هر کس به فایل‌های برنامه دست یابد می‌تواند آن‌ها را بخواند.</string>
+    <string name="dec_asks">قفل برنامه روشن می‌ماند.</string>
+    <string name="dec_opens">آن‌گاه برنامه بدون رمز عبور باز می‌شود، چون قفل برنامه خاموش است.</string>
+    <string name="dec_button">رمزگشایی و راه‌اندازی دوباره</string>
+    <string name="chg_text">ایستگاه‌های شما کلید تازه‌ای هم می‌گیرند. سپس برنامه دوباره راه‌اندازی می‌شود.</string>
+    <string name="chg_button">تغییر و راه‌اندازی دوباره</string>
+    <string name="enc_working">در حال رمزگذاری</string>
+    <string name="dec_working">در حال رمزگشایی</string>
+    <string name="chg_working">در حال تغییر رمز عبور</string>
+    <string name="enc_stay">برنامه را نبندید.</string>
+    <string name="enc_copying">کپی کردن</string>
+    <string name="enc_then">سپس بررسی، سپس راه‌اندازی دوباره</string>
+    <string name="enc_keeps">فهرست قدیمی فقط پس از باز شدن فهرست تازه حذف می‌شود. اگر این کار نشود، فهرست قدیمی می‌ماند و برنامه به شما می‌گوید.</string>
+    <string name="enc_only_locked">رمز عبور تعیین شد و قفل برنامه روشن است، اما ایستگاه‌های شما رمزگذاری نشدند. شاید حافظه پر باشد. دوباره امتحان کنید.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">打开应用时要求输入密码</string>
+    <string name="prv_lock_always">资料库加密期间始终开启</string>
+    <string name="prv_finger">指纹或面容</string>
+    <string name="prv_finger_detail">代替密码</string>
+    <string name="prv_encrypt">加密电台列表</string>
+    <string name="prv_restarts">会重新启动应用</string>
+    <string name="prv_outside_lead">不在加密范围内的内容。</string>
+    <string name="prv_outside">设置、电台图片和录音不会加密。</string>
+    <string name="prv_contact">应用可以连接的对象</string>
+    <string name="prv_directory">电台目录</string>
+    <string name="prv_directory_detail">Radio Browser，能看到你的搜索</string>
+    <string name="prv_hidden_directory">Tor 和 I2P 目录</string>
+    <string name="prv_logos">电台标志</string>
+    <string name="prv_logos_detail">Tor 和 I2P 电台的标志绝不会直接加载</string>
+    <string name="prv_pictures_off">电台标志关闭时不起作用</string>
+    <string name="prv_stays">保留在这部手机上的内容</string>
+    <string name="prv_history">记住播放过的电台</string>
+    <string name="prv_history_detail">“浏览”中最近播放的 75 个电台、资料库中每个电台上次播放的时间，以及你看过的列表。关闭后会全部删除。播放器仍会保留最后一个电台。</string>
+    <string name="prv_history_failed">暂时无法删除历史记录。资料库打开时应用会再试一次。</string>
+    <string name="find_played_off">不会记住播放过的电台</string>
+    <string name="find_played_off_detail">你可以在“隐私与锁定”中更改。</string>
+    <string name="pwd_set_text">打开应用时会要求输入此密码。应用锁可以阻止他人进入应用，但不会加密你的电台。</string>
+    <string name="pwd_set_warning">如果忘记密码，应用会一直锁定，你的电台也一样。如需副本，请先导出。</string>
+    <string name="pwd_set_button">开启应用锁</string>
+    <string name="prv_no_reset">无法重置。</string>
+    <string name="enc_text">你的电台、其代理登录信息和播放记录会加密保存。只有你的密码能打开它们，而且只能在这部手机上。每次打开或返回应用时都会要求输入密码。</string>
+    <string name="enc_same">请输入应用现有的密码。</string>
+    <string name="enc_warning">如果忘记密码，或手机丢失了密钥，你的电台就会丢失。如需副本，请先导出。</string>
+    <string name="enc_button">加密并重启</string>
+    <string name="enc_export">先导出</string>
+    <string name="dec_title">关闭加密</string>
+    <string name="dec_text">之后你的电台将不加密保存。能够接触到应用文件的人都可以读取它们。</string>
+    <string name="dec_asks">应用锁保持开启。</string>
+    <string name="dec_opens">由于应用锁已关闭，之后打开应用无需密码。</string>
+    <string name="dec_button">解密并重启</string>
+    <string name="chg_text">你的电台也会获得新的密钥。之后应用会重新启动。</string>
+    <string name="chg_button">更改并重启</string>
+    <string name="enc_working">正在加密</string>
+    <string name="dec_working">正在解密</string>
+    <string name="chg_working">正在更改密码</string>
+    <string name="enc_stay">请勿关闭应用。</string>
+    <string name="enc_copying">正在复制</string>
+    <string name="enc_then">然后检查，然后重启</string>
+    <string name="enc_keeps">只有在新列表成功打开之后才会删除旧列表。如果失败，旧列表会保留，应用会告诉你。</string>
+    <string name="enc_only_locked">密码已设置，应用锁已开启，但无法加密你的电台。存储空间可能已满。请重试。</string>
+    <string name="enc_sentences">%1$s。%2$s</string>
+</resources>

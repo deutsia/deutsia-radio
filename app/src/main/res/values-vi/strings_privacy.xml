@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Hỏi mật khẩu khi mở ứng dụng</string>
+    <string name="prv_lock_always">Luôn bật khi thư viện được mã hóa</string>
+    <string name="prv_finger">Vân tay hoặc khuôn mặt</string>
+    <string name="prv_finger_detail">Thay cho mật khẩu</string>
+    <string name="prv_encrypt">Mã hóa danh sách đài</string>
+    <string name="prv_restarts">Khởi động lại ứng dụng</string>
+    <string name="prv_outside_lead">Những gì ở bên ngoài.</string>
+    <string name="prv_outside">Cài đặt, ảnh của đài và bản ghi âm không được mã hóa.</string>
+    <string name="prv_contact">Ứng dụng có thể kết nối tới đâu</string>
+    <string name="prv_directory">Danh bạ đài</string>
+    <string name="prv_directory_detail">Radio Browser. Thấy các tìm kiếm của bạn</string>
+    <string name="prv_hidden_directory">Danh bạ Tor và I2P</string>
+    <string name="prv_logos">Logo của đài</string>
+    <string name="prv_logos_detail">Đài Tor và I2P không bao giờ tải logo trực tiếp</string>
+    <string name="prv_pictures_off">Không có tác dụng khi logo của đài đang tắt</string>
+    <string name="prv_stays">Những gì ở lại trên điện thoại này</string>
+    <string name="prv_history">Ghi nhớ các đài đã phát</string>
+    <string name="prv_history_detail">75 đài gần nhất từ mục Duyệt, lần cuối bạn phát từng đài trong thư viện và các danh sách bạn đã xem. Tắt mục này sẽ xóa tất cả. Trình phát vẫn giữ đài cuối cùng.</string>
+    <string name="prv_history_failed">Chưa thể xóa lịch sử. Ứng dụng sẽ thử lại khi thư viện của bạn mở.</string>
+    <string name="find_played_off">Các đài đã phát không được ghi nhớ</string>
+    <string name="find_played_off_detail">Bạn có thể thay đổi điều này trong Quyền riêng tư và khóa.</string>
+    <string name="pwd_set_text">Ứng dụng hỏi mật khẩu này khi mở. Khóa ngăn người khác vào ứng dụng, nhưng không mã hóa các đài của bạn.</string>
+    <string name="pwd_set_warning">Nếu bạn quên mật khẩu, ứng dụng vẫn bị khóa, cùng với các đài của bạn. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
+    <string name="pwd_set_button">Bật khóa</string>
+    <string name="prv_no_reset">Không thể đặt lại.</string>
+    <string name="enc_text">Các đài, thông tin đăng nhập proxy của chúng và những gì bạn đã phát được lưu dưới dạng mã hóa. Chỉ mật khẩu của bạn mở được, và chỉ trên điện thoại này. Ứng dụng hỏi mật khẩu mỗi khi bạn mở hoặc quay lại.</string>
+    <string name="enc_same">Nhập mật khẩu hiện có của ứng dụng.</string>
+    <string name="enc_warning">Nếu bạn quên mật khẩu, hoặc điện thoại mất khóa, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
+    <string name="enc_button">Mã hóa và khởi động lại</string>
+    <string name="enc_export">Xuất trước</string>
+    <string name="dec_title">Tắt mã hóa</string>
+    <string name="dec_text">Khi đó các đài của bạn được lưu mà không mã hóa. Ai lấy được tệp của ứng dụng đều có thể đọc chúng.</string>
+    <string name="dec_asks">Khóa ứng dụng vẫn bật.</string>
+    <string name="dec_opens">Khi đó ứng dụng mở mà không cần mật khẩu, vì khóa ứng dụng đang tắt.</string>
+    <string name="dec_button">Giải mã và khởi động lại</string>
+    <string name="chg_text">Các đài của bạn cũng nhận khóa mới. Sau đó ứng dụng khởi động lại.</string>
+    <string name="chg_button">Đổi và khởi động lại</string>
+    <string name="enc_working">Đang mã hóa</string>
+    <string name="dec_working">Đang giải mã</string>
+    <string name="chg_working">Đang đổi mật khẩu</string>
+    <string name="enc_stay">Đừng đóng ứng dụng.</string>
+    <string name="enc_copying">Đang sao chép</string>
+    <string name="enc_then">rồi kiểm tra, rồi khởi động lại</string>
+    <string name="enc_keeps">Danh sách cũ chỉ bị xóa sau khi danh sách mới đã mở được. Nếu không thành công, bạn vẫn giữ danh sách cũ và ứng dụng sẽ cho biết.</string>
+    <string name="enc_only_locked">Đã đặt mật khẩu và bật khóa ứng dụng, nhưng không thể mã hóa các đài của bạn. Có thể bộ nhớ đã đầy. Hãy thử lại.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

@@ -4,12 +4,19 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.view.View
-import android.view.ViewGroup
 import android.view.accessibility.AccessibilityEvent
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.hasTestTag
+import com.opensource.i2pradio.data.DirectoryCache
+import com.opensource.i2pradio.data.PlayedRecently
+import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.data.RadioRepository
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isOn
@@ -18,7 +25,6 @@ import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
-import com.google.android.material.materialswitch.MaterialSwitch
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -134,49 +140,104 @@ class SettingsTest : RealAppTest() {
         PreferencesHelper.setCoverArtDisabled(context, false)
         screen.recreate()
         openPage(R.string.set_privacy)
-        fun toggle(id: Int) = screenValue { it.findViewById<MaterialSwitch>(id) }
-        val songs = toggle(R.id.songPicturesSwitch)
-        val covers = toggle(R.id.disableCoverArtSwitch)
-        assertTrue(songs.isShown && songs.isEnabled)
-        assertFalse(songs.isChecked)
+        val songs = line(R.string.set_song_pictures).performScrollTo()
+        val logos = line(R.string.prv_logos)
+        songs.assertIsEnabled().assertIsOff()
         assertFalse(PreferencesHelper.isStreamArtworkEnabled(context))
-        main { songs.performClick() }
-        assertTrue(PreferencesHelper.isStreamArtworkEnabled(context))
-        main { covers.performClick() }
-        assertFalse(songs.isEnabled)
-        assertTrue(songs.isChecked)
-        main { covers.performClick() }
-        assertTrue(songs.isEnabled && songs.isChecked)
-        main { songs.performClick() }
-        assertFalse(PreferencesHelper.isStreamArtworkEnabled(context))
+        songs.performClick()
+        wait("Pictures") { PreferencesHelper.isStreamArtworkEnabled(context) }
+        logos.performScrollTo().performClick()
+        // The screen is made anew, and the page stays. They have no effect now, but the choice is kept.
+        see(R.string.prv_pictures_off)
+        songs.assertIsNotEnabled().assertIsOn()
+        assertTrue(PreferencesHelper.isCoverArtDisabled(context))
+        logos.performScrollTo().performClick()
+        see(R.string.set_song_pictures_detail)
+        songs.performScrollTo().assertIsEnabled().assertIsOn().performClick()
+        wait("No pictures") { !PreferencesHelper.isStreamArtworkEnabled(context) }
     }
 
+    /** Each one also changes what it is for. */
     @Test
     fun everyOldPrivacyFunctionIsOnItsPage() {
         openPage(R.string.set_privacy)
-        val ids = listOf(
-            R.id.appLockSwitch, R.id.databaseEncryptionSwitch, R.id.disableRadioBrowserApiSwitch, R.id.disableRadioRegistryApiSwitch, R.id.disableCoverArtSwitch
+        val switches = listOf(
+            R.string.prv_directory to { !PreferencesHelper.isRadioBrowserApiDisabled(context) },
+            R.string.prv_hidden_directory to { !PreferencesHelper.isRadioRegistryApiDisabled(context) },
+            R.string.set_hide_names to { PreferencesHelper.hidesNamesOnLockScreen(context) },
+            R.string.prv_logos to { !PreferencesHelper.isCoverArtDisabled(context) }
         )
-        ids.forEach { id -> assertTrue(context.resources.getResourceEntryName(id), screenValue { it.findViewById<View>(id).isShown }) }
+        for ((title, value) in switches) for (step in 1..2) {
+            val old = value()
+            line(title).performScrollTo().performClick()
+            wait(text(title)) { value() != old && shown(hasText(text(title)) and if (old) isOff() else isOn()) }
+        }
+        // Both are pages of their own, without a password.
+        for ((title, page) in listOf(R.string.settings_app_lock to R.string.auth_dialog_title, R.string.prv_encrypt to R.string.prv_encrypt)) {
+            line(title).performScrollTo().assertIsOff().performClick()
+            wait(text(page)) { shown(hasTestTag("answer") and hasText(text(if (title == page) R.string.enc_button else R.string.pwd_set_button))) }
+            back()
+            see(R.string.prv_contact)
+            line(title).assertIsOff()
+        }
         back()
-        assertFalse(screenValue { it.findViewById<View>(R.id.privacyPage).isShown })
+        gone(R.string.prv_contact)
         see(R.string.set_stations_detail)
     }
 
-    /** What TalkBack says about a switch, whose title is another view. */
+    /** What TalkBack says about a switch. Nothing is there that does nothing. */
     @Test
     fun everySwitchOnThePrivacyPageHasAName() {
         openPage(R.string.set_privacy)
-        fun switches(view: View): List<MaterialSwitch> = when (view) {
-            is MaterialSwitch -> listOf(view)
-            is ViewGroup -> (0 until view.childCount).flatMap { switches(view.getChildAt(it)) }
-            else -> emptyList()
+        val names = rule.onAllNodes(isToggleable()).fetchSemanticsNodes().map { it.config[SemanticsProperties.Text].first().text }
+        val expected = listOf(
+            R.string.settings_app_lock, R.string.prv_encrypt, R.string.prv_directory, R.string.prv_hidden_directory, R.string.prv_logos,
+            R.string.set_song_pictures, R.string.prv_history, R.string.set_hide_names
+        ).map { text(it) }
+        // The finger is only offered with a lock and a sensor.
+        assertEquals(expected, names)
+        assertTrue(rule.onAllNodes(isToggleable()).fetchSemanticsNodes().all { it.config[SemanticsProperties.Role] == Role.Switch })
+    }
+
+    /** What was played goes at once and is not written again. The last station of the player stays. */
+    @Test
+    fun theHistoryIsDeletedAndNotWrittenAgain() {
+        val dao = RadioDatabase.getDatabase(context).radioDao()
+        val played = PlayedRecently(context)
+        val station = near.copy(id = 0, name = "Remembered", radioBrowserUuid = "uuid-of-a-test")
+        val cache = DirectoryCache.of(context)
+        val id = runBlocking { dao.insertStation(station) }
+        try {
+            PreferencesHelper.setKeepsHistory(context, true)
+            fun write() {
+                runBlocking { played.add(station); RadioRepository(context).updateLastPlayedAt(id) }
+                cache.put("a list of a test", "[]")
+            }
+            fun last() = runBlocking { dao.getStationById(id)!!.lastPlayedAt }
+            write()
+            assertEquals(1, runBlocking { dao.countBrowseHistoryByUuid("uuid-of-a-test") })
+            assertTrue(last() > 0 && cache.get("a list of a test") != null)
+            PreferencesHelper.saveCurrentStation(context, near)
+
+            openPage(R.string.set_privacy)
+            line(R.string.prv_history).performScrollTo().assertIsOn().performClick()
+            wait("Nothing left") { last() == 0L && runBlocking { played.all() }.isEmpty() }
+            line(R.string.prv_history).assertIsOff()
+            write()
+            assertEquals(0L, last())
+            assertTrue(runBlocking { played.all() }.isEmpty())
+            PreferencesHelper.setKeepsHistory(context, true)
+            assertEquals("The lists were kept", null, cache.get("a list of a test"))
+            assertEquals(near.name, PreferencesHelper.getCurrentStation(context)?.name)
+            write()
+            assertTrue(last() > 0)
+            // As if the app had ended before it could delete them
+            PreferencesHelper.setKeepsHistory(context, false)
+            screen.recreate()
+            wait("Made up for") { last() == 0L && runBlocking { played.all() }.isEmpty() }
+        } finally {
+            runBlocking { dao.deleteStation(dao.getStationById(id)!!) }
         }
-        val names = screenValue { switches(it.findViewById(R.id.privacyPage)).map { switch -> switch.contentDescription?.toString().orEmpty() } }
-        assertEquals(9, names.size)
-        assertEquals(names.size, names.filter { it.isNotEmpty() }.toSet().size)
-        assertTrue(text(R.string.set_song_pictures) in names)
-        assertTrue(text(R.string.set_hide_names) in names)
     }
 
     private fun toasts(what: () -> Unit): List<String> {

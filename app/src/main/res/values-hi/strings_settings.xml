@@ -7,7 +7,7 @@
     <string name="set_encrypted">लाइब्रेरी एन्क्रिप्टेड है</string>
     <string name="set_not_encrypted">लाइब्रेरी एन्क्रिप्टेड नहीं है</string>
     <string name="set_song_pictures">गानों की तस्वीरें</string>
-    <string name="set_song_pictures_detail">तस्वीर का पता स्टेशन चुनता है और वह देख सकता है कि यह डिवाइस सुन रहा है, और कब। तस्वीर स्टेशन के अपने रास्ते से लोड होती है।</string>
+    <string name="set_song_pictures_detail">कुछ स्टेशन हर गाने के साथ एक तस्वीर का पता भेजते हैं। उस पते को चलाने वाला देख सकता है कि कोई सुन रहा है, और कब। तस्वीर स्टेशन के रास्ते से आती है: Tor स्टेशन के लिए Tor से, इसलिए आपका IP पता छिपा रहता है, लेकिन सीधे चलने वाले स्टेशन के लिए सीधे।</string>
     <string name="set_retries">%1$s मिनट तक कोशिश</string>
     <string name="set_no_retries">दोबारा कोशिश नहीं</string>
     <string name="set_equalizer_on">इक्वलाइज़र चालू</string>

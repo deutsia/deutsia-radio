@@ -7,7 +7,7 @@
     <string name="set_encrypted">电台库已加密</string>
     <string name="set_not_encrypted">电台库未加密</string>
     <string name="set_song_pictures">歌曲图片</string>
-    <string name="set_song_pictures_detail">图片地址由电台决定，电台可以看到此设备在收听以及收听的时间。图片通过该电台自己的线路加载。</string>
+    <string name="set_song_pictures_detail">有些电台会随每首歌曲发送一个图片地址。运营该地址的人可以看到有人在收听以及收听的时间。图片走电台自己的线路：Tor 电台通过 Tor 加载，你的 IP 地址保持隐藏；直接播放的电台则直接加载。</string>
     <string name="set_retries">重试 %1$s 分钟</string>
     <string name="set_no_retries">不重试</string>
     <string name="set_equalizer_on">均衡器已开启</string>

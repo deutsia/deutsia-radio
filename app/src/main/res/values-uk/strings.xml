@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">Безпека та приватність</string>
     <string name="settings_app_lock">Блокування додатка</string>
-    <string name="settings_app_lock_description">Вимагати пароль або біометрію для розблокування додатка</string>
-    <string name="settings_biometric_auth">Біометрична автентифікація</string>
-    <string name="settings_biometric_auth_description">Використовувати відбиток пальця або розблокування обличчям</string>
-    <string name="settings_require_auth_on_launch">Вимагати автентифікацію при запуску</string>
-    <string name="settings_require_auth_on_launch_description">Завжди вимагати автентифікацію при відкритті додатка</string>
-    <string name="settings_set_password">Встановити пароль</string>
     <string name="settings_change_password">Змінити пароль</string>
-    <string name="settings_database_encryption">Шифрування бази даних</string>
-    <string name="settings_database_encryption_description">Зашифрувати всю базу даних за допомогою SQLCipher, використовуючи ваш пароль додатка (потрібен перезапуск)</string>
-    <string name="settings_database_encryption_enabled">Шифрування бази даних увімкнено</string>
-    <string name="settings_database_encryption_disabled">Шифрування бази даних вимкнено</string>
-    <string name="settings_database_encryption_password_required_title">Потрібен пароль додатка</string>
-    <string name="settings_database_encryption_password_required_message">Бібліотека отримує випадковий ключ. Його відкриває лише ваш пароль додатка і лише на цьому телефоні. Спочатку встановіть пароль додатка щонайменше з 8 символів, увімкнувши \"Блокування додатка\" вище.</string>
 
     
     <string name="auth_dialog_title">Встановити пароль додатка</string>
-    <string name="auth_dialog_change_title">Змінити пароль</string>
-    <string name="auth_dialog_change_message">Примітка: Якщо шифрування бази даних увімкнено, воно буде автоматично оновлено для використання нового пароля.</string>
     <string name="auth_dialog_current_password">Поточний пароль</string>
     <string name="auth_dialog_new_password">Новий пароль</string>
     <string name="auth_dialog_confirm_password">Підтвердити пароль</string>
     <string name="auth_dialog_set">Встановити пароль</string>
-    <string name="auth_dialog_change">Змінити пароль</string>
     <string name="auth_error_passwords_dont_match">Паролі не збігаються</string>
     <string name="auth_error_password_too_short">Пароль має містити щонайменше 4 символи</string>
     <string name="auth_error_password_not_saved">Не вдалося зберегти пароль</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">Пароль успішно встановлено</string>
     <string name="auth_please_wait">Хвилинку…</string>
     <string name="auth_password_changed">Пароль успішно змінено</string>
-    <string name="auth_enter_password_to_encrypt">Підтвердьте ваш пароль додатка</string>
-    <string name="auth_enter_password_to_decrypt">Підтвердьте ваш пароль додатка</string>
-    <string name="auth_password_for_encryption">Введіть ваш існуючий пароль додатка для увімкнення шифрування бази даних.\n\nБібліотека отримує випадковий ключ. Його відкриває лише ваш пароль додатка і лише на цьому телефоні. Окремий пароль не потрібен.</string>
-    <string name="auth_password_for_decryption">Введіть ваш пароль додатка для підтвердження та розшифрування бази даних перед вимкненням шифрування.</string>
-    <string name="auth_encrypting_database">Шифрування бази даних вашим паролем додатка…</string>
-    <string name="auth_decrypting_database">Розшифрування бази даних…</string>
-    <string name="auth_rekeying_database">Оновлення шифрування бази даних новим паролем…</string>
 
     
     <string name="auth_enter_password">Введіть ваш пароль</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P не запущено</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Мережа та API</string>
-    <string name="settings_disable_radiobrowser_api">Вимкнути API RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Припинити отримання clearnet-станцій з RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Вимкнути API Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Припинити отримання Tor/I2P-станцій з Radio Registry</string>
-    <string name="settings_disable_cover_art">Вимкнути обкладинки</string>
-    <string name="settings_disable_cover_art_description">Заборонити завантаження зображень станцій із зовнішніх серверів</string>
-    <string name="settings_network_api_info">Додаток підключається лише до: API RadioBrowser для clearnet-станцій, API Radio Registry для Tor/I2P-станцій, зовнішніх серверів для обкладинок та радіопотоків під час відтворення.</string>
-    <string name="settings_offline_mode_note">Обидва API вимкнено: вкладка «Огляд» показує лише локальну бібліотеку. Ви можете відтворювати збережені станції та імпортувати станції з файлів.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Підтримка Android Auto</string>

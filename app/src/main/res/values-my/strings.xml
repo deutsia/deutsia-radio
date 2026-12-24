@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">လုံခြုံရေးနှင့် ကိုယ်ရေးကိုယ်တာ</string>
     <string name="settings_app_lock">အက်ပ် သော့ခတ်မှု</string>
-    <string name="settings_app_lock_description">အက်ပ်ကို ဖွင့်ရန် စကားဝှက် သို့မဟုတ် ဇီဝအထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_biometric_auth">ဇီဝအထောက်အထား အတည်ပြုမှု</string>
-    <string name="settings_biometric_auth_description">လက်ဗွေ သို့မဟုတ် မျက်နှာ သော့ဖွင့်မှုကို သုံးပါ</string>
-    <string name="settings_require_auth_on_launch">ဖွင့်သည့်အခါတွင် အထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_require_auth_on_launch_description">အက်ပ်ကို ဖွင့်သောအခါ အမြဲတမ်း အထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_set_password">စကားဝှက် သတ်မှတ်ရန်</string>
     <string name="settings_change_password">စကားဝှက် ပြောင်းလဲရန်</string>
-    <string name="settings_database_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှု</string>
-    <string name="settings_database_encryption_description">သင့် အက်ပ် စကားဝှက်ကို သုံး၍ SQLCipher ဖြင့် ဒေတာဘေ့စ်တစ်ခုလုံးကို ကုဒ်ဝှက်ပါ (ပြန်လည်စတင်ရန် လိုအပ်သည်)</string>
-    <string name="settings_database_encryption_enabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ပြီးပါပြီ</string>
-    <string name="settings_database_encryption_disabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်ပြီးပါပြီ</string>
-    <string name="settings_database_encryption_password_required_title">အက်ပ် စကားဝှက် လိုအပ်သည်</string>
-    <string name="settings_database_encryption_password_required_message">စာကြည့်တိုက်သည် ကျပန်းသော့တစ်ခု ရရှိသည်။ ၎င်းကို သင့် အက်ပ် စကားဝှက်ဖြင့်သာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ ဦးစွာ အပေါ်က \"အက်ပ် သော့ခတ်မှု\" ကို ဖွင့်ပြီး အနည်းဆုံး ၈ လုံးရှိသော အက်ပ် စကားဝှက်ကို သတ်မှတ်ပါ။</string>
 
     
     <string name="auth_dialog_title">အက်ပ် စကားဝှက် သတ်မှတ်ရန်</string>
-    <string name="auth_dialog_change_title">စကားဝှက် ပြောင်းလဲရန်</string>
-    <string name="auth_dialog_change_message">မှတ်ချက်: ဒေတာဘေ့စ် ကုဒ်ဝှက်မှု ဖွင့်ထားရင် စကားဝှက်အသစ်ကို သုံးရန် အလိုအလျောက် အပ်ဒိတ်လုပ်မည်။</string>
     <string name="auth_dialog_current_password">လက်ရှိ စကားဝှက်</string>
     <string name="auth_dialog_new_password">စကားဝှက်အသစ်</string>
     <string name="auth_dialog_confirm_password">စကားဝှက်ကို အတည်ပြုပါ</string>
     <string name="auth_dialog_set">စကားဝှက် သတ်မှတ်ရန်</string>
-    <string name="auth_dialog_change">စကားဝှက် ပြောင်းလဲရန်</string>
     <string name="auth_error_passwords_dont_match">စကားဝှက်များ မတူပါ</string>
     <string name="auth_error_password_too_short">စကားဝှက်သည် အနည်းဆုံး ၄ လုံး ရှိရမည်</string>
     <string name="auth_error_password_not_saved">စကားဝှက်ကို သိမ်း၍ မရပါ</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">စကားဝှက်ကို သတ်မှတ်ပြီးပါပြီ</string>
     <string name="auth_please_wait">ခဏစောင့်ပါ…</string>
     <string name="auth_password_changed">စကားဝှက်ကို ပြောင်းလဲပြီးပါပြီ</string>
-    <string name="auth_enter_password_to_encrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
-    <string name="auth_enter_password_to_decrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
-    <string name="auth_password_for_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ရန် သင့် လက်ရှိ အက်ပ် စကားဝှက်ကို ထည့်ပါ။\n\nစာကြည့်တိုက်သည် ကျပန်းသော့တစ်ခု ရရှိသည်။ ၎င်းကို သင့် အက်ပ် စကားဝှက်ဖြင့်သာ၊ ဤဖုန်းပေါ်တွင်သာ ဖွင့်နိုင်သည်။ သီးခြား စကားဝှက် မလိုပါ။</string>
-    <string name="auth_password_for_decryption">ကုဒ်ဝှက်မှုကို ပိတ်မီ ဒေတာဘေ့စ်ကို အတည်ပြုပြီး ကုဒ်ဖြည်ရန် သင့် အက်ပ် စကားဝှက်ကို ထည့်ပါ။</string>
-    <string name="auth_encrypting_database">သင့် အက်ပ် စကားဝှက်ဖြင့် ဒေတာဘေ့စ်ကို ကုဒ်ဝှက်နေသည်…</string>
-    <string name="auth_decrypting_database">ဒေတာဘေ့စ်ကို ကုဒ်ဖြည်နေသည်…</string>
-    <string name="auth_rekeying_database">စကားဝှက်အသစ်ဖြင့် ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို အပ်ဒိတ်လုပ်နေသည်…</string>
 
     
     <string name="auth_enter_password">သင့်စကားဝှက်ကို ထည့်ပါ</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P မလုပ်ဆောင်နေပါ</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">ကွန်ရက်နှင့် API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API ပိတ်ရန်</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser မှ clearnet စတေးရှင်းများ ရယူခြင်း ရပ်တန့်ရန်</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API ပိတ်ရန်</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry မှ Tor/I2P စတေးရှင်းများ ရယူခြင်း ရပ်တန့်ရန်</string>
-    <string name="settings_disable_cover_art">Cover Art ပိတ်ရန်</string>
-    <string name="settings_disable_cover_art_description">ပြင်ပဆာဗာများမှ စတေးရှင်းပုံများ တင်ခြင်း တားဆီးရန်</string>
-    <string name="settings_network_api_info">အက်ပ်သည် ဤအရာများနှင့်သာ ချိတ်ဆက်သည်: clearnet စတေးရှင်းများအတွက် RadioBrowser API၊ Tor/I2P စတေးရှင်းများအတွက် Radio Registry API၊ cover art အတွက် ပြင်ပဆာဗာများနှင့် ဖွင့်သည့်အခါ ရေဒီယိုစတရိမ်များ။</string>
-    <string name="settings_offline_mode_note">API နှစ်ခုလုံး ပိတ်ထားသည်: Browse တက်ဘ်တွင် ဒေသတွင်း စာကြည့်တိုက်သာ ပြသသည်။ သိမ်းဆည်းထားသော စတေးရှင်းများကို ဖွင့်နိုင်ပြီး ဖိုင်များမှ တင်သွင်းနိုင်ပါသည်။</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto ပံ့ပိုးမှု</string>

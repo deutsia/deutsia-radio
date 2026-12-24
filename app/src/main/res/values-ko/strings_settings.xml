@@ -7,7 +7,7 @@
     <string name="set_encrypted">보관함 암호화됨</string>
     <string name="set_not_encrypted">보관함 암호화 안 됨</string>
     <string name="set_song_pictures">노래 이미지</string>
-    <string name="set_song_pictures_detail">이미지 주소는 방송국이 정하며, 방송국은 이 기기가 듣고 있다는 것과 그 시간을 알 수 있습니다. 이미지는 방송국의 경로로 불러옵니다.</string>
+    <string name="set_song_pictures_detail">일부 방송국은 노래마다 이미지 주소를 보냅니다. 그 주소의 운영자는 누군가 듣고 있다는 것과 그 시간을 알 수 있습니다. 이미지는 방송국의 경로를 따릅니다. Tor 방송국이면 Tor를 거치므로 IP 주소가 숨겨지지만, 직접 재생되는 방송국이면 직접 불러옵니다.</string>
     <string name="set_retries">재시도 %1$s분</string>
     <string name="set_no_retries">재시도 안 함</string>
     <string name="set_equalizer_on">이퀄라이저 켜짐</string>

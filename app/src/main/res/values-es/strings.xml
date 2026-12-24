@@ -192,31 +192,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">Seguridad y privacidad</string>
     <string name="settings_app_lock">Bloqueo de aplicación</string>
-    <string name="settings_app_lock_description">Requerir contraseña o biometría para desbloquear la aplicación</string>
-    <string name="settings_biometric_auth">Autenticación biométrica</string>
-    <string name="settings_biometric_auth_description">Usar huella digital o reconocimiento facial</string>
-    <string name="settings_require_auth_on_launch">Requerir autenticación al iniciar</string>
-    <string name="settings_require_auth_on_launch_description">Siempre requerir autenticación al abrir la aplicación</string>
-    <string name="settings_set_password">Establecer contraseña</string>
     <string name="settings_change_password">Cambiar contraseña</string>
-    <string name="settings_database_encryption">Cifrado de base de datos</string>
-    <string name="settings_database_encryption_description">Cifrar toda la base de datos con SQLCipher usando tu contraseña de aplicación (requiere reinicio)</string>
-    <string name="settings_database_encryption_enabled">Cifrado de base de datos habilitado</string>
-    <string name="settings_database_encryption_disabled">Cifrado de base de datos deshabilitado</string>
-    <string name="settings_database_encryption_password_required_title">Contraseña de aplicación requerida</string>
-    <string name="settings_database_encryption_password_required_message">La biblioteca recibe una clave aleatoria. Solo tu contraseña de aplicación la abre, y solo en este teléfono. Establece primero una contraseña de aplicación de al menos 8 caracteres habilitando \"Bloqueo de aplicación\" arriba.</string>
 
     
     <string name="auth_dialog_title">Establecer contraseña de aplicación</string>
-    <string name="auth_dialog_change_title">Cambiar contraseña</string>
-    <string name="auth_dialog_change_message">Nota: Si el cifrado de base de datos está habilitado, se actualizará automáticamente para usar la nueva contraseña.</string>
     <string name="auth_dialog_current_password">Contraseña actual</string>
     <string name="auth_dialog_new_password">Nueva contraseña</string>
     <string name="auth_dialog_confirm_password">Confirmar contraseña</string>
     <string name="auth_dialog_set">Establecer contraseña</string>
-    <string name="auth_dialog_change">Cambiar contraseña</string>
     <string name="auth_error_passwords_dont_match">Las contraseñas no coinciden</string>
     <string name="auth_error_password_too_short">La contraseña debe tener al menos 4 caracteres</string>
     <string name="auth_error_password_not_saved">No se pudo guardar la contraseña</string>
@@ -224,13 +208,6 @@
     <string name="auth_password_set">Contraseña establecida exitosamente</string>
     <string name="auth_please_wait">Un momento…</string>
     <string name="auth_password_changed">Contraseña cambiada exitosamente</string>
-    <string name="auth_enter_password_to_encrypt">Verifica tu contraseña de aplicación</string>
-    <string name="auth_enter_password_to_decrypt">Verifica tu contraseña de aplicación</string>
-    <string name="auth_password_for_encryption">Ingresa tu contraseña de aplicación existente para habilitar el cifrado de base de datos.\n\nLa biblioteca recibe una clave aleatoria. Solo tu contraseña de aplicación la abre, y solo en este teléfono. No se necesita contraseña separada.</string>
-    <string name="auth_password_for_decryption">Ingresa tu contraseña de aplicación para verificar y descifrar la base de datos antes de deshabilitar el cifrado.</string>
-    <string name="auth_encrypting_database">Cifrando base de datos con tu contraseña de aplicación…</string>
-    <string name="auth_decrypting_database">Descifrando base de datos…</string>
-    <string name="auth_rekeying_database">Actualizando cifrado de base de datos con nueva contraseña…</string>
 
     
     <string name="auth_enter_password">Ingresa tu contraseña</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P no está en ejecución</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Red y API</string>
-    <string name="settings_disable_radiobrowser_api">Desactivar API de RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Dejar de obtener emisoras de clearnet desde RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Desactivar API de Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Dejar de obtener emisoras Tor/I2P desde Radio Registry</string>
-    <string name="settings_disable_cover_art">Desactivar carátulas</string>
-    <string name="settings_disable_cover_art_description">Evitar cargar imágenes de emisoras desde servidores externos</string>
-    <string name="settings_network_api_info">La aplicación solo se conecta a: API de RadioBrowser para emisoras de clearnet, API de Radio Registry para emisoras Tor/I2P, servidores externos para carátulas y transmisiones de radio al reproducir.</string>
-    <string name="settings_offline_mode_note">Ambas APIs desactivadas: La pestaña Explorar muestra solo la biblioteca local. Puedes seguir reproduciendo emisoras guardadas e importar emisoras desde archivos.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Compatibilidad con Android Auto</string>

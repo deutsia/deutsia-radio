@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Chiede la password all\'apertura dell\'app</string>
+    <string name="prv_lock_always">Sempre attivo finché la libreria è cifrata</string>
+    <string name="prv_finger">Impronta o volto</string>
+    <string name="prv_finger_detail">Al posto della password</string>
+    <string name="prv_encrypt">Cifra l\'elenco delle stazioni</string>
+    <string name="prv_restarts">Riavvia l\'app</string>
+    <string name="prv_outside_lead">Che cosa resta fuori.</string>
+    <string name="prv_outside">Le impostazioni, le immagini delle stazioni e le registrazioni non vengono cifrate.</string>
+    <string name="prv_contact">Che cosa può contattare l\'app</string>
+    <string name="prv_directory">Elenco pubblico delle stazioni</string>
+    <string name="prv_directory_detail">Radio Browser. Vede le tue ricerche</string>
+    <string name="prv_hidden_directory">Elenco pubblico Tor e I2P</string>
+    <string name="prv_logos">Loghi delle stazioni</string>
+    <string name="prv_logos_detail">Le stazioni Tor e I2P non caricano mai il loro direttamente</string>
+    <string name="prv_pictures_off">Non ha effetto finché i loghi delle stazioni sono disattivati</string>
+    <string name="prv_stays">Che cosa resta su questo telefono</string>
+    <string name="prv_history">Ricorda le stazioni ascoltate</string>
+    <string name="prv_history_detail">Le ultime 75 da Sfoglia, quando hai ascoltato l\'ultima volta ogni stazione della libreria e gli elenchi che hai guardato. Disattivandolo si elimina tutto. Il lettore conserva l\'ultima stazione.</string>
+    <string name="prv_history_failed">Non è stato ancora possibile eliminare la cronologia. L\'app riproverà quando si apre la libreria.</string>
+    <string name="find_played_off">Le stazioni ascoltate non vengono ricordate</string>
+    <string name="find_played_off_detail">Puoi cambiarlo in Privacy e blocco.</string>
+    <string name="pwd_set_text">L\'app chiede questa password all\'apertura. Il blocco tiene gli altri fuori dall\'app, ma non cifra le tue stazioni.</string>
+    <string name="pwd_set_warning">Se dimentichi la password, l\'app resta bloccata, e con essa le tue stazioni. Esportale prima se vuoi una copia.</string>
+    <string name="pwd_set_button">Attiva il blocco</string>
+    <string name="prv_no_reset">Non si può reimpostare.</string>
+    <string name="enc_text">Le tue stazioni, i loro accessi proxy e ciò che hai ascoltato vengono salvati cifrati. Solo la tua password li apre, e solo su questo telefono. L\'app la chiede ogni volta che la apri o ci torni.</string>
+    <string name="enc_same">Inserisci la password che l\'app ha già.</string>
+    <string name="enc_warning">Se dimentichi la password, o il telefono perde la sua chiave, le tue stazioni sono perse. Esportale prima se vuoi una copia.</string>
+    <string name="enc_button">Cifra e riavvia</string>
+    <string name="enc_export">Prima esporta</string>
+    <string name="dec_title">Disattiva la cifratura</string>
+    <string name="dec_text">Le tue stazioni vengono poi salvate senza cifratura. Chi arriva ai file dell\'app può leggerle.</string>
+    <string name="dec_asks">Il blocco dell\'app resta attivo.</string>
+    <string name="dec_opens">L\'app si apre poi senza password, perché il blocco dell\'app è disattivato.</string>
+    <string name="dec_button">Decifra e riavvia</string>
+    <string name="chg_text">Anche le tue stazioni ricevono una nuova chiave. Poi l\'app si riavvia.</string>
+    <string name="chg_button">Cambia e riavvia</string>
+    <string name="enc_working">Cifratura</string>
+    <string name="dec_working">Decifratura</string>
+    <string name="chg_working">Cambio della password</string>
+    <string name="enc_stay">Non chiudere l\'app.</string>
+    <string name="enc_copying">Copia</string>
+    <string name="enc_then">poi controllo, poi riavvio</string>
+    <string name="enc_keeps">Il vecchio elenco viene eliminato solo dopo che il nuovo si è aperto. Se non riesce, tieni il vecchio e l\'app te lo dice.</string>
+    <string name="enc_only_locked">La password è impostata e il blocco dell\'app è attivo, ma non è stato possibile cifrare le stazioni. Forse lo spazio è pieno. Riprova.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

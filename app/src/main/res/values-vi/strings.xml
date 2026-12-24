@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Tóm tắt</string>
 
     
-    <string name="settings_security_privacy">Bảo mật &amp; Quyền riêng tư</string>
     <string name="settings_app_lock">Khóa ứng dụng</string>
-    <string name="settings_app_lock_description">Yêu cầu mật khẩu hoặc sinh trắc học để mở khóa ứng dụng</string>
-    <string name="settings_biometric_auth">Xác thực sinh trắc học</string>
-    <string name="settings_biometric_auth_description">Sử dụng vân tay hoặc mở khóa khuôn mặt</string>
-    <string name="settings_require_auth_on_launch">Yêu cầu xác thực khi khởi chạy</string>
-    <string name="settings_require_auth_on_launch_description">Luôn yêu cầu xác thực khi mở ứng dụng</string>
-    <string name="settings_set_password">Đặt mật khẩu</string>
     <string name="settings_change_password">Thay đổi mật khẩu</string>
-    <string name="settings_database_encryption">Mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_description">Mã hóa toàn bộ cơ sở dữ liệu bằng SQLCipher sử dụng mật khẩu ứng dụng của bạn (yêu cầu khởi động lại)</string>
-    <string name="settings_database_encryption_enabled">Đã bật mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_disabled">Đã tắt mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_password_required_title">Yêu cầu mật khẩu ứng dụng</string>
-    <string name="settings_database_encryption_password_required_message">Thư viện nhận một khóa ngẫu nhiên. Chỉ mật khẩu ứng dụng của bạn mở được khóa đó, và chỉ trên điện thoại này. Trước tiên hãy đặt mật khẩu ứng dụng có ít nhất 8 ký tự bằng cách bật \"Khóa ứng dụng\" ở trên.</string>
 
     
     <string name="auth_dialog_title">Đặt mật khẩu ứng dụng</string>
-    <string name="auth_dialog_change_title">Thay đổi mật khẩu</string>
-    <string name="auth_dialog_change_message">Lưu ý: Nếu mã hóa cơ sở dữ liệu được bật, nó sẽ tự động cập nhật để sử dụng mật khẩu mới.</string>
     <string name="auth_dialog_current_password">Mật khẩu hiện tại</string>
     <string name="auth_dialog_new_password">Mật khẩu mới</string>
     <string name="auth_dialog_confirm_password">Xác nhận mật khẩu</string>
     <string name="auth_dialog_set">Đặt mật khẩu</string>
-    <string name="auth_dialog_change">Thay đổi mật khẩu</string>
     <string name="auth_error_passwords_dont_match">Mật khẩu không khớp</string>
     <string name="auth_error_password_too_short">Mật khẩu phải có ít nhất 4 ký tự</string>
     <string name="auth_error_password_not_saved">Không thể lưu mật khẩu</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">Đã đặt mật khẩu thành công</string>
     <string name="auth_please_wait">Vui lòng chờ…</string>
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
-    <string name="auth_enter_password_to_encrypt">Xác minh mật khẩu ứng dụng của bạn</string>
-    <string name="auth_enter_password_to_decrypt">Xác minh mật khẩu ứng dụng của bạn</string>
-    <string name="auth_password_for_encryption">Nhập mật khẩu ứng dụng hiện có của bạn để bật mã hóa cơ sở dữ liệu.\n\nThư viện nhận một khóa ngẫu nhiên. Chỉ mật khẩu ứng dụng của bạn mở được khóa đó, và chỉ trên điện thoại này. Không cần mật khẩu riêng.</string>
-    <string name="auth_password_for_decryption">Nhập mật khẩu ứng dụng của bạn để xác minh và giải mã cơ sở dữ liệu trước khi tắt mã hóa.</string>
-    <string name="auth_encrypting_database">Đang mã hóa cơ sở dữ liệu bằng mật khẩu ứng dụng của bạn…</string>
-    <string name="auth_decrypting_database">Đang giải mã cơ sở dữ liệu…</string>
-    <string name="auth_rekeying_database">Đang cập nhật mã hóa cơ sở dữ liệu bằng mật khẩu mới…</string>
 
     
     <string name="auth_enter_password">Nhập mật khẩu của bạn</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P không chạy</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Mạng và API</string>
-    <string name="settings_disable_radiobrowser_api">Tắt API RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Ngừng lấy các đài clearnet từ RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Tắt API Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Ngừng lấy các đài Tor/I2P từ Radio Registry</string>
-    <string name="settings_disable_cover_art">Tắt ảnh bìa</string>
-    <string name="settings_disable_cover_art_description">Ngăn tải hình ảnh đài từ máy chủ bên ngoài</string>
-    <string name="settings_network_api_info">Ứng dụng chỉ kết nối với: API RadioBrowser cho các đài clearnet, API Radio Registry cho các đài Tor/I2P, máy chủ bên ngoài cho ảnh bìa và luồng radio khi phát.</string>
-    <string name="settings_offline_mode_note">Cả hai API đã tắt: Tab Duyệt chỉ hiển thị thư viện cục bộ. Bạn vẫn có thể phát các đài đã lưu và nhập đài từ tệp.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Hỗ trợ Android Auto</string>

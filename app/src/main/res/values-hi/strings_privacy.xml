@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">ऐप खुलने पर आपका पासवर्ड पूछता है</string>
+    <string name="prv_lock_always">लाइब्रेरी एन्क्रिप्टेड रहने तक हमेशा चालू</string>
+    <string name="prv_finger">फ़िंगरप्रिंट या चेहरा</string>
+    <string name="prv_finger_detail">पासवर्ड की जगह</string>
+    <string name="prv_encrypt">स्टेशन सूची एन्क्रिप्ट करें</string>
+    <string name="prv_restarts">ऐप फिर से शुरू होता है</string>
+    <string name="prv_outside_lead">क्या बाहर रहता है।</string>
+    <string name="prv_outside">सेटिंग, स्टेशनों की तस्वीरें और रिकॉर्डिंग एन्क्रिप्ट नहीं होतीं।</string>
+    <string name="prv_contact">ऐप किससे संपर्क कर सकता है</string>
+    <string name="prv_directory">स्टेशन निर्देशिका</string>
+    <string name="prv_directory_detail">Radio Browser. आपकी खोजें देखता है</string>
+    <string name="prv_hidden_directory">Tor और I2P निर्देशिका</string>
+    <string name="prv_logos">स्टेशनों के लोगो</string>
+    <string name="prv_logos_detail">Tor और I2P स्टेशन अपने लोगो कभी सीधे लोड नहीं करते</string>
+    <string name="prv_pictures_off">स्टेशनों के लोगो बंद रहने तक इसका कोई असर नहीं</string>
+    <string name="prv_stays">इस फ़ोन पर क्या रहता है</string>
+    <string name="prv_history">चलाए गए स्टेशन याद रखें</string>
+    <string name="prv_history_detail">ब्राउज़ के आख़िरी 75, आपकी लाइब्रेरी का हर स्टेशन आख़िरी बार कब चला, और जो सूचियाँ आपने देखीं। इसे बंद करने से यह सब हट जाता है। प्लेयर आख़िरी स्टेशन फिर भी रखता है।</string>
+    <string name="prv_history_failed">इतिहास अभी हटाया नहीं जा सका। लाइब्रेरी खुलने पर ऐप फिर कोशिश करेगा।</string>
+    <string name="find_played_off">चलाए गए स्टेशन याद नहीं रखे जाते</string>
+    <string name="find_played_off_detail">आप इसे गोपनीयता और लॉक में बदल सकते हैं।</string>
+    <string name="pwd_set_text">ऐप खुलने पर यह पासवर्ड पूछता है। लॉक दूसरों को ऐप से बाहर रखता है, लेकिन आपके स्टेशनों को एन्क्रिप्ट नहीं करता।</string>
+    <string name="pwd_set_warning">अगर आप पासवर्ड भूल गए, तो ऐप लॉक रहेगा और उसके साथ आपके स्टेशन भी। कॉपी चाहिए तो पहले उन्हें निर्यात करें।</string>
+    <string name="pwd_set_button">लॉक चालू करें</string>
+    <string name="prv_no_reset">इसे रीसेट नहीं किया जा सकता।</string>
+    <string name="enc_text">आपके स्टेशन, उनके प्रॉक्सी लॉगिन और जो आपने चलाया, एन्क्रिप्ट करके सहेजे जाते हैं। इन्हें केवल आपका पासवर्ड खोलता है, और केवल इसी फ़ोन पर। जब भी आप ऐप खोलें या उस पर लौटें, ऐप इसे पूछता है।</string>
+    <string name="enc_same">वह पासवर्ड डालें जो ऐप का पहले से है।</string>
+    <string name="enc_warning">अगर आप पासवर्ड भूल गए, या फ़ोन अपनी कुंजी खो दे, तो आपके स्टेशन खो जाएँगे। कॉपी चाहिए तो पहले उन्हें निर्यात करें।</string>
+    <string name="enc_button">एन्क्रिप्ट करें और फिर से शुरू करें</string>
+    <string name="enc_export">पहले निर्यात करें</string>
+    <string name="dec_title">एन्क्रिप्शन बंद करें</string>
+    <string name="dec_text">तब आपके स्टेशन बिना एन्क्रिप्शन के सहेजे जाएँगे। जिसे ऐप की फ़ाइलें मिल जाएँ वह उन्हें पढ़ सकता है।</string>
+    <string name="dec_asks">ऐप लॉक चालू रहता है।</string>
+    <string name="dec_opens">तब ऐप बिना पासवर्ड के खुलेगा, क्योंकि ऐप लॉक बंद है।</string>
+    <string name="dec_button">डिक्रिप्ट करें और फिर से शुरू करें</string>
+    <string name="chg_text">आपके स्टेशनों को नई कुंजी भी मिलती है। इसके बाद ऐप फिर से शुरू होता है।</string>
+    <string name="chg_button">बदलें और फिर से शुरू करें</string>
+    <string name="enc_working">एन्क्रिप्ट हो रहा है</string>
+    <string name="dec_working">डिक्रिप्ट हो रहा है</string>
+    <string name="chg_working">पासवर्ड बदल रहा है</string>
+    <string name="enc_stay">ऐप बंद न करें।</string>
+    <string name="enc_copying">कॉपी हो रही है</string>
+    <string name="enc_then">फिर जाँच, फिर रीस्टार्ट</string>
+    <string name="enc_keeps">पुरानी सूची तभी हटती है जब नई खुल चुकी हो। यह असफल रहा तो पुरानी आपके पास रहती है और ऐप आपको बताता है।</string>
+    <string name="enc_only_locked">पासवर्ड सेट हो गया और ऐप लॉक चालू है, लेकिन आपके स्टेशन एन्क्रिप्ट नहीं हो सके। शायद स्टोरेज भर गया है। फिर कोशिश करें।</string>
+    <string name="enc_sentences">%1$s। %2$s</string>
+</resources>

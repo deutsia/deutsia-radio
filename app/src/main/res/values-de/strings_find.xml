@@ -66,7 +66,7 @@
     <string name="find_how">Wie die App sich verbindet</string>
     <string name="find_off">Beide Verzeichnisse sind aus</string>
     <string name="find_off_detail">Die App fragt niemanden nach Sendern. Was du gespeichert hast, spielt weiterhin, und du kannst einen Sender über seine Adresse hinzufügen.</string>
-    <string name="find_open_privacy">Datenschutz und Sperre öffnen</string>
+    <string name="find_open_privacy">Privatsphäre und Sperre öffnen</string>
     <string name="find_ask">%1$s abspielen?</string>
     <string name="find_ask_detail">Nichts in dieser Auswahl ist so geschützt wie der Sender, der gerade läuft. Für diesen gilt: %1$s.</string>
     <string name="find_ask_play">Abspielen</string>

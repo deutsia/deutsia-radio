@@ -63,6 +63,7 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.opensource.i2pradio.data.Network
+import com.opensource.i2pradio.data.PlayHistory
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
@@ -102,6 +103,7 @@ import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
 import com.opensource.i2pradio.ui.schedule.ScheduleSheets
 import com.opensource.i2pradio.ui.schedule.dayAt
+import com.opensource.i2pradio.ui.settings.SettingsModel
 import com.opensource.i2pradio.ui.settings.SettingsShell
 import com.opensource.i2pradio.ui.shell.Dock
 import com.opensource.i2pradio.ui.shell.PlacesColumn
@@ -152,6 +154,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private val editor: EditorModel by viewModels()
     private val imports: ImportModel by viewModels()
     override val schedules: ScheduleModel by viewModels()
+    private val settings: SettingsModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
     private var radioService by mutableStateOf<RadioService?>(null)
@@ -430,6 +433,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun openLibrary() = showTab(Tab.LIBRARY)
     override fun openConnections() = openSettings(SETTINGS_SECTION_TOR)
     override fun openPrivacy() = openSettings(SETTINGS_SECTION_PRIVACY)
+    override fun openHistory() = openSettings(SETTINGS_SECTION_HISTORY)
 
     override fun find(words: String) {
         showTab(Tab.BROWSE)
@@ -588,6 +592,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val place = if (!editing) place() else null
         back.isEnabled = host.asks || playerOpen || editing || tab != Tab.LIBRARY || place?.canGoBack == true
         dock.visibility = if (place?.hidesDock == true) View.GONE else View.VISIBLE
+        showsPassword = place?.isSecret == true
+        keepPictures()
         foldStrip()
     }
 
@@ -674,7 +680,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                     return@launch
                 }
                 repositoriesInitialized = true
-                repository.initializePresetStations(this@MainActivity)
+                firstThings()
                 withContext(Dispatchers.Main) {
                     showPlaces()
                     viewModel.restoreStation()
@@ -692,12 +698,22 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
             if (::viewPager.isInitialized && viewPager.adapter == null) showPlaces()
 
             lifecycleScope.launch(Dispatchers.IO) {
-                repository.initializePresetStations(this@MainActivity)
+                firstThings()
                 withContext(Dispatchers.Main) {
                     host.libraryChanged()
                     showNotices()
                 }
             }
+        }
+    }
+
+    /** What the library needs whenever it was opened. */
+    private suspend fun firstThings() {
+        repository.initializePresetStations(this)
+        try {
+            PlayHistory.tidy(applicationContext)
+        } catch (e: IllegalStateException) {
+            android.util.Log.w("MainActivity", "History not looked at: the library is locked")
         }
     }
 
@@ -810,6 +826,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
         editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
         schedules.restore(state?.getStringArrayList(STATE_SCHEDULE), state?.getBoolean(STATE_SCHEDULE_PLAYER) == true)
+        settings.restore(state?.getString(STATE_SETTINGS), this)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
         exportTo = state?.getString(STATE_EXPORT_TO)?.let(Uri::parse)
         showLayers()
@@ -952,6 +969,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
         outState.putStringArrayList(STATE_SCHEDULE, schedules.form?.saved())
         outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
+        outState.putString(STATE_SETTINGS, settings.page?.name)
         outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
         outState.putString(STATE_EXPORT_TO, exportTo?.toString())
     }
@@ -1054,7 +1072,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun onResume() {
         super.onResume()
 
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        hidesStations = false
+        keepPictures()
 
         // A library that can't be opened is explained there too
         val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated && asksForLogin()
@@ -1092,11 +1111,19 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val hides = asksForLogin()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(!hides)
-        } else if (hides) {
+        } else {
             // Only while the app is left, so that the user can still take pictures of it
-            window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+            hidesStations = hides
+            keepPictures()
         }
     }
+
+    private var hidesStations = false
+    private var showsPassword = false
+
+    /** Whether Android may take pictures of this screen. */
+    private fun keepPictures() =
+        if (hidesStations || showsPassword) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
 
     override fun onPause() {
         super.onPause()
@@ -1194,7 +1221,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_ANDROID_AUTO = "android_auto"
         const val SETTINGS_SECTION_TOR = "tor"
         const val SETTINGS_SECTION_PROXY = "proxy"
+        /** On the page about privacy: what the app may contact. */
         const val SETTINGS_SECTION_PRIVACY = "privacy"
+        /** There too: what it remembers. */
+        const val SETTINGS_SECTION_HISTORY = "history"
 
         /** Without a question Android answers a permission request faster than anybody could. */
         private const val NOBODY_ANSWERS_MS = 500L
@@ -1208,6 +1238,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val STATE_EDITOR_PLAYER = "editor_player"
         private const val STATE_SCHEDULE = "schedule"
         private const val STATE_SCHEDULE_PLAYER = "schedule_player"
+        private const val STATE_SETTINGS = "settings_page"
         private const val STATE_EXPORT_FORMAT = "export_format"
         private const val STATE_EXPORT_TO = "export_to"
 

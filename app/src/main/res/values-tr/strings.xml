@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Özet</string>
 
     
-    <string name="settings_security_privacy">Güvenlik &amp; Gizlilik</string>
     <string name="settings_app_lock">Uygulama Kilidi</string>
-    <string name="settings_app_lock_description">Uygulamanın kilidini açmak için şifre veya biyometrik gerekli</string>
-    <string name="settings_biometric_auth">Biyometrik Kimlik Doğrulama</string>
-    <string name="settings_biometric_auth_description">Parmak izi veya yüz kilidi kullan</string>
-    <string name="settings_require_auth_on_launch">Başlatmada Kimlik Doğrulama Gerekli</string>
-    <string name="settings_require_auth_on_launch_description">Uygulamayı açarken her zaman kimlik doğrulama gerekli</string>
-    <string name="settings_set_password">Şifre Ayarla</string>
     <string name="settings_change_password">Şifre Değiştir</string>
-    <string name="settings_database_encryption">Veritabanı Şifrelemesi</string>
-    <string name="settings_database_encryption_description">Uygulama şifrenizi kullanarak tüm veritabanını SQLCipher ile şifrele (yeniden başlatma gerektirir)</string>
-    <string name="settings_database_encryption_enabled">Veritabanı şifrelemesi etkinleştirildi</string>
-    <string name="settings_database_encryption_disabled">Veritabanı şifrelemesi devre dışı bırakıldı</string>
-    <string name="settings_database_encryption_password_required_title">Uygulama Şifresi Gerekli</string>
-    <string name="settings_database_encryption_password_required_message">Kitaplık rastgele bir anahtar alır. Onu yalnızca uygulama şifreniz açar, o da yalnızca bu telefonda. Önce yukarıdaki \"Uygulama Kilidi\"ni etkinleştirerek en az 8 karakterli bir uygulama şifresi ayarlayın.</string>
 
     
     <string name="auth_dialog_title">Uygulama Şifresi Ayarla</string>
-    <string name="auth_dialog_change_title">Şifre Değiştir</string>
-    <string name="auth_dialog_change_message">Not: Veritabanı şifrelemesi etkinse, yeni şifreyi kullanmak üzere otomatik olarak güncellenecektir.</string>
     <string name="auth_dialog_current_password">Mevcut Şifre</string>
     <string name="auth_dialog_new_password">Yeni Şifre</string>
     <string name="auth_dialog_confirm_password">Şifreyi Onayla</string>
     <string name="auth_dialog_set">Şifre Ayarla</string>
-    <string name="auth_dialog_change">Şifre Değiştir</string>
     <string name="auth_error_passwords_dont_match">Şifreler eşleşmiyor</string>
     <string name="auth_error_password_too_short">Şifre en az 4 karakter olmalıdır</string>
     <string name="auth_error_password_not_saved">Şifre kaydedilemedi</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">Şifre başarıyla ayarlandı</string>
     <string name="auth_please_wait">Bir dakika…</string>
     <string name="auth_password_changed">Şifre başarıyla değiştirildi</string>
-    <string name="auth_enter_password_to_encrypt">Uygulama Şifrenizi Doğrulayın</string>
-    <string name="auth_enter_password_to_decrypt">Uygulama Şifrenizi Doğrulayın</string>
-    <string name="auth_password_for_encryption">Veritabanı şifrelemesini etkinleştirmek için mevcut uygulama şifrenizi girin.\n\nKitaplık rastgele bir anahtar alır. Onu yalnızca uygulama şifreniz açar, o da yalnızca bu telefonda. Ayrı bir şifre gerekmez.</string>
-    <string name="auth_password_for_decryption">Şifrelemeyi devre dışı bırakmadan önce veritabanını doğrulamak ve şifresini çözmek için uygulama şifrenizi girin.</string>
-    <string name="auth_encrypting_database">Veritabanı uygulama şifrenizle şifreleniyor…</string>
-    <string name="auth_decrypting_database">Veritabanının şifresi çözülüyor…</string>
-    <string name="auth_rekeying_database">Veritabanı şifrelemesi yeni şifreyle güncelleniyor…</string>
 
     
     <string name="auth_enter_password">Şifrenizi girin</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P çalışmıyor</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Ağ ve API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API\'yi Devre Dışı Bırak</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser\'dan clearnet istasyonları almayı durdur</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API\'yi Devre Dışı Bırak</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry\'den Tor/I2P istasyonları almayı durdur</string>
-    <string name="settings_disable_cover_art">Kapak Resmini Devre Dışı Bırak</string>
-    <string name="settings_disable_cover_art_description">Harici sunuculardan istasyon görsellerinin yüklenmesini engelle</string>
-    <string name="settings_network_api_info">Uygulama yalnızca şunlara bağlanır: clearnet istasyonları için RadioBrowser API, Tor/I2P istasyonları için Radio Registry API, kapak resimleri için harici sunucular ve oynatırken radyo akışları.</string>
-    <string name="settings_offline_mode_note">Her iki API de devre dışı: Gözat sekmesi yalnızca yerel kütüphaneyi gösterir. Kayıtlı istasyonları çalmaya ve dosyalardan istasyon içe aktarmaya devam edebilirsiniz.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto desteği</string>

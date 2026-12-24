@@ -1,0 +1,165 @@
+package com.opensource.i2pradio.ui.settings
+
+import android.app.Application
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.DeviceConfigurationOverride
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.FontScale
+import androidx.compose.ui.test.ForcedSize
+import androidx.compose.ui.test.Locales
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performImeAction
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.then
+import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.width
+import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.ui.theme.Look
+import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.utils.LibraryLock
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+
+/** The pages that ask for a password, in an app that has none: what fits, and what is said where. */
+@OptIn(ExperimentalTestApi::class)
+class PrivacyPagesTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+    private val privacy = PrivacyModel(context.applicationContext as Application)
+    private val model = SettingsModel()
+    private var size by mutableStateOf(DpSize(360.dp, 800.dp))
+    private var scale by mutableStateOf(1f)
+    private var language by mutableStateOf("en")
+    private fun text(id: Int) = context.getString(id)
+
+    @Before
+    fun hasNoPassword() = assertFalse("Something is left of another run", LibraryLock.hasPassword(context) || LibraryLock.isEncrypted(context))
+
+    private fun show(page: SettingsPage) {
+        model.open(page)
+        privacy.shows(page)
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(scale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language))
+            ) {
+                RadioTheme(Look()) {
+                    key(language, scale, size) {
+                        if (page == SettingsPage.ENCRYPT) EncryptPage(model, privacy) else SetPasswordPage(model, privacy)
+                    }
+                }
+            }
+        }
+    }
+
+    /** With 200% text on a small phone whose keyboard is open, in Arabic, and on a tablet. */
+    @Test
+    fun everythingCanBeReached() {
+        show(SettingsPage.ENCRYPT)
+        rule.waitUntil { privacy.copies != null }
+        for ((shape, text, words) in listOf(
+            Triple(DpSize(360.dp, 800.dp), 1f, "en"), Triple(DpSize(320.dp, 300.dp), 2f, "en"), Triple(DpSize(320.dp, 300.dp), 2f, "ar"),
+            Triple(DpSize(320.dp, 300.dp), 2f, "de"), Triple(DpSize(320.dp, 300.dp), 2f, "my"), Triple(DpSize(1280.dp, 800.dp), 1f, "ar")
+        )) {
+            size = shape
+            scale = text
+            language = words
+            rule.waitForIdle()
+            for (field in listOf(PasswordField.NEW, PasswordField.AGAIN)) rule.onNodeWithTag(field.name).performScrollTo().assertIsDisplayed()
+            val answer = rule.onNodeWithTag("answer").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+            assertTrue("$shape $words", answer.getUnclippedBoundsInRoot().width <= minOf(shape.width, 600.dp))
+        }
+    }
+
+    @Test
+    fun aMistakeIsSaidAtItsFieldWhichGetsTheFocus() {
+        show(SettingsPage.SET_PASSWORD)
+        fun error(field: PasswordField) = rule.onNodeWithTag(field.name).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Error)
+        rule.onNodeWithTag("answer").performScrollTo().performClick()
+        rule.onNodeWithTag("NEW").assertIsFocused()
+        assertEquals(text(R.string.auth_error_password_too_short), error(PasswordField.NEW))
+        rule.onNodeWithTag("NEW").performTextInput("invented")
+        // It is gone as soon as something is done about it.
+        assertEquals(null, error(PasswordField.NEW))
+        rule.onNodeWithTag("AGAIN").performScrollTo().performTextInput("inventet")
+        rule.onNodeWithTag("AGAIN").performImeAction()
+        rule.onNodeWithTag("AGAIN").assertIsFocused()
+        assertEquals(text(R.string.auth_error_passwords_dont_match), error(PasswordField.AGAIN))
+        assertEquals(listOf("invented", "inventet"), listOf(PasswordField.NEW, PasswordField.AGAIN).map(privacy::text))
+        // One button for all fields
+        rule.onNode(hasText(text(R.string.edit_show_password)) and hasClickAction()).performScrollTo().performClick()
+        for (field in listOf("NEW", "AGAIN")) assertTrue(field, rule.onNodeWithTag(field).fetchSemanticsNode().config[SemanticsProperties.EditableText].text.startsWith("invent"))
+        rule.runOnIdle { model.goBack(); privacy.shows(model.page) }
+        assertEquals("", privacy.text(PasswordField.NEW))
+        assertFalse(LibraryLock.hasPassword(context))
+    }
+
+    @Test
+    fun exportFirstComesBackToTheEncryption() {
+        show(SettingsPage.ENCRYPT)
+        rule.waitUntil { privacy.copies != null }
+        rule.onNode(hasText(text(R.string.enc_export)) and hasClickAction()).performScrollTo().performClick()
+        rule.runOnIdle {
+            assertEquals(SettingsPage.EXPORT, model.page)
+            assertTrue(model.goBack())
+            assertEquals(SettingsPage.ENCRYPT, model.page)
+            assertTrue(model.goBack())
+            assertEquals(SettingsPage.PRIVACY, model.page)
+        }
+    }
+
+    @Test
+    fun aPageThatHasNothingToDoIsNotRestored() {
+        for ((name, page) in mapOf(
+            "CHANGE_PASSWORD" to SettingsPage.PRIVACY, "DECRYPT" to SettingsPage.PRIVACY, "SET_PASSWORD" to SettingsPage.SET_PASSWORD,
+            "ENCRYPT" to SettingsPage.ENCRYPT, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
+        )) assertEquals(name, page, SettingsModel().apply { restore(name, context) }.page)
+    }
+
+    /** Nothing can be done there, so everything has to be seen or scrolled to. */
+    @Test
+    fun theProgressFitsEverywhere() {
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(scale) then
+                    DeviceConfigurationOverride.Locales(LocaleList(language))
+            ) { RadioTheme(Look()) { WorkingScreen(Work.ENCRYPTING, 38) } }
+        }
+        val inIt = hasAnyAncestor(hasTestTag("working"))
+        for ((shape, text) in listOf(DpSize(360.dp, 800.dp) to 1f, DpSize(320.dp, 480.dp) to 2f, DpSize(800.dp, 360.dp) to 1f, DpSize(1280.dp, 800.dp) to 1f)) {
+            size = shape
+            scale = text
+            rule.waitForIdle()
+            rule.onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and inIt).performScrollTo().assertIsDisplayed()
+            for (id in listOf(R.string.enc_stay, R.string.enc_copying, R.string.enc_then, R.string.enc_keeps)) {
+                rule.onNode(hasText(text(id), substring = true) and inIt).performScrollTo().assertIsDisplayed()
+            }
+        }
+    }
+}

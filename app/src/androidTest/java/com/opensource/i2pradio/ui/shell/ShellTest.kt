@@ -3,6 +3,7 @@ package com.opensource.i2pradio.ui.shell
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.lifecycle.ViewModelProvider
 import com.opensource.i2pradio.net.ProxySettings
 import android.content.Intent
 import android.graphics.Bitmap
@@ -11,6 +12,7 @@ import android.view.View
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.performClick
@@ -30,6 +32,7 @@ import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.settings.SettingsModel
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.StripLook
@@ -416,14 +419,18 @@ class ShellTest : RealAppTest() {
             assertFalse(playerShown())
             wait(section) { shown(hasText(text(title)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)) }
             assertFalse(screenValue { it.findViewById<View>(R.id.connectionPages).isShown })
-            assertEquals(section == MainActivity.SETTINGS_SECTION_PRIVACY, screenValue { it.findViewById<View>(R.id.settingsScrollView).isShown })
+            assertTrue(screenValue { it.findViewById<View>(R.id.settingsPages).isShown })
         }
-        wait("Scrolled to what the app contacts") {
-            screenValue {
-                val card = it.findViewById<View>(R.id.networkCard)
-                val list = it.findViewById<View>(R.id.settingsScrollView)
-                list.scrollY > 0 && (list.scrollY == card.top || !list.canScrollVertically(1))
+        // Scrolled to the part that the link is for
+        for ((section, title) in listOf(MainActivity.SETTINGS_SECTION_PRIVACY to R.string.prv_contact, MainActivity.SETTINGS_SECTION_HISTORY to R.string.prv_stays)) {
+            link(MainActivity.TAB_SETTINGS, section)
+            fun scroll() = screenValue { ViewModelProvider(it)[SettingsModel::class.java].scroll }
+            wait("Scrolled to $section") {
+                val at = rule.onAllNodes(hasText(text(title))).fetchSemanticsNodes(false).singleOrNull()?.positionInRoot?.y
+                val header = rule.onAllNodes(hasText(text(R.string.set_privacy)) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)).fetchSemanticsNodes(false).singleOrNull()
+                at != null && header != null && scroll().value > 0 && (at < header.boundsInRoot.bottom + 200 || !scroll().canScrollForward)
             }
+            rule.onNode(hasText(text(title))).assertIsDisplayed()
         }
         link(MainActivity.TAB_LIBRARY)
         onTab(R.string.tab_radios)

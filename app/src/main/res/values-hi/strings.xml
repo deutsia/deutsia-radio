@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">सुरक्षा और गोपनीयता</string>
     <string name="settings_app_lock">ऐप लॉक</string>
-    <string name="settings_app_lock_description">ऐप अनलॉक करने के लिए पासवर्ड या बायोमेट्रिक चाहिए</string>
-    <string name="settings_biometric_auth">बायोमेट्रिक प्रमाणीकरण</string>
-    <string name="settings_biometric_auth_description">फ़िंगरप्रिंट या फ़ेस अनलॉक का उपयोग करें</string>
-    <string name="settings_require_auth_on_launch">लॉन्च पर प्रमाणीकरण आवश्यक</string>
-    <string name="settings_require_auth_on_launch_description">ऐप खोलते समय हमेशा प्रमाणीकरण आवश्यक</string>
-    <string name="settings_set_password">पासवर्ड सेट करें</string>
     <string name="settings_change_password">पासवर्ड बदलें</string>
-    <string name="settings_database_encryption">डेटाबेस एन्क्रिप्शन</string>
-    <string name="settings_database_encryption_description">अपने ऐप पासवर्ड का उपयोग करके SQLCipher के साथ संपूर्ण डेटाबेस एन्क्रिप्ट करें (पुनरारंभ आवश्यक)</string>
-    <string name="settings_database_encryption_enabled">डेटाबेस एन्क्रिप्शन सक्षम</string>
-    <string name="settings_database_encryption_disabled">डेटाबेस एन्क्रिप्शन अक्षम</string>
-    <string name="settings_database_encryption_password_required_title">ऐप पासवर्ड आवश्यक</string>
-    <string name="settings_database_encryption_password_required_message">लाइब्रेरी को एक रैंडम कुंजी मिलती है। उसे केवल आपका ऐप पासवर्ड खोलता है, और केवल इसी फ़ोन पर। पहले ऊपर \"ऐप लॉक\" सक्षम करके कम से कम 8 वर्णों का ऐप पासवर्ड सेट करें।</string>
 
     
     <string name="auth_dialog_title">ऐप पासवर्ड सेट करें</string>
-    <string name="auth_dialog_change_title">पासवर्ड बदलें</string>
-    <string name="auth_dialog_change_message">नोट: यदि डेटाबेस एन्क्रिप्शन सक्षम है, तो इसे स्वचालित रूप से नए पासवर्ड का उपयोग करने के लिए अपडेट किया जाएगा।</string>
     <string name="auth_dialog_current_password">वर्तमान पासवर्ड</string>
     <string name="auth_dialog_new_password">नया पासवर्ड</string>
     <string name="auth_dialog_confirm_password">पासवर्ड पुष्टि करें</string>
     <string name="auth_dialog_set">पासवर्ड सेट करें</string>
-    <string name="auth_dialog_change">पासवर्ड बदलें</string>
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
     <string name="auth_error_password_not_saved">पासवर्ड सहेजा नहीं जा सका</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">पासवर्ड सफलतापूर्वक सेट किया गया</string>
     <string name="auth_please_wait">एक क्षण…</string>
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
-    <string name="auth_enter_password_to_encrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
-    <string name="auth_enter_password_to_decrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
-    <string name="auth_password_for_encryption">डेटाबेस एन्क्रिप्शन सक्षम करने के लिए अपना मौजूदा ऐप पासवर्ड दर्ज करें।\n\nलाइब्रेरी को एक रैंडम कुंजी मिलती है। उसे केवल आपका ऐप पासवर्ड खोलता है, और केवल इसी फ़ोन पर। कोई अलग पासवर्ड आवश्यक नहीं।</string>
-    <string name="auth_password_for_decryption">एन्क्रिप्शन अक्षम करने से पहले डेटाबेस को सत्यापित और डिक्रिप्ट करने के लिए अपना ऐप पासवर्ड दर्ज करें।</string>
-    <string name="auth_encrypting_database">आपके ऐप पासवर्ड के साथ डेटाबेस एन्क्रिप्ट हो रहा है…</string>
-    <string name="auth_decrypting_database">डेटाबेस डिक्रिप्ट हो रहा है…</string>
-    <string name="auth_rekeying_database">नए पासवर्ड के साथ डेटाबेस एन्क्रिप्शन अपडेट हो रहा है…</string>
 
     
     <string name="auth_enter_password">अपना पासवर्ड दर्ज करें</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P चल नहीं रहा है</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">नेटवर्क और API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API अक्षम करें</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser से क्लियरनेट स्टेशन प्राप्त करना बंद करें</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API अक्षम करें</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry से Tor/I2P स्टेशन प्राप्त करना बंद करें</string>
-    <string name="settings_disable_cover_art">कवर आर्ट अक्षम करें</string>
-    <string name="settings_disable_cover_art_description">बाहरी सर्वरों से स्टेशन आर्टवर्क लोड होने से रोकें</string>
-    <string name="settings_network_api_info">ऐप केवल इनसे कनेक्ट होता है: क्लियरनेट स्टेशनों के लिए RadioBrowser API, Tor/I2P स्टेशनों के लिए Radio Registry API, कवर आर्ट के लिए बाहरी सर्वर, और चलाते समय रेडियो स्ट्रीम।</string>
-    <string name="settings_offline_mode_note">दोनों APIs अक्षम: ब्राउज़ टैब केवल स्थानीय लाइब्रेरी दिखाता है। आप अभी भी सहेजे गए स्टेशन चला सकते हैं और फ़ाइलों से स्टेशन आयात कर सकते हैं।</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto समर्थन</string>

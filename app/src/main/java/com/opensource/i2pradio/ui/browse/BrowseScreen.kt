@@ -62,6 +62,7 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.LanguageInfo
 import com.opensource.i2pradio.data.radiobrowser.WebOrder
 import com.opensource.i2pradio.data.radiobrowser.withLibraryState
+import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.LibraryModel
 import com.opensource.i2pradio.ui.library.LibraryShell
 import com.opensource.i2pradio.ui.library.MessageBar
@@ -90,6 +91,7 @@ import com.opensource.i2pradio.ui.parts.StationRow
 import com.opensource.i2pradio.ui.parts.columnsOf
 import com.opensource.i2pradio.ui.parts.joined
 import com.opensource.i2pradio.ui.parts.wallClock
+import com.opensource.i2pradio.ui.settings.stored
 import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.AppRule
@@ -114,6 +116,8 @@ interface BrowseShell : LibraryShell {
     fun openConnections()
     /** Where the directories are switched on and off. */
     fun openPrivacy()
+    /** The switch for what was played. */
+    fun openHistory()
 }
 
 /** The library, to find the stations of a directory in it. */
@@ -141,7 +145,7 @@ fun BrowseScreen(model: BrowseViewModel, library: LibraryModel, shell: BrowseShe
     if (drawn != null && own != null) LaunchedEffect(drawn) { row.choose(drawn, own) }
     Box(Modifier.fillMaxSize().background(RadioTheme.colors.page)) {
         when {
-            model.page == BrowsePage.PLAYED -> PlayedPage(model, row)
+            model.page == BrowsePage.PLAYED -> PlayedPage(model, row, shell::openHistory)
             model.lists.on.none -> Off(shell)
             model.page == BrowsePage.PLACES && model.lists.on.web -> PlacesPage(
                 countries, model.choice.place, model.pinned, model.placeList,
@@ -618,18 +622,23 @@ private fun Off(shell: BrowseShell) = Column(Modifier.fillMaxSize().verticalScro
 
 /** What was played from here. No directory is asked for it. */
 @Composable
-private fun PlayedPage(model: BrowseViewModel, row: Rows) {
+private fun PlayedPage(model: BrowseViewModel, row: Rows, onSettings: () -> Unit) {
     val played = model.played
+    val kept = stored(PreferencesHelper::keepsHistory)
     val now = wallClock(60_000)
     val locale = appLocale()
     val context = LocalContext.current
     Column(Modifier.fillMaxSize()) {
         PageHeader(radioString(R.string.find_played), { model.goBack() })
         LazyColumn(Modifier.weight(1f).fillMaxWidth().testTag("played"), model.playedList, PaddingValues(bottom = 20.dp)) {
-            if (played?.isEmpty() == true) item("none") {
+            if (!kept) item("off") {
+                BigMessage(radioString(R.string.find_played_off), radioString(R.string.find_played_off_detail)) {
+                    SecondaryButton(radioString(R.string.find_open_privacy), onSettings, Modifier.fillMaxWidth())
+                }
+            } else if (played?.isEmpty() == true) item("none") {
                 BigMessage(radioString(R.string.find_played_none), radioString(R.string.find_played_none_detail)) {}
             }
-            if (!played.isNullOrEmpty()) {
+            if (kept && !played.isNullOrEmpty()) {
                 item("note") {
                     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 8.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
                         RadioText(radioString(R.string.find_played_note), Modifier.weight(1f), RadioType.chip.copy(fontWeight = RadioType.body.fontWeight), RadioTheme.colors.ink2)

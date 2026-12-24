@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">Sicherheit &amp; Datenschutz</string>
     <string name="settings_app_lock">App-Sperre</string>
-    <string name="settings_app_lock_description">Passwort oder Biometrie zum Entsperren der App erforderlich</string>
-    <string name="settings_biometric_auth">Biometrische Authentifizierung</string>
-    <string name="settings_biometric_auth_description">Fingerabdruck oder Gesichtserkennung verwenden</string>
-    <string name="settings_require_auth_on_launch">Authentifizierung beim Start erforderlich</string>
-    <string name="settings_require_auth_on_launch_description">Beim Öffnen der App immer Authentifizierung erforderlich</string>
-    <string name="settings_set_password">Passwort festlegen</string>
     <string name="settings_change_password">Passwort ändern</string>
-    <string name="settings_database_encryption">Datenbankverschlüsselung</string>
-    <string name="settings_database_encryption_description">Gesamte Datenbank mit SQLCipher unter Verwendung Ihres App-Passworts verschlüsseln (Neustart erforderlich)</string>
-    <string name="settings_database_encryption_enabled">Datenbankverschlüsselung aktiviert</string>
-    <string name="settings_database_encryption_disabled">Datenbankverschlüsselung deaktiviert</string>
-    <string name="settings_database_encryption_password_required_title">App-Passwort erforderlich</string>
-    <string name="settings_database_encryption_password_required_message">Die Bibliothek erhält einen zufälligen Schlüssel. Nur Ihr App-Passwort öffnet ihn, und nur auf diesem Telefon. Legen Sie zuerst ein App-Passwort mit mindestens 8 Zeichen fest, indem Sie oben \"App-Sperre\" aktivieren.</string>
 
     
     <string name="auth_dialog_title">App-Passwort festlegen</string>
-    <string name="auth_dialog_change_title">Passwort ändern</string>
-    <string name="auth_dialog_change_message">Hinweis: Wenn die Datenbankverschlüsselung aktiviert ist, wird sie automatisch aktualisiert, um das neue Passwort zu verwenden.</string>
     <string name="auth_dialog_current_password">Aktuelles Passwort</string>
     <string name="auth_dialog_new_password">Neues Passwort</string>
     <string name="auth_dialog_confirm_password">Passwort bestätigen</string>
     <string name="auth_dialog_set">Passwort festlegen</string>
-    <string name="auth_dialog_change">Passwort ändern</string>
     <string name="auth_error_passwords_dont_match">Passwörter stimmen nicht überein</string>
     <string name="auth_error_password_too_short">Passwort muss mindestens 4 Zeichen lang sein</string>
     <string name="auth_error_password_not_saved">Das Passwort konnte nicht gespeichert werden</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">Passwort erfolgreich festgelegt</string>
     <string name="auth_please_wait">Einen Moment…</string>
     <string name="auth_password_changed">Passwort erfolgreich geändert</string>
-    <string name="auth_enter_password_to_encrypt">Bestätigen Sie Ihr App-Passwort</string>
-    <string name="auth_enter_password_to_decrypt">Bestätigen Sie Ihr App-Passwort</string>
-    <string name="auth_password_for_encryption">Geben Sie Ihr bestehendes App-Passwort ein, um die Datenbankverschlüsselung zu aktivieren.\n\nDie Bibliothek erhält einen zufälligen Schlüssel. Nur Ihr App-Passwort öffnet ihn, und nur auf diesem Telefon. Kein separates Passwort erforderlich.</string>
-    <string name="auth_password_for_decryption">Geben Sie Ihr App-Passwort ein, um zu verifizieren und die Datenbank zu entschlüsseln, bevor die Verschlüsselung deaktiviert wird.</string>
-    <string name="auth_encrypting_database">Datenbank wird mit Ihrem App-Passwort verschlüsselt…</string>
-    <string name="auth_decrypting_database">Datenbank wird entschlüsselt…</string>
-    <string name="auth_rekeying_database">Datenbankverschlüsselung wird mit neuem Passwort aktualisiert…</string>
 
     
     <string name="auth_enter_password">Geben Sie Ihr Passwort ein</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2P läuft nicht</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Netzwerk &amp; API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser-API deaktivieren</string>
-    <string name="settings_disable_radiobrowser_api_description">Abruf von Clearnet-Sendern von RadioBrowser stoppen</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry-API deaktivieren</string>
-    <string name="settings_disable_radio_registry_api_description">Abruf von Tor/I2P-Sendern von Radio Registry stoppen</string>
-    <string name="settings_disable_cover_art">Cover-Art deaktivieren</string>
-    <string name="settings_disable_cover_art_description">Laden von Sender-Artwork von externen Servern verhindern</string>
-    <string name="settings_network_api_info">Die App verbindet sich nur mit: RadioBrowser-API für Clearnet-Sender, Radio Registry-API für Tor/I2P-Sender, externen Servern für Sender-Cover-Art und Radiostreams beim Abspielen.</string>
-    <string name="settings_offline_mode_note">Beide APIs deaktiviert: Der Durchsuchen-Tab zeigt nur die lokale Bibliothek. Sie können weiterhin gespeicherte Sender abspielen und Sender aus Dateien importieren.</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto-Unterstützung</string>

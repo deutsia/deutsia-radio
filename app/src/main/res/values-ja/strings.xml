@@ -191,31 +191,15 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">セキュリティとプライバシー</string>
     <string name="settings_app_lock">アプリロック</string>
-    <string name="settings_app_lock_description">アプリのロック解除にパスワードまたは生体認証を要求</string>
-    <string name="settings_biometric_auth">生体認証</string>
-    <string name="settings_biometric_auth_description">指紋または顔認証を使用</string>
-    <string name="settings_require_auth_on_launch">起動時に認証を要求</string>
-    <string name="settings_require_auth_on_launch_description">アプリを開くときに常に認証を要求</string>
-    <string name="settings_set_password">パスワードを設定</string>
     <string name="settings_change_password">パスワードを変更</string>
-    <string name="settings_database_encryption">データベース暗号化</string>
-    <string name="settings_database_encryption_description">アプリパスワードを使用してSQLCipherでデータベース全体を暗号化（再起動が必要）</string>
-    <string name="settings_database_encryption_enabled">データベース暗号化が有効になりました</string>
-    <string name="settings_database_encryption_disabled">データベース暗号化が無効になりました</string>
-    <string name="settings_database_encryption_password_required_title">アプリパスワードが必要です</string>
-    <string name="settings_database_encryption_password_required_message">ライブラリにはランダムな鍵が作られます。その鍵を開けるのはアプリパスワードだけで、この端末でしか開けません。まず上記の「アプリロック」を有効にして、8文字以上のアプリパスワードを設定してください。</string>
 
     
     <string name="auth_dialog_title">アプリパスワードを設定</string>
-    <string name="auth_dialog_change_title">パスワードを変更</string>
-    <string name="auth_dialog_change_message">注：データベース暗号化が有効な場合、新しいパスワードを使用するように自動的に更新されます。</string>
     <string name="auth_dialog_current_password">現在のパスワード</string>
     <string name="auth_dialog_new_password">新しいパスワード</string>
     <string name="auth_dialog_confirm_password">パスワードを確認</string>
     <string name="auth_dialog_set">パスワードを設定</string>
-    <string name="auth_dialog_change">パスワードを変更</string>
     <string name="auth_error_passwords_dont_match">パスワードが一致しません</string>
     <string name="auth_error_password_too_short">パスワードは少なくとも4文字である必要があります</string>
     <string name="auth_error_password_not_saved">パスワードを保存できませんでした</string>
@@ -223,13 +207,6 @@
     <string name="auth_password_set">パスワードを設定しました</string>
     <string name="auth_please_wait">お待ちください…</string>
     <string name="auth_password_changed">パスワードを変更しました</string>
-    <string name="auth_enter_password_to_encrypt">アプリパスワードを確認してください</string>
-    <string name="auth_enter_password_to_decrypt">アプリパスワードを確認してください</string>
-    <string name="auth_password_for_encryption">データベース暗号化を有効にするには、既存のアプリパスワードを入力してください。\n\nライブラリにはランダムな鍵が作られます。その鍵を開けるのはアプリパスワードだけで、この端末でしか開けません。別のパスワードは不要です。</string>
-    <string name="auth_password_for_decryption">暗号化を無効にする前に、アプリパスワードを入力して確認し、データベースを復号化してください。</string>
-    <string name="auth_encrypting_database">アプリパスワードでデータベースを暗号化中…</string>
-    <string name="auth_decrypting_database">データベースを復号化中…</string>
-    <string name="auth_rekeying_database">新しいパスワードでデータベース暗号化を更新中…</string>
 
     
     <string name="auth_enter_password">パスワードを入力してください</string>
@@ -386,15 +363,6 @@
     <string name="i2p_status_unavailable">I2Pが実行されていません</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">ネットワークとAPI</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser APIを無効にする</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowserからクリアネットステーションの取得を停止</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry APIを無効にする</string>
-    <string name="settings_disable_radio_registry_api_description">Radio RegistryからTor/I2Pステーションの取得を停止</string>
-    <string name="settings_disable_cover_art">カバーアートを無効にする</string>
-    <string name="settings_disable_cover_art_description">外部サーバーからのステーションアートワークの読み込みを防止</string>
-    <string name="settings_network_api_info">アプリは次にのみ接続します: クリアネットステーション用のRadioBrowser API、Tor/I2Pステーション用のRadio Registry API、カバーアート用の外部サーバー、再生時のラジオストリーム。</string>
-    <string name="settings_offline_mode_note">両方のAPIが無効: 参照タブはローカルライブラリのみを表示します。保存されたステーションの再生やファイルからのステーションのインポートは引き続き可能です。</string>
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto サポート</string>
