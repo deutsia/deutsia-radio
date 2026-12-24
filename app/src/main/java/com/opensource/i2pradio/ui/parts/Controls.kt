@@ -221,16 +221,19 @@ fun ListLine(
     if (trailing != null) trailing() else if (onClick != null) Glyph(RadioIcons.right, 18.dp, RadioTheme.colors.ink2)
 }
 
-/** The whole line switches, so the switch itself is only a picture. */
+/**
+ * The whole line switches, so the switch itself is only a picture. If it can't be used, only that picture fades:
+ * the words say why, and have to be readable.
+ */
 @Composable
 fun SwitchLine(title: String, on: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, detail: String? = null, enabled: Boolean = true) = Row(
-    modifier.fillMaxWidth().alpha(if (enabled) 1f else DISABLED).clip(RadioShapes.field)
+    modifier.fillMaxWidth().clip(RadioShapes.field)
         .toggleable(on, enabled = enabled, role = Role.Switch, onValueChange = onChange)
         .heightIn(min = 62.dp).padding(horizontal = 6.dp, vertical = 8.dp),
     Arrangement.spacedBy(16.dp), Alignment.CenterVertically
 ) {
-    LineWords(title, detail, Modifier.weight(1f))
-    SwitchMark(on)
+    LineWords(title, detail, Modifier.weight(1f), if (enabled) LocalContentColor.current else RadioTheme.colors.ink2)
+    Box(Modifier.alpha(if (enabled) 1f else DISABLED)) { SwitchMark(on) }
 }
 
 /** How a switch looks. What is around it has to be the switch. */
@@ -249,8 +252,8 @@ fun SwitchMark(on: Boolean) {
 }
 
 @Composable
-private fun LineWords(title: String, detail: String?, modifier: Modifier) = Column(modifier) {
-    RadioText(title, style = RadioType.rowName.copy(fontSize = 16.sp))
+private fun LineWords(title: String, detail: String?, modifier: Modifier, color: Color = LocalContentColor.current) = Column(modifier) {
+    RadioText(title, style = RadioType.rowName.copy(fontSize = 16.sp), color = color)
     if (detail != null) RadioText(detail, Modifier.padding(top = 1.dp), RadioType.meta, RadioTheme.colors.ink2)
 }
 

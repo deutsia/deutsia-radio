@@ -1,8 +1,11 @@
 package com.opensource.i2pradio.ui.parts
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsEnabled
 import android.graphics.Bitmap
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,6 +27,7 @@ import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -171,6 +175,23 @@ class PartsTest {
         assertEquals(listOf("Port"), field[SemanticsProperties.Text].map { it.text })
         assertEquals("Too low", field[SemanticsProperties.Error])
         assertEquals(null, field.getOrNull(SemanticsProperties.ContentDescription))
+    }
+
+    /** They say why it can't be used. */
+    @Test
+    fun theWordsOfAClosedSwitchDoNotFade() {
+        rule.setContent {
+            RadioTheme(Look()) {
+                Column(Modifier.background(RadioTheme.colors.page)) {
+                    for (enabled in listOf(true, false)) SwitchLine("Switch", true, {}, detail = "The reason", enabled = enabled)
+                }
+            }
+        }
+        val reasons = rule.onAllNodesWithText("The reason", useUnmergedTree = true)
+        // The darkest point is the ink itself.
+        fun ink(line: Int) = reasons[line].captureToImage().toPixelMap().run { (0 until width * height).minOf { get(it % width, it / width).luminance() } }
+        assertEquals(ink(0), ink(1), 0.02f)
+        rule.onAllNodesWithText("Switch")[1].assertIsNotEnabled()
     }
 
     private fun logo(side: Int): ByteArray = ByteArrayOutputStream().also {
