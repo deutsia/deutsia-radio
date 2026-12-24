@@ -108,6 +108,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Silent streams**: A stream that has played and then sends nothing more is connected again after 30 seconds, or 90 through a proxy, and sooner after the network has changed
 - **WAV stations**: A live WAV stream that ends is connected again. The app used to stay on "Playing" in silence
 - **Long time without a network**: If the reconnect time ran out while the phone was offline, the radio goes on when a network returns within an hour, unless something else is playing by then
+- **Tor or I2P not running**: A station that needs one of them says so at once and offers to start Tor. It used to try again for minutes
 - **Tor interruptions**: When Tor is gone while a stream reconnects, the app keeps waiting for it for the set reconnect time instead of giving up at once. Nothing connects without Tor meanwhile, and the message is shown once
 - **Swiping the app away**: Playback and recordings go on, stop them from the notification. While paused, swiping ends the app's service as before #469
 - **Reopening the app**: It shows the station that is really playing after a skip from the notification, and a running recording with its time. A skip also stops or switches the recording as set in Settings while the app is closed

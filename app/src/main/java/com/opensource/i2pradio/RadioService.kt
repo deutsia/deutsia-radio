@@ -1204,9 +1204,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             ) { isActive }
             // Not wanted any more: no need to contact the Tor port either.
             if (!isActive) return@launch
-            val torMissing = resolution == null && isTorProxyUnreachable(
-                StreamRouteInputs.decide(this@RadioService, proxyType, stationProxy, streamUrl)
-            )
+            val missing = if (resolution != null) null
+            else missingHelper(StreamRouteInputs.decide(this@RadioService, proxyType, stationProxy, streamUrl))
             handler.post {
                 // The user stopped or chose another station meanwhile. Checked before
                 // anything is written: the fields belong to that station now.
@@ -1215,15 +1214,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     return@post
                 }
                 if (resolution == null) {
-                    android.util.Log.e("RadioService", "Playlist pointer resolution failed (Tor missing: $torMissing)")
+                    android.util.Log.e("RadioService", "Playlist pointer resolution failed (missing: $missing)")
                     if (isReconnecting) {
                         // Tor or the playlist's server can be back at the next retry.
-                        if (torMissing) warnProxyMissing(ERROR_TYPE_TOR_NOT_CONNECTED)
+                        missing?.let(::warnProxyMissing)
                         scheduleReconnect()
-                    } else if (torMissing) {
-                        failBeforeStart(ERROR_TYPE_TOR_NOT_CONNECTED)
                     } else {
-                        failBeforeStart(ERROR_TYPE_PLAYLIST_UNREADABLE)
+                        failBeforeStart(missing ?: ERROR_TYPE_PLAYLIST_UNREADABLE)
                     }
                     return@post
                 }
@@ -1422,8 +1419,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         android.util.Log.e("RadioService", "Playback error: ${error.message}")
                         // Loading ahead failed while paused. Play connects again.
                         if (!playWhenReady) return
-                        reportHttpError(error, failedSegment)
-                        scheduleReconnect()
+                        // Without the app that leads there, trying again for minutes helps nobody. A station
+                        // that has played goes on trying: that app may only be starting again.
+                        if (helperOf(route) == null || hasPlayed || isReconnecting) {
+                            reportHttpError(error, failedSegment)
+                            return scheduleReconnect()
+                        }
+                        val requestedAt = playRequests.snapshot()
+                        serviceScope.launch(Dispatchers.IO) {
+                            val missing = missingHelper(route)
+                            handler.post {
+                                if (!playRequests.isUnchangedSince(requestedAt) || isReconnecting) return@post
+                                if (missing != null) return@post failBeforeStart(missing)
+                                reportHttpError(error, failedSegment)
+                                scheduleReconnect()
+                            }
+                        }
                     }
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
@@ -1650,18 +1661,26 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         showNotification()
     }
 
+    /** The error for a [route] whose Tor or I2P app does not run. */
+    private fun helperOf(route: StreamRoute): String? = when ((route as? StreamRoute.Proxied)?.type) {
+        ProxyType.TOR -> ERROR_TYPE_TOR_NOT_CONNECTED
+        ProxyType.I2P -> ERROR_TYPE_I2P_NOT_CONNECTED
+        else -> null
+    }
+
     /**
-     * Whether [route] needs a Tor proxy that nothing answers for. Contacts only
-     * the proxy itself. TorManager can't tell: it doesn't run while Tor
-     * integration is off, and the user may have their own Tor app.
+     * [helperOf] if nothing answers there. Contacts only the proxy itself. TorManager
+     * can't tell: it doesn't run while Tor integration is off, and the user may have
+     * their own Tor app.
      */
-    private fun isTorProxyUnreachable(route: StreamRoute): Boolean {
-        if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return false
+    private fun missingHelper(route: StreamRoute): String? {
+        val error = helperOf(route) ?: return null
+        val proxy = (route as StreamRoute.Proxied).proxy
         return try {
-            java.net.Socket().use { it.connect(InetSocketAddress(route.proxy.host, route.proxy.port), 5000) }
-            false
+            java.net.Socket().use { it.connect(InetSocketAddress(proxy.host, proxy.port), 5000) }
+            null
         } catch (e: java.io.IOException) {
-            true
+            error
         }
     }
 
@@ -1669,7 +1688,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (route !is StreamRoute.Proxied || route.type != ProxyType.TOR) return
         val requestedAt = playRequests.snapshot()
         serviceScope.launch(Dispatchers.IO) {
-            if (!isTorProxyUnreachable(route)) return@launch
+            if (missingHelper(route) == null) return@launch
             handler.post {
                 // Not about another station, and not once Tor answered after all.
                 if (playRequests.isUnchangedSince(requestedAt) && publishedState != PlaybackStateCompat.STATE_PLAYING) {
