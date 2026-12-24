@@ -78,7 +78,6 @@
     <string name="button_cancel">Abbrechen</string>
     <string name="button_import">Importieren</string>
     <string name="button_reset">Zurücksetzen</string>
-    <string name="button_change">Ändern</string>
     <string name="button_clear">Löschen</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Aufnahme blockiert: Tor oder der benötigte Proxy ist nicht verfügbar</string>
     <string name="recording_error_already_running">Es läuft bereits eine Aufnahme</string>
     <string name="recording_error_nothing_recorded">Es wurde nichts aufgenommen</string>
-    <string name="schedule_encrypted_library_note">Deine Bibliothek ist mit deinem Passwort verschlüsselt. Geplante Aufnahmen müssen ohne es starten. Deshalb werden Name, Adresse und Proxy-Einstellungen (mit Anmeldung) jedes geplanten Senders sowie die Aufnahmezeiten auch außerhalb der Bibliothek gespeichert, verschlüsselt mit einem Schlüssel dieses Geräts.</string>
+    <string name="schedule_encrypted_library_note">Geplante Aufnahmen laufen ohne dein Passwort. Deshalb werden der Sender (mit seiner Proxy-Anmeldung) und die Zeiten außerhalb der verschlüsselten Bibliothek gespeichert, verschlüsselt mit einem Geräteschlüssel.</string>
     <string name="schedule_channel_name">Geplante Aufnahmen</string>
     <string name="schedule_channel_description">Zeigt geplante Aufnahmen, während sie laufen</string>
     <string name="schedule_results_channel_name">Ergebnisse geplanter Aufnahmen</string>
@@ -281,9 +281,9 @@
     
     <string name="error_stream_failed">Stream-Verbindung fehlgeschlagen</string>
     <string name="error_stream_max_retries">Verbindung nach mehreren Versuchen fehlgeschlagen</string>
-    <string name="error_tor_not_connected">Tor ist nicht verbunden. Starte Tor, um diesen Sender zu hören.</string>
-    <string name="error_i2p_not_connected">I2P läuft nicht. Starte I2P (z. B. in InviZible Pro), um diesen Sender zu hören.</string>
-    <string name="error_custom_proxy_not_configured">Dein Proxy ist nicht eingerichtet. Richte ihn in den Einstellungen ein.</string>
+    <string name="error_tor_not_connected">Tor ist nicht verbunden</string>
+    <string name="error_i2p_not_connected">I2P läuft nicht. Starte deine I2P-App und versuche es noch einmal.</string>
+    <string name="error_custom_proxy_not_configured">Proxy nicht eingerichtet</string>
     <string name="error_station_proxy_invalid">Der Proxy dieses Senders hat keinen gültigen Host oder Port. Bearbeite den Sender, um ihn zu hören.</string>
     <string name="error_proxy_host_required">Gib den Host des Proxys ein</string>
     <string name="error_proxy_port_invalid">Gib einen Port von 1 bis 65535 ein</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto-Unterstützung</string>
-    <string name="settings_android_auto_description">Zeigt deine Sender in der App Android Auto von Google, damit du sie im Auto hören kannst. Zuerst aus.</string>
+    <string name="settings_android_auto_description">Deine Sender im Auto hören</string>
     <string name="android_auto_warning_title">Android Auto aktivieren?</string>
-    <string name="android_auto_warning_message">Das ändert sich, wenn du Android Auto einschaltest:\n\n• Deine Websender erscheinen in Android Auto.\n\n• Die App Android Auto von Google sieht beim Abspielen den Sendernamen, den Titel und das Bild.\n\n• Sender über Tor, I2P oder einen Proxy bleiben zuerst ausgeblendet. Du kannst sie später auch anzeigen lassen. Vorher erklären dir die Einstellungen, was Google dann sieht.\n\n• Jede andere Regel unter „Wie die App sich verbindet“ als „%1$s“ schaltet Android Auto aus, bis du diese wieder wählst.\n\n• Du kannst Android Auto jederzeit in den Einstellungen ausschalten.</string>
+    <string name="android_auto_warning_message">• Die App Android Auto von Google kann sehen, welchen Sender, welchen Titel und welches Bild du abspielst.\n\n• Tor-, I2P- und Proxy-Sender bleiben ausgeblendet, bis du sie einschaltest.\n\n• Nur verfügbar, solange Verbindung auf „%1$s“ steht.</string>
     <string name="android_auto_warning_enable">Android Auto aktivieren</string>
     <string name="android_auto_warning_cancel">Abbrechen</string>
     <string name="auto_node_favorites">Favoriten</string>
     <string name="auto_node_all_stations">Alle Sender</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Zuerst aus. Wenn es an ist, erscheinen auch deine Sender über Tor, I2P oder einen Proxy in Android Auto und spielen über diesen Weg. Google sieht dabei den Sendernamen und den Titel.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Sie laufen weiter über Tor, I2P oder deinen Proxy. Google kann Sender und Titel sehen.</string>
     <string name="aa_allow_proxy_warning_title">Proxy-Sender in Android Auto anzeigen?</string>
-    <string name="aa_allow_proxy_warning_message">Der Ton dieser Sender läuft weiter über Tor, I2P oder den Proxy, der auf deinem Telefon eingestellt ist.\n\nAber die App Android Auto von Google sieht den Sendernamen, den Titel und das Bild. Google kann also wissen, welchen Sender du hörst. Wenn dir das wichtig ist, benutze Android Auto nicht.</string>
+    <string name="aa_allow_proxy_warning_message">Der Ton läuft weiter über Tor, I2P oder deinen Proxy, aber die App Android Auto von Google kann Sender, Titel und Bild sehen.</string>
     <string name="aa_allow_proxy_warning_enable">Anzeigen</string>
     <string name="aa_allow_proxy_warning_cancel">Ausgeblendet lassen</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Weiter</string>
     <string name="notification_action_previous">Zurück</string>
     <string name="settings_auto_reconnect">Automatisch neu verbinden</string>
-    <string name="settings_auto_reconnect_description">Versucht es nach einer Unterbrechung weiter und spielt, sobald die Verbindung zurück ist</string>
+    <string name="settings_auto_reconnect_description">Neu verbinden, wenn ein Stream abbricht</string>
     <string name="settings_sleep_timer_hours_label">Stunden</string>
     <string name="settings_sleep_timer_minutes_label">Minuten</string>
     <string name="settings_sleep_timer_remaining">%1$s verbleibend</string>

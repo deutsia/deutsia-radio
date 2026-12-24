@@ -60,6 +60,7 @@ class LibraryTroubleTest {
         own.begin()
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
         own.restart()
+        PreferencesHelper.setShowsIntro(context, false)
         runBlocking {
             val library = RadioDatabase.getDatabase(context).radioDao()
             repeat(STATIONS) { library.insertStation(RadioStation(name = "Station $it", streamUrl = "http://127.0.0.1:9/$it")) }

@@ -78,7 +78,6 @@
     <string name="button_cancel">Annulla</string>
     <string name="button_import">Importa</string>
     <string name="button_reset">Ripristina</string>
-    <string name="button_change">Cambia</string>
     <string name="button_clear">Cancella</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Registrazione bloccata: Tor o il proxy richiesto non è disponibile</string>
     <string name="recording_error_already_running">Una registrazione è già in corso</string>
     <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
-    <string name="schedule_encrypted_library_note">La tua libreria è cifrata con la tua password. Le registrazioni programmate devono partire senza di essa, quindi il nome, l\'indirizzo e le impostazioni del proxy (con le credenziali) di ogni stazione programmata e gli orari di registrazione vengono salvati anche fuori dalla libreria, cifrati con una chiave di questo dispositivo.</string>
+    <string name="schedule_encrypted_library_note">Le registrazioni programmate partono senza la tua password, quindi la stazione (incluso il suo accesso al proxy) e gli orari vengono salvati fuori dalla libreria cifrata, cifrati con una chiave del dispositivo.</string>
     <string name="schedule_channel_name">Registrazioni programmate</string>
     <string name="schedule_channel_description">Mostra le registrazioni programmate mentre sono in corso</string>
     <string name="schedule_results_channel_name">Risultati delle registrazioni programmate</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">Connessione allo stream fallita</string>
     <string name="error_stream_max_retries">Connessione fallita dopo diversi tentativi</string>
-    <string name="error_tor_not_connected">Tor non è connesso. Attiva Tor per riprodurre questo stream.</string>
-    <string name="error_i2p_not_connected">I2P non è in esecuzione. Avvia I2P (es. InviZible Pro) per riprodurre questo stream.</string>
-    <string name="error_custom_proxy_not_configured">Il tuo proxy non è configurato. Configuralo nelle impostazioni.</string>
+    <string name="error_tor_not_connected">Tor non è connesso</string>
+    <string name="error_i2p_not_connected">I2P non è in esecuzione. Avvia la tua app I2P e riprova.</string>
+    <string name="error_custom_proxy_not_configured">Proxy non configurato</string>
     <string name="error_station_proxy_invalid">Il proxy di questa stazione non ha un host o una porta validi. Modifica la stazione per riprodurla.</string>
     <string name="error_proxy_host_required">Inserisci l\'host del proxy</string>
     <string name="error_proxy_port_invalid">Inserisci una porta da 1 a 65535</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Supporto Android Auto</string>
-    <string name="settings_android_auto_description">Mostra le tue stazioni nell\'app Android Auto di Google, per ascoltarle in auto. All\'inizio è disattivato.</string>
+    <string name="settings_android_auto_description">Ascolta le tue stazioni in auto</string>
     <string name="android_auto_warning_title">Abilitare Android Auto?</string>
-    <string name="android_auto_warning_message">Ecco cosa cambia se attivi Android Auto:\n\n• Le tue stazioni web compaiono in Android Auto.\n\n• L\'app Android Auto di Google vede il nome della stazione, il brano e l\'immagine durante l\'ascolto.\n\n• Le stazioni che passano da Tor, I2P o un proxy all\'inizio restano nascoste. Poi puoi mostrare anche quelle. Prima le impostazioni ti spiegano che cosa vedrà Google.\n\n• Qualsiasi regola in «Come si connette l\'app» diversa da «%1$s» disattiva Android Auto, finché non scegli di nuovo quella.\n\n• Puoi disattivare Android Auto in qualsiasi momento nelle impostazioni.</string>
+    <string name="android_auto_warning_message">• L’app Android Auto di Google può vedere la stazione, il brano e l’immagine di ciò che ascolti.\n\n• Le stazioni Tor, I2P e proxy restano nascoste a meno che tu non le attivi.\n\n• Disponibile solo finché Connessione è impostato su «%1$s».</string>
     <string name="android_auto_warning_enable">Abilita Android Auto</string>
     <string name="android_auto_warning_cancel">Annulla</string>
     <string name="auto_node_favorites">Preferiti</string>
     <string name="auto_node_all_stations">Tutte le stazioni</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">All\'inizio è disattivato. Se lo attivi, anche le tue stazioni Tor, I2P e proxy compaiono in Android Auto e passano dallo stesso percorso. Google vede allora il nome della stazione e il brano.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Passano comunque da Tor, I2P o dal tuo proxy. Google può vedere la stazione e il brano.</string>
     <string name="aa_allow_proxy_warning_title">Mostrare stazioni proxy in Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">L\'audio di queste stazioni passa sempre da Tor, I2P o dal proxy impostato sul telefono.\n\nMa l\'app Android Auto di Google vede il nome della stazione, il brano e l\'immagine. Google può quindi sapere quale stazione ascolti. Se per te è importante, non usare Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">L’audio passa comunque da Tor, I2P o dal tuo proxy, ma l’app Android Auto di Google può vedere la stazione, il brano e l’immagine.</string>
     <string name="aa_allow_proxy_warning_enable">Mostrale</string>
     <string name="aa_allow_proxy_warning_cancel">Mantienile nascoste</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Avanti</string>
     <string name="notification_action_previous">Indietro</string>
     <string name="settings_auto_reconnect">Riconnessione automatica</string>
-    <string name="settings_auto_reconnect_description">Continua a riprovare uno stream interrotto e riprendi quando torna la connessione</string>
+    <string name="settings_auto_reconnect_description">Riconnetti quando uno stream si interrompe</string>
     <string name="settings_sleep_timer_hours_label">Ore</string>
     <string name="settings_sleep_timer_minutes_label">Minuti</string>
     <string name="settings_sleep_timer_remaining">%1$s rimanenti</string>

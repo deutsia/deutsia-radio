@@ -78,7 +78,6 @@
     <string name="button_cancel">Отмена</string>
     <string name="button_import">Импорт</string>
     <string name="button_reset">Сбросить</string>
-    <string name="button_change">Изменить</string>
     <string name="button_clear">Очистить</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Запись заблокирована: требуемый прокси (Tor/пользовательский) недоступен</string>
     <string name="recording_error_already_running">Запись уже идёт</string>
     <string name="recording_error_nothing_recorded">Ничего не записано</string>
-    <string name="schedule_encrypted_library_note">Ваша библиотека зашифрована вашим паролем. Запланированные записи должны начинаться без него, поэтому название, адрес и настройки прокси (с данными для входа) каждой запланированной станции, а также время записи хранятся ещё и вне библиотеки, зашифрованные ключом этого устройства.</string>
+    <string name="schedule_encrypted_library_note">Запланированные записи выполняются без вашего пароля, поэтому станция (включая данные для входа в прокси) и время хранятся вне зашифрованной библиотеки и зашифрованы ключом устройства.</string>
     <string name="schedule_channel_name">Запланированные записи</string>
     <string name="schedule_channel_description">Показывает запланированные записи, пока они идут</string>
     <string name="schedule_results_channel_name">Результаты запланированных записей</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">Не удалось подключиться к потоку</string>
     <string name="error_stream_max_retries">Подключение не удалось после нескольких попыток</string>
-    <string name="error_tor_not_connected">Tor не подключён. Включите Tor для воспроизведения этого потока.</string>
-    <string name="error_i2p_not_connected">I2P не запущен. Запустите I2P (напр. InviZible Pro) для воспроизведения этого потока.</string>
-    <string name="error_custom_proxy_not_configured">Ваш прокси не настроен. Настройте его в настройках приложения.</string>
+    <string name="error_tor_not_connected">Tor не подключён</string>
+    <string name="error_i2p_not_connected">I2P не запущен. Запустите приложение I2P и попробуйте снова.</string>
+    <string name="error_custom_proxy_not_configured">Прокси не настроен</string>
     <string name="error_station_proxy_invalid">У прокси этой станции нет правильного хоста или порта. Измените станцию, чтобы слушать её.</string>
     <string name="error_proxy_host_required">Введите хост прокси</string>
     <string name="error_proxy_port_invalid">Введите порт от 1 до 65535</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Поддержка Android Auto</string>
-    <string name="settings_android_auto_description">Предоставляет ваши станции приложению Google Android Auto, чтобы вы могли воспроизводить их через автомобильную магнитолу. По умолчанию отключено.</string>
+    <string name="settings_android_auto_description">Слушайте свои станции в машине</string>
     <string name="android_auto_warning_title">Включить Android Auto?</string>
-    <string name="android_auto_warning_message">Прежде чем включить, вот что изменится:\n\n• Ваши clearnet-станции появятся в Android Auto.\n\n• Процесс Google Android Auto увидит название станции, текущий трек и обложку во время воспроизведения.\n\n• Станции Tor, I2P и с пользовательским прокси по умолчанию остаются скрытыми. После включения Android Auto вы можете разрешить их отображение: Настройки предупредят вас о компромиссе конфиденциальности.\n\n• Любое правило в разделе «Как подключается приложение», кроме «%1$s», отключает Android Auto, пока вы снова не выберете это.\n\n• Вы можете снова отключить Android Auto в любое время в Настройках.</string>
+    <string name="android_auto_warning_message">• Приложение Android Auto от Google может видеть станцию, песню и обложку, которые вы воспроизводите.\n\n• Станции Tor, I2P и прокси остаются скрытыми, пока вы их не включите.\n\n• Доступно, только пока в разделе «Подключение» выбрано «%1$s».</string>
     <string name="android_auto_warning_enable">Включить Android Auto</string>
     <string name="android_auto_warning_cancel">Отмена</string>
     <string name="auto_node_favorites">Избранное</string>
     <string name="auto_node_all_stations">Все станции</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Сначала выключено. Если включить, ваши станции Tor, I2P и с прокси тоже появятся в Android Auto и будут играть так же, как раньше. Google тогда видит название станции и песню.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Они по-прежнему играют через Tor, I2P или ваш прокси. Google может видеть станцию и песню.</string>
     <string name="aa_allow_proxy_warning_title">Показывать прокси-станции в Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Звук этих станций по-прежнему идёт через Tor, I2P или прокси, настроенный на вашем телефоне.\n\nНо приложение Android Auto от Google видит название станции, песню и картинку. Поэтому Google может знать, какую станцию вы слушаете. Если это для вас важно, не используйте Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">Звук по-прежнему идёт через Tor, I2P или ваш прокси, но приложение Android Auto от Google может видеть станцию, песню и обложку.</string>
     <string name="aa_allow_proxy_warning_enable">Показать</string>
     <string name="aa_allow_proxy_warning_cancel">Оставить скрытыми</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Далее</string>
     <string name="notification_action_previous">Назад</string>
     <string name="settings_auto_reconnect">Автоматическое переподключение</string>
-    <string name="settings_auto_reconnect_description">Продолжать попытки переподключения к прерванному потоку и возобновлять при восстановлении связи</string>
+    <string name="settings_auto_reconnect_description">Переподключаться при обрыве потока</string>
     <string name="settings_sleep_timer_hours_label">Часы</string>
     <string name="settings_sleep_timer_minutes_label">Минуты</string>
     <string name="settings_sleep_timer_remaining">Осталось %1$s</string>

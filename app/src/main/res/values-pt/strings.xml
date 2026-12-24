@@ -78,7 +78,6 @@
     <string name="button_cancel">Cancelar</string>
     <string name="button_import">Importar</string>
     <string name="button_reset">Redefinir</string>
-    <string name="button_change">Alterar</string>
     <string name="button_clear">Limpar</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Gravação bloqueada: o proxy necessário (Tor/personalizado) não está disponível</string>
     <string name="recording_error_already_running">Já há uma gravação em andamento</string>
     <string name="recording_error_nothing_recorded">Nada foi gravado</string>
-    <string name="schedule_encrypted_library_note">Sua biblioteca está criptografada com sua senha. As gravações agendadas precisam começar sem ela, por isso o nome, o endereço e as configurações de proxy (com login) de cada estação agendada, bem como os horários de gravação, também são guardados fora da biblioteca, criptografados com uma chave deste dispositivo.</string>
+    <string name="schedule_encrypted_library_note">As gravações agendadas são feitas sem a sua senha, por isso a estação (incluindo o login de proxy) e os horários são armazenados fora da biblioteca criptografada, criptografados com uma chave do dispositivo.</string>
     <string name="schedule_channel_name">Gravações agendadas</string>
     <string name="schedule_channel_description">Mostra as gravações agendadas enquanto acontecem</string>
     <string name="schedule_results_channel_name">Resultados das gravações agendadas</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">Falha ao conectar ao stream</string>
     <string name="error_stream_max_retries">Conexão falhou após várias tentativas</string>
-    <string name="error_tor_not_connected">Tor não está conectado. Ative o Tor para reproduzir este stream.</string>
-    <string name="error_i2p_not_connected">I2P não está em execução. Inicie o I2P (ex. InviZible Pro) para reproduzir este stream.</string>
-    <string name="error_custom_proxy_not_configured">Seu proxy não está configurado. Configure-o nas Configurações para tocar.</string>
+    <string name="error_tor_not_connected">O Tor não está conectado</string>
+    <string name="error_i2p_not_connected">O I2P não está em execução. Inicie seu app I2P e tente de novo.</string>
+    <string name="error_custom_proxy_not_configured">Proxy não configurado</string>
     <string name="error_station_proxy_invalid">O proxy desta estação não tem um host ou porta válidos. Edite a estação para reproduzi-la.</string>
     <string name="error_proxy_host_required">Digite o host do proxy</string>
     <string name="error_proxy_port_invalid">Digite uma porta de 1 a 65535</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Suporte a Android Auto</string>
-    <string name="settings_android_auto_description">Mostra suas estações no app Android Auto do Google, para você tocá-las pela central multimídia do carro. Desativado por padrão.</string>
+    <string name="settings_android_auto_description">Ouça suas estações no carro</string>
     <string name="android_auto_warning_title">Ativar o Android Auto?</string>
-    <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Qualquer regra em “Como o app se conecta” diferente de “%1$s” desativa o Android Auto até você escolher essa de novo.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
+    <string name="android_auto_warning_message">• O app Android Auto do Google pode ver a estação, a música e a capa do que você toca.\n\n• Estações Tor, I2P e de proxy ficam ocultas, a menos que você as ative.\n\n• Só disponível enquanto Conexão estiver definida como “%1$s”.</string>
     <string name="android_auto_warning_enable">Ativar Android Auto</string>
     <string name="android_auto_warning_cancel">Cancelar</string>
     <string name="auto_node_favorites">Curtidas</string>
     <string name="auto_node_all_stations">Todas as estações</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Desativado no início. Quando ativado, suas estações Tor, I2P e de proxy também aparecem no Android Auto e tocam do mesmo jeito que antes. O Google então vê o nome da estação e a música.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Elas continuam tocando pelo Tor, pelo I2P ou pelo seu proxy. O Google pode ver a estação e a música.</string>
     <string name="aa_allow_proxy_warning_title">Mostrar estações com proxy no Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">O som dessas estações continua passando pelo Tor, pelo I2P ou pelo proxy configurado no seu telefone.\n\nMas o app Android Auto do Google vê o nome da estação, a música e a imagem. Assim, o Google pode saber qual estação você ouve. Se isso importa para você, não use o Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">O áudio continua passando pelo Tor, pelo I2P ou pelo seu proxy, mas o app Android Auto do Google pode ver a estação, a música e a capa.</string>
     <string name="aa_allow_proxy_warning_enable">Mostrar</string>
     <string name="aa_allow_proxy_warning_cancel">Mantê-las ocultas</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Próximo</string>
     <string name="notification_action_previous">Anterior</string>
     <string name="settings_auto_reconnect">Reconexão automática</string>
-    <string name="settings_auto_reconnect_description">Continuar tentando reconectar uma transmissão interrompida e retomar quando a conexão voltar</string>
+    <string name="settings_auto_reconnect_description">Reconectar quando uma transmissão cair</string>
     <string name="settings_sleep_timer_hours_label">Horas</string>
     <string name="settings_sleep_timer_minutes_label">Minutos</string>
     <string name="settings_sleep_timer_remaining">%1$s restante</string>

@@ -78,7 +78,6 @@
     <string name="button_cancel">취소</string>
     <string name="button_import">가져오기</string>
     <string name="button_reset">재설정</string>
-    <string name="button_change">변경</string>
     <string name="button_clear">지우기</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">녹음 차단됨: 필요한 프록시 (Tor/사용자 지정)를 사용할 수 없음</string>
     <string name="recording_error_already_running">이미 녹음이 진행 중입니다</string>
     <string name="recording_error_nothing_recorded">녹음된 내용이 없습니다</string>
-    <string name="schedule_encrypted_library_note">라이브러리는 사용자의 비밀번호로 암호화되어 있습니다. 예약 녹음은 비밀번호 없이 시작되어야 하므로, 예약된 각 방송국의 이름, 주소, 프록시 설정(로그인 정보 포함)과 녹음 시간은 이 기기의 키로 암호화되어 라이브러리 밖에도 저장됩니다.</string>
+    <string name="schedule_encrypted_library_note">예약 녹음은 비밀번호 없이 실행되므로 방송국(프록시 로그인 정보 포함)과 시간은 기기 키로 암호화되어 암호화된 라이브러리 밖에 저장됩니다.</string>
     <string name="schedule_channel_name">예약 녹음</string>
     <string name="schedule_channel_description">진행 중인 예약 녹음을 표시합니다</string>
     <string name="schedule_results_channel_name">예약 녹음 결과</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">스트림 연결에 실패했습니다</string>
     <string name="error_stream_max_retries">여러 번 시도 후 연결에 실패했습니다</string>
-    <string name="error_tor_not_connected">Tor가 연결되지 않았습니다. 이 스트림을 재생하려면 Tor를 활성화하세요.</string>
-    <string name="error_i2p_not_connected">I2P가 실행되지 않습니다. 이 스트림을 재생하려면 I2P(예: InviZible Pro)를 시작하세요.</string>
-    <string name="error_custom_proxy_not_configured">사용자 지정 프록시가 구성되지 않았습니다. 설정에서 구성하세요.</string>
+    <string name="error_tor_not_connected">Tor가 연결되지 않음</string>
+    <string name="error_i2p_not_connected">I2P가 실행 중이 아닙니다. I2P 앱을 시작한 뒤 다시 시도하세요.</string>
+    <string name="error_custom_proxy_not_configured">프록시가 설정되지 않음</string>
     <string name="error_station_proxy_invalid">이 방송국의 프록시에 유효한 호스트 또는 포트가 없습니다. 재생하려면 방송국을 편집하세요.</string>
     <string name="error_proxy_host_required">프록시 호스트를 입력하세요</string>
     <string name="error_proxy_port_invalid">1~65535 사이의 포트를 입력하세요</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto 지원</string>
-    <string name="settings_android_auto_description">Google의 Android Auto 앱에 방송국을 노출하여 차량 헤드 유닛에서 재생할 수 있도록 합니다. 기본값은 꺼짐입니다.</string>
+    <string name="settings_android_auto_description">차에서 방송국을 재생합니다</string>
     <string name="android_auto_warning_title">Android Auto를 켤까요?</string>
-    <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• “앱의 연결 방식”에서 “%1$s” 이외의 규칙을 선택하면 이 규칙을 다시 선택할 때까지 Android Auto가 꺼집니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
+    <string name="android_auto_warning_message">• Google의 Android Auto 앱은 재생하는 방송국, 노래, 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 프록시 방송국은 직접 켜지 않는 한 숨겨져 있습니다.\n\n• “연결”이 “%1$s”(으)로 설정된 동안에만 사용할 수 있습니다.</string>
     <string name="android_auto_warning_enable">Android Auto 활성화</string>
     <string name="android_auto_warning_cancel">취소</string>
     <string name="auto_node_favorites">즐겨찾기</string>
     <string name="auto_node_all_stations">모든 방송국</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">처음에는 꺼져 있습니다. 켜면 Tor, I2P, 프록시 방송국도 Android Auto에 표시되고 이전과 같은 방식으로 재생됩니다. 이때 Google은 방송국 이름과 곡을 볼 수 있습니다.</string>
+    <string name="settings_aa_allow_proxy_stations_description">재생은 계속 Tor, I2P 또는 프록시를 거칩니다. Google은 방송국과 노래를 볼 수 있습니다.</string>
     <string name="aa_allow_proxy_warning_title">Android Auto에 프록시 방송국을 표시하시겠습니까?</string>
-    <string name="aa_allow_proxy_warning_message">이 방송국들의 소리는 계속 Tor, I2P 또는 휴대전화에 설정된 프록시를 통해 전달됩니다.\n\n하지만 Google의 Android Auto 앱은 방송국 이름, 곡, 그림을 볼 수 있습니다. 따라서 어떤 방송국을 듣는지 Google이 알 수 있습니다. 이 점이 중요하다면 Android Auto를 사용하지 마세요.</string>
+    <string name="aa_allow_proxy_warning_message">오디오는 계속 Tor, I2P 또는 프록시를 거치지만, Google의 Android Auto 앱은 방송국, 노래, 아트워크를 볼 수 있습니다.</string>
     <string name="aa_allow_proxy_warning_enable">표시하기</string>
     <string name="aa_allow_proxy_warning_cancel">숨긴 상태로 유지</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">다음</string>
     <string name="notification_action_previous">이전</string>
     <string name="settings_auto_reconnect">자동 재연결</string>
-    <string name="settings_auto_reconnect_description">끊긴 스트림을 계속 재시도하고 연결이 복구되면 다시 재생</string>
+    <string name="settings_auto_reconnect_description">스트림이 끊기면 다시 연결합니다</string>
     <string name="settings_sleep_timer_hours_label">시간</string>
     <string name="settings_sleep_timer_minutes_label">분</string>
     <string name="settings_sleep_timer_remaining">%1$s 남음</string>

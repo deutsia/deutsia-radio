@@ -11,7 +11,7 @@ class GenreNamesTest {
         val names = File("src/main/res").walk().filter { it.name == "strings.xml" }.associate { file ->
             file.parentFile!!.name to Regex("""<string name="genre_\w+">(.*?)</string>""").findAll(file.readText()).map { it.groupValues[1].lowercase() }.toList()
         }
-        assertEquals(17, names.count { it.value.size > 30 })
+        assertEquals(18, names.count { it.value.size > 30 })
         names.forEach { (language, all) -> assertEquals(language, all.distinct(), all) }
     }
 }

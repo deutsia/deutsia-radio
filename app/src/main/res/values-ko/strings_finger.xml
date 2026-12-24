@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">비밀번호 대신 사용합니다. 누군가 강요할 수 있습니다</string>
-    <string name="fin_text">그러면 지문이나 얼굴로 이 휴대전화의 암호화된 방송국을 열 수 있습니다. 비밀번호도 항상 쓸 수 있습니다.</string>
-    <string name="fin_everyone">이 휴대전화에 지문이나 얼굴이 등록된 사람은 누구나 열 수 있습니다. 나중에 다른 지문이나 얼굴이 추가되면 이 기능은 저절로 꺼지고 앱이 비밀번호를 묻습니다.</string>
-    <string name="fin_force_lead">누군가 강요할 수 있습니다.</string>
-    <string name="fin_force">원하지 않거나 잠든 사이에도 손가락을 센서에 댈 수 있습니다. 비밀번호는 머릿속에 남습니다.</string>
+    <string name="fin_detail">비밀번호 대신 생체 인식으로 잠금 해제</string>
+    <string name="fin_text">이 기기의 생체 인식으로 암호화된 라이브러리를 잠금 해제합니다. 비밀번호도 계속 쓸 수 있습니다.</string>
+    <string name="fin_everyone">이 기기에 등록된 모든 지문이나 얼굴로 잠금 해제할 수 있습니다. 새로 등록하면 이 기능이 꺼집니다.</string>
+    <string name="fin_force_lead">비밀번호보다 안전하지 않습니다.</string>
+    <string name="fin_force">생체 인식은 동의 없이 사용될 수 있습니다.</string>
     <string name="fin_button">켜기</string>
-    <string name="fin_confirm">지문이나 얼굴로 확인하세요</string>
-    <string name="fin_on">이제 지문이나 얼굴로 앱을 엽니다</string>
-    <string name="fin_not_on">켤 수 없었습니다. 비밀번호는 전과 같이 쓸 수 있습니다.</string>
-    <string name="fin_too_many">시도가 너무 많았습니다. 휴대전화를 잠그고 손가락이나 얼굴 없이 잠금을 푼 뒤 다시 시도하세요.</string>
-    <string name="fin_not_off">끌 수 없었습니다. 다시 시도하세요.</string>
-    <string name="fin_changed">이 휴대전화의 지문이나 얼굴이 바뀌어 더 이상 방송국을 열 수 없습니다. 비밀번호를 입력하세요.</string>
-    <string name="fin_password_first">앱이 업데이트되었습니다. 비밀번호를 한 번 입력하면 그 뒤에는 지문이나 얼굴로 방송국을 열 수 있습니다.</string>
-    <string name="fin_failed">되지 않았습니다. 비밀번호를 입력하세요.</string>
-    <string name="fin_locked_out">시도가 너무 많았습니다. 비밀번호를 입력하세요.</string>
-    <string name="fin_change_ends">새 비밀번호를 정하면 지문이나 얼굴로 잠금 해제하는 기능도 꺼집니다. 그 뒤에 다시 켤 수 있습니다.</string>
-    <string name="fin_offer_title">지문 또는 얼굴이 꺼져 있습니다</string>
-    <string name="fin_offer">방송국의 키가 새로 바뀌어 지문이나 얼굴로는 열 수 없습니다. 이 기능을 다시 켤까요?</string>
+    <string name="fin_confirm">생체 인식으로 확인</string>
+    <string name="fin_on">생체 인식 잠금 해제가 켜져 있음</string>
+    <string name="fin_not_on">생체 인식 잠금 해제를 켤 수 없습니다. 비밀번호는 계속 쓸 수 있습니다.</string>
+    <string name="fin_too_many">시도 횟수가 너무 많습니다. PIN이나 비밀번호로 기기를 잠금 해제한 뒤 다시 시도하세요.</string>
+    <string name="fin_not_off">생체 인식 잠금 해제를 끌 수 없습니다. 다시 시도하세요.</string>
+    <string name="fin_changed">이 기기의 생체 인식이 변경되었습니다. 비밀번호를 입력하세요.</string>
+    <string name="fin_password_first">앱이 업데이트되었습니다. 생체 인식을 다시 사용하려면 비밀번호를 한 번 입력하세요.</string>
+    <string name="fin_failed">생체 인식 잠금 해제에 실패했습니다. 비밀번호를 입력하세요.</string>
+    <string name="fin_locked_out">시도 횟수가 너무 많습니다. 비밀번호를 입력하세요.</string>
+    <string name="fin_change_ends">비밀번호를 변경하면 생체 인식 잠금 해제가 꺼집니다. 그 뒤에 다시 켤 수 있습니다.</string>
+    <string name="fin_offer_title">생체 인식 잠금 해제가 꺼져 있음</string>
+    <string name="fin_offer">라이브러리의 키가 새로 바뀌었습니다. 생체 인식 잠금 해제를 다시 켤까요?</string>
 </resources>

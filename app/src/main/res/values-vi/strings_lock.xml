@@ -40,7 +40,7 @@
     <string name="library_open_copy_message">Điện thoại này vẫn còn một bản sao cũ của thư viện chưa được mã hóa. Bản sao được giữ lại khi một thư viện mới được bắt đầu hoặc một thay đổi bị gián đoạn. Mã hóa không bảo vệ bản sao này: ai truy cập được các tệp của ứng dụng đều có thể đọc các đài trong đó. Bản sao có thể chứa những đài không có trong thư viện của bạn. Nếu bạn xóa bản sao, nó sẽ mất vĩnh viễn.</string>
     <string name="library_open_copy_delete">Xóa bản sao</string>
     <string name="library_open_copy_keep">Giữ bản sao</string>
-    <string name="encrypt_schedules_note">Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu của bạn. Vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa mã hóa của thiết bị này. Kết quả của các bản ghi âm này, kèm tên tệp, cũng được lưu như vậy.</string>
+    <string name="encrypt_schedules_note">Bản ghi âm đã lên lịch chạy mà không cần mật khẩu của bạn, nên các đài (kèm thông tin đăng nhập proxy), thời gian và kết quả được lưu riêng, mã hóa bằng khóa mã hóa của thiết bị.</string>
     <string name="proxy_passwords_replace_title">Không dùng các mật khẩu cũ nữa?</string>
     <string name="proxy_passwords_replace_message">Ứng dụng không đọc được các mật khẩu proxy đã lưu. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Nếu không có tác dụng, ứng dụng phải tạo nơi lưu mật khẩu mới thì mới lưu được mật khẩu mới của bạn. Các mật khẩu cũ vẫn được giữ, nhưng ứng dụng sẽ không dùng nữa. Khi đó bạn phải nhập lại mật khẩu của mọi proxy khác, kể cả của từng đài.</string>
     <string name="proxy_passwords_replace">Lưu mật khẩu mới</string>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Yang berpindah</string>
+    <string name="moved_text">Pemutar: ketuk panel di bagian bawah. Geser ke bawah untuk menghentikan.\n\nTimer tidur, volume, dan equalizer: di pemutar, di bagian “%1$s” dan “%2$s”.\n\nTor dan proxy: Setelan, Koneksi. Stasiun Tor kini hanya diputar melalui Tor.\n\nAntrean kustom kini bernama “%4$s”, di bagian “%3$s” dalam koleksi.\n\nTombol “Nonaktifkan” kini berarti “aktif = diizinkan”. Pilihan Anda dipertahankan.</string>
+</resources>

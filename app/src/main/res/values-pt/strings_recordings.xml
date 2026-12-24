@@ -2,12 +2,12 @@
 <!-- The list of what was recorded. -->
 <resources>
     <string name="rec_title">Suas gravações</string>
-    <string name="rec_none">O que você gravar aparece aqui.</string>
+    <string name="rec_none">Suas gravações aparecem aqui.</string>
     <string name="rec_all">Mostrar todas (%1$s)</string>
     <string name="rec_more">Mais sobre %1$s</string>
     <string name="rec_share">Compartilhar</string>
     <string name="rec_delete">Excluir gravação</string>
-    <string name="rec_delete_detail">A exclusão remove o arquivo do seu telefone. Não é possível desfazer.</string>
+    <string name="rec_delete_detail">Isto exclui o arquivo do seu dispositivo.</string>
     <string name="rec_not_deleted">Não foi possível excluir a gravação</string>
     <string name="rec_no_app">Nenhum app neste telefone consegue reproduzir esta gravação</string>
 </resources>

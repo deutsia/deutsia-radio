@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">欢迎使用 deutsia radio</string>
+    <string name="intro_welcome_text">来自世界各地的网络电台，可选择使用 Tor 和 I2P。没有广告，没有跟踪器，无需账号。</string>
+    <string name="intro_start">使用方法</string>
+    <string name="intro_browse">按名称、类型或国家/地区搜索。点按 + 保存电台。</string>
+    <string name="intro_library">您保存的电台。点按即可播放。</string>
+    <string name="intro_player">播放器</string>
+    <string name="intro_player_detail">点按底部的栏，可录音、设置睡眠定时器或调整声音。</string>
+    <string name="intro_extras">可选设置</string>
+    <string name="intro_extras_text">您可以跳过。所有选项都在“设置”中。</string>
+    <string name="intro_hidden">仅用于 .onion 和 .i2p 电台，或让所有连接都通过 Tor</string>
+    <string name="intro_look">深色模式、Material You 和语言</string>
+    <string name="intro_skip">跳过</string>
+    <string name="intro_done">开始使用</string>
+    <string name="intro_again">显示介绍</string>
+    <string name="set_connection_detail">%1$s。Tor、I2P 和代理</string>
+</resources>

@@ -167,7 +167,7 @@ class DialTest {
         turn(33, lift = false)
         rule.onNodeWithTag("position").assertTextEquals("4 of 38")
         rule.onNodeWithTag("preview").assertTextEquals("Nachtmusik aus der Alten Spinnerei")
-        rule.onNodeWithTag("live").assertTextEquals("Let go to play")
+        rule.onNodeWithTag("live").assertTextEquals("Release to play")
         // The rest of the radio stays with the station that plays, and cannot be touched.
         rule.onNodeWithText("Low Tide Radio").assertExists()
         rule.onNodeWithTag("next").assertIsNotEnabled()
@@ -202,14 +202,14 @@ class DialTest {
             for (d in 0..60 step 3) moveTo(at(d))
             for (d in 60 downTo 0 step 3) moveTo(at(d))
         }
-        rule.onNodeWithTag("live").assertTextEquals("Let go to change nothing")
+        rule.onNodeWithTag("live").assertTextEquals("Release to cancel")
         dial.performTouchInput { up() }
         rule.waitForIdle()
         assertUntouched()
 
         turn(60, lift = false)
         dial.performTouchInput { moveTo(center - Offset(0f, height * 1.2f)) }
-        rule.onNodeWithTag("live").assertTextEquals("Let go to change nothing")
+        rule.onNodeWithTag("live").assertTextEquals("Release to cancel")
         dial.performTouchInput { up() }
         rule.waitForIdle()
         assertUntouched()
@@ -248,7 +248,7 @@ class DialTest {
             assertEquals(1, player.index)
             assertEquals(TrialPhase.PLAYING, player.phase)
         }
-        rule.onNodeWithTag("live").assertTextEquals("Tap the centre to play")
+        rule.onNodeWithTag("live").assertTextEquals("Tap the center to play")
         rule.onNodeWithTag("route").assertTextEquals("The station can see your IP address")
         dial.assertContentDescriptionEquals("Play, Harbour FM 88.2, The station can see your IP address, station 3 of 38")
         dial.performTouchInput { click(center) }
@@ -653,7 +653,7 @@ class DialTest {
             else rule.onNodeWithTag("dial").assertExists(at)
             val title = when (phase) {
                 TrialPhase.BLOCKED -> "Tor is not running"
-                TrialPhase.I2P_DOWN -> "I2P is not answering"
+                TrialPhase.I2P_DOWN -> "I2P is not running"
                 else -> "Slow Light Over the Harbour"
             }
             val words = rule.onNodeWithText(title)
@@ -713,9 +713,9 @@ class DialTest {
             }
         }
         fun does(said: String) = rule.onNodeWithContentDescription(said, substring = true).fetchSemanticsNode().config[SemanticsActions.OnClick].label
-        assertEquals("End and save the recording", does("Recording waits"))
+        assertEquals("Stop and save", does("Recording paused"))
         look.value = RecordLook.RUNNING
         rule.waitForIdle()
-        assertEquals("End and save the recording", does("Recording"))
+        assertEquals("Stop and save", does("Recording"))
     }
 }

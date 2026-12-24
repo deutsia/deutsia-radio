@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="moved_title">Những gì đã đổi chỗ</string>
-    <string name="moved_text">Trình phát: chạm vào thanh ở dưới cùng. Kéo thanh đó xuống để dừng và đóng.\n\nHẹn giờ ngủ, âm lượng và bộ chỉnh âm: trong trình phát, ở “%1$s” và “%2$s”.\n\nTor và proxy: chạm vào dòng trên cùng. Các đài Tor giờ chỉ phát qua Tor.\n\nHàng đợi tùy chỉnh giờ là “%4$s”, trong “%3$s” ở thư viện.\n\nDuyệt: chạm + để lưu đài. Chạm dấu kiểm để thích hoặc xóa.\n\nCác công tắc “Tắt” trong cài đặt đã đảo ngược: bật giờ nghĩa là cho phép. Lựa chọn của bạn được giữ nguyên.</string>
+    <string name="moved_text">Trình phát: nhấn vào thanh ở dưới cùng. Vuốt thanh đó xuống để dừng.\n\nHẹn giờ ngủ, âm lượng và bộ chỉnh âm: trong trình phát, ở “%1$s” và “%2$s”.\n\nTor và proxy: Cài đặt, Kết nối. Các đài Tor giờ chỉ phát qua Tor.\n\nHàng đợi tùy chỉnh giờ là “%4$s”, trong “%3$s” ở thư viện.\n\nCác công tắc “Tắt” giờ là “bật nghĩa là cho phép”. Lựa chọn của bạn được giữ nguyên.</string>
 </resources>

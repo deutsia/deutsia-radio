@@ -78,7 +78,6 @@
     <string name="button_cancel">キャンセル</string>
     <string name="button_import">インポート</string>
     <string name="button_reset">リセット</string>
-    <string name="button_change">変更</string>
     <string name="button_clear">クリア</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">録音がブロックされました: 必要なプロキシ (Tor/カスタム) が利用できません</string>
     <string name="recording_error_already_running">すでに録音中です</string>
     <string name="recording_error_nothing_recorded">何も録音されませんでした</string>
-    <string name="schedule_encrypted_library_note">ライブラリはあなたのパスワードで暗号化されています。予約録音はパスワードなしで開始する必要があるため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、この端末の鍵で暗号化してライブラリの外にも保存されます。</string>
+    <string name="schedule_encrypted_library_note">予約録音はパスワードなしで実行されるため、放送局（プロキシのログイン情報を含む）と時刻は、端末の鍵で暗号化して、暗号化されたライブラリの外に保存されます。</string>
     <string name="schedule_channel_name">予約録音</string>
     <string name="schedule_channel_description">実行中の予約録音を表示します</string>
     <string name="schedule_results_channel_name">予約録音の結果</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">ストリームへの接続に失敗しました</string>
     <string name="error_stream_max_retries">複数回の試行後に接続に失敗しました</string>
-    <string name="error_tor_not_connected">Torが接続されていません。このストリームを再生するにはTorを有効にしてください。</string>
-    <string name="error_i2p_not_connected">I2Pが実行されていません。このストリームを再生するにはI2P（例：InviZible Pro）を起動してください。</string>
-    <string name="error_custom_proxy_not_configured">カスタムプロキシが設定されていません。設定で構成してください。</string>
+    <string name="error_tor_not_connected">Tor に接続していません</string>
+    <string name="error_i2p_not_connected">I2P が実行されていません。I2P アプリを起動して、もう一度お試しください。</string>
+    <string name="error_custom_proxy_not_configured">プロキシが設定されていません</string>
     <string name="error_station_proxy_invalid">この局のプロキシには有効なホストまたはポートがありません。再生するには局を編集してください。</string>
     <string name="error_proxy_host_required">プロキシのホストを入力してください</string>
     <string name="error_proxy_port_invalid">1～65535のポートを入力してください</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto サポート</string>
-    <string name="settings_android_auto_description">Google の Android Auto アプリに放送局を公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
+    <string name="settings_android_auto_description">車内で放送局を再生します</string>
     <string name="android_auto_warning_title">Android Auto を有効にしますか？</string>
-    <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットの放送局が Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスは放送局名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシの放送局はデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• 「アプリの接続方法」で「%1$s」以外のルールを選ぶと、これを選び直すまで Android Auto はオフになります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
+    <string name="android_auto_warning_message">• 再生中の放送局、曲、アートワークは、Google の Android Auto アプリに見えます。\n\n• Tor、I2P、プロキシの放送局は、オンにしない限り表示されません。\n\n• 「接続」が「%1$s」のときのみ利用できます。</string>
     <string name="android_auto_warning_enable">Android Auto を有効にする</string>
     <string name="android_auto_warning_cancel">キャンセル</string>
     <string name="auto_node_favorites">お気に入り</string>
     <string name="auto_node_all_stations">すべての放送局</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">最初はオフです。オンにすると、Tor、I2P、プロキシの放送局も Android Auto に表示され、これまでと同じように再生されます。その場合、放送局の名前と曲名が Google に見えます。</string>
+    <string name="settings_aa_allow_proxy_stations_description">再生はこれまでどおり Tor、I2P、プロキシを通ります。放送局と曲は Google に見えます。</string>
     <string name="aa_allow_proxy_warning_title">Android Auto にプロキシ放送局を表示しますか？</string>
-    <string name="aa_allow_proxy_warning_message">これらの放送局の音声は、これまでどおり Tor、I2P、または端末に設定したプロキシを通ります。\n\nただし、Google の Android Auto アプリには放送局の名前、曲名、画像が見えます。そのため、どの放送局を聴いているかを Google が知ることができます。気になる場合は Android Auto を使わないでください。</string>
+    <string name="aa_allow_proxy_warning_message">音声はこれまでどおり Tor、I2P、プロキシを通りますが、放送局、曲、アートワークは Google の Android Auto アプリに見えます。</string>
     <string name="aa_allow_proxy_warning_enable">表示する</string>
     <string name="aa_allow_proxy_warning_cancel">非表示のままにする</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">次へ</string>
     <string name="notification_action_previous">前へ</string>
     <string name="settings_auto_reconnect">自動再接続</string>
-    <string name="settings_auto_reconnect_description">切断されたストリームを再試行し続け、接続が戻ったら再開します</string>
+    <string name="settings_auto_reconnect_description">ストリームが切れたら再接続します</string>
     <string name="settings_sleep_timer_hours_label">時間</string>
     <string name="settings_sleep_timer_minutes_label">分</string>
     <string name="settings_sleep_timer_remaining">残り %1$s</string>

@@ -78,7 +78,6 @@
     <string name="button_cancel">İptal</string>
     <string name="button_import">İçe Aktar</string>
     <string name="button_reset">Sıfırla</string>
-    <string name="button_change">Değiştir</string>
     <string name="button_clear">Temizle</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Kayıt engellendi: Gerekli proxy (Tor/özel) mevcut değil</string>
     <string name="recording_error_already_running">Zaten devam eden bir kayıt var</string>
     <string name="recording_error_nothing_recorded">Hiçbir şey kaydedilmedi</string>
-    <string name="schedule_encrypted_library_note">Kitaplığınız şifrenizle şifrelenmiştir. Zamanlanmış kayıtların şifreniz olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adı, adresi ve proxy ayarları (giriş bilgileriyle birlikte) ile kayıt saatleri, bu cihazın bir anahtarıyla şifrelenerek kitaplığın dışında da saklanır.</string>
+    <string name="schedule_encrypted_library_note">Zamanlanmış kayıtlar şifreniz olmadan çalışır. Bu yüzden istasyon (proxy giriş bilgileri dahil) ve saatler, bir cihaz anahtarıyla şifrelenerek şifreli kitaplığın dışında saklanır.</string>
     <string name="schedule_channel_name">Zamanlanmış kayıtlar</string>
     <string name="schedule_channel_description">Zamanlanmış kayıtları sürerken gösterir</string>
     <string name="schedule_results_channel_name">Zamanlanmış kayıtların sonuçları</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">Yayına bağlanılamadı</string>
     <string name="error_stream_max_retries">Birden fazla denemeden sonra bağlantı başarısız oldu</string>
-    <string name="error_tor_not_connected">Tor bağlı değil. Bu yayını oynatmak için Tor\'u etkinleştirin.</string>
-    <string name="error_i2p_not_connected">I2P çalışmıyor. Bu yayını oynatmak için I2P\'yi başlatın (örn. InviZible Pro).</string>
-    <string name="error_custom_proxy_not_configured">Proxy’niz ayarlanmamış. Çalmak için Ayarlar’da ayarlayın.</string>
+    <string name="error_tor_not_connected">Tor bağlı değil</string>
+    <string name="error_i2p_not_connected">I2P çalışmıyor. I2P uygulamanızı başlatıp yeniden deneyin.</string>
+    <string name="error_custom_proxy_not_configured">Proxy ayarlanmadı</string>
     <string name="error_station_proxy_invalid">Bu istasyonun proxy’sinde geçerli bir sunucu veya port yok. Çalmak için istasyonu düzenleyin.</string>
     <string name="error_proxy_host_required">Proxy sunucusunu girin</string>
     <string name="error_proxy_port_invalid">1 ile 65535 arasında bir port girin</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto desteği</string>
-    <string name="settings_android_auto_description">İstasyonlarınızı Google\'ın Android Auto uygulamasına sunarak araç ünitesinden oynatmanıza olanak tanır. Varsayılan olarak kapalı.</string>
+    <string name="settings_android_auto_description">İstasyonlarınızı arabada çalın</string>
     <string name="android_auto_warning_title">Android Auto etkinleştirilsin mi?</string>
-    <string name="android_auto_warning_message">Bunu açmadan önce, işte neler değişecek:\n\n• Clearnet istasyonlarınız Android Auto\'da görünecek.\n\n• Google\'ın Android Auto süreci, siz oynatırken istasyon adını, mevcut parçayı ve kapak görselini görecek.\n\n• Tor, I2P ve özel proxy istasyonları varsayılan olarak gizli kalır. Android Auto\'yu etkinleştirdikten sonra, onların da görünmesine izin vermeyi seçebilirsiniz: Ayarlar sizi önce gizlilik ödünü hakkında uyaracak.\n\n• “Uygulama nasıl bağlanır” altında “%1$s” dışındaki her kural, siz yeniden bunu seçene kadar Android Auto\'yu kapatır.\n\n• Android Auto\'yu istediğiniz zaman Ayarlar\'dan tekrar kapatabilirsiniz.</string>
+    <string name="android_auto_warning_message">• Google’ın Android Auto uygulaması çaldığınız istasyonu, şarkıyı ve kapağı görebilir.\n\n• Tor, I2P ve proxy istasyonları, siz açmadıkça gizli kalır.\n\n• Yalnızca Bağlantı ayarı “%1$s” iken kullanılabilir.</string>
     <string name="android_auto_warning_enable">Android Auto\'yu etkinleştir</string>
     <string name="android_auto_warning_cancel">İptal</string>
     <string name="auto_node_favorites">Beğenilenler</string>
     <string name="auto_node_all_stations">Tüm istasyonlar</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Başlangıçta kapalıdır. Açıkken Tor, I2P ve proxy istasyonlarınız da Android Auto\'da görünür ve önceki gibi çalar. Google o zaman istasyonun adını ve şarkıyı görür.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Yine Tor, I2P veya proxy’niz üzerinden çalarlar. Google istasyonu ve şarkıyı görebilir.</string>
     <string name="aa_allow_proxy_warning_title">Android Auto\'da proxy istasyonları gösterilsin mi?</string>
-    <string name="aa_allow_proxy_warning_message">Bu istasyonların sesi yine Tor, I2P veya telefonunuzda ayarlı proxy üzerinden geçer.\n\nAma Google\'ın Android Auto uygulaması istasyonun adını, şarkıyı ve resmi görür. Yani Google hangi istasyonu dinlediğinizi bilebilir. Bu sizin için önemliyse Android Auto kullanmayın.</string>
+    <string name="aa_allow_proxy_warning_message">Ses yine Tor, I2P veya proxy’niz üzerinden gider, ancak Google’ın Android Auto uygulaması istasyonu, şarkıyı ve kapağı görebilir.</string>
     <string name="aa_allow_proxy_warning_enable">Göster</string>
     <string name="aa_allow_proxy_warning_cancel">Gizli tut</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Sonraki</string>
     <string name="notification_action_previous">Önceki</string>
     <string name="settings_auto_reconnect">Otomatik yeniden bağlanma</string>
-    <string name="settings_auto_reconnect_description">Kesilen bir yayını yeniden denemeye devam et ve bağlantı geri geldiğinde sürdür</string>
+    <string name="settings_auto_reconnect_description">Yayın kesildiğinde yeniden bağlan</string>
     <string name="settings_sleep_timer_hours_label">Saat</string>
     <string name="settings_sleep_timer_minutes_label">Dakika</string>
     <string name="settings_sleep_timer_remaining">%1$s kaldı</string>

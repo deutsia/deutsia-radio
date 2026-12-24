@@ -78,7 +78,6 @@
     <string name="button_cancel">لغو</string>
     <string name="button_import">وارد کردن</string>
     <string name="button_reset">بازنشانی</string>
-    <string name="button_change">تغییر</string>
     <string name="button_clear">پاک کردن</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">ضبط مسدود شد: پروکسی موردنیاز (Tor/سفارشی) در دسترس نیست</string>
     <string name="recording_error_already_running">یک ضبط در حال انجام است</string>
     <string name="recording_error_nothing_recorded">چیزی ضبط نشد</string>
-    <string name="schedule_encrypted_library_note">کتابخانه شما با رمز عبور شما رمزگذاری شده است. ضبط‌های زمان‌بندی‌شده باید بدون آن شروع شوند، بنابراین نام، نشانی و تنظیمات پروکسی (همراه با اطلاعات ورود) هر ایستگاه زمان‌بندی‌شده و زمان‌های ضبط بیرون از کتابخانه نیز ذخیره می‌شوند و با کلیدی از این دستگاه رمزگذاری شده‌اند.</string>
+    <string name="schedule_encrypted_library_note">ضبط‌های زمان‌بندی‌شده بدون رمز عبور شما اجرا می‌شوند، پس ایستگاه (همراه با اطلاعات ورود پروکسی آن) و زمان‌ها بیرون از کتابخانهٔ رمزگذاری‌شده ذخیره می‌شوند و با کلید دستگاه رمزگذاری شده‌اند.</string>
     <string name="schedule_channel_name">ضبط‌های زمان‌بندی‌شده</string>
     <string name="schedule_channel_description">ضبط‌های زمان‌بندی‌شده را هنگام اجرا نشان می‌دهد</string>
     <string name="schedule_results_channel_name">نتیجه ضبط‌های زمان‌بندی‌شده</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">اتصال به پخش ناموفق بود</string>
     <string name="error_stream_max_retries">اتصال پس از چندین تلاش ناموفق بود</string>
-    <string name="error_tor_not_connected">Tor متصل نیست. Tor را فعال کنید تا این پخش را اجرا کنید.</string>
-    <string name="error_i2p_not_connected">I2P در حال اجرا نیست. I2P را راه‌اندازی کنید (مثلاً InviZible Pro) تا این پخش را اجرا کنید.</string>
-    <string name="error_custom_proxy_not_configured">پروکسی سفارشی پیکربندی نشده است. آن را در تنظیمات پیکربندی کنید.</string>
+    <string name="error_tor_not_connected">‏Tor متصل نیست</string>
+    <string name="error_i2p_not_connected">‏I2P اجرا نمی‌شود. برنامهٔ I2P خود را اجرا کنید و دوباره امتحان کنید.</string>
+    <string name="error_custom_proxy_not_configured">پروکسی پیکربندی نشده است</string>
     <string name="error_station_proxy_invalid">پروکسی این ایستگاه میزبان یا پورت معتبری ندارد. برای پخش، ایستگاه را ویرایش کنید.</string>
     <string name="error_proxy_host_required">میزبان پروکسی را وارد کنید</string>
     <string name="error_proxy_port_invalid">پورتی از 1 تا 65535 وارد کنید</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">پشتیبانی از Android Auto</string>
-    <string name="settings_android_auto_description">ایستگاه‌های خود را در برنامهٔ Android Auto گوگل نشان دهید تا بتوانید آن‌ها را از نمایشگر خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
+    <string name="settings_android_auto_description">ایستگاه‌های خود را در خودرو پخش کنید</string>
     <string name="android_auto_warning_title">Android Auto فعال شود؟</string>
-    <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های وب شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پروکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن اثر آن بر حریم خصوصی را به شما هشدار می‌دهد.\n\n• هر قاعده‌ای در «برنامه چگونه وصل می‌شود» به‌جز «%1$s» Android Auto را خاموش می‌کند تا دوباره همان را انتخاب کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
+    <string name="android_auto_warning_message">• برنامهٔ Android Auto از Google می‌تواند ایستگاه، آهنگ و تصویر در حال پخش را ببیند.\n\n• ایستگاه‌های Tor، I2P و پروکسی پنهان می‌مانند مگر اینکه آن‌ها را روشن کنید.\n\n• فقط وقتی «اتصال» روی «%1$s» باشد در دسترس است.</string>
     <string name="android_auto_warning_enable">فعال کردن Android Auto</string>
     <string name="android_auto_warning_cancel">لغو</string>
     <string name="auto_node_favorites">پسندیده‌ها</string>
     <string name="auto_node_all_stations">همه ایستگاه‌ها</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">در آغاز خاموش است. وقتی روشن باشد، ایستگاه‌های Tor، I2P و پروکسی شما هم در Android Auto دیده می‌شوند و مانند قبل پخش می‌شوند. در این حالت گوگل نام ایستگاه و آهنگ را می‌بیند.</string>
+    <string name="settings_aa_allow_proxy_stations_description">همچنان از راه Tor، I2P یا پروکسی شما پخش می‌شوند. Google می‌تواند ایستگاه و آهنگ را ببیند.</string>
     <string name="aa_allow_proxy_warning_title">ایستگاه‌های پروکسی در Android Auto نمایش داده شوند؟</string>
-    <string name="aa_allow_proxy_warning_message">صدای این ایستگاه‌ها همچنان از Tor، I2P یا پروکسی تنظیم‌شده روی گوشی شما می‌گذرد.\n\nاما برنامه Android Auto گوگل نام ایستگاه، آهنگ و تصویر را می‌بیند. پس گوگل می‌تواند بداند به کدام ایستگاه گوش می‌دهید. اگر این برایتان مهم است، از Android Auto استفاده نکنید.</string>
+    <string name="aa_allow_proxy_warning_message">صدا همچنان از Tor، I2P یا پروکسی شما می‌گذرد، اما برنامهٔ Android Auto از Google می‌تواند ایستگاه، آهنگ و تصویر را ببیند.</string>
     <string name="aa_allow_proxy_warning_enable">نمایش آن‌ها</string>
     <string name="aa_allow_proxy_warning_cancel">پنهان نگه دارید</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">بعدی</string>
     <string name="notification_action_previous">قبلی</string>
     <string name="settings_auto_reconnect">اتصال مجدد خودکار</string>
-    <string name="settings_auto_reconnect_description">تلاش مجدد برای پخش قطع‌شده و ازسرگیری هنگام بازگشت اتصال</string>
+    <string name="settings_auto_reconnect_description">اتصال دوباره هنگام قطع پخش</string>
     <string name="settings_sleep_timer_hours_label">ساعت</string>
     <string name="settings_sleep_timer_minutes_label">دقیقه</string>
     <string name="settings_sleep_timer_remaining">%1$s باقی‌مانده</string>

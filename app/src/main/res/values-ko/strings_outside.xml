@@ -4,12 +4,12 @@
     <string name="media_hidden_playing">라디오 재생 중</string>
     <string name="media_hidden">방송국을 보려면 잠금을 해제하세요</string>
     <string name="set_hide_names">잠금 화면에서 방송국 이름 숨기기</string>
-    <string name="set_hide_names_detail">곡명도 숨깁니다. 휴대전화가 잠겨 있는 동안에는 자동차와 헤드셋 화면에도 나오지 않습니다. Android Auto에는 표시됩니다. 라이브러리가 암호화되어 있는 동안에는 항상 켜져 있습니다.</string>
+    <string name="set_hide_names_detail">노래 제목도 숨기고, 잠겨 있는 동안 자동차와 헤드셋 화면의 이름도 숨깁니다. Android Auto에는 영향이 없습니다. 암호화 사용 시 항상 켜져 있습니다.</string>
     <string name="lock_title">잠김</string>
-    <string name="lock_encrypted">방송국 목록이 암호화되어 있습니다.</string>
-    <string name="lock_wrong">비밀번호가 맞지 않습니다. 다시 시도하세요.</string>
+    <string name="lock_encrypted">라이브러리가 암호화되어 있습니다.</string>
+    <string name="lock_wrong">잘못된 비밀번호</string>
     <string name="lock_show">표시</string>
     <string name="lock_hide">숨기기</string>
-    <string name="lock_fingerprint">지문</string>
-    <string name="lock_checking">방송국 잠금을 해제하는 중</string>
+    <string name="lock_fingerprint">생체 인식</string>
+    <string name="lock_checking">잠금 해제 중</string>
 </resources>

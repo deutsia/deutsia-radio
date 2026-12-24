@@ -40,7 +40,7 @@
     <string name="library_open_copy_message">이 휴대전화에 암호화되지 않은 이전 라이브러리 사본이 남아 있습니다. 새 라이브러리를 시작했거나 변경이 중단되었을 때 보관된 것입니다. 이 사본은 암호화로 보호되지 않습니다. 앱의 파일에 접근할 수 있는 사람은 그 안의 방송국을 읽을 수 있습니다. 라이브러리에 없는 방송국이 들어 있을 수 있습니다. 사본을 삭제하면 되돌릴 수 없습니다.</string>
     <string name="library_open_copy_delete">사본 삭제</string>
     <string name="library_open_copy_keep">사본 보관</string>
-    <string name="encrypt_schedules_note">예약 녹음은 비밀번호 없이 시작되어야 합니다. 따라서 예약된 각 방송국의 이름, 주소, 프록시 설정(로그인 정보 포함)과 녹음 시간은 이 기기의 키로 암호화되어 라이브러리 밖에도 저장됩니다. 이러한 녹음의 결과와 파일 이름도 같은 방식으로 저장됩니다.</string>
+    <string name="encrypt_schedules_note">예약 녹음은 비밀번호 없이 실행되므로 방송국(프록시 로그인 정보 포함), 시간, 결과는 기기 키로 암호화되어 별도로 저장됩니다.</string>
     <string name="proxy_passwords_replace_title">이전 비밀번호를 더 이상 사용하지 않을까요?</string>
     <string name="proxy_passwords_replace_message">앱이 저장된 프록시 비밀번호를 읽을 수 없습니다. 아직 휴대전화를 다시 시작하지 않았다면 먼저 시도해 보세요. 그래도 안 되면 앱이 저장소를 새로 만들어야 새 비밀번호를 저장할 수 있습니다. 이전 비밀번호는 보관되지만 앱에서 더 이상 사용하지 않습니다. 그러면 개별 방송국의 비밀번호를 포함해 다른 모든 프록시의 비밀번호를 다시 입력해야 합니다.</string>
     <string name="proxy_passwords_replace">새 비밀번호 저장</string>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">مرحبًا بك في deutsia radio</string>
+    <string name="intro_welcome_text">راديو الإنترنت من جميع أنحاء العالم، مع دعم اختياري لـ Tor وI2P. بلا إعلانات ولا متتبعات ولا حساب.</string>
+    <string name="intro_start">طريقة العمل</string>
+    <string name="intro_browse">ابحث بالاسم أو النوع أو البلد. انقر على + لحفظ محطة.</string>
+    <string name="intro_library">محطاتك المحفوظة. انقر على محطة لتشغيلها.</string>
+    <string name="intro_player">المشغّل</string>
+    <string name="intro_player_detail">انقر على الشريط في الأسفل للتسجيل أو ضبط مؤقت النوم أو تغيير الصوت.</string>
+    <string name="intro_extras">إعداد اختياري</string>
+    <string name="intro_extras_text">يمكنك تخطي هذا. كل شيء موجود في الإعدادات.</string>
+    <string name="intro_hidden">لمحطات ‎.onion و‎.i2p فقط، أو لتمرير كل شيء عبر Tor</string>
+    <string name="intro_look">الوضع الداكن وMaterial You واللغة</string>
+    <string name="intro_skip">تخطٍّ</string>
+    <string name="intro_done">البدء</string>
+    <string name="intro_again">عرض المقدمة</string>
+    <string name="set_connection_detail">%1$s. ‏Tor وI2P والوكيل</string>
+</resources>

@@ -297,11 +297,11 @@ data class RouteUiState(
     }
 
     /**
-     * Whether [strip] has to be seen without being asked for: a rule was chosen, something is blocked, or
-     * the address is visible against the rule. Otherwise the player and the settings say how the app connects.
+     * Whether [strip] has to be seen without being asked for: a rule was chosen, something is blocked, the
+     * address is visible against the rule, or a recording shows it beside a station that hides it. Otherwise the player and the settings say how the app connects.
      */
     val needsStrip: Boolean
-        get() = rule != AppRule.NONE || strip().let {
+        get() = rule != AppRule.NONE || recording == Way.DIRECT && now != null && now.way != Way.DIRECT || strip().let {
             it.look == StripLook.BLOCKED || it.look == StripLook.DIRECT || it.title.id == R.string.route_tor_starting
         }
 

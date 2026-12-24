@@ -345,6 +345,9 @@ class RouteUiStateTest {
             assertEquals("$way, $doing", false, state(AppRule.NONE, torUp, RouteNow("S", way, doing)).needsStrip)
         assertEquals(true, state(AppRule.NONE, false, RouteNow("S", BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED)).needsStrip)
         for (rule in AppRule.entries - AppRule.NONE) for (torUp in listOf(true, false)) assertEquals("$rule", true, state(rule, torUp).needsStrip)
+        // Beside a station that hides the address, a recording that shows it has to be seen.
+        for (way in listOf(DIRECT, TOR, I2P)) for (doing in listOf(Doing.CONNECTING, Doing.PLAYING))
+            assertEquals("Recording beside $way, $doing", way != DIRECT, state(AppRule.NONE, true, RouteNow("S", way, doing)).copy(recording = DIRECT).needsStrip)
     }
 
     @Test

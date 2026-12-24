@@ -548,11 +548,11 @@ object PreferencesHelper {
     }
 
     // Language preferences
-    // Available languages: system (follow device), ar, de, es, fa, fr, hi, it, ja, ko, my, pt, ru, tr, uk, vi, zh
+    // Available languages: system (follow device), ar, de, es, fa, fr, hi, id, it, ja, ko, my, pt, ru, tr, uk, vi, zh
 
     /**
      * Set the app language.
-     * Available values: "system", "ar", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "my", "pt", "ru", "tr", "uk", "vi", "zh"
+     * Available values: "system", "ar", "de", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "my", "pt", "ru", "tr", "uk", "vi", "zh"
      * Default: "system" (follow device language)
      */
     fun setAppLanguage(context: Context, languageCode: String) {

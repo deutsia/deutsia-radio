@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rcv_title">Kode pemulihan</string>
+    <string name="rcv_none">Belum disetel. Sandi yang terlupa tidak dapat direset.</string>
+    <string name="rcv_made">Dibuat pada %1$s</string>
+    <string name="rcv_text">Gunakan kode ini untuk membuka koleksi dan menyetel sandi baru jika Anda lupa sandi atau kunci enkripsi perangkat hilang.</string>
+    <string name="rcv_logins">Sandi proxy tidak dapat dipulihkan jika kunci enkripsi perangkat hilang.</string>
+    <string name="rcv_danger">Siapa pun yang memiliki kode ini dan data aplikasi Anda dapat membuka koleksi Anda tanpa sandi.</string>
+    <string name="rcv_replaces">Kode ini berfungsi sampai Anda mengonfirmasi yang baru.</string>
+    <string name="rcv_make">Buat kode pemulihan</string>
+    <string name="rcv_replace">Buat kode baru</string>
+    <string name="rcv_remove">Hapus kode</string>
+    <string name="rcv_remove_text">Jika orang lain mungkin mengetahui kodenya, ubah juga sandinya. Dengan begitu, stasiun Anda mendapat kunci enkripsi baru.</string>
+    <string name="rcv_saved">Kode pemulihan kini berfungsi</string>
+    <string name="rcv_removed">Kode pemulihan telah dihapus</string>
+    <string name="rcv_code_title">Kode pemulihan Anda</string>
+    <string name="rcv_code_text">Hanya ditampilkan sekali. Kode tidak pernah berisi I, L, O, atau U.</string>
+    <string name="rcv_code_keep">Simpan di tempat yang aman, bukan di perangkat ini.</string>
+    <string name="rcv_then">Setelah Anda mengonfirmasi, aplikasi melanjutkan proses lalu dimulai ulang. Kode berfungsi mulai saat itu.</string>
+    <string name="rcv_code_done">Saya sudah menyimpannya</string>
+    <string name="rcv_lost">Kode yang baru saja Anda lihat tidak disimpan dan tidak berfungsi. Buat kode lain jika Anda menginginkannya.</string>
+    <string name="rcv_switch_detail">Opsional. Membuka stasiun Anda jika Anda lupa sandi</string>
+    <string name="rcv_change_ends">Sandi baru membuat kode pemulihan Anda saat ini tidak berlaku lagi.</string>
+    <string name="rcv_change_none">Setelah itu Anda tidak memiliki kode pemulihan.</string>
+    <string name="rcv_only_way">Hanya kode yang dapat mereset sandi.</string>
+    <string name="enc_warning_code">Jika Anda kehilangan sandi sekaligus kode pemulihan, stasiun Anda hilang. Jika kunci enkripsi perangkat hilang, hanya kode yang dapat membukanya. Ekspor stasiun terlebih dahulu jika ingin memiliki cadangan.</string>
+    <string name="enc_text_code">Mengenkripsi stasiun, info login proxy, dan histori Anda. Sandi Anda diperlukan setiap kali membuka aplikasi. Kode pemulihan juga membuka stasiun dan histori Anda, di perangkat mana pun.</string>
+    <string name="rcv_forgot">Lupa sandi?</string>
+    <string name="rcv_use">Gunakan kode pemulihan</string>
+    <string name="rcv_use_text">Masukkan kode dan pilih sandi baru. Setelah itu kode tidak berfungsi lagi, dan aplikasi dimulai ulang.</string>
+    <string name="rcv_wrong">Kode salah. Kode yang sudah diganti, dihapus, atau dipakai tidak berfungsi lagi.</string>
+    <string name="rcv_length">Kode terdiri dari 26 karakter. Anda memasukkan %1$s.</string>
+    <string name="rcv_stranger">%1$s tidak dipakai dalam kode pemulihan.</string>
+    <string name="rcv_open">Setel sandi dan mulai ulang</string>
+    <string name="rcv_told_made">Kode pemulihan untuk stasiun Anda telah dibuat (%1$s). Jika bukan Anda yang melakukannya, ubah sandi.</string>
+    <string name="rcv_told_replaced">Kode pemulihan telah diganti (%1$s). Kode sebelumnya tidak berfungsi lagi. Jika bukan Anda yang melakukannya, ubah sandi.</string>
+    <string name="rcv_told_used">Kode pemulihan telah dipakai untuk menyetel sandi baru (%1$s). Kode itu tidak berfungsi lagi. Ingin membuat yang baru?</string>
+    <string name="rcv_told_logins">Sandi proxy yang tersimpan tidak dapat dibaca karena ponsel tidak memiliki kunci enkripsinya. Masukkan lagi sandi tersebut.</string>
+</resources>

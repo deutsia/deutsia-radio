@@ -78,7 +78,6 @@
     <string name="button_cancel">Hủy</string>
     <string name="button_import">Nhập</string>
     <string name="button_reset">Đặt lại</string>
-    <string name="button_change">Thay đổi</string>
     <string name="button_clear">Xóa</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
     <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
     <string name="recording_error_nothing_recorded">Không ghi được gì</string>
-    <string name="schedule_encrypted_library_note">Thư viện của bạn được mã hóa bằng mật khẩu của bạn. Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu, vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa mã hóa của thiết bị này.</string>
+    <string name="schedule_encrypted_library_note">Bản ghi âm đã lên lịch chạy mà không cần mật khẩu của bạn, nên đài (kèm thông tin đăng nhập proxy) và thời gian được lưu bên ngoài thư viện đã mã hóa, mã hóa bằng khóa mã hóa của thiết bị.</string>
     <string name="schedule_channel_name">Ghi âm đã lên lịch</string>
     <string name="schedule_channel_description">Hiển thị các bản ghi âm đã lên lịch khi đang chạy</string>
     <string name="schedule_results_channel_name">Kết quả ghi âm đã lên lịch</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">Không thể kết nối đến luồng</string>
     <string name="error_stream_max_retries">Kết nối thất bại sau nhiều lần thử</string>
-    <string name="error_tor_not_connected">Tor chưa được kết nối. Bật Tor để phát luồng này.</string>
-    <string name="error_i2p_not_connected">I2P chưa chạy. Khởi động I2P (ví dụ: InviZible Pro) để phát luồng này.</string>
-    <string name="error_custom_proxy_not_configured">Proxy tùy chỉnh chưa được cấu hình. Cấu hình trong Cài đặt.</string>
+    <string name="error_tor_not_connected">Tor chưa được kết nối</string>
+    <string name="error_i2p_not_connected">I2P chưa chạy. Hãy khởi động ứng dụng I2P rồi thử lại.</string>
+    <string name="error_custom_proxy_not_configured">Chưa định cấu hình proxy</string>
     <string name="error_station_proxy_invalid">Proxy của đài này không có máy chủ hoặc cổng hợp lệ. Hãy chỉnh sửa đài để phát.</string>
     <string name="error_proxy_host_required">Nhập máy chủ proxy</string>
     <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Hỗ trợ Android Auto</string>
-    <string name="settings_android_auto_description">Hiển thị các đài của bạn cho ứng dụng Android Auto của Google để bạn có thể phát chúng từ đầu điều khiển trên xe hơi. Mặc định tắt.</string>
+    <string name="settings_android_auto_description">Phát các đài của bạn trong xe</string>
     <string name="android_auto_warning_title">Bật Android Auto?</string>
-    <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Mọi quy tắc trong “Cách ứng dụng kết nối” ngoài “%1$s” đều tắt Android Auto cho đến khi bạn chọn lại quy tắc đó.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
+    <string name="android_auto_warning_message">• Ứng dụng Android Auto của Google có thể thấy đài, bài hát và ảnh bìa bạn phát.\n\n• Các đài Tor, I2P và proxy vẫn ẩn trừ khi bạn bật chúng.\n\n• Chỉ dùng được khi “Kết nối” được đặt thành “%1$s”.</string>
     <string name="android_auto_warning_enable">Bật Android Auto</string>
     <string name="android_auto_warning_cancel">Hủy</string>
     <string name="auto_node_favorites">Yêu thích</string>
     <string name="auto_node_all_stations">Tất cả các đài</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Ban đầu tắt. Khi bật, các đài Tor, I2P và proxy của bạn cũng xuất hiện trong Android Auto và phát như trước. Khi đó Google thấy tên đài và bài hát.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Chúng vẫn phát qua Tor, I2P hoặc proxy của bạn. Google có thể thấy đài và bài hát.</string>
     <string name="aa_allow_proxy_warning_title">Hiển thị các đài proxy trong Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Âm thanh của các đài này vẫn đi qua Tor, I2P hoặc proxy đã đặt trên điện thoại của bạn.\n\nNhưng ứng dụng Android Auto của Google thấy tên đài, bài hát và hình ảnh. Vì vậy Google có thể biết bạn đang nghe đài nào. Nếu điều đó quan trọng với bạn, đừng dùng Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">Âm thanh vẫn đi qua Tor, I2P hoặc proxy của bạn, nhưng ứng dụng Android Auto của Google có thể thấy đài, bài hát và ảnh bìa.</string>
     <string name="aa_allow_proxy_warning_enable">Hiển thị chúng</string>
     <string name="aa_allow_proxy_warning_cancel">Giữ ẩn</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">Tiếp</string>
     <string name="notification_action_previous">Trước</string>
     <string name="settings_auto_reconnect">Tự động kết nối lại</string>
-    <string name="settings_auto_reconnect_description">Tiếp tục thử kết nối lại luồng bị gián đoạn và tiếp tục khi có lại kết nối</string>
+    <string name="settings_auto_reconnect_description">Kết nối lại khi luồng phát bị ngắt</string>
     <string name="settings_sleep_timer_hours_label">Giờ</string>
     <string name="settings_sleep_timer_minutes_label">Phút</string>
     <string name="settings_sleep_timer_remaining">Còn %1$s</string>

@@ -40,7 +40,7 @@
     <string name="library_open_copy_message">这部手机上还有一份未加密的旧资料库副本。它是在新建资料库或更改中断时保留下来的。加密不会保护它：任何能访问应用文件的人都能读取其中的电台。其中可能有您的资料库里没有的电台。删除副本后将无法恢复。</string>
     <string name="library_open_copy_delete">删除副本</string>
     <string name="library_open_copy_keep">保留副本</string>
-    <string name="encrypt_schedules_note">预定录音必须在没有密码的情况下开始。因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录音时间也会保存在资料库之外，并用本设备的密钥加密。这些录音的结果及其文件名也以同样方式保存。</string>
+    <string name="encrypt_schedules_note">预定录音无需密码即可运行，因此其电台（包括代理登录信息）、时间和结果会单独保存，并用设备密钥加密。</string>
     <string name="proxy_passwords_replace_title">不再使用旧密码？</string>
     <string name="proxy_passwords_replace_message">应用无法读取已保存的代理密码。如果还没有重启手机，请先试试。如果没有帮助，应用必须重新开始保存密码，才能存下您的新密码。旧密码会保留，但应用不再使用它们。之后您需要重新输入所有其他代理的密码，包括单个电台的密码。</string>
     <string name="proxy_passwords_replace">保存新密码</string>

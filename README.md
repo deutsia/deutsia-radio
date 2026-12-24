@@ -71,11 +71,11 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - Automatic stream termination on proxy changes
 
 **Connection** (Settings), one of five rules:
-- **Each station its own way** - Ordinary stations directly, Tor and I2P stations through their network
+- **Automatic** - Ordinary stations directly, Tor and I2P stations through their network
 - **Everything through Tor**
-- **Tor, but I2P stations through I2P**
-- **Everything through your proxy**
-- **Your proxy, but Tor and I2P stations through their own networks**
+- **Tor, but I2P stations use I2P**
+- **Everything through custom proxy**
+- **Custom proxy, except Tor and I2P stations**
 
 **I2P Integration** via HTTP proxy (port 4444):
 - Seamless .i2p domain routing
@@ -157,9 +157,9 @@ No. Clearnet works on its own and gives you access to 50,000+ stations via the R
 By default, the app connects directly from your IP address. To stay anonymous, choose a rule under Settings > Connection, and/or run a VPN in the background. There are several options depending on your setup:
 
 - **Everything through Tor:** Routes all traffic (streams, API calls, cover art) through Tor. Nothing touches the internet directly. If Tor disconnects, all traffic is blocked - there are no clearnet fallbacks. Try it yourself by disconnecting from Invizible Pro midstream while playing a clearnet station - the connection will not continue playing any more than what's left in the buffer.  
-- **Tor, but I2P stations through I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
-- **Everything through your proxy:** Routes all traffic through a proxy you configure (SOCKS5 or HTTP). Useful if you run your own proxy or use a non-Tor proxy provider. 
-- **Your proxy, but Tor and I2P stations through their own networks:** Routes clearnet traffic through your custom proxy, while Tor and I2P stations use their native proxies.
+- **Tor, but I2P stations use I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
+- **Everything through custom proxy:** Routes all traffic through a proxy you configure (SOCKS5 or HTTP). Useful if you run your own proxy or use a non-Tor proxy provider. 
+- **Custom proxy, except Tor and I2P stations:** Routes clearnet traffic through your custom proxy, while Tor and I2P stations use their native proxies.
 
 For maximum privacy:
 1. Choose Tor or your proxy for everything
@@ -182,7 +182,7 @@ There is no Tor mirror for the website. If you need to download over Tor, go to 
 Sometimes, but rarely. The vast majority of clearnet stations do not block Tor.
 
 **How do I import my stations from another app?**
-Go to Settings > Stations and backup. Supported formats are CSV, JSON, M3U, and PLS.
+Go to Settings > Import and export. Supported formats are CSV, JSON, M3U, and PLS.
 
 **Why is cleartext traffic enabled in the manifest?**
 I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Cleartext traffic must be enabled for these domains to work.

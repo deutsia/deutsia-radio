@@ -78,7 +78,6 @@
     <string name="button_cancel">रद्द करें</string>
     <string name="button_import">आयात करें</string>
     <string name="button_reset">रीसेट करें</string>
-    <string name="button_change">बदलें</string>
     <string name="button_clear">साफ़ करें</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
     <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
     <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
-    <string name="schedule_encrypted_library_note">आपकी लाइब्रेरी आपके पासवर्ड से एन्क्रिप्टेड है। शेड्यूल की गई रिकॉर्डिंग को उसके बिना शुरू होना होता है, इसलिए हर शेड्यूल किए गए स्टेशन का नाम, पता और प्रॉक्सी सेटिंग (लॉगिन सहित) और रिकॉर्डिंग के समय लाइब्रेरी के बाहर भी सहेजे जाते हैं, इस डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+    <string name="schedule_encrypted_library_note">शेड्यूल की गई रिकॉर्डिंग आपके पासवर्ड के बिना चलती हैं, इसलिए स्टेशन (उसके प्रॉक्सी लॉगिन सहित) और समय, एन्क्रिप्टेड लाइब्रेरी के बाहर सेव होते हैं, डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
     <string name="schedule_channel_name">शेड्यूल की गई रिकॉर्डिंग</string>
     <string name="schedule_channel_description">चल रही शेड्यूल की गई रिकॉर्डिंग दिखाता है</string>
     <string name="schedule_results_channel_name">शेड्यूल की गई रिकॉर्डिंग के परिणाम</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">स्ट्रीम से कनेक्ट करने में विफल</string>
     <string name="error_stream_max_retries">कई प्रयासों के बाद कनेक्शन विफल</string>
-    <string name="error_tor_not_connected">Tor कनेक्ट नहीं है। इस स्ट्रीम को चलाने के लिए Tor सक्षम करें।</string>
-    <string name="error_i2p_not_connected">I2P नहीं चल रहा है। इस स्ट्रीम को चलाने के लिए I2P शुरू करें (जैसे InviZible Pro)।</string>
-    <string name="error_custom_proxy_not_configured">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है। सेटिंग्स में कॉन्फ़िगर करें।</string>
+    <string name="error_tor_not_connected">Tor कनेक्ट नहीं है</string>
+    <string name="error_i2p_not_connected">I2P नहीं चल रहा है। अपना I2P ऐप शुरू करें और फिर कोशिश करें।</string>
+    <string name="error_custom_proxy_not_configured">प्रॉक्सी कॉन्फ़िगर नहीं है</string>
     <string name="error_station_proxy_invalid">इस स्टेशन के प्रॉक्सी में मान्य होस्ट या पोर्ट नहीं है। चलाने के लिए स्टेशन संपादित करें।</string>
     <string name="error_proxy_host_required">प्रॉक्सी होस्ट दर्ज करें</string>
     <string name="error_proxy_port_invalid">1 से 65535 तक का पोर्ट दर्ज करें</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto समर्थन</string>
-    <string name="settings_android_auto_description">अपने स्टेशन Google के Android Auto ऐप में दिखाएँ ताकि आप उन्हें कार की स्क्रीन से चला सकें। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="settings_android_auto_description">कार में अपने स्टेशन चलाएँ</string>
     <string name="android_auto_warning_title">Android Auto सक्षम करें?</string>
-    <string name="android_auto_warning_message">इसे चालू करने से पहले, यहाँ क्या बदलता है:\n\n• आपके वेब स्टेशन Android Auto में दिखाई देंगे।\n\n• Google की Android Auto प्रक्रिया आपके चलाते समय स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखेगी।\n\n• Tor, I2P और कस्टम-प्रॉक्सी स्टेशन डिफ़ॉल्ट रूप से छिपे रहते हैं। Android Auto सक्षम करने के बाद, आप उन्हें भी दिखाने की अनुमति दे सकते हैं: पहले सेटिंग्स आपको गोपनीयता पर पड़ने वाले असर की चेतावनी देंगी।\n\n• “ऐप कैसे कनेक्ट होता है” में “%1$s” के अलावा कोई भी नियम Android Auto को बंद कर देता है, जब तक आप इसे फिर से न चुनें।\n\n• आप किसी भी समय सेटिंग्स से Android Auto को फिर से बंद कर सकते हैं।</string>
+    <string name="android_auto_warning_message">• Google का Android Auto ऐप आपका चलाया स्टेशन, गाना और आर्टवर्क देख सकता है।\n\n• Tor, I2P और प्रॉक्सी स्टेशन तब तक छिपे रहते हैं जब तक आप उन्हें चालू न करें।\n\n• सिर्फ़ तब उपलब्ध जब “कनेक्शन” “%1$s” पर सेट हो।</string>
     <string name="android_auto_warning_enable">Android Auto सक्षम करें</string>
     <string name="android_auto_warning_cancel">रद्द करें</string>
     <string name="auto_node_favorites">पसंदीदा</string>
     <string name="auto_node_all_stations">सभी स्टेशन</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">शुरू में बंद। चालू होने पर आपके Tor, I2P और प्रॉक्सी स्टेशन भी Android Auto में दिखते हैं और पहले की तरह ही चलते हैं। तब Google स्टेशन का नाम और गाना देखता है।</string>
+    <string name="settings_aa_allow_proxy_stations_description">वे अब भी Tor, I2P या आपके प्रॉक्सी के ज़रिए चलते हैं। Google स्टेशन और गाना देख सकता है।</string>
     <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएँ?</string>
-    <string name="aa_allow_proxy_warning_message">इन स्टेशनों की आवाज़ पहले की तरह Tor, I2P या आपके फ़ोन पर सेट प्रॉक्सी से होकर जाती है।\n\nलेकिन Google का Android Auto ऐप स्टेशन का नाम, गाना और तस्वीर देखता है। इसलिए Google जान सकता है कि आप कौन-सा स्टेशन सुन रहे हैं। अगर यह आपके लिए मायने रखता है, तो Android Auto का इस्तेमाल न करें।</string>
+    <string name="aa_allow_proxy_warning_message">आवाज़ अब भी Tor, I2P या आपके प्रॉक्सी से होकर जाती है, लेकिन Google का Android Auto ऐप स्टेशन, गाना और आर्टवर्क देख सकता है।</string>
     <string name="aa_allow_proxy_warning_enable">दिखाएँ</string>
     <string name="aa_allow_proxy_warning_cancel">छिपा रखें</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">अगला</string>
     <string name="notification_action_previous">पिछला</string>
     <string name="settings_auto_reconnect">अपने आप फिर कनेक्ट करें</string>
-    <string name="settings_auto_reconnect_description">स्ट्रीम टूटने पर कोशिश जारी रखें और कनेक्शन लौटने पर फिर चलाएँ</string>
+    <string name="settings_auto_reconnect_description">स्ट्रीम टूटने पर फिर से कनेक्ट करें</string>
     <string name="settings_sleep_timer_hours_label">घंटे</string>
     <string name="settings_sleep_timer_minutes_label">मिनट</string>
     <string name="settings_sleep_timer_remaining">%1$s शेष</string>

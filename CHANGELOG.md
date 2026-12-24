@@ -10,7 +10,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Player**: tap the bar at the bottom. Pull that bar down to stop and close it. The X and the heart are gone from it
 - **Sleep timer, volume, mute and equalizer**: in the player, under Sleep and Sound. The minutes of the timer move in steps of five, it starts at 45 minutes if you never chose a time, and touching a running timer opens it instead of ending it
 - **Tor and proxy**: in Settings, Connection. Tor stations now play only through Tor
-- **Custom queue** is now "Your order", under Show and sort in the library
+- **Custom queue** is now "Custom order", under Filter and sort in the library
 - **Browse**: tap + to save. Tap the check to like or delete
 - **Settings** are sorted into pages. The "Disable" switches turned around: on now means allowed. Your choices were kept
 - **"Enable Custom Proxy"** did nothing on its own. To use your proxy for everything, choose it under Settings, Connection
@@ -31,10 +31,10 @@ All notable changes to deutsia radio will be documented in this file.
 - **Mini player**: It shows the song, the route, the recording time and the sleep timer, and stops the radio instead of pausing it. Pull it down to stop and close it
 - **Tablets and phones on their side**: The three places stand at the side there. A tablet with enough room keeps the player open beside the list, and a wide list has columns for genre and country. The mini player now grows into the player, and the back gesture lets you look behind it first
 - **Library format**: The library gets room for scheduled recordings. All stations are kept, with and without encryption
-- **Settings in pages**: Settings opens with how the app connects and with tiles that show what is set now. Playback, Recordings, Appearance, Stations and backup, and About are pages of their own. Every setting is still there
+- **Settings in pages**: Settings is a plain list that shows what is set now. Android Auto has its own place on it. Every setting is still there
 - **Privacy and lock**: Its page has the new look. Setting and changing the password and turning encryption on and off are pages of their own. A mistake stands beside its field, and what you typed stays, also when you turn the phone. Before you encrypt, the page says that there is no reset, what stays outside, and offers to export first. The app says what it does while it converts your stations. "Require at launch" and "App lock" are one switch now: if one of them was off, the app did not ask, and it still does not
 - **Cream**: The color scheme Greyscale is called Cream in all languages and is what a new installation starts with. If you already have the app, your colors stay as they are, and Greyscale stays without the color of the station. New are a pure black dark mode and a switch for the color that the radio takes from the station
-- **Usual sleep timer**: The time you set in Settings is only where the timer starts. It is no longer set back when a timer ends or is changed for one evening
+- **Default sleep timer**: The time you set in Settings is only where the timer starts. It is no longer set back when a timer ends or is changed for one evening
 - **Export**: The app says before you save that the file is not encrypted and what is not in it
 - **Licences**: About shows the licences of the app, its fonts and its libraries
 - **Lock**: The lock of the app looks like its radio. The dial unlocks it too, the password can be shown, and a wrong one stays in the field so that you can correct it
@@ -52,6 +52,7 @@ All notable changes to deutsia radio will be documented in this file.
 - **Password questions in Settings are private**: No screenshot or picture in the list of recent apps shows them, and the fields are empty when you come back to the app
 
 ### Added
+- **Indonesian**: The app now speaks 18 languages
 - **Your recordings**: Settings > Recordings lists what you recorded. Play it in the music app of your phone, share it or delete it. The message after a scheduled recording leads there
 - **Remember played stations**: Settings > Privacy and lock can turn this off. It deletes what you played from Browse, when you last played each station, and the lists of the directories that the app kept, and nothing new is written. It is on at first, as before. The player still keeps the last station
 - **Names off the lock screen**: Settings > Privacy and lock can hide stations and songs while the phone is locked, also from displays in cars and on headsets. With an encrypted library this is always on. The notification then shows the radio instead of the logo

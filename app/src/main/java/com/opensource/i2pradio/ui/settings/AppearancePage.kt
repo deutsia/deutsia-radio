@@ -85,7 +85,7 @@ internal val Scheme.title
 /** Each is named in itself. */
 internal val LANGUAGES = mapOf(
     "ar" to R.string.language_arabic, "de" to R.string.language_german, "en" to R.string.language_english, "es" to R.string.language_spanish,
-    "fa" to R.string.language_farsi, "fr" to R.string.language_french, "hi" to R.string.language_hindi, "it" to R.string.language_italian,
+    "fa" to R.string.language_farsi, "fr" to R.string.language_french, "hi" to R.string.language_hindi, "id" to R.string.language_indonesian, "it" to R.string.language_italian,
     "ja" to R.string.language_japanese, "ko" to R.string.language_korean, "my" to R.string.language_burmese, "pt" to R.string.language_portuguese,
     "ru" to R.string.language_russian, "tr" to R.string.language_turkish, "uk" to R.string.language_ukrainian, "vi" to R.string.language_vietnamese,
     "zh" to R.string.language_chinese

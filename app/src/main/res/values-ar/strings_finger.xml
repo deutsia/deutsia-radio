@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">بدلًا من كلمة المرور. قد يجبرك أحد على استخدامها</string>
-    <string name="fin_text">عندها تفتح بصمة الإصبع أو الوجه محطاتك المشفّرة على هذا الهاتف. وتبقى كلمة مرورك صالحة دائمًا.</string>
-    <string name="fin_everyone">يستطيع عندها كل من يعرف هذا الهاتف بصمته أو وجهه أن يفتحها. إذا أُضيفت بصمة أو وجه آخر لاحقًا، يتوقف هذا من تلقاء نفسه ويطلب التطبيق كلمة مرورك.</string>
-    <string name="fin_force_lead">قد يجبرك أحد.</string>
-    <string name="fin_force">يمكن وضع إصبعك على المستشعر رغمًا عنك أو وأنت نائم. أما كلمة المرور فتبقى في ذهنك.</string>
+    <string name="fin_detail">فتح القفل بالمقاييس الحيوية بدلًا من كلمة المرور</string>
+    <string name="fin_text">افتح قفل المكتبة المشفّرة بالمقاييس الحيوية على هذا الجهاز. تبقى كلمة مرورك صالحة.</string>
+    <string name="fin_everyone">يمكن لأي بصمة إصبع أو وجه مسجّل على هذا الجهاز فتح قفلها. تسجيل بصمة أو وجه جديد يوقف هذا الخيار.</string>
+    <string name="fin_force_lead">أقل أمانًا من كلمة المرور.</string>
+    <string name="fin_force">يمكن استخدام المقاييس الحيوية بدون موافقتك.</string>
     <string name="fin_button">تفعيل</string>
-    <string name="fin_confirm">أكّد ببصمة إصبعك أو وجهك</string>
-    <string name="fin_on">بصمة الإصبع أو الوجه تفتح التطبيق الآن</string>
-    <string name="fin_not_on">تعذّر التفعيل. تعمل كلمة مرورك كما كانت.</string>
-    <string name="fin_too_many">محاولات كثيرة جدًا. اقفل هذا الهاتف، ثم افتحه دون إصبعك أو وجهك، وحاول مرة أخرى.</string>
-    <string name="fin_not_off">تعذّر الإيقاف. حاول مرة أخرى.</string>
-    <string name="fin_changed">تغيّرت البصمات أو الوجوه على هذا الهاتف، لذلك لم تعد تفتح محطاتك. أدخل كلمة مرورك.</string>
-    <string name="fin_password_first">جرى تحديث التطبيق. أدخل كلمة مرورك مرة واحدة، وبعدها تفتح بصمة الإصبع أو الوجه محطاتك.</string>
-    <string name="fin_failed">لم ينجح ذلك. أدخل كلمة مرورك.</string>
+    <string name="fin_confirm">التأكيد بالمقاييس الحيوية</string>
+    <string name="fin_on">فتح القفل بالمقاييس الحيوية مفعّل</string>
+    <string name="fin_not_on">تعذر تفعيل فتح القفل بالمقاييس الحيوية. ما زالت كلمة مرورك تعمل.</string>
+    <string name="fin_too_many">محاولات كثيرة جدًا. افتح قفل جهازك برقم التعريف الشخصي أو كلمة المرور، ثم أعد المحاولة.</string>
+    <string name="fin_not_off">تعذر إيقاف فتح القفل بالمقاييس الحيوية. أعد المحاولة.</string>
+    <string name="fin_changed">تغيّرت المقاييس الحيوية على هذا الجهاز. أدخل كلمة مرورك.</string>
+    <string name="fin_password_first">تم تحديث التطبيق. أدخل كلمة مرورك مرة واحدة لاستخدام المقاييس الحيوية مجددًا.</string>
+    <string name="fin_failed">تعذر فتح القفل بالمقاييس الحيوية. أدخل كلمة مرورك.</string>
     <string name="fin_locked_out">محاولات كثيرة جدًا. أدخل كلمة مرورك.</string>
-    <string name="fin_change_ends">توقف كلمة المرور الجديدة أيضًا الفتح ببصمة الإصبع أو الوجه. يمكنك تفعيله مجددًا بعد ذلك.</string>
-    <string name="fin_offer_title">بصمة الإصبع أو الوجه متوقفة</string>
-    <string name="fin_offer">لمحطاتك مفتاح جديد لا تفتحه بصمة الإصبع أو الوجه. هل تريد تفعيل ذلك مجددًا؟</string>
+    <string name="fin_change_ends">تغيير كلمة المرور يوقف فتح القفل بالمقاييس الحيوية. يمكنك تفعيله مجددًا بعد ذلك.</string>
+    <string name="fin_offer_title">فتح القفل بالمقاييس الحيوية متوقف</string>
+    <string name="fin_offer">لمكتبتك مفتاح جديد. هل تريد تفعيل فتح القفل بالمقاييس الحيوية مجددًا؟</string>
 </resources>

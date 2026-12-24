@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Buka kunci dengan biometrik, bukan sandi</string>
+    <string name="fin_text">Buka kunci koleksi terenkripsi dengan biometrik di perangkat ini. Sandi Anda tetap berfungsi.</string>
+    <string name="fin_everyone">Semua sidik jari atau wajah yang terdaftar di perangkat ini dapat membuka kuncinya. Mendaftarkan yang baru akan menonaktifkan fitur ini.</string>
+    <string name="fin_force_lead">Kurang aman dibandingkan sandi.</string>
+    <string name="fin_force">Biometrik dapat digunakan tanpa persetujuan Anda.</string>
+    <string name="fin_button">Aktifkan</string>
+    <string name="fin_confirm">Konfirmasi dengan biometrik</string>
+    <string name="fin_on">Buka kunci dengan biometrik aktif</string>
+    <string name="fin_not_on">Tidak dapat mengaktifkan buka kunci dengan biometrik. Sandi Anda tetap berfungsi.</string>
+    <string name="fin_too_many">Terlalu banyak percobaan. Buka kunci perangkat dengan PIN atau sandinya, lalu coba lagi.</string>
+    <string name="fin_not_off">Tidak dapat menonaktifkan buka kunci dengan biometrik. Coba lagi.</string>
+    <string name="fin_changed">Biometrik di perangkat ini telah berubah. Masukkan sandi Anda.</string>
+    <string name="fin_password_first">Aplikasi telah diupdate. Masukkan sandi Anda sekali untuk memakai biometrik lagi.</string>
+    <string name="fin_failed">Buka kunci dengan biometrik gagal. Masukkan sandi Anda.</string>
+    <string name="fin_locked_out">Terlalu banyak percobaan. Masukkan sandi Anda.</string>
+    <string name="fin_change_ends">Mengubah sandi akan menonaktifkan buka kunci dengan biometrik. Anda dapat mengaktifkannya lagi setelah itu.</string>
+    <string name="fin_offer_title">Buka kunci dengan biometrik nonaktif</string>
+    <string name="fin_offer">Koleksi Anda memiliki kunci enkripsi baru. Aktifkan lagi buka kunci dengan biometrik?</string>
+</resources>

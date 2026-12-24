@@ -78,7 +78,6 @@
     <string name="button_cancel">取消</string>
     <string name="button_import">导入</string>
     <string name="button_reset">重置</string>
-    <string name="button_change">更改</string>
     <string name="button_clear">清除</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">录音被阻止：所需的代理（Tor/自定义）不可用</string>
     <string name="recording_error_already_running">已有录音正在进行</string>
     <string name="recording_error_nothing_recorded">没有录到任何内容</string>
-    <string name="schedule_encrypted_library_note">您的资料库已用您的密码加密。预定录音必须在没有密码的情况下开始，因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录音时间也会保存在资料库之外，并用本设备的密钥加密。</string>
+    <string name="schedule_encrypted_library_note">预定录音无需密码即可运行，因此电台（包括其代理登录信息）和时间保存在加密资料库之外，并用设备密钥加密。</string>
     <string name="schedule_channel_name">预定录音</string>
     <string name="schedule_channel_description">在预定录音进行时显示</string>
     <string name="schedule_results_channel_name">预定录音的结果</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">连接流失败</string>
     <string name="error_stream_max_retries">多次尝试后连接失败</string>
-    <string name="error_tor_not_connected">Tor 未连接。启用 Tor 以播放此流。</string>
-    <string name="error_i2p_not_connected">I2P 未运行。启动 I2P（如 InviZible Pro）以播放此流。</string>
-    <string name="error_custom_proxy_not_configured">自定义代理未配置。请在设置中配置。</string>
+    <string name="error_tor_not_connected">Tor 未连接</string>
+    <string name="error_i2p_not_connected">I2P 未运行。请启动 I2P 应用，然后重试。</string>
+    <string name="error_custom_proxy_not_configured">未配置代理</string>
     <string name="error_station_proxy_invalid">此电台的代理没有有效的主机或端口。请编辑电台后再播放。</string>
     <string name="error_proxy_host_required">请输入代理主机</string>
     <string name="error_proxy_port_invalid">请输入 1 到 65535 之间的端口</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto 支持</string>
-    <string name="settings_android_auto_description">将您的电台公开给 Google 的 Android Auto 应用，以便您可以在汽车主机上播放。默认关闭。</string>
+    <string name="settings_android_auto_description">在车里播放您的电台</string>
     <string name="android_auto_warning_title">启用 Android Auto？</string>
-    <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 在“应用的连接方式”中选择“%1$s”以外的任何规则，都会关闭 Android Auto，直到您重新选择该规则。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
+    <string name="android_auto_warning_message">• Google 的 Android Auto 应用能看到您播放的电台、歌曲和封面。\n\n• Tor、I2P 和代理电台保持隐藏，除非您将其开启。\n\n• 仅在“连接”设为“%1$s”时可用。</string>
     <string name="android_auto_warning_enable">启用 Android Auto</string>
     <string name="android_auto_warning_cancel">取消</string>
     <string name="auto_node_favorites">收藏</string>
     <string name="auto_node_all_stations">所有电台</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">初始为关闭。开启后，您的 Tor、I2P 和代理电台也会出现在 Android Auto 中，并照原来的方式播放。这时 Google 会看到电台名称和歌曲。</string>
+    <string name="settings_aa_allow_proxy_stations_description">它们仍通过 Tor、I2P 或您的代理播放。Google 能看到电台和歌曲。</string>
     <string name="aa_allow_proxy_warning_title">在 Android Auto 中显示代理电台？</string>
-    <string name="aa_allow_proxy_warning_message">这些电台的声音仍然通过 Tor、I2P 或您手机上设置的代理传输。\n\n但是 Google 的 Android Auto 应用会看到电台名称、歌曲和图片。因此 Google 可以知道您在听哪个电台。如果您在意这一点，请不要使用 Android Auto。</string>
+    <string name="aa_allow_proxy_warning_message">音频仍通过 Tor、I2P 或您的代理传输，但 Google 的 Android Auto 应用能看到电台、歌曲和封面。</string>
     <string name="aa_allow_proxy_warning_enable">显示它们</string>
     <string name="aa_allow_proxy_warning_cancel">保持隐藏</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">下一个</string>
     <string name="notification_action_previous">上一个</string>
     <string name="settings_auto_reconnect">自动重新连接</string>
-    <string name="settings_auto_reconnect_description">持续尝试重连中断的音频流，并在连接恢复时继续播放</string>
+    <string name="settings_auto_reconnect_description">音频流中断时重新连接</string>
     <string name="settings_sleep_timer_hours_label">小时</string>
     <string name="settings_sleep_timer_minutes_label">分钟</string>
     <string name="settings_sleep_timer_remaining">剩余 %1$s</string>

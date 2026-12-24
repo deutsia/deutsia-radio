@@ -41,7 +41,7 @@
     <string name="library_open_copy_message">Bu telefonda kitaplığınızın şifrelenmemiş eski bir kopyası hâlâ duruyor. Yeni bir kitaplık başlatıldığında ya da bir değişiklik yarıda kaldığında saklandı. Şifreleme onu korumaz: uygulamanın dosyalarına ulaşan herkes içindeki istasyonları okuyabilir. İçinde kitaplığınızda olmayan istasyonlar bulunabilir. Kopyayı silerseniz geri getirilemez.</string>
     <string name="library_open_copy_delete">Kopyayı sil</string>
     <string name="library_open_copy_keep">Kopyayı sakla</string>
-    <string name="encrypt_schedules_note">Zamanlanmış kayıtların şifreniz olmadan başlaması gerekir. Bu nedenle zamanlanmış her istasyonun adı, adresi ve proxy ayarları (giriş bilgileriyle birlikte) ile kayıt saatleri, bu cihazın bir anahtarıyla şifrelenerek kitaplığın dışında da saklanır. Aynısı, dosya adlarıyla birlikte bu kayıtların sonuçları için de geçerlidir.</string>
+    <string name="encrypt_schedules_note">Zamanlanmış kayıtlar şifreniz olmadan çalışır. Bu yüzden istasyonları (proxy giriş bilgileri dahil), saatleri ve sonuçları, bir cihaz anahtarıyla şifrelenerek ayrı saklanır.</string>
     <string name="proxy_passwords_replace_title">Eski şifreler geride bırakılsın mı?</string>
     <string name="proxy_passwords_replace_message">Uygulama kayıtlı proxy şifrelerini okuyamıyor. Telefonu henüz yeniden başlatmadıysanız önce onu deneyin. İşe yaramazsa yeni şifreniz yalnızca uygulama baştan başlarsa kaydedilebilir. Eski şifreler saklanır, ancak uygulama onları artık kullanmaz. Tek tek istasyonlarınki de dahil, diğer tüm proxy şifrelerini yeniden girmeniz gerekir.</string>
     <string name="proxy_passwords_replace">Yeni şifreyi kaydet</string>

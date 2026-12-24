@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">deutsia radio မှ ကြိုဆိုပါသည်</string>
+    <string name="intro_welcome_text">ကမ္ဘာတစ်ဝန်းမှ အင်တာနက်ရေဒီယို၊ Tor နှင့် I2P ကိုလည်း စိတ်ကြိုက် သုံးနိုင်သည်။ ကြော်ငြာမရှိ၊ ခြေရာခံမှုမရှိ၊ အကောင့်မလို။</string>
+    <string name="intro_start">အလုပ်လုပ်ပုံ</string>
+    <string name="intro_browse">အမည်၊ အမျိုးအစား သို့မဟုတ် နိုင်ငံဖြင့် ရှာပါ။ ဌာနကို သိမ်းရန် + ကို နှိပ်ပါ။</string>
+    <string name="intro_library">သင်သိမ်းထားသော ဌာနများ။ ဖွင့်ရန် တစ်ခုကို နှိပ်ပါ။</string>
+    <string name="intro_player">ပလေယာ</string>
+    <string name="intro_player_detail">အသံသွင်းရန်၊ အိပ်ချိန်တိုင်မာ သတ်မှတ်ရန် သို့မဟုတ် အသံပြောင်းရန် အောက်ခြေရှိ ဘားကို နှိပ်ပါ။</string>
+    <string name="intro_extras">စိတ်ကြိုက် စနစ်ထည့်သွင်းမှု</string>
+    <string name="intro_extras_text">ဤအရာကို ကျော်နိုင်သည်။ အားလုံးသည် ဆက်တင်များတွင် ရှိသည်။</string>
+    <string name="intro_hidden">.onion နှင့် .i2p ဌာနများအတွက်သာ သို့မဟုတ် အားလုံးကို Tor မှတစ်ဆင့် ပို့ရန်</string>
+    <string name="intro_look">အမှောင်မုဒ်၊ Material You နှင့် ဘာသာစကား</string>
+    <string name="intro_skip">ကျော်ရန်</string>
+    <string name="intro_done">စတင်ရန်</string>
+    <string name="intro_again">မိတ်ဆက်ကို ပြရန်</string>
+    <string name="set_connection_detail">%1$s။ Tor၊ I2P နှင့် ပရောက်စီ</string>
+</resources>

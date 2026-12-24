@@ -4,12 +4,12 @@
     <string name="media_hidden_playing">Radio läuft</string>
     <string name="media_hidden">Entsperren, um den Sender zu sehen</string>
     <string name="set_hide_names">Sendernamen auf dem Sperrbildschirm ausblenden</string>
-    <string name="set_hide_names_detail">Titel werden auch ausgeblendet. Solange das Telefon gesperrt ist, zeigen auch Anzeigen im Auto und an Kopfhörern sie nicht. Android Auto zeigt sie weiterhin. Immer an, solange die Bibliothek verschlüsselt ist.</string>
+    <string name="set_hide_names_detail">Blendet auch Titel aus, und bei gesperrtem Gerät Namen auf Anzeigen im Auto und an Kopfhörern. Android Auto ist nicht betroffen. Mit Verschlüsselung immer an.</string>
     <string name="lock_title">Gesperrt</string>
-    <string name="lock_encrypted">Deine Senderliste ist verschlüsselt.</string>
-    <string name="lock_wrong">Dieses Passwort stimmt nicht. Versuche es noch einmal.</string>
+    <string name="lock_encrypted">Deine Bibliothek ist verschlüsselt.</string>
+    <string name="lock_wrong">Falsches Passwort</string>
     <string name="lock_show">Zeigen</string>
     <string name="lock_hide">Verbergen</string>
-    <string name="lock_fingerprint">Fingerabdruck</string>
-    <string name="lock_checking">Deine Sender werden entsperrt</string>
+    <string name="lock_fingerprint">Biometrie</string>
+    <string name="lock_checking">Wird entsperrt</string>
 </resources>

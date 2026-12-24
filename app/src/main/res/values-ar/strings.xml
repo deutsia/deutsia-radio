@@ -78,7 +78,6 @@
     <string name="button_cancel">إلغاء</string>
     <string name="button_import">استيراد</string>
     <string name="button_reset">إعادة تعيين</string>
-    <string name="button_change">تغيير</string>
     <string name="button_clear">مسح</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">تم حظر التسجيل: الوكيل المطلوب (Tor/مخصص) غير متاح</string>
     <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
     <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
-    <string name="schedule_encrypted_library_note">مكتبتك مشفرة بكلمة مرورك. يجب أن تبدأ التسجيلات المجدولة بدونها، لذلك يُحفظ اسم كل محطة مجدولة وعنوانها وإعدادات الوكيل الخاصة بها (مع بيانات الدخول) وأوقات التسجيل خارج المكتبة أيضًا، مشفرة بمفتاح من هذا الجهاز.</string>
+    <string name="schedule_encrypted_library_note">تعمل التسجيلات المجدولة بدون كلمة مرورك، لذلك تُحفظ المحطة (مع بيانات الدخول إلى الوكيل) والأوقات خارج المكتبة المشفّرة، مشفّرة بمفتاح من الجهاز.</string>
     <string name="schedule_channel_name">التسجيلات المجدولة</string>
     <string name="schedule_channel_description">يعرض التسجيلات المجدولة أثناء تشغيلها</string>
     <string name="schedule_results_channel_name">نتائج التسجيلات المجدولة</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">فشل الاتصال بالبث</string>
     <string name="error_stream_max_retries">فشل الاتصال بعد عدة محاولات</string>
-    <string name="error_tor_not_connected">Tor غير متصل. قم بتفعيل Tor لتشغيل هذا البث.</string>
-    <string name="error_i2p_not_connected">I2P لا يعمل. قم بتشغيل I2P (مثل InviZible Pro) لتشغيل هذا البث.</string>
-    <string name="error_custom_proxy_not_configured">الوكيل المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
+    <string name="error_tor_not_connected">‏Tor غير متصل</string>
+    <string name="error_i2p_not_connected">‏I2P لا يعمل. شغّل تطبيق I2P ثم أعد المحاولة.</string>
+    <string name="error_custom_proxy_not_configured">لم يتم إعداد الوكيل</string>
     <string name="error_station_proxy_invalid">لا يحتوي وكيل هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
     <string name="error_proxy_host_required">أدخل مضيف الوكيل</string>
     <string name="error_proxy_port_invalid">أدخل منفذًا من 1 إلى 65535</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">دعم Android Auto</string>
-    <string name="settings_android_auto_description">اعرض محطاتك في تطبيق Android Auto من Google حتى تتمكن من تشغيلها من شاشة السيارة. متوقف افتراضيًا.</string>
+    <string name="settings_android_auto_description">شغّل محطاتك في السيارة</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
-    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• سيرى Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستنبهك الإعدادات قبل ذلك إلى أثر هذا على خصوصيتك.\n\n• أي قاعدة ضمن «كيف يتصل التطبيق» غير «%1$s» توقف Android Auto حتى تختار هذه القاعدة مجددًا.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
+    <string name="android_auto_warning_message">• يمكن لتطبيق Android Auto من Google رؤية المحطة والأغنية والصورة قيد التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل مخفية ما لم تفعّلها.\n\n• متاح فقط عندما يكون «الاتصال» مضبوطًا على «%1$s».</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>
     <string name="android_auto_warning_cancel">إلغاء</string>
     <string name="auto_node_favorites">المفضلة</string>
     <string name="auto_node_all_stations">جميع المحطات</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">متوقف في البداية. عند تشغيله تظهر محطات Tor وI2P والوكيل أيضًا في Android Auto وتعمل بالطريقة نفسها كما كانت. وعندها ترى Google اسم المحطة والأغنية.</string>
+    <string name="settings_aa_allow_proxy_stations_description">ما زالت تعمل عبر Tor أو I2P أو الوكيل. يمكن لـ Google رؤية المحطة والأغنية.</string>
     <string name="aa_allow_proxy_warning_title">إظهار محطات الوكيل في Android Auto؟</string>
-    <string name="aa_allow_proxy_warning_message">يظل صوت هذه المحطات يمر عبر Tor أو I2P أو الوكيل المضبوط على هاتفك.\n\nلكن تطبيق Android Auto من Google يرى اسم المحطة والأغنية والصورة. لذلك يمكن لـ Google أن تعرف أي محطة تستمع إليها. إذا كان ذلك يهمك، فلا تستخدم Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">يظل الصوت يمر عبر Tor أو I2P أو الوكيل، لكن تطبيق Android Auto من Google يمكنه رؤية المحطة والأغنية والصورة.</string>
     <string name="aa_allow_proxy_warning_enable">إظهارها</string>
     <string name="aa_allow_proxy_warning_cancel">إبقاؤها مخفية</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">التالي</string>
     <string name="notification_action_previous">السابق</string>
     <string name="settings_auto_reconnect">إعادة الاتصال تلقائياً</string>
-    <string name="settings_auto_reconnect_description">متابعة محاولة إعادة الاتصال بالبث المنقطع والاستئناف عند عودة الاتصال</string>
+    <string name="settings_auto_reconnect_description">إعادة الاتصال عند انقطاع البث</string>
     <string name="settings_sleep_timer_hours_label">ساعات</string>
     <string name="settings_sleep_timer_minutes_label">دقائق</string>
     <string name="settings_sleep_timer_remaining">متبقٍ %1$s</string>

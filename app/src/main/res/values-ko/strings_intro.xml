@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">deutsia radio에 오신 것을 환영합니다</string>
+    <string name="intro_welcome_text">전 세계의 인터넷 라디오. 원하면 Tor와 I2P도 사용할 수 있습니다. 광고, 추적기, 계정이 없습니다.</string>
+    <string name="intro_start">사용 방법</string>
+    <string name="intro_browse">이름, 장르 또는 국가로 검색하세요. +를 탭하면 방송국이 저장됩니다.</string>
+    <string name="intro_library">저장한 방송국입니다. 탭하면 재생됩니다.</string>
+    <string name="intro_player">플레이어</string>
+    <string name="intro_player_detail">아래쪽 막대를 탭하여 녹음하거나 취침 타이머를 설정하거나 소리를 조절하세요.</string>
+    <string name="intro_extras">선택 설정</string>
+    <string name="intro_extras_text">건너뛰어도 됩니다. 모두 설정에 있습니다.</string>
+    <string name="intro_hidden">.onion 및 .i2p 방송국을 듣거나 모든 연결을 Tor로 보낼 때만 필요</string>
+    <string name="intro_look">다크 모드, Material You, 언어</string>
+    <string name="intro_skip">건너뛰기</string>
+    <string name="intro_done">시작하기</string>
+    <string name="intro_again">소개 보기</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P 및 프록시</string>
+</resources>

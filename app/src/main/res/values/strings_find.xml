@@ -78,6 +78,6 @@
     <!-- The name of a station -->
     <string name="find_ask">Play %1$s?</string>
     <!-- What the route line will say, such as route_direct -->
-    <string name="find_ask_detail">No match is as private as the current station. This one uses: %1$s.</string>
+    <string name="find_ask_detail">No match is as private as the current station. The new one uses: %1$s.</string>
     <string name="find_ask_play">Play</string>
 </resources>

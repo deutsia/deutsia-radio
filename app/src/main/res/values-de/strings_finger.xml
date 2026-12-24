@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">Statt des Passworts. Jemand könnte dich dazu zwingen</string>
-    <string name="fin_text">Dann öffnet ein Fingerabdruck oder Gesicht deine verschlüsselten Sender auf diesem Telefon. Dein Passwort funktioniert immer auch.</string>
-    <string name="fin_everyone">Alle, deren Fingerabdruck oder Gesicht dieses Telefon kennt, können sie dann öffnen. Kommt später ein weiterer Finger oder ein weiteres Gesicht dazu, schaltet sich das von selbst aus, und die App fragt nach deinem Passwort.</string>
-    <string name="fin_force_lead">Jemand könnte dich zwingen.</string>
-    <string name="fin_force">Ein Finger lässt sich gegen deinen Willen auf den Sensor halten, oder während du schläfst. Ein Passwort bleibt in deinem Kopf.</string>
+    <string name="fin_detail">Mit Biometrie statt mit dem Passwort entsperren</string>
+    <string name="fin_text">Entsperre die verschlüsselte Bibliothek auf diesem Gerät mit Biometrie. Dein Passwort funktioniert weiterhin.</string>
+    <string name="fin_everyone">Jeder Fingerabdruck und jedes Gesicht, das auf diesem Gerät registriert ist, kann sie entsperren. Wird etwas Neues registriert, schaltet sich diese Option aus.</string>
+    <string name="fin_force_lead">Weniger sicher als ein Passwort.</string>
+    <string name="fin_force">Biometrie kann ohne deine Zustimmung verwendet werden.</string>
     <string name="fin_button">Einschalten</string>
-    <string name="fin_confirm">Bestätige mit Fingerabdruck oder Gesicht</string>
-    <string name="fin_on">Fingerabdruck oder Gesicht öffnet jetzt die App</string>
-    <string name="fin_not_on">Das ließ sich nicht einschalten. Dein Passwort funktioniert wie bisher.</string>
-    <string name="fin_too_many">Zu viele Versuche. Sperre das Telefon, entsperre es ohne Finger oder Gesicht und versuche es noch einmal.</string>
-    <string name="fin_not_off">Das ließ sich nicht ausschalten. Versuche es noch einmal.</string>
-    <string name="fin_changed">Die Fingerabdrücke oder Gesichter auf diesem Telefon haben sich geändert. Deshalb öffnen sie deine Sender nicht mehr. Gib dein Passwort ein.</string>
-    <string name="fin_password_first">Die App wurde aktualisiert. Gib einmal dein Passwort ein, danach öffnet ein Fingerabdruck oder Gesicht deine Sender.</string>
-    <string name="fin_failed">Das hat nicht geklappt. Gib dein Passwort ein.</string>
+    <string name="fin_confirm">Mit Biometrie bestätigen</string>
+    <string name="fin_on">Biometrisches Entsperren ist an</string>
+    <string name="fin_not_on">Biometrisches Entsperren konnte nicht eingeschaltet werden. Dein Passwort funktioniert weiterhin.</string>
+    <string name="fin_too_many">Zu viele Versuche. Entsperre dein Gerät mit PIN oder Passwort und versuche es dann noch einmal.</string>
+    <string name="fin_not_off">Biometrisches Entsperren konnte nicht ausgeschaltet werden. Versuche es noch einmal.</string>
+    <string name="fin_changed">Die Biometrie auf diesem Gerät hat sich geändert. Gib dein Passwort ein.</string>
+    <string name="fin_password_first">Die App wurde aktualisiert. Gib einmal dein Passwort ein, um Biometrie wieder zu nutzen.</string>
+    <string name="fin_failed">Biometrisches Entsperren fehlgeschlagen. Gib dein Passwort ein.</string>
     <string name="fin_locked_out">Zu viele Versuche. Gib dein Passwort ein.</string>
-    <string name="fin_change_ends">Das neue Passwort schaltet auch das Entsperren mit Fingerabdruck oder Gesicht aus. Du kannst es danach wieder einschalten.</string>
-    <string name="fin_offer_title">Fingerabdruck oder Gesicht ist aus</string>
-    <string name="fin_offer">Deine Sender haben einen neuen Schlüssel, und Fingerabdruck oder Gesicht öffnet ihn nicht. Möchtest du das wieder einschalten?</string>
+    <string name="fin_change_ends">Eine Passwortänderung schaltet biometrisches Entsperren aus. Du kannst es danach wieder einschalten.</string>
+    <string name="fin_offer_title">Biometrisches Entsperren ist aus</string>
+    <string name="fin_offer">Deine Bibliothek hat einen neuen Schlüssel. Biometrisches Entsperren wieder einschalten?</string>
 </resources>

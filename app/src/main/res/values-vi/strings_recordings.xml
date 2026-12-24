@@ -2,12 +2,12 @@
 <!-- The list of what was recorded. -->
 <resources>
     <string name="rec_title">Bản ghi của bạn</string>
-    <string name="rec_none">Những gì bạn ghi sẽ xuất hiện ở đây.</string>
+    <string name="rec_none">Các bản ghi âm của bạn sẽ xuất hiện ở đây.</string>
     <string name="rec_all">Hiện tất cả (%1$s)</string>
     <string name="rec_more">Thêm cho %1$s</string>
     <string name="rec_share">Chia sẻ</string>
     <string name="rec_delete">Xóa bản ghi</string>
-    <string name="rec_delete_detail">Khi xóa, tệp sẽ bị gỡ khỏi điện thoại. Không thể hoàn tác.</string>
+    <string name="rec_delete_detail">Thao tác này sẽ xóa tệp khỏi thiết bị của bạn.</string>
     <string name="rec_not_deleted">Không xóa được bản ghi</string>
     <string name="rec_no_app">Không có ứng dụng nào trên điện thoại này phát được bản ghi này</string>
 </resources>

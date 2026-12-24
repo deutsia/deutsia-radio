@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Добро пожаловать в deutsia radio</string>
+    <string name="intro_welcome_text">Интернет-радио со всего мира с дополнительной поддержкой Tor и I2P. Без рекламы, без трекеров, без учётной записи.</string>
+    <string name="intro_start">Как это работает</string>
+    <string name="intro_browse">Ищите по названию, жанру или стране. Нажмите +, чтобы сохранить станцию.</string>
+    <string name="intro_library">Ваши сохранённые станции. Нажмите на станцию, чтобы включить её.</string>
+    <string name="intro_player">Плеер</string>
+    <string name="intro_player_detail">Нажмите на панель внизу, чтобы начать запись, поставить таймер сна или настроить звук.</string>
+    <string name="intro_extras">Дополнительная настройка</string>
+    <string name="intro_extras_text">Это можно пропустить. Всё есть в настройках.</string>
+    <string name="intro_hidden">Только для станций .onion и .i2p или чтобы направить всё через Tor</string>
+    <string name="intro_look">Тёмный режим, Material You и язык</string>
+    <string name="intro_skip">Пропустить</string>
+    <string name="intro_done">Начать</string>
+    <string name="intro_again">Показать введение</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P и прокси</string>
+</resources>

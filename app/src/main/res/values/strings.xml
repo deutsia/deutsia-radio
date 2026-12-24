@@ -95,7 +95,6 @@
     <string name="button_close">Close</string>
     <string name="button_import">Import</string>
     <string name="button_reset">Reset</string>
-    <string name="button_change">Change</string>
     <string name="button_clear">Clear</string>
 
     <!-- Settings - Appearance -->
@@ -125,6 +124,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -148,11 +148,10 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto support</string>
     <string name="settings_android_auto_description">Play your stations in the car</string>
     <string name="android_auto_warning_title">Enable Android Auto?</string>
     <string name="android_auto_warning_message">• Google\'s Android Auto app can see the station, song and artwork you play.\n\n• Tor, I2P and proxy stations stay hidden unless you turn them on.\n\n• Only available while Connection is set to “%1$s”.</string>
-    <string name="android_auto_warning_enable">Enable Android Auto</string>
+    <string name="android_auto_warning_enable">Enable</string>
     <string name="android_auto_warning_cancel">Cancel</string>
     <string name="auto_node_favorites">Favorites</string>
     <string name="auto_node_all_stations">All stations</string>

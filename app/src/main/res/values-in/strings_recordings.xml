@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rec_title">Rekaman Anda</string>
+    <string name="rec_none">Rekaman Anda muncul di sini.</string>
+    <string name="rec_all">Tampilkan semua %1$s</string>
+    <string name="rec_more">Opsi lainnya untuk %1$s</string>
+    <string name="rec_share">Bagikan</string>
+    <string name="rec_delete">Hapus rekaman</string>
+    <string name="rec_delete_detail">Tindakan ini menghapus file dari perangkat Anda.</string>
+    <string name="rec_not_deleted">Rekaman tidak dapat dihapus</string>
+    <string name="rec_no_app">Tidak ada aplikasi di ponsel ini yang dapat memutar rekaman ini</string>
+</resources>

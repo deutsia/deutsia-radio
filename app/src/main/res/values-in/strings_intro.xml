@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Selamat datang di deutsia radio</string>
+    <string name="intro_welcome_text">Radio internet dari seluruh dunia, dengan dukungan opsional untuk Tor dan I2P. Tanpa iklan, tanpa pelacak, tanpa akun.</string>
+    <string name="intro_start">Cara kerjanya</string>
+    <string name="intro_browse">Telusuri menurut nama, genre, atau negara. Ketuk + untuk menyimpan stasiun.</string>
+    <string name="intro_library">Stasiun yang Anda simpan. Ketuk untuk memutarnya.</string>
+    <string name="intro_player">Pemutar</string>
+    <string name="intro_player_detail">Ketuk panel di bagian bawah untuk merekam, menyetel timer tidur, atau mengubah suara.</string>
+    <string name="intro_extras">Penyiapan opsional</string>
+    <string name="intro_extras_text">Anda dapat melewati ini. Semuanya ada di Setelan.</string>
+    <string name="intro_hidden">Hanya untuk stasiun .onion dan .i2p, atau untuk merutekan semuanya melalui Tor</string>
+    <string name="intro_look">Mode gelap, Material You, dan bahasa</string>
+    <string name="intro_skip">Lewati</string>
+    <string name="intro_done">Mulai</string>
+    <string name="intro_again">Tampilkan pengantar</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P, dan proxy</string>
+</resources>

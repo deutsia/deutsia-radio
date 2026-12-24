@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">Al posto della password. Qualcuno potrebbe costringerti a usarlo</string>
-    <string name="fin_text">Un\'impronta o un volto apre allora le tue stazioni cifrate su questo telefono. Anche la tua password funziona sempre.</string>
-    <string name="fin_everyone">Potrà aprirle chiunque abbia l\'impronta o il volto registrato su questo telefono. Se in seguito se ne aggiunge un altro, questa opzione si disattiva da sola e l\'app chiede la tua password.</string>
-    <string name="fin_force_lead">Qualcuno potrebbe costringerti.</string>
-    <string name="fin_force">Si può appoggiare un dito sul sensore contro la tua volontà o mentre dormi. Una password resta nella tua testa.</string>
+    <string name="fin_detail">Sblocca con la biometria invece che con la password</string>
+    <string name="fin_text">Sblocca la libreria cifrata con la biometria su questo dispositivo. La tua password continua a funzionare.</string>
+    <string name="fin_everyone">Qualsiasi impronta o volto registrato su questo dispositivo può sbloccarla. Se ne registri uno nuovo, questa opzione si disattiva.</string>
+    <string name="fin_force_lead">Meno sicuro di una password.</string>
+    <string name="fin_force">La biometria può essere usata senza il tuo consenso.</string>
     <string name="fin_button">Attiva</string>
-    <string name="fin_confirm">Conferma con l\'impronta o il volto</string>
-    <string name="fin_on">Ora l\'impronta o il volto apre l\'app</string>
-    <string name="fin_not_on">Non è stato possibile attivarlo. La tua password funziona come prima.</string>
-    <string name="fin_too_many">Troppi tentativi. Blocca questo telefono, sbloccalo senza dito né volto e riprova.</string>
-    <string name="fin_not_off">Non è stato possibile disattivarlo. Riprova.</string>
-    <string name="fin_changed">Le impronte o i volti su questo telefono sono cambiati, quindi non aprono più le tue stazioni. Inserisci la tua password.</string>
-    <string name="fin_password_first">L\'app è stata aggiornata. Inserisci una volta la tua password, poi un\'impronta o un volto aprirà le tue stazioni.</string>
-    <string name="fin_failed">Non ha funzionato. Inserisci la tua password.</string>
+    <string name="fin_confirm">Conferma con la biometria</string>
+    <string name="fin_on">Lo sblocco biometrico è attivo</string>
+    <string name="fin_not_on">Impossibile attivare lo sblocco biometrico. La tua password funziona ancora.</string>
+    <string name="fin_too_many">Troppi tentativi. Sblocca il dispositivo con il PIN o la password, poi riprova.</string>
+    <string name="fin_not_off">Impossibile disattivare lo sblocco biometrico. Riprova.</string>
+    <string name="fin_changed">La biometria su questo dispositivo è cambiata. Inserisci la tua password.</string>
+    <string name="fin_password_first">L’app è stata aggiornata. Inserisci una volta la password per usare di nuovo la biometria.</string>
+    <string name="fin_failed">Sblocco biometrico non riuscito. Inserisci la tua password.</string>
     <string name="fin_locked_out">Troppi tentativi. Inserisci la tua password.</string>
-    <string name="fin_change_ends">La nuova password disattiva anche lo sblocco con impronta o volto. Dopo puoi riattivarlo.</string>
-    <string name="fin_offer_title">Impronta o volto disattivato</string>
-    <string name="fin_offer">Le tue stazioni hanno una nuova chiave e l\'impronta o il volto non la apre. Vuoi riattivare questa opzione?</string>
+    <string name="fin_change_ends">Cambiare la password disattiva lo sblocco biometrico. Dopo puoi riattivarlo.</string>
+    <string name="fin_offer_title">Lo sblocco biometrico è disattivato</string>
+    <string name="fin_offer">La tua libreria ha una nuova chiave. Riattivare lo sblocco biometrico?</string>
 </resources>

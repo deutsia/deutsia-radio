@@ -4,12 +4,12 @@
     <string name="media_hidden_playing">La radio è accesa</string>
     <string name="media_hidden">Sblocca per vedere la stazione</string>
     <string name="set_hide_names">Nascondi i nomi delle stazioni nella schermata di blocco</string>
-    <string name="set_hide_names_detail">Anche i brani sono nascosti. Finché il telefono è bloccato non compaiono nemmeno sui display dell\'auto e delle cuffie. Android Auto li mostra comunque. Sempre attivo finché la libreria è cifrata.</string>
+    <string name="set_hide_names_detail">Nasconde anche i titoli dei brani e, a dispositivo bloccato, i nomi sui display dell’auto e delle cuffie. Android Auto non è interessato. Sempre attivo con la cifratura.</string>
     <string name="lock_title">Bloccato</string>
-    <string name="lock_encrypted">Il tuo elenco di stazioni è cifrato.</string>
-    <string name="lock_wrong">La password non è giusta. Riprova.</string>
+    <string name="lock_encrypted">La tua libreria è cifrata.</string>
+    <string name="lock_wrong">Password errata</string>
     <string name="lock_show">Mostra</string>
     <string name="lock_hide">Nascondi</string>
-    <string name="lock_fingerprint">Impronta</string>
-    <string name="lock_checking">Sblocco delle tue stazioni</string>
+    <string name="lock_fingerprint">Biometria</string>
+    <string name="lock_checking">Sblocco in corso</string>
 </resources>

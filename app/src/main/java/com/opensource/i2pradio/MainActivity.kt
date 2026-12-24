@@ -655,9 +655,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     private val notices by lazy { LibraryNotices(this) }
 
-    /** Once the user is in and the library is open, whichever comes last. */
+    /** Once the user is in, the library is open and the introduction is over, whichever comes last. */
     private fun showNotices() {
-        if (isAuthenticated && repositoriesInitialized) notices.show()
+        if (isAuthenticated && repositoriesInitialized && !PreferencesHelper.showsIntro(this)) notices.show()
     }
 
     /**
@@ -899,6 +899,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 if (isAuthenticated && stored(PreferencesHelper::showsIntro)) Intro {
                     PreferencesHelper.setShowsIntro(this@MainActivity, false)
                     if (it != null) openSettings(it)
+                    showNotices()
                 }
                 host.Sheets()
                 ImportSheets(imports)

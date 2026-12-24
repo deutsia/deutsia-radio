@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Willkommen bei deutsia radio</string>
+    <string name="intro_welcome_text">Internetradio aus aller Welt, auf Wunsch mit Tor und I2P. Keine Werbung, keine Tracker, kein Konto.</string>
+    <string name="intro_start">So funktioniert es</string>
+    <string name="intro_browse">Suche nach Name, Genre oder Land. Tippe auf +, um einen Sender zu speichern.</string>
+    <string name="intro_library">Deine gespeicherten Sender. Tippe auf einen, um ihn abzuspielen.</string>
+    <string name="intro_player">Player</string>
+    <string name="intro_player_detail">Tippe auf die Leiste unten, um aufzunehmen, einen Sleeptimer zu stellen oder den Klang zu ändern.</string>
+    <string name="intro_extras">Optionale Einrichtung</string>
+    <string name="intro_extras_text">Du kannst das überspringen. Alles steht auch in den Einstellungen.</string>
+    <string name="intro_hidden">Nur für .onion- und .i2p-Sender oder um alles über Tor zu leiten</string>
+    <string name="intro_look">Dunkler Modus, Material You und Sprache</string>
+    <string name="intro_skip">Überspringen</string>
+    <string name="intro_done">Loslegen</string>
+    <string name="intro_again">Einführung anzeigen</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P und Proxy</string>
+</resources>

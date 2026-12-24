@@ -4,12 +4,12 @@
     <string name="media_hidden_playing">रेडियो चल रहा है</string>
     <string name="media_hidden">स्टेशन देखने के लिए अनलॉक करें</string>
     <string name="set_hide_names">लॉक स्क्रीन पर स्टेशनों के नाम छिपाएँ</string>
-    <string name="set_hide_names_detail">गाने भी छिपे रहते हैं। फ़ोन लॉक रहने पर कार और हेडसेट के डिस्प्ले भी उन्हें नहीं दिखाते। Android Auto उन्हें फिर भी दिखाता है। लाइब्रेरी एन्क्रिप्टेड रहने तक हमेशा चालू।</string>
+    <string name="set_hide_names_detail">लॉक रहने पर गानों के नाम, और कार व हेडसेट के डिस्प्ले पर नाम भी छिपाता है। Android Auto पर असर नहीं होता। एन्क्रिप्शन के साथ हमेशा चालू।</string>
     <string name="lock_title">लॉक है</string>
-    <string name="lock_encrypted">आपकी स्टेशन सूची एन्क्रिप्टेड है।</string>
-    <string name="lock_wrong">यह पासवर्ड सही नहीं है। फिर कोशिश करें।</string>
+    <string name="lock_encrypted">आपकी लाइब्रेरी एन्क्रिप्टेड है।</string>
+    <string name="lock_wrong">गलत पासवर्ड</string>
     <string name="lock_show">दिखाएँ</string>
     <string name="lock_hide">छिपाएँ</string>
-    <string name="lock_fingerprint">फ़िंगरप्रिंट</string>
-    <string name="lock_checking">आपके स्टेशन अनलॉक हो रहे हैं</string>
+    <string name="lock_fingerprint">बायोमेट्रिक्स</string>
+    <string name="lock_checking">अनलॉक हो रहा है</string>
 </resources>

@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">Şifre yerine. Biri seni bunu kullanmaya zorlayabilir</string>
-    <string name="fin_text">O zaman bir parmak izi veya yüz, bu telefondaki şifreli istasyonlarını açar. Şifren de her zaman çalışır.</string>
-    <string name="fin_everyone">Bu telefonun parmak izini veya yüzünü tanıdığı herkes onları açabilir. Sonradan bir başkası eklenirse bu kendiliğinden kapanır ve uygulama şifreni sorar.</string>
-    <string name="fin_force_lead">Biri seni zorlayabilir.</string>
-    <string name="fin_force">İsteğin dışında ya da sen uyurken parmağın sensöre tutulabilir. Şifre ise aklında kalır.</string>
+    <string name="fin_detail">Şifre yerine biyometriyle kilidi açın</string>
+    <string name="fin_text">Şifreli kitaplığın kilidini bu cihazda biyometriyle açın. Şifreniz çalışmaya devam eder.</string>
+    <string name="fin_everyone">Bu cihaza kayıtlı her parmak izi veya yüz kilidi açabilir. Yeni bir tane kaydetmek bunu kapatır.</string>
+    <string name="fin_force_lead">Şifreden daha az güvenli.</string>
+    <string name="fin_force">Biyometri, rızanız olmadan kullanılabilir.</string>
     <string name="fin_button">Aç</string>
-    <string name="fin_confirm">Parmak izin veya yüzünle onayla</string>
-    <string name="fin_on">Artık parmak izi veya yüz uygulamayı açıyor</string>
-    <string name="fin_not_on">Bu açılamadı. Şifren eskisi gibi çalışır.</string>
-    <string name="fin_too_many">Çok fazla deneme. Bu telefonu kilitle, parmağın veya yüzün olmadan aç ve yeniden dene.</string>
-    <string name="fin_not_off">Bu kapatılamadı. Yeniden dene.</string>
-    <string name="fin_changed">Bu telefondaki parmak izleri veya yüzler değişti. Bu yüzden artık istasyonlarını açmıyorlar. Şifreni gir.</string>
-    <string name="fin_password_first">Uygulama güncellendi. Şifreni bir kez gir, sonra bir parmak izi veya yüz istasyonlarını açar.</string>
-    <string name="fin_failed">Bu işe yaramadı. Şifreni gir.</string>
-    <string name="fin_locked_out">Çok fazla deneme. Şifreni gir.</string>
-    <string name="fin_change_ends">Yeni şifre, parmak izi veya yüzle açmayı da kapatır. Sonra yeniden açabilirsin.</string>
-    <string name="fin_offer_title">Parmak izi veya yüz kapalı</string>
-    <string name="fin_offer">İstasyonlarının yeni bir anahtarı var ve parmak izi veya yüz onu açmıyor. Bunu yeniden açmak ister misin?</string>
+    <string name="fin_confirm">Biyometriyle onaylayın</string>
+    <string name="fin_on">Biyometrik kilit açma etkin</string>
+    <string name="fin_not_on">Biyometrik kilit açma etkinleştirilemedi. Şifreniz hâlâ çalışıyor.</string>
+    <string name="fin_too_many">Çok fazla deneme. Cihazınızın kilidini PIN’i veya şifresiyle açıp yeniden deneyin.</string>
+    <string name="fin_not_off">Biyometrik kilit açma devre dışı bırakılamadı. Yeniden deneyin.</string>
+    <string name="fin_changed">Bu cihazdaki biyometrik veriler değişti. Şifrenizi girin.</string>
+    <string name="fin_password_first">Uygulama güncellendi. Biyometriyi yeniden kullanmak için şifrenizi bir kez girin.</string>
+    <string name="fin_failed">Biyometrik kilit açma başarısız oldu. Şifrenizi girin.</string>
+    <string name="fin_locked_out">Çok fazla deneme. Şifrenizi girin.</string>
+    <string name="fin_change_ends">Şifreyi değiştirmek biyometrik kilit açmayı devre dışı bırakır. Sonra yeniden etkinleştirebilirsiniz.</string>
+    <string name="fin_offer_title">Biyometrik kilit açma devre dışı</string>
+    <string name="fin_offer">Kitaplığınızın yeni bir anahtarı var. Biyometrik kilit açma yeniden etkinleştirilsin mi?</string>
 </resources>

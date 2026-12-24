@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="fin_detail">Thay cho mật khẩu. Ai đó có thể ép bạn dùng nó</string>
-    <string name="fin_text">Khi đó vân tay hoặc khuôn mặt sẽ mở các đài đã mã hóa của bạn trên điện thoại này. Mật khẩu của bạn cũng luôn dùng được.</string>
-    <string name="fin_everyone">Bất kỳ ai có vân tay hoặc khuôn mặt mà điện thoại này nhận ra đều có thể mở chúng. Nếu sau này thêm một vân tay hoặc khuôn mặt khác, tính năng này sẽ tự tắt và ứng dụng hỏi mật khẩu của bạn.</string>
-    <string name="fin_force_lead">Ai đó có thể ép bạn.</string>
-    <string name="fin_force">Ngón tay có thể bị đặt lên cảm biến trái ý bạn hoặc khi bạn ngủ. Mật khẩu thì ở trong đầu bạn.</string>
+    <string name="fin_detail">Mở khóa bằng sinh trắc học thay cho mật khẩu</string>
+    <string name="fin_text">Mở khóa thư viện đã mã hóa bằng sinh trắc học trên thiết bị này. Mật khẩu của bạn vẫn dùng được.</string>
+    <string name="fin_everyone">Mọi vân tay hoặc khuôn mặt đã đăng ký trên thiết bị này đều có thể mở khóa. Đăng ký thêm sẽ tắt tính năng này.</string>
+    <string name="fin_force_lead">Kém an toàn hơn mật khẩu.</string>
+    <string name="fin_force">Sinh trắc học có thể bị dùng mà không có sự đồng ý của bạn.</string>
     <string name="fin_button">Bật</string>
-    <string name="fin_confirm">Xác nhận bằng vân tay hoặc khuôn mặt</string>
-    <string name="fin_on">Vân tay hoặc khuôn mặt giờ đã mở được ứng dụng</string>
-    <string name="fin_not_on">Không bật được. Mật khẩu của bạn vẫn dùng như trước.</string>
-    <string name="fin_too_many">Thử quá nhiều lần. Hãy khóa điện thoại này, mở khóa không dùng ngón tay hay khuôn mặt rồi thử lại.</string>
-    <string name="fin_not_off">Không tắt được. Hãy thử lại.</string>
-    <string name="fin_changed">Vân tay hoặc khuôn mặt trên điện thoại này đã thay đổi nên không còn mở được các đài của bạn. Hãy nhập mật khẩu.</string>
-    <string name="fin_password_first">Ứng dụng đã được cập nhật. Hãy nhập mật khẩu một lần, sau đó vân tay hoặc khuôn mặt sẽ mở các đài của bạn.</string>
-    <string name="fin_failed">Không được. Hãy nhập mật khẩu của bạn.</string>
-    <string name="fin_locked_out">Thử quá nhiều lần. Hãy nhập mật khẩu của bạn.</string>
-    <string name="fin_change_ends">Mật khẩu mới cũng tắt việc mở khóa bằng vân tay hoặc khuôn mặt. Sau đó bạn có thể bật lại.</string>
-    <string name="fin_offer_title">Vân tay hoặc khuôn mặt đang tắt</string>
-    <string name="fin_offer">Các đài của bạn có khóa mới và vân tay hoặc khuôn mặt không mở được khóa đó. Bạn có muốn bật lại không?</string>
+    <string name="fin_confirm">Xác nhận bằng sinh trắc học</string>
+    <string name="fin_on">Mở khóa bằng sinh trắc học đang bật</string>
+    <string name="fin_not_on">Không bật được tính năng mở khóa bằng sinh trắc học. Mật khẩu của bạn vẫn dùng được.</string>
+    <string name="fin_too_many">Thử quá nhiều lần. Hãy mở khóa thiết bị bằng mã PIN hoặc mật khẩu rồi thử lại.</string>
+    <string name="fin_not_off">Không tắt được tính năng mở khóa bằng sinh trắc học. Hãy thử lại.</string>
+    <string name="fin_changed">Sinh trắc học trên thiết bị này đã thay đổi. Hãy nhập mật khẩu.</string>
+    <string name="fin_password_first">Ứng dụng đã được cập nhật. Hãy nhập mật khẩu một lần để dùng lại sinh trắc học.</string>
+    <string name="fin_failed">Không mở khóa được bằng sinh trắc học. Hãy nhập mật khẩu.</string>
+    <string name="fin_locked_out">Thử quá nhiều lần. Hãy nhập mật khẩu.</string>
+    <string name="fin_change_ends">Đổi mật khẩu sẽ tắt tính năng mở khóa bằng sinh trắc học. Sau đó bạn có thể bật lại.</string>
+    <string name="fin_offer_title">Mở khóa bằng sinh trắc học đang tắt</string>
+    <string name="fin_offer">Thư viện của bạn có khóa mã hóa mới. Bật lại tính năng mở khóa bằng sinh trắc học?</string>
 </resources>

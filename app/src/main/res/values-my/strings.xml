@@ -78,7 +78,6 @@
     <string name="button_cancel">ပယ်ဖျက်ရန်</string>
     <string name="button_import">တင်သွင်းရန်</string>
     <string name="button_reset">ပြန်လည်သတ်မှတ်ရန်</string>
-    <string name="button_change">ပြောင်းလဲရန်</string>
     <string name="button_clear">ရှင်းလင်းရန်</string>
 
     
@@ -107,6 +106,7 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
@@ -245,7 +245,7 @@
     <string name="recording_error_proxy_blocked">အသံသွင်းခြင်း ပိတ်ဆို့ထားသည်- လိုအပ်သော ပရောက်စီ (Tor/စိတ်ကြိုက်) မရနိုင်ပါ</string>
     <string name="recording_error_already_running">အသံသွင်းမှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်</string>
     <string name="recording_error_nothing_recorded">ဘာမှ အသံမသွင်းရသေးပါ</string>
-    <string name="schedule_encrypted_library_note">သင့် စာကြည့်တိုက်ကို သင့် စကားဝှက်ဖြင့် ကုဒ်ဝှက်ထားသည်။ အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် စကားဝှက်မပါဘဲ စတင်ရမည်ဖြစ်သောကြောင့် သတ်မှတ်ထားသော ဌာနတစ်ခုစီ၏ အမည်၊ လိပ်စာ၊ ပရောက်စီ ဆက်တင်များ (ဝင်ရောက်မှု အချက်အလက် အပါအဝင်) နှင့် အသံသွင်းချိန်များကို ဤစက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး စာကြည့်တိုက်ပြင်ပတွင်လည်း သိမ်းဆည်းထားသည်။</string>
+    <string name="schedule_encrypted_library_note">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် သင့်စကားဝှက်မပါဘဲ လည်ပတ်သောကြောင့် ဌာန (၎င်း၏ ပရောက်စီ လော့ဂ်အင် အပါအဝင်) နှင့် အချိန်များကို စက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး ကုဒ်ဝှက်ထားသော စာကြည့်တိုက်ပြင်ပတွင် သိမ်းထားသည်။</string>
     <string name="schedule_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ</string>
     <string name="schedule_channel_description">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများကို လုပ်ဆောင်နေစဉ် ပြသည်</string>
     <string name="schedule_results_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ၏ ရလဒ်များ</string>
@@ -285,9 +285,9 @@
     
     <string name="error_stream_failed">ထုတ်လွှင့်မှုသို့ ချိတ်ဆက်ရန် မအောင်မြင်ပါ</string>
     <string name="error_stream_max_retries">အကြိမ်ပေါင်းများစွာ ကြိုးစားပြီးနောက် ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="error_tor_not_connected">Tor ချိတ်ဆက်မထားပါ။ ဤထုတ်လွှင့်မှုကို ဖွင့်ရန် Tor ကို ဖွင့်ပါ။</string>
-    <string name="error_i2p_not_connected">I2P မလည်ပတ်ပါ။ ဤထုတ်လွှင့်မှုကို ဖွင့်ရန် I2P (ဥပမာ InviZible Pro) ကို စတင်ပါ။</string>
-    <string name="error_custom_proxy_not_configured">စိတ်ကြိုက် ပရောက်စီ စီစဉ်မထားပါ။ ဆက်တင်များတွင် စီစဉ်ပါ။</string>
+    <string name="error_tor_not_connected">Tor ချိတ်ဆက်မထားပါ</string>
+    <string name="error_i2p_not_connected">I2P မလည်ပတ်ပါ။ သင့် I2P အက်ပ်ကို စတင်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="error_custom_proxy_not_configured">ပရောက်စီ မသတ်မှတ်ရသေးပါ</string>
     <string name="error_station_proxy_invalid">ဤဌာန၏ ပရောက်စီတွင် မှန်ကန်သော ဟို့စ် သို့မဟုတ် ပို့တ် မရှိပါ။ ဖွင့်ရန် ဌာနကို ပြင်ပါ။</string>
     <string name="error_proxy_host_required">ပရောက်စီ ဟို့စ်ကို ထည့်ပါ</string>
     <string name="error_proxy_port_invalid">1 မှ 65535 အတွင်း ပို့တ်ကို ထည့်ပါ</string>
@@ -320,19 +320,18 @@
     <!-- Settings - Network & API -->
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_android_auto">Android Auto ပံ့ပိုးမှု</string>
-    <string name="settings_android_auto_description">သင့်ဌာနများကို Google ၏ Android Auto အက်ပ်တွင် ပြသပြီး ကားမျက်နှာပြင်မှ ဖွင့်နိုင်စေသည်။ မူလအားဖြင့် ပိတ်ထားသည်။</string>
+    <string name="settings_android_auto_description">သင့်ဌာနများကို ကားထဲတွင် ဖွင့်ပါ</string>
     <string name="android_auto_warning_title">Android Auto ဖွင့်မည်လား?</string>
-    <string name="android_auto_warning_message">၎င်းကို မဖွင့်မီ၊ ဤသည်မှာ ပြောင်းလဲသွားမည့်အရာများ:\n\n• သင့်ဝဘ်ဌာနများသည် Android Auto တွင် ပြသလာမည်။\n\n• Google ၏ Android Auto လုပ်ငန်းစဉ်သည် သင်ဖွင့်နေစဉ် ဌာနအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်မည်။\n\n• Tor၊ I2P နှင့် စိတ်ကြိုက် ပရောက်စီ ဌာနများသည် ပုံသေအားဖြင့် ဖျောက်ထားသည်။ Android Auto ဖွင့်ပြီးနောက် သူတို့လည်း ပြသရန် ရွေးချယ်နိုင်သည်: မရွေးချယ်မီ ဆက်တင်များမှ ကိုယ်ရေးကာကွယ်မှု လျော့သွားမည့်အကြောင်း သတိပေးမည်။\n\n• “အက်ပ် ချိတ်ဆက်ပုံ” တွင် “%1$s” မှလွဲ၍ အခြားစည်းမျဉ်းတစ်ခုကို ရွေးလျှင် ၎င်းကို ပြန်ရွေးသည်အထိ Android Auto ပိတ်နေမည်။\n\n• Android Auto ကို အချိန်မရွေး ဆက်တင်များမှ ပြန်ပိတ်နိုင်သည်။</string>
+    <string name="android_auto_warning_message">• Google ၏ Android Auto အက်ပ်က သင်ဖွင့်သော ဌာန၊ သီချင်းနှင့် ပုံကို မြင်နိုင်သည်။\n\n• Tor၊ I2P နှင့် ပရောက်စီ ဌာနများကို သင်မဖွင့်မချင်း ဖျောက်ထားသည်။\n\n• “ချိတ်ဆက်မှု” ကို “%1$s” ဟု သတ်မှတ်ထားစဉ်သာ ရနိုင်သည်။</string>
     <string name="android_auto_warning_enable">Android Auto ဖွင့်မည်</string>
     <string name="android_auto_warning_cancel">ပယ်ဖျက်မည်</string>
     <string name="auto_node_favorites">အကြိုက်ဆုံးများ</string>
     <string name="auto_node_all_stations">ဌာနအားလုံး</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">အစတွင် ပိတ်ထားသည်။ ဖွင့်ထားလျှင် သင့် Tor၊ I2P နှင့် ပရောက်စီဌာနများလည်း Android Auto တွင် ပေါ်ပြီး ယခင်အတိုင်း ဖွင့်သည်။ ထိုအခါ Google က ဌာနအမည်နှင့် သီချင်းကို မြင်သည်။</string>
+    <string name="settings_aa_allow_proxy_stations_description">၎င်းတို့ကို Tor၊ I2P သို့မဟုတ် သင့်ပရောက်စီမှတစ်ဆင့် ဆက်ဖွင့်သည်။ Google က ဌာနနှင့် သီချင်းကို မြင်နိုင်သည်။</string>
     <string name="aa_allow_proxy_warning_title">Android Auto တွင် ပရောက်စီ ဌာနများ ပြမည်လား?</string>
-    <string name="aa_allow_proxy_warning_message">ဤဌာနများ၏ အသံသည် Tor၊ I2P သို့မဟုတ် သင့်ဖုန်းတွင် သတ်မှတ်ထားသော ပရောက်စီမှတစ်ဆင့် ဆက်လာသည်။\n\nသို့သော် Google ၏ Android Auto အက်ပ်သည် ဌာနအမည်၊ သီချင်းနှင့် ပုံကို မြင်သည်။ ထို့ကြောင့် သင် မည်သည့်ဌာနကို နားထောင်နေသည်ကို Google က သိနိုင်သည်။ ၎င်းသည် သင့်အတွက် အရေးကြီးလျှင် Android Auto ကို မသုံးပါနှင့်။</string>
+    <string name="aa_allow_proxy_warning_message">အသံသည် Tor၊ I2P သို့မဟုတ် သင့်ပရောက်စီမှတစ်ဆင့် ဆက်သွားသည်။ သို့သော် Google ၏ Android Auto အက်ပ်က ဌာန၊ သီချင်းနှင့် ပုံကို မြင်နိုင်သည်။</string>
     <string name="aa_allow_proxy_warning_enable">ပြမည်</string>
     <string name="aa_allow_proxy_warning_cancel">ဖျောက်ထားမည်</string>
 
@@ -351,7 +350,7 @@
     <string name="notification_action_next">နောက်တစ်ခု</string>
     <string name="notification_action_previous">ယခင်</string>
     <string name="settings_auto_reconnect">အလိုအလျောက် ပြန်ချိတ်ဆက်ခြင်း</string>
-    <string name="settings_auto_reconnect_description">ပြတ်တောက်သွားသည့် ထုတ်လွှင့်မှုကို ဆက်လက်ကြိုးစားပြီး ချိတ်ဆက်မှု ပြန်ရလာသည့်အခါ ပြန်စပါ</string>
+    <string name="settings_auto_reconnect_description">ထုတ်လွှင့်မှု ပြတ်လျှင် ပြန်ချိတ်ဆက်ရန်</string>
     <string name="settings_sleep_timer_hours_label">နာရီ</string>
     <string name="settings_sleep_timer_minutes_label">မိနစ်</string>
     <string name="settings_sleep_timer_remaining">%1$s ကျန်သည်</string>

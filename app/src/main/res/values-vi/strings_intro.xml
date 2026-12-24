@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Chào mừng bạn đến với deutsia radio</string>
+    <string name="intro_welcome_text">Đài phát thanh internet từ khắp nơi trên thế giới, có hỗ trợ Tor và I2P tùy chọn. Không quảng cáo, không trình theo dõi, không tài khoản.</string>
+    <string name="intro_start">Cách hoạt động</string>
+    <string name="intro_browse">Tìm theo tên, thể loại hoặc quốc gia. Nhấn + để lưu đài.</string>
+    <string name="intro_library">Các đài bạn đã lưu. Nhấn vào một đài để phát.</string>
+    <string name="intro_player">Trình phát</string>
+    <string name="intro_player_detail">Nhấn vào thanh ở dưới cùng để ghi âm, đặt hẹn giờ ngủ hoặc chỉnh âm thanh.</string>
+    <string name="intro_extras">Thiết lập tùy chọn</string>
+    <string name="intro_extras_text">Bạn có thể bỏ qua. Tất cả đều có trong Cài đặt.</string>
+    <string name="intro_hidden">Chỉ dành cho các đài .onion và .i2p, hoặc để chuyển mọi thứ qua Tor</string>
+    <string name="intro_look">Chế độ tối, Material You và ngôn ngữ</string>
+    <string name="intro_skip">Bỏ qua</string>
+    <string name="intro_done">Bắt đầu</string>
+    <string name="intro_again">Hiện phần giới thiệu</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P và proxy</string>
+</resources>

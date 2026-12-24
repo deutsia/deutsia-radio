@@ -5,7 +5,7 @@ Radio from the open internet, Tor (.onion) and I2P (.i2p).
 * Record now or on a schedule
 * Lock the app, and encrypt your stations if you like
 * Android Auto
-* 17 languages
+* 18 languages
 
 No ads, no tracking, no account. Your stations and history stay on your phone. Tor and I2P stations need a helper app such as InviZible Pro.
 

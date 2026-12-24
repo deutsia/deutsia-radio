@@ -8,14 +8,9 @@
     <string name="set_not_encrypted">Library not encrypted</string>
     <string name="set_song_pictures">Song artwork</string>
     <string name="set_song_pictures_detail">Loads artwork from an address the station provides, using the same connection as the station. That server can see that you are listening.</string>
-    <string name="set_retries">Retries %1$s min</string>
-    <string name="set_no_retries">No retries</string>
-    <string name="set_equalizer_on">Equalizer on</string>
-    <string name="set_equalizer_off">Equalizer off</string>
     <string name="set_stations">Import and export</string>
     <string name="set_stations_detail">Back up or restore stations</string>
     <string name="set_about">About</string>
-    <string name="set_about_detail">Licences and donations</string>
     <string name="set_about_text">Free software. No ads, no trackers, no account. Not affiliated with the Tor Project or the I2P project.</string>
     <string name="set_source">Source code</string>
     <string name="set_source_detail">Opens in your browser</string>
@@ -24,14 +19,11 @@
     <string name="set_donate">Donate</string>
     <string name="set_recordings">Recordings</string>
     <string name="set_recordings_detail">Files, folder and schedule</string>
-    <string name="set_nothing_scheduled">Nothing scheduled</string>
     <string name="set_recording_now">Recording now</string>
     <string name="set_while_playing">While playing</string>
     <string name="set_follows_system">System default</string>
     <string name="set_appearance">Appearance and language</string>
-    <string name="set_appearance_short">Appearance</string>
     <string name="set_wallpaper">Material You</string>
-    <string name="set_cannot_play">Cannot play</string>
     <string name="set_keep_trying">Retry for</string>
     <string name="set_retry_every">Retry interval</string>
     <string name="set_seconds">%1$s seconds</string>
@@ -117,16 +109,4 @@
     <string name="sch_delete">Delete schedule</string>
     <string name="sch_delete_title">Delete this schedule?</string>
     <string name="sch_delete_detail">A recording that is running now ends. Files that are already saved stay.</string>
-    <plurals name="set_web_stations">
-        <item quantity="one">%1$s web station</item>
-        <item quantity="other">%1$s web stations</item>
-    </plurals>
-    <plurals name="set_onion_stations">
-        <item quantity="one">%1$s .onion station</item>
-        <item quantity="other">%1$s .onion stations</item>
-    </plurals>
-    <plurals name="set_i2p_stations">
-        <item quantity="one">%1$s .i2p station</item>
-        <item quantity="other">%1$s .i2p stations</item>
-    </plurals>
 </resources>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="moved_title">Che cosa si è spostato</string>
-    <string name="moved_text">Player: tocca la barra in basso. Tirala verso il basso per fermare e chiuderla.\n\nTimer, volume ed equalizzatore: nel player, sotto «%1$s» e «%2$s».\n\nTor e proxy: tocca la riga in alto. Le stazioni Tor ora suonano solo attraverso Tor.\n\nLa coda personalizzata ora si chiama «%4$s» ed è sotto «%3$s» nella libreria.\n\nEsplora: tocca + per salvare una stazione. Tocca la spunta per aggiungerla ai preferiti o eliminarla.\n\nGli interruttori «Disattiva» delle impostazioni sono invertiti: acceso ora significa consentito. Le tue scelte sono rimaste.</string>
+    <string name="moved_text">Lettore: tocca la barra in basso. Scorrila verso il basso per fermare.\n\nTimer, volume ed equalizzatore: nel lettore, sotto «%1$s» e «%2$s».\n\nTor e proxy: Impostazioni, Connessione. Le stazioni Tor ora passano solo da Tor.\n\nLa coda personalizzata ora è «%4$s», sotto «%3$s» nella libreria.\n\nPer gli interruttori «Disattiva», attivo ora significa consentito. Le tue scelte sono state mantenute.</string>
 </resources>
