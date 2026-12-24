@@ -15,6 +15,7 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.util.Util
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
@@ -49,6 +50,7 @@ import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
 import com.opensource.i2pradio.playback.LockScreenNames
+import com.opensource.i2pradio.playback.dashSource
 import com.opensource.i2pradio.ui.LocaleHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -153,6 +155,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 /* handleAudioFocus = */ true
             )
             .setHandleAudioBecomingNoisy(true)
+            // Or Android gets a report of everything that is played.
+            .setUsePlatformDiagnostics(false)
             .build()
         exoPlayer.addListener(object : Player.Listener {
             override fun onMetadata(metadata: Metadata) {
@@ -796,6 +800,9 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         val source = OkHttpDataSource.Factory(Call.Factory { newCall(mediaItem.mediaId, it) })
             .setUserAgent(StreamUserAgent.VALUE)
             .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
+        // The library's own choice of a source, except for the one that would ask a time server.
+        val uri = mediaItem.localConfiguration?.uri
+        if (uri != null && Util.inferContentType(uri) == C.CONTENT_TYPE_DASH) return dashSource(source, mediaItem)
         return DefaultMediaSourceFactory(source).createMediaSource(mediaItem)
     }
 

@@ -42,7 +42,6 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
@@ -76,6 +75,7 @@ import com.opensource.i2pradio.playback.LiveExtractors
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.playback.TrackPictures
+import com.opensource.i2pradio.playback.dashSource
 import com.opensource.i2pradio.recording.RecordingEngine
 import com.opensource.i2pradio.recording.RecordingError
 import com.opensource.i2pradio.recording.RecordingResult
@@ -1357,6 +1357,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 // create a second, conflicting focus owner.
                 .setAudioAttributes(audioAttributes, false)
                 .setWakeMode(androidx.media3.common.C.WAKE_MODE_NETWORK)
+                // Or Android gets a report of everything that is played.
+                .setUsePlatformDiagnostics(false)
                 .build().apply {
                 // Combine URL extension signals with the hlsHint from Radio
                 // Browser. This fixes streams with extensionless URLs (e.g.
@@ -1371,8 +1373,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             .createMediaSource(MediaItem.fromUri(streamUrl))
                     }
                     useDash -> {
-                        DashMediaSource.Factory(dataSourceFactory)
-                            .createMediaSource(MediaItem.fromUri(streamUrl))
+                        dashSource(dataSourceFactory, MediaItem.fromUri(streamUrl))
                     }
                     else -> {
                         ProgressiveMediaSource.Factory(dataSourceFactory, LiveExtractors())

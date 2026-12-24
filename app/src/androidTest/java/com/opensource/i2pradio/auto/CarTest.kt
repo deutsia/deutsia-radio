@@ -24,6 +24,8 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.TimeQuestions
+import com.opensource.i2pradio.ui.TimeQuestions.wasAskedForAPart
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.writeSettings
 import kotlinx.coroutines.runBlocking
@@ -179,6 +181,22 @@ class CarTest {
         // Skipping never leads to a station with a proxy.
         val queue = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
         assertFalse(listOf(TOR, I2P, OWN, ONION).any { "station:${ids[it]}" in queue })
+    }
+
+    /** The player library would ask Google's time server, directly, whatever the route of the station is. */
+    @Test
+    fun aLiveDashStationAsksNoTimeServer() {
+        for (timing in listOf("", TimeQuestions.NTP)) {
+            TimeQuestions.begin()
+            TimeQuestions.station(timing).use { station ->
+                edit(DIRECT) { it.copy(streamUrl = "${station.url}/live.mpd") }
+                if (browser == null) connect()
+                play(DIRECT)
+                wait("A part") { station.wasAskedForAPart }
+                main { browser!!.stop() }
+            }
+            assertEquals("Asked a time server: $timing", 0, TimeQuestions.count)
+        }
     }
 
     @Test
