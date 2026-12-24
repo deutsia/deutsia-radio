@@ -54,6 +54,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 **Optional Database Encryption** via SQLCipher:
 - The library is encrypted at rest: stations, history and scheduled recordings
+- The app can be told not to remember what you played, which also deletes it
 - Of the station played last, only its number in the library is stored outside of it
 - Not encrypted: settings, pictures of stations and recorded audio files
 - For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password

@@ -22,7 +22,7 @@ The App stores the following data **locally on your device only**:
 
 - **Favorite Stations** - Radio stations you mark as favorites
 - **Custom Stations** - Stations you manually add to your library
-- **Listening History** - Recently played stations
+- **Listening History** - Recently played stations and when you last played a station of your library. You can turn this off under Settings > Privacy and lock, which also deletes it. The last station stays in the player
 - **App Settings** - Your preferences (theme, proxy settings, etc.)
 - **Recorded Audio** - Radio streams you choose to record (saved to your device storage)
 
