@@ -1122,8 +1122,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private var showsPassword = false
 
     /** Whether Android may take pictures of this screen. */
-    private fun keepPictures() =
-        if (hidesStations || showsPassword) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+    private fun keepPictures() {
+        val secure = WindowManager.LayoutParams.FLAG_SECURE
+        val hides = hidesStations || showsPassword
+        if (hides != (window.attributes.flags and secure != 0)) window.setFlags(if (hides) secure else 0, secure)
+    }
 
     override fun onPause() {
         super.onPause()

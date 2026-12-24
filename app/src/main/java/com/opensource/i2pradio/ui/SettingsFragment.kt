@@ -5,7 +5,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.ComposeView
@@ -72,7 +71,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), Place {
         val settings = show(R.id.settingsPages) {
             val route by states.route.collectAsStateWithLifecycle()
             val playback by states.playback.collectAsStateWithLifecycle()
-            LaunchedEffect(Unit) { snapshotFlow { listOf(scrolledBy, canGoBack, hidesDock, isSecret) }.collect { screen.placeChanged() } }
             SettingsPages(
                 pages, privacy, schedules, screen, route, library.page?.stations, playback.sleepEndsAt, screen.recordingFolderName(), connections::openRules
             )
@@ -83,6 +81,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), Place {
             val route by states.route.collectAsStateWithLifecycle()
             val playback by states.playback.collectAsStateWithLifecycle()
             ConnectionPages(connections, route, playback.phase.active, screen::doAboutTor, screen::openRoute)
+        }
+        // Not as an effect of the page: this changes views and the window, and belongs on the main thread whoever runs the page.
+        viewLifecycleOwner.lifecycleScope.launch {
+            snapshotFlow { listOf(scrolledBy, canGoBack, hidesDock, isSecret) }.collect { screen.placeChanged() }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             snapshotFlow { connections.page to pages.page }.collect { (page, below) ->
