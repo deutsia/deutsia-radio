@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
     <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد، ممکن است ایستگاه برون‌خط باشد</string>
     <string name="error_station_geoblocked">سرور دسترسی را رد کرد؛ شاید به دلیل منطقه شما یا گره خروجی</string>
+    <string name="error_station_no_apps">SomaFM به برنامه‌هایی مانند این اجازه نمی‌دهد. در somafm.com گوش دهید</string>
     <string name="error_station_gone">سرور در حال حاضر این پخش را پیدا نمی‌کند</string>
     <string name="error_station_auth_required">ایستگاه نیاز به احراز هویت دارد</string>
 

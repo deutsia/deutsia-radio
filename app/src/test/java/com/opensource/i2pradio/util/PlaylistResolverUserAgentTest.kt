@@ -5,19 +5,14 @@ import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
 /**
- * Regression tests for the SomaFM "Couldn't read playlist" failure.
- *
- * SomaFM's ice*.somafm.com servers close the TLS connection with no HTTP
- * response when the request carries a "DeutsiaRadio/1.0" User-Agent. Its
- * <station>.pls points at an extensionless stream URL, so the resolver
+ * A <station>.pls can point at an extensionless stream URL, so the resolver
  * fetches the pointer AND probes the stream before playback. Both requests
- * must therefore identify themselves with [StreamUserAgent.VALUE].
+ * must identify themselves with [StreamUserAgent.VALUE].
  */
 class PlaylistResolverUserAgentTest {
 
@@ -102,10 +97,7 @@ class PlaylistResolverUserAgentTest {
     }
 
     @Test
-    fun `stream user agent does not reuse the blocked DeutsiaRadio identifier`() {
-        assertFalse(
-            "SomaFM closes the connection for DeutsiaRadio-prefixed agents",
-            StreamUserAgent.VALUE.contains("DeutsiaRadio", ignoreCase = true)
-        )
+    fun `a station can refuse the app by its name`() {
+        assertTrue(StreamUserAgent.VALUE.startsWith("DeutsiaRadio"))
     }
 }

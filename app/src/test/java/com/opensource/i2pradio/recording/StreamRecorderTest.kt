@@ -9,6 +9,7 @@ import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.net.TorSnapshot
+import com.opensource.i2pradio.playback.NoThirdPartyApps
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -85,6 +86,19 @@ class StreamRecorderTest {
     )
 
     private fun record(source: RecordingSource) = recorder(RecordingSession(1, "S", source)).run()
+
+    @Test
+    fun `a station that wants no apps is asked once`() {
+        val hosts = NoThirdPartyApps.hosts
+        NoThirdPartyApps.hosts = setOf(server.hostName)
+        try {
+            repeat(5) { server.enqueue(MockResponse().setResponseCode(403)) }
+            assertEquals(RecordingError(R.string.error_station_no_apps), record(source("/x")).error)
+            assertEquals(1, server.requestCount)
+        } finally {
+            NoThirdPartyApps.hosts = hosts
+        }
+    }
 
     private fun audio(letter: Char, size: Int = 3000) = letter.toString().repeat(size)
 

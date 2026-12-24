@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">Потоки %1$s не поддерживаются</string>
     <string name="error_playlist_unreadable">Не удалось прочитать плейлист, станция может быть недоступна</string>
     <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходного узла</string>
+    <string name="error_station_no_apps">SomaFM не разрешает такие приложения. Слушайте на somafm.com</string>
     <string name="error_station_gone">Сервер сейчас не находит этот поток</string>
     <string name="error_station_auth_required">Станция требует аутентификации</string>
 

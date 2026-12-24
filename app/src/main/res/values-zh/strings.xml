@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">不支持%1$s流</string>
     <string name="error_playlist_unreadable">无法读取播放列表，电台可能离线</string>
     <string name="error_station_geoblocked">服务器拒绝访问，可能是由于您所在的地区或出口节点</string>
+    <string name="error_station_no_apps">SomaFM 不允许此类应用播放。请前往 somafm.com 收听</string>
     <string name="error_station_gone">服务器目前找不到此音频流</string>
     <string name="error_station_auth_required">电台需要身份验证</string>
 

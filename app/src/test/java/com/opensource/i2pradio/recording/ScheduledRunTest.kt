@@ -102,6 +102,13 @@ class ScheduledRunTest {
         assertTrue(tools.progress.first() in 1..5000)
     }
 
+    @Test
+    fun aStationThatWantsNoAppsIsNotAskedAgain() = runTest {
+        val tools = FakeTools(this).apply { failure = RecordingError(R.string.error_station_no_apps); hasAudio = false }
+        assertEquals(ScheduleRun(window, RunState.MISSED, RunReason.NO_CONNECTION), run(tools).run())
+        assertEquals(1, tools.sessions.size)
+    }
+
     /** The plan's rule: wait until the window ends, then it is missed. Never go another way. */
     @Test
     fun aBlockedRouteIsOnlyWaitedFor() = runTest {

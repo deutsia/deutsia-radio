@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
     <string name="error_playlist_unreadable">プレイリストを読み取れません。放送局がオフラインの可能性があります</string>
     <string name="error_station_geoblocked">サーバーがアクセスを拒否しました。お住まいの地域または出口ノードが原因かもしれません</string>
+    <string name="error_station_no_apps">SomaFM はこのようなアプリを許可していません。somafm.com でお聴きください</string>
     <string name="error_station_gone">サーバーは現在このストリームを見つけられません</string>
     <string name="error_station_auth_required">放送局には認証が必要です</string>
 

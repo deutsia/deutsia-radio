@@ -39,6 +39,7 @@ val PlaybackError.text
         PlaybackError.GEOBLOCKED -> R.string.error_station_geoblocked
         PlaybackError.GONE -> R.string.error_station_gone
         PlaybackError.LOGIN_REQUIRED -> R.string.error_station_auth_required
+        PlaybackError.NO_APPS -> R.string.error_station_no_apps
     }
 
 fun PlaybackError.say(codec: String?) =

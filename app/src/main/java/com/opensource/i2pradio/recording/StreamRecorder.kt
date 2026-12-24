@@ -3,6 +3,7 @@ package com.opensource.i2pradio.recording
 import com.opensource.i2pradio.DashRecorder
 import com.opensource.i2pradio.HlsRecorder
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.playback.NoThirdPartyApps
 import java.io.IOException
 
 /** Reads one stream into a [RecordingOutput]. */
@@ -78,6 +79,9 @@ class StreamRecorder(
                 return null
             } catch (e: IOException) {
                 if (session.isInterrupted) return null
+                if (!retry.hasRecorded && e !is RouteBlockedException && NoThirdPartyApps.owns(source.url)) {
+                    return RecordingError(R.string.error_station_no_apps)
+                }
                 val segmented = isSegmented(source, e)
                 val wait = retry.afterFailure(segmented) ?: return RecordingError.of(e)
                 // One failed request of many is not yet a gap in the recording.

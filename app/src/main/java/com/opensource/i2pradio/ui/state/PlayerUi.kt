@@ -252,10 +252,11 @@ private fun failed(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState,
             PlaybackError.GEOBLOCKED -> Say(R.string.player_refused)
             PlaybackError.GONE -> Say(R.string.error_station_gone)
             PlaybackError.LOGIN_REQUIRED -> Say(R.string.player_wants_login)
+            PlaybackError.NO_APPS -> Say(R.string.error_station_no_apps)
             else -> Say(R.string.player_no_answer)
         },
         fix = when (error) {
-            PlaybackError.UNSUPPORTED_CODEC -> StripAction.NEXT_STATION.takeIf { hasNext }
+            PlaybackError.UNSUPPORTED_CODEC, PlaybackError.NO_APPS -> StripAction.NEXT_STATION.takeIf { hasNext }
             PlaybackError.GONE, PlaybackError.LOGIN_REQUIRED -> StripAction.EDIT_STATION
             else -> StripAction.TRY_AGAIN
         // Only a saved station can be edited, and only it has neighbours.

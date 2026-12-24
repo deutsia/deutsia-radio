@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
     <string name="error_playlist_unreadable">Không thể đọc danh sách phát, đài có thể đang ngoại tuyến</string>
     <string name="error_station_geoblocked">Máy chủ từ chối truy cập, có thể do khu vực của bạn hoặc nút thoát</string>
+    <string name="error_station_no_apps">SomaFM không cho phép các ứng dụng như thế này. Hãy nghe tại somafm.com</string>
     <string name="error_station_gone">Hiện máy chủ không tìm thấy luồng phát này</string>
     <string name="error_station_auth_required">Đài yêu cầu xác thực</string>
 

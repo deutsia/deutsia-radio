@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">Les flux %1$s ne sont pas pris en charge</string>
     <string name="error_playlist_unreadable">Impossible de lire la liste de lecture, la station est peut-être hors ligne</string>
     <string name="error_station_geoblocked">Le serveur a refusé l\'accès, peut-être à cause de votre région ou du nœud de sortie</string>
+    <string name="error_station_no_apps">SomaFM n\'autorise pas les applis comme celle-ci. Écoutez sur somafm.com</string>
     <string name="error_station_gone">Le serveur ne trouve pas ce flux pour le moment</string>
     <string name="error_station_auth_required">La station requiert une authentification</string>
 

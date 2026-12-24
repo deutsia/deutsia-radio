@@ -295,6 +295,7 @@
     <string name="error_unsupported_codec">No se pueden reproducir emisiones %1$s</string>
     <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción, la emisora puede estar fuera de línea</string>
     <string name="error_station_geoblocked">El servidor rechazó el acceso, quizá por tu región o por el nodo de salida</string>
+    <string name="error_station_no_apps">SomaFM no permite apps como esta. Escúchala en somafm.com</string>
     <string name="error_station_gone">El servidor no encuentra esta transmisión en este momento</string>
     <string name="error_station_auth_required">La emisora requiere autenticación</string>
 

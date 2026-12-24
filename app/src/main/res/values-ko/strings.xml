@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
     <string name="error_playlist_unreadable">재생목록을 읽을 수 없음, 방송국이 오프라인일 수 있음</string>
     <string name="error_station_geoblocked">서버가 접근을 거부했습니다. 지역 또는 출구 노드 때문일 수 있습니다</string>
+    <string name="error_station_no_apps">SomaFM은 이런 앱을 허용하지 않습니다. somafm.com에서 들으세요</string>
     <string name="error_station_gone">현재 서버에서 이 스트림을 찾을 수 없습니다</string>
     <string name="error_station_auth_required">방송국에 인증이 필요함</string>
 

@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">Gli stream %1$s non sono supportati</string>
     <string name="error_playlist_unreadable">Impossibile leggere la playlist, la stazione potrebbe essere offline</string>
     <string name="error_station_geoblocked">Il server ha rifiutato l\'accesso, forse a causa della tua regione o del nodo di uscita</string>
+    <string name="error_station_no_apps">SomaFM non consente app come questa. Ascolta su somafm.com</string>
     <string name="error_station_gone">Al momento il server non trova questo stream</string>
     <string name="error_station_auth_required">La stazione richiede l\'autenticazione</string>
 

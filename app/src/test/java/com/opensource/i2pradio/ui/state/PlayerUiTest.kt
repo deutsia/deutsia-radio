@@ -175,7 +175,7 @@ class PlayerUiTest {
             PlaybackError.GAVE_UP to StripAction.TRY_AGAIN, PlaybackError.FAILED to StripAction.TRY_AGAIN,
             PlaybackError.UNSUPPORTED_CODEC to StripAction.NEXT_STATION, PlaybackError.PLAYLIST_UNREADABLE to StripAction.TRY_AGAIN,
             PlaybackError.GEOBLOCKED to StripAction.TRY_AGAIN, PlaybackError.GONE to StripAction.EDIT_STATION,
-            PlaybackError.LOGIN_REQUIRED to StripAction.EDIT_STATION
+            PlaybackError.LOGIN_REQUIRED to StripAction.EDIT_STATION, PlaybackError.NO_APPS to StripAction.NEXT_STATION
         )
         for ((error, fix) in fixes) assertEquals("$error", fix, failed(error).fix)
         assertEquals(fixes.size, fixes.keys.map { failed(it).title }.toSet().size)

@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">%1$s streams ကို မပံ့ပိုးပါ</string>
     <string name="error_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ၊ ဌာနသည် အော့ဖ်လိုင်းဖြစ်နိုင်သည်</string>
     <string name="error_station_geoblocked">ဆာဗာက ဝင်ရောက်ခွင့်ကို ငြင်းပယ်ခဲ့သည်၊ သင့်ဒေသ သို့မဟုတ် ထွက်ပေါက် node ကြောင့် ဖြစ်နိုင်သည်</string>
+    <string name="error_station_no_apps">SomaFM သည် ဤကဲ့သို့သော အက်ပ်များကို ခွင့်မပြုပါ။ somafm.com တွင် နားထောင်ပါ</string>
     <string name="error_station_gone">ဆာဗာက ဤ stream ကို ယခု ရှာမတွေ့ပါ</string>
     <string name="error_station_auth_required">ဌာနသည် အထောက်အထား စိစစ်ခြင်း လိုအပ်သည်</string>
 

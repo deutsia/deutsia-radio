@@ -45,7 +45,8 @@ enum class PlaybackError(val type: String, val blocks: Boolean = false) {
     PLAYLIST_UNREADABLE(RadioService.ERROR_TYPE_PLAYLIST_UNREADABLE),
     GEOBLOCKED(RadioService.ERROR_TYPE_STATION_GEOBLOCKED),
     GONE(RadioService.ERROR_TYPE_STATION_GONE),
-    LOGIN_REQUIRED(RadioService.ERROR_TYPE_STATION_AUTH_REQUIRED);
+    LOGIN_REQUIRED(RadioService.ERROR_TYPE_STATION_AUTH_REQUIRED),
+    NO_APPS(RadioService.ERROR_TYPE_NO_THIRD_PARTY_APPS);
 
     companion object {
         fun of(type: String?) = entries.firstOrNull { it.type == type } ?: FAILED

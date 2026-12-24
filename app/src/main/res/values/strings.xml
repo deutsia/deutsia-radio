@@ -326,6 +326,7 @@
     <string name="error_unsupported_codec">%1$s streams aren\'t supported</string>
     <string name="error_playlist_unreadable">Couldn\'t read playlist, station may be offline</string>
     <string name="error_station_geoblocked">The server refused access, possibly because of your region or exit node</string>
+    <string name="error_station_no_apps">SomaFM doesn\'t allow apps like this one. Listen at somafm.com</string>
     <string name="error_station_gone">The server cannot find this stream right now</string>
     <string name="error_station_auth_required">Station requires authentication</string>
 

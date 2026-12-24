@@ -73,6 +73,7 @@ import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
 import com.opensource.i2pradio.playback.LiveExtractors
+import com.opensource.i2pradio.playback.NoThirdPartyApps
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.playback.TrackPictures
@@ -447,6 +448,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ERROR_TYPE_STATION_GEOBLOCKED = "station_geoblocked"   // 403 / 451
         const val ERROR_TYPE_STATION_GONE = "station_gone"               // 404 / 410
         const val ERROR_TYPE_STATION_AUTH_REQUIRED = "station_auth_required"  // 401
+        const val ERROR_TYPE_NO_THIRD_PARTY_APPS = "no_third_party_apps"
     }
 
     inner class RadioBinder : Binder() {
@@ -1218,7 +1220,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         missing?.let(::warnProxyMissing)
                         scheduleReconnect()
                     } else {
-                        failBeforeStart(missing ?: ERROR_TYPE_PLAYLIST_UNREADABLE)
+                        failBeforeStart(missing ?: if (refusesApps(streamUrl)) ERROR_TYPE_NO_THIRD_PARTY_APPS else ERROR_TYPE_PLAYLIST_UNREADABLE)
                     }
                     return@post
                 }
@@ -1419,7 +1421,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         if (!playWhenReady) return
                         // Without the app that leads there, trying again for minutes helps nobody. A station
                         // that has played goes on trying: that app may only be starting again.
+                        val refused = !hasPlayed && refusesApps(currentStreamUrl)
                         if (helperOf(route) == null || hasPlayed || isReconnecting) {
+                            if (refused) return failBeforeStart(ERROR_TYPE_NO_THIRD_PARTY_APPS)
                             reportHttpError(error, failedSegment)
                             return scheduleReconnect()
                         }
@@ -1429,6 +1433,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                             handler.post {
                                 if (!playRequests.isUnchangedSince(requestedAt) || isReconnecting) return@post
                                 if (missing != null) return@post failBeforeStart(missing)
+                                if (refused) return@post failBeforeStart(ERROR_TYPE_NO_THIRD_PARTY_APPS)
                                 reportHttpError(error, failedSegment)
                                 scheduleReconnect()
                             }
@@ -1658,6 +1663,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         broadcastStreamError(errorType)
         showNotification()
     }
+
+    /** Whether a failure of [url] is the station's wish. Without a network it says nothing. */
+    private fun refusesApps(url: String?) = NoThirdPartyApps.owns(url) &&
+        getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
 
     /** The error for a [route] whose Tor or I2P app does not run. */
     private fun helperOf(route: StreamRoute): String? = when ((route as? StreamRoute.Proxied)?.type) {

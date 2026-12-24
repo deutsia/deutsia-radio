@@ -294,6 +294,7 @@
     <string name="error_unsupported_codec">Streams %1$s não são suportados</string>
     <string name="error_playlist_unreadable">Não foi possível ler a lista de reprodução, a estação pode estar offline</string>
     <string name="error_station_geoblocked">O servidor recusou o acesso, possivelmente por causa da sua região ou do nó de saída</string>
+    <string name="error_station_no_apps">A SomaFM não permite apps como este. Ouça em somafm.com</string>
     <string name="error_station_gone">O servidor não encontra este stream no momento</string>
     <string name="error_station_auth_required">A estação requer autenticação</string>
 

@@ -175,6 +175,8 @@ internal class ScheduledRun(
             when {
                 // It was a file, and that is complete.
                 error == null -> return end(RunReason.STREAM_ENDED)
+                // It does not want this app, so it is not asked for hours.
+                error.messageId == R.string.error_station_no_apps -> return end(RunReason.NO_CONNECTION)
                 error.messageId == R.string.recording_error_proxy_blocked -> {
                     lost(reasonOf(openRoute), RunPhase.WAITING_FOR_ROUTE)
                     sleep(LOOK_MILLIS)

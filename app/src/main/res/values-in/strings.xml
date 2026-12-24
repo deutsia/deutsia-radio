@@ -242,6 +242,7 @@
     <string name="error_unsupported_codec">Stream %1$s tidak didukung</string>
     <string name="error_playlist_unreadable">Tidak dapat membaca playlist, stasiun mungkin offline</string>
     <string name="error_station_geoblocked">Server menolak akses, mungkin karena wilayah atau exit node Anda</string>
+    <string name="error_station_no_apps">SomaFM tidak mengizinkan aplikasi seperti ini. Dengarkan di somafm.com</string>
     <string name="error_station_gone">Server tidak dapat menemukan stream ini saat ini</string>
     <string name="error_station_auth_required">Stasiun memerlukan autentikasi</string>
     <string name="cd_volume">Volume</string>
