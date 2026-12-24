@@ -24,9 +24,9 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 </div>
 
 <div align="center">
-    <img src="assets/browse_fixed.png" width="30%"  alt=""/>
-    <img src="assets/add_fixed2.png" width="30%"  alt=""/>
-    <img src="assets/3.png" width="30%"  alt=""/>
+    <img src="assets/library.png" width="30%"  alt="The library, playing through I2P"/>
+    <img src="assets/player-tor.png" width="30%"  alt="The player, playing through Tor"/>
+    <img src="assets/browse.png" width="30%"  alt="Browse all stations"/>
 </div>
 
 ---
@@ -253,7 +253,7 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 ---
 
 <div align="center">
-    <img src="assets/4.png" width="30%"  alt=""/>
-    <img src="assets/1.png" width="30%"  alt=""/>
-    <img src="assets/gps.png" width="30%"  alt=""/>
+    <img src="assets/connection.png" width="30%"  alt="How the app connects"/>
+    <img src="assets/player-i2p-dark.png" width="30%"  alt="The player in the dark, playing through I2P"/>
+    <img src="assets/library-tor.png" width="30%"  alt="The library, playing through Tor"/>
 </div>
