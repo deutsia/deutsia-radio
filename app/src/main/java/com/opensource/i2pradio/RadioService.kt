@@ -110,6 +110,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.playback.PhoneLock
+import com.opensource.i2pradio.playback.SongTitle
 import com.opensource.i2pradio.playback.StationPictures
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.LocaleHelper
@@ -398,9 +399,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val EXTRA_METADATA = "metadata"
         const val EXTRA_ARTIST = "artist"
         const val EXTRA_TITLE = "title"
-
-        // Common delimiters used in ICY metadata to separate artist and title
-        private val METADATA_DELIMITERS = listOf(" - ", " – ", " — ", " | ", " / ", " • ", " : ")
         const val EXTRA_BITRATE = "bitrate"
         const val EXTRA_CODEC = "codec"
         const val EXTRA_IS_BUFFERING = "is_buffering"
@@ -1516,7 +1514,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                         currentMetadata = trimmedTitle
 
                                         // Parse artist and title from metadata
-                                        val (artist, title) = parseMetadata(trimmedTitle)
+                                        val (artist, title) = SongTitle.split(trimmedTitle)
                                         currentArtist = artist
                                         currentTitle = title
 
@@ -2218,28 +2216,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 }
             }
         }
-    }
-
-    /**
-     * Parse metadata string to extract artist and title.
-     * Tries common delimiters like " - ", " | ", etc.
-     * Returns Pair(artist, title) or Pair(null, originalMetadata) if no delimiter found.
-     */
-    private fun parseMetadata(metadata: String): Pair<String?, String?> {
-        // Try each delimiter in order of preference
-        for (delimiter in METADATA_DELIMITERS) {
-            val index = metadata.indexOf(delimiter)
-            if (index > 0 && index < metadata.length - delimiter.length) {
-                val artist = metadata.substring(0, index).trim()
-                val title = metadata.substring(index + delimiter.length).trim()
-                // Only accept if both parts are non-empty
-                if (artist.isNotBlank() && title.isNotBlank()) {
-                    return Pair(artist, title)
-                }
-            }
-        }
-        // No delimiter found - return the whole thing as the title
-        return Pair(null, metadata)
     }
 
     /**

@@ -51,6 +51,7 @@ import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
 import com.opensource.i2pradio.playback.LockScreenNames
+import com.opensource.i2pradio.playback.SongTitle
 import com.opensource.i2pradio.playback.dashSource
 import com.opensource.i2pradio.ui.LocaleHelper
 import kotlinx.coroutines.CoroutineScope
@@ -169,8 +170,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                         val raw = entry.title?.trim().orEmpty()
                         if (raw.isBlank() || raw == currentIcyTitle) continue
                         currentIcyTitle = raw
-                        val (artist, title) = parseMetadata(raw)
-                        updateMediaMetadata(artist, title ?: raw)
+                        val (artist, title) = SongTitle.split(raw)
+                        updateMediaMetadata(artist, title)
                     }
                 }
             }
@@ -570,25 +571,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     // -----------------------------------------------------------------------
 
     /**
-     * Parse an ICY `StreamTitle` into `(artist, title)` using the same
-     * delimiters as the main `RadioService`. Returns `(null, raw)` when the
-     * station doesn't use an artist/title separator.
-     */
-    private fun parseMetadata(raw: String): Pair<String?, String?> {
-        for (delimiter in METADATA_DELIMITERS) {
-            val index = raw.indexOf(delimiter)
-            if (index > 0 && index < raw.length - delimiter.length) {
-                val artist = raw.substring(0, index).trim()
-                val title = raw.substring(index + delimiter.length).trim()
-                if (artist.isNotBlank() && title.isNotBlank()) {
-                    return Pair(artist, title)
-                }
-            }
-        }
-        return Pair(null, raw)
-    }
-
-    /**
      * Show the song and how the station comes in, in the words of the notification: the song, and
      * under it the artist, the station and the route. Only called while the station really plays.
      */
@@ -704,10 +686,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         private const val NOTIFICATION_ID_FIRST_CONNECT = 4101
         private const val FIRST_CONNECT_REQUEST_CODE = 4102
 
-        // Kept in sync with RadioService.METADATA_DELIMITERS — the same
-        // separators stations use to pack "Artist - Title" into the single
-        // ICY StreamTitle field.
-        private val METADATA_DELIMITERS = listOf(" - ", " – ", " — ", " | ", " / ", " • ", " : ")
     }
 }
 
