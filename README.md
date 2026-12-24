@@ -60,7 +60,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password
 - An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it
 - Its key is random, and only your password on this phone opens it (Argon2id and the Android Keystore). A library from version 1.8.1 or older gets a random key when you change the password
-- Optional recovery code for a forgotten password or a phone that has lost its key. It is shown once, works once, and needs no password: keep it as safe as one. A new password makes it useless
+- Optional recovery code for a forgotten password or a phone that has lost its key. It is shown once, works once, and needs no password: keep it as safe as one. A new password makes it useless. It does not bring back proxy passwords if the phone has lost its key
 - App lock with biometric/PIN protection
 - Secure storage for favorites and playback data
 

@@ -1,15 +1,19 @@
 package com.opensource.i2pradio.ui
 
+import android.content.Context
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.Leftovers
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.LibraryNotice
 import com.opensource.i2pradio.utils.OpenCopies
+import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import com.opensource.i2pradio.utils.RecoveryNews
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -54,6 +58,28 @@ internal class LibraryNotices(private val activity: MainActivity) {
     private fun tellOfCode() {
         val app = activity.applicationContext
         val news = LibraryLock.news(app) ?: return askAboutLeftovers()
+        if (news.what != RecoveryNews.What.USED) return tellOfCode(news, false)
+        if (search?.isActive == true) return
+        search = activity.lifecycleScope.launch {
+            val hasLost = try {
+                withContext(Dispatchers.IO) { hasLostLogins(app) }
+            } catch (e: IllegalStateException) {
+                // Locked meanwhile. The next login says it.
+                return@launch
+            }
+            if (!activity.isFinishing && !activity.isDestroyed) tellOfCode(news, hasLost)
+        }
+    }
+
+    /** The code opens the library. The key of the logins for the proxies is only on the phone that has encrypted them. */
+    private suspend fun hasLostLogins(app: Context): Boolean {
+        PasswordEncryptionUtil.lookAgain(app)
+        return PreferencesHelper.getCustomProxyPasswordOrNull(app) == null || RadioDatabase.getDatabase(app).radioDao().getAllStationsSync()
+            .any { it.proxyPassword.isNotEmpty() && RadioStationPasswordHelper.getPasswordOrNull(app, it) == null }
+    }
+
+    private fun tellOfCode(news: RecoveryNews, hasLostLogins: Boolean) {
+        val app = activity.applicationContext
         fun known() {
             appScope.launch(Dispatchers.IO) { LibraryLock.forgetNews(app, news) }
         }
@@ -65,7 +91,7 @@ internal class LibraryNotices(private val activity: MainActivity) {
                 RecoveryNews.What.REPLACED -> R.string.rcv_told_replaced
                 RecoveryNews.What.USED -> R.string.rcv_told_used
             }, at
-        )
+        ) + if (hasLostLogins) "\n\n" + activity.getString(R.string.rcv_told_logins) else ""
         val choices = if (news.what == RecoveryNews.What.USED) listOf(
             Choice(R.string.rcv_replace) { it.dismiss(); known(); activity.openRecovery() },
             Choice(R.string.library_found_later) { it.dismiss(); known(); askAboutLeftovers() }

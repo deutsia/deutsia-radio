@@ -5,6 +5,7 @@
     <string name="rcv_none">Ninguno. Una contraseña olvidada no se puede restablecer</string>
     <string name="rcv_made">Creado: %1$s</string>
     <string name="rcv_text">Si olvidas la contraseña o el teléfono pierde su clave, este código abre tus emisoras y eliges una contraseña nueva.</string>
+    <string name="rcv_logins">El código no recupera las contraseñas de proxy. Si el teléfono pierde su clave, tendrás que introducirlas de nuevo.</string>
     <string name="rcv_danger">Quien tenga el código y este teléfono, o una copia de los archivos de la aplicación, puede leer tus emisoras sin tu contraseña.</string>
     <string name="rcv_replaces">Funciona hasta que confirmes uno nuevo.</string>
     <string name="rcv_make">Crear un código de recuperación</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">Ya lo he anotado</string>
     <string name="rcv_lost">El código que acabas de ver no se ha guardado y no funciona. Crea otro si quieres uno.</string>
     <string name="rcv_switch_detail">Opcional. Abre tus emisoras si olvidas la contraseña</string>
-    <string name="rcv_switch_replaces">El que tienes deja de funcionar</string>
+    <string name="rcv_change_ends">Con la contraseña nueva, el código de recuperación que tienes deja de funcionar.</string>
+    <string name="rcv_change_none">Después no tendrás código de recuperación.</string>
     <string name="rcv_only_way">Solo el código restablece la contraseña.</string>
-    <string name="enc_warning_code">Si pierdes la contraseña y también el código, pierdes tus emisoras. Expórtalas antes si quieres una copia.</string>
-    <string name="enc_text_code">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Tu contraseña los abre en este teléfono, y el código de recuperación en cualquier parte. La aplicación pide la contraseña cada vez que la abres o vuelves a ella.</string>
+    <string name="enc_warning_code">Si pierdes el código y luego olvidas la contraseña o el teléfono pierde su clave, pierdes tus emisoras. Expórtalas antes si quieres una copia.</string>
+    <string name="enc_text_code">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Tu contraseña los abre en este teléfono. El código de recuperación abre tus emisoras y lo que has reproducido en cualquier parte. La aplicación pide la contraseña cada vez que la abres o vuelves a ella.</string>
     <string name="rcv_forgot">¿Has olvidado la contraseña?</string>
     <string name="rcv_use">Usar el código de recuperación</string>
     <string name="rcv_use_text">Introduce el código y elige una contraseña nueva. Después el código deja de funcionar y la aplicación se reinicia.</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">Se ha creado un código de recuperación para tus emisoras (%1$s). Si no has sido tú, cambia la contraseña.</string>
     <string name="rcv_told_replaced">Se ha sustituido el código de recuperación (%1$s). El anterior ya no funciona. Si no has sido tú, cambia la contraseña.</string>
     <string name="rcv_told_used">Se ha usado el código de recuperación para poner una contraseña nueva (%1$s). Ya no funciona. ¿Quieres uno nuevo?</string>
+    <string name="rcv_told_logins">Las contraseñas de proxy guardadas no se pueden leer, porque el teléfono no tiene su clave. Introdúcelas de nuevo.</string>
 </resources>

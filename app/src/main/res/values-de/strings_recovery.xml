@@ -5,6 +5,7 @@
     <string name="rcv_none">Keiner. Ein vergessenes Passwort lässt sich nicht zurücksetzen</string>
     <string name="rcv_made">Erstellt am %1$s</string>
     <string name="rcv_text">Wenn du dein Passwort vergisst oder das Telefon seinen Schlüssel verliert, öffnet dieser Code deine Sender, und du wählst ein neues Passwort.</string>
+    <string name="rcv_logins">Proxy-Passwörter bringt der Code nicht zurück. Wenn das Telefon seinen Schlüssel verliert, musst du sie neu eingeben.</string>
     <string name="rcv_danger">Wer den Code und dieses Telefon oder eine Kopie der Dateien der App hat, kann deine Sender ohne dein Passwort lesen.</string>
     <string name="rcv_replaces">Er gilt, bis du einen neuen bestätigst.</string>
     <string name="rcv_make">Wiederherstellungscode erstellen</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">Ich habe ihn aufgeschrieben</string>
     <string name="rcv_lost">Der Code, den du gerade gesehen hast, wurde nicht gespeichert und funktioniert nicht. Erstelle einen anderen, wenn du einen willst.</string>
     <string name="rcv_switch_detail">Freiwillig. Öffnet deine Sender, wenn du das Passwort vergisst</string>
-    <string name="rcv_switch_replaces">Der bisherige funktioniert dann nicht mehr</string>
+    <string name="rcv_change_ends">Mit dem neuen Passwort funktioniert dein bisheriger Wiederherstellungscode nicht mehr.</string>
+    <string name="rcv_change_none">Danach hast du keinen Wiederherstellungscode.</string>
     <string name="rcv_only_way">Nur der Code setzt ein Passwort zurück.</string>
-    <string name="enc_warning_code">Wenn du das Passwort und den Code verlierst, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Kopie willst.</string>
-    <string name="enc_text_code">Deine Sender, ihre Proxy-Anmeldungen und was du gespielt hast werden verschlüsselt gespeichert. Dein Passwort öffnet sie auf diesem Telefon, der Wiederherstellungscode überall. Die App fragt nach dem Passwort, wann immer du sie öffnest oder zu ihr zurückkommst.</string>
+    <string name="enc_warning_code">Wenn du den Code verlierst und dann das Passwort vergisst oder das Telefon seinen Schlüssel verliert, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Kopie willst.</string>
+    <string name="enc_text_code">Deine Sender, ihre Proxy-Anmeldungen und was du gespielt hast werden verschlüsselt gespeichert. Dein Passwort öffnet sie auf diesem Telefon. Der Wiederherstellungscode öffnet deine Sender und was du gespielt hast überall. Die App fragt nach dem Passwort, wann immer du sie öffnest oder zu ihr zurückkommst.</string>
     <string name="rcv_forgot">Passwort vergessen?</string>
     <string name="rcv_use">Wiederherstellungscode verwenden</string>
     <string name="rcv_use_text">Gib den Code ein und wähle ein neues Passwort. Danach funktioniert der Code nicht mehr, und die App startet neu.</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">Ein Wiederherstellungscode für deine Sender wurde erstellt (%1$s). Wenn du das nicht warst, ändere das Passwort.</string>
     <string name="rcv_told_replaced">Der Wiederherstellungscode wurde ersetzt (%1$s). Der vorige funktioniert nicht mehr. Wenn du das nicht warst, ändere das Passwort.</string>
     <string name="rcv_told_used">Mit dem Wiederherstellungscode wurde ein neues Passwort gesetzt (%1$s). Er funktioniert nicht mehr. Willst du einen neuen?</string>
+    <string name="rcv_told_logins">Gespeicherte Proxy-Passwörter sind nicht lesbar, weil das Telefon keinen Schlüssel dafür hat. Gib sie neu ein.</string>
 </resources>

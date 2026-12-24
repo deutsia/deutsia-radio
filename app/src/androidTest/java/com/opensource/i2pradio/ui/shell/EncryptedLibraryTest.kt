@@ -50,6 +50,7 @@ import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isDialog
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
@@ -75,6 +76,7 @@ import com.opensource.i2pradio.ui.settings.PrivacyModel
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OwnLibrary
+import com.opensource.i2pradio.utils.withoutStoredPasswords
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
@@ -83,6 +85,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.CoreMatchers.containsString
 import org.hamcrest.CoreMatchers.startsWith
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -891,6 +894,7 @@ class EncryptedLibraryTest {
         isOn(R.string.prv_encrypt)
         line(R.string.rcv_make).assertIsOff().performClick()
         says(R.string.enc_text_code)
+        says(R.string.rcv_logins)
         // The password is tried before anybody writes down a code
         type(PasswordField.CURRENT, NEXT)
         answer()
@@ -982,6 +986,7 @@ class EncryptedLibraryTest {
         assertFalse("It worked once", shown(hasTestTag("recovery")))
         logIn(NEXT)
         dialogSays(R.string.rcv_told_used, "")
+        onView(withText(containsString(context.getString(R.string.rcv_told_logins)))).inRoot(isDialog()).check(doesNotExist())
         press(R.string.rcv_replace)
         isOn(R.string.rcv_title)
         assertFalse(shown(hasTestTag("remove")))
@@ -1010,7 +1015,15 @@ class EncryptedLibraryTest {
         openPrivacy()
         line(R.string.settings_change_password).performClick()
         isOn(R.string.settings_change_password)
-        line(R.string.rcv_replace).assertIsOn()
+        // The code goes with the password, whatever the switch says
+        says(R.string.rcv_change_ends)
+        fun hasNone() = shown(hasText(context.getString(R.string.rcv_change_none)))
+        assertFalse(hasNone())
+        line(R.string.rcv_replace).assertIsOn().performClick()
+        wait("The warning") { hasNone() }
+        says(R.string.rcv_change_ends)
+        line(R.string.rcv_replace).assertIsOff().performClick()
+        wait("The end of the warning") { !hasNone() }
         type(PasswordField.CURRENT, PASSWORD)
         type(PasswordField.NEW, NEXT)
         type(PasswordField.AGAIN, NEXT)
@@ -1019,6 +1032,23 @@ class EncryptedLibraryTest {
         withoutRestart { rule.onNodeWithTag("confirm").performScrollTo().performClick() }
         LibraryLock.recover(context, code, PASSWORD.toCharArray()) {}
         own.opensWith(PASSWORD, true, NAMES)
+    }
+
+    /** The library is back, but not the key of the passwords in it. */
+    @Test
+    fun afterTheCodeLostProxyPasswordsAreNamed() = withoutStoredPasswords(context) {
+        LibraryLock.publish(context, LibraryLock.unlock(context, PASSWORD.toCharArray()))
+        val ofAnotherPhone = android.util.Base64.encodeToString(ByteArray(40) { it.toByte() }, android.util.Base64.NO_WRAP)
+        runBlocking { RadioRepository(context).updateStation(stations[0].copy(proxyHost = "proxy.example", proxyUsername = "user", proxyPassword = ofAnotherPhone)) }
+        val code = LibraryLock.newCode(context, PASSWORD.toCharArray()).also { LibraryLock.confirmCode(context, it) }.text
+        LibraryLock.recover(context, code, NEXT.toCharArray()) {}
+        own.restart()
+        open(MainActivity.TAB_LIBRARY)
+        logIn(NEXT)
+        dialogSays(R.string.rcv_told_used, "")
+        onView(withText(containsString(context.getString(R.string.rcv_told_logins)))).inRoot(isDialog()).check(matches(isDisplayed()))
+        press(R.string.library_found_later)
+        wait("The end of the news") { LibraryLock.news(context) == null }
     }
 
     /** The password is there, but the storage is full. The page says exactly that, and goes on from there. */

@@ -53,6 +53,7 @@ internal fun RecoveryPage(model: SettingsModel, privacy: PrivacyModel) {
     Page(R.string.rcv_title, model, SettingsPage.RECOVERY) {
         LostCode(privacy)
         RadioText(radioString(R.string.rcv_text), Modifier.padding(horizontal = 6.dp))
+        RadioText(radioString(R.string.rcv_logins), Modifier.padding(horizontal = 6.dp))
         Note(radioString(R.string.rcv_danger))
         if (made != null) RadioText(
             radioString(R.string.rcv_made, dateOf(made)) + ". " + radioString(R.string.rcv_replaces), Modifier.padding(horizontal = 6.dp)
@@ -69,11 +70,11 @@ internal fun RecoveryPage(model: SettingsModel, privacy: PrivacyModel) {
     }
 }
 
-/** Offered with every new password of an encrypted library. @param replaces there is a code, which goes with the old password */
+/** Offered with every new password of an encrypted library. @param replaces there is a code, which goes with the old password: the page says so */
 @Composable
 internal fun CodeSwitch(privacy: PrivacyModel, replaces: Boolean) = SwitchLine(
     radioString(if (replaces) R.string.rcv_replace else R.string.rcv_make), privacy.makesCode, privacy::wantCode, Modifier.testTag("code"),
-    radioString(if (replaces) R.string.rcv_switch_replaces else R.string.rcv_switch_detail), enabled = privacy.work == null
+    radioString(R.string.rcv_switch_detail), enabled = privacy.work == null
 )
 
 @Composable

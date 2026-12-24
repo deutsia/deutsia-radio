@@ -5,6 +5,7 @@
     <string name="rcv_none">Aucun. Un mot de passe oublié ne peut pas être réinitialisé</string>
     <string name="rcv_made">Créé le %1$s</string>
     <string name="rcv_text">Si tu oublies ton mot de passe, ou si le téléphone perd sa clé, ce code ouvre tes stations et tu choisis un nouveau mot de passe.</string>
+    <string name="rcv_logins">Le code ne récupère pas les mots de passe de proxy. Si le téléphone perd sa clé, tu devras les saisir à nouveau.</string>
     <string name="rcv_danger">Quiconque a le code et ce téléphone, ou une copie des fichiers de l\'application, peut lire tes stations sans ton mot de passe.</string>
     <string name="rcv_replaces">Il fonctionne jusqu\'à ce que tu en confirmes un nouveau.</string>
     <string name="rcv_make">Créer un code de récupération</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">Je l\'ai noté</string>
     <string name="rcv_lost">Le code que tu viens de voir n\'a pas été enregistré et ne fonctionne pas. Crées-en un autre si tu en veux un.</string>
     <string name="rcv_switch_detail">Facultatif. Ouvre tes stations si tu oublies le mot de passe</string>
-    <string name="rcv_switch_replaces">Celui que tu as ne fonctionnera plus</string>
+    <string name="rcv_change_ends">Avec le nouveau mot de passe, ton code de récupération actuel ne fonctionne plus.</string>
+    <string name="rcv_change_none">Ensuite, tu n\'auras plus de code de récupération.</string>
     <string name="rcv_only_way">Seul le code réinitialise un mot de passe.</string>
-    <string name="enc_warning_code">Si tu perds à la fois le mot de passe et le code, tes stations sont perdues. Exporte-les d\'abord si tu veux une copie.</string>
-    <string name="enc_text_code">Tes stations, leurs identifiants de proxy et ce que tu as écouté sont enregistrés chiffrés. Ton mot de passe les ouvre sur ce téléphone, et le code de récupération partout. L\'application demande le mot de passe chaque fois que tu l\'ouvres ou que tu y reviens.</string>
+    <string name="enc_warning_code">Si tu perds le code et qu\'ensuite tu oublies le mot de passe ou que le téléphone perd sa clé, tes stations sont perdues. Exporte-les d\'abord si tu veux une copie.</string>
+    <string name="enc_text_code">Tes stations, leurs identifiants de proxy et ce que tu as écouté sont enregistrés chiffrés. Ton mot de passe les ouvre sur ce téléphone. Le code de récupération ouvre tes stations et ce que tu as écouté partout. L\'application demande le mot de passe chaque fois que tu l\'ouvres ou que tu y reviens.</string>
     <string name="rcv_forgot">Mot de passe oublié ?</string>
     <string name="rcv_use">Utiliser le code de récupération</string>
     <string name="rcv_use_text">Saisis le code et choisis un nouveau mot de passe. Ensuite le code ne fonctionne plus et l\'application redémarre.</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">Un code de récupération pour tes stations a été créé (%1$s). Si ce n\'était pas toi, change le mot de passe.</string>
     <string name="rcv_told_replaced">Le code de récupération a été remplacé (%1$s). Le précédent ne fonctionne plus. Si ce n\'était pas toi, change le mot de passe.</string>
     <string name="rcv_told_used">Le code de récupération a servi à définir un nouveau mot de passe (%1$s). Il ne fonctionne plus. En veux-tu un nouveau ?</string>
+    <string name="rcv_told_logins">Les mots de passe de proxy enregistrés sont illisibles, car le téléphone n\'a pas leur clé. Saisis-les à nouveau.</string>
 </resources>

@@ -5,6 +5,7 @@
     <string name="rcv_none">无。忘记的密码无法重置</string>
     <string name="rcv_made">创建于 %1$s</string>
     <string name="rcv_text">如果忘记密码，或手机丢失了密钥，可以用此代码打开你的电台，并设置新密码。</string>
+    <string name="rcv_logins">恢复代码无法找回代理密码。如果手机丢失了密钥，你需要重新输入。</string>
     <string name="rcv_danger">任何人只要有此代码，以及这部手机或应用文件的副本，无需密码就能读取你的电台。</string>
     <string name="rcv_replaces">在你确认新代码之前，它一直有效。</string>
     <string name="rcv_make">创建恢复代码</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">我已写下</string>
     <string name="rcv_lost">你刚才看到的代码没有保存，无法使用。如有需要，请另外创建一个。</string>
     <string name="rcv_switch_detail">可选。忘记密码时可打开你的电台</string>
-    <string name="rcv_switch_replaces">你现有的代码将失效</string>
+    <string name="rcv_change_ends">设置新密码后，你现有的恢复代码将失效。</string>
+    <string name="rcv_change_none">之后你将没有恢复代码。</string>
     <string name="rcv_only_way">只有恢复代码能重置密码。</string>
-    <string name="enc_warning_code">如果密码和代码都丢失，你的电台就会丢失。如需副本，请先导出。</string>
-    <string name="enc_text_code">你的电台、其代理登录信息和播放记录会加密保存。你的密码可以在这部手机上打开它们，恢复代码则在任何地方都可以。每次打开或返回应用时都会要求输入密码。</string>
+    <string name="enc_warning_code">如果代码丢失后又忘记密码，或手机丢失了密钥，你的电台就会丢失。如需副本，请先导出。</string>
+    <string name="enc_text_code">你的电台、其代理登录信息和播放记录会加密保存。你的密码可以在这部手机上打开它们。恢复代码可以在任何地方打开你的电台和播放记录。每次打开或返回应用时都会要求输入密码。</string>
     <string name="rcv_forgot">忘记密码？</string>
     <string name="rcv_use">使用恢复代码</string>
     <string name="rcv_use_text">输入代码并设置新密码。之后该代码失效，应用会重新启动。</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">已为你的电台创建恢复代码（%1$s）。如果不是你本人操作，请更改密码。</string>
     <string name="rcv_told_replaced">恢复代码已被替换（%1$s）。之前的代码不再有效。如果不是你本人操作，请更改密码。</string>
     <string name="rcv_told_used">有人使用恢复代码设置了新密码（%1$s）。该代码不再有效。要创建新代码吗？</string>
+    <string name="rcv_told_logins">无法读取已保存的代理密码，因为手机没有对应的密钥。请重新输入。</string>
 </resources>

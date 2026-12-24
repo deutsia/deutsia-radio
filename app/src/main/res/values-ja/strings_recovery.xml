@@ -5,6 +5,7 @@
     <string name="rcv_none">なし。忘れたパスワードはリセットできません</string>
     <string name="rcv_made">作成日: %1$s</string>
     <string name="rcv_text">パスワードを忘れたり、スマートフォンが鍵を失ったりしたときに、このコードで放送局を開き、新しいパスワードを決められます。</string>
+    <string name="rcv_logins">プロキシのパスワードはコードでは元に戻りません。スマートフォンが鍵を失った場合は、もう一度入力する必要があります。</string>
     <string name="rcv_danger">コードと、このスマートフォンまたはアプリのファイルのコピーを持つ人は、パスワードなしで放送局を読めます。</string>
     <string name="rcv_replaces">新しいコードを確認するまで有効です。</string>
     <string name="rcv_make">回復コードを作成</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">書き留めました</string>
     <string name="rcv_lost">先ほど表示したコードは保存されておらず、使えません。必要なら新しく作成してください。</string>
     <string name="rcv_switch_detail">任意。パスワードを忘れたときに放送局を開きます</string>
-    <string name="rcv_switch_replaces">今のコードは使えなくなります</string>
+    <string name="rcv_change_ends">新しいパスワードにすると、今の回復コードは使えなくなります。</string>
+    <string name="rcv_change_none">変更後は回復コードがない状態になります。</string>
     <string name="rcv_only_way">リセットできるのはコードだけです。</string>
-    <string name="enc_warning_code">パスワードとコードの両方をなくすと、放送局は失われます。コピーが必要なら先にエクスポートしてください。</string>
-    <string name="enc_text_code">放送局、プロキシのログイン情報、再生履歴を暗号化して保存します。このスマートフォンではパスワードで、回復コードならどこでも開けます。アプリを開くときや戻るときに毎回パスワードを確認します。</string>
+    <string name="enc_warning_code">コードをなくしたあとにパスワードを忘れるか、スマートフォンが鍵を失うと、放送局は失われます。コピーが必要なら先にエクスポートしてください。</string>
+    <string name="enc_text_code">放送局、プロキシのログイン情報、再生履歴を暗号化して保存します。このスマートフォンではパスワードで開けます。回復コードなら放送局と再生履歴をどこでも開けます。アプリを開くときや戻るときに毎回パスワードを確認します。</string>
     <string name="rcv_forgot">パスワードをお忘れですか？</string>
     <string name="rcv_use">回復コードを使う</string>
     <string name="rcv_use_text">コードを入力し、新しいパスワードを決めてください。その後コードは使えなくなり、アプリが再起動します。</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">放送局の回復コードが作成されました（%1$s）。心当たりがなければ、パスワードを変更してください。</string>
     <string name="rcv_told_replaced">回復コードが置き換えられました（%1$s）。前のコードは使えません。心当たりがなければ、パスワードを変更してください。</string>
     <string name="rcv_told_used">回復コードで新しいパスワードが設定されました（%1$s）。このコードはもう使えません。新しいコードを作成しますか？</string>
+    <string name="rcv_told_logins">保存したプロキシのパスワードは、スマートフォンにその鍵がないため読み取れません。もう一度入力してください。</string>
 </resources>

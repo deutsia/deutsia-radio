@@ -5,6 +5,7 @@
     <string name="rcv_none">Nessuno. Una password dimenticata non si può reimpostare</string>
     <string name="rcv_made">Creato il %1$s</string>
     <string name="rcv_text">Se dimentichi la password, o il telefono perde la sua chiave, questo codice apre le tue stazioni e scegli una nuova password.</string>
+    <string name="rcv_logins">Il codice non recupera le password dei proxy. Se il telefono perde la sua chiave, dovrai inserirle di nuovo.</string>
     <string name="rcv_danger">Chi ha il codice e questo telefono, o una copia dei file dell\'app, può leggere le tue stazioni senza la tua password.</string>
     <string name="rcv_replaces">Funziona finché non ne confermi uno nuovo.</string>
     <string name="rcv_make">Crea un codice di recupero</string>
@@ -20,10 +21,11 @@
     <string name="rcv_code_done">L\'ho annotato</string>
     <string name="rcv_lost">Il codice che hai appena visto non è stato salvato e non funziona. Creane un altro se ne vuoi uno.</string>
     <string name="rcv_switch_detail">Facoltativo. Apre le tue stazioni se dimentichi la password</string>
-    <string name="rcv_switch_replaces">Quello che hai smette di funzionare</string>
+    <string name="rcv_change_ends">Con la nuova password, il codice di recupero che hai smette di funzionare.</string>
+    <string name="rcv_change_none">Dopo non avrai più un codice di recupero.</string>
     <string name="rcv_only_way">Solo il codice reimposta una password.</string>
-    <string name="enc_warning_code">Se perdi sia la password sia il codice, le tue stazioni sono perse. Esportale prima se vuoi una copia.</string>
-    <string name="enc_text_code">Le tue stazioni, i loro accessi proxy e ciò che hai ascoltato vengono salvati cifrati. La tua password li apre su questo telefono, il codice di recupero ovunque. L\'app chiede la password ogni volta che la apri o ci torni.</string>
+    <string name="enc_warning_code">Se perdi il codice e poi dimentichi la password, o il telefono perde la sua chiave, le tue stazioni sono perse. Esportale prima se vuoi una copia.</string>
+    <string name="enc_text_code">Le tue stazioni, i loro accessi proxy e ciò che hai ascoltato vengono salvati cifrati. La tua password li apre su questo telefono. Il codice di recupero apre le tue stazioni e ciò che hai ascoltato ovunque. L\'app chiede la password ogni volta che la apri o ci torni.</string>
     <string name="rcv_forgot">Password dimenticata?</string>
     <string name="rcv_use">Usa il codice di recupero</string>
     <string name="rcv_use_text">Inserisci il codice e scegli una nuova password. Poi il codice smette di funzionare e l\'app si riavvia.</string>
@@ -34,4 +36,5 @@
     <string name="rcv_told_made">È stato creato un codice di recupero per le tue stazioni (%1$s). Se non sei stato tu, cambia la password.</string>
     <string name="rcv_told_replaced">Il codice di recupero è stato sostituito (%1$s). Quello di prima non funziona più. Se non sei stato tu, cambia la password.</string>
     <string name="rcv_told_used">Il codice di recupero è stato usato per impostare una nuova password (%1$s). Non funziona più. Ne vuoi uno nuovo?</string>
+    <string name="rcv_told_logins">Le password dei proxy salvate non si possono leggere, perché il telefono non ha la loro chiave. Inseriscile di nuovo.</string>
 </resources>

@@ -56,13 +56,18 @@ internal fun SetPasswordPage(model: SettingsModel, privacy: PrivacyModel) {
 @Composable
 internal fun ChangePasswordPage(model: SettingsModel, privacy: PrivacyModel) {
     val encrypted = stored(LibraryLock::isEncrypted)
+    val hasCode = stored(LibraryLock::recoveryMade) != null
     val change = { privacy.changePassword(model.leaves(SettingsPage.CHANGE_PASSWORD)) }
     if (privacy.code != null) return CodePage(model, privacy, SettingsPage.CHANGE_PASSWORD)
     Page(R.string.settings_change_password, model, SettingsPage.CHANGE_PASSWORD) {
         LostCode(privacy)
         if (encrypted) RadioText(radioString(R.string.chg_text), Modifier.padding(horizontal = 6.dp))
+        if (hasCode) RadioText(radioString(R.string.rcv_change_ends), Modifier.padding(horizontal = 6.dp))
         Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_dialog_current_password) + NEW_ONE, change)
-        if (encrypted) CodeSwitch(privacy, stored(LibraryLock::recoveryMade) != null)
+        if (encrypted) CodeSwitch(privacy, hasCode)
+        if (hasCode && !privacy.makesCode) Note(
+            radioString(R.string.rcv_change_none), Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, warning = true
+        )
         Answer(privacy, if (encrypted) R.string.chg_button else R.string.settings_change_password, change)
     }
 }
@@ -84,6 +89,7 @@ internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
             return@Page
         }
         RadioText(radioString(if (privacy.makesCode) R.string.enc_text_code else R.string.enc_text), Modifier.padding(horizontal = 6.dp))
+        if (privacy.makesCode) RadioText(radioString(R.string.rcv_logins), Modifier.padding(horizontal = 6.dp))
         if (hasPassword) {
             RadioText(radioString(R.string.enc_same), Modifier.padding(horizontal = 6.dp))
             Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_password_hint), encrypt.takeIf { !privacy.isTooShort })

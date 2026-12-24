@@ -5,6 +5,7 @@
     <string name="rcv_none">None. A forgotten password can\'t be reset</string>
     <string name="rcv_made">Made on %1$s</string>
     <string name="rcv_text">If you forget your password, or the phone loses its key, this code opens your stations, and you choose a new password.</string>
+    <string name="rcv_logins">The code does not bring back proxy passwords. If the phone loses its key, you have to enter them again.</string>
     <!-- A note beside it -->
     <string name="rcv_danger">Whoever has the code and this phone, or a copy of the app\'s files, can read your stations without your password.</string>
     <string name="rcv_replaces">It works until you confirm a new one.</string>
@@ -21,11 +22,12 @@
     <string name="rcv_code_done">I have written it down</string>
     <string name="rcv_lost">The code you have just seen was not saved and does not work. Make another one if you want one.</string>
     <string name="rcv_switch_detail">Optional. Opens your stations if you forget the password</string>
-    <string name="rcv_switch_replaces">The one you have stops working</string>
+    <string name="rcv_change_ends">The new password ends the recovery code that you have now.</string>
+    <string name="rcv_change_none">Afterwards you will have no recovery code.</string>
     <!-- Before enc_warning_code -->
     <string name="rcv_only_way">Only the code resets a password.</string>
-    <string name="enc_warning_code">If you lose both the password and the code, your stations are lost. Export them first if you want a copy.</string>
-    <string name="enc_text_code">Your stations, their proxy logins and what you played are stored encrypted. Your password opens them on this phone, and the recovery code does so anywhere. The app asks for the password whenever you open it or come back to it.</string>
+    <string name="enc_warning_code">If you lose the code and then forget the password, or the phone loses its key, your stations are lost. Export them first if you want a copy.</string>
+    <string name="enc_text_code">Your stations, their proxy logins and what you played are stored encrypted. Your password opens them on this phone. The recovery code opens your stations and what you played anywhere. The app asks for the password whenever you open it or come back to it.</string>
     <string name="rcv_forgot">Forgot password?</string>
     <string name="rcv_use">Use the recovery code</string>
     <string name="rcv_use_text">Enter the code and choose a new password. The code then stops working, and the app restarts.</string>
@@ -39,4 +41,6 @@
     <string name="rcv_told_made">A recovery code for your stations was made (%1$s). If that was not you, change the password.</string>
     <string name="rcv_told_replaced">The recovery code was replaced (%1$s). The one before no longer works. If that was not you, change the password.</string>
     <string name="rcv_told_used">The recovery code was used to set a new password (%1$s). It no longer works. Do you want a new one?</string>
+    <!-- After rcv_told_used, if it is so -->
+    <string name="rcv_told_logins">Saved proxy passwords can\'t be read, because the phone has no key for them. Enter them again.</string>
 </resources>
