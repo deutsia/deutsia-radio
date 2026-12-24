@@ -155,7 +155,8 @@ dependencies {
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // Biometric authentication
-    implementation("androidx.biometric:biometric:1.1.0")
+    // Not older: 1.1.0 finds no sensor before Android 10 together with the present androidx.core
+    implementation("androidx.biometric:biometric:1.4.0")
 
     // SQLCipher for database encryption
     implementation("net.zetetic:sqlcipher-android:4.22.0")
