@@ -31,7 +31,6 @@
     <string name="set_appearance">المظهر واللغة</string>
     <string name="set_appearance_short">المظهر</string>
     <string name="set_wallpaper">ألوان الخلفية</string>
-    <string name="set_ip_visible">ترى عنوان IP</string>
     <string name="set_cannot_play">لا يمكن تشغيلها</string>
     <string name="set_keep_trying">مواصلة المحاولة بعد انقطاع الاتصال</string>
     <string name="set_retry_every">الوقت بين المحاولات</string>

@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">ပရောက်စီမှတဆင့် ချိတ်ဆက်နေသည်</string>
     <string name="route_connecting_direct">တိုက်ရိုက် ချိတ်ဆက်နေသည်၊ သင့် IP ကို မြင်ရသည်</string>
     <string name="route_connecting_detail">ဘာမှ မဖွင့်ရသေးပါ</string>
-    <string name="route_direct">တိုက်ရိုက်၊ သင့် IP ကို မြင်ရသည်</string>
+    <string name="route_direct">ပုံမှန် ချိတ်ဆက်မှု</string>
     <string name="route_direct_detail">%1$s က မြင်နိုင်သည်</string>
     <string name="route_now_tor">ယခု Tor မှတဆင့် ဖွင့်နေသည်</string>
     <string name="route_now_i2p">ယခု I2P မှတဆင့် ဖွင့်နေသည်</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">ပြင်ဆင်ရန်</string>
     <string name="route_edit">တည်းဖြတ်ရန်</string>
     <string name="way_proxy">ပရောက်စီ</string>
-    <string name="way_direct">တိုက်ရိုက်</string>
+    <string name="way_direct">ပုံမှန် ချိတ်ဆက်မှု</string>
+    <string name="way_normal">ပုံမှန်</string>
     <string name="way_blocked">ပိတ်ထားသည်</string>
     <string name="way_needs_i2p">I2P လိုသည်</string>
     <string name="row_playing">ဖွင့်နေသည်</string>

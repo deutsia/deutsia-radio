@@ -31,7 +31,6 @@
     <string name="set_appearance">모양 및 언어</string>
     <string name="set_appearance_short">모양</string>
     <string name="set_wallpaper">배경화면 색</string>
-    <string name="set_ip_visible">IP가 보입니다</string>
     <string name="set_cannot_play">재생할 수 없음</string>
     <string name="set_keep_trying">연결이 끊기면 계속 시도</string>
     <string name="set_retry_every">시도 간격</string>

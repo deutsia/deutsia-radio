@@ -31,7 +31,6 @@
     <string name="set_appearance">အသွင်အပြင်နှင့် ဘာသာစကား</string>
     <string name="set_appearance_short">အသွင်အပြင်</string>
     <string name="set_wallpaper">နောက်ခံပုံ အရောင်</string>
-    <string name="set_ip_visible">သင့် IP ကို မြင်သည်</string>
     <string name="set_cannot_play">မဖွင့်နိုင်ပါ</string>
     <string name="set_keep_trying">ချိတ်ဆက်မှု ပြတ်လျှင် ဆက်ကြိုးစားရန်</string>
     <string name="set_retry_every">ကြိုးစားမှုများကြား အချိန်</string>

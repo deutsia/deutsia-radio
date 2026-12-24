@@ -17,7 +17,7 @@
     <string name="route_connecting_proxy">Connecting through a proxy</string>
     <string name="route_connecting_direct">Connecting directly, your IP is visible</string>
     <string name="route_connecting_detail">Nothing plays yet</string>
-    <string name="route_direct">Direct, your IP is visible</string>
+    <string name="route_direct">Normal connection</string>
     <!-- "It" is the IP address. The name of a station -->
     <string name="route_direct_detail">%1$s can see it</string>
     <string name="route_now_tor">Now playing through Tor</string>
@@ -44,7 +44,8 @@
     <string name="route_set_up">Set up</string>
     <string name="route_edit">Edit</string>
     <string name="way_proxy">Proxy</string>
-    <string name="way_direct">Direct</string>
+    <string name="way_direct">Normal connection</string>
+    <string name="way_normal">Normal</string>
     <string name="way_blocked">Blocked</string>
     <string name="way_needs_i2p">Needs I2P</string>
     <string name="row_playing">Playing</string>

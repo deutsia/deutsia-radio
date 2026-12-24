@@ -75,7 +75,7 @@ internal fun BrowseSheets(model: BrowseViewModel, library: LibraryModel, shell: 
         }
         is BrowseSheet.Ask -> RadioSheet(radioString(R.string.find_ask, foreign(sheet.station.name)), close) {
             RadioText(
-                radioString(R.string.find_ask_detail, radioString(if (sheet.way == Way.PROXY) R.string.sheet_through_proxy else R.string.route_direct)),
+                radioString(R.string.find_ask_detail, radioString(if (sheet.way == Way.PROXY) R.string.sheet_through_proxy else R.string.player_direct)),
                 Modifier.padding(bottom = 16.dp)
             )
             PrimaryButton(radioString(R.string.find_ask_play), {

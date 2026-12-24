@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">프록시로 연결하는 중</string>
     <string name="route_connecting_direct">직접 연결하는 중, IP가 보입니다</string>
     <string name="route_connecting_detail">아직 재생되지 않습니다</string>
-    <string name="route_direct">직접 연결, IP가 보입니다</string>
+    <string name="route_direct">일반 연결</string>
     <string name="route_direct_detail">%1$s에서 볼 수 있습니다</string>
     <string name="route_now_tor">Tor로 재생 중</string>
     <string name="route_now_i2p">I2P로 재생 중</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">설정</string>
     <string name="route_edit">편집</string>
     <string name="way_proxy">프록시</string>
-    <string name="way_direct">직접</string>
+    <string name="way_direct">일반 연결</string>
+    <string name="way_normal">일반</string>
     <string name="way_blocked">차단됨</string>
     <string name="way_needs_i2p">I2P 필요</string>
     <string name="row_playing">재생 중</string>

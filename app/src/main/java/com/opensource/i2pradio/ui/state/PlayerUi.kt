@@ -163,7 +163,7 @@ private fun playing(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState
     return ui.copy(
         look = PlayerLook.ON_AIR,
         route = RouteStrip(
-            if (way == Way.DIRECT) StripLook.DIRECT else StripLook.QUIET, way.sign,
+            if (way == Way.DIRECT && route.rule != AppRule.NONE) StripLook.DIRECT else StripLook.QUIET, way.sign,
             Say(
                 when (way) {
                     Way.TOR -> R.string.sheet_through_tor
@@ -172,13 +172,12 @@ private fun playing(ui: PlayerUi, playback: PlaybackUiState, route: RouteUiState
                     else -> R.string.way_direct
                 }
             ),
-            route.exposed(way) ?: Say(
-                when (way) {
-                    Way.TOR, Way.I2P -> R.string.player_hidden
-                    Way.PROXY -> R.string.player_proxy
-                    else -> R.string.player_direct
-                }
-            ),
+            route.exposed(way) ?: when (way) {
+                Way.TOR, Way.I2P -> Say(R.string.player_hidden)
+                Way.PROXY -> Say(R.string.player_proxy)
+                // Without a rule it is the usual thing, and the sheet says it.
+                else -> if (route.rule == AppRule.NONE) null else Say(R.string.player_direct)
+            },
             signHides = way.hides
         ),
         title = title?.let(::plain) ?: ui.title, named = title == null,
@@ -283,6 +282,10 @@ val Way.willUse: Say
             Way.NEEDS_I2P -> R.string.way_needs_i2p
         }
     )
+
+/** The same where a less protected station waits for a yes. Then it has to be said who sees the address. */
+val Way.asked: Say
+    get() = if (this == Way.DIRECT) Say(R.string.player_direct) else willUse
 
 private fun RouteUiState.willUse(way: Way, playback: PlaybackUiState) = RouteStrip(
     StripLook.QUIET, if (way == Way.NEEDS_I2P) Way.I2P.sign else way.sign,

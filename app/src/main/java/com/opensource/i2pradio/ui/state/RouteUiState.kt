@@ -248,7 +248,7 @@ data class RouteUiState(
                     Way.TOR -> R.string.route_connecting_tor
                     Way.I2P -> R.string.route_connecting_i2p
                     Way.PROXY -> R.string.route_connecting_proxy
-                    else -> R.string.route_connecting_direct
+                    else -> if (rule == AppRule.NONE) R.string.row_connecting else R.string.route_connecting_direct
                 }
             ),
             exposed ?: Say(R.string.route_connecting_detail)
@@ -268,13 +268,19 @@ data class RouteUiState(
                     StripLook.QUIET, RouteSign.PROXY, nowPlaying(playing),
                     exposed ?: apart ?: Say(R.string.route_proxy_detail)
                 )
-                else -> RouteStrip(
-                    StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_direct),
+                // The usual thing. The sheet says who sees the address.
+                else -> if (rule == AppRule.NONE) RouteStrip(StripLook.QUIET, RouteSign.DIRECT, Say(R.string.route_direct), Say(R.string.route_others_own))
+                // From before the rule was chosen, so it is not what the person asked for.
+                else RouteStrip(
+                    StripLook.DIRECT, RouteSign.DIRECT, nowPlaying(playing),
                     searches ?: Say(R.string.route_direct_detail, playing.station)
                 )
             }
         }
-        if (recording == Way.DIRECT) return RouteStrip(
+        // Beside a Tor or I2P station it still has to be said.
+        if (recording == Way.DIRECT) return if (rule == AppRule.NONE && (way ?: Way.DIRECT) == Way.DIRECT) RouteStrip(
+            StripLook.QUIET, RouteSign.DIRECT, Say(R.string.route_recording_on), Say(R.string.route_nothing_playing)
+        ) else RouteStrip(
             StripLook.DIRECT, RouteSign.DIRECT, Say(R.string.route_recording_direct), Say(R.string.route_nothing_playing)
         )
         // "Everything through Tor" would be false, and so would "Each station uses its own route".

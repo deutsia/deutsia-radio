@@ -31,7 +31,6 @@
     <string name="set_appearance">外观与语言</string>
     <string name="set_appearance_short">外观</string>
     <string name="set_wallpaper">壁纸颜色</string>
-    <string name="set_ip_visible">可见您的 IP</string>
     <string name="set_cannot_play">无法播放</string>
     <string name="set_keep_trying">断线后继续尝试</string>
     <string name="set_retry_every">重试间隔</string>

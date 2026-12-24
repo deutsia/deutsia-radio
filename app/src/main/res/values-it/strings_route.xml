@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">Connessione tramite un proxy</string>
     <string name="route_connecting_direct">Connessione diretta, il tuo IP è visibile</string>
     <string name="route_connecting_detail">Non suona ancora nulla</string>
-    <string name="route_direct">Diretta, il tuo IP è visibile</string>
+    <string name="route_direct">Connessione normale</string>
     <string name="route_direct_detail">%1$s può vederlo</string>
     <string name="route_now_tor">In riproduzione tramite Tor</string>
     <string name="route_now_i2p">In riproduzione tramite I2P</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">Configura</string>
     <string name="route_edit">Modifica</string>
     <string name="way_proxy">Proxy</string>
-    <string name="way_direct">Diretta</string>
+    <string name="way_direct">Connessione normale</string>
+    <string name="way_normal">Normale</string>
     <string name="way_blocked">Bloccata</string>
     <string name="way_needs_i2p">Richiede I2P</string>
     <string name="row_playing">In riproduzione</string>

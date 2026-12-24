@@ -136,7 +136,7 @@ private fun Fact(fact: StationsOnWay) = Row(
                 Way.TOR -> R.string.way_tor
                 Way.I2P -> R.string.way_i2p
                 Way.PROXY -> R.string.way_proxy
-                Way.DIRECT -> R.string.set_ip_visible
+                Way.DIRECT -> R.string.way_direct
                 Way.BLOCKED -> R.string.way_blocked
                 Way.NEEDS_I2P -> R.string.set_cannot_play
             }

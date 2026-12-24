@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">Підключення через проксі</string>
     <string name="route_connecting_direct">Пряме підключення, вашу IP видно</string>
     <string name="route_connecting_detail">Поки нічого не грає</string>
-    <string name="route_direct">Напряму, вашу IP видно</string>
+    <string name="route_direct">Звичайне підключення</string>
     <string name="route_direct_detail">%1$s може її бачити</string>
     <string name="route_now_tor">Зараз грає через Tor</string>
     <string name="route_now_i2p">Зараз грає через I2P</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">Налаштувати</string>
     <string name="route_edit">Змінити</string>
     <string name="way_proxy">Проксі</string>
-    <string name="way_direct">Напряму</string>
+    <string name="way_direct">Звичайне підключення</string>
+    <string name="way_normal">Звичайне</string>
     <string name="way_blocked">Заблоковано</string>
     <string name="way_needs_i2p">Потрібен I2P</string>
     <string name="row_playing">Грає</string>

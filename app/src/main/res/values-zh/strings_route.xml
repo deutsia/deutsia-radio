@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">正在通过代理连接</string>
     <string name="route_connecting_direct">正在直接连接，您的 IP 可见</string>
     <string name="route_connecting_detail">尚未播放</string>
-    <string name="route_direct">直接连接，您的 IP 可见</string>
+    <string name="route_direct">普通连接</string>
     <string name="route_direct_detail">%1$s 可以看到</string>
     <string name="route_now_tor">正在通过 Tor 播放</string>
     <string name="route_now_i2p">正在通过 I2P 播放</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">设置</string>
     <string name="route_edit">编辑</string>
     <string name="way_proxy">代理</string>
-    <string name="way_direct">直接</string>
+    <string name="way_direct">普通连接</string>
+    <string name="way_normal">普通</string>
     <string name="way_blocked">已阻止</string>
     <string name="way_needs_i2p">需要 I2P</string>
     <string name="row_playing">正在播放</string>

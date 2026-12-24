@@ -31,7 +31,6 @@
     <string name="set_appearance">Apparence et langue</string>
     <string name="set_appearance_short">Apparence</string>
     <string name="set_wallpaper">Fond d’écran</string>
-    <string name="set_ip_visible">Voient votre IP</string>
     <string name="set_cannot_play">Lecture impossible</string>
     <string name="set_keep_trying">Réessayer après une coupure</string>
     <string name="set_retry_every">Temps entre les essais</string>

@@ -70,7 +70,7 @@ val Way.word
         Way.TOR -> R.string.way_tor
         Way.I2P -> R.string.way_i2p
         Way.PROXY -> R.string.way_proxy
-        Way.DIRECT -> R.string.way_direct
+        Way.DIRECT -> R.string.way_normal
         Way.BLOCKED -> R.string.way_blocked
         Way.NEEDS_I2P -> R.string.way_needs_i2p
     }

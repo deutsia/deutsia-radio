@@ -249,8 +249,8 @@ class DialTest {
             assertEquals(TrialPhase.PLAYING, player.phase)
         }
         rule.onNodeWithTag("live").assertTextEquals("Tap the centre to play")
-        rule.onNodeWithTag("route").assertTextEquals("Direct, your IP is visible")
-        dial.assertContentDescriptionEquals("Play, Harbour FM 88.2, Direct, your IP is visible, station 3 of 38")
+        rule.onNodeWithTag("route").assertTextEquals("The station can see your IP address")
+        dial.assertContentDescriptionEquals("Play, Harbour FM 88.2, The station can see your IP address, station 3 of 38")
         dial.performTouchInput { click(center) }
         rule.runOnIdle {
             assertEquals(2, player.index)
@@ -358,7 +358,7 @@ class DialTest {
         val actions = node.config[SemanticsActions.CustomActions]
         // The route is said before the choice, because this way there is no second question.
         assertEquals(
-            listOf("Next station, Harbour FM 88.2, Direct, your IP is visible", "Previous station, Kanal 16, Will use Tor"),
+            listOf("Next station, Harbour FM 88.2, Normal connection", "Previous station, Kanal 16, Will use Tor"),
             actions.map { it.label }
         )
         rule.runOnUiThread { actions[1].action() }

@@ -207,7 +207,7 @@ class RadioStatesTest {
         assertEquals(station.id, playing.station?.id)
         assertEquals(station.name, playing.station?.name)
         val route = states.route.wait("The direct route") { it.now?.doing == Doing.PLAYING }
-        assertEquals(listOf(station.name), route.strip().detail?.args)
+        assertEquals(station.name, route.now?.station)
         log.cancel()
     }
 

@@ -162,7 +162,8 @@ class RouteUiStateTest {
         for (rule in AppRule.entries) for (tor in TorState.entries) {
             val strip = state(rule, tor == TorState.CONNECTED, RouteNow("S", DIRECT, Doing.PLAYING), tor).strip()
             assertTrue(
-                "$rule $tor", strip.title.id == R.string.route_direct || strip.detail?.id == R.string.route_now_direct
+                "$rule $tor", if (rule == AppRule.NONE) strip.title.id == R.string.route_direct && strip.look == StripLook.QUIET
+                else strip.title.id == R.string.route_now_direct && strip.look == StripLook.DIRECT || strip.detail?.id == R.string.route_now_direct
             )
         }
     }
@@ -177,8 +178,10 @@ class RouteUiStateTest {
             assertNotEquals(what, R.string.route_nothing_sent, strip.detail?.id)
             if (recording == DIRECT) {
                 val said = listOf(strip.title.id, strip.detail?.id)
-                assertTrue(what, said.any { it == R.string.route_recording_direct || it == R.string.route_direct || it == R.string.route_now_direct })
-                assertEquals(what, false, strip.folds)
+                assertTrue(what, said.any { it == R.string.route_recording_direct || it == R.string.route_now_direct ||
+                    // Without a rule nothing is wrong, and the sheet names it.
+                    rule == AppRule.NONE && way == DIRECT && (it == R.string.route_direct || it == R.string.route_recording_on) })
+                if (rule != AppRule.NONE || way != DIRECT) assertEquals(what, false, strip.folds)
             }
         }
     }
@@ -285,6 +288,11 @@ class RouteUiStateTest {
             assertEquals(Say(R.string.conn_i2p_answers, at), state.torLine(TorFacts(), at).detail)
             assertEquals(SheetAction.START_TOR, state.torLine(TorFacts(), at).action)
             assertNotEquals(R.string.conn_i2p_answers, state.torLine(TorFacts()).detail?.id)
+        }
+        // These rules block without the one that the app follows.
+        for (rule in listOf(AppRule.TOR, AppRule.TOR_AND_I2P)) {
+            val state = state(rule, torUp = false, tor = TorState.STOPPED)
+            assertEquals(state.torLine(TorFacts()), state.torLine(TorFacts(), at))
         }
         // What the app follows says more.
         for (tor in listOf(TorState.STARTING, TorState.CONNECTED, TorState.ERROR)) {

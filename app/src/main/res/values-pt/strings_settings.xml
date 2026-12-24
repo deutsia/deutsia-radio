@@ -31,7 +31,6 @@
     <string name="set_appearance">Aparência e idioma</string>
     <string name="set_appearance_short">Aparência</string>
     <string name="set_wallpaper">Papel de parede</string>
-    <string name="set_ip_visible">Veem seu IP</string>
     <string name="set_cannot_play">Não tocam</string>
     <string name="set_keep_trying">Continuar tentando se a conexão cair</string>
     <string name="set_retry_every">Tempo entre tentativas</string>

@@ -31,7 +31,6 @@
     <string name="set_appearance">Вигляд і мова</string>
     <string name="set_appearance_short">Вигляд</string>
     <string name="set_wallpaper">Кольори шпалер</string>
-    <string name="set_ip_visible">Бачать вашу IP</string>
     <string name="set_cannot_play">Не грають</string>
     <string name="set_keep_trying">Повторювати спроби після розриву зв’язку</string>
     <string name="set_retry_every">Час між спробами</string>

@@ -147,7 +147,7 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
                 Way.TOR -> R.string.sheet_through_tor
                 Way.I2P -> R.string.sheet_through_i2p
                 Way.PROXY -> R.string.sheet_through_proxy
-                else -> R.string.route_direct
+                else -> if (rule == AppRule.NONE) R.string.route_direct else R.string.route_now_direct
             }
         ),
         body = listOf(
@@ -180,11 +180,11 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
 
 /**
  * How the app stands with Tor, and what can be done about it. [answersAt] is where a Tor was found
- * that the app does not follow: without a rule its stations play through that.
+ * that the app does not follow. Tor stations play through that, unless a rule needs the one that it follows.
  */
 fun RouteUiState.torLine(facts: TorFacts, answersAt: String? = null): SheetLine {
     val title = facts.invizible?.let { Say(R.string.sheet_tor_by, it) } ?: Say(R.string.way_tor)
-    if (answersAt != null && (tor == TorState.STOPPED || tor == TorState.INVIZIBLE_NOT_INSTALLED)) {
+    if (answersAt != null && !needsTor && (tor == TorState.STOPPED || tor == TorState.INVIZIBLE_NOT_INSTALLED)) {
         return SheetLine(title, Say(R.string.conn_i2p_answers, answersAt), SheetAction.START_TOR)
     }
     return when (tor) {

@@ -31,7 +31,6 @@
     <string name="set_appearance">Giao diện và ngôn ngữ</string>
     <string name="set_appearance_short">Giao diện</string>
     <string name="set_wallpaper">Hình nền</string>
-    <string name="set_ip_visible">Thấy IP của bạn</string>
     <string name="set_cannot_play">Không phát được</string>
     <string name="set_keep_trying">Tiếp tục thử khi mất kết nối</string>
     <string name="set_retry_every">Thời gian giữa các lần thử</string>

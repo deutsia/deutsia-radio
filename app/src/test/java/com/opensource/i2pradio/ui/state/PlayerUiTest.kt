@@ -82,7 +82,9 @@ class PlayerUiTest {
                 assertTrue(
                     at, R.string.route_recording_direct in ui.words() ||
                         // Both go the same way, and the header says that of the station.
-                        playback.phase.connecting && ui.way == Way.DIRECT && R.string.route_direct in ui.words()
+                        playback.phase.connecting && ui.way == Way.DIRECT && R.string.route_direct in ui.words() ||
+                        // Without a rule and a station it is the usual thing, and only the sheet names it.
+                        playback.station == null && route.rule == AppRule.NONE && R.string.route_recording_on in ui.words()
                 )
         }
     }

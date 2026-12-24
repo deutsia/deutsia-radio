@@ -31,7 +31,6 @@
     <string name="set_appearance">Оформление и язык</string>
     <string name="set_appearance_short">Оформление</string>
     <string name="set_wallpaper">Цвета обоев</string>
-    <string name="set_ip_visible">Видят ваш IP</string>
     <string name="set_cannot_play">Не играют</string>
     <string name="set_keep_trying">Повторять попытки при обрыве связи</string>
     <string name="set_retry_every">Время между попытками</string>

@@ -31,7 +31,6 @@
     <string name="set_appearance">Appearance and language</string>
     <string name="set_appearance_short">Appearance</string>
     <string name="set_wallpaper">Wallpaper colors</string>
-    <string name="set_ip_visible">See your IP</string>
     <string name="set_cannot_play">Cannot play</string>
     <string name="set_keep_trying">Keep trying after a lost connection</string>
     <string name="set_retry_every">Time between tries</string>

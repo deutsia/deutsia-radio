@@ -31,7 +31,6 @@
     <string name="set_appearance">Görünüm ve dil</string>
     <string name="set_appearance_short">Görünüm</string>
     <string name="set_wallpaper">Duvar kâğıdı</string>
-    <string name="set_ip_visible">IP\'nizi görür</string>
     <string name="set_cannot_play">Çalamaz</string>
     <string name="set_keep_trying">Bağlantı kesilince denemeyi sürdür</string>
     <string name="set_retry_every">Denemeler arasındaki süre</string>

@@ -31,7 +31,6 @@
     <string name="set_appearance">外観と言語</string>
     <string name="set_appearance_short">外観</string>
     <string name="set_wallpaper">壁紙の色</string>
-    <string name="set_ip_visible">IP が見えます</string>
     <string name="set_cannot_play">再生不可</string>
     <string name="set_keep_trying">接続が切れたら再試行を続ける</string>
     <string name="set_retry_every">再試行の間隔</string>

@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">プロキシ経由で接続中</string>
     <string name="route_connecting_direct">直接接続中、IP アドレスが見えます</string>
     <string name="route_connecting_detail">まだ再生していません</string>
-    <string name="route_direct">直接接続、IP アドレスが見えます</string>
+    <string name="route_direct">通常の接続</string>
     <string name="route_direct_detail">%1$s から見えます</string>
     <string name="route_now_tor">Tor 経由で再生中</string>
     <string name="route_now_i2p">I2P 経由で再生中</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">設定する</string>
     <string name="route_edit">編集</string>
     <string name="way_proxy">プロキシ</string>
-    <string name="way_direct">直接</string>
+    <string name="way_direct">通常の接続</string>
+    <string name="way_normal">通常</string>
     <string name="way_blocked">ブロック</string>
     <string name="way_needs_i2p">I2P が必要</string>
     <string name="row_playing">再生中</string>

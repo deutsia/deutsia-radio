@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">Proxy üzerinden bağlanılıyor</string>
     <string name="route_connecting_direct">Doğrudan bağlanılıyor, IP adresiniz görünür</string>
     <string name="route_connecting_detail">Henüz bir şey çalmıyor</string>
-    <string name="route_direct">Doğrudan, IP adresiniz görünür</string>
+    <string name="route_direct">Normal bağlantı</string>
     <string name="route_direct_detail">%1$s onu görebilir</string>
     <string name="route_now_tor">Tor üzerinden çalıyor</string>
     <string name="route_now_i2p">I2P üzerinden çalıyor</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">Ayarla</string>
     <string name="route_edit">Düzenle</string>
     <string name="way_proxy">Proxy</string>
-    <string name="way_direct">Doğrudan</string>
+    <string name="way_direct">Normal bağlantı</string>
+    <string name="way_normal">Normal</string>
     <string name="way_blocked">Engellendi</string>
     <string name="way_needs_i2p">I2P gerekli</string>
     <string name="row_playing">Çalıyor</string>

@@ -97,6 +97,7 @@ import com.opensource.i2pradio.ui.state.StripLook
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.lengthText
 import com.opensource.i2pradio.ui.state.minutesLeft
+import com.opensource.i2pradio.ui.state.asked
 import com.opensource.i2pradio.ui.state.willUse
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
@@ -549,7 +550,7 @@ private fun TheDial(view: PlayerView, actions: PlayerActions, state: DialState, 
     }
     val station = view.queue.getOrNull(at)
     val route = when {
-        view.pending != null -> station?.way?.willUse
+        view.pending != null -> station?.way?.asked
         // "Through" only while it plays, as the header says it.
         ui.look == PlayerLook.ON_AIR || ui.look == PlayerLook.CONNECTING -> ui.route.title
         else -> station?.way?.willUse
@@ -763,7 +764,7 @@ private fun Tuning(view: PlayerView, shown: Int, quiet: Color) = BoxWithConstrai
         }
         Row(Modifier.padding(bottom = 8.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
             RouteSignIcon(station.way.sign, 17.dp, LocalContentColor.current)
-            RadioText(station.way.willUse.text(), Modifier.testTag("route"), RadioType.rowName.copy(fontSize = 15.sp, lineHeight = 1.3.em))
+            RadioText((if (view.pending != null) station.way.asked else station.way.willUse).text(), Modifier.testTag("route"), RadioType.rowName.copy(fontSize = 15.sp, lineHeight = 1.3.em))
         }
         neighbour(1)
     }

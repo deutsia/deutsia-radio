@@ -83,7 +83,7 @@ class ShellTest : RealAppTest() {
         filledGreen("A rule while something plays directly and Tor is down", false)
         torRuns()
         wait("The rule") { states.route.value.directory == Way.TOR }
-        see(R.string.route_direct)
+        see(R.string.route_now_direct)
         filledGreen("Tor runs, but the station still plays directly", false)
 
         // Played again it goes through Tor.
@@ -131,7 +131,7 @@ class ShellTest : RealAppTest() {
         }
         wait("Recording") { states.playback.value.recording?.phase == RecordingPhase.RECORDING }
         rule(AppRule.TOR)
-        see(R.string.route_direct)
+        see(R.string.route_now_direct)
         filledGreen("Playing and recording directly under a rule", false)
         openSheet()
         see(R.string.route_recording_direct)

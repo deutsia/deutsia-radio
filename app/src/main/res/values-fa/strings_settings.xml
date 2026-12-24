@@ -31,7 +31,6 @@
     <string name="set_appearance">ظاهر و زبان</string>
     <string name="set_appearance_short">ظاهر</string>
     <string name="set_wallpaper">رنگ کاغذدیواری</string>
-    <string name="set_ip_visible">IP شما را می‌بینند</string>
     <string name="set_cannot_play">پخش نمی‌شوند</string>
     <string name="set_keep_trying">ادامهٔ تلاش پس از قطع اتصال</string>
     <string name="set_retry_every">فاصلهٔ بین تلاش‌ها</string>

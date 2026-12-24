@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">جارٍ الاتصال عبر وكيل</string>
     <string name="route_connecting_direct">جارٍ الاتصال مباشرة، عنوان IP الخاص بك ظاهر</string>
     <string name="route_connecting_detail">لا شيء قيد التشغيل بعد</string>
-    <string name="route_direct">مباشر، عنوان IP الخاص بك ظاهر</string>
+    <string name="route_direct">اتصال عادي</string>
     <string name="route_direct_detail">يمكن لـ %1$s رؤيته</string>
     <string name="route_now_tor">التشغيل الآن عبر Tor</string>
     <string name="route_now_i2p">التشغيل الآن عبر I2P</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">إعداد</string>
     <string name="route_edit">تعديل</string>
     <string name="way_proxy">وكيل</string>
-    <string name="way_direct">مباشر</string>
+    <string name="way_direct">اتصال عادي</string>
+    <string name="way_normal">عادي</string>
     <string name="way_blocked">محظور</string>
     <string name="way_needs_i2p">يحتاج I2P</string>
     <string name="row_playing">قيد التشغيل</string>

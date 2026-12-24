@@ -1,9 +1,5 @@
 package com.opensource.i2pradio.ui.parts
 
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.toPixelMap
-import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertIsEnabled
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -14,6 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -21,13 +19,15 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -38,9 +38,12 @@ import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.connection.Connections
+import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.StripAction
 import com.opensource.i2pradio.ui.state.Way
@@ -48,11 +51,13 @@ import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.StationColor
+import com.opensource.i2pradio.ui.writeSettings
+import com.opensource.i2pradio.util.FirstLogos
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.io.ByteArrayOutputStream
 
 class PartsTest {
     @get:Rule
@@ -70,7 +75,7 @@ class PartsTest {
                 StationRow(station, Way.DIRECT, { played++ }, now = RowNow.PLAYING, actions = listOf(RowAction("Like", null) { liked++ }))
             }
         }
-        val row = rule.onNodeWithContentDescription("Low Tide, Playing, Direct, Not encrypted, Ambient, Norway")
+        val row = rule.onNodeWithContentDescription("Low Tide, Playing, Normal, Not encrypted, Ambient, Norway")
         row.assertHeightIsAtLeast(68.dp).performClick()
         rule.runOnIdle { assertEquals(1, played) }
         val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]
@@ -86,7 +91,7 @@ class PartsTest {
         rule.setContent {
             RadioTheme(Look()) {
                 StationRow(
-                    station, Way.DIRECT, {}, Modifier.width(340.dp).testTag("row"), columns = "Ambient" to "Norway",
+                    station, Way.TOR, {}, Modifier.width(340.dp).testTag("row"), columns = "Ambient" to "Norway",
                     ticked = if (selecting) false else null, actions = if (selecting) emptyList() else buttons
                 )
             }
@@ -95,7 +100,9 @@ class PartsTest {
             .let { Bitmap.createBitmap(it, 0, 0, it.width * (340 - 8 - 96) / 340, it.height) }
         val before = withoutButtons()
         rule.runOnIdle { selecting = true }
-        assertTrue(withoutButtons().sameAs(before))
+        val after = withoutButtons()
+        val moved = (0 until before.width).filter { x -> (0 until before.height).any { y -> before.getPixel(x, y) != after.getPixel(x, y) } }
+        assertTrue("Of ${before.width} columns of pixels these changed: ${moved.firstOrNull()} to ${moved.lastOrNull()}", after.sameAs(before))
     }
 
     /** The codec comes first on the side where reading begins, whatever the script of the facts. */
@@ -123,7 +130,7 @@ class PartsTest {
     fun aPlateChangesItsLettersWithTheStation() {
         val old = PlateLook("Sm", StationColor.entries[0], PlatePattern.entries[0])
         var look by mutableStateOf(old)
-        rule.setContent { RadioTheme(Look()) { StationArt(null, false, look, 50.dp, Modifier.testTag("art")) } }
+        rule.setContent { RadioTheme(Look()) { StationArt(null, LogoOwner(isHidden = false), look, 50.dp, Modifier.testTag("art")) } }
         fun drawn() = rule.onNodeWithTag("art").captureToImage().asAndroidBitmap()
         val before = drawn()
         rule.runOnIdle { look = old.copy(letters = "An") }
@@ -200,7 +207,7 @@ class PartsTest {
 
     private fun show(url: String, hidden: Boolean) = rule.setContent {
         RadioTheme(Look()) {
-            StationArt(url, hidden, PlateLook("Lt", StationColor.TIDE, PlatePattern.DISC), 56.dp, Modifier.testTag("art"))
+            StationArt(url, LogoOwner(hidden), PlateLook("Lt", StationColor.TIDE, PlatePattern.DISC), 56.dp, Modifier.testTag("art"))
         }
     }
 
@@ -212,6 +219,37 @@ class PartsTest {
         show("${server.url}/logo.png", hidden = false)
         rule.waitUntil(10_000) { shown() == LOGO }
         assertEquals(1, server.visits.get())
+    }
+
+    /** A new installation has them from the start, before anybody could choose a rule. */
+    @Test
+    fun theFirstLogosWaitForAChoiceOrTheFirstPlaying() = LocalServer.bytes("image/png", logo(200)).use { server ->
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val rulesBefore = PreferencesHelper.getForceFlags(context)
+        val station = RadioStation(id = 1, name = "Lt", streamUrl = "http://radio.invalid/", coverArtUri = "${server.url}/logo.png")
+        val other = station.copy(id = 2, coverArtUri = "${server.url}/other.png")
+        try {
+            PreferencesHelper.setForceFlags(context, ForceFlags())
+            FirstLogos.begin(context, listOf(station, other, station.copy(coverArtUri = "http://tor.invalid/", proxyType = "TOR")))
+            assertEquals(setOf(station.coverArtUri, other.coverArtUri), PreferencesHelper.getWaitingLogos(context))
+            rule.setContent { RadioTheme(Look()) { Column { StationArt(station, 56.dp, Modifier.testTag("art")); StationArt(other, 56.dp) } } }
+            Thread.sleep(1_500)
+            assertEquals(0, server.visits.get())
+            rule.runOnIdle { FirstLogos.played(context, station.coverArtUri) }
+            rule.waitUntil(10_000) { shown() == LOGO }
+            assertEquals(listOf("/logo.png"), server.paths)
+            // Also when it is the rule that was there before.
+            rule.runOnIdle { Connections.choose(context, AppRule.NONE) }
+            rule.waitUntil(10_000) { server.paths.size == 2 }
+            assertEquals(emptySet<String>(), PreferencesHelper.getWaitingLogos(context))
+            PreferencesHelper.setForceFlags(context, ForceFlags(torAll = true))
+            FirstLogos.begin(context, listOf(station))
+            assertEquals("the rule covers them", emptySet<String>(), PreferencesHelper.getWaitingLogos(context))
+        } finally {
+            PreferencesHelper.setWaitingLogos(context, emptySet())
+            PreferencesHelper.setForceFlags(context, rulesBefore)
+            writeSettings(context)
+        }
     }
 
     @Test

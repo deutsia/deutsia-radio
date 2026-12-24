@@ -31,7 +31,6 @@
     <string name="set_appearance">रूप और भाषा</string>
     <string name="set_appearance_short">रूप</string>
     <string name="set_wallpaper">वॉलपेपर के रंग</string>
-    <string name="set_ip_visible">आपका IP देखते हैं</string>
     <string name="set_cannot_play">नहीं चल सकते</string>
     <string name="set_keep_trying">कनेक्शन टूटने पर कोशिश जारी रखें</string>
     <string name="set_retry_every">कोशिशों के बीच का समय</string>

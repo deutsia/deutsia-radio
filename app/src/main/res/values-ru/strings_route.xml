@@ -14,7 +14,7 @@
     <string name="route_connecting_proxy">Подключение через прокси</string>
     <string name="route_connecting_direct">Прямое подключение, ваш IP виден</string>
     <string name="route_connecting_detail">Пока ничего не играет</string>
-    <string name="route_direct">Напрямую, ваш IP виден</string>
+    <string name="route_direct">Обычное подключение</string>
     <string name="route_direct_detail">%1$s может его видеть</string>
     <string name="route_now_tor">Сейчас играет через Tor</string>
     <string name="route_now_i2p">Сейчас играет через I2P</string>
@@ -39,7 +39,8 @@
     <string name="route_set_up">Настроить</string>
     <string name="route_edit">Изменить</string>
     <string name="way_proxy">Прокси</string>
-    <string name="way_direct">Напрямую</string>
+    <string name="way_direct">Обычное подключение</string>
+    <string name="way_normal">Обычное</string>
     <string name="way_blocked">Заблокировано</string>
     <string name="way_needs_i2p">Нужен I2P</string>
     <string name="row_playing">Играет</string>
