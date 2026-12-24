@@ -6,9 +6,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -18,12 +15,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,21 +31,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.opensource.i2pradio.R
-import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
-import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.ProxySettings
-import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -88,61 +77,6 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-
-/** The first card of the settings: the chosen rule, what it does to the [stations] of the library, and the way to change it. */
-@Composable
-fun ConnectionCard(route: RouteUiState, stations: List<RadioStation>?, onChange: () -> Unit) {
-    val c = RadioTheme.colors
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(c.off).padding(18.dp)) {
-        RadioText(radioString(R.string.conn_title), style = RadioType.meta, color = c.offOn2)
-        RadioText(radioString(route.rule.title), Modifier.padding(top = 4.dp, bottom = 14.dp).semantics { heading() }, RadioType.route, c.offOn)
-        remember(route, stations) { route.factsOf(stations.orEmpty()) }.forEach { Fact(it) }
-        Box(
-            Modifier.padding(top = 10.dp).fillMaxWidth().clip(RadioShapes.round).background(c.offOn).clickable(role = Role.Button, onClick = onChange)
-                .heightIn(min = 50.dp).padding(horizontal = 24.dp, vertical = 12.dp),
-            Alignment.Center
-        ) { RadioText(radioString(R.string.button_change), style = RadioType.label, color = c.off, align = TextAlign.Center) }
-    }
-}
-
-/** Some stations of one kind of address that go the same way. */
-@Immutable
-internal data class StationsOnWay(val address: ProxyType, val way: Way, val count: Int)
-
-internal fun RouteUiState.factsOf(stations: List<RadioStation>): List<StationsOnWay> =
-    stations.groupingBy { StreamRouter.pinToNetwork(ProxyType.NONE, ProxySettings(), it.streamUrl).first to wayOf(it) }.eachCount()
-        .map { (key, count) -> StationsOnWay(key.first, key.second, count) }
-        .sortedWith(compareBy<StationsOnWay> { listOf(ProxyType.NONE, ProxyType.TOR, ProxyType.I2P).indexOf(it.address) }.thenByDescending { it.count })
-
-@Composable
-private fun Fact(fact: StationsOnWay) = Row(
-    Modifier.fillMaxWidth().semantics(mergeDescendants = true) { }.heightIn(min = 30.dp).padding(vertical = 3.dp),
-    Arrangement.spacedBy(10.dp), Alignment.CenterVertically
-) {
-    val c = RadioTheme.colors
-    RouteSignIcon(fact.way.sign, 17.dp, c.offOn, c.off)
-    RadioText(
-        counted(
-            when (fact.address) {
-                ProxyType.TOR -> R.plurals.set_onion_stations
-                ProxyType.I2P -> R.plurals.set_i2p_stations
-                else -> R.plurals.set_web_stations
-            }, fact.count
-        ), Modifier.weight(1f), RadioType.label.copy(fontWeight = FontWeight.Normal), c.offOn
-    )
-    RadioText(
-        radioString(
-            when (fact.way) {
-                Way.TOR -> R.string.way_tor
-                Way.I2P -> R.string.way_i2p
-                Way.PROXY -> R.string.way_proxy
-                Way.DIRECT -> R.string.way_direct
-                Way.BLOCKED -> R.string.way_blocked
-                Way.NEEDS_I2P -> R.string.set_cannot_play
-            }
-        ), Modifier.weight(0.8f), RadioType.label, c.offOn, TextAlign.End
-    )
-}
 
 /** [onTor] is asked about everything around Tor, also whether it may stop. [onMissesTor] shows why nothing plays and what helps. */
 @Composable

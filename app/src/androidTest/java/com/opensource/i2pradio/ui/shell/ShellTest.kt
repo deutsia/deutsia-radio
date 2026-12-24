@@ -70,13 +70,14 @@ class ShellTest : RealAppTest() {
         if (expected) assertTrue("$what: only $share is green", share > 0.5f) else assertTrue("$what: $share is green", share < 0.1f)
     }
 
+    /** Nobody who only wants to listen is told about routes. */
+    private fun noStrip() = wait("No strip") { !states.route.value.needsStrip && !shown(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion) and hasText(strip().title)) }
+
     @Test
     fun filledGreenNeverAppearsWithoutARuleThatProtects() {
-        see(R.string.route_own)
-        filledGreen("No rule", false)
+        noStrip()
         play(near)
-        see(R.string.route_direct)
-        filledGreen("Direct", false)
+        noStrip()
 
         rule(AppRule.TOR)
         see(R.string.route_tor_required_others)
@@ -93,8 +94,7 @@ class ShellTest : RealAppTest() {
         assertTrue("radio.invalid" in tor!!.asked)
 
         rule(AppRule.NONE)
-        see(R.string.route_now_tor)
-        filledGreen("One station through Tor", false)
+        noStrip()
         rule(AppRule.TOR_AND_I2P)
         see(R.string.route_all_tor_i2p)
         filledGreen("Tor and I2P", true)
@@ -441,9 +441,8 @@ class ShellTest : RealAppTest() {
         torRuns()
         play(hidden)
         assertEquals(Way.TOR, states.playback.value.way)
-        see(R.string.route_now_tor)
-        filledGreen("A Tor station", false)
-        rule.onNode(hasText(text(R.string.tab_browse)) and isSelectable()).performClick()
-        see(R.string.route_searches_direct)
+        noStrip()
+        openSheet()
+        see(R.string.sheet_through_tor)
     }
 }

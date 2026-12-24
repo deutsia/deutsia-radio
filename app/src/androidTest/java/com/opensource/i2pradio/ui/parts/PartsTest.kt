@@ -75,7 +75,7 @@ class PartsTest {
                 StationRow(station, Way.DIRECT, { played++ }, now = RowNow.PLAYING, actions = listOf(RowAction("Like", null) { liked++ }))
             }
         }
-        val row = rule.onNodeWithContentDescription("Low Tide, Playing, Normal, Not encrypted, Ambient, Norway")
+        val row = rule.onNodeWithContentDescription("Low Tide, Playing, Ambient, Norway")
         row.assertHeightIsAtLeast(68.dp).performClick()
         rule.runOnIdle { assertEquals(1, played) }
         val actions = row.fetchSemanticsNode().config[SemanticsActions.CustomActions]

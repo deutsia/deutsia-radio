@@ -30,7 +30,7 @@
     <string name="set_follows_system">端末に合わせる</string>
     <string name="set_appearance">外観と言語</string>
     <string name="set_appearance_short">外観</string>
-    <string name="set_wallpaper">壁紙の色</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">再生不可</string>
     <string name="set_keep_trying">接続が切れたら再試行を続ける</string>
     <string name="set_retry_every">再試行の間隔</string>
@@ -49,7 +49,7 @@
     <string name="set_system">端末</string>
     <string name="set_black">真っ黒</string>
     <string name="set_black_detail">ダークモードで使います。OLED 画面で電力を節約します。</string>
-    <string name="set_use_wallpaper">壁紙の色</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">下の色の代わりに使います。Android 12 が必要です。</string>
     <string name="set_color">色</string>
     <string name="set_station_color">局の色</string>

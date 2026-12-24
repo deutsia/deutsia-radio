@@ -297,6 +297,15 @@ data class RouteUiState(
     }
 
     /**
+     * Whether [strip] has to be seen without being asked for: a rule was chosen, something is blocked, or
+     * the address is visible against the rule. Otherwise the player and the settings say how the app connects.
+     */
+    val needsStrip: Boolean
+        get() = rule != AppRule.NONE || strip().let {
+            it.look == StripLook.BLOCKED || it.look == StripLook.DIRECT || it.title.id == R.string.route_tor_starting
+        }
+
+    /**
      * The strip when the radio stands beside it and says itself how the station travels. Then it
      * only has what goes for the whole app, unless something is wrong or a rule is not kept yet.
      */

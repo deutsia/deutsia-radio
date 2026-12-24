@@ -305,7 +305,7 @@ private fun ChoiceBar(model: LibraryModel, page: LibraryPage, search: Boolean) {
                 Arrangement.spacedBy(8.dp), Alignment.CenterVertically
             ) {
                 Glyph(RadioIcons.sort, 20.dp)
-                RadioText(sort, style = RadioType.label.copy(fontWeight = RadioType.chip.fontWeight))
+                RadioText(if (view.sort == SortOrder.DEFAULT) radioString(R.string.lib_sort_by) else sort, style = RadioType.label.copy(fontWeight = RadioType.chip.fontWeight))
                 Glyph(RadioIcons.down, 13.dp)
             } }
             if (search) Row(verticalAlignment = Alignment.CenterVertically) {

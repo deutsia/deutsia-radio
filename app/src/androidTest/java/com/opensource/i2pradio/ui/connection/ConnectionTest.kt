@@ -487,8 +487,8 @@ class ConnectionTest : RealAppTest() {
     @Test
     fun backGoesFromTheProxyToTheRulesToTheListToTheLibrary() {
         link(MainActivity.TAB_SETTINGS)
-        wait("The list") { shown(hasText(text(R.string.button_change)) and isButton()) }
-        rule.onNode(hasText(text(R.string.button_change)) and isButton()).performClick()
+        wait("The list") { shown(hasText(text(R.string.conn_title)) and isButton()) }
+        rule.onNode(hasText(text(R.string.conn_title)) and isButton()).performClick()
         see(R.string.conn_stops)
         assertEquals("No bar under a page", View.GONE, screenValue { it.findViewById<View>(R.id.dock).visibility })
         rule.onNode(hasText(text(R.string.conn_my_proxy)) and isButton()).performScrollTo().performClick()

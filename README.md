@@ -70,7 +70,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - Fail-safe proxy enforcement - no clearnet fallback
 - Automatic stream termination on proxy changes
 
-**How the app connects** (Settings), one of five rules:
+**Connection** (Settings), one of five rules:
 - **Each station its own way** - Ordinary stations directly, Tor and I2P stations through their network
 - **Everything through Tor**
 - **Tor, but I2P stations through I2P**
@@ -154,7 +154,7 @@ No. Clearnet works on its own and gives you access to 50,000+ stations via the R
 
 **How do I remain private/anonymous while using this app?**
 
-By default, the app connects directly from your IP address. To stay anonymous, choose a rule under Settings > How the app connects, and/or run a VPN in the background. There are several options depending on your setup:
+By default, the app connects directly from your IP address. To stay anonymous, choose a rule under Settings > Connection, and/or run a VPN in the background. There are several options depending on your setup:
 
 - **Everything through Tor:** Routes all traffic (streams, API calls, cover art) through Tor. Nothing touches the internet directly. If Tor disconnects, all traffic is blocked - there are no clearnet fallbacks. Try it yourself by disconnecting from Invizible Pro midstream while playing a clearnet station - the connection will not continue playing any more than what's left in the buffer.  
 - **Tor, but I2P stations through I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
@@ -253,7 +253,7 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 ---
 
 <div align="center">
-    <img src="assets/connection.png" width="30%"  alt="How the app connects"/>
+    <img src="assets/connection.png" width="30%"  alt="Connection settings"/>
     <img src="assets/player-i2p-dark.png" width="30%"  alt="The player in the dark, playing through I2P"/>
     <img src="assets/library-tor.png" width="30%"  alt="The library, playing through Tor"/>
 </div>

@@ -74,6 +74,7 @@ import com.opensource.i2pradio.ui.player.miniPart
 import com.opensource.i2pradio.ui.state.MiniButton
 import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RouteUiState
+import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.lengthText
 import com.opensource.i2pradio.ui.state.miniPlayer
 import com.opensource.i2pradio.ui.state.minutesLeft
@@ -173,6 +174,8 @@ private fun FittedWord(text: String, style: TextStyle, color: Color) = BoxWithCo
 fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniActions, modifier: Modifier = Modifier) {
     val station = playback.station ?: return
     val mini = remember(playback, route) { miniPlayer(playback, route) } ?: return
+    // The usual way needs no words. The player says it.
+    val way = mini.way.takeUnless { it == Way.DIRECT }
     val c = RadioTheme.colors
     val onAir = if (playback.phase.onAir) c.onAir(remember(station, playback.phase) { LogoColors.of(station) }) else null
     val body by animateColorAsState(onAir?.body ?: c.off, label = "mini")
@@ -187,7 +190,7 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
     val detail = mini.detail?.text() ?: aboutStation(station)
     val title = mini.title.text()
     val said = listOfNotNull(
-        title, mini.way?.let { radioString(it.word) }, detail.ifEmpty { null },
+        title, way?.let { radioString(it.word) }, detail.ifEmpty { null },
         length?.let { radioString(R.string.mini_recording_said, it) }
     ).joinToString(radioString(R.string.list_separator))
     val open = radioString(R.string.mini_open)
@@ -240,16 +243,16 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
                     RadioText(title, style = RadioType.rowName.copy(fontSize = RadioType.body.fontSize), maxLines = if (mini.title.id != R.string.sheet_name) 4 else if (large && mini.detail == null) 2 else 1)
                     CompositionLocalProvider(LocalContentColor provides quiet) {
                         Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-                            mini.way?.let {
+                            way?.let {
                                 RouteSignIcon(it.sign, 15.dp * scale.coerceIn(1f, 1.4f), LocalContentColor.current, body)
                                 RadioText(radioString(it.word), style = RadioType.meta.strong, maxLines = 1)
                                 if (detail.isNotEmpty() && !large) RadioText("·", style = RadioType.meta)
                             }
-                            if (mini.way == null || !large) RadioText(detail, Modifier.weight(1f), RadioType.meta, maxLines = if (mini.way == null) 4 else 1)
+                            if (way == null || !large) RadioText(detail, Modifier.weight(1f), RadioType.meta, maxLines = if (mini.way == null) 4 else 1)
                             if (!stacked) extras()
                         }
                         // Beside large words there is no room, and the name of the station is more than decoration.
-                        if (mini.way != null && large && detail.isNotEmpty()) RadioText(detail, style = RadioType.meta, maxLines = 2)
+                        if (way != null && large && detail.isNotEmpty()) RadioText(detail, style = RadioType.meta, maxLines = 2)
                         if (stacked) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) { extras() }
                     }
                 }

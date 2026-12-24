@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Welcome to deutsia radio</string>
+    <string name="intro_welcome_text">Internet radio from around the world, with optional Tor and I2P support. No ads, no trackers, no account.</string>
+    <string name="intro_start">How it works</string>
+    <string name="intro_browse">Search by name, genre or country. Tap + to save a station.</string>
+    <string name="intro_library">Your saved stations. Tap one to play it.</string>
+    <string name="intro_player">Player</string>
+    <string name="intro_player_detail">Tap the bar at the bottom to record, set a sleep timer or change the sound.</string>
+    <string name="intro_extras">Optional setup</string>
+    <string name="intro_extras_text">You can skip this. It is all in Settings.</string>
+    <string name="intro_hidden">Only for .onion and .i2p stations, or to route everything through Tor</string>
+    <string name="intro_look">Dark mode, Material You and language</string>
+    <string name="intro_skip">Skip</string>
+    <string name="intro_done">Get started</string>
+    <string name="intro_again">Show introduction</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P and proxy</string>
+</resources>

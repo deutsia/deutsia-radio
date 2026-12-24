@@ -108,8 +108,8 @@ fun aboutStation(station: RadioStation): String = columnsOf(station).let { joine
 fun columnsOf(station: RadioStation): Pair<String, String> = station.genre.takeUnless { it == "Other" }.orEmpty() to station.country
 
 /**
- * One station in a list. The second line starts with the way that will really be used, which is
- * never cut. [about] is what gives way: genre and country, or the codec, as [joined] makes it.
+ * One station in a list. The second line starts with the way that will really be used, if it is
+ * not the usual one. It is never cut. [about] is what gives way: genre and country, or the codec, as [joined] makes it.
  */
 @Composable
 fun StationRow(
@@ -131,11 +131,13 @@ fun StationRow(
 ) {
     val c = RadioTheme.colors
     val onAir = if (now == RowNow.OTHER) null else c.onAir(remember(station, now) { LogoColors.of(station) })
-    val open = remember(station, way) { isOpenHttp(station, way) }
+    // The usual way needs no words. The player says it.
+    val usual = way == Way.DIRECT
+    val open = !usual && remember(station, way) { isOpenHttp(station, way) }
     val tight = wholeName && LocalDensity.current.fontScale >= 1.4f
     val buttons = actions.filter { it.icon != null }
     val said = listOfNotNull(
-        station.name, now.word?.let { radioString(it) }, radioString(way.word),
+        station.name, now.word?.let { radioString(it) }, if (usual) null else radioString(way.word),
         if (open) radioString(R.string.row_unencrypted) else null, about.ifEmpty { null }
     ).joinToString(radioString(R.string.list_separator))
     val fill = if (ticked == true || lifted) c.panel else onAir?.row ?: Color.Transparent
@@ -230,7 +232,7 @@ private fun SecondLine(now: RowNow, accent: Color, way: Way, open: Boolean, abou
     Layout(
         content = {
             if (state != null) RadioText(radioString(state), style = meta.strong, color = accent)
-            CompositionLocalProvider(LocalContentColor provides if (way.works) c.ink else c.badText) {
+            if (way != Way.DIRECT) CompositionLocalProvider(LocalContentColor provides if (way.works) c.ink else c.badText) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                     RouteSignIcon(way.sign, if (way.works) sign else sign - 1.dp, LocalContentColor.current, c.page)
                     RadioText(radioString(way.word), style = meta.strong)

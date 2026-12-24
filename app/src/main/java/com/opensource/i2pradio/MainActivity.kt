@@ -93,6 +93,8 @@ import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.RouteStripBar
+import com.opensource.i2pradio.ui.settings.stored
+import com.opensource.i2pradio.ui.shell.Intro
 import com.opensource.i2pradio.ui.player.LocalPlayerMotion
 import com.opensource.i2pradio.ui.player.PlayerHost
 import com.opensource.i2pradio.ui.player.PlayerMotion
@@ -875,8 +877,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 // A low screen has no line to spare for the mini player.
                 val shared = frame.low && playback.station != null
                 // Nor for the strip while the keyboard takes most of it.
-                if (!frame.low || !keyboardOpen) Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                    RouteStripBar(
+                val told = route.needsStrip
+                if ((told || shared) && (!frame.low || !keyboardOpen)) Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                    if (told) RouteStripBar(
                         if (frame.pane != null) route.stripBesidePlayer(browsing) else route.strip(browsing), { showRouteSheet() }, ::act,
                         Modifier.weight(1f), folded = stripFolded
                     )
@@ -893,6 +896,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                     onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = ::closeRouteSheet,
                     asksFirst = routeSheetAsks
                 )
+                if (isAuthenticated && stored(PreferencesHelper::showsIntro)) Intro {
+                    PreferencesHelper.setShowsIntro(this@MainActivity, false)
+                    if (it != null) openSettings(it)
+                }
                 host.Sheets()
                 ImportSheets(imports)
                 ScheduleSheets(schedules, this@MainActivity)
@@ -1231,6 +1238,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_TOR = "tor"
         const val SETTINGS_SECTION_PROXY = "proxy"
         const val SETTINGS_SECTION_RECORDINGS = "recordings"
+        const val SETTINGS_SECTION_APPEARANCE = "appearance"
         /** On the page about privacy: what the app may contact. */
         const val SETTINGS_SECTION_PRIVACY = "privacy"
         const val SETTINGS_SECTION_RECOVERY = "recovery"

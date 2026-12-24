@@ -17,7 +17,7 @@ To work, the App contacts servers. Whoever is contacted directly can see your IP
 - If you turn on song pictures (off at first), the addresses that stations name for them
 - If you test your proxy, example.com, through that proxy
 
-"How the app connects" in Settings can send all of this through Tor or your own proxy. You can turn off both directories, logos and song pictures under Settings > Privacy and lock.
+"Connection" in Settings can send all of this through Tor or your own proxy. You can turn off both directories, logos and song pictures under Settings > Privacy and lock.
 
 ## Information We Do NOT Collect
 

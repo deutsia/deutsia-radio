@@ -30,7 +30,7 @@
     <string name="set_follows_system">ဖုန်းအတိုင်း</string>
     <string name="set_appearance">အသွင်အပြင်နှင့် ဘာသာစကား</string>
     <string name="set_appearance_short">အသွင်အပြင်</string>
-    <string name="set_wallpaper">နောက်ခံပုံ အရောင်</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">မဖွင့်နိုင်ပါ</string>
     <string name="set_keep_trying">ချိတ်ဆက်မှု ပြတ်လျှင် ဆက်ကြိုးစားရန်</string>
     <string name="set_retry_every">ကြိုးစားမှုများကြား အချိန်</string>
@@ -49,7 +49,7 @@
     <string name="set_system">ဖုန်း</string>
     <string name="set_black">အနက်သက်သက်</string>
     <string name="set_black_detail">အမှောင်မုဒ်တွင် သုံးသည်။ OLED မျက်နှာပြင်များတွင် ဓာတ်အားချွေတာသည်။</string>
-    <string name="set_use_wallpaper">နောက်ခံပုံ၏ အရောင်များ</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">အောက်ပါအရောင်များအစား။ Android 12 လိုအပ်သည်။</string>
     <string name="set_color">အရောင်</string>
     <string name="set_station_color">ဌာန၏ အရောင်</string>

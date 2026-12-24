@@ -77,6 +77,7 @@ abstract class RealAppTest {
         PreferencesHelper.saveCurrentStation(context, null)
         // Its note would stand over everything.
         PreferencesHelper.toldWhatMoved(context)
+        PreferencesHelper.setShowsIntro(context, false)
         // After a key press the strip would have the focus, which tints its colours.
         test.setInTouchMode(true)
         screen = ActivityScenario.launch(MainActivity::class.java)
@@ -139,6 +140,11 @@ abstract class RealAppTest {
     protected fun gone(id: Int) = wait("The end of " + text(id)) { !shown(hasText(text(id))) }
     protected fun tap(id: Int) = rule.onNode(hasText(text(id)) and SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick)).performClick()
     protected fun openSheet() {
+        // Without a rule or trouble there is no strip, and the player opens it.
+        if (!states.route.value.needsStrip) {
+            screen.onActivity { it.openRoute() }
+            return see(R.string.sheet_change)
+        }
         // Beside the button that a blocked strip has.
         rule.onNode(hasText(strip().title) and SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion))
             .performTouchInput { down(Offset(20f, height / 2f)); up() }

@@ -30,7 +30,7 @@
     <string name="set_follows_system">휴대전화와 같게</string>
     <string name="set_appearance">모양 및 언어</string>
     <string name="set_appearance_short">모양</string>
-    <string name="set_wallpaper">배경화면 색</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">재생할 수 없음</string>
     <string name="set_keep_trying">연결이 끊기면 계속 시도</string>
     <string name="set_retry_every">시도 간격</string>
@@ -49,7 +49,7 @@
     <string name="set_system">휴대전화</string>
     <string name="set_black">순수한 검정</string>
     <string name="set_black_detail">다크 모드에서 사용합니다. OLED 화면에서 전력을 아낍니다.</string>
-    <string name="set_use_wallpaper">배경화면의 색</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">아래 색 대신 사용합니다. Android 12가 필요합니다.</string>
     <string name="set_color">색</string>
     <string name="set_station_color">방송국 색</string>

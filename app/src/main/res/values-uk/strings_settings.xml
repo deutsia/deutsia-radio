@@ -30,7 +30,7 @@
     <string name="set_follows_system">Як у телефоні</string>
     <string name="set_appearance">Вигляд і мова</string>
     <string name="set_appearance_short">Вигляд</string>
-    <string name="set_wallpaper">Кольори шпалер</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">Не грають</string>
     <string name="set_keep_trying">Повторювати спроби після розриву зв’язку</string>
     <string name="set_retry_every">Час між спробами</string>
@@ -49,7 +49,7 @@
     <string name="set_system">Телефон</string>
     <string name="set_black">Чистий чорний</string>
     <string name="set_black_detail">У темному режимі. Заощаджує заряд на екранах OLED.</string>
-    <string name="set_use_wallpaper">Кольори шпалер</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">Замість кольорів нижче. Потрібен Android 12.</string>
     <string name="set_color">Колір</string>
     <string name="set_station_color">Колір станції</string>

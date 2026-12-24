@@ -3,8 +3,8 @@
 <resources>
     <string name="find_hint">Search all stations</string>
     <string name="find_everywhere">Everywhere</string>
-    <string name="find_place">Place</string>
-    <string name="find_any_place">Any place</string>
+    <string name="find_place">Country</string>
+    <string name="find_any_place">Any country</string>
     <string name="find_all_genres">All genres</string>
     <string name="find_any_genre">Any genre</string>
     <string name="find_any_language">Any language</string>
@@ -35,8 +35,8 @@
     <string name="find_offline">Offline</string>
     <string name="find_save">Save to the library</string>
     <string name="find_saved">In your library, show options</string>
-    <string name="find_places">Places</string>
-    <string name="find_choose_place">Choose a place from the list</string>
+    <string name="find_places">Countries</string>
+    <string name="find_choose_place">Choose a country</string>
     <string name="find_country">Find a country</string>
     <string name="find_no_country">No country with this name</string>
     <string name="find_pinned">Pinned</string>
@@ -44,40 +44,40 @@
     <string name="find_edit_pinned">Edit pinned</string>
     <string name="find_pin">Pin %1$s</string>
     <string name="find_unpin">Unpin %1$s</string>
-    <string name="find_played">Played recently</string>
-    <string name="find_played_note">Kept only on this phone.</string>
+    <string name="find_played">Recently played</string>
+    <string name="find_played_note">Stored only on this device.</string>
     <string name="find_played_none">Nothing played yet</string>
-    <string name="find_played_none_detail">Stations that you play from Browse are listed here.</string>
+    <string name="find_played_none_detail">Stations you play from Browse appear here.</string>
     <string name="find_clear">Clear</string>
     <!-- A time -->
     <string name="find_today">Today, %1$s</string>
     <string name="find_yesterday">Yesterday</string>
     <!-- What the user searched for -->
-    <string name="find_none">No station called “%1$s”</string>
-    <string name="find_none_both">Both directories answered, but had no match. Try part of the name, a city or a genre.</string>
-    <string name="find_none_one">The directory answered, but had no match. Try part of the name, a city or a genre.</string>
-    <string name="find_none_choice">No station fits this choice</string>
-    <string name="find_none_choice_detail">Try another place, genre or network.</string>
-    <string name="find_add_url">Add a stream URL instead</string>
-    <string name="find_failed">The directory did not answer</string>
-    <string name="find_failed_detail">Your saved stations still work.</string>
+    <string name="find_none">No results for “%1$s”</string>
+    <string name="find_none_both">Try part of the name, a city or a genre.</string>
+    <string name="find_none_one">Try part of the name, a city or a genre.</string>
+    <string name="find_none_choice">No stations match these filters</string>
+    <string name="find_none_choice_detail">Try another country, genre or network.</string>
+    <string name="find_add_url">Add a stream URL</string>
+    <string name="find_failed">Directory unavailable</string>
+    <string name="find_failed_detail">Your library still works.</string>
     <!-- When, such as "2 hours ago" -->
-    <string name="find_kept">Saved on this phone %1$s</string>
+    <string name="find_kept">Cached %1$s</string>
     <string name="find_no_internet">You are offline</string>
-    <string name="find_no_internet_detail">Stations can play again when the phone has a connection. Your list is in Library.</string>
+    <string name="find_no_internet_detail">Check your connection. Your saved stations are in Library.</string>
     <string name="find_open_library">Open Library</string>
-    <string name="find_no_tor">No search without Tor</string>
+    <string name="find_no_tor">Tor is not connected</string>
     <!-- The name of the rule, such as route_all_tor -->
-    <string name="find_no_tor_detail">You chose “%1$s”, so nothing was requested from the directories. The list loads when Tor is back.</string>
-    <string name="find_no_proxy">No search without your proxy</string>
-    <string name="find_no_proxy_detail">You chose “%1$s”, so nothing was requested from the directories. The list loads when your proxy is set up.</string>
-    <string name="find_how">How the app connects</string>
-    <string name="find_off">Both directories are off</string>
-    <string name="find_off_detail">The app asks nobody for stations. What you saved still plays, and you can add a station by its address.</string>
+    <string name="find_no_tor_detail">“%1$s” is on, so searches wait for Tor.</string>
+    <string name="find_no_proxy">Proxy not configured</string>
+    <string name="find_no_proxy_detail">“%1$s” is on, so searches wait for your proxy.</string>
+    <string name="find_how">Connection</string>
+    <string name="find_off">Directories are off</string>
+    <string name="find_off_detail">You can still play saved stations and add new ones by URL.</string>
     <string name="find_open_privacy">Open Privacy and lock</string>
     <!-- The name of a station -->
     <string name="find_ask">Play %1$s?</string>
     <!-- What the route line will say, such as route_direct -->
-    <string name="find_ask_detail">Nothing in this choice is as protected as the station that plays now. For this one: %1$s.</string>
-    <string name="find_ask_play">Play it</string>
+    <string name="find_ask_detail">No match is as private as the current station. This one uses: %1$s.</string>
+    <string name="find_ask_play">Play</string>
 </resources>

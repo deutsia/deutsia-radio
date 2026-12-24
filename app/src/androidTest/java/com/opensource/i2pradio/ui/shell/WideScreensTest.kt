@@ -178,7 +178,7 @@ class WideScreensTest : RealAppTest() {
         window(1280, 800)
         play(near)
         assertEquals(R.string.route_own, strips().second.title.id)
-        see(R.string.route_own)
+        assertFalse(shown(hasText(text(R.string.route_own))))
         assertFalse(shown(hasText(text(R.string.route_nothing_playing))))
         tell(RadioService.ACTION_STOP)
         phase(Phase.STOPPED)

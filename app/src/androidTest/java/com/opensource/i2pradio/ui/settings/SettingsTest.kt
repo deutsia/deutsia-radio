@@ -87,7 +87,7 @@ class SettingsTest : RealAppTest() {
         PreferencesHelper.setMaterialYouEnabled(context, false)
         PreferencesHelper.setColorScheme(context, "classic")
         PreferencesHelper.setPureBlack(context, false)
-        openPage(R.string.set_appearance_short)
+        openPage(R.string.set_appearance)
         see(R.string.set_station_color_detail)
         rule.onNode(hasText(text(R.string.settings_color_green))).performScrollTo().performClick()
         wait("The green scheme") { PreferencesHelper.getColorScheme(context) == "green" && screenValue { Look.stored(it).scheme } == Scheme.GREEN }
@@ -184,7 +184,7 @@ class SettingsTest : RealAppTest() {
         }
         back()
         gone(R.string.prv_contact)
-        see(R.string.set_stations_detail)
+        see(R.string.set_stations)
     }
 
     /** What TalkBack says about a switch. Nothing is there that does nothing. */
@@ -314,7 +314,7 @@ class SettingsTest : RealAppTest() {
         back()
         see(R.string.set_source)
         back()
-        see(R.string.set_stations_detail)
+        see(R.string.set_stations)
         back()
         onTab(R.string.tab_radios)
     }

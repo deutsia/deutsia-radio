@@ -56,6 +56,7 @@ object PreferencesHelper {
     private const val KEY_COLOR_SCHEME = "color_scheme"
     private const val KEY_PURE_BLACK = "pure_black"
     private const val KEY_TELL_WHAT_MOVED = "tell_what_moved"
+    private const val KEY_SHOWS_INTRO = "shows_intro"
     private const val KEY_STATION_COLORS = "station_colors"
     private const val KEY_APP_LANGUAGE = "app_language"
 
@@ -524,11 +525,19 @@ object PreferencesHelper {
         // Every start stores something.
         val isNew = stored.isEmpty()
         val missing = mapOf(
-            KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple", KEY_TELL_WHAT_MOVED to !isNew
+            KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple", KEY_TELL_WHAT_MOVED to !isNew, KEY_SHOWS_INTRO to isNew
         ).filterKeys { it !in stored }
         // Who had chosen Greyscale did not want colours. Only an old version left that without the mark.
         val wasGrey = stored[KEY_COLOR_SCHEME] == "classic" && KEY_TELL_WHAT_MOVED !in stored && KEY_STATION_COLORS !in stored
         return if (wasGrey) missing + (KEY_STATION_COLORS to false) else missing
+    }
+
+    /** The introduction, at the first start or when asked for. */
+    fun showsIntro(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOWS_INTRO, false)
+
+    fun setShowsIntro(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHOWS_INTRO, on).apply()
     }
 
     fun hasToTellWhatMoved(context: Context): Boolean =

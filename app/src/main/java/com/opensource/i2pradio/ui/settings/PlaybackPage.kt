@@ -38,7 +38,7 @@ private enum class Length { TRY, EVERY, SLEEP }
 
 /** [sleepEndsAt] is null while no sleep timer runs. */
 @Composable
-internal fun PlaybackPage(model: SettingsModel, shell: SettingsShell, route: RouteUiState, sleepEndsAt: Long?) {
+internal fun PlaybackPage(model: SettingsModel, shell: SettingsShell, sleepEndsAt: Long?) {
     val context = LocalContext.current
     var sheet by rememberSaveable { mutableStateOf<Length?>(null) }
     val retries = stored(PreferencesHelper::isAutoReconnectEnabled)
@@ -69,11 +69,6 @@ internal fun PlaybackPage(model: SettingsModel, shell: SettingsShell, route: Rou
         SwitchLine(
             radioString(R.string.set_messages), !stored(PreferencesHelper::isToastMessagesDisabled), { PreferencesHelper.setToastMessagesDisabled(context, !it) },
             detail = radioString(R.string.set_messages_detail)
-        )
-        ListLine(
-            radioString(R.string.settings_android_auto), detail = radioString(
-                if (route.rule != AppRule.NONE) R.string.set_auto_blocked else if (stored(PreferencesHelper::isAndroidAutoEnabled)) R.string.set_on else R.string.button_off
-            ), onClick = { model.open(SettingsPage.ANDROID_AUTO) }
         )
     }
     val close = { sheet = null }

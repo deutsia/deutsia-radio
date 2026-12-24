@@ -18,7 +18,7 @@ enum class SettingsPage(
 ) {
     PRIVACY, SET_PASSWORD(PRIVACY, true, true), CHANGE_PASSWORD(PRIVACY, true, true), ENCRYPT(PRIVACY, true, true), DECRYPT(PRIVACY, true, true),
     RECOVERY(PRIVACY, true, true), FINGER(PRIVACY, true, true),
-    PLAYBACK, ANDROID_AUTO(PLAYBACK), RECORDINGS, APPEARANCE, STATIONS, EXPORT(STATIONS, hidesDock = true), ABOUT, LICENCES(ABOUT)
+    PLAYBACK, ANDROID_AUTO, RECORDINGS, APPEARANCE, STATIONS, EXPORT(STATIONS, hidesDock = true), ABOUT, LICENCES(ABOUT)
 }
 
 /** A part of the page about privacy. */

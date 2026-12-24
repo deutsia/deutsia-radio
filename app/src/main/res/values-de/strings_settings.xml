@@ -30,7 +30,7 @@
     <string name="set_follows_system">Wie das Telefon</string>
     <string name="set_appearance">Aussehen und Sprache</string>
     <string name="set_appearance_short">Aussehen</string>
-    <string name="set_wallpaper">Hintergrundbild</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">Spielen nicht</string>
     <string name="set_keep_trying">Nach Verbindungsabbruch weiter versuchen</string>
     <string name="set_retry_every">Zeit zwischen den Versuchen</string>
@@ -49,7 +49,7 @@
     <string name="set_system">Telefon</string>
     <string name="set_black">Reines Schwarz</string>
     <string name="set_black_detail">Im dunklen Modus. Spart Strom auf OLED-Bildschirmen.</string>
-    <string name="set_use_wallpaper">Farben des Hintergrundbilds</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">Statt der Farben unten. Braucht Android 12.</string>
     <string name="set_color">Farbe</string>
     <string name="set_station_color">Farbe des Senders</string>

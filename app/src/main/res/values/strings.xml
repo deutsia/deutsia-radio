@@ -138,7 +138,7 @@
     <string name="sleep_timer_cancelled">Sleep timer cancelled</string>
     <string name="settings_recording_directory_default">Default (Music/deutsia radio)</string>
     <string name="settings_auto_reconnect">Auto-reconnect</string>
-    <string name="settings_auto_reconnect_description">Keep retrying a dropped stream and resume when the connection returns</string>
+    <string name="settings_auto_reconnect_description">Reconnect when a stream drops</string>
 
     <!-- Settings - Station Management -->
     <string name="settings_import_from_file_description">Import from CSV, JSON, M3U, or PLS</string>
@@ -149,18 +149,18 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto support</string>
-    <string name="settings_android_auto_description">Expose your stations to Google\'s Android Auto app so you can play them from a car head unit. Off by default.</string>
+    <string name="settings_android_auto_description">Play your stations in the car</string>
     <string name="android_auto_warning_title">Enable Android Auto?</string>
-    <string name="android_auto_warning_message">This changes when you turn on Android Auto:\n\n• Your web stations appear in Android Auto.\n\n• Google\'s Android Auto app sees the name of the station, the song and the picture while you listen.\n\n• Stations through Tor, I2P or a proxy stay hidden at first. You can show them later. Settings tells you before what Google then sees.\n\n• Any rule under “How the app connects” other than “%1$s” turns Android Auto off, until you choose that one again.\n\n• You can turn Android Auto off at any time in Settings.</string>
+    <string name="android_auto_warning_message">• Google\'s Android Auto app can see the station, song and artwork you play.\n\n• Tor, I2P and proxy stations stay hidden unless you turn them on.\n\n• Only available while Connection is set to “%1$s”.</string>
     <string name="android_auto_warning_enable">Enable Android Auto</string>
     <string name="android_auto_warning_cancel">Cancel</string>
     <string name="auto_node_favorites">Favorites</string>
     <string name="auto_node_all_stations">All stations</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Off at first. When on, your Tor, I2P and proxy stations also appear in Android Auto and play the same way as before. Google then sees the name of the station and the song.</string>
+    <string name="settings_aa_allow_proxy_stations_description">They still play through Tor, I2P or your proxy. Google can see the station and song.</string>
     <string name="aa_allow_proxy_warning_title">Show proxy stations in Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">The sound of these stations still goes through Tor, I2P or the proxy set on your phone.\n\nBut Google\'s Android Auto app sees the name of the station, the song and the picture. So Google can know which station you listen to. If that matters to you, do not use Android Auto.</string>
+    <string name="aa_allow_proxy_warning_message">Audio still goes through Tor, I2P or your proxy, but Google\'s Android Auto app can see the station, song and artwork.</string>
     <string name="aa_allow_proxy_warning_enable">Show them</string>
     <string name="aa_allow_proxy_warning_cancel">Keep them hidden</string>
 
@@ -284,7 +284,7 @@
     <string name="recording_error_proxy_blocked">Recording blocked: required proxy (Tor/custom) is not available</string>
     <string name="recording_error_already_running">A recording is already running</string>
     <string name="recording_error_nothing_recorded">Nothing was recorded</string>
-    <string name="schedule_encrypted_library_note">Your library is encrypted with your password. Scheduled recordings must start without it, so the name, address and proxy settings (with login) of each scheduled station and the recording times are also stored outside the library, encrypted with a key of this device.</string>
+    <string name="schedule_encrypted_library_note">Scheduled recordings run without your password, so the station (including its proxy login) and times are stored outside the encrypted library, encrypted with a device key.</string>
     <string name="schedule_channel_name">Scheduled recordings</string>
     <string name="schedule_channel_description">Shows scheduled recordings while they run</string>
     <string name="schedule_results_channel_name">Results of scheduled recordings</string>
@@ -318,9 +318,9 @@
     <!-- Stream Error Messages (Toasts) -->
     <string name="error_stream_failed">Stream failed to connect</string>
     <string name="error_stream_max_retries">Connection failed after multiple attempts</string>
-    <string name="error_tor_not_connected">Tor is not connected. Enable Tor to play this stream.</string>
-    <string name="error_i2p_not_connected">I2P is not running. Start I2P (e.g., InviZible Pro) to play this stream.</string>
-    <string name="error_custom_proxy_not_configured">Your proxy is not set up. Set it up in Settings to play.</string>
+    <string name="error_tor_not_connected">Tor is not connected</string>
+    <string name="error_i2p_not_connected">I2P is not running. Start your I2P app and try again.</string>
+    <string name="error_custom_proxy_not_configured">Proxy not configured</string>
     <string name="error_station_proxy_invalid">This station\'s proxy has no valid host or port. Edit the station to play it.</string>
     <string name="error_proxy_host_required">Enter the proxy host</string>
     <string name="error_proxy_port_invalid">Enter a port from 1 to 65535</string>

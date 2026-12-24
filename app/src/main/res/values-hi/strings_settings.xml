@@ -30,7 +30,7 @@
     <string name="set_follows_system">फ़ोन जैसा</string>
     <string name="set_appearance">रूप और भाषा</string>
     <string name="set_appearance_short">रूप</string>
-    <string name="set_wallpaper">वॉलपेपर के रंग</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">नहीं चल सकते</string>
     <string name="set_keep_trying">कनेक्शन टूटने पर कोशिश जारी रखें</string>
     <string name="set_retry_every">कोशिशों के बीच का समय</string>
@@ -49,7 +49,7 @@
     <string name="set_system">फ़ोन</string>
     <string name="set_black">पूरा काला</string>
     <string name="set_black_detail">डार्क मोड में। OLED स्क्रीन पर बिजली बचाता है।</string>
-    <string name="set_use_wallpaper">वॉलपेपर के रंग</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">नीचे के रंगों की जगह। Android 12 चाहिए।</string>
     <string name="set_color">रंग</string>
     <string name="set_station_color">स्टेशन का रंग</string>

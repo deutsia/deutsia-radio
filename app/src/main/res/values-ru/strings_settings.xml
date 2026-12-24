@@ -30,7 +30,7 @@
     <string name="set_follows_system">Как в телефоне</string>
     <string name="set_appearance">Оформление и язык</string>
     <string name="set_appearance_short">Оформление</string>
-    <string name="set_wallpaper">Цвета обоев</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">Не играют</string>
     <string name="set_keep_trying">Повторять попытки при обрыве связи</string>
     <string name="set_retry_every">Время между попытками</string>
@@ -49,7 +49,7 @@
     <string name="set_system">Телефон</string>
     <string name="set_black">Чистый чёрный</string>
     <string name="set_black_detail">В тёмном режиме. Экономит заряд на экранах OLED.</string>
-    <string name="set_use_wallpaper">Цвета обоев</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">Вместо цветов ниже. Нужен Android 12.</string>
     <string name="set_color">Цвет</string>
     <string name="set_station_color">Цвет станции</string>

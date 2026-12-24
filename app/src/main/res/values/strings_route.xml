@@ -26,17 +26,17 @@
     <string name="route_now_direct">Now playing directly, your IP is visible</string>
     <string name="route_recording_direct">Recording directly, your IP is visible</string>
     <string name="route_recording_on">A recording is still running</string>
-    <string name="route_others_own">Other stations use their own route</string>
-    <string name="route_searches_direct">Searches connect directly</string>
+    <string name="route_others_own">Other stations are not affected</string>
+    <string name="route_searches_direct">Searches use the normal connection</string>
     <string name="route_proxy_detail">The proxy sees your IP, the station does not</string>
     <string name="route_tor_failed">Tor is not running</string>
-    <string name="route_tor_failed_detail">Tor stations will try another Tor app on this phone</string>
-    <string name="route_own">Each station uses its own route</string>
+    <string name="route_tor_failed_detail">Tor stations will try port 9050</string>
+    <string name="route_own">Automatic</string>
     <string name="route_nothing_playing">Nothing is playing</string>
     <string name="route_all_tor">Everything through Tor</string>
     <string name="route_all_tor_i2p">Everything through Tor or I2P</string>
-    <string name="route_all_proxy">Everything through my proxy</string>
-    <string name="route_all_proxy_except">My proxy, but Tor and I2P stations use their own network</string>
+    <string name="route_all_proxy">Everything through custom proxy</string>
+    <string name="route_all_proxy_except">Custom proxy, except Tor and I2P stations</string>
     <!-- Host and port of a proxy -->
     <string name="route_proxy_unchecked">%1$s, port %2$s, not checked</string>
     <string name="route_start_tor">Start Tor</string>

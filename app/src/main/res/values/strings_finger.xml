@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- A finger or a face for the encrypted library: in the settings, at the login and after a new password. -->
 <resources>
-    <string name="fin_detail">Instead of the password. Someone could force you to use it</string>
-    <string name="fin_text">A fingerprint or face then opens your encrypted stations on this phone. Your password always works too.</string>
-    <string name="fin_everyone">Everyone whose fingerprint or face this phone knows can then open them. If another one is added later, this turns itself off and the app asks for your password.</string>
-    <string name="fin_force_lead">Someone could force you.</string>
-    <string name="fin_force">A finger can be held onto the sensor against your will, or while you sleep. A password stays in your head.</string>
+    <string name="fin_detail">Unlock with biometrics instead of the password</string>
+    <string name="fin_text">Unlock the encrypted library with biometrics on this device. Your password keeps working.</string>
+    <string name="fin_everyone">Any fingerprint or face enrolled on this device can unlock it. Enrolling a new one turns this off.</string>
+    <string name="fin_force_lead">Less secure than a password.</string>
+    <string name="fin_force">Biometrics can be used without your consent.</string>
     <string name="fin_button">Turn on</string>
-    <string name="fin_confirm">Confirm with your fingerprint or face</string>
-    <string name="fin_on">Fingerprint or face now opens the app</string>
-    <string name="fin_not_on">This could not be turned on. Your password works as before.</string>
-    <string name="fin_too_many">Too many tries. Lock this phone, unlock it without your finger or face, and try again.</string>
-    <string name="fin_not_off">This could not be turned off. Try again.</string>
-    <string name="fin_changed">The fingerprints or faces on this phone have changed, so they no longer open your stations. Enter your password.</string>
-    <string name="fin_password_first">The app was updated. Enter your password once, then a fingerprint or face opens your stations.</string>
-    <string name="fin_failed">That did not work. Enter your password.</string>
-    <string name="fin_locked_out">Too many tries. Enter your password.</string>
-    <string name="fin_change_ends">The new password also turns off unlocking with fingerprint or face. You can turn it on again afterwards.</string>
-    <string name="fin_offer_title">Fingerprint or face is off</string>
-    <string name="fin_offer">Your stations have a new key, and a fingerprint or face does not open it. Do you want to turn this on again?</string>
+    <string name="fin_confirm">Confirm with biometrics</string>
+    <string name="fin_on">Biometric unlock is on</string>
+    <string name="fin_not_on">Could not turn on biometric unlock. Your password still works.</string>
+    <string name="fin_too_many">Too many attempts. Unlock your device with its PIN or password, then try again.</string>
+    <string name="fin_not_off">Could not turn off biometric unlock. Try again.</string>
+    <string name="fin_changed">Biometrics on this device have changed. Enter your password.</string>
+    <string name="fin_password_first">The app was updated. Enter your password once to use biometrics again.</string>
+    <string name="fin_failed">Biometric unlock failed. Enter your password.</string>
+    <string name="fin_locked_out">Too many attempts. Enter your password.</string>
+    <string name="fin_change_ends">Changing the password turns off biometric unlock. You can turn it on again afterwards.</string>
+    <string name="fin_offer_title">Biometric unlock is off</string>
+    <string name="fin_offer">Your library has a new key. Turn on biometric unlock again?</string>
 </resources>

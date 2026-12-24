@@ -11,7 +11,6 @@ import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.TorSnapshot
 import com.opensource.i2pradio.tor.TorManager.TorState
-import com.opensource.i2pradio.ui.connection.factsOf
 import com.opensource.i2pradio.ui.player.RouteSign
 import com.opensource.i2pradio.ui.state.Way.BLOCKED
 import com.opensource.i2pradio.ui.state.Way.DIRECT
@@ -341,16 +340,11 @@ class RouteUiStateTest {
     }
 
     @Test
-    fun theCardCountsTheStationsByAddressAndRoute() {
-        fun facts(rule: AppRule) = state(rule, torUp = true).factsOf(stations).map { Triple(it.address, it.way, it.count) }
-        // Those that take another way than their address say so.
-        assertEquals(
-            setOf(
-                Triple(ProxyType.NONE, DIRECT, 1), Triple(ProxyType.NONE, TOR, 1), Triple(ProxyType.NONE, I2P, 1), Triple(ProxyType.NONE, PROXY, 1),
-                Triple(ProxyType.NONE, BLOCKED, 1), Triple(ProxyType.TOR, TOR, 2), Triple(ProxyType.I2P, I2P, 2)
-            ), facts(AppRule.NONE).toSet()
-        )
-        assertEquals(listOf(Triple(ProxyType.NONE, TOR, 5), Triple(ProxyType.TOR, TOR, 2), Triple(ProxyType.I2P, NEEDS_I2P, 2)), facts(AppRule.TOR))
+    fun theStripIsOnlySeenForARuleOrTrouble() {
+        for (torUp in listOf(true, false)) for (way in listOf(DIRECT, TOR, I2P, PROXY)) for (doing in listOf(Doing.NOTHING, Doing.CONNECTING, Doing.PLAYING))
+            assertEquals("$way, $doing", false, state(AppRule.NONE, torUp, RouteNow("S", way, doing)).needsStrip)
+        assertEquals(true, state(AppRule.NONE, false, RouteNow("S", BLOCKED, Doing.REFUSED, BlockReason.TOR_NOT_CONNECTED)).needsStrip)
+        for (rule in AppRule.entries - AppRule.NONE) for (torUp in listOf(true, false)) assertEquals("$rule", true, state(rule, torUp).needsStrip)
     }
 
     @Test

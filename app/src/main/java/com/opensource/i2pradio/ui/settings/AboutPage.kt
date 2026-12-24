@@ -57,6 +57,7 @@ internal fun AboutPage(model: SettingsModel) {
             RadioType.title.copy(fontSize = RadioType.route.fontSize)
         )
         RadioText(radioString(R.string.set_about_text), Modifier.padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 10.dp), color = c.ink2)
+        ListLine(radioString(R.string.intro_again), icon = RadioIcons.info, onClick = { PreferencesHelper.setShowsIntro(context, true) })
         ListLine(radioString(R.string.set_source), detail = radioString(R.string.set_source_detail), icon = RadioIcons.link, onClick = {
             try {
                 context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(SOURCE)))

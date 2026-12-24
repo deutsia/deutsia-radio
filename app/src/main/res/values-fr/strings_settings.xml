@@ -30,7 +30,7 @@
     <string name="set_follows_system">Comme le téléphone</string>
     <string name="set_appearance">Apparence et langue</string>
     <string name="set_appearance_short">Apparence</string>
-    <string name="set_wallpaper">Fond d’écran</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">Lecture impossible</string>
     <string name="set_keep_trying">Réessayer après une coupure</string>
     <string name="set_retry_every">Temps entre les essais</string>
@@ -49,7 +49,7 @@
     <string name="set_system">Téléphone</string>
     <string name="set_black">Noir pur</string>
     <string name="set_black_detail">En mode sombre. Économise l’énergie sur les écrans OLED.</string>
-    <string name="set_use_wallpaper">Couleurs du fond d’écran</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">À la place des couleurs ci-dessous. Nécessite Android 12.</string>
     <string name="set_color">Couleur</string>
     <string name="set_station_color">Couleur de la station</string>

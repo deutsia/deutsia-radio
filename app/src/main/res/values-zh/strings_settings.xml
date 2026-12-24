@@ -30,7 +30,7 @@
     <string name="set_follows_system">跟随手机</string>
     <string name="set_appearance">外观与语言</string>
     <string name="set_appearance_short">外观</string>
-    <string name="set_wallpaper">壁纸颜色</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">无法播放</string>
     <string name="set_keep_trying">断线后继续尝试</string>
     <string name="set_retry_every">重试间隔</string>
@@ -49,7 +49,7 @@
     <string name="set_system">手机</string>
     <string name="set_black">纯黑</string>
     <string name="set_black_detail">用于深色模式。在 OLED 屏幕上更省电。</string>
-    <string name="set_use_wallpaper">壁纸的颜色</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">代替下面的颜色。需要 Android 12。</string>
     <string name="set_color">颜色</string>
     <string name="set_station_color">电台的颜色</string>

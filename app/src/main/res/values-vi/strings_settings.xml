@@ -30,7 +30,7 @@
     <string name="set_follows_system">Theo điện thoại</string>
     <string name="set_appearance">Giao diện và ngôn ngữ</string>
     <string name="set_appearance_short">Giao diện</string>
-    <string name="set_wallpaper">Màu hình nền</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">Không phát được</string>
     <string name="set_keep_trying">Tiếp tục thử khi mất kết nối</string>
     <string name="set_retry_every">Thời gian giữa các lần thử</string>
@@ -49,7 +49,7 @@
     <string name="set_system">Điện thoại</string>
     <string name="set_black">Đen tuyền</string>
     <string name="set_black_detail">Ở chế độ tối. Tiết kiệm pin trên màn hình OLED.</string>
-    <string name="set_use_wallpaper">Màu của hình nền</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">Thay cho các màu bên dưới. Cần Android 12.</string>
     <string name="set_color">Màu</string>
     <string name="set_station_color">Màu của đài</string>

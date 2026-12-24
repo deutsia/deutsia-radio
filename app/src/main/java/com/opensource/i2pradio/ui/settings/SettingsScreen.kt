@@ -2,41 +2,26 @@ package com.opensource.i2pradio.ui.settings
 
 import android.content.Context
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.Network
@@ -44,23 +29,22 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.recording.ScheduleItem
 import com.opensource.i2pradio.recording.ScheduleState
 import com.opensource.i2pradio.ui.PreferencesHelper
-import com.opensource.i2pradio.ui.connection.ConnectionCard
 import com.opensource.i2pradio.ui.library.counted
 import com.opensource.i2pradio.ui.parts.IconAction
+import com.opensource.i2pradio.ui.parts.ListLine
 import com.opensource.i2pradio.ui.parts.RadioIcons
 import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.ScheduleShell
 import com.opensource.i2pradio.ui.schedule.dayAndTime
 import com.opensource.i2pradio.ui.schedule.nextOf
-import com.opensource.i2pradio.ui.shell.ShellFrame
+import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.RouteUiState
-import com.opensource.i2pradio.ui.theme.RadioShapes
+import com.opensource.i2pradio.ui.state.title
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.foreign
-import com.opensource.i2pradio.ui.theme.numbers
 import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import com.opensource.i2pradio.utils.LibraryLock
@@ -102,7 +86,7 @@ internal fun SettingsPages(
     SettingsPage.DECRYPT -> DecryptPage(model, privacy)
     SettingsPage.RECOVERY -> RecoveryPage(model, privacy)
     SettingsPage.FINGER -> FingerPage(model, privacy)
-    SettingsPage.PLAYBACK -> PlaybackPage(model, shell, route, sleepEndsAt)
+    SettingsPage.PLAYBACK -> PlaybackPage(model, shell, sleepEndsAt)
     SettingsPage.ANDROID_AUTO -> AndroidAutoPage(model, route)
     SettingsPage.RECORDINGS -> RecordingsPage(model, schedules, shell, folder)
     SettingsPage.APPEARANCE -> AppearancePage(model, shell)
@@ -147,121 +131,66 @@ internal fun lockOf(context: Context): LockTold {
 @Composable
 private fun SettingsIndex(model: SettingsModel, schedules: ScheduleModel, route: RouteUiState, stations: List<RadioStation>?, onConnections: () -> Unit) {
     val context = LocalContext.current
+    val comma = radioString(R.string.list_separator)
+    val lock = stored(::lockOf)
+    val look = stored(::choicesOf)
+    val inCar = stored(PreferencesHelper::isAndroidAutoEnabled)
+    val items by schedules.items.collectAsStateWithLifecycle()
+    @Composable
+    fun Line(title: Int, detail: String, icon: ImageVector, page: SettingsPage) =
+        ListLine(radioString(title), detail = detail, icon = icon, onClick = { model.open(page) })
     Column(
         Modifier.fillMaxSize().background(RadioTheme.colors.page).verticalScroll(model.scrollOf(null)), horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.widthIn(max = 880.dp).padding(start = 12.dp, end = 12.dp, bottom = 20.dp)) {
-            RadioText(radioString(R.string.tab_settings), Modifier.padding(start = 8.dp, top = 4.dp, bottom = 10.dp).semantics { heading() }, RadioType.title)
-            ConnectionCard(route, stations, onConnections)
-            Spacer(Modifier.height(8.dp))
-            val lock = stored(::lockOf)
-            val retries = stored { if (PreferencesHelper.isAutoReconnectEnabled(it)) PreferencesHelper.getReconnectDurationMinutes(it) else null }
-            val equalizer = stored(PreferencesHelper::isEqualizerEnabled)
-            val items by schedules.items.collectAsStateWithLifecycle()
-            val open = { page: SettingsPage -> { model.open(page) } }
-            Tiles(
-                {
-                    Tile(
-                        radioString(R.string.set_privacy), radioString(if (lock.asks) R.string.set_lock_on else R.string.set_lock_off),
-                        radioString(if (lock.encrypted) R.string.set_encrypted else R.string.set_not_encrypted), it, onClick = open(SettingsPage.PRIVACY)
-                    )
-                },
-                {
-                    Tile(
-                        radioString(R.string.settings_playback),
-                        if (retries != null) radioString(R.string.set_retries, retries.toString()) else radioString(R.string.set_no_retries),
-                        radioString(if (equalizer) R.string.set_equalizer_on else R.string.set_equalizer_off), it, onClick = open(SettingsPage.PLAYBACK)
-                    )
-                },
-                { ScheduleTile(items.orEmpty(), it, open(SettingsPage.RECORDINGS)) },
-                { AppearanceTile(it, open(SettingsPage.APPEARANCE)) },
-                {
-                    Tile(
-                        radioString(R.string.set_stations), stations?.let { counted(R.plurals.lib_stations, it.size) }.orEmpty(),
-                        radioString(R.string.set_stations_detail), it, onClick = open(SettingsPage.STATIONS)
-                    )
-                },
-                {
-                    Tile(
-                        radioString(R.string.set_about), foreign(remember { versionOf(context) }), radioString(R.string.set_about_detail), it,
-                        onClick = open(SettingsPage.ABOUT)
-                    )
-                }
+        Column(Modifier.widthIn(max = 600.dp).padding(start = 14.dp, end = 14.dp, bottom = 20.dp)) {
+            RadioText(radioString(R.string.tab_settings), Modifier.padding(start = 6.dp, top = 12.dp, bottom = 10.dp).semantics { heading() }, RadioType.title)
+            Line(
+                R.string.set_appearance, listOfNotNull(
+                    radioString(
+                        when (look.mode) {
+                            ThemeChoice.SYSTEM -> R.string.set_follows_system
+                            ThemeChoice.LIGHT -> R.string.settings_theme_light
+                            ThemeChoice.DARK -> R.string.settings_theme_dark
+                        }
+                    ), radioString(if (look.wallpaper) R.string.set_wallpaper else look.scheme.title), look.language.takeIf { it in LANGUAGES }?.let { languageName(it) }
+                ).joinToString(comma), RadioIcons.image, SettingsPage.APPEARANCE
             )
+            Line(
+                R.string.settings_playback, listOf(R.string.settings_auto_reconnect, R.string.settings_sleep_timer, R.string.equalizer).map { radioString(it) }.joinToString(comma),
+                RadioIcons.sound, SettingsPage.PLAYBACK
+            )
+            Line(R.string.set_recordings, scheduled(items.orEmpty()), RadioIcons.record, SettingsPage.RECORDINGS)
+            Line(
+                R.string.set_auto_title,
+                if (route.rule != AppRule.NONE) radioString(R.string.set_auto_blocked)
+                else if (inCar) radioString(R.string.set_on) else radioString(R.string.settings_android_auto_description),
+                RadioIcons.car, SettingsPage.ANDROID_AUTO
+            )
+            Line(
+                R.string.set_stations, stations?.let { counted(R.plurals.lib_stations, it.size) } ?: radioString(R.string.set_stations_detail),
+                RadioIcons.import, SettingsPage.STATIONS
+            )
+            ListLine(
+                radioString(R.string.conn_title), detail = radioString(R.string.set_connection_detail, radioString(route.rule.title)), icon = RadioIcons.link,
+                onClick = onConnections
+            )
+            Line(
+                R.string.set_privacy, listOf(if (lock.asks) R.string.set_lock_on else R.string.set_lock_off, if (lock.encrypted) R.string.set_encrypted else R.string.set_not_encrypted)
+                    .map { radioString(it) }.joinToString(comma), RadioIcons.lock, SettingsPage.PRIVACY
+            )
+            Line(R.string.set_about, foreign(remember { versionOf(context) }), RadioIcons.info, SettingsPage.ABOUT)
         }
     }
 }
 
-/** Two beside each other, three on wide screens, or one if the words are large. */
+/** The next recording, or what the page is for. */
 @Composable
-private fun Tiles(vararg tiles: @Composable (Modifier) -> Unit) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-    val columns = if (ShellFrame.current.columns) 3 else if (LocalDensity.current.fontScale >= 1.4f) 1 else 2
-    tiles.asList().chunked(columns).forEach { row ->
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), Arrangement.spacedBy(8.dp)) {
-            row.forEach { it(Modifier.weight(1f).fillMaxHeight()) }
-        }
+private fun scheduled(items: List<ScheduleItem>): String {
+    val next = nextOf(items) ?: return radioString(R.string.set_recordings_detail)
+    val state = when (next.state) {
+        ScheduleState.RECORDING -> radioString(R.string.set_recording_now)
+        ScheduleState.NOT_ARMED -> radioString(R.string.sch_wont_start)
+        else -> next.window?.let { dayAndTime(it.startMillis) }
     }
-}
-
-/** The large word is what is set now. */
-@Composable
-private fun Tile(
-    title: String, value: String, detail: String, modifier: Modifier = Modifier, warning: Boolean = false,
-    sign: (@Composable () -> Unit)? = null, onClick: () -> Unit
-) {
-    val c = RadioTheme.colors
-    Column(
-        modifier.clip(RoundedCornerShape(24.dp)).background(c.panel).clickable(role = Role.Button, onClick = onClick)
-            .heightIn(min = 104.dp).padding(horizontal = 16.dp, vertical = 13.dp),
-        Arrangement.SpaceBetween
-    ) {
-        RadioText(title, Modifier.padding(bottom = 10.dp), RadioType.meta, c.ink2)
-        Column {
-            // A long word stands below the sign instead of being cut in two.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                sign?.invoke()
-                RadioText(value, style = RadioType.heading.numbers.copy(fontSize = 21.sp, lineHeight = 25.sp), color = if (warning) c.badText else c.ink)
-            }
-            RadioText(detail, Modifier.padding(top = 2.dp), RadioType.meta, maxLines = 2)
-        }
-    }
-}
-
-@Composable
-private fun ScheduleTile(items: List<ScheduleItem>, modifier: Modifier, onClick: () -> Unit) {
-    val next = nextOf(items)
-    Tile(
-        radioString(R.string.set_recordings),
-        when (next?.state) {
-            null -> radioString(R.string.set_nothing_scheduled)
-            ScheduleState.RECORDING -> radioString(R.string.set_recording_now)
-            ScheduleState.NOT_ARMED -> radioString(R.string.sch_wont_start)
-            else -> next.window?.let { dayAndTime(it.startMillis) }.orEmpty()
-        },
-        if (next != null) foreign(next.stationName) else radioString(R.string.set_recordings_detail),
-        modifier, warning = next?.state == ScheduleState.NOT_ARMED, onClick = onClick
-    )
-}
-
-@Composable
-private fun AppearanceTile(modifier: Modifier, onClick: () -> Unit) {
-    val c = RadioTheme.colors
-    val look = stored(::choicesOf)
-    val mode = radioString(
-        when (look.mode) {
-            ThemeChoice.SYSTEM -> R.string.set_follows_system
-            ThemeChoice.LIGHT -> R.string.settings_theme_light
-            ThemeChoice.DARK -> R.string.settings_theme_dark
-        }
-    )
-    Tile(
-        radioString(R.string.set_appearance_short), radioString(if (look.wallpaper) R.string.set_wallpaper else look.scheme.title),
-        listOfNotNull(mode, look.language.takeIf { it in LANGUAGES }?.let { languageName(it) }).joinToString(radioString(R.string.list_separator)), modifier,
-        sign = {
-            Box(Modifier.size(45.dp, 19.dp).clearAndSetSemantics { }) {
-                listOf(c.page, c.mark, c.ink).forEachIndexed { i, color -> Box(Modifier.offset(x = (i * 13).dp).size(19.dp).background(color, RadioShapes.round)) }
-            }
-        },
-        onClick = onClick
-    )
+    return listOfNotNull(state, foreign(next.stationName)).joinToString(radioString(R.string.list_separator))
 }

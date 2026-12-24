@@ -30,7 +30,7 @@
     <string name="set_follows_system">مانند گوشی</string>
     <string name="set_appearance">ظاهر و زبان</string>
     <string name="set_appearance_short">ظاهر</string>
-    <string name="set_wallpaper">رنگ کاغذدیواری</string>
+    <string name="set_wallpaper">Material You</string>
     <string name="set_cannot_play">پخش نمی‌شوند</string>
     <string name="set_keep_trying">ادامهٔ تلاش پس از قطع اتصال</string>
     <string name="set_retry_every">فاصلهٔ بین تلاش‌ها</string>
@@ -49,7 +49,7 @@
     <string name="set_system">گوشی</string>
     <string name="set_black">سیاه خالص</string>
     <string name="set_black_detail">در حالت تیره. در نمایشگرهای OLED انرژی کمتری مصرف می‌کند.</string>
-    <string name="set_use_wallpaper">رنگ‌های کاغذدیواری</string>
+    <string name="set_use_wallpaper">Material You</string>
     <string name="set_use_wallpaper_detail">به جای رنگ‌های زیر. به Android 12 نیاز دارد.</string>
     <string name="set_color">رنگ</string>
     <string name="set_station_color">رنگ ایستگاه</string>
