@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Código de recuperação</string>
+    <string name="rcv_none">Nenhum. Uma senha esquecida não pode ser redefinida</string>
+    <string name="rcv_made">Criado em %1$s</string>
+    <string name="rcv_text">Se você esquecer a senha, ou o telefone perder a chave, este código abre suas estações, e você escolhe uma senha nova.</string>
+    <string name="rcv_danger">Quem tiver o código e este telefone, ou uma cópia dos arquivos do app, pode ler suas estações sem a sua senha.</string>
+    <string name="rcv_replaces">Ele funciona até você confirmar um novo.</string>
+    <string name="rcv_make">Criar um código de recuperação</string>
+    <string name="rcv_replace">Criar um código novo</string>
+    <string name="rcv_remove">Remover o código</string>
+    <string name="rcv_remove_text">Se outra pessoa puder conhecer o código, mude também a senha. Assim suas estações recebem uma chave nova.</string>
+    <string name="rcv_saved">O código de recuperação já funciona</string>
+    <string name="rcv_removed">O código de recuperação foi removido</string>
+    <string name="rcv_code_title">Anote este código</string>
+    <string name="rcv_code_text">Ele só é mostrado desta vez. Não tem I, L, O nem U: o que parecer uma delas é um número.</string>
+    <string name="rcv_code_keep">Guarde-o em um lugar seguro, mas não neste telefone.</string>
+    <string name="rcv_then">Quando você confirmar, o app continua e depois reinicia. O código funciona a partir daí.</string>
+    <string name="rcv_code_done">Já anotei</string>
+    <string name="rcv_lost">O código que você acabou de ver não foi salvo e não funciona. Crie outro se quiser um.</string>
+    <string name="rcv_switch_detail">Opcional. Abre suas estações se você esquecer a senha</string>
+    <string name="rcv_switch_replaces">O que você tem deixa de funcionar</string>
+    <string name="rcv_only_way">Só o código redefine uma senha.</string>
+    <string name="enc_warning_code">Se você perder a senha e também o código, suas estações se perdem. Exporte-as antes se quiser uma cópia.</string>
+    <string name="enc_text_code">Suas estações, os logins de proxy delas e o que você tocou são guardados criptografados. A sua senha os abre neste telefone, e o código de recuperação em qualquer lugar. O app pede a senha sempre que você o abre ou volta a ele.</string>
+    <string name="rcv_forgot">Esqueceu a senha?</string>
+    <string name="rcv_use">Usar o código de recuperação</string>
+    <string name="rcv_use_text">Digite o código e escolha uma senha nova. Depois o código deixa de funcionar e o app reinicia.</string>
+    <string name="rcv_wrong">Esse código não está certo. Compare cada caractere com a sua anotação. Um código substituído, removido ou usado não funciona mais.</string>
+    <string name="rcv_length">O código tem 26 caracteres. Você digitou %1$s.</string>
+    <string name="rcv_stranger">Nenhum código tem o caractere %1$s. Confira de novo.</string>
+    <string name="rcv_open">Definir a senha e reiniciar</string>
+    <string name="rcv_told_made">Um código de recuperação para suas estações foi criado (%1$s). Se não foi você, mude a senha.</string>
+    <string name="rcv_told_replaced">O código de recuperação foi substituído (%1$s). O anterior não funciona mais. Se não foi você, mude a senha.</string>
+    <string name="rcv_told_used">O código de recuperação foi usado para definir uma senha nova (%1$s). Ele não funciona mais. Quer um novo?</string>
+</resources>

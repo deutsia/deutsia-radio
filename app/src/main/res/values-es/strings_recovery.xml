@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Código de recuperación</string>
+    <string name="rcv_none">Ninguno. Una contraseña olvidada no se puede restablecer</string>
+    <string name="rcv_made">Creado: %1$s</string>
+    <string name="rcv_text">Si olvidas la contraseña o el teléfono pierde su clave, este código abre tus emisoras y eliges una contraseña nueva.</string>
+    <string name="rcv_danger">Quien tenga el código y este teléfono, o una copia de los archivos de la aplicación, puede leer tus emisoras sin tu contraseña.</string>
+    <string name="rcv_replaces">Funciona hasta que confirmes uno nuevo.</string>
+    <string name="rcv_make">Crear un código de recuperación</string>
+    <string name="rcv_replace">Crear un código nuevo</string>
+    <string name="rcv_remove">Quitar el código</string>
+    <string name="rcv_remove_text">Si alguien más puede conocer el código, cambia también la contraseña. Así tus emisoras reciben una clave nueva.</string>
+    <string name="rcv_saved">El código de recuperación ya funciona</string>
+    <string name="rcv_removed">Se ha quitado el código de recuperación</string>
+    <string name="rcv_code_title">Anota este código</string>
+    <string name="rcv_code_text">Solo se muestra esta vez. No tiene I, L, O ni U: lo que parezca una de ellas es una cifra.</string>
+    <string name="rcv_code_keep">Guárdalo en un lugar seguro, pero no en este teléfono.</string>
+    <string name="rcv_then">Cuando confirmes, la aplicación continúa y después se reinicia. El código funciona a partir de entonces.</string>
+    <string name="rcv_code_done">Ya lo he anotado</string>
+    <string name="rcv_lost">El código que acabas de ver no se ha guardado y no funciona. Crea otro si quieres uno.</string>
+    <string name="rcv_switch_detail">Opcional. Abre tus emisoras si olvidas la contraseña</string>
+    <string name="rcv_switch_replaces">El que tienes deja de funcionar</string>
+    <string name="rcv_only_way">Solo el código restablece la contraseña.</string>
+    <string name="enc_warning_code">Si pierdes la contraseña y también el código, pierdes tus emisoras. Expórtalas antes si quieres una copia.</string>
+    <string name="enc_text_code">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Tu contraseña los abre en este teléfono, y el código de recuperación en cualquier parte. La aplicación pide la contraseña cada vez que la abres o vuelves a ella.</string>
+    <string name="rcv_forgot">¿Has olvidado la contraseña?</string>
+    <string name="rcv_use">Usar el código de recuperación</string>
+    <string name="rcv_use_text">Introduce el código y elige una contraseña nueva. Después el código deja de funcionar y la aplicación se reinicia.</string>
+    <string name="rcv_wrong">Ese código no es correcto. Compara cada carácter con tu nota. Un código sustituido, quitado o usado ya no funciona.</string>
+    <string name="rcv_length">El código tiene 26 caracteres. Has introducido %1$s.</string>
+    <string name="rcv_stranger">Ningún código tiene el carácter %1$s. Revísalo.</string>
+    <string name="rcv_open">Poner la contraseña y reiniciar</string>
+    <string name="rcv_told_made">Se ha creado un código de recuperación para tus emisoras (%1$s). Si no has sido tú, cambia la contraseña.</string>
+    <string name="rcv_told_replaced">Se ha sustituido el código de recuperación (%1$s). El anterior ya no funciona. Si no has sido tú, cambia la contraseña.</string>
+    <string name="rcv_told_used">Se ha usado el código de recuperación para poner una contraseña nueva (%1$s). Ya no funciona. ¿Quieres uno nuevo?</string>
+</resources>

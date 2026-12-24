@@ -90,6 +90,7 @@ internal object LibraryLock {
     private fun libraryOf(app: Context) = app.getDatabasePath(RadioDatabase.NAME)
     private fun folderOf(app: Context) = File(app.noBackupFilesDir, "lock")
     private fun storeOf(app: Context) = KeyFileStore(folderOf(app))
+    private fun recoveryFileOf(app: Context) = RecoveryFile(libraryOf(app))
     private fun preferences(app: Context) = app.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     // ===== The start =====
@@ -115,8 +116,8 @@ internal object LibraryLock {
         val found = try {
             bringBackLibrary(app)
             when (val start = rules(app).run()) {
-                is Start.Open -> State(start.keys)
-                is Start.Locked -> State(start.keys)
+                is Start.Open -> State(start.keys).also { recoveryFollows(app, start.keys) }
+                is Start.Locked -> State(start.keys).also { recoveryFollows(app, start.keys) }
                 is Start.Blocked -> blocked(app, start.trouble, start.keys)
                 is Start.Upgrade -> beforeUpgrade(app, start.keys)
                 Start.New -> begin(app)
@@ -128,6 +129,11 @@ internal object LibraryLock {
         state = found
         hideTraces(app)
         return found
+    }
+
+    /** The file beside the library says what [keys] says, unless it could belong to something else than them. */
+    private fun recoveryFollows(app: Context, keys: KeyFile) {
+        if (LibraryFile.kindOf(libraryOf(app)) == if (keys.now.isEncrypted) Kind.ENCRYPTED else Kind.PLAIN) recoveryFileOf(app).follow(keys.now)
     }
 
     /** The lists of the directories and the last station lie beside the library as plain text. They tell what was looked at and heard. */
@@ -337,7 +343,7 @@ internal object LibraryLock {
         val head = LibraryFile.headOf(libraryOf(app))
         // If this can't be written, the password tells again next time
         if (keys.now.isEncrypted && keys.now.head == null && head != null) {
-            keys.following(now = keys.now.copy(head = head)).let { if (store(app, it)) state = State(it) }
+            keys.following(now = keys.now.copy(head = head)).let { if (store(app, it)) state = State(it).also { _ -> recoveryFollows(app, it) } }
         }
     }
 
@@ -562,7 +568,7 @@ internal object LibraryLock {
     /** The user wants it encrypted, with the same password. @param onConverted see [setEncrypted] */
     fun encryptAgain(context: Context, unlocked: Unlocked, onConverted: () -> Unit) = synchronized(unlocking) {
         val app = context.applicationContext
-        convert(app, decided(app, unlocked), encrypt = true, newPassword = null, onConverted)
+        convert(app, decided(app, unlocked), encrypt = true, newPassword = null, onConverted = onConverted)
     }
 
     private fun decided(app: Context, unlocked: Unlocked): Proof {
@@ -574,6 +580,7 @@ internal object LibraryLock {
         RadioDatabase.withFile {
             if (state?.isUpgrade == true) isJustUpgraded = true
             change(app, unlocked.proof.keys ?: throw RefusedException(Refusal.KEY_STORE))
+            recoveryFollows(app, unlocked.proof.keys)
         }
         return Proof(unlocked.proof.keys, unlocked.proof.opened, isEncrypted = false)
     }
@@ -614,18 +621,19 @@ internal object LibraryLock {
 
     /**
      * An encrypted library gets a new key too, so what opened the old one opens nothing any more.
+     * @param code see [setEncrypted]. Without a new one, there is none afterwards.
      * @param onProven see [setEncrypted]
      * @param onConverted see [setEncrypted]. Not called for a plain library.
      * @throws RefusedException [LibraryException]
      */
     fun changePassword(
-        context: Context, password: CharArray, newPassword: CharArray, onProven: () -> Unit = {}, onConverted: () -> Unit
+        context: Context, password: CharArray, newPassword: CharArray, code: String? = null, onProven: () -> Unit = {}, onConverted: () -> Unit
     ) = synchronized(unlocking) {
         val app = context.applicationContext
         val proof = proveForChange(app, password)
         if (proof.isEncrypted) {
             onProven()
-            return@synchronized convert(app, proof, encrypt = true, newPassword, onConverted)
+            return@synchronized convert(app, proof, encrypt = true, newPassword, code, onConverted = onConverted)
         }
         try {
             val opened = slots(app).create(newPassword, newSecret(), proof.opened.slot)
@@ -641,20 +649,22 @@ internal object LibraryLock {
     /**
      * Encrypt the library, or decrypt it.
      * @param newPassword the app has it from then on. Encryption needs one if [password] is shorter than [MIN_LENGTH_ENCRYPTED].
+     * @param code the recovery code of the encrypted library, which the user has seen already. It only counts if this succeeds.
      * @param onProven the password was right, and the conversion begins
      * @param onConverted runs before anything can open the library again. Should end the process,
      *   because screens still hold the old one.
      * @throws RefusedException [LibraryException]
      */
     fun setEncrypted(
-        context: Context, password: CharArray, encrypt: Boolean, newPassword: CharArray? = null, onProven: () -> Unit = {}, onConverted: () -> Unit
+        context: Context, password: CharArray, encrypt: Boolean, newPassword: CharArray? = null, code: String? = null, onProven: () -> Unit = {},
+        onConverted: () -> Unit
     ) = synchronized(unlocking) {
         val app = context.applicationContext
         if (encrypt && (newPassword ?: password).size < MIN_LENGTH_ENCRYPTED) throw RefusedException(Refusal.TOO_SHORT)
         val proof = proveForChange(app, password)
         check(proof.isEncrypted != encrypt) { "Nothing to change" }
         onProven()
-        convert(app, proof, encrypt, newPassword, onConverted)
+        convert(app, proof, encrypt, newPassword, code, onConverted = onConverted)
     }
 
     private fun proveForChange(app: Context, password: CharArray): Proof = prove(app, password).also {
@@ -668,17 +678,21 @@ internal object LibraryLock {
      * converted copy is written beside it first. One write to the key file then announces it, and [StartRules.settle]
      * puts it in its place, at the next start if this process dies. Until that write nothing has changed.
      */
-    private fun convert(app: Context, proof: Proof, encrypt: Boolean, newPassword: CharArray?, onConverted: () -> Unit) {
+    private fun convert(
+        app: Context, proof: Proof, encrypt: Boolean, newPassword: CharArray?, code: String? = null, news: RecoveryNews? = null, onConverted: () -> Unit
+    ) {
         val library = libraryOf(app)
         var opened: PasswordSlots.Opened? = null
         try {
             opened = if (newPassword == null) slots(app).rewrap(proof.opened, newSecret())
             else slots(app).create(newPassword, newSecret(), proof.opened.slot)
             RadioDatabase.whileClosed {
-                prepare(app, library, proof, encrypt, opened)
+                prepare(app, library, proof, encrypt, opened, code, news)
                 afterStep("announced")
                 if (!settle(app)) throw RefusedException(Refusal.FAILED)
                 afterStep("settled")
+                recoveryFollows(app, state!!.keys!!)
+                afterStep("recovery")
                 forgetKey()
                 onConverted()
             }
@@ -688,7 +702,9 @@ internal object LibraryLock {
         }
     }
 
-    private fun prepare(app: Context, library: File, proof: Proof, encrypt: Boolean, opened: PasswordSlots.Opened) {
+    private fun prepare(
+        app: Context, library: File, proof: Proof, encrypt: Boolean, opened: PasswordSlots.Opened, code: String?, news: RecoveryNews?
+    ) {
         try {
             if (!RadioDatabase.awaitRelease(library)) throw IOException("The library is still in use")
             val keys = state!!.keys!!
@@ -698,7 +714,10 @@ internal object LibraryLock {
                 else null.also { _ -> Leftovers.decrypt(library, it, proof.opened.secret) }
             }
             val converted = writeCopy(library, from, opened.secret.takeIf { encrypt })
-            val next = LockState(encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover)
+            val recovery = code?.takeIf { encrypt }?.let { Recovery.close(it, opened.secret) }
+            val next = LockState(
+                encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover, recovery, news ?: recovery?.let { newsOf(keys, it) }
+            )
             if (!store(app, retired(app, keys, encrypt).following(next = next))) throw IOException("The key file can't be written")
         } catch (e: Exception) {
             android.util.Log.e("LibraryLock", "The library can't be converted", e)
@@ -746,6 +765,131 @@ internal object LibraryLock {
         }
         hideTraces(app)
         return settled is StartRules.Settled.Done
+    }
+
+    // ===== The recovery code =====
+
+    private fun newsOf(before: KeyFile, new: RecoverySlot) =
+        RecoveryNews(if (before.now.recovery == null) RecoveryNews.What.MADE else RecoveryNews.What.REPLACED, new.made)
+
+    /** When the code that works now was made. Null if there is none. */
+    fun recoveryMade(context: Context): Long? = ready(context).keys?.now?.recovery?.made
+
+    /** @throws RefusedException [LibraryException] if [password] is not the one of the app */
+    fun verify(context: Context, password: CharArray): Unit = synchronized(unlocking) { proveForChange(context.applicationContext, password).opened.wipe() }
+
+    /** A code that the user has not confirmed yet. It opens nothing before [confirmCode]. */
+    class NewCode(val text: String, val slot: RecoverySlot, val head: ByteArray)
+
+    /** @throws RefusedException [LibraryException] */
+    fun newCode(context: Context, password: CharArray): NewCode = synchronized(unlocking) {
+        val app = context.applicationContext
+        val proof = proveForChange(app, password)
+        try {
+            check(proof.isEncrypted) { "Only an encrypted library needs a code" }
+            val head = state!!.keys!!.now.head ?: throw RefusedException(Refusal.FAILED)
+            val text = Recovery.newCode()
+            NewCode(text, Recovery.close(text, proof.opened.secret), head)
+        } finally {
+            proof.opened.wipe()
+        }
+    }
+
+    /** From now on [code] opens the library, and one that was made before does not. @throws RefusedException */
+    fun confirmCode(context: Context, code: NewCode) = RadioDatabase.withFile {
+        val app = context.applicationContext
+        val keys = ready(app).keys
+        // The password was changed since, or the library was replaced
+        if (keys == null || trouble != null || keys.next != null || !code.head.contentEquals(keys.now.head)) throw RefusedException(Refusal.FAILED)
+        changeRecovery(app, keys.following(now = keys.now.copy(recovery = code.slot, news = newsOf(keys, code.slot))))
+    }
+
+    /** @throws RefusedException [LibraryException] */
+    fun removeCode(context: Context, password: CharArray) = synchronized(unlocking) {
+        val app = context.applicationContext
+        verify(app, password)
+        RadioDatabase.withFile {
+            val keys = state!!.keys!!
+            changeRecovery(app, keys.following(now = keys.now.copy(recovery = null, news = null)))
+        }
+    }
+
+    /** The key file first, because it counts. The other one follows, at the next start if the app dies in between. */
+    private fun changeRecovery(app: Context, keys: KeyFile) {
+        change(app, keys)
+        afterStep("stored")
+        recoveryFollows(app, keys)
+        afterStep("recovery")
+    }
+
+    fun news(context: Context): RecoveryNews? = ready(context).keys?.now?.news
+
+    /** The user knows of [news]. If that can't be written, the next login says it again. */
+    fun forgetNews(context: Context, news: RecoveryNews) = RadioDatabase.withFile {
+        val keys = ready(context).keys ?: return@withFile
+        if (keys.now.news?.at == news.at && keys.next == null) keys.following(now = keys.now.copy(news = null)).let { if (store(context, it)) state = State(it) }
+    }
+
+    /**
+     * What a code would open now. If the lock works, its own slot counts, and otherwise the file beside the library, as long as
+     * that was made for the library that is there.
+     */
+    private fun recoverable(app: Context): RecoverySlot? {
+        val state = ready(app)
+        val head = try { LibraryFile.headOf(libraryOf(app)) } catch (e: IOException) { null }
+        if (LibraryFile.kindOf(head) != Kind.ENCRYPTED || state.keys?.next != null) return null
+        if (state.trouble == null && !state.isUpgrade) return state.keys?.now?.takeIf { head.contentEquals(it.head) }?.recovery
+        // Nothing else that is wrong has to do with the lock, and what a newer version has written stays
+        val isLockLost = state.isUpgrade || state.trouble in setOf(LibraryTrouble.LOCK_LOST, LibraryTrouble.MISMATCH, LibraryTrouble.KEY_STORE)
+        return if (isLockLost) recoveryFileOf(app).read(head) else null
+    }
+
+    /** Whether there is a code that opens the library, for a login without the password. */
+    fun offersRecovery(context: Context): Boolean = recoverable(context.applicationContext) != null
+
+    /**
+     * Without the password: the library gets a new key and [newPassword], and [code] opens nothing any more. If the lock itself is
+     * lost, a new one is made first. Until then nothing has changed, and from then on the new password counts, whatever happens.
+     *
+     * @param code as [Recovery.clean] returns it
+     * @param onConverted see [setEncrypted]
+     * @throws RefusedException [LibraryException]
+     */
+    fun recover(context: Context, code: String, newPassword: CharArray, onConverted: () -> Unit) = synchronized(unlocking) {
+        val app = context.applicationContext
+        if (newPassword.size < MIN_LENGTH_ENCRYPTED) throw RefusedException(Refusal.TOO_SHORT)
+        val slot = recoverable(app) ?: throw RefusedException(Refusal.WRONG_CODE)
+        val secret = Recovery.open(slot, code)
+        val library = libraryOf(app)
+        try {
+            discard()
+            val isRight = try { CipherFile.opens(library, secret, mayRollBack = true) } catch (e: Exception) { throw RefusedException(Refusal.FAILED, e) }
+            if (!isRight) throw LibraryException(LibraryTrouble.MISMATCH)
+            val news = RecoveryNews(RecoveryNews.What.USED, System.currentTimeMillis())
+            val hadLock = state!!.run { trouble == null && !isUpgrade }
+            if (!hadLock) {
+                val opened = slots(app).create(newPassword, secret, state!!.keys?.now?.password)
+                opened.stretched.fill(0)
+                RadioDatabase.withFile {
+                    change(app, KeyFile((state!!.keys?.sequence ?: 0) + 1, LockState(true, LibraryFile.headOf(library), opened.slot, news = news)))
+                    afterStep("restored")
+                }
+                RadioDatabase.forgetTrouble()
+            }
+            val keys = state!!.keys!!
+            val proof = Proof(keys, PasswordSlots.Opened(keys.now.password, secret, ByteArray(0)), isEncrypted = true)
+            try {
+                convert(app, proof, encrypt = true, newPassword, news = news, onConverted = onConverted)
+            } catch (e: RefusedException) {
+                if (hadLock) throw e
+                // The new password is valid already. Only the key is still the old one, until the password is changed.
+                android.util.Log.w("LibraryLock", "The library keeps its key", e)
+                RadioDatabase.withFile { recoveryFollows(app, state!!.keys ?: throw e) }
+                onConverted()
+            }
+        } finally {
+            secret.fill(0)
+        }
     }
 
     // ===== When nothing opens the library =====

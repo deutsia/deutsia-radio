@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Recovery code</string>
+    <string name="rcv_none">None. A forgotten password can\'t be reset</string>
+    <string name="rcv_made">Made on %1$s</string>
+    <string name="rcv_text">If you forget your password, or the phone loses its key, this code opens your stations, and you choose a new password.</string>
+    <!-- A note beside it -->
+    <string name="rcv_danger">Whoever has the code and this phone, or a copy of the app\'s files, can read your stations without your password.</string>
+    <string name="rcv_replaces">It works until you confirm a new one.</string>
+    <string name="rcv_make">Make a recovery code</string>
+    <string name="rcv_replace">Make a new code</string>
+    <string name="rcv_remove">Remove the code</string>
+    <string name="rcv_remove_text">If somebody else may know the code, change the password too. That gives your stations a new key.</string>
+    <string name="rcv_saved">The recovery code works now</string>
+    <string name="rcv_removed">The recovery code was removed</string>
+    <string name="rcv_code_title">Write this code down</string>
+    <string name="rcv_code_text">It is shown only this once. It has no I, L, O or U: what looks like one of them is a digit.</string>
+    <string name="rcv_code_keep">Keep it in a safe place, but not on this phone.</string>
+    <string name="rcv_then">When you confirm, the app goes on and then restarts. The code works from then on.</string>
+    <string name="rcv_code_done">I have written it down</string>
+    <string name="rcv_lost">The code you have just seen was not saved and does not work. Make another one if you want one.</string>
+    <string name="rcv_switch_detail">Optional. Opens your stations if you forget the password</string>
+    <string name="rcv_switch_replaces">The one you have stops working</string>
+    <!-- Before enc_warning_code -->
+    <string name="rcv_only_way">Only the code resets a password.</string>
+    <string name="enc_warning_code">If you lose both the password and the code, your stations are lost. Export them first if you want a copy.</string>
+    <string name="enc_text_code">Your stations, their proxy logins and what you played are stored encrypted. Your password opens them on this phone, and the recovery code does so anywhere. The app asks for the password whenever you open it or come back to it.</string>
+    <string name="rcv_forgot">Forgot password?</string>
+    <string name="rcv_use">Use the recovery code</string>
+    <string name="rcv_use_text">Enter the code and choose a new password. The code then stops working, and the app restarts.</string>
+    <string name="rcv_wrong">That code is not right. Compare every character with your note. A code that was replaced, removed or used no longer works.</string>
+    <!-- %1$s is a number -->
+    <string name="rcv_length">The code has 26 characters. You have entered %1$s.</string>
+    <!-- %1$s is one character, such as U -->
+    <string name="rcv_stranger">No code has the character %1$s. Look at it again.</string>
+    <string name="rcv_open">Set password and restart</string>
+    <!-- %1$s is a day and a time, also in the next two -->
+    <string name="rcv_told_made">A recovery code for your stations was made (%1$s). If that was not you, change the password.</string>
+    <string name="rcv_told_replaced">The recovery code was replaced (%1$s). The one before no longer works. If that was not you, change the password.</string>
+    <string name="rcv_told_used">The recovery code was used to set a new password (%1$s). It no longer works. Do you want a new one?</string>
+</resources>

@@ -20,6 +20,7 @@ import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OpenCopies
+import com.opensource.i2pradio.utils.Recovery
 import com.opensource.i2pradio.utils.Refusal
 import com.opensource.i2pradio.utils.RefusedException
 import java.io.File
@@ -70,6 +71,24 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     var copies by mutableStateOf<List<File>?>(null)
         private set
 
+    /** A recovery code to be written down. It works only after [confirmCode], and is not shown a second time. */
+    var code by mutableStateOf<String?>(null)
+        private set
+
+    /** What is done with [code] once it is confirmed. */
+    private var useCode: (() -> Unit)? = null
+
+    /** The user saw a code that never counted, and may have written it down. */
+    var isCodeLost by mutableStateOf(false)
+        private set
+
+    /** Whether a new password comes with a recovery code. Null until the user says so: then there is one if there was one. */
+    private var wantsCode by mutableStateOf<Boolean?>(null)
+    val makesCode get() = wantsCode ?: (LibraryLock.recoveryMade(app) != null)
+
+    /** Counts up whenever what was typed or shown goes away. A code that is made only after that is not shown. */
+    private var left = 0
+
     private var page: SettingsPage? = null
     private var isGone = false
 
@@ -81,6 +100,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     fun type(field: PasswordField, text: String) {
         if (work != null) return
         typed[field] = text
+        isCodeLost = false
         errors -= field
         failure = null
     }
@@ -90,12 +110,15 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         if (page == this.page) return
         this.page = page
         copies = null
+        wantsCode = null
+        isCodeLost = false
         forget()
         if (page == SettingsPage.ENCRYPT) lookForCopies()
     }
 
     /** Whoever comes next must not find a password. What went wrong is still said, if it comes later. */
     fun forget() {
+        hideCode()
         typed.clear()
         errors.clear()
         failure = null
@@ -133,6 +156,66 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         }
     }
 
+    // ===== The recovery code =====
+
+    fun wantCode(wants: Boolean) {
+        if (work == null) wantsCode = wants
+    }
+
+    /** The app is not in front any more, or the user has thought better of it. */
+    fun hideCode() {
+        left++
+        if (code == null) return
+        code = null
+        useCode = null
+        isCodeLost = true
+    }
+
+    private fun showCode(code: String, use: () -> Unit) {
+        isCodeLost = false
+        this.code = code
+        useCode = use
+    }
+
+    fun confirmCode() {
+        val use = useCode ?: return
+        code = null
+        useCode = null
+        use()
+    }
+
+    /** A code for a password that is right, or new. The user sees it before anything is changed, because the app begins anew afterwards. */
+    private fun withCode(current: PasswordField?, use: (String?) -> Unit) {
+        if (!makesCode) return use(null)
+        val new = Recovery.newCode()
+        if (current == null) return showCode(new) { use(new) }
+        val began = left
+        run(Work.CHECKING, listOf(current), Refusal.FAILED.text, { if (began == left) showCode(new) { use(new) } }) { (password) -> LibraryLock.verify(app, password) }
+    }
+
+    /** A code for the library as it is. One that is there works until the new one is confirmed. */
+    fun makeCode(onDone: () -> Unit) {
+        if (work != null || !hasCurrent()) return
+        val began = left
+        lateinit var made: LibraryLock.NewCode
+        run(Work.CHECKING, listOf(PasswordField.CURRENT), Refusal.FAILED.text, {
+            if (began == left) showCode(made.text) {
+                run(Work.CHECKING, emptyList(), Refusal.FAILED.text, {
+                    showToast(app, texts().getString(R.string.rcv_saved))
+                    onDone()
+                }, true) { LibraryLock.confirmCode(app, made) }
+            }
+        }) { (password) -> made = LibraryLock.newCode(app, password) }
+    }
+
+    fun removeCode(onDone: () -> Unit) {
+        if (work != null || !hasCurrent()) return
+        run(Work.CHECKING, listOf(PasswordField.CURRENT), Refusal.FAILED.text, {
+            showToast(app, texts().getString(R.string.rcv_removed))
+            onDone()
+        }) { (password) -> LibraryLock.removeCode(app, password) }
+    }
+
     // ===== Passwords =====
 
     fun setPassword(forgetsOld: Boolean = false, onDone: () -> Unit) {
@@ -161,10 +244,11 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         val isEncrypted = LibraryLock.isEncrypted(app)
         val isNew = isNewPassword(if (isEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else MIN_LENGTH)
         if (!hasCurrent() || !isNew) return
-        run(Work.CHECKING, listOf(PasswordField.CURRENT, PasswordField.NEW), R.string.auth_error_password_not_saved, {
+        fun change(code: String?) = run(Work.CHECKING, listOf(PasswordField.CURRENT, PasswordField.NEW), R.string.auth_error_password_not_saved, {
             showToast(app, texts().getString(R.string.auth_password_changed))
             onDone()
-        }) { (current, new) -> LibraryLock.changePassword(app, current, new, { converts(Work.CHANGING) }) { restart(app) } }
+        }, code != null) { (current, new) -> LibraryLock.changePassword(app, current, new, code, { converts(Work.CHANGING) }) { restart(app) } }
+        if (isEncrypted) withCode(PasswordField.CURRENT, ::change) else change(null)
     }
 
     /** With the password of the app, and a longer one if that is too short, or with the first one. */
@@ -173,15 +257,17 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         val min = LibraryLock.MIN_LENGTH_ENCRYPTED
         if (!LibraryLock.hasPassword(app)) {
             if (!isNewPassword(min)) return
-            isFirst = true
-            return run(Work.CHECKING, listOf(PasswordField.NEW), Refusal.FAILED.text, onDone) { (password) ->
-                lock(password)
-                LibraryLock.afterStep("locked")
-                try {
-                    LibraryLock.setEncrypted(app, password, true, onProven = { converts(Work.ENCRYPTING) }) { restart(app) }
-                } catch (e: Exception) {
-                    Log.e("PrivacyModel", "Not encrypted", e)
-                    throw OnlyLocked()
+            return withCode(null) { code ->
+                isFirst = true
+                run(Work.CHECKING, listOf(PasswordField.NEW), Refusal.FAILED.text, onDone, code != null) { (password) ->
+                    lock(password)
+                    LibraryLock.afterStep("locked")
+                    try {
+                        LibraryLock.setEncrypted(app, password, true, code = code, onProven = { converts(Work.ENCRYPTING) }) { restart(app) }
+                    } catch (e: Exception) {
+                        Log.e("PrivacyModel", "Not encrypted", e)
+                        throw OnlyLocked()
+                    }
                 }
             }
         }
@@ -196,8 +282,10 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         }
         isTooShort = isShort || hasNew
         if (isTooShort && !isNewPassword(min)) return
-        run(Work.CHECKING, listOfNotNull(PasswordField.CURRENT, PasswordField.NEW.takeIf { isTooShort }), Refusal.FAILED.text, onDone) { passwords ->
-            LibraryLock.setEncrypted(app, passwords[0], true, passwords.getOrNull(1), { converts(Work.ENCRYPTING) }) { restart(app) }
+        withCode(PasswordField.CURRENT) { code ->
+            run(Work.CHECKING, listOfNotNull(PasswordField.CURRENT, PasswordField.NEW.takeIf { isTooShort }), Refusal.FAILED.text, onDone, code != null) { passwords ->
+                LibraryLock.setEncrypted(app, passwords[0], true, passwords.getOrNull(1), code, { converts(Work.ENCRYPTING) }) { restart(app) }
+            }
         }
     }
 
@@ -238,8 +326,11 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     /**
      * Something slow, in the scope of the app. [what] gets what was typed in [fields], and nothing is left of that afterwards.
      * @param failed what to say if nobody knows why
+     * @param hasCode the user has written a code down, which is worth nothing if this fails
      */
-    private fun run(first: Work, fields: List<PasswordField>, @StringRes failed: Int, onDone: suspend () -> Unit, what: (List<CharArray>) -> Unit) {
+    private fun run(
+        first: Work, fields: List<PasswordField>, @StringRes failed: Int, onDone: suspend () -> Unit, hasCode: Boolean = false, what: (List<CharArray>) -> Unit
+    ) {
         if (work != null) return
         work = first
         failure = null
@@ -264,6 +355,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
             }
             work = null
             isFirst = false
+            if (!isDone && hasCode) isCodeLost = true
             when {
                 isDone -> onDone()
                 page == SettingsPage.SET_PASSWORD && why == Refusal.KEY_STORE && !isGone && text(PasswordField.NEW).isNotEmpty() && LibraryLock.canForgetOld(app) ->
@@ -283,7 +375,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         Refusal.WRONG_PASSWORD -> mistake(PasswordField.CURRENT, R.string.lock_wrong)
         Refusal.EARLIER_PASSWORD -> mistake(PasswordField.CURRENT, why.text)
         Refusal.TOO_SHORT -> mistake(PasswordField.NEW, why.text)
-        Refusal.FAILED -> fail(failed)
+        Refusal.FAILED, Refusal.WRONG_CODE -> fail(failed)
         Refusal.KEY_STORE, Refusal.NO_MEMORY -> fail(why.text)
     }
 

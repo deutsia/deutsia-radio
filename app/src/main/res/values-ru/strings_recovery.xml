@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Код восстановления</string>
+    <string name="rcv_none">Нет. Забытый пароль нельзя сбросить</string>
+    <string name="rcv_made">Создан: %1$s</string>
+    <string name="rcv_text">Если ты забудешь пароль или телефон потеряет ключ, этот код откроет твои станции, и ты выберешь новый пароль.</string>
+    <string name="rcv_danger">Тот, у кого есть код и этот телефон или копия файлов приложения, может прочитать твои станции без пароля.</string>
+    <string name="rcv_replaces">Он действует, пока ты не подтвердишь новый.</string>
+    <string name="rcv_make">Создать код восстановления</string>
+    <string name="rcv_replace">Создать новый код</string>
+    <string name="rcv_remove">Удалить код</string>
+    <string name="rcv_remove_text">Если код может знать кто-то ещё, смени и пароль. Тогда станции получат новый ключ.</string>
+    <string name="rcv_saved">Код восстановления теперь действует</string>
+    <string name="rcv_removed">Код восстановления удалён</string>
+    <string name="rcv_code_title">Запиши этот код</string>
+    <string name="rcv_code_text">Он показывается только один раз. В нём нет букв I, L, O и U: то, что на них похоже, это цифра.</string>
+    <string name="rcv_code_keep">Храни его в надёжном месте, но не на этом телефоне.</string>
+    <string name="rcv_then">После подтверждения приложение продолжит и затем перезапустится. С этого момента код действует.</string>
+    <string name="rcv_code_done">Код записан</string>
+    <string name="rcv_lost">Код, который был показан только что, не сохранён и не работает. Создай другой, если он нужен.</string>
+    <string name="rcv_switch_detail">По желанию. Открывает станции, если ты забудешь пароль</string>
+    <string name="rcv_switch_replaces">Прежний код перестанет работать</string>
+    <string name="rcv_only_way">Пароль сбрасывает только код.</string>
+    <string name="enc_warning_code">Если ты потеряешь и пароль, и код, станции будут потеряны. Сначала экспортируй их, если нужна копия.</string>
+    <string name="enc_text_code">Твои станции, данные входа их прокси и история прослушивания хранятся зашифрованными. Пароль открывает их на этом телефоне, а код восстановления где угодно. Приложение спрашивает пароль каждый раз, когда ты его открываешь или возвращаешься к нему.</string>
+    <string name="rcv_forgot">Пароль забыт?</string>
+    <string name="rcv_use">Использовать код восстановления</string>
+    <string name="rcv_use_text">Введи код и выбери новый пароль. После этого код перестанет работать, а приложение перезапустится.</string>
+    <string name="rcv_wrong">Код неверный. Сравни каждый знак со своей записью. Заменённый, удалённый или использованный код больше не работает.</string>
+    <string name="rcv_length">В коде 26 знаков. Введено: %1$s.</string>
+    <string name="rcv_stranger">Знака %1$s не бывает в коде. Проверь его ещё раз.</string>
+    <string name="rcv_open">Задать пароль и перезапустить</string>
+    <string name="rcv_told_made">Создан код восстановления для твоих станций (%1$s). Если это сделал кто-то другой, смени пароль.</string>
+    <string name="rcv_told_replaced">Код восстановления заменён (%1$s). Прежний больше не работает. Если это сделал кто-то другой, смени пароль.</string>
+    <string name="rcv_told_used">С помощью кода восстановления задан новый пароль (%1$s). Код больше не работает. Нужен новый?</string>
+</resources>

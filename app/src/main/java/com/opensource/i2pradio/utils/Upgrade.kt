@@ -102,7 +102,9 @@ internal class Upgrade(
                     null
                 }
             }
-            return withSlot(key, true, notice, false) { LockState(true, head, it, leftover) }
+            // Only the way to the key was lost. An old version that had changed the key would have made another file.
+            val same = before?.now?.takeIf { head != null && head.contentEquals(it.head) }
+            return withSlot(key, true, notice, false) { LockState(true, head, it, leftover, same?.recovery, same?.news) }
         }
 
         private fun withSlot(secret: ByteArray, isEncrypted: Boolean, notice: LibraryNotice?, isUndecided: Boolean, state: (PasswordSlot) -> LockState): Proof {

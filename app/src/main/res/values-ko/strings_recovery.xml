@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">복구 코드</string>
+    <string name="rcv_none">없음. 잊은 비밀번호는 재설정할 수 없습니다</string>
+    <string name="rcv_made">만든 날짜: %1$s</string>
+    <string name="rcv_text">비밀번호를 잊거나 휴대전화가 키를 잃으면 이 코드로 방송국을 열고 새 비밀번호를 정합니다.</string>
+    <string name="rcv_danger">코드와 이 휴대전화 또는 앱 파일의 사본을 가진 사람은 비밀번호 없이 방송국을 읽을 수 있습니다.</string>
+    <string name="rcv_replaces">새 코드를 확인할 때까지 유효합니다.</string>
+    <string name="rcv_make">복구 코드 만들기</string>
+    <string name="rcv_replace">새 코드 만들기</string>
+    <string name="rcv_remove">코드 삭제</string>
+    <string name="rcv_remove_text">다른 사람이 코드를 알 수도 있다면 비밀번호도 변경하세요. 그러면 방송국이 새 키를 받습니다.</string>
+    <string name="rcv_saved">이제 복구 코드를 사용할 수 있습니다</string>
+    <string name="rcv_removed">복구 코드를 삭제했습니다</string>
+    <string name="rcv_code_title">이 코드를 적어 두세요</string>
+    <string name="rcv_code_text">이번 한 번만 표시됩니다. I, L, O, U는 쓰이지 않습니다. 비슷해 보이는 것은 숫자입니다.</string>
+    <string name="rcv_code_keep">안전한 곳에 보관하되 이 휴대전화에는 두지 마세요.</string>
+    <string name="rcv_then">확인하면 앱이 계속 진행한 후 다시 시작됩니다. 코드는 그때부터 유효합니다.</string>
+    <string name="rcv_code_done">적어 두었습니다</string>
+    <string name="rcv_lost">방금 본 코드는 저장되지 않았으며 사용할 수 없습니다. 원하면 다른 코드를 만드세요.</string>
+    <string name="rcv_switch_detail">선택 사항. 비밀번호를 잊었을 때 방송국을 엽니다</string>
+    <string name="rcv_switch_replaces">지금 코드는 더 이상 쓸 수 없게 됩니다</string>
+    <string name="rcv_only_way">코드로만 비밀번호를 재설정할 수 있습니다.</string>
+    <string name="enc_warning_code">비밀번호와 코드를 모두 잃으면 방송국을 잃게 됩니다. 사본이 필요하면 먼저 내보내세요.</string>
+    <string name="enc_text_code">방송국, 프록시 로그인 정보, 재생한 내용이 암호화되어 저장됩니다. 이 휴대전화에서는 비밀번호로, 복구 코드로는 어디서나 열 수 있습니다. 앱을 열거나 앱으로 돌아올 때마다 비밀번호를 묻습니다.</string>
+    <string name="rcv_forgot">비밀번호를 잊으셨나요?</string>
+    <string name="rcv_use">복구 코드 사용</string>
+    <string name="rcv_use_text">코드를 입력하고 새 비밀번호를 정하세요. 그 후 코드는 쓸 수 없게 되고 앱이 다시 시작됩니다.</string>
+    <string name="rcv_wrong">코드가 맞지 않습니다. 적어 둔 것과 한 글자씩 비교하세요. 바뀌었거나 삭제되었거나 이미 사용한 코드는 쓸 수 없습니다.</string>
+    <string name="rcv_length">코드는 26자입니다. 입력한 글자 수: %1$s.</string>
+    <string name="rcv_stranger">%1$s 문자가 들어 있는 코드는 없습니다. 다시 확인하세요.</string>
+    <string name="rcv_open">비밀번호 설정 후 다시 시작</string>
+    <string name="rcv_told_made">방송국의 복구 코드가 만들어졌습니다(%1$s). 직접 한 일이 아니라면 비밀번호를 변경하세요.</string>
+    <string name="rcv_told_replaced">복구 코드가 바뀌었습니다(%1$s). 이전 코드는 더 이상 쓸 수 없습니다. 직접 한 일이 아니라면 비밀번호를 변경하세요.</string>
+    <string name="rcv_told_used">복구 코드로 새 비밀번호가 설정되었습니다(%1$s). 그 코드는 더 이상 쓸 수 없습니다. 새 코드를 만들까요?</string>
+</resources>

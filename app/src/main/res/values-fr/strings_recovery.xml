@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Code de récupération</string>
+    <string name="rcv_none">Aucun. Un mot de passe oublié ne peut pas être réinitialisé</string>
+    <string name="rcv_made">Créé le %1$s</string>
+    <string name="rcv_text">Si tu oublies ton mot de passe, ou si le téléphone perd sa clé, ce code ouvre tes stations et tu choisis un nouveau mot de passe.</string>
+    <string name="rcv_danger">Quiconque a le code et ce téléphone, ou une copie des fichiers de l\'application, peut lire tes stations sans ton mot de passe.</string>
+    <string name="rcv_replaces">Il fonctionne jusqu\'à ce que tu en confirmes un nouveau.</string>
+    <string name="rcv_make">Créer un code de récupération</string>
+    <string name="rcv_replace">Créer un nouveau code</string>
+    <string name="rcv_remove">Supprimer le code</string>
+    <string name="rcv_remove_text">Si quelqu\'un d\'autre connaît peut-être le code, change aussi le mot de passe. Tes stations reçoivent alors une nouvelle clé.</string>
+    <string name="rcv_saved">Le code de récupération fonctionne maintenant</string>
+    <string name="rcv_removed">Le code de récupération a été supprimé</string>
+    <string name="rcv_code_title">Note ce code</string>
+    <string name="rcv_code_text">Il n\'est affiché que cette fois. Il ne contient ni I, ni L, ni O, ni U : ce qui y ressemble est un chiffre.</string>
+    <string name="rcv_code_keep">Garde-le en lieu sûr, mais pas sur ce téléphone.</string>
+    <string name="rcv_then">Quand tu confirmes, l\'application continue puis redémarre. Le code fonctionne à partir de là.</string>
+    <string name="rcv_code_done">Je l\'ai noté</string>
+    <string name="rcv_lost">Le code que tu viens de voir n\'a pas été enregistré et ne fonctionne pas. Crées-en un autre si tu en veux un.</string>
+    <string name="rcv_switch_detail">Facultatif. Ouvre tes stations si tu oublies le mot de passe</string>
+    <string name="rcv_switch_replaces">Celui que tu as ne fonctionnera plus</string>
+    <string name="rcv_only_way">Seul le code réinitialise un mot de passe.</string>
+    <string name="enc_warning_code">Si tu perds à la fois le mot de passe et le code, tes stations sont perdues. Exporte-les d\'abord si tu veux une copie.</string>
+    <string name="enc_text_code">Tes stations, leurs identifiants de proxy et ce que tu as écouté sont enregistrés chiffrés. Ton mot de passe les ouvre sur ce téléphone, et le code de récupération partout. L\'application demande le mot de passe chaque fois que tu l\'ouvres ou que tu y reviens.</string>
+    <string name="rcv_forgot">Mot de passe oublié ?</string>
+    <string name="rcv_use">Utiliser le code de récupération</string>
+    <string name="rcv_use_text">Saisis le code et choisis un nouveau mot de passe. Ensuite le code ne fonctionne plus et l\'application redémarre.</string>
+    <string name="rcv_wrong">Ce code n\'est pas le bon. Compare chaque caractère avec ta note. Un code remplacé, supprimé ou utilisé ne fonctionne plus.</string>
+    <string name="rcv_length">Le code a 26 caractères. Tu en as saisi %1$s.</string>
+    <string name="rcv_stranger">Aucun code ne contient le caractère %1$s. Vérifie-le.</string>
+    <string name="rcv_open">Définir le mot de passe et redémarrer</string>
+    <string name="rcv_told_made">Un code de récupération pour tes stations a été créé (%1$s). Si ce n\'était pas toi, change le mot de passe.</string>
+    <string name="rcv_told_replaced">Le code de récupération a été remplacé (%1$s). Le précédent ne fonctionne plus. Si ce n\'était pas toi, change le mot de passe.</string>
+    <string name="rcv_told_used">Le code de récupération a servi à définir un nouveau mot de passe (%1$s). Il ne fonctionne plus. En veux-tu un nouveau ?</string>
+</resources>

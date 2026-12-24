@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Wiederherstellungscode</string>
+    <string name="rcv_none">Keiner. Ein vergessenes Passwort lässt sich nicht zurücksetzen</string>
+    <string name="rcv_made">Erstellt am %1$s</string>
+    <string name="rcv_text">Wenn du dein Passwort vergisst oder das Telefon seinen Schlüssel verliert, öffnet dieser Code deine Sender, und du wählst ein neues Passwort.</string>
+    <string name="rcv_danger">Wer den Code und dieses Telefon oder eine Kopie der Dateien der App hat, kann deine Sender ohne dein Passwort lesen.</string>
+    <string name="rcv_replaces">Er gilt, bis du einen neuen bestätigst.</string>
+    <string name="rcv_make">Wiederherstellungscode erstellen</string>
+    <string name="rcv_replace">Neuen Code erstellen</string>
+    <string name="rcv_remove">Code entfernen</string>
+    <string name="rcv_remove_text">Wenn jemand anderes den Code kennen könnte, ändere auch das Passwort. Dann bekommen deine Sender einen neuen Schlüssel.</string>
+    <string name="rcv_saved">Der Wiederherstellungscode gilt jetzt</string>
+    <string name="rcv_removed">Der Wiederherstellungscode wurde entfernt</string>
+    <string name="rcv_code_title">Schreib diesen Code auf</string>
+    <string name="rcv_code_text">Er wird nur dieses eine Mal gezeigt. I, L, O und U kommen nicht vor: Was so aussieht, ist eine Ziffer.</string>
+    <string name="rcv_code_keep">Bewahre ihn an einem sicheren Ort auf, aber nicht auf diesem Telefon.</string>
+    <string name="rcv_then">Wenn du bestätigst, macht die App weiter und startet dann neu. Ab dann gilt der Code.</string>
+    <string name="rcv_code_done">Ich habe ihn aufgeschrieben</string>
+    <string name="rcv_lost">Der Code, den du gerade gesehen hast, wurde nicht gespeichert und funktioniert nicht. Erstelle einen anderen, wenn du einen willst.</string>
+    <string name="rcv_switch_detail">Freiwillig. Öffnet deine Sender, wenn du das Passwort vergisst</string>
+    <string name="rcv_switch_replaces">Der bisherige funktioniert dann nicht mehr</string>
+    <string name="rcv_only_way">Nur der Code setzt ein Passwort zurück.</string>
+    <string name="enc_warning_code">Wenn du das Passwort und den Code verlierst, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Kopie willst.</string>
+    <string name="enc_text_code">Deine Sender, ihre Proxy-Anmeldungen und was du gespielt hast werden verschlüsselt gespeichert. Dein Passwort öffnet sie auf diesem Telefon, der Wiederherstellungscode überall. Die App fragt nach dem Passwort, wann immer du sie öffnest oder zu ihr zurückkommst.</string>
+    <string name="rcv_forgot">Passwort vergessen?</string>
+    <string name="rcv_use">Wiederherstellungscode verwenden</string>
+    <string name="rcv_use_text">Gib den Code ein und wähle ein neues Passwort. Danach funktioniert der Code nicht mehr, und die App startet neu.</string>
+    <string name="rcv_wrong">Dieser Code stimmt nicht. Vergleiche jedes Zeichen mit deiner Notiz. Ein ersetzter, entfernter oder benutzter Code funktioniert nicht mehr.</string>
+    <string name="rcv_length">Der Code hat 26 Zeichen. Eingegeben sind %1$s.</string>
+    <string name="rcv_stranger">Das Zeichen %1$s kommt in keinem Code vor. Sieh es dir noch einmal an.</string>
+    <string name="rcv_open">Passwort setzen und neu starten</string>
+    <string name="rcv_told_made">Ein Wiederherstellungscode für deine Sender wurde erstellt (%1$s). Wenn du das nicht warst, ändere das Passwort.</string>
+    <string name="rcv_told_replaced">Der Wiederherstellungscode wurde ersetzt (%1$s). Der vorige funktioniert nicht mehr. Wenn du das nicht warst, ändere das Passwort.</string>
+    <string name="rcv_told_used">Mit dem Wiederherstellungscode wurde ein neues Passwort gesetzt (%1$s). Er funktioniert nicht mehr. Willst du einen neuen?</string>
+</resources>

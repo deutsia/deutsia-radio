@@ -36,10 +36,16 @@ internal class LockState(
     val head: ByteArray?,
     /** Null if the app has no password. */
     val password: PasswordSlot?,
-    val leftover: LeftoverKey? = null
+    val leftover: LeftoverKey? = null,
+    /** Null if there is no recovery code. Only for an encrypted library. */
+    val recovery: RecoverySlot? = null,
+    /** Until the user was told. */
+    val news: RecoveryNews? = null
 ) {
-    fun copy(head: ByteArray? = this.head, password: PasswordSlot? = this.password, leftover: LeftoverKey? = this.leftover) =
-        LockState(isEncrypted, head, password, leftover)
+    fun copy(
+        head: ByteArray? = this.head, password: PasswordSlot? = this.password, leftover: LeftoverKey? = this.leftover,
+        recovery: RecoverySlot? = this.recovery, news: RecoveryNews? = this.news
+    ) = LockState(isEncrypted, head, password, leftover, recovery, news)
 }
 
 /** Whether the settings of old versions still open the library. */
@@ -116,7 +122,9 @@ internal class KeyFile(
             if (isEncrypted && password == null) throw DamagedException("Encrypted, but without a password")
             return LockState(
                 isEncrypted, json.bytesOrNull("head", LibraryFile.HEAD), password,
-                json.optJSONObject("leftover")?.let { LeftoverKey(it.getString("file"), it.bytes("iv", 12), it.bytes("key", 48)) }
+                json.optJSONObject("leftover")?.let { LeftoverKey(it.getString("file"), it.bytes("iv", 12), it.bytes("key", 48)) },
+                json.optJSONObject("recovery")?.let(RecoverySlot::parse),
+                json.optJSONObject("news")?.let { RecoveryNews(RecoveryNews.What.valueOf(it.getString("what").uppercase()), it.getLong("at")) }
             )
         }
 
@@ -127,9 +135,6 @@ internal class KeyFile(
             if (cost.memoryKib !in 8 * 1024..256 * 1024 || cost.passes !in 1..64 || cost.lanes !in 1..16) throw TooNewException("$cost")
             return PasswordSlot(cost, json.bytes("salt", 16), json.getString("alias"), json.bytes("check", 16), json.bytes("iv", 12), json.bytes("key", 48))
         }
-
-        private fun JSONObject.bytes(name: String, size: Int): ByteArray =
-            Base64.decode(getString(name)).also { if (it.size != size) throw DamagedException("$name has ${it.size} bytes") }
 
         private fun JSONObject.bytesOrNull(name: String, size: Int): ByteArray? = if (isNull(name)) null else bytes(name, size)
 
@@ -142,12 +147,18 @@ internal class KeyFile(
                     .put("salt", Base64.encode(it.salt)).put("alias", it.alias).put("check", Base64.encode(it.check))
                     .put("iv", Base64.encode(it.iv)).put("key", Base64.encode(it.key)))
             }
+            state.recovery?.let { put("recovery", it.toJson()) }
+            state.news?.let { put("news", JSONObject().put("what", it.what.name.lowercase()).put("at", it.at)) }
             state.leftover?.let {
                 put("leftover", JSONObject().put("file", it.file).put("iv", Base64.encode(it.iv)).put("key", Base64.encode(it.key)))
             }
         }
     }
 }
+
+/** @throws KeyFile.DamagedException [JSONException] [IllegalArgumentException] */
+internal fun JSONObject.bytes(name: String, size: Int): ByteArray =
+    Base64.decode(getString(name)).also { if (it.size != size) throw KeyFile.DamagedException("$name has ${it.size} bytes") }
 
 /** keys.json and its backup. */
 internal class KeyFileStore(val folder: File) {
