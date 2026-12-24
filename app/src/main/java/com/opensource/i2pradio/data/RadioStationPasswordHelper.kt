@@ -19,14 +19,17 @@ object RadioStationPasswordHelper {
     fun getDecryptedPassword(context: Context, station: RadioStation): String = getPasswordOrNull(context, station) ?: ""
 
     /** As [getDecryptedPassword], but null if the key can't be read, for whoever would store the result. */
-    fun getPasswordOrNull(context: Context, station: RadioStation): String? = try {
+    fun getPasswordOrNull(context: Context, station: RadioStation): String? = readable(context, station.proxyPassword)
+
+    /** The same for a password alone, as it is stored. */
+    fun readable(context: Context, stored: String): String? = try {
         // Check if password is already encrypted
-        if (PasswordEncryptionUtil.isEncrypted(context, station.proxyPassword)) {
+        if (PasswordEncryptionUtil.isEncrypted(context, stored)) {
             // Decrypt it (use safe version to handle errors gracefully)
-            PasswordEncryptionUtil.decryptPasswordSafe(context, station.proxyPassword)
+            PasswordEncryptionUtil.decryptPasswordSafe(context, stored)
         } else {
             // Plain-text password (legacy), return as-is
-            station.proxyPassword
+            stored
         }
     } catch (e: OldSettings.UnreadableException) {
         null

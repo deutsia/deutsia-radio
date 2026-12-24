@@ -47,6 +47,7 @@ import com.opensource.i2pradio.ui.parts.RowAction
 import com.opensource.i2pradio.ui.parts.RowNow
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.SectionTitle
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.StationRow
 import com.opensource.i2pradio.ui.parts.SwitchLine
@@ -139,7 +140,7 @@ private fun Parts() = Page {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Box(Modifier.size(72.dp).background(onAir.body, RadioShapes.choice).padding(8.dp)) {
                     val name = color.name.take(1) + color.name.drop(1).take(1).lowercase()
-                    StationArt(null, false, PlateLook(name, color, PlatePattern.entries[i % 5]), 40.dp)
+                    StationArt(null, LogoOwner(isHidden = false), PlateLook(name, color, PlatePattern.entries[i % 5]), 40.dp)
                 }
                 Box(Modifier.size(72.dp, 18.dp).background(onAir.row, RadioShapes.field), Alignment.Center) {
                     RadioText("Playing", style = RadioType.small, color = onAir.accent)

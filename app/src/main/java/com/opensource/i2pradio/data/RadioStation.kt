@@ -3,6 +3,8 @@ package com.opensource.i2pradio.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.opensource.i2pradio.net.LogoOwner
+import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 
 /**
@@ -175,6 +177,14 @@ data class RadioStation(
 
     /** Whether this is a Tor or I2P station, by its type or by its URL alone. */
     fun isHiddenService(): Boolean = StreamRouter.isHiddenServiceStation(getProxyTypeEnum(), streamUrl)
+
+    /** How its logo may be loaded. The password of the proxy is as it is stored. */
+    fun logoOwner() = LogoOwner(
+        isHiddenService(),
+        if (getProxyTypeEnum() != ProxyType.CUSTOM) null else ProxySettings(
+            if (useProxy) proxyHost else "", proxyPort, customProxyProtocol, proxyUsername, proxyPassword, proxyAuthType, getEffectiveConnectionTimeout()
+        )
+    )
 
     /**
      * Check if this station uses any proxy (I2P or Tor)

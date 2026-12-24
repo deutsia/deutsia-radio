@@ -2,18 +2,18 @@ package com.opensource.i2pradio.ui.connection
 
 import android.content.Intent
 import android.view.View
-import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso.onView
@@ -30,7 +30,9 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.FakeSocks
@@ -38,12 +40,11 @@ import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
 import com.opensource.i2pradio.ui.ownPasswordFile
-import com.opensource.i2pradio.ui.withoutReadableProxyPassword
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
-import com.opensource.i2pradio.recording.RecordingPhase
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.title
+import com.opensource.i2pradio.ui.withoutReadableProxyPassword
 import com.opensource.i2pradio.util.SecureImageLoader
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
@@ -339,7 +340,7 @@ class ConnectionTest : RealAppTest() {
             FakeSocks(0, port).use { new ->
                 val proxy = ProxySettings("127.0.0.1", old.port, "SOCKS5")
                 fun url() = "http://logo.invalid/${System.nanoTime()}.png"
-                fun loader(hidden: Boolean = false) = SecureImageLoader.getImageLoader(context, url(), hidden)
+                fun loader(hidden: Boolean = false) = SecureImageLoader.getImageLoader(context, url(), LogoOwner(hidden))
                 fun load(loader: ImageLoader) {
                     runBlocking { loader.execute(ImageRequest.Builder(context).data(url()).build()) }
                 }
@@ -370,7 +371,7 @@ class ConnectionTest : RealAppTest() {
                 // And from no rule to one: neither directly nor through the usual port of Tor.
                 rule(AppRule.NONE)
                 val visits = site.visits.get()
-                val direct = SecureImageLoader.getImageLoader(context, site.url, false)
+                val direct = SecureImageLoader.getImageLoader(context, site.url, LogoOwner(isHidden = false))
                 begin()
                 runBlocking { direct.execute(ImageRequest.Builder(context).data("${site.url}/${System.nanoTime()}.png").build()) }
                 assertEquals(visits, site.visits.get())

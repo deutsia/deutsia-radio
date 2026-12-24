@@ -150,7 +150,7 @@ private fun Cover(model: EditorModel, form: StationForm, onPickImage: () -> Unit
         val plate = remember(form.name, form.id, form.address) {
             PlateLook.of(if (form.isNew) form.address else form.id.toString(), form.name.ifBlank { "?" })
         }
-        StationArt(asked.trim().ifEmpty { null }, form.hidesCover, plate, 92.dp)
+        StationArt(asked.trim().ifEmpty { null }, form.logoOwner, plate, 92.dp)
         Column(Modifier.weight(1f)) {
             RadioText(radioString(R.string.edit_cover), style = RadioType.label)
             RadioText(

@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.lifecycle.LiveData
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.FirstLogos
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -103,7 +104,9 @@ class RadioRepository(private val context: Context) {
     suspend fun initializePresetStations(context: Context) = withContext(Dispatchers.IO) {
         presets.withLock {
             if (!PreferencesHelper.arePresetsInitialized(context)) {
-                radioDao.insertStations(DefaultStations.getPresetStations(context))
+                val stations = DefaultStations.getPresetStations(context)
+                FirstLogos.begin(context, stations)
+                radioDao.insertStations(stations)
                 PreferencesHelper.setPresetsInitialized(context, true)
             }
         }

@@ -11,6 +11,7 @@ import okhttp3.ConnectionPool
 import okhttp3.Dispatcher
 import okhttp3.OkHttpClient
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /**
  * Ends requests that were let out by a rule which does not count any more: those for logos, the
@@ -38,6 +39,10 @@ object RuleGuard {
                 if (!isStillAllowed(app, rule, route)) throw IOException("Blocked: the route changed")
                 chain.proceed(chain.request())
             }
+        // OkHttp does not look at a SOCKS login when it uses a connection again. Two stations can have different ones.
+        if (route is StreamRoute.Proxied && route.source == SettingsSource.STATION && route.proxy.hasLogin) {
+            builder.connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS))
+        }
         return StreamHttpClient.apply(builder, route)
     }
 

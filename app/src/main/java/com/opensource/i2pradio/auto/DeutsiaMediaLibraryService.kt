@@ -38,6 +38,7 @@ import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.StreamUserAgent
 import okhttp3.Call
 import okhttp3.OkHttpClient
@@ -460,6 +461,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val callable = Callable<MediaSession.MediaItemsWithStartPosition> {
                 val chosen = (mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull())?.let { loadStation(it.mediaId) }
+                FirstLogos.played(this@DeutsiaMediaLibraryService, chosen?.coverArtUri)
                 val queue = if (chosen == null) emptyList() else queueStations()
                 val index = queue.indexOfFirst { it.id == chosen?.id }
                 val stations = if (index >= 0) queue else listOfNotNull(chosen)

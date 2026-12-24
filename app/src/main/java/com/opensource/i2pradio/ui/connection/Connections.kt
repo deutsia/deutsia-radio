@@ -10,6 +10,7 @@ import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.util.FirstLogos
 
 /** What the user decides about how the app connects. The only code that changes the rule or its proxy. */
 object Connections {
@@ -21,8 +22,10 @@ object Connections {
     fun choose(context: Context, rule: AppRule) {
         val app = context.applicationContext
         val before = PreferencesHelper.getForceFlags(app)
-        if (before == rule.flags) return
+        if (before == rule.flags) return FirstLogos.chosen(app)
         PreferencesHelper.setForceFlags(app, rule.flags)
+        // Only now, so that none is loaded the old way.
+        FirstLogos.chosen(app)
         // Only the leftovers of an old version are gone. Everything connects as before.
         if (AppRule.of(before) == rule) return
         if (rule.needsTor) {

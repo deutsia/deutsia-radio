@@ -62,7 +62,7 @@ class RuleTrafficTest : RealAppTest() {
         return when (rule) {
             AppRule.NONE -> listOf(
                 Visit(web, To.DIRECT, To.DIRECT), Visit(address, To.DIRECT, To.DIRECT), Visit(onion, To.TOR, To.TOR), Visit(i2p, To.I2P, To.TOR),
-                Visit(own, To.THEIRS, To.DIRECT)
+                Visit(own, To.THEIRS, To.THEIRS)
             )
             // Tor cannot open the address of an I2P station, and does not even hear of it.
             AppRule.TOR -> listOf(web, address, onion, i2p, own).map { Visit(it, if (it == i2p) To.NOWHERE else To.TOR, To.TOR) }
@@ -128,7 +128,7 @@ class RuleTrafficTest : RealAppTest() {
                 Thread.sleep(2_500)
                 val stream = asked(host(visit.station.streamUrl)).keys
                 assertEquals("$rule without its networks, ${visit.station.name}", if (visit.stream == To.THEIRS) setOf(To.THEIRS) else emptySet(), stream)
-                assertEquals("$rule without its networks, a logo", emptyMap<To, Int>(), asked(host(visit.station.coverArtUri)))
+                assertEquals("$rule without its networks, a logo", if (visit.logo == To.THEIRS) setOf(To.THEIRS) else emptySet(), asked(host(visit.station.coverArtUri)).keys)
             }
             if (rule != AppRule.NONE) search()
             assertEquals(seen, listOf(tor.asked, mine.asked).map { it.size } + i2p.paths.size)

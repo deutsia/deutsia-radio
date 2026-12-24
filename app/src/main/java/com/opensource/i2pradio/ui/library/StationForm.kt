@@ -5,6 +5,7 @@ import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 
@@ -31,7 +32,9 @@ data class StationForm(
     val timeout: String = "30",
     /** Before anything was changed. */
     val wasAddress: String = address,
-    val wasHidden: Boolean = true
+    val wasHidden: Boolean = true,
+    /** The station's own proxy before anything was changed, with the password as it is stored. */
+    val wasProxy: ProxySettings? = null
 ) {
     val isNew get() = id == 0L
 
@@ -46,6 +49,20 @@ data class StationForm(
     /** Whether the cover may only be loaded as one of a Tor or I2P station. Nothing is asked for directly while that is open. */
     val hidesCover: Boolean
         get() = wasHidden || address.trim() != wasAddress.trim() || StreamRouter.isHiddenServiceStation(way, address)
+
+    /**
+     * As it is while the page is open. A proxy is only used when nothing about it was changed: its
+     * address may be half typed. Otherwise the cover waits for Tor, or until the station is saved.
+     */
+    val logoOwner: LogoOwner
+        get() {
+            val own = wasProxy?.takeIf { way == ProxyType.CUSTOM && address.trim() == wasAddress.trim() && typedProxy() == it.copy(password = "") }
+            return LogoOwner(hidesCover || (own == null && (wasProxy != null || way == ProxyType.CUSTOM)), own)
+        }
+
+    private fun typedProxy() = ProxySettings(
+        host.trim(), port.trim().toIntOrNull() ?: 0, protocol.name, user.trim(), "", auth.name, timeout.trim().toIntOrNull()?.takeIf { it > 0 } ?: 30
+    )
 
     /** The proxy of one network means nothing to another. */
     fun choose(type: ProxyType?): StationForm {
@@ -124,7 +141,7 @@ data class StationForm(
     /** For the saved state of the screen, which is written to the disk: without the password. */
     fun saved(): ArrayList<String> = arrayListOf(
         id.toString(), name, address, genre, cover, chosen?.name.orEmpty(), host, port, protocol.name, user, auth.name, timeout,
-        wasAddress, wasHidden.toString()
+        wasAddress, (wasHidden || wasProxy != null).toString()
     )
 
     override fun toString() = "StationForm($id)"
@@ -137,7 +154,7 @@ data class StationForm(
                 id = station.id, name = station.name, address = station.streamUrl, genre = station.genre.takeIf { it != OTHER }.orEmpty(),
                 cover = station.coverArtUri.orEmpty(), chosen = type, protocol = station.getCustomProxyProtocolEnum(),
                 user = station.proxyUsername, password = password, auth = station.getProxyAuthTypeEnum(),
-                timeout = station.proxyConnectionTimeout.toString(), wasHidden = station.isHiddenService()
+                timeout = station.proxyConnectionTimeout.toString(), wasHidden = station.isHiddenService(), wasProxy = station.logoOwner().proxy
             )
             // Without a type of its own the station may have the address of a proxy that it does not use.
             return if (type == null) form.withUsualProxy() else form.copy(host = station.proxyHost, port = station.proxyPort.toString())

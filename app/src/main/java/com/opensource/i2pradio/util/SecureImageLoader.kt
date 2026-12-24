@@ -1,14 +1,13 @@
 package com.opensource.i2pradio.util
 
 import android.content.Context
-import android.widget.ImageView
 import coil.ImageLoader
-import coil.load
-import coil.request.Disposable
 import coil.request.ImageRequest
 import coil.request.ImageResult
-import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.RuleGuard
+import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
@@ -33,21 +32,21 @@ object SecureImageLoader {
     /**
      * The loader for one image.
      *
-     * @param isHiddenStation Whether the image belongs to a Tor or I2P station.
+     * @param owner whose image it is
      */
     @Synchronized
-    fun getImageLoader(context: Context, uri: String?, isHiddenStation: Boolean): ImageLoader {
+    fun getImageLoader(context: Context, uri: String?, owner: LogoOwner): ImageLoader {
         val rule = RuleGuard.ruleNow(context)
-        val route = StreamRouteInputs.decideImage(context, uri.orEmpty(), isHiddenStation)
+        val route = StreamRouteInputs.decideImage(context, uri.orEmpty(), owner)
         return loaders.getOrPut(rule to route) { buildImageLoader(context.applicationContext, rule, route) }
     }
 
-    suspend fun execute(context: Context, request: ImageRequest, isHiddenStation: Boolean): ImageResult {
+    suspend fun execute(context: Context, request: ImageRequest, owner: LogoOwner): ImageResult {
         val uri = request.data.toString()
-        if (isCoverArtDisabled(context) && isRemoteUrl(uri)) {
-            return coil.request.ErrorResult(null, request, Throwable("Cover art disabled"))
+        if (mayNotAsk(context, uri)) {
+            return coil.request.ErrorResult(null, request, Throwable("Not to be loaded"))
         }
-        return getImageLoader(context, uri, isHiddenStation).execute(request)
+        return getImageLoader(context, uri, owner).execute(request)
     }
 
     /**
@@ -60,6 +59,10 @@ object SecureImageLoader {
         val lowerUri = uri.lowercase()
         return lowerUri.startsWith("http://") || lowerUri.startsWith("https://")
     }
+
+    /** Whether [uri] would be loaded from a network, and the user does not want that or was not asked yet. */
+    fun mayNotAsk(context: Context, uri: String?): Boolean =
+        isRemoteUrl(uri) && (isCoverArtDisabled(context) || FirstLogos.wait(context, uri))
 
     /**
      * Drop the cached loaders. Not needed for safety, since the route is chosen again
@@ -100,44 +103,15 @@ object SecureImageLoader {
 
     private fun buildImageLoader(context: Context, rule: AppRule, route: StreamRoute): ImageLoader {
         android.util.Log.d(TAG, "Image route: $route")
-        val client = if (route is StreamRoute.Blocked) {
-            StreamHttpClient.blocked()
-        } else {
-            RuleGuard.builder(context, rule, route).build()
-        }
-        return ImageLoader.Builder(context).okHttpClient(client).build()
+        // Made on the thread of the first request, because reading a password can take a while.
+        return ImageLoader.Builder(context).okHttpClient {
+            if (route is StreamRoute.Blocked) StreamHttpClient.blocked()
+            else RuleGuard.builder(context, rule, withReadablePassword(context, route)).build()
+        }.build()
     }
 }
 
-/**
- * Loads an image over the route chosen for it, see [SecureImageLoader].
- *
- * Cover art behavior when disabled:
- * - Remote URLs (http/https): BLOCKED - shows placeholder
- * - Local URIs (file://, content://): ALLOWED - still loads
- *
- * @param data The image source (URL string, Uri, DrawableRes, etc.)
- * @param isHiddenStation Whether the image belongs to a Tor or I2P station. There is no
- *        default: forgetting it would fetch such a station's logo directly.
- * @param builder Optional builder to customize the image request
- * @return Disposable to cancel the request if needed
- */
-fun ImageView.loadSecure(
-    data: Any?,
-    isHiddenStation: Boolean,
-    builder: ImageRequest.Builder.() -> Unit = {}
-): Disposable {
-    val uri = data?.toString()
-    // Local files (file://, content://) are ALWAYS allowed even when cover art is disabled
-    if (SecureImageLoader.isCoverArtDisabled(context) && SecureImageLoader.isRemoteUrl(uri)) {
-        // Show the default radio icon instead of leaving the image view empty
-        this.scaleType = ImageView.ScaleType.FIT_CENTER
-        return this.load(R.drawable.ic_radio) {
-            crossfade(true)
-            memoryCachePolicy(coil.request.CachePolicy.DISABLED)
-            diskCachePolicy(coil.request.CachePolicy.DISABLED)
-        }
-    }
-
-    return this.load(data, SecureImageLoader.getImageLoader(context, uri, isHiddenStation), builder)
-}
+/** Only that of a station can still be the stored one. Without it the proxy refuses, and the plate stays. */
+private fun withReadablePassword(context: Context, route: StreamRoute): StreamRoute =
+    if (route !is StreamRoute.Proxied || route.source != SettingsSource.STATION || route.proxy.password.isEmpty()) route
+    else route.copy(proxy = route.proxy.copy(password = RadioStationPasswordHelper.readable(context, route.proxy.password).orEmpty()))

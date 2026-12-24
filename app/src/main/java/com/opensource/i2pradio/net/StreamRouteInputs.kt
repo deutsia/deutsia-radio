@@ -30,14 +30,14 @@ object StreamRouteInputs {
     fun decideApi(context: Context, url: String): StreamRoute =
         decide(context, ProxyType.NONE, ProxySettings(), url)
 
-    fun decideImage(context: Context, imageUrl: String, isHiddenStation: Boolean): StreamRoute {
+    fun decideImage(context: Context, imageUrl: String, owner: LogoOwner): StreamRoute {
         val force = forceFlags(context)
         return ImageRouter.decide(
             force = force,
             tor = torSnapshot(),
             globalCustomProxy = forcedCustomProxy(context, force),
             imageUrl = imageUrl,
-            isHiddenStation = isHiddenStation
+            owner = owner
         )
     }
 

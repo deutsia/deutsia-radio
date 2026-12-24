@@ -63,6 +63,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamHttpClient
@@ -91,6 +92,7 @@ import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.state.RecordingEnd
 import com.opensource.i2pradio.ui.state.ServiceReading
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
+import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.StreamResolver
 import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
@@ -298,7 +300,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) = lookUpLike()
     }
     private val artworkSlot = ArtworkSlot<Artwork, Bitmap>()
-    private data class Artwork(val uri: String, val isHiddenStation: Boolean)
+    private data class Artwork(val uri: String, val owner: LogoOwner)
     private var artworkJob: Job? = null
     // The picture of the song. It takes the place of the logo while there is one.
     private val trackPictures = TrackPictures(this, serviceScope) { changed() }
@@ -702,18 +704,20 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun loadArtwork() {
         val uri = currentCoverArtUri?.takeUnless {
-            it.isEmpty() || (SecureImageLoader.isRemoteUrl(it) && SecureImageLoader.isCoverArtDisabled(this))
+            it.isEmpty() || SecureImageLoader.mayNotAsk(this, it)
         }
         // The playlist of a Tor or I2P station can lead to an ordinary address.
         val isHiddenStation = StreamRouter.isHiddenServiceStation(currentProxyType, currentStationUrl) ||
             StreamRouter.isHiddenServiceStation(currentProxyType, currentStreamUrl.orEmpty())
-        val artwork = uri?.let { Artwork(it, isHiddenStation) }
+        val artwork = uri?.let {
+            Artwork(it, LogoOwner(isHiddenStation, currentStationProxy().takeIf { currentProxyType == ProxyType.CUSTOM }))
+        }
         val loadId = artworkSlot.request(artwork)
         // Only a load that is wanted may go on.
         if (artwork == null || loadId != null) artworkJob?.cancel()
         if (artwork == null || loadId == null) return
         artworkJob = serviceScope.launch {
-            val bitmap = withContext(Dispatchers.IO) { StationPictures.logo(this@RadioService, artwork.uri, artwork.isHiddenStation) }
+            val bitmap = withContext(Dispatchers.IO) { StationPictures.logo(this@RadioService, artwork.uri, artwork.owner) }
             if (artworkSlot.finish(loadId, bitmap)) changed()
         }
     }
@@ -879,6 +883,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentCodecHint = codecHint
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
+        FirstLogos.played(this, coverArtUri)
         currentStationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
         requestedStation = RadioStation(
             id = currentStationId.coerceAtLeast(0), name = stationName, streamUrl = streamUrl,

@@ -29,6 +29,7 @@ object PreferencesHelper {
 
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_PRESETS_INITIALIZED = "presets_initialized"
+    private const val KEY_WAITING_LOGOS = "waiting_logos"
     private const val KEY_MATERIAL_YOU_ENABLED = "material_you_enabled"
     private const val KEY_EMBEDDED_TOR_ENABLED = "embedded_tor_enabled"
     private const val KEY_AUTO_START_TOR = "auto_start_tor"
@@ -149,6 +150,16 @@ object PreferencesHelper {
     fun arePresetsInitialized(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_PRESETS_INITIALIZED, false)
+    }
+
+    /** Addresses of logos that are not loaded yet, see [com.opensource.i2pradio.util.FirstLogos]. */
+    fun getWaitingLogos(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_WAITING_LOGOS, null).orEmpty()
+
+    fun setWaitingLogos(context: Context, uris: Set<String>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            if (uris.isEmpty()) remove(KEY_WAITING_LOGOS) else putStringSet(KEY_WAITING_LOGOS, uris)
+        }.apply()
     }
 
     // Embedded Tor preferences

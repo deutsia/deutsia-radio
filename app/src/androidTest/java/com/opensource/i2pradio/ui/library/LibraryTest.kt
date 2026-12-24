@@ -492,9 +492,13 @@ class LibraryTest : RealAppTest() {
             lateinit var first: LibraryModel
             main { first = LibraryModel(context.applicationContext as Application).apply { opened() } }
             wait("The first list") { first.page != null }
-            assertTrue(first.page!!.stations.isNotEmpty())
+            val stations = first.page!!.stations
+            assertTrue(stations.isNotEmpty())
+            // Nothing is loaded for them yet.
+            assertEquals(stations.filterNot { it.isHiddenService() }.map { it.coverArtUri }.toSet(), PreferencesHelper.getWaitingLogos(context))
         } finally {
             PreferencesHelper.setPresetsInitialized(context, true)
+            PreferencesHelper.setWaitingLogos(context, emptySet())
         }
     }
 

@@ -3,6 +3,7 @@ package com.opensource.i2pradio.ui.connection
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.ImageRouter
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRoute
@@ -33,7 +34,7 @@ class AppRuleFlagsTest {
         val proxy = if (force.customProxy || force.customProxyExceptTorI2P) global else null
         val inputs = RouteInputs(force, tor, integration, proxy)
         return ProxyType.entries.flatMap { type -> own.flatMap { settings -> hosts.map { inputs.decide(type, settings, it) } } } +
-            hosts.flatMap { url -> listOf(true, false).map { ImageRouter.decide(force, tor, proxy, url, it) } }
+            hosts.flatMap { url -> listOf(LogoOwner(true), LogoOwner(false), LogoOwner(false, own[1])).map { ImageRouter.decide(force, tor, proxy, url, it) } }
     }
 
     private fun everywhere(check: (TorSnapshot, Boolean, ProxySettings) -> Unit) {

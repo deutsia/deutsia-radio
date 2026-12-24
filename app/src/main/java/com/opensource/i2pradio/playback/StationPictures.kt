@@ -13,6 +13,7 @@ import coil.size.Precision
 import coil.size.Scale
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.ui.parts.LogoOnTile
 import com.opensource.i2pradio.ui.parts.PlateLook
 import com.opensource.i2pradio.ui.parts.platePicture
@@ -41,14 +42,14 @@ object StationPictures {
         platePicture(context, PlateLook.of(station), colors(context), SIDE)
 
     /** The logo on a square tile, or null. Loaded over the same routes as in the app. */
-    suspend fun logo(context: Context, uri: String, isHiddenStation: Boolean): Bitmap? = try {
+    suspend fun logo(context: Context, uri: String, owner: LogoOwner): Bitmap? = try {
         val request = ImageRequest.Builder(context)
             .data(uri)
             .size(SIDE).scale(Scale.FILL).precision(Precision.INEXACT)
             .transformations(LogoOnTile(SIDE) {})
             .allowHardware(false)
             .build()
-        val result = SecureImageLoader.execute(context, request, isHiddenStation)
+        val result = SecureImageLoader.execute(context, request, owner)
         ((result as? SuccessResult)?.drawable as? BitmapDrawable)?.bitmap
     } catch (e: CancellationException) {
         throw e

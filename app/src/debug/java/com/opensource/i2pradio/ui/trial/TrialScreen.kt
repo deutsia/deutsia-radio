@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui.trial
 
 import androidx.compose.runtime.Composable
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.ui.parts.PlateLook
 import com.opensource.i2pradio.ui.parts.PlatePattern
 import com.opensource.i2pradio.ui.parts.StationArt
@@ -49,7 +50,7 @@ fun TrialScreen(
             hint = hint
         ) { size ->
             StationArt(
-                uri = null, isHiddenStation = false,
+                uri = null, owner = LogoOwner(isHidden = false),
                 plate = PlateLook(station.initials, StationColor.entries[station.cabinet], PlatePattern.entries[station.pattern]),
                 size = size
             )

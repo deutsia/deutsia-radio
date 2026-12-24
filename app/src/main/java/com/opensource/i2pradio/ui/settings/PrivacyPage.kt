@@ -30,6 +30,7 @@ import com.opensource.i2pradio.ui.parts.SectionTitle
 import com.opensource.i2pradio.ui.parts.SwitchLine
 import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.BiometricAuthManager
@@ -127,6 +128,7 @@ private fun Contacts(context: Context, shell: SettingsShell) {
     if (!web && !hidden) Note(radioString(R.string.find_off_detail), Modifier.padding(vertical = 8.dp))
     SwitchLine(radioString(R.string.prv_logos), logos, {
         PreferencesHelper.setCoverArtDisabled(context, !it)
+        FirstLogos.chosen(context)
         SecureImageLoader.invalidateCache()
         if (!it) SecureImageLoader.clearRemoteImageCache(context)
         // What is already on the screen

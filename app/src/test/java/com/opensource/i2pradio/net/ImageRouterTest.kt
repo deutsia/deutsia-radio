@@ -20,8 +20,9 @@ class ImageRouterTest {
         hidden: Boolean = false,
         tor: TorSnapshot = torDown,
         force: ForceFlags = ForceFlags(),
-        proxy: ProxySettings? = null
-    ) = ImageRouter.decide(force, tor, proxy, url, hidden)
+        proxy: ProxySettings? = null,
+        own: ProxySettings? = null
+    ) = ImageRouter.decide(force, tor, proxy, url, LogoOwner(hidden, own))
 
     private fun assertProxied(route: StreamRoute, type: ProxyType, port: Int) {
         assertTrue("$route", route is StreamRoute.Proxied)
@@ -38,6 +39,19 @@ class ImageRouterTest {
         assertProxied(decide(logo, hidden = true, tor = torUp), ProxyType.TOR, 9150)
         // Not connected as far as the app knows: the local port, where nothing answers without Tor
         assertProxied(decide(logo, hidden = true, tor = torDown), ProxyType.TOR, 9050)
+    }
+
+    @Test
+    fun `a station with its own proxy loads its logo through it`() {
+        val own = ProxySettings("own.example", 3128, "HTTP", "me", "secret")
+        for (hidden in listOf(true, false)) for (tor in listOf(torUp, torDown)) {
+            assertEquals(StreamRoute.Proxied(ProxyType.CUSTOM, own, SettingsSource.STATION), decide(logo, hidden, tor, own = own))
+            // Without an address there is no logo, and it is not loaded directly.
+            assertEquals(StreamRoute.Blocked(BlockReason.STATION_PROXY_INVALID), decide(logo, hidden, tor, own = ProxySettings()))
+            assertProxied(decide(onionLogo, hidden, tor, own = own), ProxyType.TOR, if (tor.connected) 9150 else 9050)
+            for (force in listOf(ForceFlags(torAll = true), ForceFlags(torExceptI2P = true), ForceFlags(customProxy = true), ForceFlags(customProxyExceptTorI2P = true)))
+                assertEquals("$force", decide(logo, hidden, tor, force, global), decide(logo, hidden, tor, force, global, own))
+        }
     }
 
     @Test

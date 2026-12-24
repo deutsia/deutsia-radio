@@ -54,6 +54,7 @@ import coil.request.ImageRequest
 import coil.size.Precision
 import coil.size.Scale
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.ui.theme.Geologica
 import com.opensource.i2pradio.ui.theme.PlateColors
 import com.opensource.i2pradio.ui.theme.RadioColors
@@ -63,6 +64,7 @@ import com.opensource.i2pradio.ui.theme.ScriptRun
 import com.opensource.i2pradio.ui.theme.StationColor
 import com.opensource.i2pradio.ui.theme.scriptRuns
 import com.opensource.i2pradio.ui.theme.withScripts
+import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.SecureImageLoader
 
 /**
@@ -78,21 +80,21 @@ val LocalLogoRoute = staticCompositionLocalOf<Any?> { null }
  * loader of the route that is right for this image. The Coil artifact in use has no default
  * loader that could connect directly by mistake.
  *
- * @param isHiddenStation Whether it is a Tor or I2P station. There is no default: forgetting
- *        it would fetch such a station's logo directly.
+ * @param owner Whose logo it is. There is no default: forgetting it would fetch the logo of a
+ *        Tor or I2P station directly.
  */
 @Composable
-fun StationArt(uri: String?, isHiddenStation: Boolean, plate: PlateLook, size: Dp, modifier: Modifier = Modifier) {
+fun StationArt(uri: String?, owner: LogoOwner, plate: PlateLook, size: Dp, modifier: Modifier = Modifier) {
     val shape = RoundedCornerShape(size * 0.27f)
     Box(modifier.size(size).clip(shape).clearAndSetSemantics {}) {
         Plate(plate, size)
         if (!uri.isNullOrBlank()) {
             val context = LocalContext.current
             val pixels = with(LocalDensity.current) { size.roundToPx() }
-            key(uri, isHiddenStation, LocalLogoRoute.current) {
+            key(uri, owner, LocalLogoRoute.current, FirstLogos.changes) {
                 val request = remember(pixels) { logoRequest(context, uri, pixels) }
                 if (request != null) {
-                    val loader = remember { SecureImageLoader.getImageLoader(context, uri, isHiddenStation) }
+                    val loader = remember { SecureImageLoader.getImageLoader(context, uri, owner) }
                     var loaded by remember { mutableStateOf(false) }
                     AsyncImage(
                         model = request,
@@ -110,12 +112,12 @@ fun StationArt(uri: String?, isHiddenStation: Boolean, plate: PlateLook, size: D
 
 @Composable
 fun StationArt(station: RadioStation, size: Dp, modifier: Modifier = Modifier) = StationArt(
-    station.coverArtUri, station.isHiddenService(), remember(station) { PlateLook.of(station) }, size, modifier
+    station.coverArtUri, remember(station) { station.logoOwner() }, remember(station) { PlateLook.of(station) }, size, modifier
 )
 
-/** Null when the person switched logos off. Pictures from the phone itself are still shown. */
+/** Null when the person switched logos off, or see [FirstLogos]. Pictures from the phone itself are still shown. */
 private fun logoRequest(context: Context, uri: String, pixels: Int): ImageRequest? {
-    if (SecureImageLoader.isRemoteUrl(uri) && SecureImageLoader.isCoverArtDisabled(context)) return null
+    if (SecureImageLoader.mayNotAsk(context, uri)) return null
     // Never less than the least size of a logo, or a small plate would make every logo look too small.
     val side = maxOf(pixels, LogoOnTile.LEAST)
     return ImageRequest.Builder(context).data(uri)

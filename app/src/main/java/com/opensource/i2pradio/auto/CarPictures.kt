@@ -12,6 +12,7 @@ import android.os.Process
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.playback.StationPictures
+import com.opensource.i2pradio.util.FirstLogos
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -38,7 +39,7 @@ class CarPictures : ContentProvider() {
         if (station == null || !AndroidAutoProxyHttp.isAllowed(context, station)) throw FileNotFoundException("No picture")
         val picture = runBlocking {
             station.coverArtUri?.takeIf { it.isNotBlank() }?.let { logo ->
-                withTimeoutOrNull(LOGO_TIMEOUT_MS) { StationPictures.logo(context, logo, station.isHiddenService()) }
+                withTimeoutOrNull(LOGO_TIMEOUT_MS) { StationPictures.logo(context, logo, station.logoOwner()) }
             }
         } ?: StationPictures.plate(context, station)
         return file(context, picture)
@@ -79,7 +80,7 @@ class CarPictures : ContentProvider() {
         fun uriOf(context: Context, station: RadioStation): Uri = Uri.Builder()
             .scheme("content").authority("${context.packageName}.carpictures")
             .appendPath("station").appendPath(station.id.toString())
-            .appendQueryParameter("v", Integer.toHexString(31 * StationPictures.plateKey(context, station).hashCode() + station.coverArtUri.hashCode()))
+            .appendQueryParameter("v", Integer.toHexString(31 * StationPictures.plateKey(context, station).hashCode() + station.coverArtUri.hashCode() + FirstLogos.wait(context, station.coverArtUri).hashCode()))
             .build()
     }
 }

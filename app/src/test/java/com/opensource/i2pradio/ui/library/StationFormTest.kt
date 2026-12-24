@@ -5,6 +5,7 @@ import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.ProxyProtocol
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.LogoOwner
 import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.net.StreamRoute
 import org.junit.Assert.assertEquals
@@ -141,6 +142,7 @@ class StationFormTest {
     fun `a cover is only asked for openly when that shows nothing new`() {
         val form = StationForm.of(saved, "")
         assertFalse(form.hidesCover)
+        assertEquals(LogoOwner(false), form.logoOwner)
         assertTrue("the user may be on the way to a hidden address", form.withAddress("https://one.example/liv").hidesCover)
         assertTrue(form.choose(ProxyType.TOR).hidesCover)
         assertTrue(StationForm().hidesCover)
@@ -152,8 +154,26 @@ class StationFormTest {
         val form = StationForm.of(proxied, "secret").copy(name = "Other name")
         assertFalse(form.saved().any { "secret" in it })
         assertFalse("secret" in form.toString())
-        assertEquals(form.copy(password = null), StationForm.restored(form.saved()))
+        // Nor how its proxy was before: the cover then waits as if that was changed.
+        assertEquals(form.copy(password = null, wasProxy = null, wasHidden = true), StationForm.restored(form.saved()))
         assertNull(StationForm.restored(listOf("1", "x")))
         assertEquals(ProxyProtocol.SOCKS5 to ProxyAuthType.DIGEST, StationForm.restored(form.saved())!!.let { it.protocol to it.auth })
+    }
+
+    @Test
+    fun theCoverOfAStationWithItsOwnProxyIsNeverAskedForDirectly() {
+        val station = RadioStation(
+            id = 4, name = "Own", streamUrl = "https://one.example/live", useProxy = true, proxyType = ProxyType.CUSTOM.name, proxyHost = "own.example",
+            proxyPort = 3128, customProxyProtocol = "SOCKS5", proxyUsername = "me", proxyPassword = "stored", proxyAuthType = "BASIC"
+        )
+        val form = StationForm.of(station, "secret")
+        assertEquals(LogoOwner(false, station.logoOwner().proxy), form.logoOwner)
+        assertEquals("own.example", form.logoOwner.proxy!!.host)
+        assertEquals("another name changes nothing", form.logoOwner, form.copy(name = "Other").logoOwner)
+        // Half typed, or on the way to something else.
+        for (changed in listOf(
+            form.copy(host = "own.exampl"), form.copy(port = "312"), form.copy(user = ""), form.withAddress("https://two.example/"),
+            form.choose(ProxyType.NONE), form.choose(ProxyType.TOR), StationForm.restored(form.saved())!!, StationForm.restored(form.choose(ProxyType.NONE).saved())!!
+        )) assertEquals("$changed", LogoOwner(true), changed.logoOwner)
     }
 }
