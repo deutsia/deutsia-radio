@@ -4,10 +4,10 @@
     <string name="set_privacy">Приватность и блокировка</string>
     <string name="set_lock_on">Блокировка вкл.</string>
     <string name="set_lock_off">Без блокировки</string>
-    <string name="set_encrypted">Медиатека зашифрована</string>
-    <string name="set_not_encrypted">Медиатека не зашифрована</string>
+    <string name="set_encrypted">Библиотека зашифрована</string>
+    <string name="set_not_encrypted">Библиотека не зашифрована</string>
     <string name="set_song_pictures">Обложки песен</string>
-    <string name="set_song_pictures_detail">Некоторые станции с каждой песней присылают адрес картинки. Владелец этого адреса может видеть, что кто-то слушает и когда. Картинка идёт тем же путём, что и станция: через Tor для станции Tor, и твой IP-адрес остаётся скрыт, но напрямую для станции, которая играет напрямую.</string>
+    <string name="set_song_pictures_detail">Некоторые станции с каждой песней присылают адрес картинки. Владелец этого адреса может видеть, что кто-то слушает и когда. Картинка идёт тем же путём, что и станция: через Tor для станции Tor, и ваш IP-адрес остаётся скрыт, но напрямую для станции, которая играет напрямую.</string>
     <string name="set_retries">Повторы %1$s мин</string>
     <string name="set_no_retries">Без повторов</string>
     <string name="set_equalizer_on">Эквалайзер включён</string>
@@ -96,7 +96,7 @@
     <string name="sch_same_time">Начало и конец совпадают.</string>
     <string name="sch_no_days">Выберите хотя бы один день.</string>
     <string name="sch_over">Это время уже прошло.</string>
-    <string name="sch_station_gone">Станции больше нет в вашей медиатеке.</string>
+    <string name="sch_station_gone">Станции больше нет в вашей библиотеке.</string>
     <string name="sch_wont_start">Не начнётся</string>
     <string name="sch_wont_start_sentence">Не начнётся.</string>
     <string name="sch_not_on_time">Не начнётся вовремя.</string>

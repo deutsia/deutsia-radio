@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor dejó de responder.</string>
     <string name="sheet_tor_no_answer">Nada responde todavía en el puerto de Tor. Abre InviZible Pro e inicia Tor allí.</string>
     <string name="sheet_missing">Falta InviZible Pro</string>
-    <string name="sheet_what_invizible_is">Tor necesita una segunda aplicación, InviZible Pro. Es software libre y ejecuta Tor en este teléfono.</string>
+    <string name="sheet_what_invizible_is">Tor necesita una segunda aplicación, InviZible Pro. Es software libre y ejecuta Tor en este teléfono. El botón abre tu tienda de aplicaciones, fuera de la conexión de esta aplicación.</string>
     <string name="sheet_did_not_start">InviZible no inició Tor</string>
     <string name="sheet_proxy_missing">Tu proxy no está configurado</string>
     <string name="sheet_station_invalid">%1$s no puede sonar hasta que se corrija su dirección o su proxy.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s no puede ver tu dirección IP. Aun así puede ver que alguien escucha a través de %2$s.</string>
     <string name="sheet_proxy_sees">%1$s ve la dirección del proxy. El proxy ve tu dirección IP y adónde te conectas. La aplicación no comprueba el proxy.</string>
     <string name="sheet_direct_sees">%1$s puede ver tu dirección IP, como cualquier sitio web que abres.</string>
-    <string name="sheet_own">Las emisoras web normales, las búsquedas y los logotipos se conectan directamente y pueden ver tu dirección IP. Las emisoras Tor e I2P usan su propia red.</string>
+    <string name="sheet_own">Las emisoras web normales, las búsquedas y los logotipos se conectan directamente y pueden ver tu dirección IP. Las emisoras Tor e I2P usan su propia red. Estas redes ocultan dónde estás y necesitan una aplicación gratuita adicional, como InviZible Pro.</string>
     <string name="sheet_all_tor">Las emisiones, las búsquedas y los logotipos van por Tor. Si Tor se detiene, también se detienen.</string>
     <string name="sheet_all_tor_i2p">Las emisoras I2P van por I2P y todo lo demás por Tor. Si Tor se detiene, solo suenan las emisoras I2P.</string>
     <string name="sheet_all_proxy">Las emisiones, las búsquedas y los logotipos van por tu proxy. Ve tu dirección IP y no se comprueba.</string>
@@ -47,12 +47,12 @@
     <string name="sheet_others_detail">Cada una usa su propia ruta. Conexión directa: %1$s</string>
     <string name="sheet_change">Cambiar cómo se conecta la aplicación</string>
     <string name="sheet_recording_detail">Una grabación tiene su propia conexión</string>
-    <string name="mini_tor_required">Se requiere Tor</string>
-    <string name="mini_proxy_required">Se requiere un proxy</string>
+    <string name="mini_tor_required">Se necesita Tor</string>
+    <string name="mini_proxy_required">Se necesita el proxy</string>
     <string name="mini_waits_for_tor">%1$s espera a Tor</string>
     <string name="mini_needs_tor">%1$s necesita Tor</string>
     <string name="mini_reconnecting_try">Reconectando, intento %1$s</string>
-    <string name="mini_buffering">Cargando búfer</string>
+    <string name="mini_buffering">Cargando</string>
     <string name="mini_paused">En pausa</string>
     <string name="mini_start">Iniciar</string>
     <string name="mini_open">Abrir el reproductor</string>

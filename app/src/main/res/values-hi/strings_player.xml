@@ -78,7 +78,6 @@
     <string name="player_bass">बास</string>
     <string name="player_surround">सराउंड</string>
     <string name="player_reset">रीसेट</string>
-    <string name="player_equalizer_needs">इक्वलाइज़र के लिए कोई स्टेशन चलाएँ</string>
     <string name="player_equalizer_missing">इक्वलाइज़र इस फ़ोन पर काम नहीं करता</string>
     <string name="player_band">%1$s हर्ट्ज़</string>
     <string name="player_record_station">%1$s रिकॉर्ड करें</string>

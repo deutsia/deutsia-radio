@@ -42,7 +42,7 @@
     <string name="find_played">မကြာသေးမီက ဖွင့်ခဲ့သော</string>
     <string name="find_played_note">ဤဖုန်းထဲတွင်သာ သိမ်းထားသည်။</string>
     <string name="find_played_none">ဘာမှ မဖွင့်ရသေးပါ</string>
-    <string name="find_played_none_detail">ရှာဖွေရန်မှ သင်ဖွင့်သော ဌာနများကို ဤနေရာတွင် ပြသည်။</string>
+    <string name="find_played_none_detail">“ရှာဖွေရန်” မှ သင်ဖွင့်သော ဌာနများကို ဤနေရာတွင် ပြသည်။</string>
     <string name="find_clear">ရှင်းရန်</string>
     <string name="find_today">ယနေ့၊ %1$s</string>
     <string name="find_yesterday">မနေ့က</string>
@@ -65,7 +65,7 @@
     <string name="find_how">အက်ပ် ချိတ်ဆက်ပုံ</string>
     <string name="find_off">လမ်းညွှန်နှစ်ခုလုံး ပိတ်ထားသည်</string>
     <string name="find_off_detail">အက်ပ်သည် မည်သူ့ထံမှ ဌာနများ မတောင်းခံပါ။ သင်သိမ်းထားသည်များ ဖွင့်နိုင်ဆဲဖြစ်ပြီး လိပ်စာဖြင့် ဌာန ထည့်နိုင်သည်။</string>
-    <string name="find_open_privacy">ကိုယ်ရေးကာကွယ်မှုနှင့် သော့ခတ်ခြင်း ဖွင့်ရန်</string>
+    <string name="find_open_privacy">ကိုယ်ရေးကာကွယ်မှုနှင့် လော့ခ် ဖွင့်ရန်</string>
     <string name="find_ask">%1$s ကို ဖွင့်မလား။</string>
     <string name="find_ask_detail">ဤရွေးချယ်မှုတွင် ယခုဖွင့်နေသော ဌာနလောက် အကာအကွယ်ရှိသည် မရှိပါ။ ဤဌာနအတွက်: %1$s။</string>
     <string name="find_ask_play">ဖွင့်ရန်</string>

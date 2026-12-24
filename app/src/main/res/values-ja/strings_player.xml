@@ -38,7 +38,7 @@
     <string name="player_no_answer">放送局が応答しませんでした</string>
     <string name="player_bad_codec">この端末では %1$s を再生できません</string>
     <string name="player_bad_playlist">放送局のプレイリストを読めませんでした</string>
-    <string name="player_refused">ここ、またはこの出口からは利用できません</string>
+    <string name="player_refused">ここ、またはこの出口ノードからは利用できません</string>
     <string name="player_wants_login">この放送局はログインが必要です</string>
     <string name="player_pick">放送局を選んでください</string>
     <string name="player_pick_detail">最後に聴いた放送局が次回ここに表示されます。</string>
@@ -52,7 +52,7 @@
     <string name="player_hint">ダイヤルを回して選局</string>
     <string name="player_record">録音</string>
     <string name="player_sleep">スリープ</string>
-    <string name="player_sound">音</string>
+    <string name="player_sound">サウンド</string>
     <string name="player_muted">消音中</string>
     <string name="player_waiting">待機中</string>
     <string name="player_previous">前</string>
@@ -78,8 +78,7 @@
     <string name="player_bass">低音</string>
     <string name="player_surround">サラウンド</string>
     <string name="player_reset">リセット</string>
-    <string name="player_equalizer_needs">イコライザーを使うには放送局を再生してください</string>
-    <string name="player_equalizer_missing">このスマートフォンではイコライザーを使えません</string>
+    <string name="player_equalizer_missing">この端末ではイコライザーを使えません</string>
     <string name="player_band">%1$s ヘルツ</string>
     <string name="player_record_station">%1$s を録音</string>
     <string name="player_record_now">今すぐ録音</string>

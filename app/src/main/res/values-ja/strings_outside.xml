@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">ラジオを再生中</string>
     <string name="media_hidden">ロックを解除すると放送局が表示されます</string>
     <string name="set_hide_names">ロック画面で放送局名を隠す</string>
-    <string name="set_hide_names_detail">曲名も隠れます。スマートフォンがロックされている間は、車やヘッドセットの画面にも表示されません。Android Auto には表示されます。ライブラリが暗号化されている間は常にオンです。</string>
+    <string name="set_hide_names_detail">曲名も隠れます。端末がロックされている間は、車やヘッドセットの画面にも表示されません。Android Auto には表示されます。ライブラリが暗号化されている間は常にオンです。</string>
     <string name="lock_title">ロック中</string>
     <string name="lock_encrypted">放送局リストは暗号化されています。</string>
     <string name="lock_wrong">パスワードが違います。もう一度お試しください。</string>

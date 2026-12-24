@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor antwortet nicht mehr.</string>
     <string name="sheet_tor_no_answer">Am Tor-Port antwortet noch nichts. Öffne InviZible Pro und starte Tor dort.</string>
     <string name="sheet_missing">InviZible Pro fehlt</string>
-    <string name="sheet_what_invizible_is">Tor braucht eine zweite App, InviZible Pro. Sie ist freie Software und führt Tor auf diesem Gerät aus.</string>
+    <string name="sheet_what_invizible_is">Tor braucht eine zweite App, InviZible Pro. Sie ist freie Software und führt Tor auf diesem Telefon aus. Der Knopf öffnet deinen App-Store, außerhalb der Verbindung dieser App.</string>
     <string name="sheet_did_not_start">InviZible hat Tor nicht gestartet</string>
     <string name="sheet_proxy_missing">Dein Proxy ist nicht eingerichtet</string>
     <string name="sheet_station_invalid">%1$s kann erst spielen, wenn Adresse oder Proxy korrigiert sind.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s kann deine IP-Adresse nicht sehen, aber erkennen, dass jemand über %2$s zuhört.</string>
     <string name="sheet_proxy_sees">%1$s sieht die Adresse des Proxys. Der Proxy sieht deine IP-Adresse und wohin du dich verbindest. Die App prüft den Proxy nicht.</string>
     <string name="sheet_direct_sees">%1$s kann deine IP-Adresse sehen, wie jede Website, die du öffnest.</string>
-    <string name="sheet_own">Gewöhnliche Websender, Suchen und Logos verbinden sich direkt und können deine IP-Adresse sehen. Tor- und I2P-Sender nutzen ihr eigenes Netz.</string>
+    <string name="sheet_own">Gewöhnliche Websender, Suchen und Logos verbinden sich direkt und können deine IP-Adresse sehen. Tor- und I2P-Sender nutzen ihr eigenes Netz. Diese Netze verbergen, wo du bist, und brauchen eine kostenlose Hilfs-App wie InviZible Pro.</string>
     <string name="sheet_all_tor">Streams, Suchen und Logos laufen über Tor. Wenn Tor stoppt, stoppen sie auch.</string>
     <string name="sheet_all_tor_i2p">I2P-Sender laufen über I2P, alles andere über Tor. Wenn Tor stoppt, spielen nur I2P-Sender.</string>
     <string name="sheet_all_proxy">Streams, Suchen und Logos laufen über deinen Proxy. Er sieht deine IP-Adresse und wird nicht geprüft.</string>

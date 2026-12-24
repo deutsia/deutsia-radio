@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
 <resources>
-    <string name="conn_title">Cómo se conecta la app</string>
+    <string name="conn_title">Cómo se conecta la aplicación</string>
     <string name="conn_own_detail">Las emisoras web se conectan directamente y ven tu dirección IP</string>
     <string name="conn_tor_detail">También las búsquedas y los logotipos. Si Tor se detiene, se detiene todo.</string>
     <string name="conn_tor_i2p">Tor, pero las emisoras I2P usan I2P</string>
@@ -11,7 +11,7 @@
     <string name="conn_tor_stops_all">En marcha. Si lo detienes, se detiene toda la reproducción</string>
     <string name="conn_tor_stops_except">En marcha. Si lo detienes, se detiene todo menos las emisoras I2P</string>
     <string name="conn_i2p_answers">Responde en %1$s</string>
-    <string name="conn_i2p_what">Las emisoras I2P necesitan una app de I2P en este teléfono cuyo proxy HTTP escuche en %1$s. Esta app no puede iniciarla.</string>
+    <string name="conn_i2p_what">Las emisoras I2P necesitan una aplicación de I2P en este teléfono cuyo proxy HTTP escuche en %1$s. Esta aplicación no puede iniciarla.</string>
     <string name="conn_i2p_check">Comprobar de nuevo</string>
     <string name="conn_my_proxy">Mi proxy</string>
     <string name="conn_data">Datos usados</string>
@@ -21,8 +21,8 @@
     <string name="conn_worked">funcionó a las %1$s</string>
     <string name="conn_failed">falló a las %1$s</string>
     <string name="conn_host">Host</string>
-    <string name="conn_socks4_lead">Un proxy que solo conoce SOCKS4 no funcionará.</string>
-    <string name="conn_socks4">Tu teléfono tendría que buscar él mismo cada emisora y tu red vería lo que escuchas. Por eso la app pide SOCKS5 también con esta opción.</string>
+    <string name="conn_socks4_lead">Un proxy que solo admite SOCKS4 no funcionará.</string>
+    <string name="conn_socks4">Tu teléfono tendría que buscar por sí mismo la dirección de cada emisora y tu red vería lo que escuchas. Por eso la aplicación pide SOCKS5 también con esta opción.</string>
     <string name="conn_https">Aquí HTTPS funciona como HTTP: la conexión con el propio proxy no está cifrada.</string>
     <string name="conn_sign_in">Inicio de sesión</string>
     <string name="conn_give_up">Desistir tras (segundos)</string>
@@ -36,13 +36,13 @@
     <string name="conn_test_refused">El proxy respondió con un error: %1$s</string>
     <string name="conn_test_silent">Sin conexión por este proxy. Revisa la dirección, el tipo y el inicio de sesión.</string>
     <string name="conn_test_slow">No hubo respuesta a tiempo por este proxy. La prueba desistió tras %1$s s.</string>
-    <string name="conn_saving">Guardar no activa el proxy. Eso es una regla en «Cómo se conecta la app».</string>
+    <string name="conn_saving">Guardar no activa el proxy. Eso es una regla en «Cómo se conecta la aplicación».</string>
     <string name="conn_saving_used">Este proxy está en uso. Guardar un cambio detiene lo que suena y lo que se graba.</string>
     <string name="conn_clear">Borrar estos ajustes</string>
     <string name="conn_clear_title">¿Borrar los ajustes del proxy?</string>
-    <string name="conn_clear_detail">La dirección y el inicio de sesión se eliminan de la app.</string>
+    <string name="conn_clear_detail">La dirección y el inicio de sesión se eliminan de la aplicación.</string>
     <string name="conn_proxy_blocks">La regla «%1$s» está activa y bloquea hasta que configures un proxy.</string>
-    <string name="conn_closes_auto">Android Auto está desactivado porque hay una regla activa en «Cómo se conecta la app». Android Auto reproduce por su propia conexión, que eludiría esa regla. Elige allí «%1$s» para usarlo.</string>
+    <string name="conn_closes_auto">Android Auto está desactivado porque hay una regla activa en «Cómo se conecta la aplicación». Android Auto reproduce por su propia conexión, que eludiría esa regla. Elige allí «%1$s» para usarlo.</string>
     <plurals name="conn_i2p_lost">
         <item quantity="one">Tu emisora .i2p no puede sonar así</item>
         <item quantity="many">Tus %1$s de emisoras .i2p no pueden sonar así</item>

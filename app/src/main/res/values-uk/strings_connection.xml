@@ -44,9 +44,9 @@
     <string name="conn_proxy_blocks">Правило «%1$s» увімкнено, і воно блокує підключення, доки проксі не налаштовано.</string>
     <string name="conn_closes_auto">Android Auto вимкнено, бо в розділі «Як підключається застосунок» увімкнено правило. Android Auto відтворює через власне підключення, яке обійшло б це правило. Щоб користуватися ним, виберіть там «%1$s».</string>
     <plurals name="conn_i2p_lost">
-        <item quantity="one">%1$s ваша станція .i2p не може грати так</item>
-        <item quantity="few">%1$s ваші станції .i2p не можуть грати так</item>
-        <item quantity="many">%1$s ваших станцій .i2p не можуть грати так</item>
-        <item quantity="other">%1$s ваших станції .i2p не можуть грати так</item>
+        <item quantity="one">%1$s ваша станція .i2p так грати не зможе</item>
+        <item quantity="few">%1$s ваші станції .i2p так грати не зможуть</item>
+        <item quantity="many">%1$s ваших станцій .i2p так грати не зможуть</item>
+        <item quantity="other">%1$s ваших станції .i2p так грати не зможуть</item>
     </plurals>
 </resources>

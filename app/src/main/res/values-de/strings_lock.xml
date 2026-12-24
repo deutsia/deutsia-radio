@@ -16,7 +16,7 @@
     <string name="library_new_title">Neue Bibliothek beginnen?</string>
     <string name="library_new_message">Du beginnst ohne Sender. Die alte Bibliothek wird nicht gelöscht. Sie bleibt in einem Ordner der App, aber die App kann sie im Moment nicht öffnen.</string>
     <string name="library_new_password">Auch die neue Bibliothek wird verschlüsselt. Wähle ein Passwort dafür.</string>
-    <string name="library_new_done">Eine neue Bibliothek wurde begonnen. Die alte wurde aufgehoben.</string>
+    <string name="library_new_done">Eine neue Bibliothek wurde begonnen. Die alte wurde behalten.</string>
     <string name="lock_remove">App-Sperre entfernen</string>
     <string name="lock_remove_title">App-Sperre entfernen?</string>
     <string name="lock_remove_message">Die App öffnet sich dann ohne Passwort. Deine Sender bleiben. Ein neues Passwort kannst du in den Einstellungen festlegen.</string>
@@ -25,7 +25,7 @@
     <string name="library_plain_encrypt">Wieder verschlüsseln</string>
     <string name="library_plain_keep">Unverschlüsselt lassen</string>
     <string name="library_gone">Die Datei mit deinen Sendern war weg. Eine neue, verschlüsselte Bibliothek wurde angelegt.</string>
-    <string name="library_gone_copy">Die Datei mit deinen Sendern war weg. Eine neue, verschlüsselte Bibliothek wurde angelegt. Es gibt eine Kopie von einer unterbrochenen Passwortänderung, aber niemand kann sie öffnen. Sie wurde aufgehoben.</string>
+    <string name="library_gone_copy">Die Datei mit deinen Sendern war weg. Eine neue, verschlüsselte Bibliothek wurde angelegt. Es gibt eine Kopie von einer unterbrochenen Passwortänderung, aber niemand kann sie öffnen. Sie wurde nicht gelöscht.</string>
     <string name="library_found_add">Hinzufügen</string>
     <string name="library_found_delete">Löschen</string>
     <string name="library_found_later">Später</string>
@@ -35,15 +35,15 @@
     </plurals>
     <string name="library_new_lock_removed">Die App-Sperre wird entfernt. Du kannst sie in den Einstellungen wieder einrichten.</string>
     <string name="encrypt_new_password">Dein Passwort ist zu kurz für eine verschlüsselte Bibliothek. Wähle ein neues mit mindestens 8 Zeichen. Es wird auch das Passwort der App.</string>
-    <string name="library_found_settings">Die Kopie enthält Sender, die du schon hast, aber mit einem Proxy, einer Anmeldung oder einem Like, die in deiner Bibliothek fehlen. Wenn du sie hinzufügst, kann ein solcher Sender doppelt erscheinen.</string>
+    <string name="library_found_settings">Die Kopie enthält Sender, die du schon hast, aber mit einem Proxy, einer Anmeldung oder einem Favoriten-Herz, das in deiner Bibliothek fehlt. Wenn du sie hinzufügst, kann ein solcher Sender doppelt erscheinen.</string>
     <string name="library_found_failed">Die Sender konnten nicht hinzugefügt werden. Die Kopie wurde behalten, und du wirst beim nächsten Mal wieder gefragt.</string>
     <string name="library_open_copy_title">Eine alte Kopie ist nicht verschlüsselt</string>
-    <string name="library_open_copy_message">Auf diesem Handy liegt noch eine ältere Kopie deiner Bibliothek, die nicht verschlüsselt ist. Sie wurde aufgehoben, als eine neue Bibliothek begonnen oder eine Änderung unterbrochen wurde. Die Verschlüsselung gilt nicht für sie: Wer an die Dateien der App kommt, kann die Sender darin lesen. Sie kann Sender enthalten, die in deiner Bibliothek fehlen. Wenn du die Kopie löschst, ist sie endgültig weg.</string>
+    <string name="library_open_copy_message">Auf diesem Telefon liegt noch eine ältere Kopie deiner Bibliothek, die nicht verschlüsselt ist. Sie wurde behalten, als eine neue Bibliothek begonnen oder eine Änderung unterbrochen wurde. Die Verschlüsselung gilt nicht für sie: Wer an die Dateien der App kommt, kann die Sender darin lesen. Sie kann Sender enthalten, die in deiner Bibliothek fehlen. Wenn du die Kopie löschst, ist sie endgültig weg.</string>
     <string name="library_open_copy_delete">Kopie löschen</string>
     <string name="library_open_copy_keep">Kopie behalten</string>
     <string name="encrypt_schedules_note">Geplante Aufnahmen müssen ohne dein Passwort starten. Deshalb werden Name, Adresse und Proxy-Einstellungen (mit Anmeldung) jedes geplanten Senders sowie die Aufnahmezeiten auch außerhalb der Bibliothek gespeichert, verschlüsselt mit einem Schlüssel dieses Geräts. Dasselbe gilt für die Ergebnisse dieser Aufnahmen mit den Namen ihrer Dateien.</string>
     <string name="proxy_passwords_replace_title">Die alten Passwörter zurücklassen?</string>
-    <string name="proxy_passwords_replace_message">Die App kann die gespeicherten Proxy-Passwörter nicht lesen. Wenn du das Telefon noch nicht neu gestartet hast, versuche das zuerst. Wenn es nicht hilft, lässt sich dein neues Passwort nur speichern, wenn die App neu beginnt. Die alten Passwörter werden aufgehoben, aber die App benutzt sie nicht mehr. Die Passwörter aller anderen Proxys musst du dann neu eingeben, auch die einzelner Sender.</string>
+    <string name="proxy_passwords_replace_message">Die App kann die gespeicherten Proxy-Passwörter nicht lesen. Wenn du das Telefon noch nicht neu gestartet hast, versuche das zuerst. Wenn es nicht hilft, lässt sich dein neues Passwort nur speichern, wenn die App neu beginnt. Die alten Passwörter werden nicht gelöscht, aber die App benutzt sie nicht mehr. Die Passwörter aller anderen Proxys musst du dann neu eingeben, auch die einzelner Sender.</string>
     <string name="proxy_passwords_replace">Neues Passwort speichern</string>
     <string name="lock_forget_old_title">Trotzdem ein Passwort festlegen?</string>
     <string name="lock_forget_old_message">Die App kann die Einstellungen einer älteren App-Sperre nicht lesen. Wenn du das Telefon noch nicht neu gestartet hast, versuche das zuerst. Deine Sender sind nicht verschlüsselt und bleiben, wie sie sind. Wenn du weitermachst, zählen die alten Einstellungen nicht mehr, und die App bekommt dein neues Passwort.</string>

@@ -8,7 +8,7 @@
     <string name="conn_tor_i2p_detail">Nếu Tor dừng, chỉ các đài I2P phát được</string>
     <string name="conn_proxy_except_detail">.onion dùng Tor, .i2p dùng I2P</string>
     <string name="conn_stops">Thay đổi mục này sẽ dừng phát và ghi âm đang chạy.</string>
-    <string name="conn_tor_stops_all">Đang chạy. Dừng Tor sẽ dừng mọi phát lại</string>
+    <string name="conn_tor_stops_all">Đang chạy. Dừng Tor sẽ dừng mọi đài đang phát</string>
     <string name="conn_tor_stops_except">Đang chạy. Dừng Tor sẽ dừng mọi thứ trừ các đài I2P</string>
     <string name="conn_i2p_answers">Phản hồi tại %1$s</string>
     <string name="conn_i2p_what">Các đài I2P cần một ứng dụng I2P trên điện thoại này có proxy HTTP tại %1$s. Ứng dụng này không thể khởi động nó.</string>
@@ -25,7 +25,7 @@
     <string name="conn_socks4">Điện thoại của bạn sẽ phải tự tra cứu từng đài, và mạng của bạn sẽ thấy bạn nghe gì. Vì vậy ứng dụng vẫn yêu cầu SOCKS5 với lựa chọn này.</string>
     <string name="conn_https">HTTPS ở đây hoạt động như HTTP: kết nối đến chính proxy không được mã hóa.</string>
     <string name="conn_sign_in">Đăng nhập</string>
-    <string name="conn_give_up">Bỏ cuộc sau (giây)</string>
+    <string name="conn_give_up">Ngừng chờ sau (giây)</string>
     <string name="conn_timeout_invalid">Nhập từ 1 đến 3600 giây</string>
     <string name="conn_test">Kiểm tra</string>
     <string name="conn_test_detail">Liên hệ %1$s qua proxy</string>
@@ -35,7 +35,7 @@
     <string name="conn_test_login">Proxy không chấp nhận thông tin đăng nhập</string>
     <string name="conn_test_refused">Proxy trả về lỗi: %1$s</string>
     <string name="conn_test_silent">Không kết nối được qua proxy này. Hãy kiểm tra địa chỉ, loại và thông tin đăng nhập.</string>
-    <string name="conn_test_slow">Không có phản hồi kịp thời qua proxy này. Phép thử đã bỏ cuộc sau %1$s giây.</string>
+    <string name="conn_test_slow">Không có phản hồi kịp thời qua proxy này. Đã ngừng kiểm tra sau %1$s giây.</string>
     <string name="conn_saving">Lưu không bật proxy. Đó là một quy tắc trong “Cách ứng dụng kết nối”.</string>
     <string name="conn_saving_used">Proxy này đang được dùng. Lưu thay đổi sẽ dừng phát và ghi âm đang chạy.</string>
     <string name="conn_clear">Xóa các cài đặt này</string>

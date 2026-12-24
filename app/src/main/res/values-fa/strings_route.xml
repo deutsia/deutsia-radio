@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">همه چیز از راه Tor یا I2P</string>
     <string name="route_all_proxy">همه چیز از راه پروکسی من</string>
     <string name="route_all_proxy_except">پروکسی من، ولی ایستگاه‌های Tor و I2P شبکهٔ خودشان را دارند</string>
-    <string name="route_proxy_unchecked">%1$s، درگاه %2$s، بررسی نشده</string>
+    <string name="route_proxy_unchecked">%1$s، پورت %2$s، بررسی نشده</string>
     <string name="route_start_tor">شروع Tor</string>
     <string name="route_install">نصب</string>
     <string name="route_set_up">راه‌اندازی</string>
@@ -45,6 +45,6 @@
     <string name="way_needs_i2p">نیازمند I2P</string>
     <string name="row_playing">در حال پخش</string>
     <string name="row_connecting">در حال اتصال</string>
-    <string name="row_unencrypted">رمزنگاری نشده</string>
+    <string name="row_unencrypted">رمزگذاری نشده</string>
     <string name="list_separator">"، "</string>
 </resources>

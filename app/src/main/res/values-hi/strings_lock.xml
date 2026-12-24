@@ -19,7 +19,7 @@
     <string name="library_new_done">नई लाइब्रेरी शुरू हो गई। पुरानी रखी गई है।</string>
     <string name="lock_remove">ऐप लॉक हटाएँ</string>
     <string name="lock_remove_title">ऐप लॉक हटाएँ?</string>
-    <string name="lock_remove_message">इसके बाद ऐप बिना पासवर्ड के खुलेगा। आपके स्टेशन बने रहेंगे। आप सेटिंग में नया पासवर्ड रख सकते हैं।</string>
+    <string name="lock_remove_message">इसके बाद ऐप बिना पासवर्ड के खुलेगा। आपके स्टेशन बने रहेंगे। आप सेटिंग्स में नया पासवर्ड रख सकते हैं।</string>
     <string name="library_plain_title">आपकी लाइब्रेरी अब एन्क्रिप्टेड नहीं है</string>
     <string name="library_plain_message">आपके स्टेशनों की फ़ाइल एन्क्रिप्टेड होनी चाहिए, लेकिन नहीं है। क्या आप उसे अपने पासवर्ड से फिर एन्क्रिप्ट करना चाहते हैं?</string>
     <string name="library_plain_encrypt">फिर एन्क्रिप्ट करें</string>
@@ -33,7 +33,7 @@
         <item quantity="one">अधूरे बदलाव से %1$s स्टेशन मिला, जो आपकी लाइब्रेरी में नहीं है।</item>
         <item quantity="other">अधूरे बदलाव से %1$s स्टेशन मिले, जो आपकी लाइब्रेरी में नहीं हैं।</item>
     </plurals>
-    <string name="library_new_lock_removed">ऐप लॉक हट जाएगा। आप उसे सेटिंग में फिर से लगा सकते हैं।</string>
+    <string name="library_new_lock_removed">ऐप लॉक हट जाएगा। आप उसे सेटिंग्स में फिर से लगा सकते हैं।</string>
     <string name="encrypt_new_password">आपका पासवर्ड एन्क्रिप्टेड लाइब्रेरी के लिए बहुत छोटा है। कम से कम 8 वर्णों का नया पासवर्ड चुनें। यही ऐप का पासवर्ड भी बन जाएगा।</string>
     <string name="library_found_settings">कॉपी में ऐसे स्टेशन हैं जो आपके पास पहले से हैं, लेकिन ऐसे प्रॉक्सी, लॉगिन या पसंद के साथ जो आपकी लाइब्रेरी में नहीं है। उन्हें जोड़ने पर ऐसा स्टेशन दो बार दिख सकता है।</string>
     <string name="library_found_failed">स्टेशन जोड़े नहीं जा सके। कॉपी रखी गई है और अगली बार आपसे फिर पूछा जाएगा।</string>

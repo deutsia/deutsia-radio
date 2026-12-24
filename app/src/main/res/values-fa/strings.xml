@@ -17,7 +17,7 @@
     <string name="sort_genre">ژانر</string>
 
     
-    <string name="search_genres">جستجوی ژانرها…</string>
+    <string name="search_genres">جست‌وجوی ژانرها…</string>
 
     
 
@@ -62,8 +62,8 @@
     <string name="error_radio_browser_unavailable">Radio Browser اکنون در دسترس نیست. بعداً دوباره امتحان کنید.</string>
     <string name="error_directory_blocked">هیچ درخواستی ارسال نشد، چون Tor یا پروکسی سفارشی متصل نیست.</string>
     <string name="station_saved">%s به کتابخانه اضافه شد</string>
-    <string name="station_added_to_favorites">%s به علاقه‌مندی‌ها اضافه شد</string>
-    <string name="station_removed_from_favorites">%s از علاقه‌مندی‌ها حذف شد</string>
+    <string name="station_added_to_favorites">%s به پسندیده‌ها اضافه شد</string>
+    <string name="station_removed_from_favorites">%s از پسندیده‌ها حذف شد</string>
 
     
     <string name="notification_connecting">در حال اتصال...</string>
@@ -122,7 +122,7 @@
 
     
     <string name="settings_playback">پخش</string>
-    <string name="settings_sleep_timer">تایمر خواب</string>
+    <string name="settings_sleep_timer">زمان‌سنج خواب</string>
     <string name="settings_sleep_timer_off">خاموش</string>
     <string name="settings_sleep_timer_15min">۱۵ دقیقه</string>
     <string name="settings_sleep_timer_30min">۳۰ دقیقه</string>
@@ -132,12 +132,12 @@
     <string name="settings_sleep_timer_min">۱ دقیقه</string>
     <string name="settings_sleep_timer_max">۱۲ ساعت</string>
     <string name="settings_sleep_timer_precision_hint">نوار لغزنده را نگه دارید تا بزرگنمایی شود</string>
-    <string name="settings_recording_directory_default">پیش‌فرض (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">پیش‌فرض (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">وارد کردن از CSV، JSON، M3U یا PLS</string>
-    <string name="settings_export_stations">خروجی ایستگاه‌ها</string>
-    <string name="settings_export_stations_description">خروجی گرفتن ایستگاه‌های خود به فایل</string>
+    <string name="settings_export_stations">صادر کردن ایستگاه‌ها</string>
+    <string name="settings_export_stations_description">صادر کردن ایستگاه‌های شما به فایل</string>
 
     
     <string name="settings_donate_description">اگر این برنامه به شما کمک کرد، کمک مالی را در نظر بگیرید</string>
@@ -187,8 +187,8 @@
 
     
     <string name="default_genre_other">سایر</string>
-    <string name="default_auth_basic">پایه</string>
-    <string name="default_auth_digest">خلاصه</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
     <string name="settings_app_lock">قفل برنامه</string>
@@ -256,7 +256,7 @@
     <string name="import_replace_existing">جایگزینی ایستگاه‌های موجود</string>
     <string name="import_replace_hint">قبل از وارد کردن، تمام کتابخانه شما را پاک می‌کند</string>
     <string name="import_replace_confirm_title">جایگزینی همه ایستگاه‌ها؟</string>
-    <string name="import_replace_confirm_message">این کار تمام %1$d ایستگاه موجود (از جمله ایستگاه‌های مورد علاقه و پیش‌تنظیم‌شده) را قبل از وارد کردن برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست.</string>
+    <string name="import_replace_confirm_message">این کار تمام %1$d ایستگاه موجود (از جمله ایستگاه‌های پسندیده و پیش‌تنظیم‌شده) را قبل از وارد کردن برای همیشه حذف می‌کند. این عمل قابل بازگشت نیست.</string>
     <string name="button_replace_and_import">جایگزینی و وارد کردن</string>
     <string name="import_error_message">خطای وارد کردن: %s</string>
     <string name="imported_stations_success">%d ایستگاه وارد شد</string>
@@ -282,7 +282,7 @@
     <string name="recording_error_proxy_blocked">ضبط مسدود شد: پروکسی موردنیاز (Tor/سفارشی) در دسترس نیست</string>
     <string name="recording_error_already_running">یک ضبط در حال انجام است</string>
     <string name="recording_error_nothing_recorded">چیزی ضبط نشد</string>
-    <string name="schedule_encrypted_library_note">کتابخانه شما با رمز عبور شما رمزنگاری شده است. ضبط‌های زمان‌بندی‌شده باید بدون آن شروع شوند، بنابراین نام، نشانی و تنظیمات پروکسی (همراه با اطلاعات ورود) هر ایستگاه زمان‌بندی‌شده و زمان‌های ضبط بیرون از کتابخانه نیز ذخیره می‌شوند و با کلیدی از این دستگاه رمزنگاری شده‌اند.</string>
+    <string name="schedule_encrypted_library_note">کتابخانه شما با رمز عبور شما رمزگذاری شده است. ضبط‌های زمان‌بندی‌شده باید بدون آن شروع شوند، بنابراین نام، نشانی و تنظیمات پروکسی (همراه با اطلاعات ورود) هر ایستگاه زمان‌بندی‌شده و زمان‌های ضبط بیرون از کتابخانه نیز ذخیره می‌شوند و با کلیدی از این دستگاه رمزگذاری شده‌اند.</string>
     <string name="schedule_channel_name">ضبط‌های زمان‌بندی‌شده</string>
     <string name="schedule_channel_description">ضبط‌های زمان‌بندی‌شده را هنگام اجرا نشان می‌دهد</string>
     <string name="schedule_results_channel_name">نتیجه ضبط‌های زمان‌بندی‌شده</string>
@@ -336,7 +336,7 @@
     <string name="error_proxy_host_required">میزبان پروکسی را وارد کنید</string>
     <string name="error_proxy_port_invalid">پورتی از 1 تا 65535 وارد کنید</string>
     <string name="error_unsupported_codec">جریان‌های %1$s پشتیبانی نمی‌شوند</string>
-    <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد، ممکن است ایستگاه آفلاین باشد</string>
+    <string name="error_playlist_unreadable">خواندن پلی‌لیست ممکن نشد، ممکن است ایستگاه برون‌خط باشد</string>
     <string name="error_station_geoblocked">سرور دسترسی را رد کرد؛ شاید به دلیل منطقه شما یا گره خروجی</string>
     <string name="error_station_gone">سرور در حال حاضر این پخش را پیدا نمی‌کند</string>
     <string name="error_station_auth_required">ایستگاه نیاز به احراز هویت دارد</string>
@@ -347,7 +347,7 @@
     <string name="cd_stop">توقف</string>
     <string name="failed_to_fetch_stations">دریافت ایستگاه‌های %s از سرور ناموفق بود</string>
     <string name="now_playing_connecting">در حال اتصال…</string>
-    <string name="settings_color_classic">کرم</string>
+    <string name="settings_color_classic">کِرِم</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">سفارشی</string>
@@ -366,26 +366,26 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">پشتیبانی از Android Auto</string>
-    <string name="settings_android_auto_description">ایستگاه‌های خود را در معرض برنامه Android Auto گوگل قرار دهید تا بتوانید آن‌ها را از سیستم‌صوتی خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
+    <string name="settings_android_auto_description">ایستگاه‌های خود را در برنامهٔ Android Auto گوگل نشان دهید تا بتوانید آن‌ها را از نمایشگر خودرو پخش کنید. به طور پیش‌فرض خاموش است.</string>
     <string name="android_auto_warning_title">Android Auto فعال شود؟</string>
-    <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های کلیرنت شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پراکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن درباره معامله حریم خصوصی به شما هشدار می‌دهد.\n\n• هر قاعده‌ای در «برنامه چگونه وصل می‌شود» به‌جز «%1$s» Android Auto را خاموش می‌کند تا دوباره همان را انتخاب کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
+    <string name="android_auto_warning_message">قبل از فعال کردن، آنچه تغییر می‌کند:\n\n• ایستگاه‌های وب شما در Android Auto ظاهر می‌شوند.\n\n• فرآیند Android Auto گوگل هنگام پخش، نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند.\n\n• ایستگاه‌های Tor، I2P و پروکسی سفارشی به طور پیش‌فرض پنهان می‌مانند. پس از فعال کردن Android Auto، می‌توانید اجازه دهید آن‌ها نیز نمایش داده شوند: تنظیمات قبل از آن اثر آن بر حریم خصوصی را به شما هشدار می‌دهد.\n\n• هر قاعده‌ای در «برنامه چگونه وصل می‌شود» به‌جز «%1$s» Android Auto را خاموش می‌کند تا دوباره همان را انتخاب کنید.\n\n• می‌توانید هر زمان بخواهید Android Auto را از تنظیمات خاموش کنید.</string>
     <string name="android_auto_warning_enable">فعال کردن Android Auto</string>
     <string name="android_auto_warning_cancel">لغو</string>
-    <string name="auto_node_favorites">موردعلاقه‌ها</string>
+    <string name="auto_node_favorites">پسندیده‌ها</string>
     <string name="auto_node_all_stations">همه ایستگاه‌ها</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">به طور پیش‌فرض خاموش. وقتی روشن باشد، ایستگاه‌های Tor / I2P / پراکسی سفارشی شما نیز در Android Auto ظاهر می‌شوند و از طریق پراکسی خود پخش می‌شوند. خود صدا خصوصی است، اما نام ایستگاه و فراداده‌ها برای فرآیند Android Auto گوگل قابل مشاهده است.</string>
-    <string name="aa_allow_proxy_warning_title">ایستگاه‌های پراکسی در Android Auto نمایش داده شوند؟</string>
-    <string name="aa_allow_proxy_warning_message">صدای این ایستگاه‌ها همچنان از طریق پراکسی Tor / I2P / سفارشی پیکربندی‌شده روی تلفن شما مسیریابی می‌شود: خود پخش پراکسی‌شده باقی می‌ماند.\n\nاما فرآیند Android Auto گوگل نام ایستگاه، قطعه فعلی و تصویر جلد را می‌بیند. بنابراین درحالی‌که *آنچه می‌شنوید* به گوگل ارسال نمی‌شود، *این واقعیت که به یک ایستگاه خاص گوش می‌دهید* برای گوگل قابل مشاهده خواهد بود. اگر حریم خصوصی ضروری است، از Android Auto استفاده نکنید. </string>
+    <string name="settings_aa_allow_proxy_stations_description">در آغاز خاموش است. وقتی روشن باشد، ایستگاه‌های Tor، I2P و پروکسی شما هم در Android Auto دیده می‌شوند و مانند قبل پخش می‌شوند. در این حالت گوگل نام ایستگاه و آهنگ را می‌بیند.</string>
+    <string name="aa_allow_proxy_warning_title">ایستگاه‌های پروکسی در Android Auto نمایش داده شوند؟</string>
+    <string name="aa_allow_proxy_warning_message">صدای این ایستگاه‌ها همچنان از Tor، I2P یا پروکسی تنظیم‌شده روی گوشی شما می‌گذرد.\n\nاما برنامه Android Auto گوگل نام ایستگاه، آهنگ و تصویر را می‌بیند. پس گوگل می‌تواند بداند به کدام ایستگاه گوش می‌دهید. اگر این برایتان مهم است، از Android Auto استفاده نکنید.</string>
     <string name="aa_allow_proxy_warning_enable">نمایش آن‌ها</string>
     <string name="aa_allow_proxy_warning_cancel">پنهان نگه دارید</string>
 
     <!-- AA: first-connect notification (Moment 2) -->
     <string name="aa_notification_channel_name">Android Auto</string>
-    <string name="aa_notification_channel_description">اعلان‌های یک‌بار مصرف درباره راه‌اندازی Android Auto. برنامه از این کانال برای پخش مداوم استفاده نمی‌کند.</string>
+    <string name="aa_notification_channel_description">اعلان‌های یک‌باره درباره راه‌اندازی Android Auto. برنامه از این کانال برای پخش مداوم استفاده نمی‌کند.</string>
     <string name="aa_first_connect_title">Android Auto اکنون متصل شد</string>
-    <string name="aa_first_connect_text">ایستگاه‌های کلیرنت شما در خودرو نمایش داده می‌شوند. ضربه بزنید تا انتخاب کنید ایستگاه‌های Tor، I2P و پراکسی سفارشی نیز نمایش داده شوند یا نه.</string>
+    <string name="aa_first_connect_text">ایستگاه‌های وب شما در خودرو نمایش داده می‌شوند. ضربه بزنید تا انتخاب کنید ایستگاه‌های Tor، I2P و پروکسی سفارشی نیز نمایش داده شوند یا نه.</string>
 
     <string name="button_close">بستن</string>
     <string name="error_import_image_failed">وارد کردن تصویر ممکن نشد</string>
@@ -400,5 +400,5 @@
     <string name="settings_sleep_timer_hours_label">ساعت</string>
     <string name="settings_sleep_timer_minutes_label">دقیقه</string>
     <string name="settings_sleep_timer_remaining">%1$s باقی‌مانده</string>
-    <string name="sleep_timer_cancelled">تایمر خواب لغو شد</string>
+    <string name="sleep_timer_cancelled">زمان‌سنج خواب لغو شد</string>
 </resources>

@@ -30,7 +30,7 @@
     <string name="set_follows_system">Theo điện thoại</string>
     <string name="set_appearance">Giao diện và ngôn ngữ</string>
     <string name="set_appearance_short">Giao diện</string>
-    <string name="set_wallpaper">Hình nền</string>
+    <string name="set_wallpaper">Màu hình nền</string>
     <string name="set_cannot_play">Không phát được</string>
     <string name="set_keep_trying">Tiếp tục thử khi mất kết nối</string>
     <string name="set_retry_every">Thời gian giữa các lần thử</string>
@@ -78,7 +78,7 @@
     <string name="sch_month_after">Tháng sau</string>
     <string name="sch_starts">Bắt đầu</string>
     <string name="sch_ends">Kết thúc</string>
-    <string name="sch_ends_next">Kết thúc, ngày hôm sau</string>
+    <string name="sch_ends_next">Kết thúc (hôm sau)</string>
     <string name="sch_every_day">Mỗi ngày</string>
     <string name="sch_weekdays">Thứ Hai đến thứ Sáu</string>
     <string name="sch_range">%1$s đến %2$s</string>
@@ -114,8 +114,8 @@
     <string name="sch_allow_notifications">Cho phép thông báo</string>
     <string name="sch_not_now">Để sau</string>
     <string name="sch_not_synced">Chưa cập nhật báo thức</string>
-    <string name="sch_delete">Xóa lịch</string>
-    <string name="sch_delete_title">Xóa lịch này?</string>
+    <string name="sch_delete">Xóa lịch ghi âm</string>
+    <string name="sch_delete_title">Xóa lịch ghi âm này?</string>
     <string name="sch_delete_detail">Bản ghi âm đang chạy sẽ kết thúc. Các tệp đã lưu vẫn còn.</string>
     <plurals name="set_web_stations">
         <item quantity="other">%1$s đài web</item>

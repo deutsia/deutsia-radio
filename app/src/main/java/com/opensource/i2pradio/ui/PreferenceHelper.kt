@@ -55,6 +55,7 @@ object PreferencesHelper {
     private const val KEY_RECORD_ALL_STATIONS = "record_all_stations"
     private const val KEY_COLOR_SCHEME = "color_scheme"
     private const val KEY_PURE_BLACK = "pure_black"
+    private const val KEY_TELL_WHAT_MOVED = "tell_what_moved"
     private const val KEY_STATION_COLORS = "station_colors"
     private const val KEY_APP_LANGUAGE = "app_language"
 
@@ -522,7 +523,19 @@ object PreferencesHelper {
     internal fun lookToStore(stored: Map<String, *>): Map<String, Any> {
         // Every start stores something.
         val isNew = stored.isEmpty()
-        return mapOf(KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple").filterKeys { it !in stored }
+        val missing = mapOf(
+            KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple", KEY_TELL_WHAT_MOVED to !isNew
+        ).filterKeys { it !in stored }
+        // Who had chosen Greyscale did not want colours. Only an old version left that without the mark.
+        val wasGrey = stored[KEY_COLOR_SCHEME] == "classic" && KEY_TELL_WHAT_MOVED !in stored && KEY_STATION_COLORS !in stored
+        return if (wasGrey) missing + (KEY_STATION_COLORS to false) else missing
+    }
+
+    fun hasToTellWhatMoved(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_TELL_WHAT_MOVED, false)
+
+    fun toldWhatMoved(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_TELL_WHAT_MOVED, false).apply()
     }
 
     // Language preferences

@@ -13,7 +13,7 @@
     <string name="route_connecting_i2p">Connexion par I2P</string>
     <string name="route_connecting_proxy">Connexion par un proxy</string>
     <string name="route_connecting_direct">Connexion directe, votre IP est visible</string>
-    <string name="route_connecting_detail">Rien ne joue encore</string>
+    <string name="route_connecting_detail">La lecture n\'a pas encore commencé</string>
     <string name="route_direct">Connexion normale</string>
     <string name="route_direct_detail">%1$s peut la voir</string>
     <string name="route_now_tor">Lecture par Tor</string>
@@ -28,7 +28,7 @@
     <string name="route_tor_failed">Tor n\'est pas actif</string>
     <string name="route_tor_failed_detail">Les stations Tor essaieront une autre application Tor de ce téléphone</string>
     <string name="route_own">Chaque station suit sa propre route</string>
-    <string name="route_nothing_playing">Rien ne joue</string>
+    <string name="route_nothing_playing">Aucune lecture en cours</string>
     <string name="route_all_tor">Tout par Tor</string>
     <string name="route_all_tor_i2p">Tout par Tor ou I2P</string>
     <string name="route_all_proxy">Tout par mon proxy</string>

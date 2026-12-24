@@ -21,8 +21,8 @@
     <string name="conn_worked">ha funzionato alle %1$s</string>
     <string name="conn_failed">non riuscito alle %1$s</string>
     <string name="conn_host">Host</string>
-    <string name="conn_socks4_lead">Un proxy che conosce solo SOCKS4 non funzionerà.</string>
-    <string name="conn_socks4">Il telefono dovrebbe cercare da sé ogni stazione e la tua rete vedrebbe che cosa ascolti. Per questo l’app chiede SOCKS5 anche con questa scelta.</string>
+    <string name="conn_socks4_lead">Un proxy che supporta solo SOCKS4 non funzionerà.</string>
+    <string name="conn_socks4">Il telefono dovrebbe cercare da sé l\'indirizzo di ogni stazione e la tua rete vedrebbe che cosa ascolti. Per questo l\'app chiede SOCKS5 anche con questa scelta.</string>
     <string name="conn_https">Qui HTTPS funziona come HTTP: la connessione al proxy stesso non è cifrata.</string>
     <string name="conn_sign_in">Accesso</string>
     <string name="conn_give_up">Rinuncia dopo (secondi)</string>

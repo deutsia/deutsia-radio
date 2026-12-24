@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor が応答しなくなりました。</string>
     <string name="sheet_tor_no_answer">Tor のポートからまだ応答がありません。InviZible Pro を開いて Tor を開始してください。</string>
     <string name="sheet_missing">InviZible Pro がありません</string>
-    <string name="sheet_what_invizible_is">Tor には別のアプリ InviZible Pro が必要です。自由ソフトウェアで、このスマートフォン上で Tor を動かします。</string>
+    <string name="sheet_what_invizible_is">Tor には別のアプリ InviZible Pro が必要です。自由ソフトウェアで、この端末上で Tor を動かします。ボタンを押すと、このアプリの接続を通らずにアプリストアが開きます。</string>
     <string name="sheet_did_not_start">InviZible が Tor を開始しませんでした</string>
     <string name="sheet_proxy_missing">プロキシが設定されていません</string>
     <string name="sheet_station_invalid">%1$s は、アドレスまたはプロキシを直すまで再生できません。</string>
@@ -28,15 +28,15 @@
     <string name="sheet_hidden">%1$s にあなたの IP アドレスは見えません。ただし、誰かが %2$s 経由で聴いていることは分かります。</string>
     <string name="sheet_proxy_sees">%1$s にはプロキシのアドレスが見えます。プロキシにはあなたの IP アドレスと接続先が見えます。アプリはプロキシを確認しません。</string>
     <string name="sheet_direct_sees">%1$s には、開いたウェブサイトと同じようにあなたの IP アドレスが見えます。</string>
-    <string name="sheet_own">通常のウェブ局、検索、ロゴは直接接続し、あなたの IP アドレスが見えます。Tor と I2P の局は独自のネットワークを使います。</string>
+    <string name="sheet_own">通常のウェブ局、検索、ロゴは直接接続し、あなたの IP アドレスが見えます。Tor と I2P の局は独自のネットワークを使います。これらのネットワークはあなたの居場所を隠します。InviZible Pro などの無料の補助アプリが必要です。</string>
     <string name="sheet_all_tor">ストリーム、検索、ロゴは Tor を通ります。Tor が止まると、これらも止まります。</string>
     <string name="sheet_all_tor_i2p">I2P の局は I2P を、それ以外は Tor を通ります。Tor が止まると、I2P の局だけが再生できます。</string>
     <string name="sheet_all_proxy">ストリーム、検索、ロゴはあなたのプロキシを通ります。プロキシにはあなたの IP アドレスが見え、確認はされません。</string>
     <string name="sheet_all_proxy_except">Tor と I2P の局は独自のネットワークを使い、それ以外はあなたのプロキシを通ります。プロキシにはあなたの IP アドレスが見え、確認はされません。</string>
-    <string name="sheet_tor_by">Tor(%1$s)</string>
+    <string name="sheet_tor_by">Tor（%1$s）</string>
     <string name="sheet_tor_running">動作中、%1$s</string>
     <string name="sheet_tor_not_connected">未接続</string>
-    <string name="sheet_stop_title">Tor を停止しますか?</string>
+    <string name="sheet_stop_title">Tor を停止しますか？</string>
     <string name="sheet_stop_all">「%1$s」を選んでいます。Tor が止まると、再生、検索、ロゴも止まります。</string>
     <string name="sheet_stop_except">「%1$s」を選んでいます。Tor が止まると、I2P の局以外はすべて止まります。</string>
     <string name="sheet_invizible_goes_on">InviZible Pro 自体は、そちらで停止するまで動き続けることがあります。</string>

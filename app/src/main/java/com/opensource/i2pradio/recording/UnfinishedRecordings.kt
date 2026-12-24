@@ -42,6 +42,10 @@ object UnfinishedRecordings {
     @Synchronized
     fun closed(context: Context, file: Uri) = save(context, noted(context) - file.toString())
 
+    /** Files outside MediaStore that are still written. */
+    @Synchronized
+    fun running(context: Context): Set<String> = noted(context)
+
     /** Call once when the app starts, off the main thread. Recordings may begin meanwhile. */
     fun finishAll(context: Context) {
         val (media, files) = synchronized(this) {

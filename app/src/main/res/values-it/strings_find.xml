@@ -21,7 +21,7 @@
     <string name="find_web_directory">Elenco web</string>
     <string name="find_in_library">Nella tua libreria</string>
     <string name="find_see_all">Vedi tutte</string>
-    <string name="find_found">%1$s trovate</string>
+    <string name="find_found">Risultati: %1$s</string>
     <string name="find_searching">Ricerca in corso</string>
     <plurals name="find_end">
         <item quantity="one">È tutto: %1$s stazione</item>
@@ -48,12 +48,12 @@
     <string name="find_clear">Svuota</string>
     <string name="find_today">Oggi, %1$s</string>
     <string name="find_yesterday">Ieri</string>
-    <string name="find_none">Nessuna stazione chiamata “%1$s”</string>
+    <string name="find_none">Nessuna stazione chiamata «%1$s»</string>
     <string name="find_none_both">Entrambi gli elenchi hanno risposto, ma senza risultati. Prova una parte del nome, una città o un genere.</string>
     <string name="find_none_one">L\'elenco ha risposto, ma senza risultati. Prova una parte del nome, una città o un genere.</string>
     <string name="find_none_choice">Nessuna stazione corrisponde a questa scelta</string>
     <string name="find_none_choice_detail">Prova un altro luogo, genere o rete.</string>
-    <string name="find_add_url">Aggiungi invece l\'URL di un flusso</string>
+    <string name="find_add_url">Aggiungi invece l\'URL di uno stream</string>
     <string name="find_failed">L\'elenco non ha risposto</string>
     <string name="find_failed_detail">Le stazioni salvate funzionano ancora.</string>
     <string name="find_kept">Salvato su questo telefono %1$s</string>
@@ -61,9 +61,9 @@
     <string name="find_no_internet_detail">Le stazioni torneranno a suonare quando il telefono avrà una connessione. Il tuo elenco è nella libreria.</string>
     <string name="find_open_library">Apri la libreria</string>
     <string name="find_no_tor">Nessuna ricerca senza Tor</string>
-    <string name="find_no_tor_detail">Hai scelto “%1$s”, quindi non è stato chiesto nulla agli elenchi. La lista si caricherà quando Tor tornerà.</string>
+    <string name="find_no_tor_detail">Hai scelto «%1$s», quindi non è stato chiesto nulla agli elenchi online. L\'elenco si caricherà quando Tor tornerà.</string>
     <string name="find_no_proxy">Nessuna ricerca senza il tuo proxy</string>
-    <string name="find_no_proxy_detail">Hai scelto “%1$s”, quindi non è stato chiesto nulla agli elenchi. La lista si caricherà quando il proxy sarà configurato.</string>
+    <string name="find_no_proxy_detail">Hai scelto «%1$s», quindi non è stato chiesto nulla agli elenchi online. L\'elenco si caricherà quando il proxy sarà configurato.</string>
     <string name="find_how">Come si connette l\'app</string>
     <string name="find_off">Entrambi gli elenchi sono disattivati</string>
     <string name="find_off_detail">L\'app non chiede stazioni a nessuno. Ciò che hai salvato suona ancora e puoi aggiungere una stazione tramite il suo indirizzo.</string>

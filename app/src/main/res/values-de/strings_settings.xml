@@ -27,7 +27,7 @@
     <string name="set_nothing_scheduled">Nichts geplant</string>
     <string name="set_recording_now">Nimmt gerade auf</string>
     <string name="set_while_playing">Während du hörst</string>
-    <string name="set_follows_system">Wie das Handy</string>
+    <string name="set_follows_system">Wie das Telefon</string>
     <string name="set_appearance">Aussehen und Sprache</string>
     <string name="set_appearance_short">Aussehen</string>
     <string name="set_wallpaper">Hintergrundbild</string>
@@ -43,10 +43,10 @@
     <string name="set_messages_detail">Meldungen zu Privatsphäre und Fehlern werden immer angezeigt.</string>
     <string name="set_auto_title">Android Auto</string>
     <string name="set_auto_show">In Android Auto anzeigen</string>
-    <string name="set_auto_note">Android Auto braucht die App von Google auf diesem Handy. Google kann dann sehen, was im Auto gespielt wird.</string>
+    <string name="set_auto_note">Android Auto braucht die App von Google auf diesem Telefon. Google kann dann sehen, was im Auto gehört wird.</string>
     <string name="set_auto_hidden">Auch Tor-, I2P- und Proxy-Sender anzeigen</string>
     <string name="set_auto_blocked">Aus wegen deiner Verbindungsregel</string>
-    <string name="set_system">Handy</string>
+    <string name="set_system">Telefon</string>
     <string name="set_black">Reines Schwarz</string>
     <string name="set_black_detail">Im dunklen Modus. Spart Strom auf OLED-Bildschirmen.</string>
     <string name="set_use_wallpaper">Farben des Hintergrundbilds</string>
@@ -55,13 +55,13 @@
     <string name="set_station_color">Farbe des Senders</string>
     <string name="set_station_color_detail">Das Radio nimmt die Farbe des Senders an, der spielt.</string>
     <string name="set_station_color_cream">Nur mit Creme</string>
-    <string name="set_language_system">Sprache des Handys</string>
+    <string name="set_language_system">Sprache des Telefons</string>
     <string name="set_export_what">%1$s kommen in die Datei.</string>
     <string name="set_export_json">Alles, für diese App</string>
     <string name="set_export_csv">Für Tabellen</string>
     <string name="set_export_playlist">Für andere Player</string>
     <string name="set_export_warning_lead">Die Datei ist nicht verschlüsselt.</string>
-    <string name="set_export_warning">Wer sie hat, kann deine Sender lesen. Benutzernamen und Passwörter von Proxys und Zeitpläne sind nicht enthalten.</string>
+    <string name="set_export_warning">Wer sie hat, kann deine Sender lesen. Nicht enthalten sind Zeitpläne sowie Benutzernamen und Passwörter von Proxys.</string>
     <string name="set_export_choose">Speicherort wählen</string>
     <string name="sch_tile">Planen</string>
     <string name="sch_new">Aufnahme planen</string>
@@ -102,7 +102,7 @@
     <string name="sch_not_on_time">Startet nicht pünktlich.</string>
     <string name="sch_needs_alarms">Genaue Wecker sind nicht erlaubt.</string>
     <string name="sch_needs_storage">Das Speichern von Dateien ist nicht erlaubt.</string>
-    <string name="sch_needs_background">Das Handy lässt diese App nicht im Hintergrund arbeiten.</string>
+    <string name="sch_needs_background">Das Telefon lässt diese App nicht im Hintergrund arbeiten.</string>
     <string name="sch_why_alarms">Android muss genaue Wecker erlauben, sonst startet die Aufnahme nicht pünktlich.</string>
     <string name="sch_why_storage">Android muss dieser App erlauben, Dateien zu speichern, sonst kann nichts aufgenommen werden.</string>
     <string name="sch_why_background">Android lässt diese App nicht im Hintergrund arbeiten. Aufnahmen können erst starten, wenn du das änderst.</string>

@@ -132,12 +132,12 @@
     <string name="settings_sleep_timer_min">1分</string>
     <string name="settings_sleep_timer_max">12時間</string>
     <string name="settings_sleep_timer_precision_hint">拡大するにはスライダーを長押し</string>
-    <string name="settings_recording_directory_default">デフォルト（Music/deutsia_radio）</string>
+    <string name="settings_recording_directory_default">デフォルト（Music/deutsia radio）</string>
 
     
     <string name="settings_import_from_file_description">CSV、JSON、M3U、またはPLSからインポート</string>
-    <string name="settings_export_stations">ステーションをエクスポート</string>
-    <string name="settings_export_stations_description">ステーションをファイルにエクスポート</string>
+    <string name="settings_export_stations">放送局をエクスポート</string>
+    <string name="settings_export_stations_description">放送局をファイルにエクスポート</string>
 
     
     <string name="settings_donate_description">このアプリが役に立った場合は、寄付をご検討ください</string>
@@ -245,24 +245,24 @@
     <string name="button_off">オフ</string>
 
     
-    <string name="dialog_import_stations">ステーションをインポート</string>
-    <string name="no_stations_found_in_list">%sリストにステーションが見つかりません</string>
+    <string name="dialog_import_stations">放送局をインポート</string>
+    <string name="no_stations_found_in_list">%sリストに放送局が見つかりません</string>
     <string name="failed_to_import_stations">%1$sステーションのインポートに失敗しました: %2$s</string>
-    <string name="no_stations_in_file">ファイルにステーションが見つかりません</string>
+    <string name="no_stations_in_file">ファイルに放送局が見つかりません</string>
     <string name="dialog_import_failed">インポートに失敗しました</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">不明</string>
     <string name="more_warnings">• ...他%d件\n</string>
-    <string name="import_replace_existing">既存のステーションを置き換える</string>
+    <string name="import_replace_existing">既存の放送局を置き換える</string>
     <string name="import_replace_hint">インポート前にライブラリ全体を消去します</string>
-    <string name="import_replace_confirm_title">すべてのステーションを置き換えますか？</string>
-    <string name="import_replace_confirm_message">これにより、インポート前に既存の %1$d 件のステーション（お気に入りやプリセットを含む）がすべて完全に削除されます。この操作は元に戻せません。</string>
+    <string name="import_replace_confirm_title">すべての放送局を置き換えますか？</string>
+    <string name="import_replace_confirm_message">これにより、インポート前に既存の %1$d 件の放送局（お気に入りやプリセットを含む）がすべて完全に削除されます。この操作は元に戻せません。</string>
     <string name="button_replace_and_import">置き換えてインポート</string>
     <string name="import_error_message">インポートエラー: %s</string>
-    <string name="imported_stations_success">%d個のステーションをインポートしました</string>
+    <string name="imported_stations_success">%d局をインポートしました</string>
     <string name="imported_stations_with_skipped">%1$d個をインポート、%2$d個の重複をスキップしました</string>
-    <string name="no_stations_to_export">エクスポートするステーションがありません</string>
-    <string name="exported_stations_success">%1$d個のステーションを%2$sにエクスポートしました</string>
+    <string name="no_stations_to_export">エクスポートする放送局がありません</string>
+    <string name="exported_stations_success">%1$d局を%2$sにエクスポートしました</string>
     <string name="export_error_message">エクスポートエラー: %s</string>
 
     
@@ -273,7 +273,7 @@
     <string name="recording_error_cannot_write_directory">選択したディレクトリに書き込めません</string>
     <string name="recording_error_cannot_create_file">録音ファイルを作成できません</string>
     <string name="recording_error_cannot_open_file">書き込み用にファイルを開けません</string>
-    <string name="recording_error_directory_access">ディレクトリアクセスエラー: %s</string>
+    <string name="recording_error_directory_access">フォルダアクセスエラー: %s</string>
     <string name="recording_error_connection_timeout">接続がタイムアウトしました</string>
     <string name="recording_error_connection_refused">接続が拒否されました</string>
     <string name="recording_error_io">I/Oエラー: %s</string>
@@ -282,7 +282,7 @@
     <string name="recording_error_proxy_blocked">録音がブロックされました: 必要なプロキシ (Tor/カスタム) が利用できません</string>
     <string name="recording_error_already_running">すでに録音中です</string>
     <string name="recording_error_nothing_recorded">何も録音されませんでした</string>
-    <string name="schedule_encrypted_library_note">ライブラリはあなたのパスワードで暗号化されています。予約録音はパスワードなしで開始する必要があるため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、このデバイスの鍵で暗号化してライブラリの外にも保存されます。</string>
+    <string name="schedule_encrypted_library_note">ライブラリはあなたのパスワードで暗号化されています。予約録音はパスワードなしで開始する必要があるため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、この端末の鍵で暗号化してライブラリの外にも保存されます。</string>
     <string name="schedule_channel_name">予約録音</string>
     <string name="schedule_channel_description">実行中の予約録音を表示します</string>
     <string name="schedule_results_channel_name">予約録音の結果</string>
@@ -336,16 +336,16 @@
     <string name="error_proxy_host_required">プロキシのホストを入力してください</string>
     <string name="error_proxy_port_invalid">1～65535のポートを入力してください</string>
     <string name="error_unsupported_codec">%1$sストリームはサポートされていません</string>
-    <string name="error_playlist_unreadable">プレイリストを読み取れません。ステーションがオフラインの可能性があります</string>
+    <string name="error_playlist_unreadable">プレイリストを読み取れません。放送局がオフラインの可能性があります</string>
     <string name="error_station_geoblocked">サーバーがアクセスを拒否しました。お住まいの地域または出口ノードが原因かもしれません</string>
     <string name="error_station_gone">サーバーは現在このストリームを見つけられません</string>
-    <string name="error_station_auth_required">ステーションには認証が必要です</string>
+    <string name="error_station_auth_required">放送局には認証が必要です</string>
 
     
     <string name="cd_volume">音量</string>
     <string name="cd_add_to_library">ライブラリに追加</string>
     <string name="cd_stop">停止</string>
-    <string name="failed_to_fetch_stations">サーバーから%sステーションの取得に失敗しました</string>
+    <string name="failed_to_fetch_stations">サーバーから%sの放送局を取得できませんでした</string>
     <string name="now_playing_connecting">接続中…</string>
     <string name="settings_color_classic">クリーム</string>
 
@@ -366,18 +366,18 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto サポート</string>
-    <string name="settings_android_auto_description">Google の Android Auto アプリにステーションを公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
+    <string name="settings_android_auto_description">Google の Android Auto アプリに放送局を公開し、車のヘッドユニットから再生できるようにします。デフォルトはオフです。</string>
     <string name="android_auto_warning_title">Android Auto を有効にしますか？</string>
-    <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットのステーションが Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシのステーションはデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• 「アプリの接続方法」で「%1$s」以外のルールを選ぶと、これを選び直すまで Android Auto はオフになります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
+    <string name="android_auto_warning_message">オンにする前に、以下の変更点をご確認ください:\n\n• クリアネットの放送局が Android Auto に表示されます。\n\n• 再生中、Google の Android Auto プロセスは放送局名、現在のトラック、アートワークを参照します。\n\n• Tor、I2P、カスタムプロキシの放送局はデフォルトで非表示のままです。Android Auto を有効にした後、それらも表示するかどうかを選択できます。実行前に設定でプライバシーのトレードオフについて警告が表示されます。\n\n• 「アプリの接続方法」で「%1$s」以外のルールを選ぶと、これを選び直すまで Android Auto はオフになります。\n\n• Android Auto は、いつでも設定から再びオフにできます。</string>
     <string name="android_auto_warning_enable">Android Auto を有効にする</string>
     <string name="android_auto_warning_cancel">キャンセル</string>
     <string name="auto_node_favorites">お気に入り</string>
-    <string name="auto_node_all_stations">すべてのステーション</string>
+    <string name="auto_node_all_stations">すべての放送局</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">デフォルトではオフです。オンにすると、Tor / I2P / カスタムプロキシのステーションも Android Auto に表示され、それぞれのプロキシ経由で再生されます。オーディオ自体はプライベートですが、ステーション名とメタデータは Google の Android Auto プロセスから見えます。</string>
-    <string name="aa_allow_proxy_warning_title">Android Auto にプロキシステーションを表示しますか？</string>
-    <string name="aa_allow_proxy_warning_message">これらのステーションのオーディオは、引き続き端末上で設定された Tor / I2P / カスタムプロキシ経由でルーティングされます。再生自体はプロキシ経由のままです。\n\nしかし、Google の Android Auto プロセスはステーション名、現在のトラック、アートワークを参照します。つまり、*聴いている音声自体* は Google に送信されませんが、*特定のステーションを聴いているという事実* は Google から見えます。プライバシーが必須の場合は、Android Auto を使用しないでください。 </string>
+    <string name="settings_aa_allow_proxy_stations_description">最初はオフです。オンにすると、Tor、I2P、プロキシの放送局も Android Auto に表示され、これまでと同じように再生されます。その場合、放送局の名前と曲名が Google に見えます。</string>
+    <string name="aa_allow_proxy_warning_title">Android Auto にプロキシ放送局を表示しますか？</string>
+    <string name="aa_allow_proxy_warning_message">これらの放送局の音声は、これまでどおり Tor、I2P、または端末に設定したプロキシを通ります。\n\nただし、Google の Android Auto アプリには放送局の名前、曲名、画像が見えます。そのため、どの放送局を聴いているかを Google が知ることができます。気になる場合は Android Auto を使わないでください。</string>
     <string name="aa_allow_proxy_warning_enable">表示する</string>
     <string name="aa_allow_proxy_warning_cancel">非表示のままにする</string>
 
@@ -385,14 +385,14 @@
     <string name="aa_notification_channel_name">Android Auto</string>
     <string name="aa_notification_channel_description">Android Auto のセットアップに関する 1 回限りの通知。アプリは継続的な再生にこのチャンネルを使用しません。</string>
     <string name="aa_first_connect_title">Android Auto が接続されました</string>
-    <string name="aa_first_connect_text">クリアネットのステーションが車に表示されています。タップして、Tor、I2P、カスタムプロキシのステーションも表示するかどうかを選択してください。</string>
+    <string name="aa_first_connect_text">クリアネットの放送局が車に表示されています。タップして、Tor、I2P、カスタムプロキシの放送局も表示するかどうかを選択してください。</string>
 
     <string name="button_close">閉じる</string>
     <string name="error_import_image_failed">画像をインポートできませんでした</string>
     <string name="genre_rename_title">ジャンルの名前を変更</string>
     <string name="genres_delete_selected_title">ジャンルを削除しますか？</string>
     <string name="manage_genres">ジャンルを管理</string>
-    <string name="manage_genres_empty">管理できるカスタムジャンルはまだありません。ジャンルはステーションに設定すると追加されます。</string>
+    <string name="manage_genres_empty">管理できるカスタムジャンルはまだありません。ジャンルは放送局に設定すると追加されます。</string>
     <string name="notification_action_next">次へ</string>
     <string name="notification_action_previous">前へ</string>
     <string name="settings_auto_reconnect">自動再接続</string>

@@ -2,7 +2,7 @@
 <!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
 <resources>
     <string name="conn_title">应用的连接方式</string>
-    <string name="conn_own_detail">网络电台直接连接，能看到您的 IP 地址</string>
+    <string name="conn_own_detail">普通网络电台直接连接，能看到您的 IP 地址</string>
     <string name="conn_tor_detail">搜索和徽标也是。如果 Tor 停止，一切都会停止。</string>
     <string name="conn_tor_i2p">Tor，但 I2P 电台使用 I2P</string>
     <string name="conn_tor_i2p_detail">如果 Tor 停止，只有 I2P 电台能播放</string>
@@ -25,7 +25,7 @@
     <string name="conn_socks4">那样手机必须自己查询每个电台的地址，您的网络会看到您在听什么。因此即使选择此项，应用也会使用 SOCKS5。</string>
     <string name="conn_https">这里的 HTTPS 与 HTTP 相同：到代理本身的连接未加密。</string>
     <string name="conn_sign_in">登录</string>
-    <string name="conn_give_up">放弃前等待（秒）</string>
+    <string name="conn_give_up">最长等待时间（秒）</string>
     <string name="conn_timeout_invalid">请输入 1 到 3600 秒</string>
     <string name="conn_test">测试</string>
     <string name="conn_test_detail">通过代理连接 %1$s</string>

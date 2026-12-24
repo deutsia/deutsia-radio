@@ -12,7 +12,7 @@
     <string name="lib_every">すべて</string>
     <string name="lib_web">ウェブ</string>
     <string name="lib_all_genres">全 %1$s ジャンル</string>
-    <string name="lib_fewer_genres">ジャンルを減らす</string>
+    <string name="lib_fewer_genres">ジャンルを折りたたむ</string>
     <string name="lib_manage_detail">名前の変更または削除</string>
     <string name="lib_sort_by">並べ替え</string>
     <string name="lib_your_order">自分の順番</string>
@@ -63,7 +63,7 @@
     <string name="lib_genres_note">削除したジャンルの放送局は「その他」に移ります。</string>
     <string name="lib_rename_said">%1$s の名前を変更</string>
     <string name="lib_delete_said">%1$s を削除</string>
-    <string name="lib_delete_genre">ジャンル「%1$s」を削除しますか?</string>
+    <string name="lib_delete_genre">ジャンル「%1$s」を削除しますか？</string>
     <plurals name="lib_show_count">
         <item quantity="other">%1$s 局を表示</item>
     </plurals>
@@ -71,7 +71,7 @@
         <item quantity="other">%1$s 局</item>
     </plurals>
     <plurals name="lib_delete_ask">
-        <item quantity="other">%1$s 局を削除しますか?</item>
+        <item quantity="other">%1$s 局を削除しますか？</item>
     </plurals>
     <string name="edit_add_title">放送局を追加</string>
     <string name="edit_title">放送局を編集</string>
@@ -99,7 +99,7 @@
     <string name="edit_address_missing">ストリームのアドレスを入力してください</string>
     <string name="edit_address_invalid">http:// または https:// で始めてください</string>
     <string name="edit_gone">この放送局はもうライブラリにありません</string>
-    <string name="edit_discard_title">変更を破棄しますか?</string>
+    <string name="edit_discard_title">変更を破棄しますか？</string>
     <string name="edit_discard">破棄</string>
     <string name="edit_keep">編集を続ける</string>
     <string name="lib_station_and_route">放送局と経路</string>

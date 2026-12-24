@@ -26,7 +26,7 @@
     <string name="route_searches_direct">Suchen verbinden sich direkt</string>
     <string name="route_proxy_detail">Der Proxy sieht deine IP, der Sender nicht</string>
     <string name="route_tor_failed">Tor läuft nicht</string>
-    <string name="route_tor_failed_detail">Tor-Sender versuchen es mit einer anderen Tor-App auf diesem Gerät</string>
+    <string name="route_tor_failed_detail">Tor-Sender versuchen es mit einer anderen Tor-App auf diesem Telefon</string>
     <string name="route_own">Jeder Sender nutzt seinen eigenen Weg</string>
     <string name="route_nothing_playing">Es läuft nichts</string>
     <string name="route_all_tor">Alles über Tor</string>

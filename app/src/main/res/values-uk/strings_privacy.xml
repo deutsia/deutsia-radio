@@ -8,10 +8,10 @@
     <string name="prv_encrypt">Зашифрувати список станцій</string>
     <string name="prv_restarts">Перезапускає застосунок</string>
     <string name="prv_outside_lead">Що залишається зовні.</string>
-    <string name="prv_outside">Налаштування, зображення станцій і записи не шифруються. Номер останньої відтвореної станції у твоїй бібліотеці теж не шифрується.</string>
+    <string name="prv_outside">Налаштування, зображення станцій і записи не шифруються. Номер останньої відтвореної станції у вашій бібліотеці теж не шифрується.</string>
     <string name="prv_contact">До чого може підключатися застосунок</string>
     <string name="prv_directory">Каталог станцій</string>
-    <string name="prv_directory_detail">Radio Browser. Бачить твої пошуки</string>
+    <string name="prv_directory_detail">Radio Browser. Бачить, що ви шукаєте</string>
     <string name="prv_hidden_directory">Каталог Tor та I2P</string>
     <string name="prv_logos">Логотипи станцій</string>
     <string name="prv_logos_detail">Станції Tor та I2P ніколи не завантажують свої напряму</string>
@@ -22,13 +22,13 @@
     <string name="prv_history_failed">Історію поки не вдалося видалити. Застосунок спробує знову, коли відкриється бібліотека.</string>
     <string name="find_played_off">Прослухані станції не запам\'ятовуються</string>
     <string name="find_played_off_detail">Це можна змінити в розділі «Приватність і блокування».</string>
-    <string name="pwd_set_text">Застосунок запитує цей пароль під час відкриття. Блокування не пускає інших у застосунок, але не шифрує твої станції.</string>
-    <string name="pwd_set_warning">Якщо ти забудеш пароль, застосунок залишиться заблокованим разом зі станціями. Спершу експортуй їх, якщо потрібна копія.</string>
+    <string name="pwd_set_text">Застосунок запитує цей пароль під час відкриття. Блокування не пускає інших у застосунок, але не шифрує ваші станції.</string>
+    <string name="pwd_set_warning">Якщо ви забудете пароль, застосунок залишиться заблокованим разом зі станціями. Спершу експортуйте їх, якщо потрібна копія.</string>
     <string name="pwd_set_button">Увімкнути блокування</string>
     <string name="prv_no_reset">Скинути пароль не можна.</string>
-    <string name="enc_text">Твої станції, дані входу їхніх проксі та історія прослуховування зберігаються зашифрованими. Їх відкриває лише твій пароль і лише на цьому телефоні. Застосунок запитує його щоразу, коли ти його відкриваєш або повертаєшся до нього.</string>
-    <string name="enc_same">Введи пароль, який застосунок уже має.</string>
-    <string name="enc_warning">Якщо ти забудеш пароль або телефон втратить ключ, станції буде втрачено. Спершу експортуй їх, якщо потрібна копія.</string>
+    <string name="enc_text">Ваші станції, дані для входу в їхні проксі та історія прослуховування зберігаються зашифрованими. Їх відкриває лише ваш пароль і лише на цьому телефоні. Застосунок запитує його щоразу, коли ви його відкриваєте або повертаєтеся до нього.</string>
+    <string name="enc_same">Введіть пароль, який застосунок уже має.</string>
+    <string name="enc_warning">Якщо ви забудете пароль або телефон втратить ключ, станції буде втрачено. Спершу експортуйте їх, якщо потрібна копія.</string>
     <string name="enc_button">Зашифрувати й перезапустити</string>
     <string name="enc_export">Спершу експортувати</string>
     <string name="dec_title">Вимкнути шифрування</string>
@@ -41,10 +41,10 @@
     <string name="enc_working">Шифрування</string>
     <string name="dec_working">Розшифрування</string>
     <string name="chg_working">Зміна пароля</string>
-    <string name="enc_stay">Не закривай застосунок.</string>
+    <string name="enc_stay">Не закривайте застосунок.</string>
     <string name="enc_copying">Копіювання</string>
     <string name="enc_then">потім перевірка й перезапуск</string>
     <string name="enc_keeps">Старий список видаляється лише після того, як відкрився новий. Якщо не вийде, старий залишиться, і застосунок про це скаже.</string>
-    <string name="enc_only_locked">Пароль установлено, і блокування ввімкнено, але зашифрувати станції не вдалося. Можливо, пам\'ять заповнена. Спробуй ще раз.</string>
+    <string name="enc_only_locked">Пароль установлено, і блокування ввімкнено, але зашифрувати станції не вдалося. Можливо, пам’ять заповнена. Спробуйте ще раз.</string>
     <string name="enc_sentences">%1$s. %2$s</string>
 </resources>

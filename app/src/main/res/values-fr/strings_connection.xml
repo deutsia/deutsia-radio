@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
 <resources>
-    <string name="conn_title">Comment l’appli se connecte</string>
+    <string name="conn_title">Comment l’application se connecte</string>
     <string name="conn_own_detail">Les stations web se connectent directement et voient votre adresse IP</string>
     <string name="conn_tor_detail">Les recherches et les logos aussi. Si Tor s’arrête, tout s’arrête.</string>
     <string name="conn_tor_i2p">Tor, mais les stations I2P utilisent I2P</string>
-    <string name="conn_tor_i2p_detail">Si Tor s’arrête, seules les stations I2P jouent</string>
+    <string name="conn_tor_i2p_detail">Si Tor s\'arrête, seules les stations I2P continuent</string>
     <string name="conn_proxy_except_detail">.onion utilise Tor, .i2p utilise I2P</string>
     <string name="conn_stops">Changer ce réglage arrête la lecture et l’enregistrement en cours.</string>
     <string name="conn_tor_stops_all">En marche. L’arrêter arrête toute lecture</string>
     <string name="conn_tor_stops_except">En marche. L’arrêter arrête tout sauf les stations I2P</string>
     <string name="conn_i2p_answers">Répond à %1$s</string>
-    <string name="conn_i2p_what">Les stations I2P ont besoin sur ce téléphone d’une appli I2P dont le proxy HTTP écoute à %1$s. Cette appli ne peut pas la démarrer.</string>
+    <string name="conn_i2p_what">Les stations I2P ont besoin sur ce téléphone d’une application I2P dont le proxy HTTP écoute à %1$s. Cette application ne peut pas la démarrer.</string>
     <string name="conn_i2p_check">Vérifier à nouveau</string>
     <string name="conn_my_proxy">Mon proxy</string>
     <string name="conn_data">Données utilisées</string>
@@ -22,7 +22,7 @@
     <string name="conn_failed">a échoué à %1$s</string>
     <string name="conn_host">Hôte</string>
     <string name="conn_socks4_lead">Un proxy qui ne connaît que SOCKS4 ne fonctionnera pas.</string>
-    <string name="conn_socks4">Votre téléphone devrait chercher lui-même chaque station et votre réseau verrait ce que vous écoutez. L’appli demande donc SOCKS5, même avec ce choix.</string>
+    <string name="conn_socks4">Votre téléphone devrait chercher lui-même l\'adresse de chaque station et votre réseau verrait ce que vous écoutez. L\'application demande donc SOCKS5, même avec ce choix.</string>
     <string name="conn_https">HTTPS fonctionne ici comme HTTP : la connexion au proxy lui-même n’est pas chiffrée.</string>
     <string name="conn_sign_in">Identification</string>
     <string name="conn_give_up">Abandonner après (secondes)</string>
@@ -36,16 +36,16 @@
     <string name="conn_test_refused">Le proxy a répondu par une erreur : %1$s</string>
     <string name="conn_test_silent">Aucune connexion par ce proxy. Vérifiez l’adresse, le type et l’identification.</string>
     <string name="conn_test_slow">Aucune réponse à temps par ce proxy. Le test a abandonné après %1$s s.</string>
-    <string name="conn_saving">Enregistrer n’active pas le proxy. C’est une règle sous « Comment l’appli se connecte ».</string>
+    <string name="conn_saving">Enregistrer n’active pas le proxy. C’est une règle sous « Comment l’application se connecte ».</string>
     <string name="conn_saving_used">Ce proxy est utilisé. Enregistrer un changement arrête la lecture et l’enregistrement en cours.</string>
-    <string name="conn_clear">Effacer ces réglages</string>
-    <string name="conn_clear_title">Effacer les réglages du proxy ?</string>
-    <string name="conn_clear_detail">L’adresse et l’identification sont supprimées de l’appli.</string>
+    <string name="conn_clear">Effacer ces paramètres</string>
+    <string name="conn_clear_title">Effacer les paramètres du proxy ?</string>
+    <string name="conn_clear_detail">L’adresse et l’identification sont supprimées de l’application.</string>
     <string name="conn_proxy_blocks">La règle « %1$s » est active et bloque tant qu’aucun proxy n’est configuré.</string>
-    <string name="conn_closes_auto">Android Auto est désactivé, car une règle est active sous « Comment l’appli se connecte ». Android Auto lit par sa propre connexion, qui contournerait cette règle. Choisissez-y « %1$s » pour l’utiliser.</string>
+    <string name="conn_closes_auto">Android Auto est désactivé, car une règle est active sous « Comment l’application se connecte ». Android Auto lit par sa propre connexion, qui contournerait cette règle. Choisissez-y « %1$s » pour l’utiliser.</string>
     <plurals name="conn_i2p_lost">
-        <item quantity="one">Votre station .i2p ne peut pas jouer ainsi</item>
-        <item quantity="many">Vos %1$s de stations .i2p ne peuvent pas jouer ainsi</item>
-        <item quantity="other">Vos %1$s stations .i2p ne peuvent pas jouer ainsi</item>
+        <item quantity="one">Votre station .i2p ne peut pas être écoutée ainsi</item>
+        <item quantity="many">Vos %1$s de stations .i2p ne peuvent pas être écoutées ainsi</item>
+        <item quantity="other">Vos %1$s stations .i2p ne peuvent pas être écoutées ainsi</item>
     </plurals>
 </resources>

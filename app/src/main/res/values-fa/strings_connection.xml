@@ -3,7 +3,7 @@
 <resources>
     <string name="conn_title">برنامه چگونه وصل می‌شود</string>
     <string name="conn_own_detail">ایستگاه‌های وب مستقیم وصل می‌شوند و نشانی IP شما را می‌بینند</string>
-    <string name="conn_tor_detail">جستجوها و نشان‌ها هم. اگر Tor متوقف شود، همه چیز متوقف می‌شود.</string>
+    <string name="conn_tor_detail">جست‌وجوها و نشان‌ها هم. اگر Tor متوقف شود، همه چیز متوقف می‌شود.</string>
     <string name="conn_tor_i2p">Tor، ولی ایستگاه‌های I2P از I2P می‌روند</string>
     <string name="conn_tor_i2p_detail">اگر Tor متوقف شود، فقط ایستگاه‌های I2P پخش می‌شوند</string>
     <string name="conn_proxy_except_detail">‎.onion از Tor و ‎.i2p از I2P می‌رود</string>
@@ -22,7 +22,7 @@
     <string name="conn_failed">ساعت %1$s ناموفق بود</string>
     <string name="conn_host">میزبان</string>
     <string name="conn_socks4_lead">پروکسی‌ای که فقط SOCKS4 را می‌شناسد کار نمی‌کند.</string>
-    <string name="conn_socks4">گوشی شما باید هر ایستگاه را خودش جستجو می‌کرد و شبکه‌تان می‌دید به چه گوش می‌دهید. برای همین برنامه با این گزینه هم SOCKS5 می‌خواهد.</string>
+    <string name="conn_socks4">گوشی شما باید هر ایستگاه را خودش جست‌وجو می‌کرد و شبکه‌تان می‌دید به چه گوش می‌دهید. برای همین برنامه با این گزینه هم SOCKS5 می‌خواهد.</string>
     <string name="conn_https">HTTPS اینجا مانند HTTP کار می‌کند: اتصال به خود پروکسی رمزگذاری نمی‌شود.</string>
     <string name="conn_sign_in">ورود</string>
     <string name="conn_give_up">انصراف پس از (ثانیه)</string>

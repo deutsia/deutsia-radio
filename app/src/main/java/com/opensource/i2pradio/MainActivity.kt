@@ -102,6 +102,7 @@ import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
 import com.opensource.i2pradio.ui.schedule.ScheduleSheets
+import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.ui.schedule.dayAt
 import com.opensource.i2pradio.ui.settings.PrivacyModel
 import com.opensource.i2pradio.ui.settings.SettingsModel
@@ -261,9 +262,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                     if (context != null) {
                         val errorType = intent.getStringExtra(RadioService.EXTRA_STREAM_ERROR_TYPE)
                         val error = PlaybackError.of(errorType)
-                        val errorMessage = getString(
-                            error.text, *error.say(intent.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME)).args.toTypedArray()
-                        )
+                        val errorMessage = error.say(intent.getStringExtra(RadioService.EXTRA_UNSUPPORTED_CODEC_NAME))
+                            .let { getString(it.id, *it.args.toTypedArray()) }
                         // Errors are shown whatever the setting for short messages is.
                         // Use debounce to prevent spam (same error won't show again for 30 seconds)
                         if (shouldShowErrorToast(errorType)) {
@@ -548,6 +548,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val isNew = editor.form?.isNew == true
         editor.save(resources, ::stationIsGone) {
             if (!isNew) viewModel.onStationEdited(it)
+            // A filter or its place in the list can hide it.
+            else lifecycleScope.launch { showToast(applicationContext, getString(R.string.station_saved, it.name)) }
             host.libraryChanged()
         }
         if (editor.form == null) editorClosed()
@@ -1228,6 +1230,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_ANDROID_AUTO = "android_auto"
         const val SETTINGS_SECTION_TOR = "tor"
         const val SETTINGS_SECTION_PROXY = "proxy"
+        const val SETTINGS_SECTION_RECORDINGS = "recordings"
         /** On the page about privacy: what the app may contact. */
         const val SETTINGS_SECTION_PRIVACY = "privacy"
         const val SETTINGS_SECTION_RECOVERY = "recovery"

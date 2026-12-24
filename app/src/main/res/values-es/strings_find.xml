@@ -21,7 +21,7 @@
     <string name="find_web_directory">Directorio web</string>
     <string name="find_in_library">En tu biblioteca</string>
     <string name="find_see_all">Ver todas</string>
-    <string name="find_found">%1$s encontradas</string>
+    <string name="find_found">Resultados: %1$s</string>
     <string name="find_searching">Buscando</string>
     <plurals name="find_end">
         <item quantity="one">Es %1$s emisora, no hay más</item>
@@ -48,7 +48,7 @@
     <string name="find_clear">Vaciar</string>
     <string name="find_today">Hoy, %1$s</string>
     <string name="find_yesterday">Ayer</string>
-    <string name="find_none">Ninguna emisora se llama “%1$s”</string>
+    <string name="find_none">Ninguna emisora se llama «%1$s»</string>
     <string name="find_none_both">Los dos directorios respondieron, pero sin resultados. Prueba con parte del nombre, una ciudad o un género.</string>
     <string name="find_none_one">El directorio respondió, pero sin resultados. Prueba con parte del nombre, una ciudad o un género.</string>
     <string name="find_none_choice">Ninguna emisora encaja con esta elección</string>
@@ -61,12 +61,12 @@
     <string name="find_no_internet_detail">Las emisoras volverán a sonar cuando el teléfono tenga conexión. Tu lista está en la biblioteca.</string>
     <string name="find_open_library">Abrir la biblioteca</string>
     <string name="find_no_tor">Sin Tor no hay búsqueda</string>
-    <string name="find_no_tor_detail">Elegiste “%1$s”, así que no se pidió nada a los directorios. La lista se cargará cuando Tor vuelva.</string>
+    <string name="find_no_tor_detail">Elegiste «%1$s», así que no se pidió nada a los directorios. La lista se cargará cuando Tor vuelva.</string>
     <string name="find_no_proxy">Sin tu proxy no hay búsqueda</string>
-    <string name="find_no_proxy_detail">Elegiste “%1$s”, así que no se pidió nada a los directorios. La lista se cargará cuando configures tu proxy.</string>
-    <string name="find_how">Cómo se conecta la app</string>
+    <string name="find_no_proxy_detail">Elegiste «%1$s», así que no se pidió nada a los directorios. La lista se cargará cuando configures tu proxy.</string>
+    <string name="find_how">Cómo se conecta la aplicación</string>
     <string name="find_off">Los dos directorios están desactivados</string>
-    <string name="find_off_detail">La app no pide emisoras a nadie. Lo que guardaste sigue sonando y puedes añadir una emisora por su dirección.</string>
+    <string name="find_off_detail">La aplicación no pide emisoras a nadie. Lo que guardaste sigue sonando y puedes añadir una emisora por su dirección.</string>
     <string name="find_open_privacy">Abrir Privacidad y bloqueo</string>
     <string name="find_ask">¿Reproducir %1$s?</string>
     <string name="find_ask_detail">Nada en esta elección está tan protegido como la emisora que suena ahora. Para esta: %1$s.</string>

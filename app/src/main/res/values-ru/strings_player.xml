@@ -30,8 +30,8 @@
     <string name="player_muted_here">Без звука в приложении</string>
     <string name="player_no_song">Нет сведений о песне</string>
     <string name="player_stopped">Остановлено</string>
-    <string name="player_stopped_after">Вы остановили через %1$s.</string>
-    <string name="player_timer_stopped_after">Таймер сна остановил через %1$s.</string>
+    <string name="player_stopped_after">Вы остановили станцию через %1$s.</string>
+    <string name="player_timer_stopped_after">Таймер сна остановил станцию через %1$s.</string>
     <string name="player_timer_stopped">Таймер сна остановил станцию.</string>
     <string name="player_paused_system">Пауза из-за звонка или другого приложения. Потом продолжится.</string>
     <string name="player_gave_up">Станция не вернулась</string>
@@ -60,7 +60,7 @@
     <string name="player_next_said">Следующая станция, %1$s, %2$s</string>
     <string name="player_previous_said">Предыдущая станция, %1$s, %2$s</string>
     <string name="player_dial_said">%1$s, %2$s, %3$s, станция %4$s из %5$s</string>
-    <string name="player_liked">Нравится</string>
+    <string name="player_liked">В избранном</string>
     <string name="player_like">Добавить в избранное</string>
     <string name="player_more">Ещё</string>
     <string name="player_close">Закрыть плеер</string>
@@ -76,9 +76,8 @@
     <string name="player_mute">Выключить звук</string>
     <string name="player_unmute">Включить звук</string>
     <string name="player_bass">Басы</string>
-    <string name="player_surround">Объём</string>
+    <string name="player_surround">Объёмный звук</string>
     <string name="player_reset">Сбросить</string>
-    <string name="player_equalizer_needs">Включите станцию, чтобы настроить эквалайзер</string>
     <string name="player_equalizer_missing">Эквалайзер не работает на этом телефоне</string>
     <string name="player_band">%1$s герц</string>
     <string name="player_record_station">Записать %1$s</string>

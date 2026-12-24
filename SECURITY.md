@@ -4,8 +4,8 @@
 
 | Version | Supported          |
 | ------- | ------------------ |
-| 1.6.x   | :white_check_mark: |
-| < 1.6   | :x:                |
+| 1.9.x   | :white_check_mark: |
+| < 1.9   | :x:                |
 
 ## Reporting a Vulnerability
 
@@ -23,10 +23,10 @@ You should receive a response within 72 hours. If the issue is confirmed, we wil
 
 This app implements several security measures:
 
-- **DNS Leak Prevention**: 47+ tests ensure no DNS leaks in force proxy modes
+- **DNS Leak Prevention**: Under a Tor or proxy rule names are looked up through the proxy, and tests check it
 - **Database Encryption**: Optional SQLCipher encryption of the library. Its key is closed with the password (Argon2id) and a key of the Android Keystore. The key is random, except in a library that comes from version 1.8.1 or older: there it is still the one made from the password at that time, until the password is changed
 - **Credential Protection**: AES-256-GCM encryption via Android Jetpack Security
-- **Proxy Enforcement**: Fail-safe proxy modes with instant disconnect detection
+- **Proxy Enforcement**: If Tor or the proxy stops, nothing connects without it
 
 ## Scope
 

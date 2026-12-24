@@ -16,7 +16,7 @@
     <string name="library_new_title">¿Empezar una biblioteca nueva?</string>
     <string name="library_new_message">Empiezas sin emisoras. La biblioteca antigua no se borra. Se guarda en una carpeta de la aplicación, pero por ahora la aplicación no puede abrirla.</string>
     <string name="library_new_password">La biblioteca nueva también se cifra. Elige una contraseña para ella.</string>
-    <string name="library_new_done">Se ha empezado una biblioteca nueva. La antigua se ha guardado.</string>
+    <string name="library_new_done">Se ha empezado una biblioteca nueva. La antigua se ha conservado.</string>
     <string name="lock_remove">Quitar el bloqueo</string>
     <string name="lock_remove_title">¿Quitar el bloqueo de la aplicación?</string>
     <string name="lock_remove_message">La aplicación se abrirá entonces sin contraseña. Tus emisoras se quedan. Puedes poner una contraseña nueva en los ajustes.</string>
@@ -25,7 +25,7 @@
     <string name="library_plain_encrypt">Cifrar de nuevo</string>
     <string name="library_plain_keep">Dejar sin cifrar</string>
     <string name="library_gone">El archivo con tus emisoras no estaba. Se ha creado una biblioteca nueva y cifrada.</string>
-    <string name="library_gone_copy">El archivo con tus emisoras no estaba. Se ha creado una biblioteca nueva y cifrada. Hay una copia de un cambio de contraseña interrumpido, pero nadie puede abrirla. Se ha guardado.</string>
+    <string name="library_gone_copy">El archivo con tus emisoras no estaba. Se ha creado una biblioteca nueva y cifrada. Hay una copia de un cambio de contraseña interrumpido, pero nadie puede abrirla. Se ha conservado.</string>
     <string name="library_found_add">Añadirlas</string>
     <string name="library_found_delete">Borrarlas</string>
     <string name="library_found_later">Más tarde</string>
@@ -36,7 +36,7 @@
     </plurals>
     <string name="library_new_lock_removed">Se quita el bloqueo de la aplicación. Puedes volver a ponerlo en los ajustes.</string>
     <string name="encrypt_new_password">Tu contraseña es demasiado corta para una biblioteca cifrada. Elige una nueva de al menos 8 caracteres. También será la contraseña de la aplicación.</string>
-    <string name="library_found_settings">La copia tiene emisoras que ya tienes, pero con un proxy, un inicio de sesión o un me gusta que falta en tu biblioteca. Si las añades, una emisora así puede aparecer dos veces.</string>
+    <string name="library_found_settings">La copia tiene emisoras que ya tienes, pero con un proxy, un inicio de sesión o un corazón de favorita que falta en tu biblioteca. Si las añades, una emisora así puede aparecer dos veces.</string>
     <string name="library_found_failed">No se pudieron añadir las emisoras. La copia se ha conservado y se te volverá a preguntar la próxima vez.</string>
     <string name="library_open_copy_title">Una copia antigua no está cifrada</string>
     <string name="library_open_copy_message">En este teléfono queda una copia antigua de tu biblioteca que no está cifrada. Se guardó al empezar una biblioteca nueva o al interrumpirse un cambio. El cifrado no la protege: quien acceda a los archivos de la aplicación puede leer sus emisoras. Puede contener emisoras que no están en tu biblioteca. Si borras la copia, se pierde para siempre.</string>

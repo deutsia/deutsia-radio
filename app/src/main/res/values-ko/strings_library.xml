@@ -12,7 +12,7 @@
     <string name="lib_every">전체</string>
     <string name="lib_web">웹</string>
     <string name="lib_all_genres">모든 장르 %1$s개</string>
-    <string name="lib_fewer_genres">장르 줄이기</string>
+    <string name="lib_fewer_genres">장르 접기</string>
     <string name="lib_manage_detail">이름 변경 또는 삭제</string>
     <string name="lib_sort_by">정렬 기준</string>
     <string name="lib_your_order">내 순서</string>
@@ -76,7 +76,7 @@
     <string name="edit_add_title">방송국 추가</string>
     <string name="edit_title">방송국 편집</string>
     <string name="edit_cover">커버</string>
-    <string name="edit_cover_drawn">이름으로 그림</string>
+    <string name="edit_cover_drawn">이름으로 그린 그림</string>
     <string name="edit_cover_own">이 휴대전화의 사진</string>
     <string name="edit_cover_url_used">주소에서 불러옴</string>
     <string name="edit_image">이미지</string>

@@ -38,8 +38,8 @@
     <string name="conn_test_slow">इस प्रॉक्सी से समय पर जवाब नहीं आया। जाँच %1$s सेकंड बाद रुक गई।</string>
     <string name="conn_saving">सहेजने से प्रॉक्सी चालू नहीं होता। वह “ऐप कैसे कनेक्ट होता है” में एक नियम है।</string>
     <string name="conn_saving_used">यह प्रॉक्सी इस्तेमाल में है। बदलाव सहेजने पर चल रहा प्लेबैक और रिकॉर्डिंग रुक जाते हैं।</string>
-    <string name="conn_clear">ये सेटिंग मिटाएं</string>
-    <string name="conn_clear_title">प्रॉक्सी सेटिंग मिटाएं?</string>
+    <string name="conn_clear">ये सेटिंग मिटाएँ</string>
+    <string name="conn_clear_title">प्रॉक्सी सेटिंग मिटाएँ?</string>
     <string name="conn_clear_detail">पता और लॉगिन ऐप से हटा दिए जाते हैं।</string>
     <string name="conn_proxy_blocks">नियम “%1$s” चालू है और प्रॉक्सी सेट होने तक कनेक्शन रोकता है।</string>
     <string name="conn_closes_auto">Android Auto बंद है, क्योंकि “ऐप कैसे कनेक्ट होता है” में एक नियम चालू है। Android Auto अपने कनेक्शन से चलाता है, जो उस नियम से बच निकलता। इसे इस्तेमाल करने के लिए वहाँ “%1$s” चुनें।</string>

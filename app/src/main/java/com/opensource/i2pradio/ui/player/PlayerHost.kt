@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.widget.Toast
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -39,6 +41,7 @@ import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.audio.EqualizerManager
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
@@ -430,11 +433,15 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                 val radio = shell.radio?.takeIf { playback.phase.active || playback.phase == Phase.PAUSED }
                 val session = radio?.getAudioSessionId() ?: 0
                 // Asked once for every sound: a phone without an equalizer needs a while to say so.
+                // Without a station it holds on to a silent session of its own, and the next one gets what was chosen.
+                val silent = remember { lazy { EqualizerManager(activity.applicationContext) } }
+                DisposableEffect(Unit) { onDispose { if (silent.isInitialized()) silent.value.release() } }
                 val equalizer = remember(radio, session) {
-                    radio?.takeIf { session > 0 }?.getEqualizerManager()?.takeIf { it.initialize(session) }
+                    if (session > 0) radio?.getEqualizerManager()?.takeIf { it.initialize(session) }
+                    else silent.value.takeIf { it.initialize(activity.getSystemService(AudioManager::class.java).generateAudioSessionId()) }
                 }
                 SoundSheet(
-                    playback.volume, playback.muted, equalizer, lacks = equalizer == null && session > 0,
+                    playback.volume, playback.muted, equalizer,
                     { shell.radio?.setPlayerVolume(it) }, { shell.radio?.setMuted(it) }, close
                 )
             }

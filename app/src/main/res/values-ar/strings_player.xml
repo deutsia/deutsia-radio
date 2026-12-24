@@ -34,7 +34,7 @@
     <string name="player_timer_stopped_after">أوقفها مؤقت النوم بعد %1$s.</string>
     <string name="player_timer_stopped">أوقفها مؤقت النوم.</string>
     <string name="player_paused_system">توقف مؤقت لمكالمة أو تطبيق آخر، ثم تتابع.</string>
-    <string name="player_gave_up">لم تعد المحطة</string>
+    <string name="player_gave_up">لم ترجع المحطة</string>
     <string name="player_no_answer">لم تستجب المحطة</string>
     <string name="player_bad_codec">لا يستطيع هذا الهاتف تشغيل %1$s</string>
     <string name="player_bad_playlist">تعذرت قراءة قائمة تشغيل المحطة</string>
@@ -45,7 +45,7 @@
     <string name="player_find">ابحث عن محطة</string>
     <string name="player_next_station">المحطة التالية</string>
     <string name="player_let_go">ارفع إصبعك للتشغيل</string>
-    <string name="player_let_go_keep">ارفع إصبعك دون تغيير</string>
+    <string name="player_let_go_keep">إذا رفعت إصبعك فلن يتغير شيء</string>
     <string name="player_let_go_ask">ارفع إصبعك ثم المس الوسط</string>
     <string name="player_tap_centre">المس الوسط للتشغيل</string>
     <string name="player_position">%1$s من %2$s</string>
@@ -60,8 +60,8 @@
     <string name="player_next_said">المحطة التالية، %1$s، %2$s</string>
     <string name="player_previous_said">المحطة السابقة، %1$s، %2$s</string>
     <string name="player_dial_said">%1$s، %2$s، %3$s، المحطة %4$s من %5$s</string>
-    <string name="player_liked">أعجبتني</string>
-    <string name="player_like">إعجاب</string>
+    <string name="player_liked">في المفضلة</string>
+    <string name="player_like">إضافة إلى المفضلة</string>
     <string name="player_more">المزيد</string>
     <string name="player_close">إغلاق المشغّل</string>
     <string name="player_copy_song">نسخ الأغنية</string>
@@ -78,7 +78,6 @@
     <string name="player_bass">الجهير</string>
     <string name="player_surround">محيطي</string>
     <string name="player_reset">إعادة ضبط</string>
-    <string name="player_equalizer_needs">شغّل محطة لاستخدام المعادل</string>
     <string name="player_equalizer_missing">المعادل لا يعمل على هذا الهاتف</string>
     <string name="player_band">%1$s هرتز</string>
     <string name="player_record_station">تسجيل %1$s</string>

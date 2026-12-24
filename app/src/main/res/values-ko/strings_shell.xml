@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor가 응답을 멈췄습니다.</string>
     <string name="sheet_tor_no_answer">Tor 포트에서 아직 응답이 없습니다. InviZible Pro를 열고 거기서 Tor를 시작하세요.</string>
     <string name="sheet_missing">InviZible Pro가 없습니다</string>
-    <string name="sheet_what_invizible_is">Tor에는 두 번째 앱인 InviZible Pro가 필요합니다. 자유 소프트웨어이며 이 휴대전화에서 Tor를 실행합니다.</string>
+    <string name="sheet_what_invizible_is">Tor에는 두 번째 앱인 InviZible Pro가 필요합니다. 자유 소프트웨어이며 이 휴대전화에서 Tor를 실행합니다. 버튼을 누르면 이 앱의 연결을 거치지 않고 앱 스토어가 열립니다.</string>
     <string name="sheet_did_not_start">InviZible이 Tor를 시작하지 않았습니다</string>
     <string name="sheet_proxy_missing">프록시가 설정되지 않았습니다</string>
     <string name="sheet_station_invalid">%1$s은(는) 주소나 프록시를 고칠 때까지 재생할 수 없습니다.</string>
@@ -27,8 +27,8 @@
     <string name="sheet_through_proxy">프록시를 통해</string>
     <string name="sheet_hidden">%1$s은(는) 내 IP 주소를 볼 수 없습니다. 하지만 누군가 %2$s을(를) 통해 듣고 있다는 것은 볼 수 있습니다.</string>
     <string name="sheet_proxy_sees">%1$s은(는) 프록시의 주소를 봅니다. 프록시는 내 IP 주소와 연결하는 곳을 봅니다. 앱은 프록시를 확인하지 않습니다.</string>
-    <string name="sheet_direct_sees">%1$s은(는) 여는 모든 웹사이트처럼 내 IP 주소를 볼 수 있습니다.</string>
-    <string name="sheet_own">일반 웹 방송국, 검색, 로고는 직접 연결하며 내 IP 주소를 볼 수 있습니다. Tor와 I2P 방송국은 자체 네트워크를 사용합니다.</string>
+    <string name="sheet_direct_sees">%1$s은(는) 내가 여는 모든 웹사이트와 마찬가지로 내 IP 주소를 볼 수 있습니다.</string>
+    <string name="sheet_own">일반 웹 방송국, 검색, 로고는 직접 연결하며 내 IP 주소를 볼 수 있습니다. Tor와 I2P 방송국은 자체 네트워크를 사용합니다. 이 네트워크는 사용자의 위치를 숨기며 InviZible Pro 같은 무료 보조 앱이 필요합니다.</string>
     <string name="sheet_all_tor">스트림, 검색, 로고는 Tor를 통해 갑니다. Tor가 멈추면 함께 멈춥니다.</string>
     <string name="sheet_all_tor_i2p">I2P 방송국은 I2P를 통해, 나머지는 모두 Tor를 통해 갑니다. Tor가 멈추면 I2P 방송국만 재생됩니다.</string>
     <string name="sheet_all_proxy">스트림, 검색, 로고는 내 프록시를 통해 갑니다. 프록시는 내 IP 주소를 보며 확인되지 않습니다.</string>

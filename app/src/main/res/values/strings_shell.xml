@@ -21,7 +21,7 @@
     <string name="sheet_tor_lost">Tor stopped answering.</string>
     <string name="sheet_tor_no_answer">Nothing answers at the Tor port yet. Open InviZible Pro and start Tor there.</string>
     <string name="sheet_missing">InviZible Pro is missing</string>
-    <string name="sheet_what_invizible_is">Tor needs a second app, InviZible Pro. It is free software and runs Tor on this phone.</string>
+    <string name="sheet_what_invizible_is">Tor needs a second app, InviZible Pro. It is free software and runs Tor on this phone. The button opens your app store, outside this app\'s connection.</string>
     <string name="sheet_did_not_start">InviZible did not start Tor</string>
     <string name="sheet_proxy_missing">Your proxy is not set up</string>
     <string name="sheet_station_invalid">%1$s cannot be played until its address or proxy is corrected.</string>
@@ -34,7 +34,7 @@
     <string name="sheet_hidden">%1$s cannot see your IP address. It can still see that somebody is listening through %2$s.</string>
     <string name="sheet_proxy_sees">%1$s sees the address of the proxy. The proxy sees your IP address and where you connect. The app does not check the proxy.</string>
     <string name="sheet_direct_sees">%1$s can see your IP address, like every website you open.</string>
-    <string name="sheet_own">Ordinary web stations, searches and logos connect directly and can see your IP address. Tor and I2P stations use their own network.</string>
+    <string name="sheet_own">Ordinary web stations, searches and logos connect directly and can see your IP address. Tor and I2P stations use their own network. These networks hide where you are and need a free helper app, such as InviZible Pro.</string>
     <string name="sheet_all_tor">Streams, searches and logos go through Tor. If Tor stops, they stop too.</string>
     <string name="sheet_all_tor_i2p">I2P stations go through I2P, everything else through Tor. If Tor stops, only I2P stations play.</string>
     <string name="sheet_all_proxy">Streams, searches and logos go through your proxy. It sees your IP address and is not checked.</string>

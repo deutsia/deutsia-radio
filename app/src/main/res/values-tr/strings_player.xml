@@ -11,7 +11,7 @@
     <string name="player_tor_cannot">Tor bu adresi açamaz</string>
     <string name="player_rule_waits">“%1$s” seçtiniz, bu yüzden bu istasyon bekliyor.</string>
     <string name="player_needs_i2p">Bu istasyon için I2P gerekli</string>
-    <string name="player_needs_i2p_detail">“%1$s” seçtiniz, ve Tor I2P adreslerini açamaz.</string>
+    <string name="player_needs_i2p_detail">“%1$s” seçtiniz ve Tor I2P adreslerini açamaz.</string>
     <string name="player_i2p_missing">I2P yanıt vermiyor</string>
     <string name="player_i2p_missing_detail">%1$s adresinde hiçbir I2P uygulaması yanıt vermiyor. Başlatıp yeniden deneyin.</string>
     <string name="player_waits_station">İstasyon bekleniyor.</string>
@@ -31,8 +31,8 @@
     <string name="player_no_song">Şarkı bilgisi yok</string>
     <string name="player_stopped">Durduruldu</string>
     <string name="player_stopped_after">%1$s sonra durdurdunuz.</string>
-    <string name="player_timer_stopped_after">Uyku zamanlayıcı %1$s sonra durdurdu.</string>
-    <string name="player_timer_stopped">Uyku zamanlayıcı durdurdu.</string>
+    <string name="player_timer_stopped_after">Uyku zamanlayıcısı %1$s sonra durdurdu.</string>
+    <string name="player_timer_stopped">Uyku zamanlayıcısı durdurdu.</string>
     <string name="player_paused_system">Arama veya başka bir uygulama için duraklatıldı. Sonra sürer.</string>
     <string name="player_gave_up">İstasyon geri gelmedi</string>
     <string name="player_no_answer">İstasyon yanıt vermedi</string>
@@ -78,7 +78,6 @@
     <string name="player_bass">Bas</string>
     <string name="player_surround">Surround</string>
     <string name="player_reset">Sıfırla</string>
-    <string name="player_equalizer_needs">Ekolayzer için bir istasyon başlatın</string>
     <string name="player_equalizer_missing">Ekolayzer bu telefonda çalışmıyor</string>
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">%1$s kaydet</string>

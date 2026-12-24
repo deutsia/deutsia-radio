@@ -27,7 +27,7 @@
     <string name="player_recording_other">Đang ghi %1$s</string>
     <string name="player_live">Trực tiếp</string>
     <string name="player_listening">Đã nghe %1$s</string>
-    <string name="player_muted_here">Đã tắt tiếng trong ứng dụng</string>
+    <string name="player_muted_here">Đã tắt tiếng trong ứng dụng này</string>
     <string name="player_no_song">Không có thông tin bài hát</string>
     <string name="player_stopped">Đã dừng</string>
     <string name="player_stopped_after">Bạn đã dừng sau %1$s.</string>
@@ -38,7 +38,7 @@
     <string name="player_no_answer">Đài không trả lời</string>
     <string name="player_bad_codec">Điện thoại này không phát được %1$s</string>
     <string name="player_bad_playlist">Không đọc được danh sách phát của đài</string>
-    <string name="player_refused">Không có ở đây hoặc qua lối ra này</string>
+    <string name="player_refused">Không có ở đây hoặc qua nút thoát này</string>
     <string name="player_wants_login">Đài này yêu cầu đăng nhập</string>
     <string name="player_pick">Chọn một đài</string>
     <string name="player_pick_detail">Đài bạn nghe gần nhất sẽ chờ ở đây.</string>
@@ -78,8 +78,7 @@
     <string name="player_bass">Âm trầm</string>
     <string name="player_surround">Vòm</string>
     <string name="player_reset">Đặt lại</string>
-    <string name="player_equalizer_needs">Phát một đài để dùng bộ cân bằng âm</string>
-    <string name="player_equalizer_missing">Bộ cân bằng âm không hoạt động trên điện thoại này</string>
+    <string name="player_equalizer_missing">Bộ chỉnh âm không hoạt động trên điện thoại này</string>
     <string name="player_band">%1$s héc</string>
     <string name="player_record_station">Ghi %1$s</string>
     <string name="player_record_now">Bắt đầu ghi ngay</string>

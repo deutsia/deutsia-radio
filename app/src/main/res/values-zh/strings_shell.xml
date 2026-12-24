@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor 停止响应。</string>
     <string name="sheet_tor_no_answer">Tor 端口尚无响应。请打开 InviZible Pro 并在其中启动 Tor。</string>
     <string name="sheet_missing">缺少 InviZible Pro</string>
-    <string name="sheet_what_invizible_is">Tor 需要另一个应用 InviZible Pro。它是自由软件，在这部手机上运行 Tor。</string>
+    <string name="sheet_what_invizible_is">Tor 需要另一个应用 InviZible Pro。它是自由软件，在这部手机上运行 Tor。按钮会打开您的应用商店，不经过本应用的连接。</string>
     <string name="sheet_did_not_start">InviZible 未启动 Tor</string>
     <string name="sheet_proxy_missing">您的代理尚未设置</string>
     <string name="sheet_station_invalid">在更正地址或代理之前，无法播放 %1$s。</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s 看不到您的 IP 地址，但仍能看到有人通过 %2$s 收听。</string>
     <string name="sheet_proxy_sees">%1$s 看到的是代理的地址。代理能看到您的 IP 地址和连接目标。应用不会检查代理。</string>
     <string name="sheet_direct_sees">%1$s 能看到您的 IP 地址，就像您打开的任何网站一样。</string>
-    <string name="sheet_own">普通网络电台、搜索和徽标直接连接，能看到您的 IP 地址。Tor 和 I2P 电台使用各自的网络。</string>
+    <string name="sheet_own">普通网络电台、搜索和徽标直接连接，能看到您的 IP 地址。Tor 和 I2P 电台使用各自的网络。这些网络会隐藏您的位置，并需要一个免费的辅助应用，例如 InviZible Pro。</string>
     <string name="sheet_all_tor">流媒体、搜索和徽标都通过 Tor。如果 Tor 停止，它们也会停止。</string>
     <string name="sheet_all_tor_i2p">I2P 电台通过 I2P，其他一切通过 Tor。如果 Tor 停止，只有 I2P 电台能播放。</string>
     <string name="sheet_all_proxy">流媒体、搜索和徽标都通过您的代理。代理能看到您的 IP 地址，且未经检查。</string>

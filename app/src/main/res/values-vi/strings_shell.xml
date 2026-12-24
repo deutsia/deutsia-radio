@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor đã ngừng trả lời.</string>
     <string name="sheet_tor_no_answer">Chưa có gì trả lời tại cổng Tor. Hãy mở InviZible Pro và khởi động Tor ở đó.</string>
     <string name="sheet_missing">Thiếu InviZible Pro</string>
-    <string name="sheet_what_invizible_is">Tor cần một ứng dụng thứ hai, InviZible Pro. Đây là phần mềm tự do và chạy Tor trên điện thoại này.</string>
+    <string name="sheet_what_invizible_is">Tor cần một ứng dụng thứ hai, InviZible Pro. Đây là phần mềm tự do và chạy Tor trên điện thoại này. Nút này mở cửa hàng ứng dụng, nằm ngoài kết nối của ứng dụng này.</string>
     <string name="sheet_did_not_start">InviZible chưa khởi động Tor</string>
     <string name="sheet_proxy_missing">Proxy của bạn chưa được thiết lập</string>
     <string name="sheet_station_invalid">%1$s không thể phát cho đến khi địa chỉ hoặc proxy được sửa.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s không thể thấy địa chỉ IP của bạn. Đài vẫn có thể thấy rằng có người đang nghe qua %2$s.</string>
     <string name="sheet_proxy_sees">%1$s thấy địa chỉ của proxy. Proxy thấy địa chỉ IP của bạn và nơi bạn kết nối. Ứng dụng không kiểm tra proxy.</string>
     <string name="sheet_direct_sees">%1$s có thể thấy địa chỉ IP của bạn, như mọi trang web bạn mở.</string>
-    <string name="sheet_own">Các đài web thông thường, tìm kiếm và logo kết nối trực tiếp và có thể thấy địa chỉ IP của bạn. Các đài Tor và I2P dùng mạng riêng của chúng.</string>
+    <string name="sheet_own">Các đài web thông thường, tìm kiếm và logo kết nối trực tiếp và có thể thấy địa chỉ IP của bạn. Các đài Tor và I2P dùng mạng riêng của chúng. Các mạng này ẩn nơi bạn đang ở và cần một ứng dụng hỗ trợ miễn phí, như InviZible Pro.</string>
     <string name="sheet_all_tor">Luồng phát, tìm kiếm và logo đi qua Tor. Nếu Tor dừng, chúng cũng dừng.</string>
     <string name="sheet_all_tor_i2p">Các đài I2P đi qua I2P, mọi thứ khác đi qua Tor. Nếu Tor dừng, chỉ các đài I2P phát được.</string>
     <string name="sheet_all_proxy">Luồng phát, tìm kiếm và logo đi qua proxy của bạn. Proxy thấy địa chỉ IP của bạn và không được kiểm tra.</string>

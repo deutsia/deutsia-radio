@@ -117,9 +117,7 @@ class RecordingStorage(private val context: Context) : RecordingStore {
     }
 
     private fun inMusicFolder(name: String, format: String): RecordingFile {
-        @Suppress("DEPRECATION")
-        val music = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
-        val folder = File(music, "deutsia radio")
+        val folder = usualFolder()
         if (!folder.isDirectory && !folder.mkdirs()) throw failure(R.string.recording_error_cannot_create_directory)
         val file: File
         val raw: OutputStream
@@ -149,6 +147,10 @@ class RecordingStorage(private val context: Context) : RecordingStore {
     companion object {
         internal const val MUSIC_FOLDER = "Music/deutsia radio"
         internal const val DOWNLOAD_FOLDER = "Download/deutsia_radio"
+
+        /** Before Android 10. */
+        @Suppress("DEPRECATION")
+        internal fun usualFolder() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "deutsia radio")
 
         /**
          * Before Android 10 the shared Music folder needs a permission that only a

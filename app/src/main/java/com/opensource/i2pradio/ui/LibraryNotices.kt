@@ -43,7 +43,7 @@ internal class LibraryNotices(private val activity: MainActivity) {
             LibraryNotice.GONE -> tell(R.string.library_gone)
             LibraryNotice.GONE_WITH_COPY -> tell(R.string.library_gone_copy)
             LibraryNotice.NEW -> tell(R.string.library_new_done)
-            null -> tellOfCode()
+            null -> tellWhatMoved()
         }
     }
 
@@ -53,6 +53,17 @@ internal class LibraryNotices(private val activity: MainActivity) {
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener { next() }
             .show()
+    }
+
+    /** Once after an update from a version that looked different. New users never see it. */
+    private fun tellWhatMoved() {
+        if (!PreferencesHelper.hasToTellWhatMoved(activity)) return tellOfCode()
+        val text = activity.getString(R.string.moved_text, *listOf(R.string.player_sleep, R.string.player_sound, R.string.lib_show_sort, R.string.lib_your_order).map(activity::getString).toTypedArray())
+        shown = showChoices(activity, R.string.moved_title, text, listOf(Choice(android.R.string.ok) {
+            it.dismiss()
+            PreferencesHelper.toldWhatMoved(activity)
+            tellOfCode()
+        }), isCancelable = false)
     }
 
     /** Somebody else could have made or used the recovery code, so the next login says it, once. */

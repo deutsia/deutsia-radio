@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">Радио играет</string>
     <string name="media_hidden">Разблокируйте, чтобы увидеть станцию</string>
     <string name="set_hide_names">Скрывать названия станций на экране блокировки</string>
-    <string name="set_hide_names_detail">Песни тоже скрыты. Пока телефон заблокирован, их не показывают и дисплеи автомобиля и гарнитуры. Android Auto их показывает. Всегда включено, пока медиатека зашифрована.</string>
+    <string name="set_hide_names_detail">Песни тоже скрыты. Пока телефон заблокирован, их не показывают и дисплеи автомобиля и гарнитуры. Android Auto их показывает. Всегда включено, пока библиотека зашифрована.</string>
     <string name="lock_title">Заблокировано</string>
     <string name="lock_encrypted">Ваш список станций зашифрован.</string>
     <string name="lock_wrong">Пароль неверный. Попробуйте ещё раз.</string>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">သင့် အသံဖမ်းယူမှုများ</string>
+    <string name="rec_none">သင် အသံဖမ်းသမျှ ဤနေရာတွင် ပေါ်မည်။</string>
+    <string name="rec_all">အားလုံး ပြပါ (%1$s)</string>
+    <string name="rec_more">%1$s အတွက် နောက်ထပ်</string>
+    <string name="rec_share">မျှဝေရန်</string>
+    <string name="rec_delete">အသံဖမ်းယူမှုကို ဖျက်ရန်</string>
+    <string name="rec_delete_detail">ဖျက်လိုက်လျှင် ဖိုင်ကို သင့်ဖုန်းမှ ဖယ်ရှားမည်။ ပြန်ပြင်၍ မရပါ။</string>
+    <string name="rec_not_deleted">အသံဖမ်းယူမှုကို ဖျက်၍ မရပါ</string>
+    <string name="rec_no_app">ဤဖုန်းရှိ မည်သည့်အက်ပ်မျှ ဤအသံဖမ်းယူမှုကို ဖွင့်၍ မရပါ</string>
+</resources>

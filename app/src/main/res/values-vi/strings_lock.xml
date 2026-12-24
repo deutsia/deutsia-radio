@@ -2,14 +2,14 @@
 <resources>
     <!-- Why the library stays shut. Nothing in it was lost. -->
     <string name="library_trouble_title">Không mở được các đài của bạn</string>
-    <string name="library_trouble_key_store">Kho khóa của điện thoại không phản hồi. Hãy khởi động lại điện thoại rồi thử lại.</string>
+    <string name="library_trouble_key_store">Kho khóa mã hóa của điện thoại không phản hồi. Hãy khởi động lại điện thoại rồi thử lại.</string>
     <string name="library_trouble_mismatch">Cài đặt mã hóa và tệp chứa các đài của bạn không khớp nhau. Không có gì bị thay đổi hay xóa.</string>
     <string name="library_trouble_damaged">Tệp chứa các đài của bạn bị hỏng. Tệp chưa bị xóa.</string>
     <string name="library_trouble_too_new">Trước đó đã dùng một phiên bản ứng dụng mới hơn. Các đài của bạn vẫn còn. Hãy cài lại phiên bản mới hơn.</string>
     <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
     <string name="proxy_password_unreadable">Hiện không đọc được mật khẩu đã lưu. Mật khẩu vẫn giữ nguyên nếu bạn không nhập mật khẩu mới.</string>
     <string name="library_trouble_lock_lost">Dữ liệu khóa ứng dụng bị thiếu hoặc bị hỏng. Các đài của bạn không bị xóa.</string>
-    <string name="lock_earlier_password">Đây là mật khẩu của ứng dụng, nhưng nó không mở được thư viện của bạn. Hãy nhập mật khẩu bạn dùng trước đó. Nếu mật khẩu đó cũng không mở được thì một phiên bản cũ của ứng dụng đã làm mất khóa, và không ai còn mở được thư viện nữa.</string>
+    <string name="lock_earlier_password">Đây là mật khẩu của ứng dụng, nhưng nó không mở được thư viện của bạn. Hãy nhập mật khẩu bạn dùng trước đó. Nếu mật khẩu đó cũng không mở được thì một phiên bản cũ của ứng dụng đã làm mất khóa mã hóa, và không ai còn mở được thư viện nữa.</string>
     <string name="lock_no_memory">Không đủ bộ nhớ trống. Hãy đóng các ứng dụng khác rồi thử lại.</string>
     <string name="auth_error_password_too_short_encrypted">Khi dùng mã hóa, mật khẩu mới phải có ít nhất 8 ký tự</string>
     <string name="library_new">Bắt đầu thư viện mới</string>
@@ -40,9 +40,9 @@
     <string name="library_open_copy_message">Điện thoại này vẫn còn một bản sao cũ của thư viện chưa được mã hóa. Bản sao được giữ lại khi một thư viện mới được bắt đầu hoặc một thay đổi bị gián đoạn. Mã hóa không bảo vệ bản sao này: ai truy cập được các tệp của ứng dụng đều có thể đọc các đài trong đó. Bản sao có thể chứa những đài không có trong thư viện của bạn. Nếu bạn xóa bản sao, nó sẽ mất vĩnh viễn.</string>
     <string name="library_open_copy_delete">Xóa bản sao</string>
     <string name="library_open_copy_keep">Giữ bản sao</string>
-    <string name="encrypt_schedules_note">Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu của bạn. Vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa của thiết bị này. Kết quả của các bản ghi âm này, kèm tên tệp, cũng được lưu như vậy.</string>
-    <string name="proxy_passwords_replace_title">Bỏ lại các mật khẩu cũ?</string>
-    <string name="proxy_passwords_replace_message">Ứng dụng không đọc được các mật khẩu proxy đã lưu. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Nếu không có tác dụng, chỉ có thể lưu mật khẩu mới khi ứng dụng bắt đầu lại từ đầu. Các mật khẩu cũ vẫn được giữ, nhưng ứng dụng sẽ không dùng nữa. Khi đó bạn phải nhập lại mật khẩu của mọi proxy khác, kể cả của từng đài.</string>
+    <string name="encrypt_schedules_note">Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu của bạn. Vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa mã hóa của thiết bị này. Kết quả của các bản ghi âm này, kèm tên tệp, cũng được lưu như vậy.</string>
+    <string name="proxy_passwords_replace_title">Không dùng các mật khẩu cũ nữa?</string>
+    <string name="proxy_passwords_replace_message">Ứng dụng không đọc được các mật khẩu proxy đã lưu. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Nếu không có tác dụng, ứng dụng phải tạo nơi lưu mật khẩu mới thì mới lưu được mật khẩu mới của bạn. Các mật khẩu cũ vẫn được giữ, nhưng ứng dụng sẽ không dùng nữa. Khi đó bạn phải nhập lại mật khẩu của mọi proxy khác, kể cả của từng đài.</string>
     <string name="proxy_passwords_replace">Lưu mật khẩu mới</string>
     <string name="lock_forget_old_title">Vẫn đặt mật khẩu?</string>
     <string name="lock_forget_old_message">Ứng dụng không đọc được cài đặt của một khóa ứng dụng cũ. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Các đài của bạn không được mã hóa và vẫn giữ nguyên. Nếu bạn tiếp tục, cài đặt cũ không còn hiệu lực và ứng dụng nhận mật khẩu mới của bạn.</string>

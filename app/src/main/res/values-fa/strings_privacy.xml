@@ -18,7 +18,7 @@
     <string name="prv_pictures_off">تا وقتی نشان ایستگاه‌ها خاموش باشد اثری ندارد</string>
     <string name="prv_stays">آنچه روی این گوشی می‌ماند</string>
     <string name="prv_history">به خاطر سپردن ایستگاه‌های پخش‌شده</string>
-    <string name="prv_history_detail">۷۵ ایستگاه آخر از بخش مرور، زمان آخرین پخش هر ایستگاه کتابخانه و فهرست‌هایی که دیده‌اید. با خاموش کردن، همهٔ این‌ها حذف می‌شود. پخش‌کننده آخرین ایستگاه را نگه می‌دارد.</string>
+    <string name="prv_history_detail">75 ایستگاه آخر از بخش مرور، زمان آخرین پخش هر ایستگاه کتابخانه و فهرست‌هایی که دیده‌اید. با خاموش کردن، همهٔ این‌ها حذف می‌شود. پخش‌کننده آخرین ایستگاه را نگه می‌دارد.</string>
     <string name="prv_history_failed">سابقه هنوز حذف نشد. برنامه وقتی کتابخانه باز شود دوباره تلاش می‌کند.</string>
     <string name="find_played_off">ایستگاه‌های پخش‌شده به خاطر سپرده نمی‌شوند</string>
     <string name="find_played_off_detail">می‌توانید این را در حریم خصوصی و قفل تغییر دهید.</string>
@@ -42,7 +42,7 @@
     <string name="dec_working">در حال رمزگشایی</string>
     <string name="chg_working">در حال تغییر رمز عبور</string>
     <string name="enc_stay">برنامه را نبندید.</string>
-    <string name="enc_copying">کپی کردن</string>
+    <string name="enc_copying">در حال کپی</string>
     <string name="enc_then">سپس بررسی، سپس راه‌اندازی دوباره</string>
     <string name="enc_keeps">فهرست قدیمی فقط پس از باز شدن فهرست تازه حذف می‌شود. اگر این کار نشود، فهرست قدیمی می‌ماند و برنامه به شما می‌گوید.</string>
     <string name="enc_only_locked">رمز عبور تعیین شد و قفل برنامه روشن است، اما ایستگاه‌های شما رمزگذاری نشدند. شاید حافظه پر باشد. دوباره امتحان کنید.</string>

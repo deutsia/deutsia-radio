@@ -78,7 +78,6 @@
     <string name="player_bass">ဘေ့စ်</string>
     <string name="player_surround">ဆာရောင်း</string>
     <string name="player_reset">ပြန်သတ်မှတ်ရန်</string>
-    <string name="player_equalizer_needs">အီကွလိုက်ဇာသုံးရန် ဌာနတစ်ခု ဖွင့်ပါ</string>
     <string name="player_equalizer_missing">အီကွလိုက်ဇာသည် ဤဖုန်းတွင် အလုပ်မလုပ်ပါ</string>
     <string name="player_band">%1$s ဟတ်ဇ်</string>
     <string name="player_record_station">%1$s ကို အသံသွင်းရန်</string>

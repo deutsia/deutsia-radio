@@ -24,6 +24,7 @@ internal object ScheduleNotifications {
 
     private const val CHANNEL = "ScheduledRecordingChannel"
     private const val RESULT_CHANNEL = "ScheduledRecordingResultChannel"
+    private const val OPEN_LIST = 1
     private const val RESULT_TAG = "scheduled_recording_result"
 
     /** For the moment in which the service doesn't know yet what to record. */
@@ -82,7 +83,7 @@ internal object ScheduleNotifications {
         createChannels(texts)
         manager(context).notify(
             RESULT_TAG, runningId(scheduleId),
-            builder(texts, RESULT_CHANNEL, title, text)
+            builder(texts, RESULT_CHANNEL, title, text, toList = true)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
                 .build()
@@ -110,9 +111,14 @@ internal object ScheduleNotifications {
         RunReason.STREAM_ENDED -> R.string.schedule_reason_stream_ended
     }
 
-    private fun builder(texts: Context, channel: String, title: String, text: String): NotificationCompat.Builder {
+    private fun builder(texts: Context, channel: String, title: String, text: String, toList: Boolean = false): NotificationCompat.Builder {
         val open = PendingIntent.getActivity(
-            texts, 0, Intent(texts, MainActivity::class.java),
+            // Extras alone do not tell two of them apart.
+            texts, if (toList) OPEN_LIST else 0,
+            Intent(texts, MainActivity::class.java).apply {
+                if (toList) putExtra(MainActivity.EXTRA_SCROLL_TO_TAB, MainActivity.TAB_SETTINGS)
+                    .putExtra(MainActivity.EXTRA_SETTINGS_SECTION, MainActivity.SETTINGS_SECTION_RECORDINGS)
+            },
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val public = NotificationCompat.Builder(texts, channel)

@@ -15,7 +15,7 @@
     <string name="rcv_saved">O código de recuperação já funciona</string>
     <string name="rcv_removed">O código de recuperação foi removido</string>
     <string name="rcv_code_title">Anote este código</string>
-    <string name="rcv_code_text">Ele só é mostrado desta vez. Não tem I, L, O nem U: o que parecer uma delas é um número.</string>
+    <string name="rcv_code_text">Ele só é mostrado desta vez. Não tem as letras I, L, O nem U: o que parecer uma delas é um algarismo.</string>
     <string name="rcv_code_keep">Guarde-o em um lugar seguro, mas não neste telefone.</string>
     <string name="rcv_then">Quando você confirmar, o app continua e depois reinicia. O código funciona a partir daí.</string>
     <string name="rcv_code_done">Já anotei</string>

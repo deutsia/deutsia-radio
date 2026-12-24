@@ -26,10 +26,10 @@
     <string name="pwd_set_warning">إذا نسيت كلمة المرور، يبقى التطبيق مقفلًا ومعه محطاتك. صدّرها أولًا إن أردت نسخة.</string>
     <string name="pwd_set_button">تشغيل القفل</string>
     <string name="prv_no_reset">لا يمكن إعادة التعيين.</string>
-    <string name="enc_text">تُحفظ محطاتك وبيانات دخول وكلائها وما شغّلته مشفّرة. لا يفتحها إلا كلمة مرورك، وعلى هذا الهاتف فقط. يطلبها التطبيق كلما فتحته أو عدت إليه.</string>
+    <string name="enc_text">تُحفظ محطاتك وبيانات الدخول إلى خوادم الوكيل الخاصة بها وما شغّلته مشفّرة. لا يفتحها إلا كلمة مرورك، وعلى هذا الهاتف فقط. يطلبها التطبيق كلما فتحته أو عدت إليه.</string>
     <string name="enc_same">أدخل كلمة المرور الحالية للتطبيق.</string>
     <string name="enc_warning">إذا نسيت كلمة المرور أو فقد الهاتف مفتاحه، تضيع محطاتك. صدّرها أولًا إن أردت نسخة.</string>
-    <string name="enc_button">تشفير وإعادة التشغيل</string>
+    <string name="enc_button">التشفير وإعادة التشغيل</string>
     <string name="enc_export">التصدير أولًا</string>
     <string name="dec_title">إيقاف التشفير</string>
     <string name="dec_text">ستُحفظ محطاتك عندئذ بلا تشفير. ومن يصل إلى ملفات التطبيق يستطيع قراءتها.</string>
@@ -37,12 +37,12 @@
     <string name="dec_opens">سيُفتح التطبيق عندئذ بلا كلمة مرور، لأن قفل التطبيق متوقف.</string>
     <string name="dec_button">فك التشفير وإعادة التشغيل</string>
     <string name="chg_text">تحصل محطاتك على مفتاح جديد أيضًا. ثم يُعاد تشغيل التطبيق.</string>
-    <string name="chg_button">تغيير وإعادة التشغيل</string>
+    <string name="chg_button">التغيير وإعادة التشغيل</string>
     <string name="enc_working">جارٍ التشفير</string>
     <string name="dec_working">جارٍ فك التشفير</string>
     <string name="chg_working">جارٍ تغيير كلمة المرور</string>
     <string name="enc_stay">لا تغلق التطبيق.</string>
-    <string name="enc_copying">نسخ</string>
+    <string name="enc_copying">جارٍ النسخ</string>
     <string name="enc_then">ثم فحص، ثم إعادة تشغيل</string>
     <string name="enc_keeps">لا تُحذف القائمة القديمة إلا بعد فتح الجديدة. وإذا فشل ذلك تبقى لك القديمة ويخبرك التطبيق.</string>
     <string name="enc_only_locked">تم تعيين كلمة المرور وقفل التطبيق قيد التشغيل، لكن تعذّر تشفير محطاتك. ربما امتلأت مساحة التخزين. حاول مرة أخرى.</string>

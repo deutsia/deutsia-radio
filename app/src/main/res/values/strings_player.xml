@@ -94,7 +94,6 @@
     <string name="player_bass">Bass</string>
     <string name="player_surround">Surround</string>
     <string name="player_reset">Reset</string>
-    <string name="player_equalizer_needs">Start a station to use the equalizer</string>
     <string name="player_equalizer_missing">The equalizer does not work on this phone</string>
     <!-- The frequency of one band of the equalizer -->
     <string name="player_band">%1$s hertz</string>

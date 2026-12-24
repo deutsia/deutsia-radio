@@ -5,7 +5,7 @@
     <string name="media_hidden">ဌာနကို ကြည့်ရန် သော့ဖွင့်ပါ</string>
     <string name="set_hide_names">လော့ခ်မျက်နှာပြင်တွင် ဌာနအမည်များ ဖျောက်ထားရန်</string>
     <string name="set_hide_names_detail">သီချင်းများကိုလည်း ဖျောက်ထားသည်။ ဖုန်း သော့ခတ်ထားချိန်တွင် ကားနှင့် နားကြပ်မျက်နှာပြင်များတွင်လည်း မပြပါ။ Android Auto တွင်မူ ပြပါသည်။ စာကြည့်တိုက်ကို ကုဒ်ဝှက်ထားသရွေ့ အမြဲဖွင့်ထားသည်။</string>
-    <string name="lock_title">သော့ခတ်ထားသည်</string>
+    <string name="lock_title">လော့ခ်ချထားသည်</string>
     <string name="lock_encrypted">သင့်ဌာနစာရင်းကို ကုဒ်ဝှက်ထားသည်။</string>
     <string name="lock_wrong">ဤစကားဝှက် မမှန်ပါ။ ထပ်စမ်းကြည့်ပါ။</string>
     <string name="lock_show">ပြရန်</string>

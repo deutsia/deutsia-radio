@@ -42,7 +42,7 @@ val PlaybackError.text
     }
 
 fun PlaybackError.say(codec: String?) =
-    if (this == PlaybackError.UNSUPPORTED_CODEC) Say(text, codec ?: "This") else Say(text)
+    if (this == PlaybackError.UNSUPPORTED_CODEC) codec?.let { Say(text, it) } ?: Say(R.string.error_stream_failed) else Say(text)
 
 /** Null while no station is chosen. */
 fun miniPlayer(playback: PlaybackUiState, route: RouteUiState): MiniPlayer? {

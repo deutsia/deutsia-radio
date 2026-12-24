@@ -14,9 +14,9 @@
     <string name="find_more_filters">Thêm bộ lọc</string>
     <string name="find_filters">Bộ lọc</string>
     <string name="find_popular">Phổ biến</string>
-    <string name="find_voted">Nhiều bình chọn nhất</string>
+    <string name="find_voted">Bình chọn nhiều</string>
     <string name="find_updated">Mới cập nhật</string>
-    <string name="find_surprise">Làm tôi bất ngờ</string>
+    <string name="find_surprise">Phát ngẫu nhiên</string>
     <string name="find_hidden_directory">Danh bạ Tor và I2P</string>
     <string name="find_web_directory">Danh bạ web</string>
     <string name="find_in_library">Trong thư viện của bạn</string>

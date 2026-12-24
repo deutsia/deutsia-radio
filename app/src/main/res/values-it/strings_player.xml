@@ -78,7 +78,6 @@
     <string name="player_bass">Bassi</string>
     <string name="player_surround">Surround</string>
     <string name="player_reset">Ripristina</string>
-    <string name="player_equalizer_needs">Avvia una stazione per usare l’equalizzatore</string>
     <string name="player_equalizer_missing">L’equalizzatore non funziona su questo telefono</string>
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">Registra %1$s</string>

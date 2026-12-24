@@ -60,7 +60,7 @@
     
     <string name="tab_browse">Обзор</string>
     <string name="error_radio_browser_unavailable">Radio Browser сейчас недоступен. Повторите попытку позже.</string>
-    <string name="error_directory_blocked">Запрос не отправлен, так как Tor или пользовательский прокси не подключён.</string>
+    <string name="error_directory_blocked">Запрос не отправлен: Tor или ваш прокси не подключён.</string>
     <string name="station_saved">%s добавлена в библиотеку</string>
     <string name="station_added_to_favorites">%s добавлена в избранное</string>
     <string name="station_removed_from_favorites">%s удалена из избранного</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 мин</string>
     <string name="settings_sleep_timer_max">12 часов</string>
     <string name="settings_sleep_timer_precision_hint">Удерживайте ползунок для увеличения</string>
-    <string name="settings_recording_directory_default">По умолчанию (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">По умолчанию (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">Импорт из CSV, JSON, M3U или PLS</string>
@@ -172,7 +172,7 @@
     
 
     
-    <string name="toast_custom_proxy_saved">Настройки пользовательского прокси сохранены</string>
+    <string name="toast_custom_proxy_saved">Настройки прокси сохранены</string>
     <string name="toast_address_copied">Адрес скопирован в буфер обмена</string>
     <string name="toast_metadata_copied">Информация о песне скопирована в буфер обмена</string>
 
@@ -211,10 +211,10 @@
     
     <string name="auth_enter_password">Введите ваш пароль</string>
     <string name="auth_password_hint">Пароль</string>
-    <string name="auth_unlock_button">Разблокировать</string>
+    <string name="auth_unlock_button">Открыть</string>
     <string name="auth_error_wrong_password">Неверный пароль</string>
     <string name="auth_biometric_title">Разблокировать deutsia radio</string>
-    <string name="auth_biometric_subtitle">Аутентифицируйтесь для продолжения</string>
+    <string name="auth_biometric_subtitle">Подтвердите, что это вы</string>
     <string name="auth_biometric_negative">Использовать пароль</string>
 
     
@@ -256,13 +256,13 @@
     <string name="import_replace_existing">Заменить существующие станции</string>
     <string name="import_replace_hint">Очищает всю вашу библиотеку перед импортом</string>
     <string name="import_replace_confirm_title">Заменить все станции?</string>
-    <string name="import_replace_confirm_message">Это навсегда удалит все %1$d существующих станций (включая избранные и предустановленные) перед импортом. Это действие нельзя отменить.</string>
+    <string name="import_replace_confirm_message">Перед импортом будут навсегда удалены все ваши станции (%1$d), включая избранные и предустановленные. Это действие нельзя отменить.</string>
     <string name="button_replace_and_import">Заменить и импортировать</string>
     <string name="import_error_message">Ошибка импорта: %s</string>
-    <string name="imported_stations_success">Импортировано %d станций</string>
-    <string name="imported_stations_with_skipped">Импортировано %1$d, пропущено %2$d дубликатов</string>
+    <string name="imported_stations_success">Импортировано станций: %d</string>
+    <string name="imported_stations_with_skipped">Импортировано: %1$d, пропущено повторов: %2$d</string>
     <string name="no_stations_to_export">Нет станций для экспорта</string>
-    <string name="exported_stations_success">Экспортировано %1$d станций в %2$s</string>
+    <string name="exported_stations_success">Экспортировано станций: %1$d (%2$s)</string>
     <string name="export_error_message">Ошибка экспорта: %s</string>
 
     
@@ -282,7 +282,7 @@
     <string name="recording_error_proxy_blocked">Запись заблокирована: требуемый прокси (Tor/пользовательский) недоступен</string>
     <string name="recording_error_already_running">Запись уже идёт</string>
     <string name="recording_error_nothing_recorded">Ничего не записано</string>
-    <string name="schedule_encrypted_library_note">Ваша библиотека зашифрована вашим паролем. Запланированные записи должны начинаться без него, поэтому название, адрес и настройки прокси (с данными входа) каждой запланированной станции, а также время записи хранятся ещё и вне библиотеки, зашифрованные ключом этого устройства.</string>
+    <string name="schedule_encrypted_library_note">Ваша библиотека зашифрована вашим паролем. Запланированные записи должны начинаться без него, поэтому название, адрес и настройки прокси (с данными для входа) каждой запланированной станции, а также время записи хранятся ещё и вне библиотеки, зашифрованные ключом этого устройства.</string>
     <string name="schedule_channel_name">Запланированные записи</string>
     <string name="schedule_channel_description">Показывает запланированные записи, пока они идут</string>
     <string name="schedule_results_channel_name">Результаты запланированных записей</string>
@@ -331,13 +331,13 @@
     <string name="error_stream_max_retries">Подключение не удалось после нескольких попыток</string>
     <string name="error_tor_not_connected">Tor не подключён. Включите Tor для воспроизведения этого потока.</string>
     <string name="error_i2p_not_connected">I2P не запущен. Запустите I2P (напр. InviZible Pro) для воспроизведения этого потока.</string>
-    <string name="error_custom_proxy_not_configured">Пользовательский прокси не настроен. Настройте его в Настройках.</string>
+    <string name="error_custom_proxy_not_configured">Ваш прокси не настроен. Настройте его в настройках приложения.</string>
     <string name="error_station_proxy_invalid">У прокси этой станции нет правильного хоста или порта. Измените станцию, чтобы слушать её.</string>
     <string name="error_proxy_host_required">Введите хост прокси</string>
     <string name="error_proxy_port_invalid">Введите порт от 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не поддерживаются</string>
     <string name="error_playlist_unreadable">Не удалось прочитать плейлист, станция может быть недоступна</string>
-    <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходной ноды</string>
+    <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходного узла</string>
     <string name="error_station_gone">Сервер сейчас не находит этот поток</string>
     <string name="error_station_auth_required">Станция требует аутентификации</string>
 
@@ -375,9 +375,9 @@
     <string name="auto_node_all_stations">Все станции</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">По умолчанию отключено. Когда включено, ваши станции Tor / I2P / с пользовательским прокси также отображаются в Android Auto и воспроизводятся через свой прокси. Сам звук остаётся приватным, но название станции и метаданные видны процессу Google Android Auto.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Сначала выключено. Если включить, ваши станции Tor, I2P и с прокси тоже появятся в Android Auto и будут играть так же, как раньше. Google тогда видит название станции и песню.</string>
     <string name="aa_allow_proxy_warning_title">Показывать прокси-станции в Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Звук этих станций по-прежнему будет проходить через настроенный Tor / I2P / пользовательский прокси на вашем телефоне: само воспроизведение остаётся проксированным.\n\nНо процесс Google Android Auto видит название станции, текущий трек и обложку. Так что хотя *то, что вы слышите*, не отправляется в Google, *факт того, что вы слушаете определённую станцию*, будет виден Google. Если конфиденциальность обязательна, не используйте Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Звук этих станций по-прежнему идёт через Tor, I2P или прокси, настроенный на вашем телефоне.\n\nНо приложение Android Auto от Google видит название станции, песню и картинку. Поэтому Google может знать, какую станцию вы слушаете. Если это для вас важно, не используйте Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">Показать</string>
     <string name="aa_allow_proxy_warning_cancel">Оставить скрытыми</string>
 

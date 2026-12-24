@@ -69,8 +69,8 @@
     <string name="notification_connecting">कनेक्ट हो रहा है...</string>
     <string name="notification_channel_name">deutsia radio प्लेबैक</string>
     <string name="notification_channel_description">रेडियो प्लेबैक स्थिति दिखाता है</string>
-    <string name="notification_action_play">चलाएं</string>
-    <string name="notification_action_stop">बंद करें</string>
+    <string name="notification_action_play">चलाएँ</string>
+    <string name="notification_action_stop">रोकें</string>
 
     
     <string name="recording_failed">रिकॉर्डिंग विफल: %s</string>
@@ -86,8 +86,8 @@
     <string name="button_clear">साफ़ करें</string>
 
     
-    <string name="settings_theme_light">हल्का</string>
-    <string name="settings_theme_dark">गहरा</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
     <string name="settings_color_blue">नीला</string>
     <string name="settings_color_peach">आड़ू</string>
     <string name="settings_color_green">हरा</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 मिनट</string>
     <string name="settings_sleep_timer_max">12 घंटे</string>
     <string name="settings_sleep_timer_precision_hint">ज़ूम करने के लिए स्लाइडर को दबाए रखें</string>
-    <string name="settings_recording_directory_default">डिफ़ॉल्ट (संगीत/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">डिफ़ॉल्ट (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">CSV, JSON, M3U या PLS से आयात करें</string>
@@ -198,7 +198,7 @@
     <string name="auth_dialog_title">ऐप पासवर्ड सेट करें</string>
     <string name="auth_dialog_current_password">वर्तमान पासवर्ड</string>
     <string name="auth_dialog_new_password">नया पासवर्ड</string>
-    <string name="auth_dialog_confirm_password">पासवर्ड पुष्टि करें</string>
+    <string name="auth_dialog_confirm_password">नया पासवर्ड फिर से</string>
     <string name="auth_dialog_set">पासवर्ड सेट करें</string>
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
@@ -219,7 +219,7 @@
 
     
     <string name="delete_stations_message">क्या आप वाकई %1$d स्टेशन%2$s को हटाना चाहते हैं?</string>
-    <string name="button_delete">हटाएं</string>
+    <string name="button_delete">हटाएँ</string>
     <string name="deleted_stations_message">%1$d स्टेशन%2$s हटा दिया गया</string>
 
     
@@ -253,11 +253,11 @@
     <string name="button_ok">ठीक है</string>
     <string name="format_unknown">अज्ञात</string>
     <string name="more_warnings">• ...और %d और\n</string>
-    <string name="import_replace_existing">मौजूदा स्टेशन बदलें</string>
-    <string name="import_replace_hint">आयात से पहले आपकी पूरी लाइब्रेरी साफ़ कर देगा</string>
-    <string name="import_replace_confirm_title">सभी स्टेशन बदलें?</string>
-    <string name="import_replace_confirm_message">यह आयात से पहले %1$d मौजूदा स्टेशन(स्टेशनों) को स्थायी रूप से हटा देगा (पसंदीदा और प्रीसेट स्टेशनों सहित)। इसे पूर्ववत नहीं किया जा सकता।</string>
-    <string name="button_replace_and_import">बदलें और आयात करें</string>
+    <string name="import_replace_existing">मौजूदा स्टेशन हटाकर ये रखें</string>
+    <string name="import_replace_hint">आयात से पहले आपकी पूरी लाइब्रेरी हटा दी जाती है</string>
+    <string name="import_replace_confirm_title">सभी मौजूदा स्टेशन हटाएँ?</string>
+    <string name="import_replace_confirm_message">आयात से पहले आपके सभी %1$d मौजूदा स्टेशन (पसंदीदा और प्रीसेट स्टेशनों सहित) हमेशा के लिए हटा दिए जाएँगे। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="button_replace_and_import">हटाएँ और आयात करें</string>
     <string name="import_error_message">आयात त्रुटि: %s</string>
     <string name="imported_stations_success">%d स्टेशन आयात किए गए</string>
     <string name="imported_stations_with_skipped">%1$d आयात किए गए, %2$d डुप्लिकेट छोड़े गए</string>
@@ -267,13 +267,13 @@
 
     
     <string name="recording_error_no_stream">कोई स्ट्रीम नहीं चल रहा है</string>
-    <string name="recording_error_cannot_create_directory">डायरेक्टरी नहीं बनाई जा सकती</string>
+    <string name="recording_error_cannot_create_directory">फ़ोल्डर नहीं बनाया जा सकता</string>
     <string name="recording_storage_permission_denied">रिकॉर्डिंग सहेजने के लिए Android को आपकी अनुमति चाहिए। स्टोरेज का एक्सेस दें या सेटिंग्स में कोई फ़ोल्डर चुनें।</string>
     <string name="recording_error_connection_failed">कनेक्शन विफल</string>
-    <string name="recording_error_cannot_write_directory">चयनित डायरेक्टरी में नहीं लिखा जा सकता</string>
+    <string name="recording_error_cannot_write_directory">चयनित फ़ोल्डर में नहीं लिखा जा सकता</string>
     <string name="recording_error_cannot_create_file">रिकॉर्डिंग फ़ाइल नहीं बनाई जा सकती</string>
     <string name="recording_error_cannot_open_file">लिखने के लिए फ़ाइल नहीं खोली जा सकती</string>
-    <string name="recording_error_directory_access">डायरेक्टरी एक्सेस त्रुटि: %s</string>
+    <string name="recording_error_directory_access">फ़ोल्डर एक्सेस त्रुटि: %s</string>
     <string name="recording_error_connection_timeout">कनेक्शन टाइमआउट</string>
     <string name="recording_error_connection_refused">कनेक्शन अस्वीकृत</string>
     <string name="recording_error_io">I/O त्रुटि: %s</string>
@@ -366,37 +366,37 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto समर्थन</string>
-    <string name="settings_android_auto_description">अपने स्टेशन Google के Android Auto ऐप को उजागर करें ताकि आप उन्हें कार हेड यूनिट से चला सकें। डिफ़ॉल्ट रूप से बंद।</string>
+    <string name="settings_android_auto_description">अपने स्टेशन Google के Android Auto ऐप में दिखाएँ ताकि आप उन्हें कार की स्क्रीन से चला सकें। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="android_auto_warning_title">Android Auto सक्षम करें?</string>
-    <string name="android_auto_warning_message">इसे चालू करने से पहले, यहां क्या बदलता है:\n\n• आपके क्लियरनेट स्टेशन Android Auto में दिखाई देंगे।\n\n• Google की Android Auto प्रक्रिया आपके चलाते समय स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखेगी।\n\n• Tor, I2P और कस्टम-प्रॉक्सी स्टेशन डिफ़ॉल्ट रूप से छिपे रहते हैं। Android Auto सक्षम करने के बाद, आप उन्हें भी दिखाने की अनुमति दे सकते हैं: पहले सेटिंग्स आपको गोपनीयता समझौते के बारे में चेतावनी देगी।\n\n• “ऐप कैसे कनेक्ट होता है” में “%1$s” के अलावा कोई भी नियम Android Auto को बंद कर देता है, जब तक आप इसे फिर से न चुनें।\n\n• आप किसी भी समय सेटिंग्स से Android Auto को फिर से बंद कर सकते हैं।</string>
+    <string name="android_auto_warning_message">इसे चालू करने से पहले, यहाँ क्या बदलता है:\n\n• आपके वेब स्टेशन Android Auto में दिखाई देंगे।\n\n• Google की Android Auto प्रक्रिया आपके चलाते समय स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखेगी।\n\n• Tor, I2P और कस्टम-प्रॉक्सी स्टेशन डिफ़ॉल्ट रूप से छिपे रहते हैं। Android Auto सक्षम करने के बाद, आप उन्हें भी दिखाने की अनुमति दे सकते हैं: पहले सेटिंग्स आपको गोपनीयता पर पड़ने वाले असर की चेतावनी देंगी।\n\n• “ऐप कैसे कनेक्ट होता है” में “%1$s” के अलावा कोई भी नियम Android Auto को बंद कर देता है, जब तक आप इसे फिर से न चुनें।\n\n• आप किसी भी समय सेटिंग्स से Android Auto को फिर से बंद कर सकते हैं।</string>
     <string name="android_auto_warning_enable">Android Auto सक्षम करें</string>
     <string name="android_auto_warning_cancel">रद्द करें</string>
     <string name="auto_node_favorites">पसंदीदा</string>
     <string name="auto_node_all_stations">सभी स्टेशन</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">डिफ़ॉल्ट रूप से बंद। चालू होने पर, आपके Tor / I2P / कस्टम-प्रॉक्सी स्टेशन भी Android Auto में दिखाई देते हैं और अपने प्रॉक्सी के माध्यम से चलते हैं। ऑडियो स्वयं निजी है, लेकिन स्टेशन का नाम और मेटाडेटा Google की Android Auto प्रक्रिया को दिखाई देते हैं।</string>
-    <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएं?</string>
-    <string name="aa_allow_proxy_warning_message">इन स्टेशनों के लिए ऑडियो अभी भी आपके फ़ोन पर कॉन्फ़िगर किए गए Tor / I2P / कस्टम प्रॉक्सी के माध्यम से रूट होगा: प्लेबैक स्वयं प्रॉक्सीकृत रहता है।\n\nलेकिन Google की Android Auto प्रक्रिया स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखती है। तो जबकि *आप जो सुन रहे हैं* वह Google को नहीं भेजा जाता है, *यह तथ्य कि आप एक विशिष्ट स्टेशन सुन रहे हैं* Google को दिखाई देगा। यदि गोपनीयता अनिवार्य है, तो Android Auto का उपयोग न करें। </string>
-    <string name="aa_allow_proxy_warning_enable">दिखाएं</string>
+    <string name="settings_aa_allow_proxy_stations_description">शुरू में बंद। चालू होने पर आपके Tor, I2P और प्रॉक्सी स्टेशन भी Android Auto में दिखते हैं और पहले की तरह ही चलते हैं। तब Google स्टेशन का नाम और गाना देखता है।</string>
+    <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएँ?</string>
+    <string name="aa_allow_proxy_warning_message">इन स्टेशनों की आवाज़ पहले की तरह Tor, I2P या आपके फ़ोन पर सेट प्रॉक्सी से होकर जाती है।\n\nलेकिन Google का Android Auto ऐप स्टेशन का नाम, गाना और तस्वीर देखता है। इसलिए Google जान सकता है कि आप कौन-सा स्टेशन सुन रहे हैं। अगर यह आपके लिए मायने रखता है, तो Android Auto का इस्तेमाल न करें।</string>
+    <string name="aa_allow_proxy_warning_enable">दिखाएँ</string>
     <string name="aa_allow_proxy_warning_cancel">छिपा रखें</string>
 
     <!-- AA: first-connect notification (Moment 2) -->
     <string name="aa_notification_channel_name">Android Auto</string>
-    <string name="aa_notification_channel_description">Android Auto सेटअप के बारे में एक बार की सूचनाएं। ऐप चल रहे प्लेबैक के लिए इस चैनल का उपयोग नहीं करता है।</string>
+    <string name="aa_notification_channel_description">Android Auto सेटअप के बारे में एक बार की सूचनाएँ। ऐप चल रहे प्लेबैक के लिए इस चैनल का उपयोग नहीं करता है।</string>
     <string name="aa_first_connect_title">Android Auto अब कनेक्ट है</string>
-    <string name="aa_first_connect_text">आपके क्लियरनेट स्टेशन कार में दिख रहे हैं। Tor, I2P और कस्टम-प्रॉक्सी स्टेशन भी दिखने चाहिए या नहीं यह चुनने के लिए टैप करें।</string>
+    <string name="aa_first_connect_text">आपके वेब स्टेशन कार में दिख रहे हैं। Tor, I2P और कस्टम-प्रॉक्सी स्टेशन भी दिखने चाहिए या नहीं यह चुनने के लिए टैप करें।</string>
 
     <string name="button_close">बंद करें</string>
     <string name="error_import_image_failed">छवि आयात नहीं की जा सकी</string>
     <string name="genre_rename_title">शैली का नाम बदलें</string>
     <string name="genres_delete_selected_title">शैलियाँ हटाएँ?</string>
     <string name="manage_genres">शैलियाँ प्रबंधित करें</string>
-    <string name="manage_genres_empty">अभी आपके पास प्रबंधित करने के लिए कोई कस्टम शैली नहीं है. शैलियाँ तब जुड़ती हैं जब आप उन्हें किसी स्टेशन पर सेट करते हैं.</string>
+    <string name="manage_genres_empty">अभी आपके पास प्रबंधित करने के लिए कोई कस्टम शैली नहीं है। शैलियाँ तब जुड़ती हैं जब आप उन्हें किसी स्टेशन पर सेट करते हैं।</string>
     <string name="notification_action_next">अगला</string>
     <string name="notification_action_previous">पिछला</string>
-    <string name="settings_auto_reconnect">स्वतः पुनः कनेक्ट</string>
-    <string name="settings_auto_reconnect_description">बाधित स्ट्रीम को पुनः प्रयास करते रहें और कनेक्शन लौटने पर फिर से शुरू करें</string>
+    <string name="settings_auto_reconnect">अपने आप फिर कनेक्ट करें</string>
+    <string name="settings_auto_reconnect_description">स्ट्रीम टूटने पर कोशिश जारी रखें और कनेक्शन लौटने पर फिर चलाएँ</string>
     <string name="settings_sleep_timer_hours_label">घंटे</string>
     <string name="settings_sleep_timer_minutes_label">मिनट</string>
     <string name="settings_sleep_timer_remaining">%1$s शेष</string>

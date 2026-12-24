@@ -70,7 +70,9 @@ class MiniPlayerTest {
 
     @Test
     fun errorsAreSaid() {
-        for (error in PlaybackError.entries) assertEquals(error.text, mini(playback(Phase.FAILED).copy(error = error)).title.id)
+        for (error in PlaybackError.entries - PlaybackError.UNSUPPORTED_CODEC) assertEquals(error.text, mini(playback(Phase.FAILED).copy(error = error)).title.id)
+        // Nobody knows which one it was.
+        assertEquals(Say(R.string.error_stream_failed), mini(playback(Phase.FAILED).copy(error = PlaybackError.UNSUPPORTED_CODEC)).title)
         assertEquals(
             Say(R.string.error_unsupported_codec, "AC-3"),
             mini(playback(Phase.FAILED).copy(error = PlaybackError.UNSUPPORTED_CODEC, badCodec = "AC-3")).title

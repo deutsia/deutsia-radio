@@ -46,7 +46,7 @@
     <string name="lib_clear_filters">Xóa bộ lọc</string>
     <string name="lib_search_directory">Tìm trong các danh bạ</string>
     <string name="lib_empty">Chưa có đài nào</string>
-    <string name="lib_empty_detail">Các đài bạn lưu ở lại trên điện thoại này.</string>
+    <string name="lib_empty_detail">Các đài bạn lưu chỉ nằm trên điện thoại này.</string>
     <string name="lib_find_one">Tìm đài</string>
     <string name="lib_find_detail">Tìm trong các danh bạ</string>
     <string name="lib_add_url">Thêm URL</string>

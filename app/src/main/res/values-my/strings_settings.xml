@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The settings and the scheduled recordings. -->
 <resources>
-    <string name="set_privacy">ကိုယ်ရေးကာကွယ်မှုနှင့် သော့ခတ်ခြင်း</string>
-    <string name="set_lock_on">သော့ ဖွင့်ထား</string>
-    <string name="set_lock_off">သော့ ပိတ်ထား</string>
+    <string name="set_privacy">ကိုယ်ရေးကာကွယ်မှုနှင့် လော့ခ်</string>
+    <string name="set_lock_on">လော့ခ်ချထားသည်</string>
+    <string name="set_lock_off">လော့ခ်ချမထားပါ</string>
     <string name="set_encrypted">စာကြည့်တိုက်ကို ကုဒ်ဝှက်ထားသည်</string>
     <string name="set_not_encrypted">စာကြည့်တိုက်ကို ကုဒ်မဝှက်ထားပါ</string>
     <string name="set_song_pictures">သီချင်းပုံများ</string>
@@ -36,8 +36,8 @@
     <string name="set_retry_every">ကြိုးစားမှုများကြား အချိန်</string>
     <string name="set_seconds">%1$s စက္ကန့်</string>
     <string name="set_seconds_label">စက္ကန့်</string>
-    <string name="set_usual_sleep">ပုံမှန် အိပ်စက်ချိန်တိုင်းကိရိယာ</string>
-    <string name="set_usual_sleep_detail">ချိန်တိုင်းကိရိယာသည် ဤကြာချိန်ဖြင့် စတင်သည်။ အကြိမ်တိုင်း ပြောင်းနိုင်သည်။</string>
+    <string name="set_usual_sleep">ပုံမှန် အိပ်ချိန်တိုင်မာ</string>
+    <string name="set_usual_sleep_detail">တိုင်မာသည် ဤကြာချိန်ဖြင့် စတင်သည်။ အကြိမ်တိုင်း ပြောင်းနိုင်သည်။</string>
     <string name="set_on">ဖွင့်ထားသည်</string>
     <string name="set_messages">မက်ဆေ့ချ်တိုများ</string>
     <string name="set_messages_detail">ကိုယ်ရေးကာကွယ်မှုနှင့် အမှားများဆိုင်ရာ မက်ဆေ့ချ်များကို အမြဲပြသည်။</string>

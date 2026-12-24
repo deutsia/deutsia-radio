@@ -11,7 +11,7 @@
     <string name="rcv_make">Crear un código de recuperación</string>
     <string name="rcv_replace">Crear un código nuevo</string>
     <string name="rcv_remove">Quitar el código</string>
-    <string name="rcv_remove_text">Si alguien más puede conocer el código, cambia también la contraseña. Así tus emisoras reciben una clave nueva.</string>
+    <string name="rcv_remove_text">Si crees que alguien más conoce el código, cambia también la contraseña. Así tus emisoras reciben una clave nueva.</string>
     <string name="rcv_saved">El código de recuperación ya funciona</string>
     <string name="rcv_removed">Se ha quitado el código de recuperación</string>
     <string name="rcv_code_title">Anota este código</string>
@@ -25,7 +25,7 @@
     <string name="rcv_change_none">Después no tendrás código de recuperación.</string>
     <string name="rcv_only_way">Solo el código restablece la contraseña.</string>
     <string name="enc_warning_code">Si pierdes el código y luego olvidas la contraseña o el teléfono pierde su clave, pierdes tus emisoras. Expórtalas antes si quieres una copia.</string>
-    <string name="enc_text_code">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Tu contraseña los abre en este teléfono. El código de recuperación abre tus emisoras y lo que has reproducido en cualquier parte. La aplicación pide la contraseña cada vez que la abres o vuelves a ella.</string>
+    <string name="enc_text_code">Tus emisoras, sus datos de acceso al proxy y lo que has reproducido se guardan cifrados. Tu contraseña los abre en este teléfono. El código de recuperación, en cambio, abre en cualquier parte, también fuera de este teléfono, tus emisoras y lo que has reproducido. La aplicación pide la contraseña cada vez que la abres o vuelves a ella.</string>
     <string name="rcv_forgot">¿Has olvidado la contraseña?</string>
     <string name="rcv_use">Usar el código de recuperación</string>
     <string name="rcv_use_text">Introduce el código y elige una contraseña nueva. Después el código deja de funcionar y la aplicación se reinicia.</string>

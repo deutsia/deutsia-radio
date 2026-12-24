@@ -45,6 +45,6 @@
     <string name="way_needs_i2p">I2P gerekli</string>
     <string name="row_playing">Çalıyor</string>
     <string name="row_connecting">Bağlanıyor</string>
-    <string name="row_unencrypted">Şifresiz</string>
+    <string name="row_unencrypted">Şifrelenmemiş</string>
     <string name="list_separator">", "</string>
 </resources>

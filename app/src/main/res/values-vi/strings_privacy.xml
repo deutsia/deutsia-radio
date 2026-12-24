@@ -28,7 +28,7 @@
     <string name="prv_no_reset">Không thể đặt lại.</string>
     <string name="enc_text">Các đài, thông tin đăng nhập proxy của chúng và những gì bạn đã phát được lưu dưới dạng mã hóa. Chỉ mật khẩu của bạn mở được, và chỉ trên điện thoại này. Ứng dụng hỏi mật khẩu mỗi khi bạn mở hoặc quay lại.</string>
     <string name="enc_same">Nhập mật khẩu hiện có của ứng dụng.</string>
-    <string name="enc_warning">Nếu bạn quên mật khẩu, hoặc điện thoại mất khóa, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
+    <string name="enc_warning">Nếu bạn quên mật khẩu, hoặc điện thoại mất khóa mã hóa, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
     <string name="enc_button">Mã hóa và khởi động lại</string>
     <string name="enc_export">Xuất trước</string>
     <string name="dec_title">Tắt mã hóa</string>
@@ -36,7 +36,7 @@
     <string name="dec_asks">Khóa ứng dụng vẫn bật.</string>
     <string name="dec_opens">Khi đó ứng dụng mở mà không cần mật khẩu, vì khóa ứng dụng đang tắt.</string>
     <string name="dec_button">Giải mã và khởi động lại</string>
-    <string name="chg_text">Các đài của bạn cũng nhận khóa mới. Sau đó ứng dụng khởi động lại.</string>
+    <string name="chg_text">Các đài của bạn cũng nhận khóa mã hóa mới. Sau đó ứng dụng khởi động lại.</string>
     <string name="chg_button">Đổi và khởi động lại</string>
     <string name="enc_working">Đang mã hóa</string>
     <string name="dec_working">Đang giải mã</string>

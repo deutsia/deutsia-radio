@@ -18,9 +18,9 @@
     <string name="set_about_detail">Licencias y donaciones</string>
     <string name="set_about_text">Software libre para escuchar radio en la internet abierta, Tor e I2P. Sin anuncios, sin rastreadores, sin cuenta. Sin relación con el Proyecto Tor ni con el proyecto I2P.</string>
     <string name="set_source">Código fuente</string>
-    <string name="set_source_detail">Se abre en tu navegador, fuera de la conexión de esta app</string>
+    <string name="set_source_detail">Se abre en tu navegador, fuera de la conexión de esta aplicación</string>
     <string name="set_licences">Licencias</string>
-    <string name="set_licences_detail">Esta app y lo que usa</string>
+    <string name="set_licences_detail">Esta aplicación y lo que usa</string>
     <string name="set_donate">Donar</string>
     <string name="set_recordings">Grabaciones</string>
     <string name="set_recordings_detail">Carpeta y programación</string>
@@ -43,7 +43,7 @@
     <string name="set_messages_detail">Los mensajes sobre privacidad y errores se muestran siempre.</string>
     <string name="set_auto_title">Android Auto</string>
     <string name="set_auto_show">Mostrar en Android Auto</string>
-    <string name="set_auto_note">Android Auto necesita la app de Google en este teléfono. Google puede ver entonces lo que suena en el coche.</string>
+    <string name="set_auto_note">Android Auto necesita la aplicación de Google en este teléfono. Google puede ver entonces lo que suena en el coche.</string>
     <string name="set_auto_hidden">Mostrar también las emisoras de Tor, I2P y proxy</string>
     <string name="set_auto_blocked">Desactivado por tu regla de conexión</string>
     <string name="set_system">Teléfono</string>
@@ -57,7 +57,7 @@
     <string name="set_station_color_cream">Solo con Crema</string>
     <string name="set_language_system">Idioma del teléfono</string>
     <string name="set_export_what">En el archivo: %1$s.</string>
-    <string name="set_export_json">Todo, para esta app</string>
+    <string name="set_export_json">Todo, para esta aplicación</string>
     <string name="set_export_csv">Para hojas de cálculo</string>
     <string name="set_export_playlist">Para otros reproductores</string>
     <string name="set_export_warning_lead">El archivo no está cifrado.</string>
@@ -102,10 +102,10 @@
     <string name="sch_not_on_time">No empezará a tiempo.</string>
     <string name="sch_needs_alarms">Las alarmas exactas no están permitidas.</string>
     <string name="sch_needs_storage">No se permite guardar archivos.</string>
-    <string name="sch_needs_background">El teléfono no deja que esta app funcione en segundo plano.</string>
+    <string name="sch_needs_background">El teléfono no deja que esta aplicación funcione en segundo plano.</string>
     <string name="sch_why_alarms">Android debe permitir las alarmas exactas o la grabación no empezará a tiempo.</string>
-    <string name="sch_why_storage">Android debe permitir que esta app guarde archivos o no se podrá grabar nada.</string>
-    <string name="sch_why_background">Android no deja que esta app funcione en segundo plano. Las grabaciones no pueden empezar hasta que lo cambies.</string>
+    <string name="sch_why_storage">Android debe permitir que esta aplicación guarde archivos o no se podrá grabar nada.</string>
+    <string name="sch_why_background">Android no deja que esta aplicación funcione en segundo plano. Las grabaciones no pueden empezar hasta que lo cambies.</string>
     <string name="sch_why_notifications">Con las notificaciones ves cuándo una grabación está en curso, se ha guardado o se ha perdido.</string>
     <string name="sch_allow">Permitir</string>
     <string name="sch_allow_alarms">Permitir alarmas exactas</string>

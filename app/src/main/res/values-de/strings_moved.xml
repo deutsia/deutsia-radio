@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Was jetzt woanders ist</string>
+    <string name="moved_text">Player: Tippe auf die Leiste unten. Zieh sie nach unten, um zu stoppen und sie zu schließen.\n\nSleep-Timer, Lautstärke und Equalizer: im Player unter „%1$s“ und „%2$s“.\n\nTor und Proxy: Tippe auf die Zeile ganz oben. Tor-Sender spielen jetzt nur noch über Tor.\n\nDie eigene Warteschlange heißt jetzt „%4$s“ und ist in der Bibliothek unter „%3$s“.\n\nEntdecken: Tippe auf +, um einen Sender zu speichern. Tippe auf den Haken, um ihn zu liken oder zu löschen.\n\nDie Schalter mit „Deaktivieren“ in den Einstellungen sind umgedreht: An heißt jetzt erlaubt. Deine Auswahl ist geblieben.</string>
+</resources>

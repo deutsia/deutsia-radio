@@ -33,7 +33,7 @@
     <string name="genre_edm">EDM</string>
     <string name="genre_electronic">일렉트로닉</string>
     <string name="genre_folk">포크</string>
-    <string name="genre_funk">펑크</string>
+    <string name="genre_funk">펑크(Funk)</string>
     <string name="genre_gospel">가스펠</string>
     <string name="genre_hip_hop">힙합</string>
     <string name="genre_indie">인디</string>
@@ -45,7 +45,7 @@
     <string name="genre_news">뉴스</string>
     <string name="genre_oldies">올디스</string>
     <string name="genre_pop">팝</string>
-    <string name="genre_punk">펑크</string>
+    <string name="genre_punk">펑크 록</string>
     <string name="genre_r_and_b">R&amp;B</string>
     <string name="genre_reggae">레게</string>
     <string name="genre_rock">록</string>
@@ -122,7 +122,7 @@
 
     
     <string name="settings_playback">재생</string>
-    <string name="settings_sleep_timer">수면 타이머</string>
+    <string name="settings_sleep_timer">취침 타이머</string>
     <string name="settings_sleep_timer_off">끄기</string>
     <string name="settings_sleep_timer_15min">15분</string>
     <string name="settings_sleep_timer_30min">30분</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1분</string>
     <string name="settings_sleep_timer_max">12시간</string>
     <string name="settings_sleep_timer_precision_hint">확대하려면 슬라이더를 길게 누르세요</string>
-    <string name="settings_recording_directory_default">기본값 (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">기본값 (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">CSV, JSON, M3U 또는 PLS에서 가져오기</string>
@@ -187,8 +187,8 @@
 
     
     <string name="default_genre_other">기타</string>
-    <string name="default_auth_basic">기본</string>
-    <string name="default_auth_digest">다이제스트</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
     <string name="settings_app_lock">앱 잠금</string>
@@ -245,35 +245,35 @@
     <string name="button_off">끄기</string>
 
     
-    <string name="dialog_import_stations">스테이션 가져오기</string>
-    <string name="no_stations_found_in_list">%s 목록에서 스테이션을 찾을 수 없습니다</string>
+    <string name="dialog_import_stations">방송국 가져오기</string>
+    <string name="no_stations_found_in_list">%s 목록에서 방송국을 찾을 수 없습니다</string>
     <string name="failed_to_import_stations">%1$s 스테이션 가져오기 실패: %2$s</string>
-    <string name="no_stations_in_file">파일에서 스테이션을 찾을 수 없습니다</string>
+    <string name="no_stations_in_file">파일에서 방송국을 찾을 수 없습니다</string>
     <string name="dialog_import_failed">가져오기 실패</string>
     <string name="button_ok">확인</string>
     <string name="format_unknown">알 수 없음</string>
     <string name="more_warnings">• ...외 %d개\n</string>
-    <string name="import_replace_existing">기존 스테이션 교체</string>
+    <string name="import_replace_existing">기존 방송국 교체</string>
     <string name="import_replace_hint">가져오기 전에 전체 라이브러리를 지웁니다</string>
-    <string name="import_replace_confirm_title">모든 스테이션을 교체하시겠습니까?</string>
-    <string name="import_replace_confirm_message">가져오기 전에 기존의 %1$d개 스테이션(좋아요 및 프리셋 스테이션 포함)이 모두 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
+    <string name="import_replace_confirm_title">모든 방송국을 교체하시겠습니까?</string>
+    <string name="import_replace_confirm_message">가져오기 전에 기존의 %1$d개 방송국(좋아요 및 프리셋 방송국 포함)이 모두 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="button_replace_and_import">교체 후 가져오기</string>
     <string name="import_error_message">가져오기 오류: %s</string>
-    <string name="imported_stations_success">%d개의 스테이션을 가져왔습니다</string>
+    <string name="imported_stations_success">%d개의 방송국을 가져왔습니다</string>
     <string name="imported_stations_with_skipped">%1$d개 가져옴, 중복 %2$d개 건너뜀</string>
-    <string name="no_stations_to_export">내보낼 스테이션이 없습니다</string>
-    <string name="exported_stations_success">%1$d개의 스테이션을 %2$s(으)로 내보냈습니다</string>
+    <string name="no_stations_to_export">내보낼 방송국이 없습니다</string>
+    <string name="exported_stations_success">%1$d개의 방송국을 %2$s(으)로 내보냈습니다</string>
     <string name="export_error_message">내보내기 오류: %s</string>
 
     
     <string name="recording_error_no_stream">재생 중인 스트림이 없습니다</string>
-    <string name="recording_error_cannot_create_directory">디렉토리를 만들 수 없습니다</string>
+    <string name="recording_error_cannot_create_directory">폴더를 만들 수 없습니다</string>
     <string name="recording_storage_permission_denied">녹음을 저장하려면 Android 권한이 필요합니다. 저장공간 접근을 허용하거나 설정에서 폴더를 선택하세요.</string>
     <string name="recording_error_connection_failed">연결 실패</string>
-    <string name="recording_error_cannot_write_directory">선택한 디렉토리에 쓸 수 없습니다</string>
+    <string name="recording_error_cannot_write_directory">선택한 폴더에 쓸 수 없습니다</string>
     <string name="recording_error_cannot_create_file">녹음 파일을 만들 수 없습니다</string>
     <string name="recording_error_cannot_open_file">쓰기 위해 파일을 열 수 없습니다</string>
-    <string name="recording_error_directory_access">디렉토리 접근 오류: %s</string>
+    <string name="recording_error_directory_access">폴더 접근 오류: %s</string>
     <string name="recording_error_connection_timeout">연결 시간 초과</string>
     <string name="recording_error_connection_refused">연결이 거부되었습니다</string>
     <string name="recording_error_io">I/O 오류: %s</string>
@@ -336,10 +336,10 @@
     <string name="error_proxy_host_required">프록시 호스트를 입력하세요</string>
     <string name="error_proxy_port_invalid">1~65535 사이의 포트를 입력하세요</string>
     <string name="error_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
-    <string name="error_playlist_unreadable">재생목록을 읽을 수 없음, 스테이션이 오프라인일 수 있음</string>
+    <string name="error_playlist_unreadable">재생목록을 읽을 수 없음, 방송국이 오프라인일 수 있음</string>
     <string name="error_station_geoblocked">서버가 접근을 거부했습니다. 지역 또는 출구 노드 때문일 수 있습니다</string>
     <string name="error_station_gone">현재 서버에서 이 스트림을 찾을 수 없습니다</string>
-    <string name="error_station_auth_required">스테이션에 인증이 필요함</string>
+    <string name="error_station_auth_required">방송국에 인증이 필요함</string>
 
     
     <string name="cd_volume">볼륨</string>
@@ -367,7 +367,7 @@
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Android Auto 지원</string>
     <string name="settings_android_auto_description">Google의 Android Auto 앱에 방송국을 노출하여 차량 헤드 유닛에서 재생할 수 있도록 합니다. 기본값은 꺼짐입니다.</string>
-    <string name="android_auto_warning_title">Android Auto를 활성화하시겠습니까?</string>
+    <string name="android_auto_warning_title">Android Auto를 켤까요?</string>
     <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• “앱의 연결 방식”에서 “%1$s” 이외의 규칙을 선택하면 이 규칙을 다시 선택할 때까지 Android Auto가 꺼집니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
     <string name="android_auto_warning_enable">Android Auto 활성화</string>
     <string name="android_auto_warning_cancel">취소</string>
@@ -375,9 +375,9 @@
     <string name="auto_node_all_stations">모든 방송국</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">기본적으로 꺼져 있습니다. 켜면 Tor / I2P / 사용자 지정 프록시 방송국도 Android Auto에 표시되며 해당 프록시를 통해 재생됩니다. 오디오 자체는 비공개이지만, 방송국 이름과 메타데이터는 Google의 Android Auto 프로세스에 표시됩니다.</string>
+    <string name="settings_aa_allow_proxy_stations_description">처음에는 꺼져 있습니다. 켜면 Tor, I2P, 프록시 방송국도 Android Auto에 표시되고 이전과 같은 방식으로 재생됩니다. 이때 Google은 방송국 이름과 곡을 볼 수 있습니다.</string>
     <string name="aa_allow_proxy_warning_title">Android Auto에 프록시 방송국을 표시하시겠습니까?</string>
-    <string name="aa_allow_proxy_warning_message">이 방송국의 오디오는 휴대전화에서 구성된 Tor / I2P / 사용자 지정 프록시를 통해 계속 라우팅됩니다: 재생 자체는 프록시된 상태로 유지됩니다.\n\n하지만 Google의 Android Auto 프로세스는 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다. 따라서 *듣고 있는 것* 은 Google에 전송되지 않지만, *특정 방송국을 듣고 있다는 사실* 은 Google에서 볼 수 있습니다. 프라이버시가 꼭 필요하다면 Android Auto를 사용하지 마세요. </string>
+    <string name="aa_allow_proxy_warning_message">이 방송국들의 소리는 계속 Tor, I2P 또는 휴대전화에 설정된 프록시를 통해 전달됩니다.\n\n하지만 Google의 Android Auto 앱은 방송국 이름, 곡, 그림을 볼 수 있습니다. 따라서 어떤 방송국을 듣는지 Google이 알 수 있습니다. 이 점이 중요하다면 Android Auto를 사용하지 마세요.</string>
     <string name="aa_allow_proxy_warning_enable">표시하기</string>
     <string name="aa_allow_proxy_warning_cancel">숨긴 상태로 유지</string>
 
@@ -392,7 +392,7 @@
     <string name="genre_rename_title">장르 이름 변경</string>
     <string name="genres_delete_selected_title">장르를 삭제할까요?</string>
     <string name="manage_genres">장르 관리</string>
-    <string name="manage_genres_empty">아직 관리할 사용자 지정 장르가 없습니다. 장르는 스테이션에 설정하면 추가됩니다.</string>
+    <string name="manage_genres_empty">아직 관리할 사용자 지정 장르가 없습니다. 장르는 방송국에 설정하면 추가됩니다.</string>
     <string name="notification_action_next">다음</string>
     <string name="notification_action_previous">이전</string>
     <string name="settings_auto_reconnect">자동 재연결</string>
@@ -400,5 +400,5 @@
     <string name="settings_sleep_timer_hours_label">시간</string>
     <string name="settings_sleep_timer_minutes_label">분</string>
     <string name="settings_sleep_timer_remaining">%1$s 남음</string>
-    <string name="sleep_timer_cancelled">수면 타이머 취소됨</string>
+    <string name="sleep_timer_cancelled">취침 타이머 취소됨</string>
 </resources>

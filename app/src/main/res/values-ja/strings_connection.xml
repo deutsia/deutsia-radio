@@ -39,7 +39,7 @@
     <string name="conn_saving">保存してもプロキシは有効になりません。有効にするのは「アプリの接続方法」のルールです。</string>
     <string name="conn_saving_used">このプロキシは使用中です。変更を保存すると、再生と録音が止まります。</string>
     <string name="conn_clear">この設定を消去</string>
-    <string name="conn_clear_title">プロキシ設定を消去しますか?</string>
+    <string name="conn_clear_title">プロキシ設定を消去しますか？</string>
     <string name="conn_clear_detail">アドレスとログインがアプリから削除されます。</string>
     <string name="conn_proxy_blocks">ルール「%1$s」が有効で、プロキシを設定するまで接続をブロックします。</string>
     <string name="conn_closes_auto">「アプリの接続方法」でルールが有効なため、Android Auto はオフです。Android Auto は独自の接続で再生するため、そのルールを通りません。使うにはそこで「%1$s」を選んでください。</string>

@@ -60,7 +60,7 @@
     
     <string name="tab_browse">Parcourir</string>
     <string name="error_radio_browser_unavailable">Radio Browser n\'est pas disponible pour le moment. Réessayez plus tard.</string>
-    <string name="error_directory_blocked">Rien n\'a été demandé, car Tor ou le proxy personnalisé n\'est pas connecté.</string>
+    <string name="error_directory_blocked">Rien n\'a été demandé, car Tor ou votre proxy n\'est pas connecté.</string>
     <string name="station_saved">%s ajoutée à la bibliothèque</string>
     <string name="station_added_to_favorites">%s ajoutée aux favoris</string>
     <string name="station_removed_from_favorites">%s retirée des favoris</string>
@@ -122,7 +122,7 @@
 
     
     <string name="settings_playback">Lecture</string>
-    <string name="settings_sleep_timer">Minuteur de veille</string>
+    <string name="settings_sleep_timer">Minuterie</string>
     <string name="settings_sleep_timer_off">Désactivé</string>
     <string name="settings_sleep_timer_15min">15 minutes</string>
     <string name="settings_sleep_timer_30min">30 minutes</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 min</string>
     <string name="settings_sleep_timer_max">12 heures</string>
     <string name="settings_sleep_timer_precision_hint">Maintenir le curseur pour zoomer</string>
-    <string name="settings_recording_directory_default">Par défaut (Musique/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">Par défaut (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">Importer depuis CSV, JSON, M3U ou PLS</string>
@@ -140,7 +140,7 @@
     <string name="settings_export_stations_description">Exporter vos stations vers un fichier</string>
 
     
-    <string name="settings_donate_description">Si cette application vous a aidé, envisagez de faire un don</string>
+    <string name="settings_donate_description">Si cette application vous est utile, vous pouvez faire un don</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copier l\'adresse</string>
 
@@ -172,7 +172,7 @@
     
 
     
-    <string name="toast_custom_proxy_saved">Paramètres du proxy personnalisé enregistrés</string>
+    <string name="toast_custom_proxy_saved">Proxy enregistré</string>
     <string name="toast_address_copied">Adresse copiée dans le presse-papiers</string>
     <string name="toast_metadata_copied">Informations de la chanson copiées dans le presse-papiers</string>
 
@@ -195,18 +195,18 @@
     <string name="settings_change_password">Changer le mot de passe</string>
 
     
-    <string name="auth_dialog_title">Définir le mot de passe de l\'application</string>
+    <string name="auth_dialog_title">Définir un mot de passe</string>
     <string name="auth_dialog_current_password">Mot de passe actuel</string>
     <string name="auth_dialog_new_password">Nouveau mot de passe</string>
-    <string name="auth_dialog_confirm_password">Confirmer le mot de passe</string>
+    <string name="auth_dialog_confirm_password">Nouveau mot de passe, encore une fois</string>
     <string name="auth_dialog_set">Définir le mot de passe</string>
     <string name="auth_error_passwords_dont_match">Les mots de passe ne correspondent pas</string>
     <string name="auth_error_password_too_short">Le mot de passe doit contenir au moins 4 caractères</string>
     <string name="auth_error_password_not_saved">Impossible d\'enregistrer le mot de passe</string>
     <string name="auth_error_current_password_wrong">Le mot de passe actuel est incorrect</string>
-    <string name="auth_password_set">Mot de passe défini avec succès</string>
+    <string name="auth_password_set">Mot de passe défini</string>
     <string name="auth_please_wait">Un instant…</string>
-    <string name="auth_password_changed">Mot de passe modifié avec succès</string>
+    <string name="auth_password_changed">Mot de passe modifié</string>
 
     
     <string name="auth_enter_password">Entrez votre mot de passe</string>
@@ -256,13 +256,13 @@
     <string name="import_replace_existing">Remplacer les stations existantes</string>
     <string name="import_replace_hint">Efface toute votre bibliothèque avant l\'importation</string>
     <string name="import_replace_confirm_title">Remplacer toutes les stations ?</string>
-    <string name="import_replace_confirm_message">Cela supprimera définitivement les %1$d station(s) existante(s) (y compris les stations favorites et prédéfinies) avant l\'importation. Cette action est irréversible.</string>
+    <string name="import_replace_confirm_message">Avant l\'importation, toute votre bibliothèque sera supprimée définitivement (stations : %1$d), y compris vos favoris et les stations fournies avec l\'application. Cette action est irréversible.</string>
     <string name="button_replace_and_import">Remplacer et importer</string>
     <string name="import_error_message">Erreur d\'importation : %s</string>
-    <string name="imported_stations_success">%d station(s) importée(s)</string>
-    <string name="imported_stations_with_skipped">%1$d importée(s), %2$d doublon(s) ignoré(s)</string>
+    <string name="imported_stations_success">Stations importées : %d</string>
+    <string name="imported_stations_with_skipped">Importées : %1$d. Doublons ignorés : %2$d</string>
     <string name="no_stations_to_export">Aucune station à exporter</string>
-    <string name="exported_stations_success">%1$d station(s) exportée(s) vers %2$s</string>
+    <string name="exported_stations_success">Stations exportées : %1$d, vers %2$s</string>
     <string name="export_error_message">Erreur d\'exportation : %s</string>
 
     
@@ -279,7 +279,7 @@
     <string name="recording_error_io">Erreur E/S : %s</string>
     <string name="recording_error_generic">Erreur : %s</string>
     <string name="recording_error_hls_playlist">Impossible de récupérer la liste de lecture HLS</string>
-    <string name="recording_error_proxy_blocked">Enregistrement bloqué : le proxy requis (Tor/personnalisé) n\'est pas disponible</string>
+    <string name="recording_error_proxy_blocked">Enregistrement bloqué : Tor ou le proxy requis n\'est pas disponible</string>
     <string name="recording_error_already_running">Un enregistrement est déjà en cours</string>
     <string name="recording_error_nothing_recorded">Rien n\'a été enregistré</string>
     <string name="schedule_encrypted_library_note">Votre bibliothèque est chiffrée avec votre mot de passe. Les enregistrements programmés doivent démarrer sans lui. Le nom, l\'adresse et les paramètres de proxy (avec les identifiants) de chaque station programmée ainsi que les horaires d\'enregistrement sont donc aussi stockés hors de la bibliothèque, chiffrés avec une clé de cet appareil.</string>
@@ -317,8 +317,8 @@
     <string name="auth_digest_caps">Digest</string>
 
     
-    <string name="dialog_reset_session_bandwidth">Réinitialiser la bande passante de session</string>
-    <string name="reset_bandwidth_message">Réinitialiser le compteur de bande passante de session à zéro ?</string>
+    <string name="dialog_reset_session_bandwidth">Remettre la session à zéro</string>
+    <string name="reset_bandwidth_message">Compter de nouveau à partir de zéro les données de cette session ?</string>
 
     
 
@@ -331,7 +331,7 @@
     <string name="error_stream_max_retries">Connexion échouée après plusieurs tentatives</string>
     <string name="error_tor_not_connected">Tor n\'est pas connecté. Activez Tor pour lire ce flux.</string>
     <string name="error_i2p_not_connected">I2P n\'est pas en cours d\'exécution. Démarrez I2P (ex. InviZible Pro) pour lire ce flux.</string>
-    <string name="error_custom_proxy_not_configured">Proxy personnalisé non configuré. Configurez-le dans les Paramètres.</string>
+    <string name="error_custom_proxy_not_configured">Votre proxy n\'est pas configuré. Configurez-le dans les paramètres.</string>
     <string name="error_station_proxy_invalid">Le proxy de cette station n\'a pas d\'hôte ou de port valide. Modifiez la station pour l\'écouter.</string>
     <string name="error_proxy_host_required">Saisissez l\'hôte du proxy</string>
     <string name="error_proxy_port_invalid">Saisissez un port de 1 à 65535</string>
@@ -366,18 +366,18 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Prise en charge d\'Android Auto</string>
-    <string name="settings_android_auto_description">Exposez vos stations à l\'application Android Auto de Google pour pouvoir les lire depuis une unité de tête de voiture. Désactivé par défaut.</string>
+    <string name="settings_android_auto_description">Affiche vos stations dans l\'application Android Auto de Google, pour les écouter en voiture. Désactivé au départ.</string>
     <string name="android_auto_warning_title">Activer Android Auto ?</string>
-    <string name="android_auto_warning_message">Avant d\'activer cette option, voici ce qui change :\n\n• Vos stations clearnet apparaîtront dans Android Auto.\n\n• Le processus Android Auto de Google verra le nom de la station, la piste en cours et la pochette pendant la lecture.\n\n• Les stations Tor, I2P et à proxy personnalisé restent masquées par défaut. Après avoir activé Android Auto, vous pouvez choisir de les laisser apparaître aussi : les Paramètres vous avertiront du compromis de confidentialité avant de le faire.\n\n• Toute règle sous « Comment l’appli se connecte » autre que « %1$s » désactive Android Auto jusqu’à ce que vous choisissiez de nouveau celle-ci.\n\n• Vous pouvez désactiver Android Auto à tout moment depuis les Paramètres.</string>
+    <string name="android_auto_warning_message">Voici ce qui change si vous activez Android Auto :\n\n• Vos stations web apparaîtront dans Android Auto.\n\n• L\'application Android Auto de Google verra le nom de la station, le titre et l\'image pendant la lecture.\n\n• Les stations qui passent par Tor, I2P ou un proxy restent d\'abord masquées. Vous pourrez ensuite les afficher aussi. Les paramètres vous expliqueront avant ce que Google verra.\n\n• Toute règle sous « Comment l\'application se connecte » autre que « %1$s » désactive Android Auto, jusqu\'à ce que vous choisissiez de nouveau celle-ci.\n\n• Vous pouvez désactiver Android Auto à tout moment dans les paramètres.</string>
     <string name="android_auto_warning_enable">Activer Android Auto</string>
     <string name="android_auto_warning_cancel">Annuler</string>
     <string name="auto_node_favorites">Favoris</string>
     <string name="auto_node_all_stations">Toutes les stations</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Désactivé par défaut. Lorsqu\'il est activé, vos stations Tor / I2P / proxy personnalisé apparaissent également dans Android Auto et sont lues via leur proxy. L\'audio lui-même est privé, mais le nom de la station et les métadonnées sont visibles par le processus Android Auto de Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Désactivé au départ. Si vous l\'activez, vos stations Tor, I2P et proxy apparaissent aussi dans Android Auto et passent par ce même chemin. Google voit alors le nom de la station et le titre.</string>
     <string name="aa_allow_proxy_warning_title">Afficher les stations proxy dans Android Auto ?</string>
-    <string name="aa_allow_proxy_warning_message">L\'audio de ces stations sera toujours acheminé via leur proxy Tor / I2P / personnalisé configuré sur votre téléphone : la lecture elle-même reste proxyfiée.\n\nMais le processus Android Auto de Google voit le nom de la station, la piste en cours et la pochette. Donc, bien que *ce que vous écoutez* ne soit pas envoyé à Google, *le fait que vous écoutiez une station spécifique* sera visible par Google. Si la confidentialité est indispensable, n\'utilisez pas Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Le son de ces stations passe toujours par Tor, I2P ou le proxy réglé sur votre téléphone.\n\nMais l\'application Android Auto de Google voit le nom de la station, le titre et l\'image. Google peut donc savoir quelle station vous écoutez. Si c\'est important pour vous, n\'utilisez pas Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">Les afficher</string>
     <string name="aa_allow_proxy_warning_cancel">Les garder masquées</string>
 
@@ -385,14 +385,14 @@
     <string name="aa_notification_channel_name">Android Auto</string>
     <string name="aa_notification_channel_description">Notifications uniques concernant la configuration d\'Android Auto. L\'application n\'utilise pas ce canal pour la lecture en cours.</string>
     <string name="aa_first_connect_title">Android Auto est maintenant connecté</string>
-    <string name="aa_first_connect_text">Vos stations clearnet s\'affichent dans la voiture. Appuyez pour choisir si les stations Tor, I2P et à proxy personnalisé doivent également apparaître.</string>
+    <string name="aa_first_connect_text">Vos stations web s\'affichent dans la voiture. Touchez ici pour choisir si les stations Tor, I2P et proxy doivent aussi apparaître.</string>
 
     <string name="button_close">Fermer</string>
     <string name="error_import_image_failed">Impossible d\'importer l\'image</string>
     <string name="genre_rename_title">Renommer le genre</string>
     <string name="genres_delete_selected_title">Supprimer les genres ?</string>
     <string name="manage_genres">Gérer les genres</string>
-    <string name="manage_genres_empty">Vous n\'avez pas encore de genres personnalisés à gérer. Les genres sont ajoutés lorsque vous les attribuez à une station.</string>
+    <string name="manage_genres_empty">Vous n\'avez pas encore de genre à vous. Un genre s\'ajoute quand vous l\'indiquez pour une station.</string>
     <string name="notification_action_next">Suivant</string>
     <string name="notification_action_previous">Précédent</string>
     <string name="settings_auto_reconnect">Reconnexion automatique</string>
@@ -400,5 +400,5 @@
     <string name="settings_sleep_timer_hours_label">Heures</string>
     <string name="settings_sleep_timer_minutes_label">Minutes</string>
     <string name="settings_sleep_timer_remaining">%1$s restant</string>
-    <string name="sleep_timer_cancelled">Minuteur de veille annulé</string>
+    <string name="sleep_timer_cancelled">Minuterie annulée</string>
 </resources>

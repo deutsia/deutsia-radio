@@ -54,14 +54,14 @@
     <string name="set_color">رنگ</string>
     <string name="set_station_color">رنگ ایستگاه</string>
     <string name="set_station_color_detail">رادیو رنگ ایستگاه در حال پخش را می‌گیرد.</string>
-    <string name="set_station_color_cream">فقط با کرم</string>
+    <string name="set_station_color_cream">فقط با رنگ کِرِم</string>
     <string name="set_language_system">زبان گوشی</string>
     <string name="set_export_what">%1$s در فایل خواهد بود.</string>
     <string name="set_export_json">همه چیز، برای این برنامه</string>
     <string name="set_export_csv">برای صفحه‌گسترده‌ها</string>
     <string name="set_export_playlist">برای پخش‌کننده‌های دیگر</string>
     <string name="set_export_warning_lead">فایل رمزگذاری نشده است.</string>
-    <string name="set_export_warning">هر کس آن را داشته باشد می‌تواند ایستگاه‌های شما را بخواند. نام‌های کاربری و گذرواژه‌های پروکسی و زمان‌بندی‌ها در آن نیستند.</string>
+    <string name="set_export_warning">هر کس آن را داشته باشد می‌تواند ایستگاه‌های شما را بخواند. نام‌های کاربری و رمزهای عبور پروکسی و زمان‌بندی‌ها در آن نیستند.</string>
     <string name="set_export_choose">انتخاب محل ذخیره</string>
     <string name="sch_tile">زمان‌بندی</string>
     <string name="sch_new">زمان‌بندی ضبط</string>
@@ -70,7 +70,7 @@
     <string name="sch_week">7 روز آینده</string>
     <string name="sch_station">ایستگاه</string>
     <string name="sch_choose_station">انتخاب ایستگاه</string>
-    <string name="sch_more_stations">ایستگاه‌های بیشتری هست. نام را جستجو کنید.</string>
+    <string name="sch_more_stations">ایستگاه‌های بیشتری هست. نام را جست‌وجو کنید.</string>
     <string name="sch_once">یک بار</string>
     <string name="sch_weekly">هر هفته</string>
     <string name="sch_day">روز</string>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The lock, the notification and the lock screen of the phone. -->
 <resources>
-    <string name="media_hidden_playing">La radio joue</string>
+    <string name="media_hidden_playing">Radio en cours de lecture</string>
     <string name="media_hidden">Déverrouillez pour voir la station</string>
     <string name="set_hide_names">Masquer les noms des stations sur l\'écran de verrouillage</string>
     <string name="set_hide_names_detail">Les titres sont masqués aussi. Tant que le téléphone est verrouillé, les écrans de voiture et de casque ne les affichent pas non plus. Android Auto les affiche toujours. Toujours actif tant que la bibliothèque est chiffrée.</string>

@@ -4,10 +4,10 @@
     <string name="set_privacy">隐私与锁定</string>
     <string name="set_lock_on">锁定已开启</string>
     <string name="set_lock_off">锁定已关闭</string>
-    <string name="set_encrypted">电台库已加密</string>
-    <string name="set_not_encrypted">电台库未加密</string>
+    <string name="set_encrypted">资料库已加密</string>
+    <string name="set_not_encrypted">资料库未加密</string>
     <string name="set_song_pictures">歌曲图片</string>
-    <string name="set_song_pictures_detail">有些电台会随每首歌曲发送一个图片地址。运营该地址的人可以看到有人在收听以及收听的时间。图片走电台自己的线路：Tor 电台通过 Tor 加载，你的 IP 地址保持隐藏；直接播放的电台则直接加载。</string>
+    <string name="set_song_pictures_detail">有些电台会随每首歌曲发送一个图片地址。运营该地址的人可以看到有人在收听以及收听的时间。图片走电台自己的线路：Tor 电台通过 Tor 加载，您的 IP 地址保持隐藏；直接播放的电台则直接加载。</string>
     <string name="set_retries">重试 %1$s 分钟</string>
     <string name="set_no_retries">不重试</string>
     <string name="set_equalizer_on">均衡器已开启</string>
@@ -96,7 +96,7 @@
     <string name="sch_same_time">开始和结束时间相同。</string>
     <string name="sch_no_days">请至少选择一天。</string>
     <string name="sch_over">这个时间已经过去。</string>
-    <string name="sch_station_gone">该电台已不在您的电台库中。</string>
+    <string name="sch_station_gone">该电台已不在您的资料库中。</string>
     <string name="sch_wont_start">不会开始</string>
     <string name="sch_wont_start_sentence">不会开始。</string>
     <string name="sch_not_on_time">不会准时开始。</string>
@@ -118,7 +118,7 @@
     <string name="sch_delete_title">删除此预定？</string>
     <string name="sch_delete_detail">正在进行的录音会结束。已保存的文件会保留。</string>
     <plurals name="set_web_stations">
-        <item quantity="other">%1$s 个网络电台</item>
+        <item quantity="other">%1$s 个普通网络电台</item>
     </plurals>
     <plurals name="set_onion_stations">
         <item quantity="other">%1$s 个 .onion 电台</item>

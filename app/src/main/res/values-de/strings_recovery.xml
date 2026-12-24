@@ -17,7 +17,7 @@
     <string name="rcv_code_title">Schreib diesen Code auf</string>
     <string name="rcv_code_text">Er wird nur dieses eine Mal gezeigt. I, L, O und U kommen nicht vor: Was so aussieht, ist eine Ziffer.</string>
     <string name="rcv_code_keep">Bewahre ihn an einem sicheren Ort auf, aber nicht auf diesem Telefon.</string>
-    <string name="rcv_then">Wenn du bestätigst, macht die App weiter und startet dann neu. Ab dann gilt der Code.</string>
+    <string name="rcv_then">Wenn du bestätigst, arbeitet die App weiter und startet dann neu. Ab dann gilt der Code.</string>
     <string name="rcv_code_done">Ich habe ihn aufgeschrieben</string>
     <string name="rcv_lost">Der Code, den du gerade gesehen hast, wurde nicht gespeichert und funktioniert nicht. Erstelle einen anderen, wenn du einen willst.</string>
     <string name="rcv_switch_detail">Freiwillig. Öffnet deine Sender, wenn du das Passwort vergisst</string>
@@ -25,7 +25,7 @@
     <string name="rcv_change_none">Danach hast du keinen Wiederherstellungscode.</string>
     <string name="rcv_only_way">Nur der Code setzt ein Passwort zurück.</string>
     <string name="enc_warning_code">Wenn du den Code verlierst und dann das Passwort vergisst oder das Telefon seinen Schlüssel verliert, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Kopie willst.</string>
-    <string name="enc_text_code">Deine Sender, ihre Proxy-Anmeldungen und was du gespielt hast werden verschlüsselt gespeichert. Dein Passwort öffnet sie auf diesem Telefon. Der Wiederherstellungscode öffnet deine Sender und was du gespielt hast überall. Die App fragt nach dem Passwort, wann immer du sie öffnest oder zu ihr zurückkommst.</string>
+    <string name="enc_text_code">Deine Sender, ihre Proxy-Anmeldungen und was du gehört hast werden verschlüsselt gespeichert. Dein Passwort öffnet sie auf diesem Telefon. Mit dem Wiederherstellungscode lassen sich deine Sender und was du gehört hast überall öffnen, auch außerhalb dieses Telefons. Die App fragt nach dem Passwort, wann immer du sie öffnest oder zu ihr zurückkommst.</string>
     <string name="rcv_forgot">Passwort vergessen?</string>
     <string name="rcv_use">Wiederherstellungscode verwenden</string>
     <string name="rcv_use_text">Gib den Code ein und wähle ein neues Passwort. Danach funktioniert der Code nicht mehr, und die App startet neu.</string>

@@ -206,10 +206,10 @@ internal fun Wheel(
     }
 }
 
-/** [equalizer] is null while there is no sound that it could change, or on a phone that [lacks] one. */
+/** [equalizer] is null on a phone that has none. */
 @Composable
 fun SoundSheet(
-    volume: Float, muted: Boolean, equalizer: EqualizerManager?, lacks: Boolean,
+    volume: Float, muted: Boolean, equalizer: EqualizerManager?,
     onVolume: (Float) -> Unit, onMuted: (Boolean) -> Unit, onDismiss: () -> Unit
 ) = RadioSheet(radioString(R.string.player_sound), onDismiss) {
     val c = RadioTheme.colors
@@ -224,7 +224,7 @@ fun SoundSheet(
     Box(Modifier.fillMaxWidth().height(1.5.dp).background(c.line))
     if (equalizer == null) {
         RadioText(radioString(R.string.equalizer), Modifier.padding(top = 14.dp, bottom = 8.dp), RadioType.section)
-        Note(radioString(if (lacks) R.string.player_equalizer_missing else R.string.player_equalizer_needs))
+        Note(radioString(R.string.player_equalizer_missing))
     } else key(equalizer) { Equalizer(equalizer) }
 }
 

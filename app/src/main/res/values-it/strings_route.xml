@@ -2,11 +2,11 @@
 <resources>
     <string name="route_tor_starting">Connessione a Tor</string>
     <string name="route_tor_starting_detail">Non viene inviato nulla finché non è pronto</string>
-    <string name="route_tor_required">Tor necessario, flussi bloccati</string>
-    <string name="route_tor_required_others">Tor necessario, altri flussi bloccati</string>
+    <string name="route_tor_required">Tor necessario, stream bloccati</string>
+    <string name="route_tor_required_others">Tor necessario, altri stream bloccati</string>
     <string name="route_invizible_missing">InviZible Pro non è installato</string>
-    <string name="route_proxy_required">Proxy necessario, flussi bloccati</string>
-    <string name="route_proxy_required_others">Proxy necessario, altri flussi bloccati</string>
+    <string name="route_proxy_required">Proxy necessario, stream bloccati</string>
+    <string name="route_proxy_required_others">Proxy necessario, altri stream bloccati</string>
     <string name="route_nothing_sent">Non è stato inviato nulla</string>
     <string name="route_station_invalid">L\'indirizzo o il proxy di questa stazione non è valido</string>
     <string name="route_connecting_tor">Connessione tramite Tor</string>

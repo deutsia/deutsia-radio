@@ -2,12 +2,12 @@
 <!-- The settings and the scheduled recordings. -->
 <resources>
     <string name="set_privacy">Gizlilik ve kilit</string>
-    <string name="set_lock_on">Kilit açık</string>
-    <string name="set_lock_off">Kilit kapalı</string>
+    <string name="set_lock_on">Kilit etkin</string>
+    <string name="set_lock_off">Kilit devre dışı</string>
     <string name="set_encrypted">Kitaplık şifreli</string>
     <string name="set_not_encrypted">Kitaplık şifreli değil</string>
     <string name="set_song_pictures">Şarkı resimleri</string>
-    <string name="set_song_pictures_detail">Bazı istasyonlar her şarkıyla birlikte bir resmin adresini gönderir. O adresi işleten kişi birinin dinlediğini ve ne zaman dinlediğini görebilir. Resim istasyonun yolunu izler: Tor istasyonunda Tor üzerinden gelir, böylece IP adresin gizli kalır, ama doğrudan çalan bir istasyonda doğrudan gelir.</string>
+    <string name="set_song_pictures_detail">Bazı istasyonlar her şarkıyla birlikte bir resmin adresini gönderir. O adresi işleten kişi birinin dinlediğini ve ne zaman dinlediğini görebilir. Resim istasyonun yolunu izler: Tor istasyonunda Tor üzerinden gelir, böylece IP adresiniz gizli kalır, ama doğrudan çalan bir istasyonda doğrudan gelir.</string>
     <string name="set_retries">%1$s dk dener</string>
     <string name="set_no_retries">Yeniden denemez</string>
     <string name="set_equalizer_on">Ekolayzer açık</string>
@@ -27,7 +27,7 @@
     <string name="set_nothing_scheduled">Plan yok</string>
     <string name="set_recording_now">Şimdi kaydediyor</string>
     <string name="set_while_playing">Siz dinlerken</string>
-    <string name="set_follows_system">Telefon gibi</string>
+    <string name="set_follows_system">Telefonla aynı</string>
     <string name="set_appearance">Görünüm ve dil</string>
     <string name="set_appearance_short">Görünüm</string>
     <string name="set_wallpaper">Duvar kâğıdı</string>
@@ -58,10 +58,10 @@
     <string name="set_language_system">Telefonun dili</string>
     <string name="set_export_what">Dosyada %1$s olacak.</string>
     <string name="set_export_json">Her şey, bu uygulama için</string>
-    <string name="set_export_csv">Tablolar için</string>
+    <string name="set_export_csv">Elektronik tablolar için</string>
     <string name="set_export_playlist">Diğer oynatıcılar için</string>
     <string name="set_export_warning_lead">Dosya şifreli değil.</string>
-    <string name="set_export_warning">Dosyaya sahip olan herkes istasyonlarınızı okuyabilir. Proxy kullanıcı adları, parolaları ve zamanlamalar dosyada yoktur.</string>
+    <string name="set_export_warning">Dosyaya sahip olan herkes istasyonlarınızı okuyabilir. Proxy kullanıcı adları, şifreleri ve zamanlamalar dosyada yoktur.</string>
     <string name="set_export_choose">Kayıt yerini seç</string>
     <string name="sch_tile">Zamanla</string>
     <string name="sch_new">Kayıt zamanla</string>

@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">توقف Tor عن الرد.</string>
     <string name="sheet_tor_no_answer">لا شيء يرد على منفذ Tor بعد. افتح InviZible Pro وشغّل Tor من هناك.</string>
     <string name="sheet_missing">InviZible Pro غير موجود</string>
-    <string name="sheet_what_invizible_is">يحتاج Tor إلى تطبيق ثانٍ هو InviZible Pro. إنه برنامج حر ويشغّل Tor على هذا الهاتف.</string>
+    <string name="sheet_what_invizible_is">يحتاج Tor إلى تطبيق ثانٍ هو InviZible Pro. إنه برنامج حر ويشغّل Tor على هذا الهاتف. يفتح الزر متجر التطبيقات خارج اتصال هذا التطبيق.</string>
     <string name="sheet_did_not_start">لم يشغّل InviZible شبكة Tor</string>
     <string name="sheet_proxy_missing">لم يتم إعداد الوكيل</string>
     <string name="sheet_station_invalid">لا يمكن تشغيل %1$s حتى يُصحَّح عنوانها أو وكيلها.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">لا يمكن لمحطة %1$s رؤية عنوان IP الخاص بك، لكن يمكنها أن ترى أن شخصًا ما يستمع عبر %2$s.</string>
     <string name="sheet_proxy_sees">ترى %1$s عنوان الوكيل. ويرى الوكيل عنوان IP الخاص بك والجهة التي تتصل بها. لا يفحص التطبيق الوكيل.</string>
     <string name="sheet_direct_sees">يمكن لمحطة %1$s رؤية عنوان IP الخاص بك، مثل أي موقع تفتحه.</string>
-    <string name="sheet_own">تتصل محطات الويب العادية وعمليات البحث والشعارات مباشرة ويمكنها رؤية عنوان IP الخاص بك. تستخدم محطات Tor وI2P شبكتها الخاصة.</string>
+    <string name="sheet_own">تتصل محطات الويب العادية وعمليات البحث والشعارات مباشرة ويمكنها رؤية عنوان IP الخاص بك. تستخدم محطات Tor وI2P شبكتها الخاصة. تخفي هاتان الشبكتان مكانك وتحتاجان إلى تطبيق مساعد مجاني مثل InviZible Pro.</string>
     <string name="sheet_all_tor">تمر عمليات البث والبحث والشعارات عبر Tor. إذا توقف Tor فستتوقف أيضًا.</string>
     <string name="sheet_all_tor_i2p">تمر محطات I2P عبر I2P، وكل ما عداها عبر Tor. إذا توقف Tor فستعمل محطات I2P فقط.</string>
     <string name="sheet_all_proxy">تمر عمليات البث والبحث والشعارات عبر الوكيل. يرى الوكيل عنوان IP الخاص بك ولا يتم فحصه.</string>
@@ -58,7 +58,7 @@
     <string name="mini_open">فتح المشغّل</string>
     <string name="mini_close">إيقاف المشغّل وإغلاقه</string>
     <string name="mini_minutes">%1$s د</string>
-    <string name="mini_timer_said">يتوقف الراديو خلال %1$s دقيقة</string>
+    <string name="mini_timer_said">يتوقف الراديو بعد %1$s دقيقة</string>
     <string name="mini_recording_said">جارٍ التسجيل، %1$s</string>
     <string name="timer_ends">يتوقف الراديو في %1$s</string>
     <string name="timer_cancel">إلغاء المؤقت</string>

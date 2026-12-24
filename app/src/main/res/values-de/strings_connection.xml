@@ -11,7 +11,7 @@
     <string name="conn_tor_stops_all">Läuft. Stoppen beendet jede Wiedergabe</string>
     <string name="conn_tor_stops_except">Läuft. Stoppen beendet alles außer I2P-Sendern</string>
     <string name="conn_i2p_answers">Antwortet unter %1$s</string>
-    <string name="conn_i2p_what">I2P-Sender brauchen eine I2P-App auf diesem Gerät, deren HTTP-Proxy unter %1$s erreichbar ist. Diese App kann sie nicht starten.</string>
+    <string name="conn_i2p_what">I2P-Sender brauchen eine I2P-App auf diesem Telefon, deren HTTP-Proxy unter %1$s erreichbar ist. Diese App kann sie nicht starten.</string>
     <string name="conn_i2p_check">Erneut prüfen</string>
     <string name="conn_my_proxy">Mein Proxy</string>
     <string name="conn_data">Datenverbrauch</string>
@@ -22,7 +22,7 @@
     <string name="conn_failed">fehlgeschlagen um %1$s</string>
     <string name="conn_host">Host</string>
     <string name="conn_socks4_lead">Ein Proxy, der nur SOCKS4 kann, funktioniert nicht.</string>
-    <string name="conn_socks4">Dein Gerät müsste jeden Sender selbst nachschlagen, und dein Netz würde sehen, was du hörst. Die App verlangt deshalb auch bei dieser Wahl SOCKS5.</string>
+    <string name="conn_socks4">Dein Telefon müsste die Adresse jedes Senders selbst nachschlagen, und dein Netz würde sehen, was du hörst. Die App verlangt deshalb auch bei dieser Wahl SOCKS5.</string>
     <string name="conn_https">HTTPS funktioniert hier wie HTTP: Die Verbindung zum Proxy selbst ist nicht verschlüsselt.</string>
     <string name="conn_sign_in">Anmeldung</string>
     <string name="conn_give_up">Aufgeben nach (Sekunden)</string>

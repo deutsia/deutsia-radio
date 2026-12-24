@@ -30,7 +30,7 @@
     <string name="lib_and_more">%1$s e altri %2$s</string>
     <string name="lib_filter_said">Togli il filtro %1$s</string>
     <string name="lib_unlike">Togli dai preferiti</string>
-    <string name="lib_selected">%1$s selezionate</string>
+    <string name="lib_selected">Selezione: %1$s</string>
     <string name="lib_select">Seleziona</string>
     <string name="lib_select_all">Seleziona tutto</string>
     <string name="lib_delete_count">Elimina %1$s</string>

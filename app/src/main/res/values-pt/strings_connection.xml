@@ -40,7 +40,7 @@
     <string name="conn_saving_used">Este proxy está em uso. Salvar uma mudança para a reprodução e a gravação em andamento.</string>
     <string name="conn_clear">Limpar estas configurações</string>
     <string name="conn_clear_title">Limpar as configurações do proxy?</string>
-    <string name="conn_clear_detail">O endereço e o login são apagados do app.</string>
+    <string name="conn_clear_detail">O endereço e o login são excluídos do app.</string>
     <string name="conn_proxy_blocks">A regra “%1$s” está ativa e bloqueia até um proxy ser configurado.</string>
     <string name="conn_closes_auto">O Android Auto está desativado porque há uma regra ativa em “Como o app se conecta”. O Android Auto toca por uma conexão própria, que contornaria essa regra. Escolha lá “%1$s” para usá-lo.</string>
     <plurals name="conn_i2p_lost">

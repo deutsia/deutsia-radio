@@ -51,7 +51,7 @@
     <string name="find_clear">مسح</string>
     <string name="find_today">اليوم، %1$s</string>
     <string name="find_yesterday">أمس</string>
-    <string name="find_none">لا توجد محطة باسم “%1$s”</string>
+    <string name="find_none">لا توجد محطة باسم «%1$s»</string>
     <string name="find_none_both">أجاب الدليلان دون نتائج. جرّب جزءاً من الاسم أو مدينة أو نوعاً.</string>
     <string name="find_none_one">أجاب الدليل دون نتائج. جرّب جزءاً من الاسم أو مدينة أو نوعاً.</string>
     <string name="find_none_choice">لا توجد محطة تناسب هذا الاختيار</string>
@@ -64,9 +64,9 @@
     <string name="find_no_internet_detail">يمكن للمحطات أن تعمل مجدداً عندما يتصل الهاتف. قائمتك في المكتبة.</string>
     <string name="find_open_library">فتح المكتبة</string>
     <string name="find_no_tor">لا بحث دون Tor</string>
-    <string name="find_no_tor_detail">اخترت “%1$s”، لذلك لم يُطلب شيء من الأدلة. تُحمّل القائمة عند عودة Tor.</string>
+    <string name="find_no_tor_detail">اخترت «%1$s»، لذلك لم يُطلب شيء من الأدلة. تُحمّل القائمة عند عودة Tor.</string>
     <string name="find_no_proxy">لا بحث دون الوكيل</string>
-    <string name="find_no_proxy_detail">اخترت “%1$s”، لذلك لم يُطلب شيء من الأدلة. تُحمّل القائمة عند إعداد الوكيل.</string>
+    <string name="find_no_proxy_detail">اخترت «%1$s»، لذلك لم يُطلب شيء من الأدلة. تُحمّل القائمة عند إعداد الوكيل.</string>
     <string name="find_how">كيف يتصل التطبيق</string>
     <string name="find_off">الدليلان متوقفان</string>
     <string name="find_off_detail">لا يطلب التطبيق محطات من أحد. ما حفظته ما زال يعمل، ويمكنك إضافة محطة بعنوانها.</string>

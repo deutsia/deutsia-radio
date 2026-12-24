@@ -11,7 +11,7 @@
     <string name="rcv_make">Crea un codice di recupero</string>
     <string name="rcv_replace">Crea un nuovo codice</string>
     <string name="rcv_remove">Rimuovi il codice</string>
-    <string name="rcv_remove_text">Se qualcun altro può conoscere il codice, cambia anche la password. Così le tue stazioni ricevono una nuova chiave.</string>
+    <string name="rcv_remove_text">Se pensi che qualcun altro conosca il codice, cambia anche la password. Così le tue stazioni ricevono una nuova chiave.</string>
     <string name="rcv_saved">Il codice di recupero ora funziona</string>
     <string name="rcv_removed">Il codice di recupero è stato rimosso</string>
     <string name="rcv_code_title">Annota questo codice</string>
@@ -25,7 +25,7 @@
     <string name="rcv_change_none">Dopo non avrai più un codice di recupero.</string>
     <string name="rcv_only_way">Solo il codice reimposta una password.</string>
     <string name="enc_warning_code">Se perdi il codice e poi dimentichi la password, o il telefono perde la sua chiave, le tue stazioni sono perse. Esportale prima se vuoi una copia.</string>
-    <string name="enc_text_code">Le tue stazioni, i loro accessi proxy e ciò che hai ascoltato vengono salvati cifrati. La tua password li apre su questo telefono. Il codice di recupero apre le tue stazioni e ciò che hai ascoltato ovunque. L\'app chiede la password ogni volta che la apri o ci torni.</string>
+    <string name="enc_text_code">Le tue stazioni, i loro accessi proxy e ciò che hai ascoltato vengono salvati cifrati. La tua password li apre su questo telefono. Il codice di recupero invece apre ovunque, anche fuori da questo telefono, le tue stazioni e ciò che hai ascoltato. L\'app chiede la password ogni volta che la apri o ci torni.</string>
     <string name="rcv_forgot">Password dimenticata?</string>
     <string name="rcv_use">Usa il codice di recupero</string>
     <string name="rcv_use_text">Inserisci il codice e scegli una nuova password. Poi il codice smette di funzionare e l\'app si riavvia.</string>

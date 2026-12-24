@@ -5,7 +5,7 @@
     <string name="tab_settings">Cài đặt</string>
 
     
-    <string name="equalizer">Bộ cân bằng</string>
+    <string name="equalizer">Bộ chỉnh âm</string>
     <string name="equalizer_no_audio">Vui lòng phát một trạm trước</string>
     <string name="equalizer_not_found">Không tìm thấy ứng dụng cân bằng. Hãy cài đặt ứng dụng cân bằng như Wavelet.</string>
     <string name="equalizer_init_failed">Không thể khởi tạo bộ cân bằng</string>
@@ -73,7 +73,7 @@
     <string name="notification_action_stop">Dừng</string>
 
     
-    <string name="recording_failed">Ghi thất bại: %s</string>
+    <string name="recording_failed">Ghi âm thất bại: %s</string>
 
     
     <string name="button_save">Lưu</string>
@@ -132,12 +132,12 @@
     <string name="settings_sleep_timer_min">1 phút</string>
     <string name="settings_sleep_timer_max">12 giờ</string>
     <string name="settings_sleep_timer_precision_hint">Giữ thanh trượt để phóng to</string>
-    <string name="settings_recording_directory_default">Mặc định (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">Mặc định (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">Nhập từ CSV, JSON, M3U hoặc PLS</string>
-    <string name="settings_export_stations">Xuất trạm</string>
-    <string name="settings_export_stations_description">Xuất các trạm của bạn ra tệp</string>
+    <string name="settings_export_stations">Xuất đài</string>
+    <string name="settings_export_stations_description">Xuất các đài của bạn ra tệp</string>
 
     
     <string name="settings_donate_description">Nếu ứng dụng này hữu ích cho bạn, hãy xem xét quyên góp</string>
@@ -173,8 +173,8 @@
 
     
     <string name="toast_custom_proxy_saved">Đã lưu cài đặt proxy tùy chỉnh</string>
-    <string name="toast_address_copied">Đã sao chép địa chỉ vào clipboard</string>
-    <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào clipboard</string>
+    <string name="toast_address_copied">Đã sao chép địa chỉ vào bộ nhớ tạm</string>
+    <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào bộ nhớ tạm</string>
 
     
 
@@ -187,8 +187,8 @@
 
     
     <string name="default_genre_other">Khác</string>
-    <string name="default_auth_basic">Cơ bản</string>
-    <string name="default_auth_digest">Tóm tắt</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
     <string name="settings_app_lock">Khóa ứng dụng</string>
@@ -282,7 +282,7 @@
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
     <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
     <string name="recording_error_nothing_recorded">Không ghi được gì</string>
-    <string name="schedule_encrypted_library_note">Thư viện của bạn được mã hóa bằng mật khẩu của bạn. Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu, vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa của thiết bị này.</string>
+    <string name="schedule_encrypted_library_note">Thư viện của bạn được mã hóa bằng mật khẩu của bạn. Các bản ghi âm đã lên lịch phải bắt đầu mà không cần mật khẩu, vì vậy tên, địa chỉ và cài đặt proxy (kèm thông tin đăng nhập) của mỗi đài đã lên lịch cùng thời gian ghi âm cũng được lưu bên ngoài thư viện, mã hóa bằng khóa mã hóa của thiết bị này.</string>
     <string name="schedule_channel_name">Ghi âm đã lên lịch</string>
     <string name="schedule_channel_description">Hiển thị các bản ghi âm đã lên lịch khi đang chạy</string>
     <string name="schedule_results_channel_name">Kết quả ghi âm đã lên lịch</string>
@@ -375,9 +375,9 @@
     <string name="auto_node_all_stations">Tất cả các đài</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Mặc định tắt. Khi bật, các đài Tor / I2P / proxy tùy chỉnh của bạn cũng sẽ xuất hiện trong Android Auto và phát qua proxy của chúng. Bản thân âm thanh vẫn riêng tư, nhưng tên đài và siêu dữ liệu sẽ hiển thị cho tiến trình Android Auto của Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Ban đầu tắt. Khi bật, các đài Tor, I2P và proxy của bạn cũng xuất hiện trong Android Auto và phát như trước. Khi đó Google thấy tên đài và bài hát.</string>
     <string name="aa_allow_proxy_warning_title">Hiển thị các đài proxy trong Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Âm thanh của các đài này vẫn sẽ được định tuyến qua Tor / I2P / proxy tùy chỉnh đã cấu hình trên điện thoại của bạn: bản thân việc phát vẫn đi qua proxy.\n\nTuy nhiên, tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa. Vì vậy, trong khi *những gì bạn đang nghe* không được gửi cho Google, *việc bạn đang nghe một đài cụ thể* sẽ hiển thị cho Google. Nếu quyền riêng tư là bắt buộc, đừng sử dụng Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Âm thanh của các đài này vẫn đi qua Tor, I2P hoặc proxy đã đặt trên điện thoại của bạn.\n\nNhưng ứng dụng Android Auto của Google thấy tên đài, bài hát và hình ảnh. Vì vậy Google có thể biết bạn đang nghe đài nào. Nếu điều đó quan trọng với bạn, đừng dùng Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">Hiển thị chúng</string>
     <string name="aa_allow_proxy_warning_cancel">Giữ ẩn</string>
 

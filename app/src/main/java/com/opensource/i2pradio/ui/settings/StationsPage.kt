@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.Network
+import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.counted
 import com.opensource.i2pradio.ui.parts.ListChoice
 import com.opensource.i2pradio.ui.parts.ListLine
@@ -29,7 +30,8 @@ internal fun StationsPage(model: SettingsModel, shell: SettingsShell) = Settings
     ListLine(
         radioString(R.string.lib_import_file), detail = radioString(R.string.settings_import_from_file_description), icon = RadioIcons.import, onClick = shell::importFile
     )
-    listOf(Network.TOR to R.string.way_tor, Network.I2P to R.string.way_i2p).forEach { (network, name) ->
+    // Without the directory there is nothing to add them from.
+    if (!stored(PreferencesHelper::isRadioRegistryApiDisabled)) listOf(Network.TOR to R.string.way_tor, Network.I2P to R.string.way_i2p).forEach { (network, name) ->
         ListLine(
             radioString(R.string.lib_add_all, radioString(name)), detail = radioString(R.string.lib_add_all_detail), icon = RadioIcons.plus,
             onClick = { shell.importNetwork(network) }

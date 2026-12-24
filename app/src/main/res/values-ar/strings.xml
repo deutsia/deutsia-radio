@@ -60,7 +60,7 @@
     
     <string name="tab_browse">تصفح</string>
     <string name="error_radio_browser_unavailable">خدمة Radio Browser غير متاحة الآن. حاول مرة أخرى لاحقًا.</string>
-    <string name="error_directory_blocked">لم يُرسل أي طلب لأن Tor أو البروكسي المخصص غير متصل.</string>
+    <string name="error_directory_blocked">لم يُرسل أي طلب لأن Tor أو الوكيل المخصص غير متصل.</string>
     <string name="station_saved">تمت إضافة %s إلى المكتبة</string>
     <string name="station_added_to_favorites">تمت إضافة %s إلى المفضلة</string>
     <string name="station_removed_from_favorites">تمت إزالة %s من المفضلة</string>
@@ -123,7 +123,7 @@
     
     <string name="settings_playback">التشغيل</string>
     <string name="settings_sleep_timer">مؤقت النوم</string>
-    <string name="settings_sleep_timer_off">إيقاف</string>
+    <string name="settings_sleep_timer_off">متوقف</string>
     <string name="settings_sleep_timer_15min">15 دقيقة</string>
     <string name="settings_sleep_timer_30min">30 دقيقة</string>
     <string name="settings_sleep_timer_45min">45 دقيقة</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 دقيقة</string>
     <string name="settings_sleep_timer_max">12 ساعة</string>
     <string name="settings_sleep_timer_precision_hint">اضغط مطولاً على شريط التمرير للتكبير</string>
-    <string name="settings_recording_directory_default">افتراضي (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">افتراضي (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">الاستيراد من CSV أو JSON أو M3U أو PLS</string>
@@ -187,8 +187,8 @@
 
     
     <string name="default_genre_other">أخرى</string>
-    <string name="default_auth_basic">أساسي</string>
-    <string name="default_auth_digest">ملخص</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
     <string name="settings_app_lock">قفل التطبيق</string>
@@ -279,7 +279,7 @@
     <string name="recording_error_io">خطأ إدخال/إخراج: %s</string>
     <string name="recording_error_generic">خطأ: %s</string>
     <string name="recording_error_hls_playlist">تعذر جلب قائمة تشغيل HLS</string>
-    <string name="recording_error_proxy_blocked">تم حظر التسجيل: البروكسي المطلوب (Tor/مخصص) غير متاح</string>
+    <string name="recording_error_proxy_blocked">تم حظر التسجيل: الوكيل المطلوب (Tor/مخصص) غير متاح</string>
     <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
     <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
     <string name="schedule_encrypted_library_note">مكتبتك مشفرة بكلمة مرورك. يجب أن تبدأ التسجيلات المجدولة بدونها، لذلك يُحفظ اسم كل محطة مجدولة وعنوانها وإعدادات الوكيل الخاصة بها (مع بيانات الدخول) وأوقات التسجيل خارج المكتبة أيضًا، مشفرة بمفتاح من هذا الجهاز.</string>
@@ -331,9 +331,9 @@
     <string name="error_stream_max_retries">فشل الاتصال بعد عدة محاولات</string>
     <string name="error_tor_not_connected">Tor غير متصل. قم بتفعيل Tor لتشغيل هذا البث.</string>
     <string name="error_i2p_not_connected">I2P لا يعمل. قم بتشغيل I2P (مثل InviZible Pro) لتشغيل هذا البث.</string>
-    <string name="error_custom_proxy_not_configured">البروكسي المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
-    <string name="error_station_proxy_invalid">لا يحتوي بروكسي هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
-    <string name="error_proxy_host_required">أدخل مضيف البروكسي</string>
+    <string name="error_custom_proxy_not_configured">الوكيل المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
+    <string name="error_station_proxy_invalid">لا يحتوي وكيل هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
+    <string name="error_proxy_host_required">أدخل مضيف الوكيل</string>
     <string name="error_proxy_port_invalid">أدخل منفذًا من 1 إلى 65535</string>
     <string name="error_unsupported_codec">بث %1$s غير مدعوم</string>
     <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل، قد تكون المحطة غير متصلة</string>
@@ -366,18 +366,18 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">دعم Android Auto</string>
-    <string name="settings_android_auto_description">اكشف محطاتك لتطبيق Android Auto من Google حتى تتمكن من تشغيلها من وحدة رأس السيارة. معطّل افتراضيًا.</string>
+    <string name="settings_android_auto_description">اعرض محطاتك في تطبيق Android Auto من Google حتى تتمكن من تشغيلها من شاشة السيارة. متوقف افتراضيًا.</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
-    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• أي قاعدة ضمن «كيف يتصل التطبيق» غير «%1$s» توقف Android Auto حتى تختار هذه القاعدة مجددًا.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
+    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• سيرى Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستنبهك الإعدادات قبل ذلك إلى أثر هذا على خصوصيتك.\n\n• أي قاعدة ضمن «كيف يتصل التطبيق» غير «%1$s» توقف Android Auto حتى تختار هذه القاعدة مجددًا.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>
     <string name="android_auto_warning_cancel">إلغاء</string>
     <string name="auto_node_favorites">المفضلة</string>
     <string name="auto_node_all_stations">جميع المحطات</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">معطّل افتراضيًا. عند التفعيل، ستظهر أيضًا محطات Tor / I2P / الوكيل المخصص في Android Auto وتُشغَّل عبر وكيلها. الصوت نفسه خاص، ولكن اسم المحطة والبيانات الوصفية مرئية لعملية Android Auto من Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">متوقف في البداية. عند تشغيله تظهر محطات Tor وI2P والوكيل أيضًا في Android Auto وتعمل بالطريقة نفسها كما كانت. وعندها ترى Google اسم المحطة والأغنية.</string>
     <string name="aa_allow_proxy_warning_title">إظهار محطات الوكيل في Android Auto؟</string>
-    <string name="aa_allow_proxy_warning_message">سيظل صوت هذه المحطات يمر عبر وكيل Tor / I2P / المخصص المكوَّن على هاتفك: يبقى التشغيل نفسه عبر الوكيل.\n\nولكن عملية Android Auto من Google ترى اسم المحطة والمقطع الحالي والغلاف. فبينما *ما تستمع إليه* لا يُرسل إلى Google، فإن *حقيقة استماعك إلى محطة معينة* ستكون مرئية لـ Google. إذا كانت الخصوصية ضرورية، فلا تستخدم Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">يظل صوت هذه المحطات يمر عبر Tor أو I2P أو الوكيل المضبوط على هاتفك.\n\nلكن تطبيق Android Auto من Google يرى اسم المحطة والأغنية والصورة. لذلك يمكن لـ Google أن تعرف أي محطة تستمع إليها. إذا كان ذلك يهمك، فلا تستخدم Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">إظهارها</string>
     <string name="aa_allow_proxy_warning_cancel">إبقاؤها مخفية</string>
 

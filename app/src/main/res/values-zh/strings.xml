@@ -73,7 +73,7 @@
     <string name="notification_action_stop">停止</string>
 
     
-    <string name="recording_failed">录制失败：%s</string>
+    <string name="recording_failed">录音失败：%s</string>
 
     
     <string name="button_save">保存</string>
@@ -86,8 +86,8 @@
     <string name="button_clear">清除</string>
 
     
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
     <string name="settings_color_blue">蓝色</string>
     <string name="settings_color_peach">桃色</string>
     <string name="settings_color_green">绿色</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 分钟</string>
     <string name="settings_sleep_timer_max">12 小时</string>
     <string name="settings_sleep_timer_precision_hint">长按滑块以放大</string>
-    <string name="settings_recording_directory_default">默认（Music/deutsia_radio）</string>
+    <string name="settings_recording_directory_default">默认（Music/deutsia radio）</string>
 
     
     <string name="settings_import_from_file_description">从 CSV、JSON、M3U 或 PLS 导入</string>
@@ -187,8 +187,8 @@
 
     
     <string name="default_genre_other">其他</string>
-    <string name="default_auth_basic">基本</string>
-    <string name="default_auth_digest">摘要</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
     <string name="settings_app_lock">应用锁</string>
@@ -254,7 +254,7 @@
     <string name="format_unknown">未知</string>
     <string name="more_warnings">• ...还有 %d 个\n</string>
     <string name="import_replace_existing">替换现有电台</string>
-    <string name="import_replace_hint">导入前清空整个媒体库</string>
+    <string name="import_replace_hint">导入前清空整个资料库</string>
     <string name="import_replace_confirm_title">替换所有电台？</string>
     <string name="import_replace_confirm_message">这将在导入前永久删除所有 %1$d 个现有电台（包括喜欢的和预设的电台）。此操作无法撤销。</string>
     <string name="button_replace_and_import">替换并导入</string>
@@ -279,31 +279,31 @@
     <string name="recording_error_io">I/O 错误：%s</string>
     <string name="recording_error_generic">错误：%s</string>
     <string name="recording_error_hls_playlist">无法获取HLS播放列表</string>
-    <string name="recording_error_proxy_blocked">录制被阻止：所需的代理（Tor/自定义）不可用</string>
-    <string name="recording_error_already_running">已有录制正在进行</string>
+    <string name="recording_error_proxy_blocked">录音被阻止：所需的代理（Tor/自定义）不可用</string>
+    <string name="recording_error_already_running">已有录音正在进行</string>
     <string name="recording_error_nothing_recorded">没有录到任何内容</string>
-    <string name="schedule_encrypted_library_note">您的资料库已用您的密码加密。预定录制必须在没有密码的情况下开始，因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录制时间也会保存在资料库之外，并用本设备的密钥加密。</string>
-    <string name="schedule_channel_name">预定录制</string>
-    <string name="schedule_channel_description">在预定录制进行时显示</string>
-    <string name="schedule_results_channel_name">预定录制的结果</string>
-    <string name="schedule_results_channel_description">告诉您预定录制是已保存还是已错过</string>
-    <string name="schedule_notification_title">预定录制</string>
-    <string name="schedule_recording_until">录制至 %s</string>
+    <string name="schedule_encrypted_library_note">您的资料库已用您的密码加密。预定录音必须在没有密码的情况下开始，因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录音时间也会保存在资料库之外，并用本设备的密钥加密。</string>
+    <string name="schedule_channel_name">预定录音</string>
+    <string name="schedule_channel_description">在预定录音进行时显示</string>
+    <string name="schedule_results_channel_name">预定录音的结果</string>
+    <string name="schedule_results_channel_description">告诉您预定录音是已保存还是已错过</string>
+    <string name="schedule_notification_title">预定录音</string>
+    <string name="schedule_recording_until">录音至 %s</string>
     <string name="schedule_waiting_for_route">正在等待 Tor 或所需的代理。没有它就不会发送任何数据。</string>
     <string name="schedule_waiting_for_station">电台没有响应。将持续尝试至 %s。</string>
-    <string name="schedule_result_saved">录制已保存</string>
-    <string name="schedule_result_partly">录制不完整</string>
-    <string name="schedule_result_missed">错过了录制</string>
-    <string name="schedule_reason_stopped">您停止了录制。</string>
+    <string name="schedule_result_saved">录音已保存</string>
+    <string name="schedule_result_partly">录音不完整</string>
+    <string name="schedule_result_missed">错过了录音</string>
+    <string name="schedule_reason_stopped">您停止了录音。</string>
     <string name="schedule_reason_changed">预定或其电台已更改。</string>
     <string name="schedule_reason_blocked">Tor 或所需的代理不可用。没有它就没有发送任何数据。</string>
     <string name="schedule_reason_no_connection">无法连接到电台。</string>
-    <string name="schedule_reason_cannot_save">无法保存录制。请检查可用存储空间和录制文件夹。</string>
+    <string name="schedule_reason_cannot_save">无法保存录音。请检查可用存储空间和录音文件夹。</string>
     <string name="schedule_reason_not_started">当时手机已关机或应用已停止。</string>
     <string name="schedule_reason_not_allowed">应用无法准时开始。请在手机设置中允许它设置精确闹钟。</string>
-    <string name="schedule_reason_app_stopped">应用在录制期间被停止。</string>
+    <string name="schedule_reason_app_stopped">应用在录音期间被停止。</string>
     <string name="schedule_reason_stream_ended">电台结束了直播流。</string>
-    <string name="schedule_sync_failed">更改已保存，但无法更新闹钟。录制可能不会按显示的时间进行。</string>
+    <string name="schedule_sync_failed">更改已保存，但无法更新闹钟。录音可能不会按显示的时间进行。</string>
 
     
 
@@ -343,7 +343,7 @@
 
     
     <string name="cd_volume">音量</string>
-    <string name="cd_add_to_library">添加到媒体库</string>
+    <string name="cd_add_to_library">添加到资料库</string>
     <string name="cd_stop">停止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
     <string name="now_playing_connecting">正在连接…</string>
@@ -375,9 +375,9 @@
     <string name="auto_node_all_stations">所有电台</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">默认关闭。开启后，您的 Tor / I2P / 自定义代理电台也会显示在 Android Auto 中，并通过其代理播放。音频本身是私密的，但电台名称和元数据对 Google 的 Android Auto 进程可见。</string>
+    <string name="settings_aa_allow_proxy_stations_description">初始为关闭。开启后，您的 Tor、I2P 和代理电台也会出现在 Android Auto 中，并照原来的方式播放。这时 Google 会看到电台名称和歌曲。</string>
     <string name="aa_allow_proxy_warning_title">在 Android Auto 中显示代理电台？</string>
-    <string name="aa_allow_proxy_warning_message">这些电台的音频仍将通过您手机上配置的 Tor / I2P / 自定义代理路由：播放本身保持代理状态。\n\n但 Google 的 Android Auto 进程会看到电台名称、当前曲目和封面图片。因此，虽然*您所听到的内容*不会发送给 Google，但*您正在收听特定电台这一事实*将对 Google 可见。如果隐私是必须的，请勿使用 Android Auto。 </string>
+    <string name="aa_allow_proxy_warning_message">这些电台的声音仍然通过 Tor、I2P 或您手机上设置的代理传输。\n\n但是 Google 的 Android Auto 应用会看到电台名称、歌曲和图片。因此 Google 可以知道您在听哪个电台。如果您在意这一点，请不要使用 Android Auto。</string>
     <string name="aa_allow_proxy_warning_enable">显示它们</string>
     <string name="aa_allow_proxy_warning_cancel">保持隐藏</string>
 

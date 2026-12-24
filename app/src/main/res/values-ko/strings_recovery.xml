@@ -6,7 +6,7 @@
     <string name="rcv_made">만든 날짜: %1$s</string>
     <string name="rcv_text">비밀번호를 잊거나 휴대전화가 키를 잃으면 이 코드로 방송국을 열고 새 비밀번호를 정합니다.</string>
     <string name="rcv_logins">코드로 프록시 비밀번호는 되찾을 수 없습니다. 휴대전화가 키를 잃으면 다시 입력해야 합니다.</string>
-    <string name="rcv_danger">코드와 이 휴대전화 또는 앱 파일의 사본을 가진 사람은 비밀번호 없이 방송국을 읽을 수 있습니다.</string>
+    <string name="rcv_danger">코드와 함께 이 휴대전화나 앱 파일의 사본을 가진 사람은 비밀번호 없이 방송국을 읽을 수 있습니다.</string>
     <string name="rcv_replaces">새 코드를 확인할 때까지 유효합니다.</string>
     <string name="rcv_make">복구 코드 만들기</string>
     <string name="rcv_replace">새 코드 만들기</string>

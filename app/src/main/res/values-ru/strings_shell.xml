@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor перестал отвечать.</string>
     <string name="sheet_tor_no_answer">На порту Tor пока ничего не отвечает. Откройте InviZible Pro и запустите Tor там.</string>
     <string name="sheet_missing">Нет InviZible Pro</string>
-    <string name="sheet_what_invizible_is">Для Tor нужно второе приложение, InviZible Pro. Это свободная программа, которая запускает Tor на этом телефоне.</string>
+    <string name="sheet_what_invizible_is">Для Tor нужно второе приложение, InviZible Pro. Это свободная программа, которая запускает Tor на этом телефоне. Кнопка открывает магазин приложений, в обход соединения этого приложения.</string>
     <string name="sheet_did_not_start">InviZible не запустил Tor</string>
     <string name="sheet_proxy_missing">Ваш прокси не настроен</string>
     <string name="sheet_station_invalid">%1$s не будет играть, пока не исправлен адрес или прокси.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s не видит ваш IP-адрес, но видит, что кто-то слушает через %2$s.</string>
     <string name="sheet_proxy_sees">%1$s видит адрес прокси. Прокси видит ваш IP-адрес и куда вы подключаетесь. Приложение не проверяет прокси.</string>
     <string name="sheet_direct_sees">%1$s видит ваш IP-адрес, как любой сайт, который вы открываете.</string>
-    <string name="sheet_own">Обычные веб-станции, поиск и логотипы подключаются напрямую и могут видеть ваш IP-адрес. Станции Tor и I2P используют свою сеть.</string>
+    <string name="sheet_own">Обычные веб-станции, поиск и логотипы подключаются напрямую и могут видеть ваш IP-адрес. Станции Tor и I2P используют свою сеть. Эти сети скрывают, где вы находитесь, и требуют бесплатного дополнительного приложения, например InviZible Pro.</string>
     <string name="sheet_all_tor">Потоки, поиск и логотипы идут через Tor. Если Tor остановится, они тоже остановятся.</string>
     <string name="sheet_all_tor_i2p">Станции I2P идут через I2P, всё остальное через Tor. Если Tor остановится, играют только станции I2P.</string>
     <string name="sheet_all_proxy">Потоки, поиск и логотипы идут через ваш прокси. Он видит ваш IP-адрес и не проверяется.</string>

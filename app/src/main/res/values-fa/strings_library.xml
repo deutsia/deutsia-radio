@@ -37,7 +37,7 @@
     <string name="lib_delete_detail">این کار برگشت‌پذیر نیست.</string>
     <string name="lib_deleted">%1$s حذف شد</string>
     <string name="lib_undo">برگرداندن</string>
-    <string name="lib_encrypted">اتصال رمزنگاری‌شده</string>
+    <string name="lib_encrypted">اتصال رمزگذاری‌شده</string>
     <string name="lib_no_match">ایستگاهی مطابق نیست</string>
     <string name="lib_no_match_detail">چیزی در کتابخانه با این انتخاب جور نیست.</string>
     <string name="lib_no_match_liked">هیچ‌کدام از پسندیده‌ها با این انتخاب جور نیست.</string>
@@ -60,7 +60,7 @@
     <string name="lib_import_reading">در حال خواندن فایل</string>
     <string name="lib_no_picker">هیچ برنامه‌ای روی این گوشی فایل باز نمی‌کند</string>
     <string name="lib_back">بازگشت</string>
-    <string name="lib_genres_note">ایستگاه‌های ژانر حذف‌شده به «سایر» می‌روند.</string>
+    <string name="lib_genres_note">ایستگاه‌های ژانر حذف‌شده به «دیگر» می‌روند.</string>
     <string name="lib_rename_said">تغییر نام %1$s</string>
     <string name="lib_delete_said">حذف %1$s</string>
     <string name="lib_delete_genre">ژانر %1$s حذف شود؟</string>
@@ -78,7 +78,7 @@
     </plurals>
     <string name="edit_add_title">افزودن ایستگاه</string>
     <string name="edit_title">ویرایش ایستگاه</string>
-    <string name="edit_cover">جلد</string>
+    <string name="edit_cover">تصویر ایستگاه</string>
     <string name="edit_cover_drawn">از روی نام کشیده شده</string>
     <string name="edit_cover_own">تصویری از این گوشی</string>
     <string name="edit_cover_url_used">از نشانی خودش بارگیری شده</string>
@@ -91,13 +91,13 @@
     <string name="edit_by_address">تصمیم از روی نشانی</string>
     <string name="edit_own_proxy">پروکسی خودش</string>
     <string name="edit_host">میزبان %1$s</string>
-    <string name="edit_port">درگاه</string>
+    <string name="edit_port">پورت</string>
     <string name="edit_picked">این نشانی %1$s است، پس %2$s برای شما انتخاب شد.</string>
     <string name="edit_cannot_open">این نشانی %1$s است. %2$s نمی‌تواند آن را باز کند.</string>
     <string name="edit_tor_of_app">از Tor برنامه استفاده می‌کند، تنظیمی لازم نیست.</string>
     <string name="edit_i2p_app">برنامه I2P شما باید در حال اجرا باشد.</string>
-    <string name="edit_show_password">نمایش گذرواژه</string>
-    <string name="edit_hide_password">پنهان کردن گذرواژه</string>
+    <string name="edit_show_password">نمایش رمز عبور</string>
+    <string name="edit_hide_password">پنهان کردن رمز عبور</string>
     <string name="edit_name_missing">نامی وارد کنید</string>
     <string name="edit_address_missing">نشانی پخش را وارد کنید</string>
     <string name="edit_address_invalid">با \u2066http://\u2069 یا \u2066https://\u2069 شروع کنید</string>

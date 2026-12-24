@@ -60,10 +60,10 @@
     
     <string name="tab_browse">Explorar</string>
     <string name="error_radio_browser_unavailable">O Radio Browser não está disponível no momento. Tente novamente mais tarde.</string>
-    <string name="error_directory_blocked">Nada foi solicitado, porque o Tor ou o proxy personalizado não está conectado.</string>
+    <string name="error_directory_blocked">Nada foi solicitado, porque o Tor ou o seu proxy não está conectado.</string>
     <string name="station_saved">%s adicionada à biblioteca</string>
-    <string name="station_added_to_favorites">%s adicionada aos favoritos</string>
-    <string name="station_removed_from_favorites">%s removida dos favoritos</string>
+    <string name="station_added_to_favorites">%s adicionada às curtidas</string>
+    <string name="station_removed_from_favorites">%s removida das curtidas</string>
 
     
     <string name="notification_connecting">Conectando...</string>
@@ -86,8 +86,8 @@
     <string name="button_clear">Limpar</string>
 
     
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Escuro</string>
     <string name="settings_color_blue">Azul</string>
     <string name="settings_color_peach">Pêssego</string>
     <string name="settings_color_green">Verde</string>
@@ -122,8 +122,8 @@
 
     
     <string name="settings_playback">Reprodução</string>
-    <string name="settings_sleep_timer">Temporizador de suspensão</string>
-    <string name="settings_sleep_timer_off">Desligado</string>
+    <string name="settings_sleep_timer">Timer</string>
+    <string name="settings_sleep_timer_off">Desativado</string>
     <string name="settings_sleep_timer_15min">15 minutos</string>
     <string name="settings_sleep_timer_30min">30 minutos</string>
     <string name="settings_sleep_timer_45min">45 minutos</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 min</string>
     <string name="settings_sleep_timer_max">12 horas</string>
     <string name="settings_sleep_timer_precision_hint">Segure o controle para ampliar</string>
-    <string name="settings_recording_directory_default">Padrão (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">Padrão (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">Importar de CSV, JSON, M3U ou PLS</string>
@@ -140,7 +140,7 @@
     <string name="settings_export_stations_description">Exportar suas estações para um arquivo</string>
 
     
-    <string name="settings_donate_description">Se este aplicativo ajudou você, considere fazer uma doação</string>
+    <string name="settings_donate_description">Se este app ajudou você, considere fazer uma doação</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copiar endereço</string>
 
@@ -172,7 +172,7 @@
     
 
     
-    <string name="toast_custom_proxy_saved">Configurações de proxy personalizado salvas</string>
+    <string name="toast_custom_proxy_saved">Configurações do proxy salvas</string>
     <string name="toast_address_copied">Endereço copiado para área de transferência</string>
     <string name="toast_metadata_copied">Informações da música copiadas para área de transferência</string>
 
@@ -191,11 +191,11 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_app_lock">Bloqueio do aplicativo</string>
+    <string name="settings_app_lock">Bloqueio do app</string>
     <string name="settings_change_password">Alterar senha</string>
 
     
-    <string name="auth_dialog_title">Definir senha do aplicativo</string>
+    <string name="auth_dialog_title">Definir senha do app</string>
     <string name="auth_dialog_current_password">Senha atual</string>
     <string name="auth_dialog_new_password">Nova senha</string>
     <string name="auth_dialog_confirm_password">Confirmar senha</string>
@@ -242,7 +242,7 @@
     <string name="tor_status_detail_install_invizible">Instale o InviZible Pro da Play Store ou F-Droid</string>
 
     
-    <string name="button_off">Desligado</string>
+    <string name="button_off">Desativado</string>
 
     
     <string name="dialog_import_stations">Importar estações</string>
@@ -299,9 +299,9 @@
     <string name="schedule_reason_blocked">O Tor ou o proxy necessário não estava disponível. Nada foi enviado sem ele.</string>
     <string name="schedule_reason_no_connection">Não foi possível conectar à estação.</string>
     <string name="schedule_reason_cannot_save">Não foi possível salvar a gravação. Verifique o espaço livre e a pasta de gravações.</string>
-    <string name="schedule_reason_not_started">O telefone estava desligado ou o aplicativo estava parado naquele horário.</string>
-    <string name="schedule_reason_not_allowed">O aplicativo não pode iniciar no horário. Permita que ele defina alarmes exatos nas configurações do telefone.</string>
-    <string name="schedule_reason_app_stopped">O aplicativo foi interrompido durante a gravação.</string>
+    <string name="schedule_reason_not_started">O telefone estava desligado ou o app estava parado naquele horário.</string>
+    <string name="schedule_reason_not_allowed">O app não pode iniciar no horário. Permita que ele defina alarmes exatos nas configurações do telefone.</string>
+    <string name="schedule_reason_app_stopped">O app foi interrompido durante a gravação.</string>
     <string name="schedule_reason_stream_ended">A estação encerrou a transmissão.</string>
     <string name="schedule_sync_failed">A alteração foi salva, mas não foi possível atualizar os alarmes. As gravações podem não ocorrer como mostrado.</string>
 
@@ -317,8 +317,8 @@
     <string name="auth_digest_caps">Digest</string>
 
     
-    <string name="dialog_reset_session_bandwidth">Redefinir largura de banda da sessão</string>
-    <string name="reset_bandwidth_message">Redefinir contador de largura de banda da sessão para zero?</string>
+    <string name="dialog_reset_session_bandwidth">Zerar os dados desta sessão</string>
+    <string name="reset_bandwidth_message">Zerar o contador de dados desta sessão?</string>
 
     
 
@@ -331,7 +331,7 @@
     <string name="error_stream_max_retries">Conexão falhou após várias tentativas</string>
     <string name="error_tor_not_connected">Tor não está conectado. Ative o Tor para reproduzir este stream.</string>
     <string name="error_i2p_not_connected">I2P não está em execução. Inicie o I2P (ex. InviZible Pro) para reproduzir este stream.</string>
-    <string name="error_custom_proxy_not_configured">Proxy personalizado não configurado. Configure-o nas Configurações.</string>
+    <string name="error_custom_proxy_not_configured">Seu proxy não está configurado. Configure-o nas Configurações para tocar.</string>
     <string name="error_station_proxy_invalid">O proxy desta estação não tem um host ou porta válidos. Edite a estação para reproduzi-la.</string>
     <string name="error_proxy_host_required">Digite o host do proxy</string>
     <string name="error_proxy_port_invalid">Digite uma porta de 1 a 65535</string>
@@ -366,24 +366,24 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Suporte a Android Auto</string>
-    <string name="settings_android_auto_description">Exponha suas estações ao aplicativo Android Auto do Google para que você possa reproduzi-las a partir do central multimídia do carro. Desativado por padrão.</string>
+    <string name="settings_android_auto_description">Mostra suas estações no app Android Auto do Google, para você tocá-las pela central multimídia do carro. Desativado por padrão.</string>
     <string name="android_auto_warning_title">Ativar o Android Auto?</string>
     <string name="android_auto_warning_message">Antes de ativar, veja o que muda:\n\n• Suas estações clearnet aparecerão no Android Auto.\n\n• O processo Android Auto do Google verá o nome da estação, a faixa atual e a capa enquanto você estiver reproduzindo.\n\n• Estações Tor, I2P e com proxy personalizado permanecem ocultas por padrão. Depois de ativar o Android Auto, você pode escolher permitir que elas também apareçam: as Configurações o avisarão sobre o compromisso de privacidade antes.\n\n• Qualquer regra em “Como o app se conecta” diferente de “%1$s” desativa o Android Auto até você escolher essa de novo.\n\n• Você pode desativar o Android Auto novamente a qualquer momento nas Configurações.</string>
     <string name="android_auto_warning_enable">Ativar Android Auto</string>
     <string name="android_auto_warning_cancel">Cancelar</string>
-    <string name="auto_node_favorites">Favoritas</string>
+    <string name="auto_node_favorites">Curtidas</string>
     <string name="auto_node_all_stations">Todas as estações</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">Desativado por padrão. Quando ativado, suas estações Tor / I2P / com proxy personalizado também aparecem no Android Auto e tocam através do seu proxy. O áudio em si é privado, mas o nome da estação e os metadados ficam visíveis ao processo Android Auto do Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Desativado no início. Quando ativado, suas estações Tor, I2P e de proxy também aparecem no Android Auto e tocam do mesmo jeito que antes. O Google então vê o nome da estação e a música.</string>
     <string name="aa_allow_proxy_warning_title">Mostrar estações com proxy no Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">O áudio dessas estações continuará sendo roteado através do Tor / I2P / proxy personalizado configurado no seu telefone: a reprodução em si permanece com proxy.\n\nMas o processo Android Auto do Google vê o nome da estação, a faixa atual e a capa. Então, embora *o que você está ouvindo* não seja enviado ao Google, *o fato de você estar ouvindo uma estação específica* ficará visível para o Google. Se privacidade for essencial, não use Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">O som dessas estações continua passando pelo Tor, pelo I2P ou pelo proxy configurado no seu telefone.\n\nMas o app Android Auto do Google vê o nome da estação, a música e a imagem. Assim, o Google pode saber qual estação você ouve. Se isso importa para você, não use o Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">Mostrar</string>
     <string name="aa_allow_proxy_warning_cancel">Mantê-las ocultas</string>
 
     <!-- AA: first-connect notification (Moment 2) -->
     <string name="aa_notification_channel_name">Android Auto</string>
-    <string name="aa_notification_channel_description">Notificações únicas sobre a configuração do Android Auto. O aplicativo não usa este canal para reprodução contínua.</string>
+    <string name="aa_notification_channel_description">Notificações únicas sobre a configuração do Android Auto. O app não usa este canal para a reprodução.</string>
     <string name="aa_first_connect_title">Android Auto conectado</string>
     <string name="aa_first_connect_text">Suas estações clearnet estão aparecendo no carro. Toque para escolher se as estações Tor, I2P e com proxy personalizado também devem aparecer.</string>
 
@@ -400,5 +400,5 @@
     <string name="settings_sleep_timer_hours_label">Horas</string>
     <string name="settings_sleep_timer_minutes_label">Minutos</string>
     <string name="settings_sleep_timer_remaining">%1$s restante</string>
-    <string name="sleep_timer_cancelled">Temporizador de suspensão cancelado</string>
+    <string name="sleep_timer_cancelled">Timer cancelado</string>
 </resources>

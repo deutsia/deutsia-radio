@@ -31,21 +31,16 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 ---
 
-## Updates
-- **New Release: v1.8.0** - Android Auto support, bug fixes
-
----
-
 ## Features
 - **Multinet Support** - Clearnet, I2P (.i2p), and Tor (.onion) with custom [Darknet API](http://api.deutsia.com) providing Tor/I2P stations
-- **Force Tor Modes** - Proxy-or-fail enforcement with instant leak prevention
+- **Everything through Tor or your proxy** - One rule for the whole app. Proxy or nothing: no direct fallback
 - **50,000+ Stations** - Access RadioBrowser API or add custom streams
 - **Material You** - Dynamic theming along with 6 color schemes and Dark/Light mode
-- **Stream Recording** - Record across multiple stations
-- **App Lock** - Secure your listening with biometric/PIN protection and optional database encrpytion 
+- **Stream Recording** - Record now, across multiple stations, or on a schedule
+- **App Lock** - Secure your listening with a password, fingerprint or face, and optional database encryption
 - **17 Languages** - Multilingual interface support
 - **Add any station** Support for Tor, Clearnet, I2P and per-station level custom proxy stations
-- **Full DNS Protection** - No DNS leaks to ISP/System DNS in Force Tor/Proxy modes, backed by 47 unit and integration tests
+- **DNS Protection** - Under a Tor or proxy rule, names are looked up through the proxy. Only the name of your own proxy is looked up by the phone
 - **Disable API connections** - Completely disable API connections + external cover art and utilize the app with only your local library
 
 ---
@@ -71,13 +66,16 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - Secure credential storage for custom proxy authentication
 
 **Tor Integration** via InviZible Pro SOCKS5 proxy:
-- Instant disconnect detection (< 100ms)
+- If Tor stops, nothing connects without it
 - Fail-safe proxy enforcement - no clearnet fallback
 - Automatic stream termination on proxy changes
 
-**Force Tor Modes:**
-- **Force Tor All** - Route everything through Tor
-- **Force Tor Except I2P** - Tor for clearnet, I2P proxy for .i2p domains
+**How the app connects** (Settings), one of five rules:
+- **Each station its own way** - Ordinary stations directly, Tor and I2P stations through their network
+- **Everything through Tor**
+- **Tor, but I2P stations through I2P**
+- **Everything through your proxy**
+- **Your proxy, but Tor and I2P stations through their own networks**
 
 **I2P Integration** via HTTP proxy (port 4444):
 - Seamless .i2p domain routing
@@ -85,8 +83,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 **Custom Proxies**
 - Support for Digest and Basic auth
-- Support for SOCKS4, SOCKS5, HTTP, and HTTPS proxies
-- Force modes for maximum privacy
+- Support for SOCKS5 and HTTP proxies. The connection to an HTTP proxy itself is not encrypted
 
 ---
 
@@ -145,7 +142,7 @@ cd deutsia-radio
 
 APK output: `app/build/outputs/apk/debug/`
 
-Note: Java 21 (LTS) is required to build this project. Java 25+ is not yet supported by the Gradle/Kotlin toolchain. Set JAVA_HOME=/usr/lib/jvm/java-21-openjdk before building.
+Note: Use Java 17 or 21 (LTS) to build this project.
 
 ---
 
@@ -157,21 +154,21 @@ No. Clearnet works on its own and gives you access to 50,000+ stations via the R
 
 **How do I remain private/anonymous while using this app?**
 
-By default, the app connects directly from your IP address. To stay anonymous, you need to enable a Force mode in settings and/or run a VPN in the background. There are several options depending on your setup:
+By default, the app connects directly from your IP address. To stay anonymous, choose a rule under Settings > How the app connects, and/or run a VPN in the background. There are several options depending on your setup:
 
-- **Force Tor All:** Routes all traffic (streams, API calls, cover art) through Tor. Nothing touches the internet directly. If Tor disconnects, all traffic is blocked - there are no clearnet fallbacks. Try it yourself by disconnecting from Invizible Pro midstream while playing a clearnet station - the connection will not continue playing any more than what's left in the buffer.  
-- **Force Tor Except I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
-- **Force Custom Proxy:** Routes all traffic through a proxy you configure (SOCKS4, SOCKS5, HTTP, or HTTPS). Useful if you run your own proxy or use a non-Tor proxy provider. 
-- **Force Custom Proxy Except Tor/I2P:** Routes clearnet traffic through your custom proxy, while Tor and I2P stations use their native proxies.
+- **Everything through Tor:** Routes all traffic (streams, API calls, cover art) through Tor. Nothing touches the internet directly. If Tor disconnects, all traffic is blocked - there are no clearnet fallbacks. Try it yourself by disconnecting from Invizible Pro midstream while playing a clearnet station - the connection will not continue playing any more than what's left in the buffer.  
+- **Tor, but I2P stations through I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
+- **Everything through your proxy:** Routes all traffic through a proxy you configure (SOCKS5 or HTTP). Useful if you run your own proxy or use a non-Tor proxy provider. 
+- **Your proxy, but Tor and I2P stations through their own networks:** Routes clearnet traffic through your custom proxy, while Tor and I2P stations use their native proxies.
 
 For maximum privacy:
-1. Enable a Force mode (Tor or Custom Proxy)
-2. Disable the RadioBrowser API in settings if you don't need clearnet stations
-3. Disable cover art loading if you want to eliminate all image requests
+1. Choose Tor or your proxy for everything
+2. Turn off the station directory under Privacy and lock if you don't need it
+3. Turn off station logos there if you want no requests for pictures
 4. Enable database encryption to protect your library at rest
 5. Run a VPN in the background alongside InviZible Pro's proxy mode for an extra layer of protection if you don't fully trust the app or any of the APIs it connects to. Radio stations are low bandwidth, so most quality VPNs will still handle Tor and even I2P stations without issue.
 
-All Force modes are fail-safe - if the proxy goes down, traffic is blocked, not leaked. This includes DNS leak prevention - in Force modes, all DNS queries are resolved through the proxy rather than your system/ISP DNS. 
+With each of these rules, if the proxy goes down, traffic is blocked, not leaked. Names are looked up through the proxy rather than by your system/ISP DNS, except the name of your own proxy. 
 
 ***If you do not trust this app, run a trusted VPN in the background***
 
@@ -181,33 +178,30 @@ Yes. You can download anonymously via the I2P site:
 
 There is no Tor mirror for the website. If you need to download over Tor, go to the [GitHub Releases](https://github.com/deutsia/deutsia-radio/releases) or [app website](https://app.deutsia.com) page using Tor Browser.
 
-**Do clearnet stations block Tor in Force Tor mode?**
+**Do clearnet stations block Tor?**
 Sometimes, but rarely. The vast majority of clearnet stations do not block Tor.
 
 **How do I import my stations from another app?**
-Go to Settings and use the import option. Supported formats are CSV, JSON, M3U, and PLS.
+Go to Settings > Stations and backup. Supported formats are CSV, JSON, M3U, and PLS.
 
 **Why is cleartext traffic enabled in the manifest?**
 I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Cleartext traffic must be enabled for these domains to work.
 
-**Why doesn't SOCKS4 fully protect my privacy like SOCKS5 and others?**
+**Can I use a SOCKS4 proxy?**
 
-SOCKS4 does not support remote DNS resolution. When using Force Custom Proxy with a SOCKS4 proxy, DNS queries are resolved locally through your system/ISP DNS, which can leak the domains you're connecting to. SOCKS5 resolves DNS through the proxy itself, preventing these leaks. If DNS privacy matters to you, use SOCKS5, http, or https instead of SOCKS4 for your custom proxy. The app will show a warning when you select SOCKS4 as a reminder.
+No. A proxy that only knows SOCKS4 does not work, because your phone would have to look up the names of the stations itself. Use SOCKS5 or HTTP.
 
 **What data does this app collect?**
-None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt your library with SQLCipher: stations, history and scheduled recordings. Proxy passwords are always encrypted. Settings, pictures of stations and recorded audio files are not. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it.
+We keep nothing about you: no cloud sync, no analytics, no telemetry. Your stations, history and settings are stored on your device. The directories you search can see your search and your IP address, unless you connect through Tor or a proxy. You can optionally encrypt your library with SQLCipher: stations, history and scheduled recordings. Proxy passwords are always encrypted. Settings, pictures of stations and recorded audio files are not. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it.
 
-**Does cover art load through my proxy?**
-Yes - when a Force mode is enabled (and only then); station artwork is routed through the same proxy pipeline as streams, with full DNS leak prevention. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection.
+**Do logos load through my proxy?**
+Under a Tor or proxy rule, yes, and if the proxy stops they do not load at all. Without a rule, logos load directly, except those of Tor and I2P stations. You can turn logos off under Privacy and lock.
 
 **Can I use a different proxy instead of InviZible Pro?**
-Yes. Any SOCKS5 proxy that routes through Tor will work. You can also configure a custom proxy (SOCKS4, SOCKS5, HTTP, or HTTPS) with optional authentication in the app's proxy settings.
+Yes. Any SOCKS5 proxy that routes through Tor will work. You can also configure a custom proxy (SOCKS5 or HTTP) with an optional login in the app's proxy settings.
 
-**Does enabling Tor (non force mode) hide my IP?**
-Not inherently. Without enabling a force mode, all clearnet traffic (streams, cover art) will be loaded from your direct IP. Enabling this non force mode just allows you to access Tor stations easily without going the extra mile of routing everything through Tor. 
-
-**Does cover art load through my proxy?**
-Yes. Station artwork is loaded through the same proxy pipeline as streams across all three networks (clearnet, I2P, and Tor). In Force modes, all image requests include full DNS leak prevention, DNS is resolved through the proxy, not your system resolver. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection. You can also disable cover art entirely in settings to eliminate all image requests.
+**Does starting Tor hide my IP?**
+Not by itself. Without a rule, ordinary stations, searches and logos still connect directly, and only Tor stations use Tor. Choose "Everything through Tor" to change that.
 
 ---
 

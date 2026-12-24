@@ -38,7 +38,8 @@ internal fun RecordingsPage(model: SettingsModel, schedules: ScheduleModel, shel
     val context = LocalContext.current
     val items by schedules.items.collectAsStateWithLifecycle()
     SettingsFrame(R.string.set_recordings, model, SettingsPage.RECORDINGS) {
-        SectionTitle(radioString(R.string.schedule_channel_name), Modifier.padding(start = 6.dp, top = 6.dp, bottom = 10.dp))
+        RecordingList(folder, items?.map { it.state })
+        SectionTitle(radioString(R.string.schedule_channel_name), Modifier.padding(start = 6.dp, top = 20.dp, bottom = 10.dp))
         val planned = remember(items) { items?.let(::inOrder) }
         if (planned != null) {
             if (planned.isEmpty()) RadioText(radioString(R.string.sch_none), Modifier.padding(horizontal = 6.dp), color = RadioTheme.colors.ink2)

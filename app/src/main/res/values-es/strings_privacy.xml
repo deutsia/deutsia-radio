@@ -18,7 +18,7 @@
     <string name="prv_pictures_off">No tiene efecto mientras los logotipos estén desactivados</string>
     <string name="prv_stays">Lo que se queda en este teléfono</string>
     <string name="prv_history">Recordar las emisoras reproducidas</string>
-    <string name="prv_history_detail">Las últimas 75 de Explorar, cuándo reprodujiste por última vez cada emisora de tu biblioteca y las listas que miraste. Al desactivarlo se borra todo. El reproductor conserva la última emisora.</string>
+    <string name="prv_history_detail">Las últimas 75 de Explorar, cuándo reprodujiste por última vez cada emisora de tu biblioteca y las listas que miraste. Al desactivarlo se borran todos estos datos. El reproductor conserva de todos modos la última emisora.</string>
     <string name="prv_history_failed">El historial aún no se pudo borrar. La aplicación lo intentará de nuevo cuando se abra tu biblioteca.</string>
     <string name="find_played_off">No se recuerdan las emisoras reproducidas</string>
     <string name="find_played_off_detail">Puedes cambiarlo en Privacidad y bloqueo.</string>

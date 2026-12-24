@@ -78,7 +78,6 @@
     <string name="player_bass">Graves</string>
     <string name="player_surround">Surround</string>
     <string name="player_reset">Redefinir</string>
-    <string name="player_equalizer_needs">Inicie uma estação para usar o equalizador</string>
     <string name="player_equalizer_missing">O equalizador não funciona neste telefone</string>
     <string name="player_band">%1$s hertz</string>
     <string name="player_record_station">Gravar %1$s</string>

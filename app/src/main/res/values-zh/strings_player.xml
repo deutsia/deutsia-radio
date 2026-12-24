@@ -38,7 +38,7 @@
     <string name="player_no_answer">电台没有响应</string>
     <string name="player_bad_codec">此手机无法播放 %1$s</string>
     <string name="player_bad_playlist">无法读取电台的播放列表</string>
-    <string name="player_refused">在此处或通过此出口无法使用</string>
+    <string name="player_refused">在此处或通过此出口节点无法使用</string>
     <string name="player_wants_login">此电台需要登录</string>
     <string name="player_pick">选择一个电台</string>
     <string name="player_pick_detail">您上次播放的电台下次会在这里。</string>
@@ -78,7 +78,6 @@
     <string name="player_bass">低音</string>
     <string name="player_surround">环绕</string>
     <string name="player_reset">重置</string>
-    <string name="player_equalizer_needs">播放电台后即可使用均衡器</string>
     <string name="player_equalizer_missing">均衡器在这部手机上无法使用</string>
     <string name="player_band">%1$s 赫兹</string>
     <string name="player_record_station">录制 %1$s</string>

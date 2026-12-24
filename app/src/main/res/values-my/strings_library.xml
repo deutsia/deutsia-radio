@@ -86,9 +86,9 @@
     <string name="edit_pick_genre">အမျိုးအစား ရွေးရန်</string>
     <string name="edit_reach">ချိတ်ဆက်ပုံ</string>
     <string name="edit_by_address">လိပ်စာအရ ဆုံးဖြတ်ရန်</string>
-    <string name="edit_own_proxy">ကိုယ်ပိုင် ပရောက်ဆီ</string>
-    <string name="edit_host">%1$s လက်ခံစက်</string>
-    <string name="edit_port">ပေါက်</string>
+    <string name="edit_own_proxy">ကိုယ်ပိုင် ပရောက်စီ</string>
+    <string name="edit_host">%1$s ဟို့စ်</string>
+    <string name="edit_port">ပို့တ်</string>
     <string name="edit_picked">ဤသည်မှာ %1$s လိပ်စာဖြစ်၍ %2$s ကို ရွေးပေးထားသည်။</string>
     <string name="edit_cannot_open">ဤသည်မှာ %1$s လိပ်စာဖြစ်သည်။ %2$s က ဖွင့်၍ မရပါ။</string>
     <string name="edit_tor_of_app">အက်ပ်၏ Tor ကို သုံးသည်၊ သတ်မှတ်ရန် မလိုပါ။</string>

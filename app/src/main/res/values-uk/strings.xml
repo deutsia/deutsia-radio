@@ -60,10 +60,10 @@
     
     <string name="tab_browse">Огляд</string>
     <string name="error_radio_browser_unavailable">Radio Browser зараз недоступний. Спробуйте пізніше.</string>
-    <string name="error_directory_blocked">Запит не надіслано, бо Tor або користувацький проксі не підключено.</string>
+    <string name="error_directory_blocked">Запит не надіслано: Tor або ваш проксі не підключено.</string>
     <string name="station_saved">%s додано до бібліотеки</string>
-    <string name="station_added_to_favorites">%s додано до улюблених</string>
-    <string name="station_removed_from_favorites">%s видалено з улюблених</string>
+    <string name="station_added_to_favorites">%s додано до обраних</string>
+    <string name="station_removed_from_favorites">%s прибрано з обраних</string>
 
     
     <string name="notification_connecting">Підключення...</string>
@@ -132,7 +132,7 @@
     <string name="settings_sleep_timer_min">1 хв</string>
     <string name="settings_sleep_timer_max">12 годин</string>
     <string name="settings_sleep_timer_precision_hint">Утримуйте повзунок для збільшення</string>
-    <string name="settings_recording_directory_default">За замовчуванням (Music/deutsia_radio)</string>
+    <string name="settings_recording_directory_default">За замовчуванням (Music/deutsia radio)</string>
 
     
     <string name="settings_import_from_file_description">Імпорт з CSV, JSON, M3U або PLS</string>
@@ -140,7 +140,7 @@
     <string name="settings_export_stations_description">Експортувати ваші станції у файл</string>
 
     
-    <string name="settings_donate_description">Якщо цей додаток вам допоміг, розгляньте можливість підтримки</string>
+    <string name="settings_donate_description">Якщо цей застосунок вам допоміг, подумайте про пожертву</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Копіювати адресу</string>
 
@@ -172,7 +172,7 @@
     
 
     
-    <string name="toast_custom_proxy_saved">Налаштування власного проксі збережено</string>
+    <string name="toast_custom_proxy_saved">Налаштування проксі збережено</string>
     <string name="toast_address_copied">Адресу скопійовано в буфер обміну</string>
     <string name="toast_metadata_copied">Інформацію про пісню скопійовано в буфер обміну</string>
 
@@ -191,11 +191,11 @@
     <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_app_lock">Блокування додатка</string>
+    <string name="settings_app_lock">Блокування застосунку</string>
     <string name="settings_change_password">Змінити пароль</string>
 
     
-    <string name="auth_dialog_title">Встановити пароль додатка</string>
+    <string name="auth_dialog_title">Встановити пароль застосунку</string>
     <string name="auth_dialog_current_password">Поточний пароль</string>
     <string name="auth_dialog_new_password">Новий пароль</string>
     <string name="auth_dialog_confirm_password">Підтвердити пароль</string>
@@ -214,7 +214,7 @@
     <string name="auth_unlock_button">Розблокувати</string>
     <string name="auth_error_wrong_password">Неправильний пароль</string>
     <string name="auth_biometric_title">Розблокувати deutsia radio</string>
-    <string name="auth_biometric_subtitle">Автентифікуйтеся для продовження</string>
+    <string name="auth_biometric_subtitle">Підтвердьте, що це ви</string>
     <string name="auth_biometric_negative">Використати пароль</string>
 
     
@@ -242,7 +242,7 @@
     <string name="tor_status_detail_install_invizible">Встановіть InviZible Pro з Play Store або F-Droid</string>
 
     
-    <string name="button_off">Вимк</string>
+    <string name="button_off">Вимк.</string>
 
     
     <string name="dialog_import_stations">Імпорт станцій</string>
@@ -256,13 +256,13 @@
     <string name="import_replace_existing">Замінити наявні станції</string>
     <string name="import_replace_hint">Очищає всю вашу бібліотеку перед імпортом</string>
     <string name="import_replace_confirm_title">Замінити всі станції?</string>
-    <string name="import_replace_confirm_message">Це назавжди видалить усі %1$d наявних станцій (включно з улюбленими та попередньо встановленими) перед імпортом. Цю дію неможливо скасувати.</string>
+    <string name="import_replace_confirm_message">Перед імпортом буде назавжди видалено всі ваші станції (%1$d), включно з обраними та попередньо встановленими. Цю дію неможливо скасувати.</string>
     <string name="button_replace_and_import">Замінити та імпортувати</string>
     <string name="import_error_message">Помилка імпорту: %s</string>
-    <string name="imported_stations_success">Імпортовано %d станцій</string>
-    <string name="imported_stations_with_skipped">Імпортовано %1$d, пропущено %2$d дублікатів</string>
+    <string name="imported_stations_success">Імпортовано станцій: %d</string>
+    <string name="imported_stations_with_skipped">Імпортовано: %1$d, пропущено повторів: %2$d</string>
     <string name="no_stations_to_export">Немає станцій для експорту</string>
-    <string name="exported_stations_success">Експортовано %1$d станцій до %2$s</string>
+    <string name="exported_stations_success">Експортовано станцій: %1$d (%2$s)</string>
     <string name="export_error_message">Помилка експорту: %s</string>
 
     
@@ -282,7 +282,7 @@
     <string name="recording_error_proxy_blocked">Запис заблоковано: потрібний проксі (Tor/користувацький) недоступний</string>
     <string name="recording_error_already_running">Запис уже триває</string>
     <string name="recording_error_nothing_recorded">Нічого не записано</string>
-    <string name="schedule_encrypted_library_note">Ваша бібліотека зашифрована вашим паролем. Заплановані записи мають починатися без нього, тому назва, адреса й налаштування проксі (з даними входу) кожної запланованої станції, а також час запису зберігаються ще й поза бібліотекою, зашифровані ключем цього пристрою.</string>
+    <string name="schedule_encrypted_library_note">Ваша бібліотека зашифрована вашим паролем. Заплановані записи мають починатися без нього, тому назва, адреса й налаштування проксі (з даними для входу) кожної запланованої станції, а також час запису зберігаються ще й поза бібліотекою, зашифровані ключем цього пристрою.</string>
     <string name="schedule_channel_name">Заплановані записи</string>
     <string name="schedule_channel_description">Показує заплановані записи, поки вони тривають</string>
     <string name="schedule_results_channel_name">Результати запланованих записів</string>
@@ -331,7 +331,7 @@
     <string name="error_stream_max_retries">Підключення не вдалося після кількох спроб</string>
     <string name="error_tor_not_connected">Tor не підключено. Увімкніть Tor для відтворення цього потоку.</string>
     <string name="error_i2p_not_connected">I2P не запущено. Запустіть I2P (напр. InviZible Pro) для відтворення цього потоку.</string>
-    <string name="error_custom_proxy_not_configured">Користувацький проксі не налаштовано. Налаштуйте його в Налаштуваннях.</string>
+    <string name="error_custom_proxy_not_configured">Ваш проксі не налаштовано. Налаштуйте його в налаштуваннях застосунку.</string>
     <string name="error_station_proxy_invalid">Проксі цієї станції не має правильного хоста або порту. Змініть станцію, щоб слухати її.</string>
     <string name="error_proxy_host_required">Введіть хост проксі</string>
     <string name="error_proxy_port_invalid">Введіть порт від 1 до 65535</string>
@@ -366,24 +366,24 @@
 
     <!-- Integrations (Android Auto) -->
     <string name="settings_android_auto">Підтримка Android Auto</string>
-    <string name="settings_android_auto_description">Надає ваші станції додатку Google Android Auto, щоб ви могли відтворювати їх через автомобільну магнітолу. За замовчуванням вимкнено.</string>
+    <string name="settings_android_auto_description">Надає ваші станції застосунку Google Android Auto, щоб ви могли вмикати їх з екрана автомобіля. За замовчуванням вимкнено.</string>
     <string name="android_auto_warning_title">Увімкнути Android Auto?</string>
     <string name="android_auto_warning_message">Перш ніж увімкнути, ось що зміниться:\n\n• Ваші clearnet-станції з\'являться в Android Auto.\n\n• Процес Google Android Auto побачить назву станції, поточний трек та обкладинку під час відтворення.\n\n• Станції Tor, I2P та з користувацьким проксі за замовчуванням залишаються прихованими. Після увімкнення Android Auto ви можете дозволити їх відображення: Налаштування попередять вас про компроміс конфіденційності перед цим.\n\n• Будь-яке правило в розділі «Як підключається застосунок», крім «%1$s», вимикає Android Auto, доки ви знову не виберете це.\n\n• Ви можете знову вимкнути Android Auto у будь-який час у Налаштуваннях.</string>
     <string name="android_auto_warning_enable">Увімкнути Android Auto</string>
     <string name="android_auto_warning_cancel">Скасувати</string>
-    <string name="auto_node_favorites">Улюблені</string>
+    <string name="auto_node_favorites">Обрані</string>
     <string name="auto_node_all_stations">Усі станції</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations_description">За замовчуванням вимкнено. Коли увімкнено, ваші станції Tor / I2P / з користувацьким проксі також відображаються в Android Auto і відтворюються через свій проксі. Сам звук залишається приватним, але назва станції та метадані видимі процесу Google Android Auto.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Спочатку вимкнено. Якщо ввімкнути, ваші станції Tor, I2P і з проксі теж з\'являться в Android Auto і гратимуть так само, як раніше. Google тоді бачить назву станції та пісню.</string>
     <string name="aa_allow_proxy_warning_title">Показувати проксі-станції в Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Звук цих станцій все одно проходитиме через налаштований Tor / I2P / користувацький проксі на вашому телефоні: саме відтворення залишається проксованим.\n\nАле процес Google Android Auto бачить назву станції, поточний трек та обкладинку. Тож хоча *те, що ви чуєте*, не надсилається до Google, *факт того, що ви слухаєте певну станцію*, буде видимий Google. Якщо конфіденційність обов\'язкова, не використовуйте Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Звук цих станцій і далі йде через Tor, I2P або проксі, налаштований на вашому телефоні.\n\nАле застосунок Android Auto від Google бачить назву станції, пісню та картинку. Тож Google може знати, яку станцію ви слухаєте. Якщо це для вас важливо, не використовуйте Android Auto.</string>
     <string name="aa_allow_proxy_warning_enable">Показати</string>
     <string name="aa_allow_proxy_warning_cancel">Залишити прихованими</string>
 
     <!-- AA: first-connect notification (Moment 2) -->
     <string name="aa_notification_channel_name">Android Auto</string>
-    <string name="aa_notification_channel_description">Одноразові сповіщення про налаштування Android Auto. Додаток не використовує цей канал для поточного відтворення.</string>
+    <string name="aa_notification_channel_description">Одноразові сповіщення про налаштування Android Auto. Застосунок не використовує цей канал для поточного відтворення.</string>
     <string name="aa_first_connect_title">Android Auto підключено</string>
     <string name="aa_first_connect_text">Ваші clearnet-станції відображаються в автомобілі. Натисніть, щоб обрати, чи повинні також з\'явитися станції Tor, I2P та з користувацьким проксі.</string>
 

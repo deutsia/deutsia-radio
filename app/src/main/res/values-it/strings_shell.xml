@@ -6,7 +6,7 @@
     <string name="sheet_open_invizible">Apri InviZible Pro</string>
     <string name="sheet_set_up_proxy">Configura il mio proxy</string>
     <string name="sheet_edit_station">Modifica questa stazione</string>
-    <string name="sheet_rule_waits">Hai scelto «%1$s», quindi flussi, ricerche e loghi aspettano.</string>
+    <string name="sheet_rule_waits">Hai scelto «%1$s», quindi stream, ricerche e loghi aspettano.</string>
     <string name="sheet_rule_waits_except">Hai scelto «%1$s», quindi ora si possono ascoltare solo le stazioni %2$s.</string>
     <string name="sheet_no_fallback">Nulla ripiega su una connessione diretta.</string>
     <string name="sheet_station_needs_tor">%1$s ha bisogno di Tor, ma nulla ha risposto al suo indirizzo Tor.</string>
@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor non risponde più.</string>
     <string name="sheet_tor_no_answer">Nulla risponde ancora sulla porta di Tor. Apri InviZible Pro e avvia Tor da lì.</string>
     <string name="sheet_missing">Manca InviZible Pro</string>
-    <string name="sheet_what_invizible_is">Tor ha bisogno di una seconda app, InviZible Pro. È software libero ed esegue Tor su questo telefono.</string>
+    <string name="sheet_what_invizible_is">Tor ha bisogno di una seconda app, InviZible Pro. È software libero ed esegue Tor su questo telefono. Il pulsante apre il tuo store, fuori dalla connessione di questa app.</string>
     <string name="sheet_did_not_start">InviZible non ha avviato Tor</string>
     <string name="sheet_proxy_missing">Il tuo proxy non è configurato</string>
     <string name="sheet_station_invalid">%1$s non può essere riprodotta finché l’indirizzo o il proxy non viene corretto.</string>
@@ -28,10 +28,10 @@
     <string name="sheet_hidden">%1$s non può vedere il tuo indirizzo IP. Può comunque vedere che qualcuno ascolta tramite %2$s.</string>
     <string name="sheet_proxy_sees">%1$s vede l’indirizzo del proxy. Il proxy vede il tuo indirizzo IP e dove ti connetti. L’app non controlla il proxy.</string>
     <string name="sheet_direct_sees">%1$s può vedere il tuo indirizzo IP, come ogni sito web che apri.</string>
-    <string name="sheet_own">Le normali stazioni web, le ricerche e i loghi si connettono direttamente e possono vedere il tuo indirizzo IP. Le stazioni Tor e I2P usano la propria rete.</string>
-    <string name="sheet_all_tor">Flussi, ricerche e loghi passano da Tor. Se Tor si ferma, si fermano anche loro.</string>
+    <string name="sheet_own">Le normali stazioni web, le ricerche e i loghi si connettono direttamente e possono vedere il tuo indirizzo IP. Le stazioni Tor e I2P usano la propria rete. Queste reti nascondono dove ti trovi e richiedono un\'app gratuita in più, come InviZible Pro.</string>
+    <string name="sheet_all_tor">Stream, ricerche e loghi passano da Tor. Se Tor si ferma, si fermano anche loro.</string>
     <string name="sheet_all_tor_i2p">Le stazioni I2P passano da I2P, tutto il resto da Tor. Se Tor si ferma, suonano solo le stazioni I2P.</string>
-    <string name="sheet_all_proxy">Flussi, ricerche e loghi passano dal tuo proxy. Vede il tuo indirizzo IP e non viene controllato.</string>
+    <string name="sheet_all_proxy">Stream, ricerche e loghi passano dal tuo proxy. Vede il tuo indirizzo IP e non viene controllato.</string>
     <string name="sheet_all_proxy_except">Le stazioni Tor e I2P usano la propria rete, tutto il resto passa dal tuo proxy. Vede il tuo indirizzo IP e non viene controllato.</string>
     <string name="sheet_tor_by">Tor, con %1$s</string>
     <string name="sheet_tor_running">In esecuzione, %1$s</string>
@@ -47,12 +47,12 @@
     <string name="sheet_others_detail">Ognuna usa il proprio percorso. Connessione diretta: %1$s</string>
     <string name="sheet_change">Cambia il modo in cui l’app si connette</string>
     <string name="sheet_recording_detail">Una registrazione ha la propria connessione</string>
-    <string name="mini_tor_required">Tor richiesto</string>
-    <string name="mini_proxy_required">Proxy richiesto</string>
+    <string name="mini_tor_required">Tor necessario</string>
+    <string name="mini_proxy_required">Proxy necessario</string>
     <string name="mini_waits_for_tor">%1$s aspetta Tor</string>
     <string name="mini_needs_tor">%1$s ha bisogno di Tor</string>
     <string name="mini_reconnecting_try">Riconnessione, tentativo %1$s</string>
-    <string name="mini_buffering">Buffering</string>
+    <string name="mini_buffering">Caricamento</string>
     <string name="mini_paused">In pausa</string>
     <string name="mini_start">Avvia</string>
     <string name="mini_open">Apri il lettore</string>

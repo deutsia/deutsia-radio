@@ -7,7 +7,7 @@
     <string name="rcv_text">If you forget your password, or the phone loses its key, this code opens your stations, and you choose a new password.</string>
     <string name="rcv_logins">The code does not bring back proxy passwords. If the phone loses its key, you have to enter them again.</string>
     <!-- A note beside it -->
-    <string name="rcv_danger">Whoever has the code and this phone, or a copy of the app\'s files, can read your stations without your password.</string>
+    <string name="rcv_danger">Whoever has the code can read your stations without your password, with this phone or with a copy of the app\'s files.</string>
     <string name="rcv_replaces">It works until you confirm a new one.</string>
     <string name="rcv_make">Make a recovery code</string>
     <string name="rcv_replace">Make a new code</string>

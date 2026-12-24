@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">您的录音</string>
+    <string name="rec_none">您录制的内容会显示在这里。</string>
+    <string name="rec_all">显示全部 (%1$s)</string>
+    <string name="rec_more">%1$s 的更多选项</string>
+    <string name="rec_share">分享</string>
+    <string name="rec_delete">删除录音</string>
+    <string name="rec_delete_detail">删除会从手机中移除该文件，且无法撤销。</string>
+    <string name="rec_not_deleted">无法删除录音</string>
+    <string name="rec_no_app">此手机上没有可播放该录音的应用</string>
+</resources>

@@ -22,7 +22,7 @@
     <string name="conn_failed">فشل في %1$s</string>
     <string name="conn_host">المضيف</string>
     <string name="conn_socks4_lead">الوكيل الذي يعرف SOCKS4 فقط لن يعمل.</string>
-    <string name="conn_socks4">كان على هاتفك أن يبحث عن كل محطة بنفسه، فترى شبكتك ما تستمع إليه. لذلك يطلب التطبيق SOCKS5 مع هذا الخيار أيضًا.</string>
+    <string name="conn_socks4">مع SOCKS4 وحده سيضطر هاتفك إلى البحث عن عنوان كل محطة بنفسه، فترى شبكتك ما تستمع إليه. لذلك يطلب التطبيق SOCKS5 مع هذا الخيار أيضًا.</string>
     <string name="conn_https">يعمل HTTPS هنا مثل HTTP: الاتصال بالوكيل نفسه غير مشفر.</string>
     <string name="conn_sign_in">تسجيل الدخول</string>
     <string name="conn_give_up">التوقف بعد (ثوانٍ)</string>

@@ -40,10 +40,10 @@
     <string name="find_edit_pinned">Angeheftete ändern</string>
     <string name="find_pin">%1$s anheften</string>
     <string name="find_unpin">%1$s lösen</string>
-    <string name="find_played">Zuletzt gespielt</string>
+    <string name="find_played">Zuletzt gehört</string>
     <string name="find_played_note">Wird nur auf diesem Telefon aufbewahrt.</string>
-    <string name="find_played_none">Noch nichts gespielt</string>
-    <string name="find_played_none_detail">Hier stehen Sender, die du aus Entdecken abspielst.</string>
+    <string name="find_played_none">Noch nichts gehört</string>
+    <string name="find_played_none_detail">Hier stehen Sender, die du aus Entdecken hörst.</string>
     <string name="find_clear">Leeren</string>
     <string name="find_today">Heute, %1$s</string>
     <string name="find_yesterday">Gestern</string>

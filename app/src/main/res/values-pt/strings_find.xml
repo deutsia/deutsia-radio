@@ -25,7 +25,7 @@
     <string name="find_searching">Buscando</string>
     <plurals name="find_end">
         <item quantity="one">Isso é tudo: %1$s estação</item>
-        <item quantity="many">Isso é tudo: %1$s estações</item>
+        <item quantity="many">Isso é tudo: %1$s de estações</item>
         <item quantity="other">Isso é tudo: %1$s estações</item>
     </plurals>
     <string name="find_online">Online</string>
@@ -65,7 +65,7 @@
     <string name="find_no_proxy">Sem busca sem o seu proxy</string>
     <string name="find_no_proxy_detail">Você escolheu “%1$s”, então nada foi pedido aos diretórios. A lista carrega quando o proxy estiver configurado.</string>
     <string name="find_how">Como o app se conecta</string>
-    <string name="find_off">Os dois diretórios estão desligados</string>
+    <string name="find_off">Os dois diretórios estão desativados</string>
     <string name="find_off_detail">O app não pede estações a ninguém. O que você salvou ainda toca, e você pode adicionar uma estação pelo endereço.</string>
     <string name="find_open_privacy">Abrir Privacidade e bloqueio</string>
     <string name="find_ask">Tocar %1$s?</string>

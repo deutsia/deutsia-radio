@@ -6,15 +6,15 @@
     <string name="lib_search">Пошук у бібліотеці</string>
     <string name="lib_search_hint">Назва, жанр або країна</string>
     <string name="lib_search_close">Закрити пошук</string>
-    <string name="lib_show_sort">Показ і порядок</string>
-    <string name="lib_show_sort_said">Показ і порядок, зараз: %1$s</string>
+    <string name="lib_show_sort">Вигляд і сортування</string>
+    <string name="lib_show_sort_said">Вигляд і сортування, зараз: %1$s</string>
     <string name="lib_network">Мережа</string>
     <string name="lib_every">Усі</string>
     <string name="lib_web">Веб</string>
     <string name="lib_all_genres">Усі жанри: %1$s</string>
     <string name="lib_fewer_genres">Менше жанрів</string>
     <string name="lib_manage_detail">Перейменувати або видалити</string>
-    <string name="lib_sort_by">Порядок</string>
+    <string name="lib_sort_by">Сортування</string>
     <string name="lib_your_order">Ваш порядок</string>
     <string name="lib_random">Випадково</string>
     <string name="lib_reorder">Змінити свій порядок</string>
@@ -110,7 +110,7 @@
     <string name="edit_gone">Цієї станції більше немає у вашій бібліотеці</string>
     <string name="edit_discard_title">Відкинути зміни?</string>
     <string name="edit_discard">Відкинути</string>
-    <string name="edit_keep">Продовжити</string>
+    <string name="edit_keep">Продовжити редагування</string>
     <string name="lib_station_and_route">Станція і шлях</string>
     <string name="lib_country">Країна</string>
 </resources>

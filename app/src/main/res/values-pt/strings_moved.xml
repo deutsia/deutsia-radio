@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">O que mudou de lugar</string>
+    <string name="moved_text">Player: toque na barra de baixo. Puxe-a para baixo para parar e fechá-la.\n\nTimer, volume e equalizador: no player, em “%1$s” e “%2$s”.\n\nTor e proxy: toque na linha de cima. As estações Tor agora só tocam pelo Tor.\n\nA fila personalizada agora se chama “%4$s” e fica em “%3$s”, na biblioteca.\n\nExplorar: toque em + para salvar uma estação. Toque no sinal de visto para curtir ou excluir.\n\nAs opções “Desativar” das configurações foram invertidas: ligado agora significa permitido. Suas escolhas foram mantidas.</string>
+</resources>

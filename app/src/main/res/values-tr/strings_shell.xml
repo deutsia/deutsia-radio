@@ -16,7 +16,7 @@
     <string name="sheet_tor_lost">Tor yanıt vermeyi bıraktı.</string>
     <string name="sheet_tor_no_answer">Tor bağlantı noktasında henüz hiçbir şey yanıt vermiyor. InviZible Pro’yu açın ve Tor’u orada başlatın.</string>
     <string name="sheet_missing">InviZible Pro yok</string>
-    <string name="sheet_what_invizible_is">Tor için ikinci bir uygulama gerekir: InviZible Pro. Özgür yazılımdır ve Tor’u bu telefonda çalıştırır.</string>
+    <string name="sheet_what_invizible_is">Tor için ikinci bir uygulama gerekir: InviZible Pro. Özgür yazılımdır ve Tor’u bu telefonda çalıştırır. Düğme, uygulama mağazanızı bu uygulamanın bağlantısı dışında açar.</string>
     <string name="sheet_did_not_start">InviZible Tor’u başlatmadı</string>
     <string name="sheet_proxy_missing">Proxy’niz ayarlanmadı</string>
     <string name="sheet_station_invalid">%1$s, adresi veya proxy’si düzeltilene kadar çalamaz.</string>
@@ -28,7 +28,7 @@
     <string name="sheet_hidden">%1$s IP adresinizi göremez. Yine de birinin %2$s üzerinden dinlediğini görebilir.</string>
     <string name="sheet_proxy_sees">%1$s proxy’nin adresini görür. Proxy, IP adresinizi ve nereye bağlandığınızı görür. Uygulama proxy’yi denetlemez.</string>
     <string name="sheet_direct_sees">%1$s, açtığınız her web sitesi gibi IP adresinizi görebilir.</string>
-    <string name="sheet_own">Sıradan web istasyonları, aramalar ve logolar doğrudan bağlanır ve IP adresinizi görebilir. Tor ve I2P istasyonları kendi ağlarını kullanır.</string>
+    <string name="sheet_own">Sıradan web istasyonları, aramalar ve logolar doğrudan bağlanır ve IP adresinizi görebilir. Tor ve I2P istasyonları kendi ağlarını kullanır. Bu ağlar nerede olduğunuzu gizler ve InviZible Pro gibi ücretsiz bir yardımcı uygulama gerektirir.</string>
     <string name="sheet_all_tor">Yayınlar, aramalar ve logolar Tor üzerinden gider. Tor durursa onlar da durur.</string>
     <string name="sheet_all_tor_i2p">I2P istasyonları I2P üzerinden, geri kalan her şey Tor üzerinden gider. Tor durursa yalnızca I2P istasyonları çalar.</string>
     <string name="sheet_all_proxy">Yayınlar, aramalar ve logolar proxy’niz üzerinden gider. Proxy IP adresinizi görür ve denetlenmez.</string>
@@ -52,7 +52,7 @@
     <string name="mini_waits_for_tor">%1$s Tor’u bekliyor</string>
     <string name="mini_needs_tor">%1$s için Tor gerekli</string>
     <string name="mini_reconnecting_try">Yeniden bağlanıyor, deneme %1$s</string>
-    <string name="mini_buffering">Arabelleğe alınıyor</string>
+    <string name="mini_buffering">Yükleniyor</string>
     <string name="mini_paused">Duraklatıldı</string>
     <string name="mini_start">Başlat</string>
     <string name="mini_open">Oynatıcıyı aç</string>

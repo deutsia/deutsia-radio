@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Kayıtlarınız</string>
+    <string name="rec_none">Kaydettikleriniz burada görünür.</string>
+    <string name="rec_all">Tümünü göster (%1$s)</string>
+    <string name="rec_more">%1$s için diğer seçenekler</string>
+    <string name="rec_share">Paylaş</string>
+    <string name="rec_delete">Kaydı sil</string>
+    <string name="rec_delete_detail">Silme işlemi dosyayı telefonunuzdan kaldırır. Bu geri alınamaz.</string>
+    <string name="rec_not_deleted">Kayıt silinemedi</string>
+    <string name="rec_no_app">Bu telefondaki hiçbir uygulama bu kaydı çalamıyor</string>
+</resources>

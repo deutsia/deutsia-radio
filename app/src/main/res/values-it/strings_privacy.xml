@@ -18,7 +18,7 @@
     <string name="prv_pictures_off">Non ha effetto finché i loghi delle stazioni sono disattivati</string>
     <string name="prv_stays">Che cosa resta su questo telefono</string>
     <string name="prv_history">Ricorda le stazioni ascoltate</string>
-    <string name="prv_history_detail">Le ultime 75 da Sfoglia, quando hai ascoltato l\'ultima volta ogni stazione della libreria e gli elenchi che hai guardato. Disattivandolo si elimina tutto. Il lettore conserva l\'ultima stazione.</string>
+    <string name="prv_history_detail">Le ultime 75 da Sfoglia, quando hai ascoltato l\'ultima volta ogni stazione della libreria e gli elenchi che hai guardato. Se disattivi, si eliminano tutti questi dati. Il lettore conserva comunque l\'ultima stazione.</string>
     <string name="prv_history_failed">Non è stato ancora possibile eliminare la cronologia. L\'app riproverà quando si apre la libreria.</string>
     <string name="find_played_off">Le stazioni ascoltate non vengono ricordate</string>
     <string name="find_played_off_detail">Puoi cambiarlo in Privacy e blocco.</string>
@@ -32,9 +32,9 @@
     <string name="enc_button">Cifra e riavvia</string>
     <string name="enc_export">Prima esporta</string>
     <string name="dec_title">Disattiva la cifratura</string>
-    <string name="dec_text">Le tue stazioni vengono poi salvate senza cifratura. Chi arriva ai file dell\'app può leggerle.</string>
+    <string name="dec_text">Da quel momento le tue stazioni vengono salvate senza cifratura. Chi accede ai file dell\'app può leggerle.</string>
     <string name="dec_asks">Il blocco dell\'app resta attivo.</string>
-    <string name="dec_opens">L\'app si apre poi senza password, perché il blocco dell\'app è disattivato.</string>
+    <string name="dec_opens">Da quel momento l\'app si apre senza password, perché il blocco dell\'app è disattivato.</string>
     <string name="dec_button">Decifra e riavvia</string>
     <string name="chg_text">Anche le tue stazioni ricevono una nuova chiave. Poi l\'app si riavvia.</string>
     <string name="chg_button">Cambia e riavvia</string>

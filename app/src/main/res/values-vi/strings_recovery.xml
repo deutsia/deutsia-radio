@@ -4,14 +4,14 @@
     <string name="rcv_title">Mã khôi phục</string>
     <string name="rcv_none">Không có. Không thể đặt lại mật khẩu đã quên</string>
     <string name="rcv_made">Tạo ngày %1$s</string>
-    <string name="rcv_text">Nếu bạn quên mật khẩu, hoặc điện thoại mất khóa, mã này mở các đài của bạn và bạn chọn mật khẩu mới.</string>
-    <string name="rcv_logins">Mã này không khôi phục mật khẩu proxy. Nếu điện thoại mất khóa, bạn phải nhập lại chúng.</string>
-    <string name="rcv_danger">Ai có mã và điện thoại này, hoặc bản sao các tệp của ứng dụng, có thể đọc các đài của bạn mà không cần mật khẩu.</string>
+    <string name="rcv_text">Nếu bạn quên mật khẩu, hoặc điện thoại mất khóa mã hóa, mã này mở các đài của bạn và bạn chọn mật khẩu mới.</string>
+    <string name="rcv_logins">Mã này không khôi phục mật khẩu proxy. Nếu điện thoại mất khóa mã hóa, bạn phải nhập lại chúng.</string>
+    <string name="rcv_danger">Ai có mã, cùng với điện thoại này hoặc bản sao các tệp của ứng dụng, đều có thể đọc các đài của bạn mà không cần mật khẩu.</string>
     <string name="rcv_replaces">Mã này dùng được cho đến khi bạn xác nhận mã mới.</string>
     <string name="rcv_make">Tạo mã khôi phục</string>
     <string name="rcv_replace">Tạo mã mới</string>
     <string name="rcv_remove">Xóa mã</string>
-    <string name="rcv_remove_text">Nếu người khác có thể biết mã, hãy đổi cả mật khẩu. Khi đó các đài của bạn nhận khóa mới.</string>
+    <string name="rcv_remove_text">Nếu người khác có thể biết mã, hãy đổi cả mật khẩu. Khi đó các đài của bạn nhận khóa mã hóa mới.</string>
     <string name="rcv_saved">Mã khôi phục đã dùng được</string>
     <string name="rcv_removed">Đã xóa mã khôi phục</string>
     <string name="rcv_code_title">Hãy ghi lại mã này</string>
@@ -24,7 +24,7 @@
     <string name="rcv_change_ends">Với mật khẩu mới, mã khôi phục bạn đang có sẽ không dùng được nữa.</string>
     <string name="rcv_change_none">Sau đó bạn sẽ không có mã khôi phục.</string>
     <string name="rcv_only_way">Chỉ mã này đặt lại được mật khẩu.</string>
-    <string name="enc_warning_code">Nếu bạn mất mã rồi quên mật khẩu, hoặc điện thoại mất khóa, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
+    <string name="enc_warning_code">Nếu bạn mất mã rồi quên mật khẩu, hoặc điện thoại mất khóa mã hóa, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao.</string>
     <string name="enc_text_code">Các đài, thông tin đăng nhập proxy của chúng và những gì bạn đã phát được lưu dưới dạng mã hóa. Mật khẩu của bạn mở chúng trên điện thoại này. Mã khôi phục mở các đài và những gì bạn đã phát ở mọi nơi. Ứng dụng hỏi mật khẩu mỗi khi bạn mở hoặc quay lại.</string>
     <string name="rcv_forgot">Quên mật khẩu?</string>
     <string name="rcv_use">Dùng mã khôi phục</string>
@@ -36,5 +36,5 @@
     <string name="rcv_told_made">Một mã khôi phục cho các đài của bạn đã được tạo (%1$s). Nếu không phải bạn, hãy đổi mật khẩu.</string>
     <string name="rcv_told_replaced">Mã khôi phục đã được thay (%1$s). Mã trước không dùng được nữa. Nếu không phải bạn, hãy đổi mật khẩu.</string>
     <string name="rcv_told_used">Mã khôi phục đã được dùng để đặt mật khẩu mới (%1$s). Mã đó không dùng được nữa. Bạn có muốn mã mới không?</string>
-    <string name="rcv_told_logins">Không đọc được mật khẩu proxy đã lưu vì điện thoại không có khóa của chúng. Hãy nhập lại.</string>
+    <string name="rcv_told_logins">Không đọc được mật khẩu proxy đã lưu vì điện thoại không có khóa mã hóa của chúng. Hãy nhập lại.</string>
 </resources>

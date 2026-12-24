@@ -25,12 +25,12 @@
     <string name="lib_done">Listo</string>
     <string name="lib_move_up">Subir</string>
     <string name="lib_move_down">Bajar</string>
-    <string name="lib_and">%1$s y %2$s</string>
+    <string name="lib_and">%1$s + %2$s</string>
     <string name="lib_or">%1$s o %2$s</string>
     <string name="lib_and_more">%1$s y %2$s más</string>
     <string name="lib_filter_said">Quitar el filtro %1$s</string>
     <string name="lib_unlike">Quitar de favoritas</string>
-    <string name="lib_selected">%1$s seleccionadas</string>
+    <string name="lib_selected">Selección: %1$s</string>
     <string name="lib_select">Seleccionar</string>
     <string name="lib_select_all">Seleccionar todo</string>
     <string name="lib_delete_count">Eliminar %1$s</string>

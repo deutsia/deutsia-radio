@@ -16,7 +16,7 @@
     <string name="prv_logos">局のロゴ</string>
     <string name="prv_logos_detail">Tor と I2P の局のロゴは決して直接読み込みません</string>
     <string name="prv_pictures_off">局のロゴがオフの間は効果がありません</string>
-    <string name="prv_stays">このスマートフォンに残るもの</string>
+    <string name="prv_stays">この端末に残るもの</string>
     <string name="prv_history">再生した局を記憶</string>
     <string name="prv_history_detail">「閲覧」から再生した最近の75局、ライブラリの各局を最後に再生した時刻、表示したリスト。オフにするとすべて削除されます。プレーヤーは最後の局を保持します。</string>
     <string name="prv_history_failed">履歴をまだ削除できませんでした。ライブラリを開いたときにもう一度試します。</string>
@@ -26,9 +26,9 @@
     <string name="pwd_set_warning">パスワードを忘れると、アプリも放送局もロックされたままになります。コピーが必要なら先にエクスポートしてください。</string>
     <string name="pwd_set_button">ロックをオンにする</string>
     <string name="prv_no_reset">リセットはできません。</string>
-    <string name="enc_text">放送局、プロキシのログイン情報、再生履歴を暗号化して保存します。開けるのはあなたのパスワードだけで、このスマートフォンでのみ有効です。アプリを開くときや戻るときに毎回確認します。</string>
+    <string name="enc_text">放送局、プロキシのログイン情報、再生履歴を暗号化して保存します。開けるのはあなたのパスワードだけで、この端末でのみ有効です。アプリを開くときや戻るときに毎回確認します。</string>
     <string name="enc_same">アプリに設定済みのパスワードを入力してください。</string>
-    <string name="enc_warning">パスワードを忘れるか、スマートフォンが鍵を失うと、放送局は失われます。コピーが必要なら先にエクスポートしてください。</string>
+    <string name="enc_warning">パスワードを忘れるか、端末が鍵を失うと、放送局は失われます。コピーが必要なら先にエクスポートしてください。</string>
     <string name="enc_button">暗号化して再起動</string>
     <string name="enc_export">先にエクスポート</string>
     <string name="dec_title">暗号化をオフにする</string>
