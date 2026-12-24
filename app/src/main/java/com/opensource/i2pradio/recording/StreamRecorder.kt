@@ -49,7 +49,7 @@ class StreamRecorder(
         android.util.Log.e(TAG, "Recording can't be written: ${e.cause?.javaClass?.simpleName}")
         e.error
     } catch (e: Exception) {
-        android.util.Log.e(TAG, "Recording failed", e)
+        android.util.Log.e(TAG, "Recording failed: ${e.javaClass.simpleName}")
         RecordingError(R.string.recording_error_generic, e.message ?: e.javaClass.simpleName)
     }
 

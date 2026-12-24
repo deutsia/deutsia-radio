@@ -1524,7 +1524,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // Note: startForeground is called in onStartCommand before playStream()
 
         } catch (e: Exception) {
-            android.util.Log.e("RadioService", "Error playing stream", e)
+            android.util.Log.e("RadioService", "Error playing stream: ${e.javaClass.simpleName}")
             isStartingNewStream.set(false)  // Reset flag on exception
             scheduleReconnect()
         }
@@ -2087,7 +2087,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     client.cache?.close()
                     android.util.Log.d("RadioService", "OkHttp client resources cleaned up")
                 } catch (e: Exception) {
-                    android.util.Log.w("RadioService", "Error cleaning up OkHttp client: ${e.message}")
+                    android.util.Log.w("RadioService", "Error cleaning up OkHttp client: ${e.javaClass.simpleName}")
                 }
             }
             currentOkHttpClient = null

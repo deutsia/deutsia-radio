@@ -231,11 +231,11 @@ object RadioBrowserServerManager {
                         Log.d(TAG, "Discovered server: $hostname (from IP: $ip)")
                     }
                 } catch (e: Exception) {
-                    Log.w(TAG, "Reverse DNS lookup failed for ${address.hostAddress}: ${e.message}")
+                    Log.w(TAG, "Reverse DNS lookup failed: ${e.javaClass.simpleName}")
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "DNS discovery failed: ${e.message}")
+            Log.e(TAG, "DNS discovery failed: ${e.javaClass.simpleName}")
         }
 
         // Remove duplicates and return
@@ -289,7 +289,7 @@ object RadioBrowserServerManager {
                 Log.w(TAG, "API server list request failed: ${response.code}")
             }
         } catch (e: Exception) {
-            Log.e(TAG, "API discovery failed: ${e.message}")
+            Log.e(TAG, "API discovery failed: ${e.javaClass.simpleName}")
         }
 
         return@withContext servers

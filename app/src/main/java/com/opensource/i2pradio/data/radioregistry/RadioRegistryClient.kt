@@ -169,7 +169,7 @@ class RadioRegistryClient(private val context: Context) {
             } catch (e: Exception) {
                 // If the .onion request threw an exception, try clearnet fallback over Tor
                 if (PreferencesHelper.isForceTorActive(context)) {
-                    Log.w(TAG, "Onion service request threw exception (${e.message}), " +
+                    Log.w(TAG, "Onion service request failed (${e.javaClass.simpleName}), " +
                             "falling back to clearnet URL over Tor")
                     try {
                         val (fallbackClient, fallbackUrl) = buildHttpClient(useTorClearnetFallback = true)
@@ -182,14 +182,14 @@ class RadioRegistryClient(private val context: Context) {
                     } catch (fallbackEx: CancellationException) {
                         throw fallbackEx
                     } catch (fallbackEx: Exception) {
-                        Log.e(TAG, "Clearnet-over-Tor fallback also failed: ${fallbackEx.message}")
+                        Log.e(TAG, "Clearnet-over-Tor fallback also failed: ${fallbackEx.javaClass.simpleName}")
                     }
                     return@withContext RadioRegistryResult.Error(
-                        "Both onion service and clearnet-over-Tor failed: ${e.message}", e
+                        "Both onion service and clearnet-over-Tor failed: ${e.javaClass.simpleName}", e
                     )
                 }
-                Log.e(TAG, "API request failed: ${e.message}")
-                RadioRegistryResult.Error(e.message ?: "Unknown error", e)
+                Log.e(TAG, "API request failed: ${e.javaClass.simpleName}")
+                RadioRegistryResult.Error(e.javaClass.simpleName, e)
             }
         }
     }
@@ -305,7 +305,7 @@ class RadioRegistryClient(private val context: Context) {
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to parse genres response: ${e.message}")
+                Log.e(TAG, "Failed to parse genres response: ${e.javaClass.simpleName}")
             }
 
             genres
@@ -393,7 +393,7 @@ class RadioRegistryClient(private val context: Context) {
                         }
                     }
                 } catch (e: Exception) {
-                    Log.w(TAG, "Skipping malformed station entry at index $i: ${e.message}")
+                    Log.w(TAG, "Skipping malformed station entry at index $i: ${e.javaClass.simpleName}")
                 }
             }
 

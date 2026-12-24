@@ -26,6 +26,9 @@ class I2PRadioApplication : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // The errors of the player library name the address of the station
+        androidx.media3.common.util.Log.setLogStackTraces(false)
+
         // Before anything is stored, or a new installation would count as an old one
         PreferencesHelper.keepLook(this)
 
