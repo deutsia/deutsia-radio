@@ -1,7 +1,7 @@
 images:
-  - assets/library.png
-  - assets/player-tor.png
   - assets/browse.png
-  - assets/player-i2p-dark.png
-  - assets/connection.png
-  - assets/settings.png
+  - assets/add-station.png
+  - assets/record.png
+  - assets/lock.png
+  - assets/tor.png
+  - assets/library.png

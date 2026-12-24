@@ -25,13 +25,13 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 </div>
 
 <div align="center">
-    <img src="assets/library.png" width="30%"  alt="The library"/>
-    <img src="assets/player-tor.png" width="30%"  alt="The player, playing through Tor"/>
-    <img src="assets/browse.png" width="30%"  alt="Browse all stations"/>
+    <img src="assets/browse.png" width="30%"  alt="Easily browse 50,000+ stations"/>
+    <img src="assets/add-station.png" width="30%"  alt="Add any station from any network"/>
+    <img src="assets/record.png" width="30%"  alt="Record any station in style"/>
     <br>
-    <img src="assets/player-i2p-dark.png" width="30%"  alt="The player in dark mode, playing through I2P"/>
-    <img src="assets/connection.png" width="30%"  alt="Connection settings"/>
-    <img src="assets/settings.png" width="30%"  alt="Settings"/>
+    <img src="assets/lock.png" width="30%"  alt="Keep your listening private and secure"/>
+    <img src="assets/tor.png" width="30%"  alt="Stay private with Tor integration"/>
+    <img src="assets/library.png" width="30%"  alt="No ads. No clutter."/>
 </div>
 
 ---
