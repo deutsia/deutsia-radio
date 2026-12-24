@@ -61,7 +61,8 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it
 - Its key is random, and only your password on this phone opens it (Argon2id and the Android Keystore). A library from version 1.8.1 or older gets a random key when you change the password
 - Optional recovery code for a forgotten password or a phone that has lost its key. It is shown once, works once, and needs no password: keep it as safe as one. A new password makes it useless. It does not bring back proxy passwords if the phone has lost its key
-- App lock with biometric/PIN protection
+- Optional unlocking with a fingerprint or face, off until you turn it on with your password. The key for it stays in the Android Keystore and works only after the phone has recognized you. A fingerprint or face that is added to the phone later, or a new password, ends it. Your password always works. Someone could force you to use your finger or face
+- App lock with password and biometric protection
 - Secure storage for favorites and playback data
 
 **Credential Protection** via Android Jetpack Security:

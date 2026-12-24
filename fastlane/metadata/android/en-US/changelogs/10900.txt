@@ -4,6 +4,7 @@ Export your stations BEFORE you update. Going back is not supported: an older ve
 - New player, library and Browse
 - Encrypted library: much faster login. Your old password still works. Only the first login takes as long as before
 - Optional recovery code for a forgotten password
+- Optional fingerprint unlock
 - A library that can't be opened is never deleted
 - Scheduled recordings
 - Many fixes for Tor, I2P and proxies
