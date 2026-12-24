@@ -21,6 +21,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.RedButton
@@ -57,12 +58,14 @@ internal fun SetPasswordPage(model: SettingsModel, privacy: PrivacyModel) {
 internal fun ChangePasswordPage(model: SettingsModel, privacy: PrivacyModel) {
     val encrypted = stored(LibraryLock::isEncrypted)
     val hasCode = stored(LibraryLock::recoveryMade) != null
+    val hasFinger by LibraryLock.hasFinger.collectAsStateWithLifecycle()
     val change = { privacy.changePassword(model.leaves(SettingsPage.CHANGE_PASSWORD)) }
     if (privacy.code != null) return CodePage(model, privacy, SettingsPage.CHANGE_PASSWORD)
     Page(R.string.settings_change_password, model, SettingsPage.CHANGE_PASSWORD) {
         LostCode(privacy)
         if (encrypted) RadioText(radioString(R.string.chg_text), Modifier.padding(horizontal = 6.dp))
         if (hasCode) RadioText(radioString(R.string.rcv_change_ends), Modifier.padding(horizontal = 6.dp))
+        if (hasFinger) RadioText(radioString(R.string.fin_change_ends), Modifier.padding(horizontal = 6.dp))
         Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_dialog_current_password) + NEW_ONE, change)
         if (encrypted) CodeSwitch(privacy, hasCode)
         if (hasCode && !privacy.makesCode) Note(

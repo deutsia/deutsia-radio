@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.withResumed
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.LocaleHelper
@@ -36,6 +37,7 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.ui.theme.colorSystemBars
 import com.opensource.i2pradio.utils.BiometricAuthManager
+import com.opensource.i2pradio.utils.FingerKey
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.Refusal
 import com.opensource.i2pradio.utils.RefusedException
@@ -119,13 +121,15 @@ class AuthenticationActivity : AppCompatActivity() {
 
     private fun showLogin() {
         val isEncrypted = LibraryLock.isEncrypted(this)
+        // Without encryption it is only a setting. With it, the finger needs a key of its own, which the user has made with the password.
+        val asksFinger = if (isEncrypted) LibraryLock.asksFinger(this) else PreferencesHelper.isBiometricEnabled(this)
         ui = LockUi(
             text = if (isEncrypted) R.string.lock_encrypted else R.string.auth_enter_password,
-            // Only the password opens the key of an encrypted library. A finger that can do it too (package 6 of the encryption plan) is asked for here.
-            fingerprint = !isEncrypted && PreferencesHelper.isBiometricEnabled(this) && BiometricAuthManager.isBiometricAvailable(this),
+            fingerprint = asksFinger && BiometricAuthManager.isBiometricAvailable(this),
             busy = model.busy.value == true, offersRecovery = LibraryLock.offersRecovery(this)
         )
-        if (ui.fingerprint) askForFinger()
+        // Also without a finger on the phone any more: then it says why there is no question
+        if (isEncrypted && asksFinger) askForKey() else if (ui.fingerprint) askForFinger()
     }
 
     private fun showTrouble(trouble: LibraryTrouble) {
@@ -177,7 +181,7 @@ class AuthenticationActivity : AppCompatActivity() {
     }
 
     private fun refuse(@StringRes why: Int) {
-        ui = ui.copy(error = getString(why))
+        ui = ui.copy(error = getString(why), asksFinger = false)
     }
 
     private fun take(answer: LoginModel.Answer) {
@@ -220,7 +224,33 @@ class AuthenticationActivity : AppCompatActivity() {
         }
     }
 
+    /** The finger for an encrypted library. The phone lets its key be used once then. */
+    private fun askForKey() {
+        if (ui.asksFinger || model.busy.value == true) return
+        ui = ui.copy(asksFinger = true, error = null)
+        lifecycleScope.launch {
+            val key = withContext(Dispatchers.Default) { LibraryLock.fingerKey(applicationContext) }
+            // Nothing can be asked over another app
+            withResumed {
+                when {
+                    key is FingerKey.Gone -> ui = ui.copy(text = R.string.fin_changed, asksFinger = false, fingerprint = false)
+                    // Without the bar there was no sensor from the start. If it can't be used only now, the question says why.
+                    !ui.fingerprint -> ui = ui.copy(asksFinger = false)
+                    key is FingerKey.Ready -> BiometricAuthManager.askForKey(
+                        this@AuthenticationActivity, R.string.auth_biometric_title, R.string.prv_finger, R.string.auth_biometric_negative, key.cipher,
+                        // The question stays "up" for this screen, so that no keyboard comes before the library is open
+                        onSuccess = model::unlock,
+                        onRefused = { tooMany -> refuse(if (tooMany) R.string.fin_locked_out else R.string.fin_failed) },
+                        onClosed = { ui = ui.copy(asksFinger = false) }
+                    )
+                    else -> refuse(R.string.fin_failed)
+                }
+            }
+        }
+    }
+
     private fun askForFinger() {
+        if (LibraryLock.isEncrypted(this)) return askForKey()
         ui = ui.copy(asksFinger = true, error = null)
         BiometricAuthManager.showBiometricPrompt(
             activity = this,

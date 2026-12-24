@@ -436,6 +436,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun openConnections() = openSettings(SETTINGS_SECTION_TOR)
     override fun openPrivacy() = openSettings(SETTINGS_SECTION_PRIVACY)
     fun openRecovery() = openSettings(SETTINGS_SECTION_RECOVERY)
+    fun openFinger() = openSettings(SETTINGS_SECTION_FINGER)
     override fun openHistory() = openSettings(SETTINGS_SECTION_HISTORY)
 
     override fun find(words: String) {
@@ -1230,6 +1231,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         /** On the page about privacy: what the app may contact. */
         const val SETTINGS_SECTION_PRIVACY = "privacy"
         const val SETTINGS_SECTION_RECOVERY = "recovery"
+        const val SETTINGS_SECTION_FINGER = "finger"
         /** There too: what it remembers. */
         const val SETTINGS_SECTION_HISTORY = "history"
 

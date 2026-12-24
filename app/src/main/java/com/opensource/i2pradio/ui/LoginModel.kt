@@ -20,6 +20,7 @@ import com.opensource.i2pradio.utils.RefusedException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import javax.crypto.Cipher
 
 /** Tries passwords off the main thread. Turning the phone does not begin that anew, leaving the app does. */
 internal class LoginModel(private val app: Application) : AndroidViewModel(app) {
@@ -64,6 +65,11 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     fun unlock(password: CharArray) = run(password) { LibraryLock.unlock(app, password) }
+    /** The finger was recognized just now. */
+    fun unlock(cipher: Cipher) {
+        val since = LibraryLock.moment
+        run(null) { LibraryLock.unlock(app, cipher, since) }
+    }
     fun startNew(password: CharArray?) = run(password) { LibraryLock.startNew(app, password) }
     fun recover() {
         failure = null

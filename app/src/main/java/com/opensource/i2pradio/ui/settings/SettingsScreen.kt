@@ -95,12 +95,13 @@ internal fun SettingsPages(
     folder: String?, onConnections: () -> Unit
 ) = when (model.page) {
     null -> SettingsIndex(model, schedules, route, stations, onConnections)
-    SettingsPage.PRIVACY -> PrivacyPage(model, shell)
+    SettingsPage.PRIVACY -> PrivacyPage(model, privacy, shell)
     SettingsPage.SET_PASSWORD -> SetPasswordPage(model, privacy)
     SettingsPage.CHANGE_PASSWORD -> ChangePasswordPage(model, privacy)
     SettingsPage.ENCRYPT -> EncryptPage(model, privacy)
     SettingsPage.DECRYPT -> DecryptPage(model, privacy)
     SettingsPage.RECOVERY -> RecoveryPage(model, privacy)
+    SettingsPage.FINGER -> FingerPage(model, privacy)
     SettingsPage.PLAYBACK -> PlaybackPage(model, shell, route, sleepEndsAt)
     SettingsPage.ANDROID_AUTO -> AndroidAutoPage(model, route)
     SettingsPage.RECORDINGS -> RecordingsPage(model, schedules, shell, folder)

@@ -9,6 +9,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.BiometricAuthManager
 import com.opensource.i2pradio.utils.Leftovers
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.LibraryNotice
@@ -57,7 +58,7 @@ internal class LibraryNotices(private val activity: MainActivity) {
     /** Somebody else could have made or used the recovery code, so the next login says it, once. */
     private fun tellOfCode() {
         val app = activity.applicationContext
-        val news = LibraryLock.news(app) ?: return askAboutLeftovers()
+        val news = LibraryLock.news(app) ?: return offerFinger()
         if (news.what != RecoveryNews.What.USED) return tellOfCode(news, false)
         if (search?.isActive == true) return
         search = activity.lifecycleScope.launch {
@@ -94,9 +95,22 @@ internal class LibraryNotices(private val activity: MainActivity) {
         ) + if (hasLostLogins) "\n\n" + activity.getString(R.string.rcv_told_logins) else ""
         val choices = if (news.what == RecoveryNews.What.USED) listOf(
             Choice(R.string.rcv_replace) { it.dismiss(); known(); activity.openRecovery() },
-            Choice(R.string.library_found_later) { it.dismiss(); known(); askAboutLeftovers() }
-        ) else listOf(Choice(android.R.string.ok) { it.dismiss(); known(); askAboutLeftovers() })
+            Choice(R.string.library_found_later) { it.dismiss(); known(); offerFinger() }
+        ) else listOf(Choice(android.R.string.ok) { it.dismiss(); known(); offerFinger() })
         shown = showChoices(activity, R.string.rcv_title, text, choices, isCancelable = false)
+    }
+
+    /** A new key of the library ends what a finger opened. It is only turned on again by the user, with the password. */
+    private fun offerFinger() {
+        val app = activity.applicationContext
+        if (!LibraryLock.offersFinger(app) || !BiometricAuthManager.isBiometricAvailable(app)) return askAboutLeftovers()
+        fun answered() {
+            appScope.launch(Dispatchers.IO) { LibraryLock.forgetOffer(app) }
+        }
+        shown = showChoices(activity, R.string.fin_offer_title, activity.getString(R.string.fin_offer), listOf(
+            Choice(R.string.fin_button) { it.dismiss(); answered(); activity.openFinger() },
+            Choice(R.string.sch_not_now) { it.dismiss(); answered(); askAboutLeftovers() }
+        ), isCancelable = false)
     }
 
     private fun askAboutLeftovers() {

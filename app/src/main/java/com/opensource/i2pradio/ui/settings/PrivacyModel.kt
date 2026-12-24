@@ -24,6 +24,7 @@ import com.opensource.i2pradio.utils.Recovery
 import com.opensource.i2pradio.utils.Refusal
 import com.opensource.i2pradio.utils.RefusedException
 import java.io.File
+import javax.crypto.Cipher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -88,6 +89,10 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
 
     /** Counts up whenever what was typed or shown goes away. A code that is made only after that is not shown. */
     private var left = 0
+
+    /** The password was right, and the page asks for the finger. Nothing has changed yet. */
+    var newFinger by mutableStateOf<LibraryLock.NewFinger?>(null)
+        private set
 
     private var page: SettingsPage? = null
     private var isGone = false
@@ -165,6 +170,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     /** The app is not in front any more, or the user has thought better of it. */
     fun hideCode() {
         left++
+        dropFinger()
         if (code == null) return
         code = null
         useCode = null
@@ -214,6 +220,44 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
             showToast(app, texts().getString(R.string.rcv_removed))
             onDone()
         }) { (password) -> LibraryLock.removeCode(app, password) }
+    }
+
+    // ===== A finger =====
+
+    /** The password first, then the finger. It can only be turned on by somebody who knows the one and has the other. */
+    fun makeFinger() {
+        if (work != null || newFinger != null || !hasCurrent()) return
+        val began = left
+        lateinit var made: LibraryLock.NewFinger
+        run(Work.CHECKING, listOf(PasswordField.CURRENT), R.string.fin_not_on, {
+            newFinger = made
+            if (began != left) dropFinger()
+        }) { (password) -> made = LibraryLock.newFinger(app, password) }
+    }
+
+    /** @param cipher as the question gives it back */
+    fun confirmFinger(cipher: Cipher, onDone: () -> Unit) {
+        val new = newFinger ?: return
+        newFinger = null
+        run(Work.CHECKING, emptyList(), R.string.fin_not_on, {
+            showToast(app, texts().getString(R.string.fin_on))
+            onDone()
+        }) { LibraryLock.confirmFinger(app, new, cipher) }
+    }
+
+    /** @param why what to say, or null if the user has closed the question */
+    fun dropFinger(@StringRes why: Int? = null) {
+        val new = newFinger ?: return
+        newFinger = null
+        appScope.launch(Dispatchers.IO) { LibraryLock.discardFinger(new) }
+        if (why != null) fail(why)
+    }
+
+    /** Needs no password: afterwards only that opens the library. */
+    fun removeFinger() {
+        // Whoever turns it off here does not expect it back when the encryption ends
+        PreferencesHelper.setBiometricEnabled(app, false)
+        run(Work.CHECKING, emptyList(), R.string.fin_not_off, {}) { LibraryLock.removeFinger(app) }
     }
 
     // ===== Passwords =====
@@ -375,7 +419,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         Refusal.WRONG_PASSWORD -> mistake(PasswordField.CURRENT, R.string.lock_wrong)
         Refusal.EARLIER_PASSWORD -> mistake(PasswordField.CURRENT, why.text)
         Refusal.TOO_SHORT -> mistake(PasswordField.NEW, why.text)
-        Refusal.FAILED, Refusal.WRONG_CODE -> fail(failed)
+        Refusal.FAILED, Refusal.WRONG_CODE, Refusal.FINGER -> fail(failed)
         Refusal.KEY_STORE, Refusal.NO_MEMORY -> fail(why.text)
     }
 

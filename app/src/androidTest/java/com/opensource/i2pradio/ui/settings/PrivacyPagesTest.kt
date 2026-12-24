@@ -73,7 +73,11 @@ class PrivacyPagesTest {
             ) {
                 RadioTheme(Look()) {
                     key(language, scale, size) {
-                        if (page == SettingsPage.ENCRYPT) EncryptPage(model, privacy) else SetPasswordPage(model, privacy)
+                        when (page) {
+                            SettingsPage.ENCRYPT -> EncryptPage(model, privacy)
+                            SettingsPage.FINGER -> FingerPage(model, privacy)
+                            else -> SetPasswordPage(model, privacy)
+                        }
                     }
                 }
             }
@@ -97,6 +101,30 @@ class PrivacyPagesTest {
             val answer = rule.onNodeWithTag("answer").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
             assertTrue("$shape $words", answer.getUnclippedBoundsInRoot().width <= minOf(shape.width, 600.dp))
         }
+    }
+
+    /** What a finger costs has to be read before the password is typed, however small the screen is. */
+    @Test
+    fun thePageOfTheFingerFitsEverywhere() {
+        show(SettingsPage.FINGER)
+        for ((shape, text, words) in listOf(
+            Triple(DpSize(360.dp, 800.dp), 1f, "en"), Triple(DpSize(320.dp, 300.dp), 2f, "ar"), Triple(DpSize(320.dp, 300.dp), 2f, "de"),
+            Triple(DpSize(320.dp, 300.dp), 2f, "my"), Triple(DpSize(1280.dp, 800.dp), 1f, "en")
+        )) {
+            size = shape
+            scale = text
+            language = words
+            rule.waitForIdle()
+            rule.onNodeWithTag("CURRENT").performScrollTo().assertIsDisplayed()
+            val answer = rule.onNodeWithTag("answer").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+            assertTrue("$shape $words", answer.getUnclippedBoundsInRoot().width <= minOf(shape.width, 600.dp))
+        }
+        for (id in listOf(R.string.fin_text, R.string.fin_everyone, R.string.fin_force)) rule.onNodeWithText(text(id), substring = true).performScrollTo().assertIsDisplayed()
+        // Without a password nothing is asked, and nothing is turned on
+        rule.onNodeWithTag("answer").performScrollTo().performClick()
+        rule.onNodeWithTag("CURRENT").assertIsFocused()
+        assertEquals(null, privacy.newFinger)
+        assertFalse(LibraryLock.hasFinger.value)
     }
 
     @Test
@@ -171,7 +199,7 @@ class PrivacyPagesTest {
     fun aPageThatHasNothingToDoIsNotRestored() {
         for ((name, page) in mapOf(
             "CHANGE_PASSWORD" to SettingsPage.PRIVACY, "DECRYPT" to SettingsPage.PRIVACY, "SET_PASSWORD" to SettingsPage.SET_PASSWORD,
-            "ENCRYPT" to SettingsPage.ENCRYPT, "RECOVERY" to SettingsPage.PRIVACY, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
+            "ENCRYPT" to SettingsPage.ENCRYPT, "RECOVERY" to SettingsPage.PRIVACY, "FINGER" to SettingsPage.PRIVACY, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
         )) assertEquals(name, page, SettingsModel().apply { restore(name, context) }.page)
     }
 

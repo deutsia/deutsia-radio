@@ -15,8 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.compose.currentStateAsState
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.PlayHistory
@@ -35,7 +37,7 @@ import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun PrivacyPage(model: SettingsModel, shell: SettingsShell) {
+internal fun PrivacyPage(model: SettingsModel, privacy: PrivacyModel, shell: SettingsShell) {
     val context = LocalContext.current
     // Where the parts begin
     val parts = remember { mutableStateMapOf<PrivacyPart, Int>() }
@@ -48,7 +50,7 @@ internal fun PrivacyPage(model: SettingsModel, shell: SettingsShell) {
         model.wanted = null
     }
     SettingsFrame(R.string.set_privacy, model, SettingsPage.PRIVACY) {
-        Lock(model, context)
+        Lock(model, privacy, context)
         SectionTitle(radioString(R.string.prv_contact), part(PrivacyPart.CONTACTS))
         Contacts(context, shell)
         SectionTitle(radioString(R.string.prv_stays), part(PrivacyPart.HISTORY))
@@ -63,7 +65,7 @@ internal fun PrivacyPage(model: SettingsModel, shell: SettingsShell) {
 }
 
 @Composable
-private fun Lock(model: SettingsModel, context: Context) {
+private fun Lock(model: SettingsModel, privacy: PrivacyModel, context: Context) {
     val lock = stored(::lockOf)
     val hasPassword = stored(LibraryLock::hasPassword)
     SwitchLine(
@@ -78,9 +80,14 @@ private fun Lock(model: SettingsModel, context: Context) {
     // A finger can be added in the settings of the phone meanwhile
     val state by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
     val hasSensor = remember(state) { BiometricAuthManager.isBiometricAvailable(context) }
-    // A finger only opens the screen, so it can't open an encrypted library. The place for a finger that does is here (package 6 of the
-    // encryption plan). It needs a setting of its own: this one must not turn it on.
-    if (lock.asks && !lock.encrypted && hasSensor) SwitchLine(
+    val hasFinger by LibraryLock.hasFinger.collectAsStateWithLifecycle()
+    // Without encryption a finger only opens the screen. That setting does not count here: this one needs the password, and can always be turned off.
+    if (lock.encrypted) {
+        if (hasSensor || hasFinger) SwitchLine(
+            radioString(R.string.prv_finger), hasFinger, { if (it) model.open(SettingsPage.FINGER) else privacy.removeFinger() }, Modifier.testTag("finger"),
+            radioString(R.string.fin_detail), enabled = privacy.work == null
+        )
+    } else if (lock.asks && hasSensor) SwitchLine(
         radioString(R.string.prv_finger), stored(PreferencesHelper::isBiometricEnabled), { PreferencesHelper.setBiometricEnabled(context, it) },
         detail = radioString(R.string.prv_finger_detail)
     )
