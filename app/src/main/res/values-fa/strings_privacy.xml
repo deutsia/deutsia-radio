@@ -8,7 +8,7 @@
     <string name="prv_encrypt">رمزگذاری فهرست ایستگاه‌ها</string>
     <string name="prv_restarts">برنامه را دوباره راه‌اندازی می‌کند</string>
     <string name="prv_outside_lead">آنچه بیرون می‌ماند.</string>
-    <string name="prv_outside">تنظیمات، تصویر ایستگاه‌ها و فایل‌های ضبط‌شده رمزگذاری نمی‌شوند.</string>
+    <string name="prv_outside">تنظیمات، تصویر ایستگاه‌ها و فایل‌های ضبط‌شده رمزگذاری نمی‌شوند. شمارهٔ آخرین ایستگاه پخش‌شده در کتابخانهٔ شما نیز رمزگذاری نمی‌شود.</string>
     <string name="prv_contact">برنامه با چه چیزی می‌تواند تماس بگیرد</string>
     <string name="prv_directory">فهرست راهنمای ایستگاه‌ها</string>
     <string name="prv_directory_detail">Radio Browser. جست‌وجوهای شما را می‌بیند</string>

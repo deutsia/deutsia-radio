@@ -8,7 +8,7 @@
     <string name="prv_encrypt">ဌာနစာရင်းကို ကုဒ်ဝှက်ရန်</string>
     <string name="prv_restarts">အက်ပ်ကို ပြန်စတင်သည်</string>
     <string name="prv_outside_lead">ပြင်ပတွင် ကျန်နေသည်များ။</string>
-    <string name="prv_outside">ဆက်တင်များ၊ ဌာနများ၏ ပုံများနှင့် အသံသွင်းဖိုင်များကို ကုဒ်မဝှက်ပါ။</string>
+    <string name="prv_outside">ဆက်တင်များ၊ ဌာနများ၏ ပုံများနှင့် အသံသွင်းဖိုင်များကို ကုဒ်မဝှက်ပါ။ နောက်ဆုံးဖွင့်ခဲ့သော ဌာန၏ သင့်စာကြည့်တိုက်ထဲရှိ နံပါတ်ကိုလည်း ကုဒ်မဝှက်ပါ။</string>
     <string name="prv_contact">အက်ပ်က ဆက်သွယ်နိုင်သည့်အရာများ</string>
     <string name="prv_directory">ဌာနလမ်းညွှန်</string>
     <string name="prv_directory_detail">Radio Browser။ သင့်ရှာဖွေမှုများကို မြင်ရသည်</string>

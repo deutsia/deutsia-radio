@@ -8,7 +8,7 @@
     <string name="prv_encrypt">تشفير قائمة المحطات</string>
     <string name="prv_restarts">يعيد تشغيل التطبيق</string>
     <string name="prv_outside_lead">ما يبقى خارج التشفير.</string>
-    <string name="prv_outside">لا تُشفَّر الإعدادات وصور المحطات والتسجيلات.</string>
+    <string name="prv_outside">لا تُشفَّر الإعدادات وصور المحطات والتسجيلات. ولا يُشفَّر أيضًا رقم آخر محطة شُغّلت في مكتبتك.</string>
     <string name="prv_contact">ما يجوز للتطبيق الاتصال به</string>
     <string name="prv_directory">دليل المحطات</string>
     <string name="prv_directory_detail">Radio Browser. يرى عمليات بحثك</string>

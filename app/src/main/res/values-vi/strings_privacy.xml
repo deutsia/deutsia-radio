@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Mã hóa danh sách đài</string>
     <string name="prv_restarts">Khởi động lại ứng dụng</string>
     <string name="prv_outside_lead">Những gì ở bên ngoài.</string>
-    <string name="prv_outside">Cài đặt, ảnh của đài và bản ghi âm không được mã hóa.</string>
+    <string name="prv_outside">Cài đặt, ảnh của đài và bản ghi âm không được mã hóa. Số thứ tự của đài phát gần nhất trong thư viện của bạn cũng không được mã hóa.</string>
     <string name="prv_contact">Ứng dụng có thể kết nối tới đâu</string>
     <string name="prv_directory">Danh bạ đài</string>
     <string name="prv_directory_detail">Radio Browser. Thấy các tìm kiếm của bạn</string>

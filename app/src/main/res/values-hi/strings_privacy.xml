@@ -8,7 +8,7 @@
     <string name="prv_encrypt">स्टेशन सूची एन्क्रिप्ट करें</string>
     <string name="prv_restarts">ऐप फिर से शुरू होता है</string>
     <string name="prv_outside_lead">क्या बाहर रहता है।</string>
-    <string name="prv_outside">सेटिंग, स्टेशनों की तस्वीरें और रिकॉर्डिंग एन्क्रिप्ट नहीं होतीं।</string>
+    <string name="prv_outside">सेटिंग, स्टेशनों की तस्वीरें और रिकॉर्डिंग एन्क्रिप्ट नहीं होतीं। आख़िरी बार चलाए गए स्टेशन का आपकी लाइब्रेरी में नंबर भी एन्क्रिप्ट नहीं होता।</string>
     <string name="prv_contact">ऐप किससे संपर्क कर सकता है</string>
     <string name="prv_directory">स्टेशन निर्देशिका</string>
     <string name="prv_directory_detail">Radio Browser. आपकी खोजें देखता है</string>

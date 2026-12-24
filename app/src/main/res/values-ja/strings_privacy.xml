@@ -8,7 +8,7 @@
     <string name="prv_encrypt">放送局リストを暗号化</string>
     <string name="prv_restarts">アプリが再起動します</string>
     <string name="prv_outside_lead">暗号化されないもの。</string>
-    <string name="prv_outside">設定、局の画像、録音は暗号化されません。</string>
+    <string name="prv_outside">設定、局の画像、録音は暗号化されません。最後に再生した局のライブラリ内の番号も暗号化されません。</string>
     <string name="prv_contact">アプリの接続先</string>
     <string name="prv_directory">放送局ディレクトリ</string>
     <string name="prv_directory_detail">Radio Browser。検索内容が伝わります</string>

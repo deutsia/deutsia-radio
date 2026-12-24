@@ -8,7 +8,7 @@
     <string name="prv_encrypt">加密电台列表</string>
     <string name="prv_restarts">会重新启动应用</string>
     <string name="prv_outside_lead">不在加密范围内的内容。</string>
-    <string name="prv_outside">设置、电台图片和录音不会加密。</string>
+    <string name="prv_outside">设置、电台图片和录音不会加密。最近播放的电台在你的资料库中的编号也不会加密。</string>
     <string name="prv_contact">应用可以连接的对象</string>
     <string name="prv_directory">电台目录</string>
     <string name="prv_directory_detail">Radio Browser，能看到你的搜索</string>

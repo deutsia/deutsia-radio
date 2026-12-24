@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Criptografar a lista de estações</string>
     <string name="prv_restarts">Reinicia o app</string>
     <string name="prv_outside_lead">O que fica de fora.</string>
-    <string name="prv_outside">As configurações, as imagens das estações e as gravações não são criptografadas.</string>
+    <string name="prv_outside">As configurações, as imagens das estações e as gravações não são criptografadas. O número que a última estação tocada tem na sua biblioteca também não é criptografado.</string>
     <string name="prv_contact">O que o app pode contatar</string>
     <string name="prv_directory">Diretório de estações</string>
     <string name="prv_directory_detail">Radio Browser. Vê suas buscas</string>

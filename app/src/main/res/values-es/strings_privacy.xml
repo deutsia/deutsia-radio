@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Cifrar la lista de emisoras</string>
     <string name="prv_restarts">Reinicia la aplicación</string>
     <string name="prv_outside_lead">Lo que queda fuera.</string>
-    <string name="prv_outside">Los ajustes, las imágenes de las emisoras y las grabaciones no se cifran.</string>
+    <string name="prv_outside">Los ajustes, las imágenes de las emisoras y las grabaciones no se cifran. Tampoco se cifra el número que tiene en tu biblioteca la última emisora reproducida.</string>
     <string name="prv_contact">Con qué puede conectarse la aplicación</string>
     <string name="prv_directory">Directorio de emisoras</string>
     <string name="prv_directory_detail">Radio Browser. Ve tus búsquedas</string>

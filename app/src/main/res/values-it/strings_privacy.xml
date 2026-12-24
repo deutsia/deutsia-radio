@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Cifra l\'elenco delle stazioni</string>
     <string name="prv_restarts">Riavvia l\'app</string>
     <string name="prv_outside_lead">Che cosa resta fuori.</string>
-    <string name="prv_outside">Le impostazioni, le immagini delle stazioni e le registrazioni non vengono cifrate.</string>
+    <string name="prv_outside">Le impostazioni, le immagini delle stazioni e le registrazioni non vengono cifrate. Nemmeno il numero che l\'ultima stazione ascoltata ha nella tua libreria viene cifrato.</string>
     <string name="prv_contact">Che cosa può contattare l\'app</string>
     <string name="prv_directory">Elenco pubblico delle stazioni</string>
     <string name="prv_directory_detail">Radio Browser. Vede le tue ricerche</string>

@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Зашифровать список станций</string>
     <string name="prv_restarts">Перезапускает приложение</string>
     <string name="prv_outside_lead">Что остаётся снаружи.</string>
-    <string name="prv_outside">Настройки, картинки станций и записи не шифруются.</string>
+    <string name="prv_outside">Настройки, картинки станций и записи не шифруются. Номер последней игравшей станции в твоей библиотеке тоже не шифруется.</string>
     <string name="prv_contact">К чему может подключаться приложение</string>
     <string name="prv_directory">Каталог станций</string>
     <string name="prv_directory_detail">Radio Browser. Видит твои поиски</string>

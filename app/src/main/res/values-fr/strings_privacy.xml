@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Chiffrer la liste des stations</string>
     <string name="prv_restarts">Redémarre l\'application</string>
     <string name="prv_outside_lead">Ce qui reste en dehors.</string>
-    <string name="prv_outside">Les réglages, les images des stations et les enregistrements ne sont pas chiffrés.</string>
+    <string name="prv_outside">Les réglages, les images des stations et les enregistrements ne sont pas chiffrés. Le numéro de la dernière station écoutée dans ta bibliothèque n\'est pas chiffré non plus.</string>
     <string name="prv_contact">Ce que l\'application peut contacter</string>
     <string name="prv_directory">Annuaire des stations</string>
     <string name="prv_directory_detail">Radio Browser. Voit tes recherches</string>

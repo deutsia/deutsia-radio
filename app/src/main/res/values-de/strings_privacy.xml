@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Senderliste verschlüsseln</string>
     <string name="prv_restarts">Startet die App neu</string>
     <string name="prv_outside_lead">Was draußen bleibt.</string>
-    <string name="prv_outside">Einstellungen, Bilder von Sendern und Aufnahmen werden nicht verschlüsselt.</string>
+    <string name="prv_outside">Einstellungen, Bilder von Sendern und Aufnahmen werden nicht verschlüsselt. Auch die Nummer, die der zuletzt gespielte Sender in deiner Bibliothek hat, wird nicht verschlüsselt.</string>
     <string name="prv_contact">Womit sich die App verbinden darf</string>
     <string name="prv_directory">Senderverzeichnis</string>
     <string name="prv_directory_detail">Radio Browser. Sieht deine Suchen</string>

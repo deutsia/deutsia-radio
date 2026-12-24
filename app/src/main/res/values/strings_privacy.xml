@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Encrypt the station list</string>
     <string name="prv_restarts">Restarts the app</string>
     <string name="prv_outside_lead">What stays outside.</string>
-    <string name="prv_outside">Settings, pictures of stations and recordings are not encrypted.</string>
+    <string name="prv_outside">Settings, pictures of stations and recordings are not encrypted. The number that the station played last has in your library is not encrypted either.</string>
     <string name="prv_contact">What the app may contact</string>
     <string name="prv_directory">Station directory</string>
     <string name="prv_directory_detail">Radio Browser. Sees your searches</string>

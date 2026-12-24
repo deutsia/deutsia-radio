@@ -8,7 +8,7 @@
     <string name="prv_encrypt">İstasyon listesini şifrele</string>
     <string name="prv_restarts">Uygulamayı yeniden başlatır</string>
     <string name="prv_outside_lead">Dışarıda kalanlar.</string>
-    <string name="prv_outside">Ayarlar, istasyon resimleri ve kayıtlar şifrelenmez.</string>
+    <string name="prv_outside">Ayarlar, istasyon resimleri ve kayıtlar şifrelenmez. Son çalınan istasyonun kitaplığındaki numarası da şifrelenmez.</string>
     <string name="prv_contact">Uygulamanın bağlanabileceği yerler</string>
     <string name="prv_directory">İstasyon dizini</string>
     <string name="prv_directory_detail">Radio Browser. Aramalarını görür</string>
