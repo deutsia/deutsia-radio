@@ -3,10 +3,19 @@ package com.opensource.i2pradio.auto
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Parcel
+import android.os.Process
+import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -32,6 +41,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -41,6 +51,7 @@ import org.junit.Test
 import java.io.ByteArrayOutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
 /**
@@ -477,6 +488,76 @@ class CarTest {
         } finally {
             main { old.disconnect() }
         }
+    }
+
+    /** What another app on the phone gets when it asks like a car. The test package is one, with its own number. */
+    private fun stranger(what: String, picture: Uri? = null): Bundle {
+        val answers = LinkedBlockingQueue<Bundle>()
+        val receiver = object : ResultReceiver(Handler(Looper.getMainLooper())) {
+            override fun onReceiveResult(code: Int, data: Bundle) { answers += data }
+        }
+        // So that it is sent as the class that both apps have.
+        val parcel = Parcel.obtain().also { receiver.writeToParcel(it, 0); it.setDataPosition(0) }
+        val plain = ResultReceiver.CREATOR.createFromParcel(parcel).also { parcel.recycle() }
+        val intent = Intent().setComponent(ComponentName(test.context.packageName, "com.opensource.i2pradio.auto.Stranger"))
+            .putExtra("what", what).putExtra("service", component).putExtra("answer", plain).putExtra("picture", picture)
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return answers.poll(20, TimeUnit.SECONDS) ?: throw AssertionError("The other app never answered")
+    }
+
+    @Test
+    fun anotherAppGetsNothing() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val art = children("all_stations").first { it.mediaMetadata.title.toString() == DIRECT }.mediaMetadata.artworkUri
+        val got = stranger("browse", picture = art)
+        assertNotEquals(Process.myUid(), got.getInt("uid"))
+        assertEquals("refused", got.getString("result"))
+        assertEquals("SecurityException", got.getString("picture"))
+        // It cannot start or stop anything with the button of a headset either.
+        assertEquals("sent", stranger("button").getString("result"))
+        Thread.sleep(2_000)
+        assertTrue(plays())
+        assertFalse(got.getInt("uid") in CarPictures.guests)
+    }
+
+    @Test
+    fun theSystemAndTheButtonsStillWork() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        // The shell has the number of a part of Android, like Bluetooth. The key goes to the session that plays.
+        fun key(name: String) = test.uiAutomation.executeShellCommand("cmd media_session dispatch $name").close()
+        key("pause")
+        wait("The pause") { !plays() }
+        key("play")
+        wait("The sound again") { plays() }
+        // The buttons of the notification.
+        val notification = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
+            .first { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.actions?.isNotEmpty() == true }
+        val pause = notification.actions.first { it.title.toString().equals("pause", ignoreCase = true) }
+        pause.actionIntent.send()
+        wait("The pause from the notification") { !plays() }
+    }
+
+    @Test
+    fun onlyPartsOfTheSystemAndTheRealAndroidAutoAreTrusted() {
+        fun of(name: String, uid: Int = context.packageManager.getApplicationInfo(name, 0).uid) = CarGuests.of(context, name, uid)
+        assertEquals(CarGuest.EVERYTHING, of(context.packageName))
+        assertEquals(CarGuest.EVERYTHING, of("com.android.systemui"))
+        assertEquals("Bluetooth", CarGuest.EVERYTHING, of("com.android.bluetooth", Process.BLUETOOTH_UID))
+        val stranger = test.context.applicationInfo.uid
+        assertEquals(CarGuest.NOBODY, of(test.context.packageName))
+        // It says that it is somebody else.
+        for (name in listOf(CarGuests.ANDROID_AUTO, "com.android.systemui", context.packageName, "android", "android.media.session.MediaController", ""))
+            assertEquals(name, CarGuest.NOBODY, of(name, stranger))
+        // Without a name only the oldest versions of Android ask, and never for the list.
+        assertEquals(if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY, of("android.media.session.MediaController", -1))
+        // The one in an emulator has the name, but not the key of the real one.
+        val auto = runCatching { context.packageManager.getApplicationInfo(CarGuests.ANDROID_AUTO, 0).uid }.getOrNull()
+        if (auto != null && context.packageManager.checkPermission(android.Manifest.permission.MEDIA_CONTENT_CONTROL, CarGuests.ANDROID_AUTO) != PackageManager.PERMISSION_GRANTED)
+            assertEquals(CarGuest.NOBODY, of(CarGuests.ANDROID_AUTO, auto))
     }
 
     private companion object {

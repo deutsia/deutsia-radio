@@ -63,6 +63,7 @@ import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Callable
 import java.util.concurrent.Executor
@@ -114,6 +115,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private val sources = StationSources(this)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
+    private val sessionId = UUID.randomUUID().toString()
     private var wasEnabled = true
     private var allowedAll = false
     private var hidNames: Boolean? = null
@@ -212,6 +214,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 
         val sessionPlayer = LiveAwarePlayer(exoPlayer, ::explained) { isLiveStream }
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
+            // Nobody can guess it, see onStartCommand.
+            .setId(sessionId)
             .setSessionActivity(sessionActivity)
             .build()
         setMediaNotificationProvider(notification)
@@ -328,6 +332,10 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
         session
 
+    /** Every app can send the intent of a media button here. Those of the notification and of the system name the session. */
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
+        super.onStartCommand(intent?.takeIf { it.data?.pathSegments?.contains(sessionId) == true }, flags, startId)
+
     override fun onDestroy() {
         close()
         super.onDestroy()
@@ -348,8 +356,15 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private inner class LibraryCallback : MediaLibrarySession.Callback {
 
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
-            CarPictures.guests += controller.uid
-            return super.onConnect(session, controller)
+            val guest = CarGuests.of(this@DeutsiaMediaLibraryService, controller.packageName, controller.uid)
+            if (guest == CarGuest.EVERYTHING) CarPictures.guests += controller.uid
+            return when (guest) {
+                CarGuest.NOBODY -> MediaSession.ConnectionResult.reject()
+                CarGuest.CONTROLS -> MediaSession.ConnectionResult.accept(
+                    MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS, MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS
+                )
+                CarGuest.EVERYTHING -> super.onConnect(session, controller)
+            }
         }
 
         /**
@@ -364,7 +379,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             params: LibraryParams?
         ): ListenableFuture<LibraryResult<MediaItem>> {
-            if (isAndroidAutoPackage(browser.packageName)) {
+            if (browser.packageName == CarGuests.ANDROID_AUTO) {
                 maybePostFirstConnectNotification()
             }
             return Futures.immediateFuture(LibraryResult.ofItem(buildRoot(), params))
@@ -613,14 +628,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     // First-connect notification (Moment 2)
     // -----------------------------------------------------------------------
 
-    private fun isAndroidAutoPackage(pkg: String): Boolean {
-        // Both the production AA app and the desktop head-unit (DHU) used
-        // for testing connect under one of these package names.
-        return pkg == AA_PROJECTION_PACKAGE ||
-            pkg == AA_EMBEDDED_PACKAGE ||
-            pkg == AA_DHU_PACKAGE
-    }
-
     private fun maybePostFirstConnectNotification() {
         val ctx = applicationContext
         if (PreferencesHelper.hasAndroidAutoFirstConnectBeenHandled(ctx)) return
@@ -690,14 +697,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         private const val NODE_FAVORITES = "favorites"
         private const val NODE_ALL = "all_stations"
         private const val STATION_PREFIX = "station:"
-
-        // Known package names for clients we treat as "Android Auto" for
-        // the first-connect detection. Production AA on the phone, AA on
-        // an embedded car head unit, and the desktop head-unit harness
-        // developers use for testing.
-        private const val AA_PROJECTION_PACKAGE = "com.google.android.projection.gearhead"
-        private const val AA_EMBEDDED_PACKAGE = "com.google.android.embedded.projection"
-        private const val AA_DHU_PACKAGE = "com.google.android.projection.gearhead.emulator"
 
         private const val AA_NOTIFICATION_CHANNEL_ID = "deutsia_android_auto"
         private const val NOTIFICATION_ID_FIRST_CONNECT = 4101
