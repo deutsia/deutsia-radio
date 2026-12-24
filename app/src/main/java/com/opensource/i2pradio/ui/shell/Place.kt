@@ -16,6 +16,9 @@ interface Place {
     /** While its own buttons need the lower edge of the screen. */
     val hidesDock: Boolean get() = false
 
+    /** A password is typed there, so no picture of it may be made. */
+    val isSecret: Boolean get() = false
+
     /** Search for these words. */
     fun find(words: String) = Unit
 }

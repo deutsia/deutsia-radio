@@ -15,6 +15,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ModalBottomSheetProperties
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -42,11 +44,15 @@ import com.opensource.i2pradio.ui.theme.RadioType
 fun RadioSheet(
     title: String, onDismiss: () -> Unit, modifier: Modifier = Modifier, leading: (@Composable () -> Unit)? = null,
     detail: String? = null, detailSpeaks: Boolean = false,
+    /** False if it needs an answer. Then only its buttons close it. */
+    canDismiss: Boolean = true,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val c = RadioTheme.colors
     ModalBottomSheet(
-        onDismiss, modifier, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        onDismiss, modifier, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { canDismiss || it != SheetValue.Hidden }),
+        sheetGesturesEnabled = canDismiss,
+        properties = ModalBottomSheetProperties(shouldDismissOnBackPress = canDismiss, shouldDismissOnClickOutside = canDismiss),
         sheetMaxWidth = 560.dp, shape = RadioShapes.sheet,
         containerColor = c.page, contentColor = c.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.6f),
         dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(40.dp, 4.dp).background(c.ink2, RadioShapes.round)) }

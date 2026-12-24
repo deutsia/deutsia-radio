@@ -614,13 +614,19 @@ internal object LibraryLock {
 
     /**
      * An encrypted library gets a new key too, so what opened the old one opens nothing any more.
+     * @param onProven see [setEncrypted]
      * @param onConverted see [setEncrypted]. Not called for a plain library.
      * @throws RefusedException [LibraryException]
      */
-    fun changePassword(context: Context, password: CharArray, newPassword: CharArray, onConverted: () -> Unit) = synchronized(unlocking) {
+    fun changePassword(
+        context: Context, password: CharArray, newPassword: CharArray, onProven: () -> Unit = {}, onConverted: () -> Unit
+    ) = synchronized(unlocking) {
         val app = context.applicationContext
         val proof = proveForChange(app, password)
-        if (proof.isEncrypted) return@synchronized convert(app, proof, encrypt = true, newPassword, onConverted)
+        if (proof.isEncrypted) {
+            onProven()
+            return@synchronized convert(app, proof, encrypt = true, newPassword, onConverted)
+        }
         try {
             val opened = slots(app).create(newPassword, newSecret(), proof.opened.slot)
             opened.wipe()
@@ -635,17 +641,19 @@ internal object LibraryLock {
     /**
      * Encrypt the library, or decrypt it.
      * @param newPassword the app has it from then on. Encryption needs one if [password] is shorter than [MIN_LENGTH_ENCRYPTED].
+     * @param onProven the password was right, and the conversion begins
      * @param onConverted runs before anything can open the library again. Should end the process,
      *   because screens still hold the old one.
      * @throws RefusedException [LibraryException]
      */
     fun setEncrypted(
-        context: Context, password: CharArray, encrypt: Boolean, newPassword: CharArray? = null, onConverted: () -> Unit
+        context: Context, password: CharArray, encrypt: Boolean, newPassword: CharArray? = null, onProven: () -> Unit = {}, onConverted: () -> Unit
     ) = synchronized(unlocking) {
         val app = context.applicationContext
         if (encrypt && (newPassword ?: password).size < MIN_LENGTH_ENCRYPTED) throw RefusedException(Refusal.TOO_SHORT)
         val proof = proveForChange(app, password)
         check(proof.isEncrypted != encrypt) { "Nothing to change" }
+        onProven()
         convert(app, proof, encrypt, newPassword, onConverted)
     }
 
