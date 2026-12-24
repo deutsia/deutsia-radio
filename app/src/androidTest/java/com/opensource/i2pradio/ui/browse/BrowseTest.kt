@@ -35,6 +35,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.AppDirectories
+import com.opensource.i2pradio.data.PlayHistory
 import com.opensource.i2pradio.data.PlayedRecently
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
@@ -67,6 +68,7 @@ import java.io.File
 import java.lang.reflect.Proxy
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -341,6 +343,32 @@ class BrowseTest : RealAppTest() {
         wait("Cleared") { runBlocking { PlayedRecently(context).all() }.isEmpty() }
         back()
         sees("Jazz 0")
+    }
+
+    /** The page stays open behind the settings, and must not show what was deleted there. */
+    @Test
+    fun whatWasDeletedDoesNotComeBackToAnOpenPage() {
+        runBlocking { PlayHistory.setKept(context, true) }
+        browse()
+        sees("Jazz 0")
+        row("Jazz 0").performClick()
+        phase(Phase.PLAYING)
+        described(R.string.find_played).performClick()
+        wait("Played") { rows("played") == listOf("Jazz 0") }
+        try {
+            runBlocking { PlayHistory.setKept(context, false) }
+            see(R.string.find_played_off)
+            wait("Forgotten") { screenValue { model.played } == null }
+            runBlocking { PlayHistory.setKept(context, true) }
+            see(R.string.find_played_none)
+            assertEquals(emptyList<String>(), rows("played"))
+            // At once, too: what was turned off for a moment is deleted all the same.
+            runBlocking { PlayedRecently(context).add(near.copy(radioBrowserUuid = "uuid-of-a-test")) }
+            runBlocking { listOf(false, true).map { launch(start = CoroutineStart.UNDISPATCHED) { PlayHistory.setKept(context, it) } } }
+            assertTrue(PreferencesHelper.keepsHistory(context) && runBlocking { PlayedRecently(context).all() }.isEmpty())
+        } finally {
+            PreferencesHelper.setKeepsHistory(context, true)
+        }
     }
 
     @Test

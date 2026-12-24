@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui.settings
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.database.sqlite.SQLiteException
 import android.content.Intent
 import android.net.Uri
 import android.view.accessibility.AccessibilityEvent
@@ -14,6 +15,7 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasTestTag
 import com.opensource.i2pradio.data.DirectoryCache
+import com.opensource.i2pradio.data.PlayHistory
 import com.opensource.i2pradio.data.PlayedRecently
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
@@ -238,6 +240,31 @@ class SettingsTest : RealAppTest() {
         } finally {
             runBlocking { dao.deleteStation(dao.getStationById(id)!!) }
         }
+    }
+
+    /** As on a full phone. It must not end the app, which would do the same again at its next start. */
+    @Test
+    fun aHistoryThatCanNotBeDeletedDoesNotStopTheApp() {
+        val database = RadioDatabase.getDatabase(context).openHelper.writableDatabase
+        val played = PlayedRecently(context)
+        fun names() = runBlocking { played.all() }.map { it.station.name }
+        runBlocking { played.clear(); PlayHistory.setKept(context, true); played.add(near.copy(name = "Remembered", radioBrowserUuid = "uuid-of-a-test")) }
+        database.execSQL("CREATE TRIGGER stays_full BEFORE DELETE ON browse_history BEGIN SELECT RAISE(ABORT, 'full'); END")
+        try {
+            assertTrue(runCatching { runBlocking { PlayHistory.setKept(context, false) } }.exceptionOrNull() is SQLiteException)
+            assertFalse(PreferencesHelper.keepsHistory(context))
+            assertFalse(runBlocking { PlayHistory.tidy(context) })
+            screen.recreate()
+            link(MainActivity.TAB_SETTINGS)
+            see(R.string.set_privacy)
+            // The start has tried it by now, because the next one waits for it.
+            assertFalse(runBlocking { PlayHistory.tidy(context) })
+            assertEquals(listOf("Remembered"), names())
+        } finally {
+            database.execSQL("DROP TRIGGER stays_full")
+        }
+        screen.recreate()
+        wait("Made up for") { names().isEmpty() }
     }
 
     private fun toasts(what: () -> Unit): List<String> {

@@ -710,11 +710,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     /** What the library needs whenever it was opened. */
     private suspend fun firstThings() {
         repository.initializePresetStations(this)
-        try {
-            PlayHistory.tidy(applicationContext)
-        } catch (e: IllegalStateException) {
-            android.util.Log.w("MainActivity", "History not looked at: the library is locked")
-        }
+        PlayHistory.tidy(applicationContext)
     }
 
     override fun attachBaseContext(newBase: Context) {

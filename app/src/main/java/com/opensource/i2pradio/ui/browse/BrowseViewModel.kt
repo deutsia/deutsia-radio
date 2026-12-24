@@ -76,6 +76,7 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     /** Where "See all" was touched. */
     private var before: BrowseChoice? = null
     private var surprise: Job? = null
+    private var reading: Job? = null
     private var onRadio: String? = null
 
     private val connections = app.getSystemService(ConnectivityManager::class.java)
@@ -91,6 +92,11 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
                 val on = Switches(!PreferencesHelper.isRadioBrowserApiDisabled(app), !PreferencesHelper.isRadioRegistryApiDisabled(app))
                 if (on != lists.on) endSurprise()
                 lists.switched(on)
+                // What was deleted must not come back from here.
+                if (!PreferencesHelper.keepsHistory(app)) {
+                    reading?.cancel()
+                    played = null
+                } else if (played == null && page == BrowsePage.PLAYED) readPlayed()
             }
         }
         connections?.registerDefaultNetworkCallback(connection)
@@ -170,7 +176,9 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     private fun readPlayed() {
-        viewModelScope.launch { played = unlessLocked { PlayedRecently(app).all() } ?: played }
+        if (!PreferencesHelper.keepsHistory(app)) return
+        reading?.cancel()
+        reading = viewModelScope.launch { played = unlessLocked { PlayedRecently(app).all() } ?: played }
     }
 
     /** Whether it can be kept or not, it plays. */
