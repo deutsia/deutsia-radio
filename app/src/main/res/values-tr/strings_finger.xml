@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Şifre yerine. Biri seni bunu kullanmaya zorlayabilir</string>
+    <string name="fin_text">O zaman bir parmak izi veya yüz, bu telefondaki şifreli istasyonlarını açar. Şifren de her zaman çalışır.</string>
+    <string name="fin_everyone">Bu telefonun parmak izini veya yüzünü tanıdığı herkes onları açabilir. Sonradan bir başkası eklenirse bu kendiliğinden kapanır ve uygulama şifreni sorar.</string>
+    <string name="fin_force_lead">Biri seni zorlayabilir.</string>
+    <string name="fin_force">İsteğin dışında ya da sen uyurken parmağın sensöre tutulabilir. Şifre ise aklında kalır.</string>
+    <string name="fin_button">Aç</string>
+    <string name="fin_confirm">Parmak izin veya yüzünle onayla</string>
+    <string name="fin_on">Artık parmak izi veya yüz uygulamayı açıyor</string>
+    <string name="fin_not_on">Bu açılamadı. Şifren eskisi gibi çalışır.</string>
+    <string name="fin_too_many">Çok fazla deneme. Bu telefonu kilitle, parmağın veya yüzün olmadan aç ve yeniden dene.</string>
+    <string name="fin_not_off">Bu kapatılamadı. Yeniden dene.</string>
+    <string name="fin_changed">Bu telefondaki parmak izleri veya yüzler değişti. Bu yüzden istasyonlarını yalnızca şifren açar.</string>
+    <string name="fin_failed">Bu işe yaramadı. Şifreni gir.</string>
+    <string name="fin_locked_out">Çok fazla deneme. Şifreni gir.</string>
+    <string name="fin_change_ends">Yeni şifre, parmak izi veya yüzle açmayı da kapatır. Sonra yeniden açabilirsin.</string>
+    <string name="fin_offer_title">Parmak izi veya yüz kapalı</string>
+    <string name="fin_offer">İstasyonlarının yeni bir anahtarı var ve onu yalnızca şifren açar. Parmak izini veya yüzü yeniden açmak ister misin?</string>
+</resources>

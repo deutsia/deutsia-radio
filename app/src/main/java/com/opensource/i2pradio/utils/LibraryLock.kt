@@ -12,10 +12,14 @@ import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.LibraryFile.Kind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
+import javax.crypto.Cipher
 
 /** What the user is told once, after the login. */
 internal enum class LibraryNotice {
@@ -31,7 +35,7 @@ internal enum class LibraryNotice {
 
 /**
  * The lock of the app and of its library. An encrypted library has a random key, and only the password, on this
- * phone, opens that key. [KeyFile] holds it, [StartRules] says what is valid when the app starts, [Upgrade] takes
+ * phone, opens that key, or a finger or a recovery code if the user wants that. [KeyFile] holds it, [StartRules] says what is valid when the app starts, [Upgrade] takes
  * over what older versions have left.
  *
  * Trying or changing a password is slow and must not run on the main thread.
@@ -66,6 +70,15 @@ internal object LibraryLock {
     /** Only changed while no file can be opened or replaced, see [RadioDatabase.withFile]. */
     @Volatile
     private var state: State? = null
+        set(value) {
+            field = value
+            _hasFinger.value = value?.keys?.now?.finger != null
+        }
+
+    private val _hasFinger = MutableStateFlow(false)
+
+    /** Whether a finger opens the encrypted library. */
+    val hasFinger: StateFlow<Boolean> = _hasFinger.asStateFlow()
 
     /** The upgrade happened since the app was started. */
     @Volatile
@@ -395,7 +408,7 @@ internal object LibraryLock {
         }
         // It was made when the memory was short, or on a weaker phone
         if (password != null) strengthen(app, password, opened)
-        Unit
+        tidyFingers(app, isProven = opened.slot != null)
     } finally {
         password?.fill('\u0000')
         proof.opened.wipe()
@@ -698,6 +711,7 @@ internal object LibraryLock {
                 afterStep("settled")
                 recoveryFollows(app, state!!.keys!!)
                 afterStep("recovery")
+                sweepFingers()
                 forgetKey()
                 onConverted()
             }
@@ -723,7 +737,9 @@ internal object LibraryLock {
             val next = LockState(
                 encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover, recovery, 
                 // What the user has not been told yet is still true
-                news ?: recovery?.let { newsOf(keys, it) } ?: keys.now.news.takeIf { encrypt }
+                news ?: recovery?.let { newsOf(keys, it) } ?: keys.now.news.takeIf { encrypt },
+                // Whatever it opened was the old key
+                finger = null, offersFinger = encrypt && hadFinger(app, keys.now)
             )
             if (!store(app, retired(app, keys, encrypt).following(next = next))) throw IOException("The key file can't be written")
         } catch (e: Exception) {
@@ -901,6 +917,168 @@ internal object LibraryLock {
         } finally {
             secret.fill(0)
         }
+    }
+
+    // ===== A finger =====
+
+    /** Others only in the tests. */
+    @Volatile
+    var fingers: FingerKeys = PhoneFingers
+
+    /** Of a [NewFinger] that is not stored yet. */
+    @Volatile
+    private var newAlias: String? = null
+
+    private fun hadFinger(app: Context, now: LockState) =
+        if (now.isEncrypted) now.finger != null || now.offersFinger else PreferencesHelper.isAppLockEnabled(app) && PreferencesHelper.isBiometricEnabled(app)
+
+    /** What a finger opens now. Null as well if only the password can tell what the library is. */
+    private fun fingerSlot(app: Context): FingerSlot? {
+        val state = ready(app)
+        if (state.trouble != null || state.isUpgrade || state.keys?.next != null) return null
+        val head = try { LibraryFile.headOf(libraryOf(app)) } catch (e: IOException) { null }
+        return state.keys?.now?.takeIf { it.isEncrypted && it.head != null && it.head.contentEquals(head) }?.finger
+    }
+
+    fun asksFinger(context: Context): Boolean = fingerSlot(context.applicationContext) != null
+
+    /** For the question of the login. Not on the main thread. Null if there is nothing to ask. */
+    fun fingerKey(context: Context): FingerKey? = fingerSlot(context.applicationContext)?.let { fingers.look(it) }
+
+    /** What [unlock] needs to know if the app was left since the finger was recognized. */
+    val moment: Int get() = generation.get()
+
+    /**
+     * As with a password, but with [cipher] of a [FingerKey], after the finger was recognized.
+     * @param since [moment] of that
+     * @throws RefusedException [LibraryException]
+     */
+    fun unlock(context: Context, cipher: Cipher, since: Int): Unlocked = synchronized(unlocking) {
+        val app = context.applicationContext
+        discard()
+        val slot = fingerSlot(app) ?: throw RefusedException(Refusal.FINGER)
+        val secret = slot.open(cipher)
+        // Without a slot of the password: this login proves nothing about that
+        open(app, Proof(state!!.keys, PasswordSlots.Opened(null, secret, ByteArray(0)), isEncrypted = true), since, CharArray(0))
+    }
+
+    /** A key that waits for the finger. It opens nothing before [confirmFinger]. Whoever has it must give it to that or to [discardFinger]. */
+    class NewFinger(val alias: String, val cipher: Cipher, val secret: ByteArray, val head: ByteArray)
+
+    /** @throws RefusedException [LibraryException] if [password] is not the one of the app */
+    fun newFinger(context: Context, password: CharArray): NewFinger = synchronized(unlocking) {
+        val app = context.applicationContext
+        val proof = proveForChange(app, password)
+        val alias = FingerKeys.PREFIX + newSecret().copyOf(8).toHex()
+        try {
+            check(proof.isEncrypted) { "Only an encrypted library needs a key for a finger" }
+            val head = state!!.keys!!.now.head ?: throw RefusedException(Refusal.FAILED)
+            newAlias = alias
+            val cipher = try { fingers.make(alias) } catch (e: Exception) { throw RefusedException(Refusal.FINGER, e) }
+            afterStep("made")
+            NewFinger(alias, cipher, proof.opened.secret.copyOf(), head)
+        } catch (e: RefusedException) {
+            forgetFinger(alias)
+            throw e
+        } finally {
+            proof.opened.wipe()
+        }
+    }
+
+    /** From now on a finger opens the library. @param cipher that of [new], after the finger was recognized. @throws RefusedException */
+    fun confirmFinger(context: Context, new: NewFinger, cipher: Cipher) {
+        val app = context.applicationContext
+        var isStored = false
+        var before: FingerSlot? = null
+        try {
+            val slot = FingerSlot.close(new.alias, cipher, new.secret)
+            RadioDatabase.withFile {
+                val keys = ready(app).keys
+                // The password was changed since, or the library was replaced
+                if (keys == null || trouble != null || keys.next != null || !new.head.contentEquals(keys.now.head)) throw RefusedException(Refusal.FAILED)
+                before = keys.now.finger
+                change(app, keys.following(now = keys.now.copy(finger = slot, offersFinger = false)))
+                isStored = true
+            }
+            afterStep("stored")
+        } finally {
+            if (isStored) newAlias = null
+            new.secret.fill(0)
+            if (!isStored) forgetFinger(new.alias)
+        }
+        before?.let {
+            forgetFinger(it.alias)
+            afterStep("deleted")
+        }
+    }
+
+    /** The finger was not recognized, or the user has thought better of it. */
+    fun discardFinger(new: NewFinger) {
+        new.secret.fill(0)
+        forgetFinger(new.alias)
+    }
+
+    /** If that does not work, the next login does it. */
+    private fun forgetFinger(alias: String) {
+        try {
+            fingers.delete(alias)
+            if (newAlias == alias) newAlias = null
+        } catch (e: Exception) {
+            android.util.Log.w("LibraryLock", "The key $alias stays for now", e)
+        }
+    }
+
+    /** No finger opens the library any more. First the slot goes, then its key. @throws RefusedException if neither could go */
+    fun removeFinger(context: Context): Unit = RadioDatabase.withFile {
+        val app = context.applicationContext
+        val keys = ready(app).keys ?: return@withFile
+        val slot = keys.now.finger ?: return@withFile
+        val without = keys.following(now = keys.now.copy(finger = null, offersFinger = false))
+        try {
+            change(app, without)
+            afterStep("stored")
+        } catch (e: RefusedException) {
+            // Without its key the slot is worth nothing. A login with the password takes it away.
+            try { fingers.delete(slot.alias) } catch (e: Exception) { throw RefusedException(Refusal.FAILED, e) }
+            state = State(without)
+        }
+        forgetFinger(slot.alias)
+        afterStep("deleted")
+    }
+
+    /** @param isProven the password was right, so the Keystore answers, and what it says about the finger counts */
+    private fun tidyFingers(app: Context, isProven: Boolean) {
+        val slot = state?.keys?.now?.finger
+        if (isProven && slot != null && fingers.look(slot) is FingerKey.Gone) RadioDatabase.withFile {
+            val keys = state?.keys
+            // It may have been turned on again meanwhile
+            if (keys != null && keys.next == null && keys.now.finger?.alias == slot.alias) {
+                keys.following(now = keys.now.copy(finger = null)).let { if (store(app, it)) state = State(it) }
+            }
+        }
+        sweepFingers()
+    }
+
+    /** The keys that belong to nothing: the app was ended before one was stored, or after its slot was gone. */
+    private fun sweepFingers() {
+        try {
+            val all = fingers.aliases()
+            // In this order: it is stored before it stops being new
+            val new = newAlias
+            val used = state?.keys?.now?.finger?.alias
+            all.filter { it != new && it != used }.forEach(fingers::delete)
+        } catch (e: Exception) {
+            android.util.Log.w("LibraryLock", "Old keys of fingers stay for now", e)
+        }
+    }
+
+    /** Whether to ask the user if a finger should open the app again. */
+    fun offersFinger(context: Context): Boolean = ready(context).keys?.now?.run { offersFinger && finger == null } == true
+
+    /** The user has answered. If that can't be written, the next login asks again. */
+    fun forgetOffer(context: Context) = RadioDatabase.withFile {
+        val keys = ready(context).keys ?: return@withFile
+        if (keys.now.offersFinger && keys.next == null) keys.following(now = keys.now.copy(offersFinger = false)).let { if (store(context, it)) state = State(it) }
     }
 
     // ===== When nothing opens the library =====

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">À la place du mot de passe. Quelqu\'un pourrait te forcer à t\'en servir</string>
+    <string name="fin_text">Une empreinte ou un visage ouvre alors tes stations chiffrées sur ce téléphone. Ton mot de passe fonctionne toujours aussi.</string>
+    <string name="fin_everyone">Toute personne dont ce téléphone connaît l\'empreinte ou le visage peut alors les ouvrir. Si un autre est ajouté plus tard, cette option se désactive d\'elle-même et l\'application demande ton mot de passe.</string>
+    <string name="fin_force_lead">Quelqu\'un pourrait te forcer.</string>
+    <string name="fin_force">On peut poser un doigt sur le capteur contre ta volonté, ou pendant ton sommeil. Un mot de passe reste dans ta tête.</string>
+    <string name="fin_button">Activer</string>
+    <string name="fin_confirm">Confirme avec ton empreinte ou ton visage</string>
+    <string name="fin_on">L\'empreinte ou le visage ouvre maintenant l\'application</string>
+    <string name="fin_not_on">L\'activation a échoué. Ton mot de passe fonctionne comme avant.</string>
+    <string name="fin_too_many">Trop d\'essais. Verrouille ce téléphone, déverrouille-le sans ton doigt ni ton visage, puis réessaie.</string>
+    <string name="fin_not_off">La désactivation a échoué. Réessaie.</string>
+    <string name="fin_changed">Les empreintes ou les visages de ce téléphone ont changé. Seul ton mot de passe ouvre donc tes stations.</string>
+    <string name="fin_failed">Cela n\'a pas marché. Saisis ton mot de passe.</string>
+    <string name="fin_locked_out">Trop d\'essais. Saisis ton mot de passe.</string>
+    <string name="fin_change_ends">Le nouveau mot de passe désactive aussi le déverrouillage par empreinte ou visage. Tu pourras le réactiver ensuite.</string>
+    <string name="fin_offer_title">Empreinte ou visage désactivé</string>
+    <string name="fin_offer">Tes stations ont une nouvelle clé, et seul ton mot de passe l\'ouvre. Veux-tu réactiver l\'empreinte ou le visage ?</string>
+</resources>

@@ -40,12 +40,16 @@ internal class LockState(
     /** Null if there is no recovery code. Only for an encrypted library. */
     val recovery: RecoverySlot? = null,
     /** Until the user was told. */
-    val news: RecoveryNews? = null
+    val news: RecoveryNews? = null,
+    /** Null if no finger opens the library. Only for an encrypted one. */
+    val finger: FingerSlot? = null,
+    /** A finger did open the app, until the library got its present key. The user is asked once whether it should again. */
+    val offersFinger: Boolean = false
 ) {
     fun copy(
         head: ByteArray? = this.head, password: PasswordSlot? = this.password, leftover: LeftoverKey? = this.leftover,
-        recovery: RecoverySlot? = this.recovery, news: RecoveryNews? = this.news
-    ) = LockState(isEncrypted, head, password, leftover, recovery, news)
+        recovery: RecoverySlot? = this.recovery, news: RecoveryNews? = this.news, finger: FingerSlot? = this.finger, offersFinger: Boolean = this.offersFinger
+    ) = LockState(isEncrypted, head, password, leftover, recovery, news, finger, offersFinger)
 }
 
 /** Whether the settings of old versions still open the library. */
@@ -124,7 +128,8 @@ internal class KeyFile(
                 isEncrypted, json.bytesOrNull("head", LibraryFile.HEAD), password,
                 json.optJSONObject("leftover")?.let { LeftoverKey(it.getString("file"), it.bytes("iv", 12), it.bytes("key", 48)) },
                 json.optJSONObject("recovery")?.let(RecoverySlot::parse),
-                json.optJSONObject("news")?.let { RecoveryNews(RecoveryNews.What.valueOf(it.getString("what").uppercase()), it.getLong("at")) }
+                json.optJSONObject("news")?.let { RecoveryNews(RecoveryNews.What.valueOf(it.getString("what").uppercase()), it.getLong("at")) },
+                json.optJSONObject("biometric")?.let(FingerSlot::parse), json.optBoolean("offersBiometric")
             )
         }
 
@@ -149,6 +154,8 @@ internal class KeyFile(
             }
             state.recovery?.let { put("recovery", it.toJson()) }
             state.news?.let { put("news", JSONObject().put("what", it.what.name.lowercase()).put("at", it.at)) }
+            state.finger?.let { put("biometric", it.toJson()) }
+            if (state.offersFinger) put("offersBiometric", true)
             state.leftover?.let {
                 put("leftover", JSONObject().put("file", it.file).put("iv", Base64.encode(it.iv)).put("key", Base64.encode(it.key)))
             }

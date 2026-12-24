@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">パスワードの代わりに使います。誰かに強要されるおそれがあります</string>
+    <string name="fin_text">指紋または顔で、このスマートフォンの暗号化された放送局を開けるようになります。パスワードもいつでも使えます。</string>
+    <string name="fin_everyone">このスマートフォンに指紋や顔が登録されている人は誰でも開けます。あとで別の指紋や顔が追加されると、この機能は自動でオフになり、アプリはパスワードを求めます。</string>
+    <string name="fin_force_lead">誰かに強要されるおそれがあります。</string>
+    <string name="fin_force">意に反して、または眠っている間に、指をセンサーに当てられることがあります。パスワードは頭の中にあります。</string>
+    <string name="fin_button">オンにする</string>
+    <string name="fin_confirm">指紋または顔で確認してください</string>
+    <string name="fin_on">指紋または顔でアプリを開けるようになりました</string>
+    <string name="fin_not_on">オンにできませんでした。パスワードはこれまでどおり使えます。</string>
+    <string name="fin_too_many">試行回数が多すぎます。このスマートフォンをロックし、指や顔を使わずに解除してから、もう一度お試しください。</string>
+    <string name="fin_not_off">オフにできませんでした。もう一度お試しください。</string>
+    <string name="fin_changed">このスマートフォンの指紋または顔が変更されたため、放送局はパスワードでのみ開けます。</string>
+    <string name="fin_failed">うまくいきませんでした。パスワードを入力してください。</string>
+    <string name="fin_locked_out">試行回数が多すぎます。パスワードを入力してください。</string>
+    <string name="fin_change_ends">新しいパスワードにすると、指紋または顔でのロック解除もオフになります。あとでもう一度オンにできます。</string>
+    <string name="fin_offer_title">指紋または顔はオフです</string>
+    <string name="fin_offer">放送局の鍵が新しくなり、パスワードでのみ開けます。指紋または顔をもう一度オンにしますか？</string>
+</resources>

@@ -73,6 +73,27 @@ class KeyFileTest {
         isDamaged(edited { put("old", "something") })
     }
 
+    @Test
+    fun theFingerIsStoredAndOptional() {
+        assertFalse("An older version finds nothing new", String(full.toBytes()).contains("biometric", ignoreCase = true))
+        assertNull(KeyFile.parse(full.toBytes()).now.finger)
+        val finger = FingerSlot("deutsia_finger_ab", bytes(12, 9), bytes(48, 10))
+        val with = full.following(now = full.now.copy(finger = finger, offersFinger = true))
+        val read = KeyFile.parse(with.toBytes()).now
+        assertArrayEquals(with.toBytes(), KeyFile.parse(with.toBytes()).toBytes())
+        assertEquals(finger.alias, read.finger!!.alias)
+        assertArrayEquals(finger.iv, read.finger.iv)
+        assertArrayEquals(finger.key, read.finger.key)
+        assertTrue(read.offersFinger)
+
+        fun isDamaged(change: JSONObject.() -> Unit) = assertThrows(KeyFile.DamagedException::class.java) {
+            KeyFile.parse(JSONObject(String(with.toBytes())).edit { getJSONObject("now").getJSONObject("biometric").change() })
+        }
+        for (field in listOf("alias", "iv", "key")) isDamaged { remove(field) }
+        isDamaged { put("iv", "AAAA") }
+        isDamaged { put("key", "AAAA") }
+    }
+
     private fun sequence() = (store.read() as Found.Valid).keys.sequence
 
     @Test

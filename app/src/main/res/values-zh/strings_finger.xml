@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">代替密码。可能有人强迫你使用</string>
+    <string name="fin_text">开启后，指纹或面容可以打开这部手机上已加密的电台。你的密码也始终有效。</string>
+    <string name="fin_everyone">凡是这部手机录入过指纹或面容的人，都能打开这些电台。如果之后又录入了新的指纹或面容，此功能会自动关闭，应用会要求输入密码。</string>
+    <string name="fin_force_lead">可能有人强迫你。</string>
+    <string name="fin_force">别人可以违背你的意愿，或趁你睡着时，把你的手指按在传感器上。密码则留在你的脑中。</string>
+    <string name="fin_button">开启</string>
+    <string name="fin_confirm">请用指纹或面容确认</string>
+    <string name="fin_on">现在可以用指纹或面容打开应用</string>
+    <string name="fin_not_on">无法开启。你的密码仍和以前一样有效。</string>
+    <string name="fin_too_many">尝试次数过多。请锁定这部手机，不用手指或面容将其解锁，然后重试。</string>
+    <string name="fin_not_off">无法关闭。请重试。</string>
+    <string name="fin_changed">这部手机上的指纹或面容已更改，因此只有你的密码能打开电台。</string>
+    <string name="fin_failed">未能成功。请输入你的密码。</string>
+    <string name="fin_locked_out">尝试次数过多。请输入你的密码。</string>
+    <string name="fin_change_ends">新密码也会关闭指纹或面容解锁。之后你可以重新开启。</string>
+    <string name="fin_offer_title">指纹或面容已关闭</string>
+    <string name="fin_offer">你的电台有了新的密钥，只有你的密码能打开它。要重新开启指纹或面容吗？</string>
+</resources>

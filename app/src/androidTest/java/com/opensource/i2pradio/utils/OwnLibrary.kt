@@ -49,6 +49,7 @@ internal class OwnLibrary(val context: Context) {
     fun end() {
         LibraryLock.afterStep = {}
         forget(LibraryLock, "cachedSlots" to null)
+        LibraryLock.fingers = PhoneFingers
         LibraryLock.forgetEverything()
         clear()
         lock.deleteRecursively()
@@ -110,6 +111,7 @@ internal class OwnLibrary(val context: Context) {
         private val keys = lock.walk().filter { it.isFile }.associate { it.relativeTo(lock).path to it.readBytes() }
         private val settings = SETTINGS.associateWith { raw(it).all }
         private val marks = marks()
+        private val fingers = (LibraryLock.fingers as? FakeFingers)?.keys?.toMap()
 
         /** As if the app had died then and was started again. */
         fun comeBack(before: () -> Unit = {}) {
@@ -122,6 +124,7 @@ internal class OwnLibrary(val context: Context) {
             keys.forEach { (name, bytes) -> File(lock, name).apply { parentFile!!.mkdirs() }.writeBytes(bytes) }
             settings.forEach { (name, entries) -> write(name, entries) }
             setMarks(marks)
+            fingers?.let { (LibraryLock.fingers as FakeFingers).keys.run { clear(); putAll(it) } }
             before()
             restart()
         }

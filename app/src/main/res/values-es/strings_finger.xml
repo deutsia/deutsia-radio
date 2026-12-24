@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">En lugar de la contraseña. Alguien podría obligarte a usarlo</string>
+    <string name="fin_text">Una huella o un rostro abre entonces tus emisoras cifradas en este teléfono. Tu contraseña también funciona siempre.</string>
+    <string name="fin_everyone">Podrá abrirlas cualquiera cuya huella o rostro conozca este teléfono. Si más tarde se añade otro, esto se desactiva solo y la aplicación pide tu contraseña.</string>
+    <string name="fin_force_lead">Alguien podría obligarte.</string>
+    <string name="fin_force">Se puede poner un dedo en el sensor contra tu voluntad o mientras duermes. Una contraseña se queda en tu cabeza.</string>
+    <string name="fin_button">Activar</string>
+    <string name="fin_confirm">Confirma con tu huella o rostro</string>
+    <string name="fin_on">La huella o el rostro abre ahora la aplicación</string>
+    <string name="fin_not_on">No se ha podido activar. Tu contraseña funciona como antes.</string>
+    <string name="fin_too_many">Demasiados intentos. Bloquea este teléfono, desbloquéalo sin tu dedo ni tu rostro e inténtalo de nuevo.</string>
+    <string name="fin_not_off">No se ha podido desactivar. Inténtalo de nuevo.</string>
+    <string name="fin_changed">Las huellas o los rostros de este teléfono han cambiado, así que solo tu contraseña abre tus emisoras.</string>
+    <string name="fin_failed">No ha funcionado. Introduce tu contraseña.</string>
+    <string name="fin_locked_out">Demasiados intentos. Introduce tu contraseña.</string>
+    <string name="fin_change_ends">La contraseña nueva también desactiva el desbloqueo con huella o rostro. Puedes volver a activarlo después.</string>
+    <string name="fin_offer_title">La huella o el rostro está desactivado</string>
+    <string name="fin_offer">Tus emisoras tienen una clave nueva y solo tu contraseña la abre. ¿Quieres volver a activar la huella o el rostro?</string>
+</resources>

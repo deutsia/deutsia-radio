@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Em vez da senha. Alguém pode forçar você a usar</string>
+    <string name="fin_text">Uma impressão digital ou um rosto abre então suas estações criptografadas neste telefone. Sua senha também funciona sempre.</string>
+    <string name="fin_everyone">Qualquer pessoa cuja impressão digital ou rosto este telefone conheça poderá abri-las. Se outro for adicionado depois, isto se desativa sozinho e o app pede sua senha.</string>
+    <string name="fin_force_lead">Alguém pode forçar você.</string>
+    <string name="fin_force">Um dedo pode ser colocado no sensor contra a sua vontade ou enquanto você dorme. Uma senha fica na sua cabeça.</string>
+    <string name="fin_button">Ativar</string>
+    <string name="fin_confirm">Confirme com sua impressão digital ou rosto</string>
+    <string name="fin_on">A impressão digital ou o rosto agora abre o app</string>
+    <string name="fin_not_on">Não foi possível ativar. Sua senha funciona como antes.</string>
+    <string name="fin_too_many">Tentativas demais. Bloqueie este telefone, desbloqueie sem o dedo ou o rosto e tente de novo.</string>
+    <string name="fin_not_off">Não foi possível desativar. Tente de novo.</string>
+    <string name="fin_changed">As impressões digitais ou os rostos deste telefone mudaram, por isso só sua senha abre suas estações.</string>
+    <string name="fin_failed">Não funcionou. Digite sua senha.</string>
+    <string name="fin_locked_out">Tentativas demais. Digite sua senha.</string>
+    <string name="fin_change_ends">A senha nova também desativa o desbloqueio com impressão digital ou rosto. Você pode ativá-lo de novo depois.</string>
+    <string name="fin_offer_title">Impressão digital ou rosto desativado</string>
+    <string name="fin_offer">Suas estações têm uma chave nova, e só sua senha a abre. Quer ativar de novo a impressão digital ou o rosto?</string>
+</resources>

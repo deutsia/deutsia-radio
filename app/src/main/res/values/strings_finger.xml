@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A finger or a face for the encrypted library: in the settings, at the login and after a new password. -->
+<resources>
+    <string name="fin_detail">Instead of the password. Someone could force you to use it</string>
+    <string name="fin_text">A fingerprint or face then opens your encrypted stations on this phone. Your password always works too.</string>
+    <string name="fin_everyone">Everyone whose fingerprint or face this phone knows can then open them. If another one is added later, this turns itself off and the app asks for your password.</string>
+    <string name="fin_force_lead">Someone could force you.</string>
+    <string name="fin_force">A finger can be held onto the sensor against your will, or while you sleep. A password stays in your head.</string>
+    <string name="fin_button">Turn on</string>
+    <string name="fin_confirm">Confirm with your fingerprint or face</string>
+    <string name="fin_on">Fingerprint or face now opens the app</string>
+    <string name="fin_not_on">This could not be turned on. Your password works as before.</string>
+    <string name="fin_too_many">Too many tries. Lock this phone, unlock it without your finger or face, and try again.</string>
+    <string name="fin_not_off">This could not be turned off. Try again.</string>
+    <string name="fin_changed">The fingerprints or faces on this phone have changed, so only your password opens your stations.</string>
+    <string name="fin_failed">That did not work. Enter your password.</string>
+    <string name="fin_locked_out">Too many tries. Enter your password.</string>
+    <string name="fin_change_ends">The new password also turns off unlocking with fingerprint or face. You can turn it on again afterwards.</string>
+    <string name="fin_offer_title">Fingerprint or face is off</string>
+    <string name="fin_offer">Your stations have a new key, and only your password opens it. Do you want to turn on fingerprint or face again?</string>
+</resources>

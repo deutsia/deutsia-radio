@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Statt des Passworts. Jemand könnte dich dazu zwingen</string>
+    <string name="fin_text">Dann öffnet ein Fingerabdruck oder Gesicht deine verschlüsselten Sender auf diesem Telefon. Dein Passwort funktioniert immer auch.</string>
+    <string name="fin_everyone">Alle, deren Fingerabdruck oder Gesicht dieses Telefon kennt, können sie dann öffnen. Kommt später ein weiterer Finger oder ein weiteres Gesicht dazu, schaltet sich das von selbst aus, und die App fragt nach deinem Passwort.</string>
+    <string name="fin_force_lead">Jemand könnte dich zwingen.</string>
+    <string name="fin_force">Ein Finger lässt sich gegen deinen Willen auf den Sensor halten, oder während du schläfst. Ein Passwort bleibt in deinem Kopf.</string>
+    <string name="fin_button">Einschalten</string>
+    <string name="fin_confirm">Bestätige mit Fingerabdruck oder Gesicht</string>
+    <string name="fin_on">Fingerabdruck oder Gesicht öffnet jetzt die App</string>
+    <string name="fin_not_on">Das ließ sich nicht einschalten. Dein Passwort funktioniert wie bisher.</string>
+    <string name="fin_too_many">Zu viele Versuche. Sperre das Telefon, entsperre es ohne Finger oder Gesicht und versuche es noch einmal.</string>
+    <string name="fin_not_off">Das ließ sich nicht ausschalten. Versuche es noch einmal.</string>
+    <string name="fin_changed">Die Fingerabdrücke oder Gesichter auf diesem Telefon haben sich geändert. Deshalb öffnet nur dein Passwort deine Sender.</string>
+    <string name="fin_failed">Das hat nicht geklappt. Gib dein Passwort ein.</string>
+    <string name="fin_locked_out">Zu viele Versuche. Gib dein Passwort ein.</string>
+    <string name="fin_change_ends">Das neue Passwort schaltet auch das Entsperren mit Fingerabdruck oder Gesicht aus. Du kannst es danach wieder einschalten.</string>
+    <string name="fin_offer_title">Fingerabdruck oder Gesicht ist aus</string>
+    <string name="fin_offer">Deine Sender haben einen neuen Schlüssel, und nur dein Passwort öffnet ihn. Möchtest du Fingerabdruck oder Gesicht wieder einschalten?</string>
+</resources>
