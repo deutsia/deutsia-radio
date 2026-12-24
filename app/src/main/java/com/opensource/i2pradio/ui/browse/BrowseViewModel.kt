@@ -15,7 +15,9 @@ import com.opensource.i2pradio.data.AppDirectories
 import com.opensource.i2pradio.data.Played
 import com.opensource.i2pradio.data.PlayedRecently
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.util.appScope
@@ -112,7 +114,10 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
     fun follow(new: StreamRoute) {
         val old = route
         route = new
-        if (old != null && old != new) lists.routeChanged()
+        if (old == new) return
+        if (old != null) lists.routeChanged()
+        val isTor = new is StreamRoute.Proxied && new.source == SettingsSource.TOR_MANAGER
+        if (isTor && System.currentTimeMillis() - TorManager.connectedSince < 60_000) lists.torAppeared()
     }
 
     val choice get() = lists.choice

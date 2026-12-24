@@ -98,6 +98,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     private var webJob: Job? = null
     private var hiddenJob: Job? = null
     private var countriesJob: Job? = null
+    private var again: Job? = null
 
     /** What [web] is the answer to. Null if it must be asked for. */
     private var webFor: List<WebSearch>? = null
@@ -187,6 +188,22 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
         if (web.loading) loadWeb(keep = web.stations.isNotEmpty()) else retryWeb()
         if (hidden.loading) loadHidden() else retryHidden()
         if (on.web && countries == null) loadCountries()
+    }
+
+    /**
+     * Tor opens its port before it can reach anything, so what fails now is asked for twice more
+     * in the first minute.
+     */
+    fun torAppeared() {
+        again?.cancel()
+        again = scope.launch {
+            repeat(2) {
+                delay(TOR_SETTLES_MS)
+                if (web.trouble == Trouble.NO_ANSWER) retryWeb()
+                if (hidden.trouble == Trouble.NO_ANSWER) retryHidden()
+                if (started && on.web && countries == null && countriesJob?.isActive != true) loadCountries()
+            }
+        }
     }
 
     /** The phone has a network again. */
@@ -326,5 +343,6 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     private companion object {
         /** Fewer new ones than this do not fill a screen. */
         const val ENOUGH = 10
+        const val TOR_SETTLES_MS = 25_000L
     }
 }

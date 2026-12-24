@@ -21,7 +21,10 @@ class TorManagerTest {
     private val background = ArrayDeque<() -> Unit>()
     private val main = ArrayDeque<() -> Unit>()
 
+    private val later = mutableListOf<Pair<Long, () -> Unit>>()
+
     private val oldMain = TorManager.runOnMain
+    private val oldLater = TorManager.runLater
     private val oldBackground = TorManager.runInBackground
     private val oldProbe = TorManager.isPortOpen
 
@@ -32,6 +35,7 @@ class TorManagerTest {
             PackageManager.NameNotFoundException()
         TorManager.runInBackground = { background.addLast(it) }
         TorManager.runOnMain = { main.addLast(it) }
+        TorManager.runLater = { millis, what -> later += millis to what }
         TorManager.isPortOpen = { port, _ -> port in openPorts }
         TorManager.initialize(context)
         runAll()
@@ -43,6 +47,7 @@ class TorManagerTest {
         TorManager.cleanup(context)
         TorManager.stop()
         TorManager.runOnMain = oldMain
+        TorManager.runLater = oldLater
         TorManager.runInBackground = oldBackground
         TorManager.isPortOpen = oldProbe
     }
@@ -242,6 +247,59 @@ class TorManagerTest {
         runAll()
         assertEquals(TorManager.TorState.ERROR, TorManager.state)
         assertFalse(TorManager.wasLost)
+    }
+
+    /** The user opens InviZible, touches "Start" there and comes back. A station waits for that long. */
+    @Test
+    fun `tor has a minute to start`() {
+        installInviZible()
+        val results = mutableListOf<Boolean>()
+        TorManager.start(context, openInviZible = true) { results += it }
+        runAll()
+        val (limit, end) = later.single()
+        assertEquals(60_000, limit)
+        // A status without a port that answers changes nothing yet.
+        status("STARTING")
+        status("ON")
+        runAll()
+        assertEquals(TorManager.TorState.STARTING, TorManager.state)
+        openPorts += 9050
+        status("ON")
+        runAll()
+        assertEquals(TorManager.TorState.CONNECTED, TorManager.state)
+        assertEquals(listOf(true), results)
+        openPorts.clear()
+        end()
+        runAll()
+        assertEquals("the limit is over with the start", TorManager.TorState.CONNECTED, TorManager.state)
+    }
+
+    @Test
+    fun `tor that does not start in a minute is an error`() {
+        installInviZible()
+        val results = mutableListOf<Boolean>()
+        TorManager.start(context) { results += it }
+        runAll()
+        later.single().second()
+        runAll()
+        assertEquals(TorManager.TorState.ERROR, TorManager.state)
+        assertFalse(TorManager.wasLost)
+        assertEquals(listOf(false), results)
+    }
+
+    @Test
+    fun `whoever cancels a start hears nothing of it later`() {
+        installInviZible()
+        val results = mutableListOf<Boolean>()
+        TorManager.start(context) { results += it }
+        runAll()
+        TorManager.stop()
+        TorManager.start(context)
+        runAll()
+        later.first().second()
+        runAll()
+        assertEquals("the second one still has time", TorManager.TorState.STARTING, TorManager.state)
+        assertEquals(emptyList<Boolean>(), results)
     }
 
     private fun installInviZible() {

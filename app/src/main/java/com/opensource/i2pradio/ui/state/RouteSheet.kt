@@ -178,9 +178,15 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
     )
 }
 
-/** How the app stands with Tor, and what can be done about it. */
-fun RouteUiState.torLine(facts: TorFacts): SheetLine {
+/**
+ * How the app stands with Tor, and what can be done about it. [answersAt] is where a Tor was found
+ * that the app does not follow: without a rule its stations play through that.
+ */
+fun RouteUiState.torLine(facts: TorFacts, answersAt: String? = null): SheetLine {
     val title = facts.invizible?.let { Say(R.string.sheet_tor_by, it) } ?: Say(R.string.way_tor)
+    if (answersAt != null && (tor == TorState.STOPPED || tor == TorState.INVIZIBLE_NOT_INSTALLED)) {
+        return SheetLine(title, Say(R.string.conn_i2p_answers, answersAt), SheetAction.START_TOR)
+    }
     return when (tor) {
         TorState.CONNECTED -> SheetLine(
             title, Say(R.string.sheet_tor_running, "${inputs.tor.host}:${inputs.tor.port}"), SheetAction.STOP_TOR

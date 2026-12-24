@@ -447,4 +447,31 @@ class BrowseListsTest {
         ask.onWeb = { Answer.Refused }
         assertEquals(Surprise.Failed(Trouble.BLOCKED), it.surpriseOver(null, emptyMap()))
     }
+
+    @Test
+    fun `what fails right after tor appeared is asked for twice more`() = test {
+        ask.onWeb = { Answer.None }
+        ask.onHidden = { Answer.None }
+        it.start()
+        it.torAppeared()
+        ask.asked.clear()
+        ask.hiddenAsked = 0
+        testScheduler.advanceTimeBy(60_000)
+        assertEquals(2, ask.asked.size)
+        assertEquals(2, ask.hiddenAsked)
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals("not for ever", 2, ask.hiddenAsked)
+    }
+
+    @Test
+    fun `what came is not asked for again when tor appears`() = test {
+        ask.onWeb = { page(web("a")) }
+        ask.countries = Answer.Got(listOf(CountryInfo("Germany", "DE", 1)))
+        it.start()
+        it.torAppeared()
+        testScheduler.advanceTimeBy(60_000)
+        assertEquals(1, ask.asked.size)
+        assertEquals(1, ask.hiddenAsked)
+        assertEquals(1, ask.countriesAsked)
+    }
 }

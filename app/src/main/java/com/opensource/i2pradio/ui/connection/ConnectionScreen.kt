@@ -51,6 +51,7 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.counted
@@ -213,7 +214,11 @@ private fun RulesPage(model: ConnectionModel, route: RouteUiState, proxy: ProxyS
             Modifier.padding(start = 12.dp, end = 12.dp, bottom = 20.dp).clip(RadioShapes.card).background(RadioTheme.colors.panel)
                 .padding(horizontal = 16.dp, vertical = 10.dp)
         ) {
-            val tor = remember(route) { route.torLine(torFacts(context)) }
+            val answers by produceState(false, route.tor) {
+                // While the app does not follow Tor, its stations still find one that runs.
+                value = (route.tor == TorState.STOPPED || route.tor == TorState.INVIZIBLE_NOT_INSTALLED) && TorManager.answersAtUsualPort()
+            }
+            val tor = remember(route, answers) { route.torLine(torFacts(context), TorManager.USUAL_ADDRESS.takeIf { answers }) }
             val stops = when {
                 route.tor != TorState.CONNECTED -> null
                 route.rule == AppRule.TOR -> R.string.conn_tor_stops_all

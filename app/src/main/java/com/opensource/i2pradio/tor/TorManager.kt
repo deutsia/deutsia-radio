@@ -11,6 +11,8 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.CopyOnWriteArrayList
@@ -78,6 +80,12 @@ object TorManager {
     // Proxy discovery interval (check every 3 seconds when not connected)
     private const val PROXY_DISCOVERY_INTERVAL = 3_000L
 
+    /**
+     * How long Tor may take to answer after it was asked to start. Whoever asked may have to touch
+     * "Start" in InviZible first, and a station waits that long for it.
+     */
+    internal const val START_LIMIT = 60_000L
+
     // Connection state
     enum class TorState {
         STOPPED,
@@ -130,6 +138,10 @@ object TorManager {
     // Listeners for state changes (thread-safe)
     private val stateListeners = CopyOnWriteArrayList<(TorState) -> Unit>()
 
+    /** InviZible was asked to start and has [START_LIMIT] for it. Main thread only. */
+    private var isAsked = false
+    private var onStarted: ((Boolean) -> Unit)? = null
+
     // Broadcast receiver for InviZible Pro status updates
     private var invizibleStatusReceiver: BroadcastReceiver? = null
 
@@ -147,6 +159,7 @@ object TorManager {
 
     // Replaced in unit tests, which have no main looper.
     @VisibleForTesting internal var runOnMain: (() -> Unit) -> Unit = { healthCheckHandler.post(it) }
+    @VisibleForTesting internal var runLater: (Long, () -> Unit) -> Unit = { millis, what -> healthCheckHandler.postDelayed(what, millis) }
     @VisibleForTesting internal var runInBackground: (() -> Unit) -> Unit = { Thread(it, "tor-probe").start() }
     @VisibleForTesting internal var isPortOpen: (Int, Int) -> Boolean = { port, timeoutMs ->
         try {
@@ -156,6 +169,15 @@ object TorManager {
             false
         }
     }
+
+    /**
+     * Whether something answers at the usual port of Tor on this phone. Only a look: it changes
+     * nothing, also not that the user has stopped following Tor here.
+     */
+    suspend fun answersAtUsualPort(): Boolean = withContext(Dispatchers.IO) { isPortOpen(DEFAULT_TOR_SOCKS_PORT, 1000) }
+
+    /** The address that [answersAtUsualPort] looks at. */
+    const val USUAL_ADDRESS = "$LOOPBACK:$DEFAULT_TOR_SOCKS_PORT"
 
     // Proxy discovery for periodic port checks when not connected
     private var proxyDiscoveryRunnable: Runnable? = null
@@ -188,6 +210,12 @@ object TorManager {
             stopHealthCheck()
             // Also while STARTING: a "starting" status that nothing follows must not get stuck
             startProxyDiscovery()
+        }
+
+        // The end of a start. Whoever stopped it does not wait for an answer.
+        if (newState != TorState.STARTING) {
+            isAsked = false
+            onStarted.also { onStarted = null }?.takeIf { newState != TorState.STOPPED }?.invoke(newState == TorState.CONNECTED)
         }
 
         stateListeners.forEach { it(newState) }
@@ -435,17 +463,17 @@ object TorManager {
         }
         if (openInviZible) openInviZibleApp(context)
 
-        // Give it a moment, then look at the port: not every version answers with a status.
+        // Not every version answers with a status, so the port is looked at every few seconds, see
+        // [startProxyDiscovery]. The user may still have to touch "Start" there, and Tor needs a while.
+        onStarted = onComplete
+        isAsked = true
         val startedIn = generation.get()
-        healthCheckHandler.postDelayed({
-            if (generation.get() == startedIn && !isShuttingDown) {
-                if (_state == TorState.STARTING) {
-                    checkTorConnection(DEFAULT_TOR_SOCKS_PORT, DEFAULT_TOR_HTTP_PORT, onComplete)
-                } else {
-                    onComplete?.invoke(isConnected())
-                }
+        runLater(START_LIMIT) {
+            if (generation.get() == startedIn && isAsked) {
+                isAsked = false
+                if (_state == TorState.STARTING) checkTorConnection(DEFAULT_TOR_SOCKS_PORT, DEFAULT_TOR_HTTP_PORT)
             }
-        }, 3000)
+        }
     }
 
     /**
@@ -454,23 +482,24 @@ object TorManager {
      * A port from a broadcast is only used when nothing answers where Tor is known or
      * expected to be. Otherwise any app could open a port of its own, report it here
      * and receive the traffic meant for a Tor that is running.
+     *
+     * While the user has just asked for Tor it stays STARTING: see [START_LIMIT].
      */
-    private fun checkTorConnection(port: Int, httpPort: Int, onComplete: ((Boolean) -> Unit)? = null) {
+    private fun checkTorConnection(port: Int, httpPort: Int) {
         val knownPort = verifiedPort
         probe((expectedPorts() + port).distinct(), 2000) { open ->
             if (verifiedPort != knownPort) {
                 // Another probe found Tor in the meantime, so that port goes first now
-                checkTorConnection(port, httpPort, onComplete)
+                checkTorConnection(port, httpPort)
                 return@probe
             }
             if (open != null) {
                 connectedOn(open, if (open == port) httpPort else DEFAULT_TOR_HTTP_PORT)
-            } else if (_state == TorState.STARTING) {
+            } else if (_state == TorState.STARTING && !isAsked) {
                 Log.w(TAG, "No Tor proxy on port $port")
                 _errorMessage = "Please open InviZible and start Tor in proxy mode"
                 notifyStateChange(TorState.ERROR)
             }
-            onComplete?.invoke(isConnected())
         }
     }
 

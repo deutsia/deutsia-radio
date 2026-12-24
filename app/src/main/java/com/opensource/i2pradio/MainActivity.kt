@@ -1032,7 +1032,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
      * find nobody at the port yet and call it stopped, a few seconds after it was started.
      */
     private fun torJustStarted() = TorManager.state == TorManager.TorState.STARTING &&
-        System.currentTimeMillis() - TorManager.startingSince < 60_000
+        System.currentTimeMillis() - TorManager.startingSince < TorManager.START_LIMIT
 
     private fun stopTor() {
         PreferencesHelper.setEmbeddedTorEnabled(this, false)
