@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- page and panel of RadioTokens.kt, so that the old screens stand in the new shell without an edge. -->
+<resources>
+    <color name="shell_page_cream">#F5F0E6</color>
+    <color name="shell_panel_cream">#E9E1CF</color>
+    <color name="shell_page_blue">#E9EFF4</color>
+    <color name="shell_panel_blue">#D4DFE8</color>
+    <color name="shell_page_peach">#FBECE4</color>
+    <color name="shell_panel_peach">#F3D9CB</color>
+    <color name="shell_page_green">#EDF2E6</color>
+    <color name="shell_panel_green">#DAE4CD</color>
+    <color name="shell_page_purple">#F2EDF5</color>
+    <color name="shell_panel_purple">#E2D8E8</color>
+    <color name="shell_page_orange">#F8EFE1</color>
+    <color name="shell_panel_orange">#EFDCBD</color>
+</resources>

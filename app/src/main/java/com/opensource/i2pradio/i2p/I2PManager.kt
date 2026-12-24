@@ -129,10 +129,11 @@ object I2PManager {
 
     /**
      * Force an immediate availability check (async).
-     * Results will be delivered via state listeners.
+     * A changed result is delivered via state listeners. [onDone] is called on the main thread
+     * after every check, also when nothing changed, and after the listeners.
      */
-    fun checkNow() {
-        checkAvailabilityAsync()
+    fun checkNow(onDone: () -> Unit = {}) {
+        checkAvailabilityAsync(onDone)
     }
 
     /**
@@ -152,7 +153,7 @@ object I2PManager {
     /**
      * Perform async availability check on background thread.
      */
-    private fun checkAvailabilityAsync() {
+    private fun checkAvailabilityAsync(onDone: () -> Unit = {}) {
         executor.execute {
             val available = checkSocketConnection(_host, _port)
             val newState = if (available) I2PState.AVAILABLE else I2PState.UNAVAILABLE
@@ -168,6 +169,7 @@ object I2PManager {
             } else {
                 Log.v(TAG, "I2P state unchanged: $newState")
             }
+            Handler(Looper.getMainLooper()).post(onDone)
         }
     }
 

@@ -3,20 +3,19 @@ package com.opensource.i2pradio.data.radioregistry
 import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
+import com.opensource.i2pradio.net.ApiHttpClient
+import com.opensource.i2pradio.net.read
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.util.concurrent.TimeUnit
+import java.io.IOException
 
 /**
  * Client for the Radio Registry API (api.deutsia.com)
@@ -36,10 +35,8 @@ class RadioRegistryClient(private val context: Context) {
         internal const val TOR_BASE_URL = "http://ccq2dfnskeccxmojoo2kwk23oyynf2fvczdfcpapdmek36waqnjhpvid.onion"
 
         // Timeouts
-        private const val CONNECT_TIMEOUT_SECONDS = 15L
-        private const val READ_TIMEOUT_SECONDS = 15L
-        private const val CONNECT_TIMEOUT_PROXY_SECONDS = 30L
-        private const val READ_TIMEOUT_PROXY_SECONDS = 30L
+        private const val TIMEOUT_SECONDS = 15L
+        private const val TIMEOUT_PROXY_SECONDS = 30L
 
         // User agent
         private const val USER_AGENT = "DeutsiaRadio/1.0 (Android; +https://github.com/deutsia/i2pradio)"
@@ -55,17 +52,6 @@ class RadioRegistryClient(private val context: Context) {
          */
         @VisibleForTesting
         internal var testInterceptor: Interceptor? = null
-
-        /**
-         * Custom DNS resolver for SOCKS5 proxy to prevent DNS leaks.
-         * Returns a placeholder address, forcing the SOCKS5 proxy to handle DNS resolution.
-         */
-        private val SOCKS5_DNS = object : Dns {
-            override fun lookup(hostname: String): List<InetAddress> {
-                Log.d(TAG, "DNS lookup for '$hostname' - delegating to SOCKS5 proxy")
-                return listOf(InetAddress.getByAddress(hostname, byteArrayOf(0, 0, 0, 0)))
-            }
-        }
     }
 
     /**
@@ -77,100 +63,15 @@ class RadioRegistryClient(private val context: Context) {
      *         but Tor is not available (to prevent IP leaks)
      */
     private fun buildHttpClient(useTorClearnetFallback: Boolean = false): Pair<OkHttpClient?, String> {
-        val builder = OkHttpClient.Builder()
+        val baseUrl = if (PreferencesHelper.isForceTorActive(context) && !useTorClearnetFallback) {
+            TOR_BASE_URL
+        } else {
+            CLEARNET_BASE_URL
+        }
+        val builder = ApiHttpClient.builder(context, baseUrl, TIMEOUT_SECONDS, TIMEOUT_PROXY_SECONDS)
+            ?: return Pair(null, CLEARNET_BASE_URL)
         testInterceptor?.let { builder.addInterceptor(it) }
-
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        val forceCustomProxy = PreferencesHelper.isForceCustomProxy(context)
-        val forceCustomProxyExceptTorI2P = PreferencesHelper.isForceCustomProxyExceptTorI2P(context)
-        val torConnected = TorManager.isConnected()
-
-        Log.d(TAG, "Building HTTP client - ForceTorAll: $forceTorAll, ForceTorExceptI2P: $forceTorExceptI2P, " +
-                "ForceCustomProxy: $forceCustomProxy, TorEnabled: $torEnabled, TorConnected: $torConnected" +
-                if (useTorClearnetFallback) ", using clearnet fallback over Tor" else "")
-
-        // Priority 1: Force Tor mode
-        if (torEnabled && (forceTorAll || forceTorExceptI2P)) {
-            if (!torConnected) {
-                Log.e(TAG, "BLOCKING Radio Registry API request: Force Tor enabled but Tor is NOT connected")
-                return Pair(null, CLEARNET_BASE_URL)
-            }
-
-            val socksHost = TorManager.getProxyHost()
-            val socksPort = TorManager.getProxyPort()
-
-            if (socksPort > 0) {
-                Log.d(TAG, "Routing Radio Registry API through Tor SOCKS5 proxy at $socksHost:$socksPort")
-                builder.proxy(Proxy(Proxy.Type.SOCKS, InetSocketAddress(socksHost, socksPort)))
-                builder.dns(SOCKS5_DNS)
-                builder.connectTimeout(CONNECT_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                builder.readTimeout(READ_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                val baseUrl = if (useTorClearnetFallback) {
-                    Log.d(TAG, "Using clearnet URL as fallback (still routed through Tor)")
-                    CLEARNET_BASE_URL
-                } else {
-                    TOR_BASE_URL
-                }
-                return Pair(builder.build(), baseUrl)
-            } else {
-                Log.e(TAG, "BLOCKING Radio Registry API request: Force Tor enabled but Tor proxy port invalid")
-                return Pair(null, CLEARNET_BASE_URL)
-            }
-        }
-        // Priority 2: Force Custom Proxy
-        else if (forceCustomProxy || forceCustomProxyExceptTorI2P) {
-            val proxyHost = PreferencesHelper.getCustomProxyHost(context)
-            val proxyPort = PreferencesHelper.getCustomProxyPort(context)
-            val proxyProtocol = PreferencesHelper.getCustomProxyProtocol(context)
-            val proxyUsername = PreferencesHelper.getCustomProxyUsername(context)
-            val proxyPassword = PreferencesHelper.getCustomProxyPassword(context)
-
-            if (proxyHost.isNotEmpty() && proxyPort > 0) {
-                val proxyType = when (proxyProtocol.uppercase()) {
-                    "SOCKS4", "SOCKS5", "SOCKS" -> Proxy.Type.SOCKS
-                    "HTTP", "HTTPS" -> Proxy.Type.HTTP
-                    else -> Proxy.Type.HTTP
-                }
-
-                Log.d(TAG, "Routing Radio Registry API through CUSTOM proxy ($proxyProtocol) at $proxyHost:$proxyPort")
-                builder.proxy(Proxy(proxyType, InetSocketAddress(proxyHost, proxyPort)))
-
-                if (proxyType == Proxy.Type.SOCKS) {
-                    builder.dns(SOCKS5_DNS)
-                }
-
-                // Add proxy authentication if configured
-                if (proxyUsername.isNotEmpty() && proxyPassword.isNotEmpty()) {
-                    builder.proxyAuthenticator { _, response ->
-                        val previousAuth = response.request.header("Proxy-Authorization")
-                        if (previousAuth != null) {
-                            return@proxyAuthenticator null
-                        }
-                        val credential = okhttp3.Credentials.basic(proxyUsername, proxyPassword)
-                        response.request.newBuilder()
-                            .header("Proxy-Authorization", credential)
-                            .build()
-                    }
-                }
-
-                builder.connectTimeout(CONNECT_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                builder.readTimeout(READ_TIMEOUT_PROXY_SECONDS, TimeUnit.SECONDS)
-                return Pair(builder.build(), CLEARNET_BASE_URL)
-            } else {
-                Log.e(TAG, "BLOCKING Radio Registry API request: Force Custom Proxy enabled but not configured")
-                return Pair(null, CLEARNET_BASE_URL)
-            }
-        }
-
-        // Default: Direct connection to clearnet
-        // Note: Cover art images are routed through Tor separately via SecureImageLoader
-        // when Tor is available, so we don't need to proxy the API requests here.
-        Log.d(TAG, "Using direct connection for Radio Registry API (clearnet)")
-        builder.connectTimeout(CONNECT_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        builder.readTimeout(READ_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-        return Pair(builder.build(), CLEARNET_BASE_URL)
+        return Pair(builder.build(), baseUrl)
     }
 
     /**
@@ -186,7 +87,7 @@ class RadioRegistryClient(private val context: Context) {
      *
      * @return the result, or null if a fallback retry should be attempted
      */
-    private fun <T> executeSingleRequest(
+    private suspend fun <T> executeSingleRequest(
         client: OkHttpClient,
         baseUrl: String,
         endpoint: String,
@@ -202,34 +103,13 @@ class RadioRegistryClient(private val context: Context) {
             .get()
             .build()
 
-        val response = client.newCall(request).execute()
-
-        if (!response.isSuccessful) {
-            Log.w(TAG, "API request failed with code: ${response.code}")
-            response.close()
-            return null
+        val body = client.newCall(request).read { response ->
+            if (!response.isSuccessful) Log.w(TAG, "API request failed with code: ${response.code}")
+            if (response.isSuccessful) response.body?.string() else null
         }
-
-        val body = response.body?.string()
-        response.close()
-
-        if (body.isNullOrEmpty()) {
-            Log.w(TAG, "Empty response body")
-            return null
-        }
+        if (body.isNullOrEmpty()) return null
 
         return RadioRegistryResult.Success(parser(body))
-    }
-
-    /**
-     * Check if Force Tor mode is currently active (used to determine
-     * whether .onion-to-clearnet fallback is applicable).
-     */
-    private fun isForceTorActive(): Boolean {
-        val torEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        return torEnabled && (forceTorAll || forceTorExceptI2P)
     }
 
     /**
@@ -258,7 +138,7 @@ class RadioRegistryClient(private val context: Context) {
                     Log.e(TAG, "API request blocked: proxy required but not available")
                     return@withContext RadioRegistryResult.Error(
                         "Request blocked: Tor/proxy not connected. Enable Tor or disable Force Tor mode.",
-                        null
+                        RequestBlockedException()
                     )
                 }
 
@@ -268,7 +148,7 @@ class RadioRegistryClient(private val context: Context) {
                 }
 
                 // If we were using the .onion URL and it failed, fall back to clearnet over Tor
-                if (baseUrl == TOR_BASE_URL && isForceTorActive()) {
+                if (baseUrl == TOR_BASE_URL && PreferencesHelper.isForceTorActive(context)) {
                     Log.w(TAG, "Onion service request failed, falling back to clearnet URL over Tor")
                     val (fallbackClient, fallbackUrl) = buildHttpClient(useTorClearnetFallback = true)
                     if (fallbackClient != null) {
@@ -284,10 +164,12 @@ class RadioRegistryClient(private val context: Context) {
 
                 RadioRegistryResult.Error("API request failed")
 
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 // If the .onion request threw an exception, try clearnet fallback over Tor
-                if (isForceTorActive()) {
-                    Log.w(TAG, "Onion service request threw exception (${e.message}), " +
+                if (PreferencesHelper.isForceTorActive(context)) {
+                    Log.w(TAG, "Onion service request failed (${e.javaClass.simpleName}), " +
                             "falling back to clearnet URL over Tor")
                     try {
                         val (fallbackClient, fallbackUrl) = buildHttpClient(useTorClearnetFallback = true)
@@ -297,15 +179,17 @@ class RadioRegistryClient(private val context: Context) {
                                 return@withContext fallbackResult
                             }
                         }
+                    } catch (fallbackEx: CancellationException) {
+                        throw fallbackEx
                     } catch (fallbackEx: Exception) {
-                        Log.e(TAG, "Clearnet-over-Tor fallback also failed: ${fallbackEx.message}")
+                        Log.e(TAG, "Clearnet-over-Tor fallback also failed: ${fallbackEx.javaClass.simpleName}")
                     }
                     return@withContext RadioRegistryResult.Error(
-                        "Both onion service and clearnet-over-Tor failed: ${e.message}", e
+                        "Both onion service and clearnet-over-Tor failed: ${e.javaClass.simpleName}", e
                     )
                 }
-                Log.e(TAG, "API request failed: ${e.message}")
-                RadioRegistryResult.Error(e.message ?: "Unknown error", e)
+                Log.e(TAG, "API request failed: ${e.javaClass.simpleName}")
+                RadioRegistryResult.Error(e.javaClass.simpleName, e)
             }
         }
     }
@@ -421,7 +305,7 @@ class RadioRegistryClient(private val context: Context) {
                     }
                 }
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to parse genres response: ${e.message}")
+                Log.e(TAG, "Failed to parse genres response: ${e.javaClass.simpleName}")
             }
 
             genres
@@ -509,7 +393,7 @@ class RadioRegistryClient(private val context: Context) {
                         }
                     }
                 } catch (e: Exception) {
-                    Log.w(TAG, "Skipping malformed station entry at index $i: ${e.message}")
+                    Log.w(TAG, "Skipping malformed station entry at index $i: ${e.javaClass.simpleName}")
                 }
             }
 
@@ -520,18 +404,13 @@ class RadioRegistryClient(private val context: Context) {
     }
 
     /**
-     * Check if Force Tor is enabled but Tor is not connected
+     * Check if Force Tor is enabled but Tor is not connected, whether or not the
+     * Tor integration is on.
      */
     fun isTorRequiredButNotConnected(): Boolean {
-        val torIntegrationEnabled = PreferencesHelper.isEmbeddedTorEnabled(context)
-        if (!torIntegrationEnabled) {
-            return false
-        }
-
-        val forceTorAll = PreferencesHelper.isForceTorAll(context)
-        val forceTorExceptI2P = PreferencesHelper.isForceTorExceptI2P(context)
-        val torConnected = TorManager.isConnected()
-
-        return (forceTorAll || forceTorExceptI2P) && !torConnected
+        return PreferencesHelper.isForceTorActive(context) && !TorManager.isConnected()
     }
 }
+
+/** Nothing was sent, because the forced proxy is not available. */
+class RequestBlockedException : IOException("Request blocked")

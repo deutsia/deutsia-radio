@@ -1,0 +1,116 @@
+package com.opensource.i2pradio.recording
+
+import android.content.ContentUris
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.DocumentsContract
+import android.provider.MediaStore
+import android.util.Log
+import androidx.annotation.RequiresApi
+import androidx.core.content.FileProvider
+import androidx.documentfile.provider.DocumentFile
+import com.opensource.i2pradio.ui.PreferencesHelper
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Locale
+
+/** A finished recording. */
+data class KeptRecording(
+    /** Another app can open it if it is given the right to. */
+    val uri: Uri,
+    val fileName: String, val mimeType: String, val bytes: Long, val changedMillis: Long
+) {
+    private val stamp = STAMP.find(fileName)
+
+    /** The station, as far as the name of the file tells it. */
+    val title: String = stamp?.let { fileName.substring(0, it.range.first).replace('_', ' ').trim() }?.ifEmpty { null } ?: fileName
+
+    /** When it began. Copying a file can change its own time, so its name counts first. */
+    val startMillis: Long = stamp?.let {
+        runCatching { SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).parse(it.groupValues[1])?.time }.getOrNull()
+    } ?: changedMillis
+
+    private companion object {
+        /** Android and [RecordingStorage] add a number if a name is taken, and long recordings can have parts. */
+        val STAMP = Regex("""_(\d{8}_\d{6})(?=\D|$)""")
+    }
+}
+
+/** What was recorded and is still there: in the usual folders and in the one that is chosen now. */
+object SavedRecordings {
+    private const val TAG = "SavedRecordings"
+
+    /** The newest first. Not for the main thread. */
+    fun list(context: Context): List<KeptRecording> {
+        val usual = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) inMediaStore(context) else inMusicFolder(context)
+        val chosen = PreferencesHelper.getRecordingDirectoryUri(context)?.let { inFolder(context, Uri.parse(it)) }.orEmpty()
+        val busy = UnfinishedRecordings.running(context)
+        return (usual + chosen).filter { it.uri.toString() !in busy }.sortedByDescending { it.startMillis }
+    }
+
+    /** Whether it is gone afterwards. */
+    fun delete(context: Context, recording: KeptRecording): Boolean = quietly(false) {
+        if (DocumentsContract.isDocumentUri(context, recording.uri)) DocumentsContract.deleteDocument(context.contentResolver, recording.uri)
+        // Also deletes the file of a FileProvider.
+        else context.contentResolver.delete(recording.uri, null, null) > 0
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun inMediaStore(context: Context): List<KeptRecording> = listOf(
+        MediaStore.Audio.Media.EXTERNAL_CONTENT_URI to RecordingStorage.MUSIC_FOLDER,
+        MediaStore.Downloads.EXTERNAL_CONTENT_URI to RecordingStorage.DOWNLOAD_FOLDER
+    ).flatMap { (collection, folder) ->
+        quietly(emptyList()) {
+            val columns = arrayOf(
+                MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME, MediaStore.MediaColumns.MIME_TYPE,
+                MediaStore.MediaColumns.SIZE, MediaStore.MediaColumns.DATE_MODIFIED
+            )
+            context.contentResolver.query(
+                collection, columns,
+                "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND ${MediaStore.MediaColumns.IS_PENDING} = 0", arrayOf("$folder/"), null
+            )?.use {
+                buildList {
+                    while (it.moveToNext()) add(
+                        KeptRecording(
+                            ContentUris.withAppendedId(collection, it.getLong(0)), it.getString(1).orEmpty(), it.getString(2) ?: ANY_AUDIO,
+                            it.getLong(3), it.getLong(4) * 1000
+                        )
+                    )
+                }
+            }.orEmpty()
+        }
+    }
+
+    private fun inMusicFolder(context: Context): List<KeptRecording> = quietly(emptyList()) {
+        // Without the permission there is no list, and nothing could have been recorded there.
+        RecordingStorage.usualFolder().listFiles().orEmpty().filter { it.isFile && it.length() > 0 }.map {
+            KeptRecording(shareable(context, it), it.name, typeOf(it.name), it.length(), it.lastModified())
+        }
+    }
+
+    internal fun shareable(context: Context, file: File): Uri = FileProvider.getUriForFile(context, "${context.packageName}.recordings", file)
+
+    /** The folder can hold other things too, so only what this app names is listed. */
+    private fun inFolder(context: Context, tree: Uri): List<KeptRecording> = quietly(emptyList()) {
+        DocumentFile.fromTreeUri(context, tree)?.listFiles().orEmpty().mapNotNull {
+            val name = it.name ?: return@mapNotNull null
+            if (!it.isFile || !OURS.containsMatchIn(name)) null
+            else KeptRecording(it.uri, name, it.type ?: typeOf(name), it.length(), it.lastModified())
+        }
+    }
+
+    private fun typeOf(name: String) = RecordingFormat.mimeType(name.substringAfterLast('.', "mp3").lowercase(Locale.ROOT))
+
+    private inline fun <T> quietly(otherwise: T, block: () -> T): T = try {
+        block()
+    } catch (e: Exception) {
+        // No name: it says which station was recorded.
+        Log.w(TAG, "Recordings could not be read or deleted: ${e.javaClass.simpleName}")
+        otherwise
+    }
+
+    private const val ANY_AUDIO = "audio/*"
+    private val OURS = Regex("""_\d{8}_\d{6}\D*.*\.[a-z0-9]{2,4}$""")
+}

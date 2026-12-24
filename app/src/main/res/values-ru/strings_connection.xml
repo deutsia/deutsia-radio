@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Подключение</string>
+    <string name="conn_own_detail">Веб-станции подключаются как обычно. Станции Tor и I2P используют свою сеть.</string>
+    <string name="conn_tor_detail">Потоки, поиск и логотипы. Если Tor отключится, воспроизведение остановится.</string>
+    <string name="conn_tor_i2p">Tor, но станции I2P используют I2P</string>
+    <string name="conn_tor_i2p_detail">Станции I2P используют I2P, всё остальное использует Tor</string>
+    <string name="conn_proxy_except_detail">Станции Tor и I2P остаются в своей сети</string>
+    <string name="conn_stops">Изменение останавливает воспроизведение и запись.</string>
+    <string name="conn_tor_stops_all">Работает. Остановка Tor прервёт всё воспроизведение.</string>
+    <string name="conn_tor_stops_except">Работает. Остановка Tor прервёт всё, кроме станций I2P.</string>
+    <string name="conn_i2p_answers">Подключено по адресу %1$s</string>
+    <string name="conn_i2p_what">Станциям I2P нужно запущенное приложение I2P с HTTP-прокси по адресу %1$s, например InviZible Pro или i2pd.</string>
+    <string name="conn_i2p_check">Проверить снова</string>
+    <string name="conn_my_proxy">Свой прокси</string>
+    <string name="conn_data">Использование трафика</string>
+    <string name="conn_data_detail">За сеанс %1$s, всего %2$s</string>
+    <string name="conn_proxy_missing">Не настроен</string>
+    <string name="conn_not_tested">ещё не проверен</string>
+    <string name="conn_worked">сработал в %1$s</string>
+    <string name="conn_failed">не сработал в %1$s</string>
+    <string name="conn_host">Хост</string>
+    <string name="conn_socks4_lead">Прокси, которые поддерживают только SOCKS4, не подходят.</string>
+    <string name="conn_socks4">SOCKS4 раскрывает DNS-запросы, поэтому приложение всегда использует SOCKS5.</string>
+    <string name="conn_https">Само подключение к прокси не шифруется.</string>
+    <string name="conn_sign_in">Аутентификация</string>
+    <string name="conn_give_up">Тайм-аут (секунды)</string>
+    <string name="conn_timeout_invalid">Введите от 1 до 3600 секунд</string>
+    <string name="conn_test">Проверить</string>
+    <string name="conn_test_detail">Подключается к %1$s через прокси</string>
+    <string name="conn_testing">Идёт проверка</string>
+    <string name="conn_test_not_now">Недоступно с «%1$s»: прокси увидел бы ваш IP-адрес</string>
+    <string name="conn_test_works">Прокси работает</string>
+    <string name="conn_test_login">Ошибка аутентификации</string>
+    <string name="conn_test_refused">Ошибка прокси: %1$s</string>
+    <string name="conn_test_silent">Не удалось подключиться. Проверьте адрес, тип и данные для входа.</string>
+    <string name="conn_test_slow">Время ожидания истекло через %1$s с</string>
+    <string name="conn_saving">Сохранение не включает прокси. Включите его в разделе «Подключение».</string>
+    <string name="conn_saving_used">Этот прокси используется. Сохранение останавливает воспроизведение и запись.</string>
+    <string name="conn_clear">Очистить настройки прокси</string>
+    <string name="conn_clear_title">Очистить настройки прокси?</string>
+    <string name="conn_clear_detail">Удаляет адрес и данные для входа.</string>
+    <string name="conn_proxy_blocks">Включено «%1$s». Ничего не играет, пока прокси не настроен.</string>
+    <string name="conn_closes_auto">Недоступно, пока для всех станций обязателен Tor или прокси, потому что Android Auto не может это соблюдать. Чтобы пользоваться им, выберите в разделе «Подключение» вариант «%1$s».</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">%1$s ваша станция .i2p так играть не сможет</item>
+        <item quantity="few">%1$s ваши станции .i2p так играть не смогут</item>
+        <item quantity="many">%1$s ваших станций .i2p так играть не смогут</item>
+        <item quantity="other">%1$s ваших станции .i2p так играть не смогут</item>
+    </plurals>
+</resources>

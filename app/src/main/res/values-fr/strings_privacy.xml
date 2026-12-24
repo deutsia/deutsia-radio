@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Exiger un mot de passe pour ouvrir l’application</string>
+    <string name="prv_lock_always">Toujours activé avec le chiffrement</string>
+    <string name="prv_finger">Déverrouillage biométrique</string>
+    <string name="prv_finger_detail">À utiliser à la place du mot de passe</string>
+    <string name="prv_encrypt">Chiffrer la bibliothèque</string>
+    <string name="prv_restarts">Redémarre l\'application</string>
+    <string name="prv_outside_lead">Non chiffrés :</string>
+    <string name="prv_outside">les paramètres, les images des stations, les enregistrements et la position dans la bibliothèque de la dernière station écoutée.</string>
+    <string name="prv_contact">Services en ligne</string>
+    <string name="prv_directory">Annuaire des stations</string>
+    <string name="prv_directory_detail">Radio Browser. Reçoit vos recherches.</string>
+    <string name="prv_hidden_directory">Annuaire Tor et I2P</string>
+    <string name="prv_logos">Logos des stations</string>
+    <string name="prv_logos_detail">Les logos des stations Tor et I2P ne sont jamais chargés directement</string>
+    <string name="prv_pictures_off">Nécessite les logos des stations</string>
+    <string name="prv_stays">Historique</string>
+    <string name="prv_history">Historique d’écoute</string>
+    <string name="prv_history_detail">Conserve les 75 dernières stations écoutées depuis Parcourir, les heures de dernière écoute et les listes en cache. La désactivation les supprime. La dernière station reste mémorisée.</string>
+    <string name="prv_history_failed">L\'historique n\'a pas encore pu être supprimé. L\'application réessaiera à l\'ouverture de votre bibliothèque.</string>
+    <string name="find_played_off">L’historique d’écoute est désactivé</string>
+    <string name="find_played_off_detail">Activez-le dans Confidentialité et verrouillage.</string>
+    <string name="pwd_set_text">Demandé à l’ouverture de l’application. Cela ne chiffre pas votre bibliothèque.</string>
+    <string name="pwd_set_warning">Un mot de passe oublié ne peut pas être réinitialisé. Exportez d’abord vos stations si vous voulez une sauvegarde.</string>
+    <string name="pwd_set_button">Activer le verrouillage</string>
+    <string name="prv_no_reset">Aucune réinitialisation possible.</string>
+    <string name="enc_text">Chiffre vos stations, vos identifiants de proxy et votre historique. Votre mot de passe est demandé à chaque ouverture de l’application.</string>
+    <string name="enc_same">Saisissez le mot de passe actuel de l’application.</string>
+    <string name="enc_warning">Si vous oubliez le mot de passe ou si la clé de l’appareil est perdue, vos stations sont perdues. Exportez-les d’abord si vous voulez une sauvegarde.</string>
+    <string name="enc_button">Chiffrer et redémarrer</string>
+    <string name="enc_export">Exporter d\'abord</string>
+    <string name="dec_title">Désactiver le chiffrement</string>
+    <string name="dec_text">Vos stations seront enregistrées sans chiffrement.</string>
+    <string name="dec_asks">Le verrouillage de l’application reste activé.</string>
+    <string name="dec_opens">Le verrouillage de l’application est désactivé, donc l’application s’ouvre sans mot de passe.</string>
+    <string name="dec_button">Déchiffrer et redémarrer</string>
+    <string name="chg_text">Votre bibliothèque est chiffrée à nouveau, puis l’application redémarre.</string>
+    <string name="chg_button">Changer et redémarrer</string>
+    <string name="enc_working">Chiffrement</string>
+    <string name="dec_working">Déchiffrement</string>
+    <string name="chg_working">Changement du mot de passe</string>
+    <string name="enc_stay">Gardez l’application ouverte.</string>
+    <string name="enc_copying">Copie</string>
+    <string name="enc_then">puis vérification et redémarrage</string>
+    <string name="enc_keeps">L’ancienne bibliothèque n’est supprimée qu’une fois la nouvelle vérifiée.</string>
+    <string name="enc_only_locked">Le mot de passe est défini et le verrouillage est actif, mais vos stations n\'ont pas pu être chiffrées. Le stockage est peut-être plein. Réessayez.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

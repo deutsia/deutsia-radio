@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Biblioteca</string>
-    <string name="tab_now_playing">Reproduciendo</string>
     <string name="tab_settings">Ajustes</string>
 
     
     <string name="equalizer">Ecualizador</string>
-    <string name="equalizer_no_audio">Primero inicia una estación</string>
-    <string name="equalizer_not_found">No se encontró aplicación de ecualizador. Instala una aplicación de ecualizador como Wavelet.</string>
-    <string name="equalizer_preset">Preajuste</string>
-    <string name="equalizer_custom">Personalizado</string>
-    <string name="equalizer_reset">Restablecer a plano</string>
-    <string name="equalizer_init_failed">No se pudo inicializar el ecualizador</string>
-    <string name="equalizer_bass_boost">Refuerzo de graves</string>
-    <string name="equalizer_surround_sound">Sonido envolvente</string>
 
     
     <string name="sort_default">Predeterminado</string>
     <string name="sort_name">Nombre</string>
     <string name="sort_recent">Recientes</string>
-    <string name="sort_liked">Favoritos</string>
     <string name="sort_genre">Género</string>
 
     
-    <string name="search_stations">Buscar en biblioteca</string>
-    <string name="search_countries">Buscar países…</string>
     <string name="search_genres">Buscar géneros…</string>
 
     
-    <string name="genre_all">Todos los géneros</string>
-    <string name="filter_by_genre">Filtrar por género</string>
 
     
     <string name="genre_alternative">Alternativa</string>
@@ -43,8 +29,6 @@
     <string name="genre_dance">Baile</string>
     <string name="genre_edm">EDM</string>
     <string name="genre_electronic">Electrónica</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
     <string name="genre_folk">Folk</string>
     <string name="genre_funk">Funk</string>
     <string name="genre_gospel">Gospel</string>
@@ -69,122 +53,45 @@
     <string name="genre_other">Otro</string>
 
      
-    <string name="about_description">deutsia radio es un reproductor de radio multired gratuito y de código abierto que reúne transmisiones de clearnet, Tor (.onion) y redes I2P. Disfruta de tus estaciones favoritas en una interfaz Material You con integración InviZible Pro y prevención de fugas configurable</string>
 
     
     <string name="tab_browse">Explorar</string>
-    <string name="search_radio_browser">Buscar entre miles de estaciones…</string>
-    <string name="search_privacy_stations">Buscar estaciones de privacidad…</string>
-    <string name="browse_top_voted">Más votadas</string>
-    <string name="browse_popular">Populares</string>
-    <string name="browse_random">Aleatorias</string>
-    <string name="browse_history">Historial</string>
-    <string name="browse_no_results">No se encontraron estaciones</string>
-    <string name="browse_no_results_hint">Prueba una búsqueda o filtro diferente</string>
-    <string name="filter_country">País</string>
-    <string name="filter_genre">Género</string>
-    <string name="filter_language">Idioma</string>
-    <string name="filter_all_countries">Todos los países</string>
-    <string name="filter_all_genres">Todos los géneros</string>
-    <string name="filter_all_languages">Todos los idiomas</string>
-    <string name="select_country">Seleccionar país</string>
-    <string name="select_genre">Seleccionar género</string>
-    <string name="select_language">Seleccionar idioma</string>
-    <string name="loading_countries">Cargando países…</string>
-    <string name="loading_genres">Cargando géneros…</string>
-    <string name="loading_languages">Cargando idiomas…</string>
-    <string name="search_languages">Buscar idiomas…</string>
-    <string name="station_saved">%s agregada a la biblioteca</string>
-    <string name="station_removed">%s eliminada de la biblioteca</string>
-    <string name="station_added_to_favorites">%s agregada a favoritos</string>
-    <string name="station_removed_from_favorites">%s eliminada de favoritos</string>
-    <string name="tor_required_warning">Forzar Tor está habilitado pero Tor no está conectado. Conéctate a Tor para explorar estaciones.</string>
-    <string name="browse_by_genre">Explorar por género</string>
-    <string name="browse_trending">Tendencias actuales</string>
-    <string name="browse_new_stations">Estaciones nuevas</string>
-    <string name="browse_popular_usa">Popular en EE.UU.</string>
-    <string name="browse_popular_germany">Popular en Alemania</string>
-    <string name="browse_spanish_radio">Radio en español</string>
-    <string name="browse_french_radio">Radio en francés</string>
-    <string name="see_all">Ver todo</string>
-    <string name="add_filter">Filtro</string>
-    <string name="browse_results_count">Cargando…</string>
-    <string name="browse_results_format">%d estaciones</string>
-    <string name="back">Atrás</string>
-    <string name="browse_all_stations">Todas las estaciones</string>
+    <string name="error_radio_browser_unavailable">Radio Browser no está disponible en este momento. Inténtalo más tarde.</string>
+    <string name="error_directory_blocked">No se pidió nada porque Tor o tu proxy no está conectado.</string>
+    <string name="station_saved">%s añadida a la biblioteca</string>
+    <string name="station_added_to_favorites">%s añadida a favoritas</string>
+    <string name="station_removed_from_favorites">%s quitada de favoritas</string>
 
     
     <string name="notification_connecting">Conectando...</string>
-    <string name="notification_paused">Pausado</string>
-    <string name="notification_playing">Reproduciendo</string>
-    <string name="notification_playing_recording">Reproduciendo • Grabando</string>
-    <string name="notification_buffering">Almacenando...</string>
-    <string name="notification_reconnecting">Reconectando...</string>
-    <string name="notification_connection_failed">Conexión fallida</string>
-    <string name="notification_tor_blocked">Tor no conectado - transmisión bloqueada</string>
-    <string name="notification_audio_focus_denied">Enfoque de audio denegado</string>
     <string name="notification_channel_name">Reproducción de deutsia radio</string>
     <string name="notification_channel_description">Muestra el estado de reproducción de radio</string>
-    <string name="notification_action_pause">Pausar</string>
+    <string name="notification_action_play">Reproducir</string>
     <string name="notification_action_stop">Detener</string>
 
     
     <string name="recording_failed">Grabación fallida: %s</string>
-    <string name="recording_saved">Grabación guardada: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">Deteniendo grabación...</string>
-    <string name="recording_starting">Iniciando grabación...</string>
-    <string name="recording_no_station">No hay estación reproduciéndose</string>
-    <string name="recording_directory_updated">Directorio de grabación actualizado</string>
 
     
-    <string name="dialog_add_station">Agregar estación de radio</string>
-    <string name="dialog_edit_station">Editar estación de radio</string>
-    <string name="dialog_sort_stations">Ordenar estaciones</string>
-    <string name="dialog_delete_stations">Eliminar estaciones</string>
     <string name="button_save">Guardar</string>
     <string name="button_edit">Editar</string>
-    <string name="button_select_all">Seleccionar todo</string>
     <string name="button_cancel">Cancelar</string>
     <string name="button_import">Importar</string>
-    <string name="button_export">Exportar</string>
-    <string name="button_open">Abrir</string>
-    <string name="button_configure">Configurar</string>
-    <string name="button_apply">Aplicar</string>
     <string name="button_reset">Restablecer</string>
-    <string name="button_change">Cambiar</string>
-    <string name="button_start">Iniciar</string>
-    <string name="button_test_connection">Probar conexión</string>
-    <string name="hint_test_connection_disclaimer">Nota: La prueba se conectará a httpbin.org a través de tu proxy</string>
-    <string name="button_choose_image">Elegir imagen</string>
-    <string name="button_clear">Limpiar</string>
+    <string name="button_clear">Quitar</string>
 
     
-    <string name="settings_appearance">Apariencia</string>
-    <string name="settings_theme">Tema</string>
-    <string name="settings_theme_description">Elige claro, oscuro o sistema</string>
-    <string name="settings_theme_system_default">Predeterminado del sistema</string>
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Usar colores dinámicos basados en el fondo de pantalla</string>
-    <string name="settings_color_scheme">Esquema de color</string>
-    <string name="settings_color_scheme_description">Elige tu color preferido</string>
-    <string name="settings_color_classic">Clásico</string>
-    <string name="settings_color_classic_default">Clásico (Predeterminado)</string>
+    <string name="settings_theme_light">Claro</string>
+    <string name="settings_theme_dark">Oscuro</string>
+    <string name="settings_color_classic">Crema</string>
     <string name="settings_color_blue">Azul</string>
-    <string name="settings_color_blue_default">Azul (Predeterminado)</string>
     <string name="settings_color_peach">Melocotón</string>
     <string name="settings_color_green">Verde</string>
     <string name="settings_color_purple">Morado</string>
     <string name="settings_color_orange">Naranja</string>
     <string name="settings_language">Idioma</string>
-    <string name="settings_language_description">Elige tu idioma preferido</string>
-    <string name="settings_disable_toasts">Desactivar mensajes emergentes</string>
-    <string name="settings_disable_toasts_description">Ocultar notificaciones emergentes de advertencias y errores</string>
 
     
-    <string name="language_choose">Elegir idioma</string>
-    <string name="language_system_default">Predeterminado del sistema</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -200,373 +107,132 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Red Tor</string>
-    <string name="settings_enable_tor">Habilitar Tor (vía InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Conectar a través de la red Tor</string>
-    <string name="settings_tor_disconnected">Desconectado</string>
-    <string name="settings_tor_not_running">Tor no está en ejecución</string>
-    <string name="settings_force_tor">Forzar Tor para todo</string>
-    <string name="settings_force_tor_description">Enrutar todas las transmisiones a través de Tor. No se conectará sin Tor.</string>
-    <string name="settings_force_tor_except_i2p">Forzar Tor excepto I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Enrutar clearnet a través de Tor, transmisiones I2P directamente al proxy I2P.</string>
-    <string name="settings_tor_info">Requiere InviZible Pro (gratis desde Play Store o F-Droid). Toca el ícono de Tor en la barra de herramientas para acceso rápido.\n\nLos modos forzados bloquean conexiones cuando Tor no está disponible.</string>
-    <string name="settings_tor_privacy_notice">Privacidad: Sin forzar Tor habilitado, las estaciones clearnet y las imágenes se conectan directamente a Internet. Las grabaciones usan la misma conexión que la transmisión.</string>
 
     
-    <string name="settings_custom_proxy">Proxy personalizado</string>
-    <string name="settings_enable_custom_proxy">Habilitar proxy personalizado</string>
-    <string name="settings_enable_custom_proxy_description">Usar proxy personalizado para conexiones</string>
-    <string name="settings_configure_proxy">Configurar proxy global</string>
-    <string name="settings_configure_proxy_description">Configura tu proxy personalizado</string>
-    <string name="settings_force_custom_proxy">Forzar proxy personalizado</string>
-    <string name="settings_force_custom_proxy_description">Enrutar todo el tráfico a través del proxy personalizado. No se conectará sin proxy.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Forzar proxy personalizado excepto estaciones Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Enrutar todo el tráfico clearnet a través del proxy personalizado, pero permitir que las estaciones Tor e I2P usen sus proxies nativos.</string>
-    <string name="settings_custom_proxy_privacy_notice">Privacidad: Sin forzar proxy personalizado habilitado, las estaciones clearnet y las imágenes se conectan directamente a Internet. Las grabaciones usan la misma conexión que la transmisión.</string>
 
     
-    <string name="settings_bandwidth_usage">Uso de ancho de banda</string>
-    <string name="settings_total_usage">Uso total (toda la vida)</string>
-    <string name="settings_session_usage">Uso de sesión</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">Reproducción</string>
-    <string name="settings_sleep_timer">Temporizador de suspensión</string>
-    <string name="settings_sleep_timer_description">Detener reproducción automáticamente después del tiempo establecido</string>
+    <string name="settings_sleep_timer">Temporizador</string>
     <string name="settings_sleep_timer_off">Apagado</string>
-    <string name="settings_sleep_timer_15min">15 minutos</string>
-    <string name="settings_sleep_timer_30min">30 minutos</string>
-    <string name="settings_sleep_timer_45min">45 minutos</string>
-    <string name="settings_sleep_timer_60min">60 minutos</string>
-    <string name="settings_sleep_timer_90min">90 minutos</string>
-    <string name="settings_sleep_timer_enable">Activar temporizador de sueño</string>
-    <string name="settings_sleep_timer_min">1 min</string>
-    <string name="settings_sleep_timer_max">12 horas</string>
-    <string name="settings_sleep_timer_presets">Ajustes rápidos</string>
-    <string name="settings_sleep_timer_precision_hint">Mantén presionado el control para ampliar</string>
-    <string name="settings_equalizer_description">Ajustar bandas de frecuencia de audio y efectos</string>
-    <string name="settings_recording_directory">Directorio de grabación</string>
-    <string name="settings_recording_directory_default">Predeterminado (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Elegir carpeta personalizada...</string>
-    <string name="settings_recording_directory_clear">Borrar carpeta personalizada</string>
-    <string name="settings_record_across_stations">Grabar entre estaciones</string>
-    <string name="settings_record_across_stations_description">Continuar grabación al cambiar de estación</string>
-    <string name="settings_record_all_stations">Grabar todas las estaciones</string>
-    <string name="settings_record_all_stations_description">Cambiar a la transmisión de la nueva estación en el mismo archivo</string>
+    <string name="settings_recording_directory_default">Predeterminada (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">Gestión de estaciones</string>
-    <string name="settings_import_from_file">Importar desde archivo</string>
     <string name="settings_import_from_file_description">Importar desde CSV, JSON, M3U o PLS</string>
-    <string name="settings_add_i2p_stations">Agregar estaciones I2P</string>
-    <string name="settings_add_i2p_stations_description">%d estaciones I2P disponibles</string>
-    <string name="settings_add_i2p_stations_description_generic">Agregar estaciones de radio I2P seleccionadas</string>
-    <string name="settings_add_tor_stations">Agregar estaciones Tor</string>
-    <string name="settings_add_tor_stations_description">%d estaciones Tor disponibles</string>
-    <string name="settings_add_tor_stations_description_generic">Agregar estaciones de radio Tor seleccionadas</string>
-    <string name="settings_export_stations">Exportar estaciones</string>
-    <string name="settings_export_stations_description">Exportar tus estaciones a un archivo</string>
+    <string name="settings_export_stations">Exportar emisoras</string>
+    <string name="settings_export_stations_description">Exportar tus emisoras a un archivo</string>
 
     
-    <string name="settings_about">Acerca de</string>
-    <string name="settings_version">Versión 1.8</string>
-    <string name="settings_view_github">Ver en GitHub</string>
-    <string name="settings_donate">Donar</string>
-    <string name="settings_donate_description">Si esta aplicación te ayudó, considera hacer una donación</string>
-    <string name="settings_monero">Monero (XMR)</string>
+    <string name="settings_donate_description">Si esta aplicación te es útil, puedes hacer una donación</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Copiar dirección</string>
 
     
-    <string name="tor_connection_details">Detalles de conexión</string>
-    <string name="tor_proxy_host">Host del proxy</string>
-    <string name="tor_socks_port">Puerto SOCKS</string>
-    <string name="tor_what_is_invizible">¿Qué es InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro proporciona Tor, DNSCrypt e I2P en una aplicación. Ve a Configuración → Inicio rápido → habilita \"Modo proxy\", luego inicia Tor.</string>
-    <string name="tor_connect">Conectar a Tor</string>
-    <string name="tor_open_invizible">Abrir InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Conectando...</string>
-    <string name="tor_status_connected">Tor conectado</string>
-    <string name="tor_status_disconnected">Tor desconectado</string>
-    <string name="tor_status_off">Tor apagado</string>
-    <string name="tor_status_error">Error de Tor</string>
-    <string name="tor_status_leak_warning">Advertencia de fuga</string>
-    <string name="tor_status_install_invizible">Instalar InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor está desconectado. Toca para conectar.</string>
-    <string name="tor_status_connecting_description">Tor se está conectando...</string>
-    <string name="tor_status_connected_description">Tor está conectado. Toca para ver detalles.</string>
-    <string name="tor_status_connected_force_description">Tor está conectado (Modo Forzado). Toca para ver detalles.</string>
-    <string name="tor_status_error_description">Conexión de Tor falló. Toca para reintentar.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro no está instalado. Toca para instalar.</string>
-    <string name="tor_status_leak_warning_description">Modo Tor forzado está activado pero no conectado. La privacidad puede estar comprometida.</string>
-
-    <string name="tor_status_tor_required">Tor requerido</string>
-    <string name="tor_status_tor_required_description">Las transmisiones están bloqueadas hasta que Tor se reconecte. Toque para reconectar.</string>
-    <string name="tor_control_title_blocked">Transmisiones bloqueadas</string>
-    <string name="tor_control_subtitle_blocked">El modo forzado de Tor está protegiendo tu privacidad. Todas las transmisiones están bloqueadas hasta que Tor se reconecte — no se ha filtrado ningún dato.</string>
-
-    <string name="tor_status_connecting_message">Conectando a Tor...</string>
-    <string name="tor_status_connected_message">Conectado vía Tor</string>
-    <string name="tor_control_title_stopped">Tor desconectado</string>
-    <string name="tor_control_subtitle_stopped">Toca Conectar para navegar de forma anónima vía Tor</string>
-    <string name="tor_control_subtitle_connecting">Estableciendo conexión segura vía InviZible Pro</string>
-    <string name="tor_control_title_connecting">Conectando a Tor...</string>
-    <string name="tor_control_title_connected">Conectado a Tor</string>
-    <string name="tor_control_title_connected_force">Conectado a Tor (Modo forzado)</string>
-    <string name="tor_control_subtitle_connected">Los streams Onion ya están disponibles. Usa el Modo Forzado para enrutar todo el tráfico a través de Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Desconecta vía InviZible Pro o desactiva Forzar Tor en ajustes</string>
-    <string name="tor_control_title_error">Conexión fallida</string>
-    <string name="tor_control_subtitle_error">No se pudo conectar a la red Tor</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro requerido</string>
-    <string name="tor_control_subtitle_invizible_required">Instala InviZible Pro para conectarte a la red Tor</string>
-    <string name="tor_control_button_connecting">Conectando...</string>
-    <string name="tor_control_button_disconnect">Desconectar</string>
-    <string name="tor_control_button_cancel">Cancelar</string>
-    <string name="tor_control_button_retry">Reintentar conexión</string>
-    <string name="tor_control_button_install">Instalar InviZible Pro</string>
-    <string name="tor_control_button_install_lite">Instalar InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Abrir InviZible Pro</string>
-    <string name="tor_control_button_open_app">Abrir %s</string>
 
 
     
-    <string name="add_edit_tor_info">Usando Tor integrado - no se requiere configuración de proxy</string>
-    <string name="add_edit_authentication_optional">Autenticación (opcional)</string>
-    <string name="add_edit_advanced_options">Opciones avanzadas</string>
-    <string name="add_edit_cover_art">Carátula</string>
-    <string name="add_edit_or_enter_url">O ingresa URL de imagen</string>
 
     
-    <string name="hint_station_name">Nombre de estación</string>
-    <string name="hint_stream_url">URL de transmisión</string>
     <string name="hint_genre">Género</string>
-    <string name="hint_proxy_type">Tipo de proxy</string>
     <string name="hint_proxy_host">Host del proxy</string>
-    <string name="hint_proxy_port">Puerto del proxy</string>
     <string name="hint_protocol">Protocolo</string>
     <string name="hint_username_optional">Usuario (opcional)</string>
     <string name="hint_password_optional">Contraseña (opcional)</string>
-    <string name="hint_auth_method">Método de autenticación</string>
-    <string name="hint_connection_timeout">Tiempo de espera de conexión (segundos)</string>
-    <string name="hint_cover_art_url">URL de carátula (opcional)</string>
-    <string name="hint_username_optional_caps">Usuario (opcional)</string>
-    <string name="hint_password_optional_caps">Contraseña (opcional)</string>
-    <string name="hint_auth_type">Tipo de autenticación</string>
+    <string name="hint_auth_method">Tipo de acceso</string>
+    <string name="hint_connection_timeout">Límite de tiempo (segundos)</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">Ninguna</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">EN VIVO</string>
-    <string name="now_playing_no_station">No hay estación reproduciéndose</string>
-    <string name="now_playing_no_station_subtitle">Selecciona una estación de la lista</string>
-    <string name="now_playing_volume_title">Volumen de radio</string>
-    <string name="now_playing_volume_description">Ajusta solo la transmisión de radio</string>
 
     
-    <string name="toast_session_bandwidth_reset">Ancho de banda de sesión restablecido</string>
-    <string name="toast_custom_proxy_saved">Configuración de proxy personalizado guardada</string>
-    <string name="toast_custom_proxy_cleared">Configuración de proxy personalizado eliminada</string>
+    <string name="toast_custom_proxy_saved">Proxy guardado</string>
     <string name="toast_address_copied">Dirección copiada al portapapeles</string>
     <string name="toast_metadata_copied">Información de la canción copiada al portapapeles</string>
-    <string name="toast_using_default_directory">Usando directorio predeterminado</string>
 
     
-    <string name="custom_proxy_status_connected">Conectado</string>
-    <string name="custom_proxy_status_configured">Proxy configurado</string>
-    <string name="custom_proxy_status_not_configured">No configurado</string>
-    <string name="custom_proxy_status_no_proxy">No hay proxy configurado</string>
-    <string name="custom_proxy_status_leak_warning">Advertencia de fuga</string>
-    <string name="custom_proxy_status_leak_detail">Forzado habilitado pero no configurado</string>
 
     
     <string name="tor_channel_name">Conexión Tor</string>
     <string name="tor_channel_description">Muestra el estado de conexión Tor</string>
-    <string name="tor_notification_disconnected">Tor desconectado</string>
-    <string name="tor_notification_tap_to_open">Toca para abrir la aplicación</string>
-    <string name="tor_notification_connecting">Conectando vía InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Por favor espera</string>
-    <string name="tor_notification_connected">Tor conectado</string>
-    <string name="tor_notification_error">Error de Tor</string>
-    <string name="tor_notification_connection_failed">Conexión fallida</string>
-    <string name="tor_notification_invizible_required">InviZible Pro requerido</string>
-    <string name="tor_notification_install_invizible">Por favor instala InviZible Pro para soporte Tor</string>
-    <string name="tor_notification_action_stop">Detener Tor</string>
 
     
-    <string name="error_unknown">Error desconocido</string>
     <string name="folder_custom">Carpeta personalizada</string>
 
     
-    <string name="default_genre_other">Otro</string>
-    <string name="default_proxy_none">Ninguno</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Personalizado</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
-    <string name="settings_security_privacy">Seguridad y privacidad</string>
     <string name="settings_app_lock">Bloqueo de aplicación</string>
-    <string name="settings_app_lock_description">Requerir contraseña o biometría para desbloquear la aplicación</string>
-    <string name="settings_biometric_auth">Autenticación biométrica</string>
-    <string name="settings_biometric_auth_description">Usar huella digital o reconocimiento facial</string>
-    <string name="settings_require_auth_on_launch">Requerir autenticación al iniciar</string>
-    <string name="settings_require_auth_on_launch_description">Siempre requerir autenticación al abrir la aplicación</string>
-    <string name="settings_set_password">Establecer contraseña</string>
     <string name="settings_change_password">Cambiar contraseña</string>
-    <string name="settings_database_encryption">Cifrado de base de datos</string>
-    <string name="settings_database_encryption_description">Cifrar toda la base de datos con SQLCipher usando tu contraseña de aplicación (requiere reinicio)</string>
-    <string name="settings_database_encryption_warning">Advertencia: Esta es una función experimental. ¡Asegúrate de tener una copia de seguridad antes de habilitar!</string>
-    <string name="settings_database_encryption_enable_title">¿Habilitar cifrado de base de datos?</string>
-    <string name="settings_database_encryption_enable_message">Esto cifrará toda tu base de datos de radio usando tu contraseña de aplicación. La aplicación se reiniciará para aplicar los cambios.\n\nADVERTENCIA: Esto es experimental. ¡Asegúrate de tener una copia de seguridad!</string>
-    <string name="settings_database_encryption_disable_title">¿Deshabilitar cifrado de base de datos?</string>
-    <string name="settings_database_encryption_disable_message">Esto descifrará tu base de datos y eliminará el cifrado. La aplicación se reiniciará para aplicar los cambios.</string>
-    <string name="settings_database_encryption_enabled">Cifrado de base de datos habilitado</string>
-    <string name="settings_database_encryption_disabled">Cifrado de base de datos deshabilitado</string>
-    <string name="settings_database_encryption_error">Error al cambiar la configuración de cifrado</string>
-    <string name="settings_database_encryption_password_required_title">Contraseña de aplicación requerida</string>
-    <string name="settings_database_encryption_password_required_message">El cifrado de base de datos usa tu contraseña de aplicación para generar la clave de cifrado. Por favor establece primero una contraseña de aplicación habilitando \"Bloqueo de aplicación\" arriba.\n\nUna vez configurada, puedes habilitar el cifrado de base de datos usando la misma contraseña - no se necesita contraseña separada.</string>
 
     
-    <string name="auth_dialog_title">Establecer contraseña de aplicación</string>
-    <string name="auth_dialog_change_title">Cambiar contraseña</string>
-    <string name="auth_dialog_change_message">Nota: Si el cifrado de base de datos está habilitado, se actualizará automáticamente para usar la nueva contraseña.</string>
+    <string name="auth_dialog_title">Poner una contraseña</string>
     <string name="auth_dialog_current_password">Contraseña actual</string>
     <string name="auth_dialog_new_password">Nueva contraseña</string>
-    <string name="auth_dialog_confirm_password">Confirmar contraseña</string>
+    <string name="auth_dialog_confirm_password">Repite la nueva contraseña</string>
     <string name="auth_dialog_set">Establecer contraseña</string>
-    <string name="auth_dialog_change">Cambiar contraseña</string>
     <string name="auth_error_passwords_dont_match">Las contraseñas no coinciden</string>
     <string name="auth_error_password_too_short">La contraseña debe tener al menos 4 caracteres</string>
-    <string name="auth_error_current_password_wrong">La contraseña actual es incorrecta</string>
-    <string name="auth_password_set">Contraseña establecida exitosamente</string>
-    <string name="auth_password_changed">Contraseña cambiada exitosamente</string>
-    <string name="auth_enter_password_to_encrypt">Verifica tu contraseña de aplicación</string>
-    <string name="auth_enter_password_to_decrypt">Verifica tu contraseña de aplicación</string>
-    <string name="auth_password_for_encryption">Ingresa tu contraseña de aplicación existente para habilitar el cifrado de base de datos.\n\nTu contraseña de aplicación se usará para derivar la clave de cifrado. No se necesita contraseña separada.</string>
-    <string name="auth_password_for_decryption">Ingresa tu contraseña de aplicación para verificar y descifrar la base de datos antes de deshabilitar el cifrado.</string>
-    <string name="auth_encrypting_database">Cifrando base de datos con tu contraseña de aplicación…</string>
-    <string name="auth_decrypting_database">Descifrando base de datos…</string>
-    <string name="auth_rekeying_database">Actualizando cifrado de base de datos con nueva contraseña…</string>
+    <string name="auth_error_password_not_saved">No se pudo guardar la contraseña</string>
+    <string name="auth_password_set">Contraseña guardada</string>
+    <string name="auth_please_wait">Un momento…</string>
+    <string name="auth_password_changed">Contraseña cambiada</string>
 
     
-    <string name="auth_unlock_app">Desbloquear deutsia radio</string>
-    <string name="auth_enter_password">Ingresa tu contraseña</string>
+    <string name="auth_enter_password">Introduce tu contraseña</string>
     <string name="auth_password_hint">Contraseña</string>
     <string name="auth_unlock_button">Desbloquear</string>
-    <string name="auth_use_biometric">Usar biometría</string>
     <string name="auth_error_wrong_password">Contraseña incorrecta</string>
     <string name="auth_biometric_title">Desbloquear deutsia radio</string>
     <string name="auth_biometric_subtitle">Autentícate para continuar</string>
     <string name="auth_biometric_negative">Usar contraseña</string>
 
     
-    <string name="delete_stations_message">¿Estás seguro de que quieres eliminar %1$d estación%2$s?</string>
-    <string name="delete_stations_message_single">¿Estás seguro de que quieres eliminar %d estación?</string>
-    <string name="delete_stations_message_plural">¿Estás seguro de que quieres eliminar %d estaciones?</string>
     <string name="button_delete">Eliminar</string>
-    <string name="deleted_stations_message">%1$d estación%2$s eliminada</string>
-    <string name="deleted_stations_message_single">%d estación eliminada</string>
-    <string name="deleted_stations_message_plural">%d estaciones eliminadas</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • Personalizado</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Personalizado</string>
-    <string name="proxy_type_none">Ninguno</string>
 
     
-    <string name="tor_status_not_active">Tor no está activo</string>
-    <string name="tor_status_connecting_network">Conectando a la red Tor...</string>
-    <string name="tor_status_connected_via_tor">Conectado vía Tor</string>
-    <string name="tor_status_connection_error">Error de conexión</string>
-    <string name="tor_status_invizible_required">Aplicación InviZible Pro requerida</string>
-    <string name="tor_status_detail_socks5">Proxy SOCKS5 en %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Estableciendo conexión...</string>
-    <string name="tor_status_detail_unknown_error">Ocurrió un error desconocido</string>
-    <string name="tor_status_detail_tap_to_connect">Toca para conectar</string>
-    <string name="tor_status_detail_install_invizible">Instala InviZible Pro desde Play Store o F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Desconectado</string>
-    <string name="settings_tor_not_running_detail">Tor no está en ejecución</string>
-    <string name="button_start_tor">Iniciar</string>
-    <string name="settings_tor_connecting_status">Conectando...</string>
-    <string name="settings_tor_establishing_connection">Estableciendo conexión Tor</string>
-    <string name="button_starting">Iniciando...</string>
-    <string name="settings_tor_connected_status">Conectado</string>
-    <string name="settings_tor_socks_port">Puerto SOCKS: %d</string>
-    <string name="button_stop_tor">Detener</string>
-    <string name="settings_tor_connection_failed">Conexión fallida</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro requerido</string>
-    <string name="settings_tor_install_invizible_message">Por favor instala InviZible Pro para usar Tor</string>
-    <string name="button_install_invizible_caps">Instalar InviZible Pro</string>
-    <string name="settings_tor_force_warning">Conexión fallida</string>
-    <string name="settings_tor_force_warning_detail">Forzar Tor está habilitado pero no conectado</string>
-    <string name="button_retry">Reintentar</string>
-    <string name="settings_recording_directory_default_label">Predeterminado (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ ¡Tor no conectado! Las transmisiones fallarán hasta que Tor se conecte.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ ¡Tor no conectado! Las transmisiones no-I2P fallarán hasta que Tor se conecte.</string>
-    <string name="button_off">Apagado</string>
+    <string name="button_off">Desactivado</string>
 
     
-    <string name="dialog_import_stations">Importar estaciones</string>
-    <string name="import_message">Selecciona un archivo para importar estaciones de radio.\n\nFormatos soportados:\n• CSV\n• JSON\n• Lista de reproducción M3U\n• Lista de reproducción PLS</string>
-    <string name="button_select_file">Seleccionar archivo</string>
-    <string name="import_curated_title">Importar estaciones %s</string>
-    <string name="import_curated_message">¿Importar %1$d estaciones de radio %2$s seleccionadas?\n\nEstas estaciones están preconfiguradas con ajustes de proxy y listas para usar.</string>
-    <string name="no_stations_found_in_list">No se encontraron estaciones en la lista %s</string>
-    <string name="failed_to_import_stations">Error al importar estaciones %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Exportar estaciones</string>
-    <string name="no_stations_in_file">No se encontraron estaciones en el archivo</string>
+    <string name="dialog_import_stations">Importar emisoras</string>
+    <string name="no_stations_found_in_list">No se encontraron emisoras en la lista %s</string>
+    <string name="no_stations_in_file">No se encontraron emisoras en el archivo</string>
     <string name="dialog_import_failed">Importación fallida</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Desconocido</string>
-    <string name="found_stations_message">Se encontraron %1$d estación(es) en formato %2$s.\n\n</string>
-    <string name="warnings_header">Advertencias:\n</string>
     <string name="more_warnings">• ...y %d más\n</string>
-    <string name="import_confirmation">¿Quieres importar estas estaciones?</string>
-    <string name="import_replace_existing">Reemplazar estaciones existentes</string>
+    <string name="import_replace_existing">Reemplazar emisoras existentes</string>
     <string name="import_replace_hint">Borra toda tu biblioteca antes de importar</string>
-    <string name="import_replace_confirm_title">¿Reemplazar todas las estaciones?</string>
-    <string name="import_replace_confirm_message">Esto eliminará permanentemente las %1$d estación(es) existentes (incluidas las favoritas y predeterminadas) antes de importar. Esta acción no se puede deshacer.</string>
+    <string name="import_replace_confirm_title">¿Reemplazar todas las emisoras?</string>
+    <string name="import_replace_confirm_message">Antes de importar se elimina para siempre toda tu biblioteca (emisoras: %1$d), también tus favoritas y las que venían con la aplicación. Esto no se puede deshacer.</string>
     <string name="button_replace_and_import">Reemplazar e importar</string>
     <string name="import_error_message">Error de importación: %s</string>
-    <string name="imported_stations_success">Se importaron %d estación(es)</string>
-    <string name="imported_stations_with_skipped">Se importaron %1$d, se omitieron %2$d duplicada(s)</string>
-    <string name="no_stations_to_export">No hay estaciones para exportar</string>
-    <string name="exported_stations_success">Se exportaron %1$d estación(es) a %2$s</string>
+    <string name="imported_stations_success">Emisoras importadas: %d</string>
+    <string name="imported_stations_with_skipped">Importadas: %1$d. Duplicadas omitidas: %2$d</string>
+    <string name="no_stations_to_export">No hay emisoras para exportar</string>
+    <string name="exported_stations_success">Emisoras exportadas: %1$d, en %2$s</string>
     <string name="export_error_message">Error de exportación: %s</string>
 
     
     <string name="recording_error_no_stream">No hay transmisión reproduciéndose</string>
     <string name="recording_error_cannot_create_directory">No se puede crear el directorio</string>
+    <string name="recording_storage_permission_denied">Android necesita tu permiso para guardar grabaciones. Permite el acceso al almacenamiento o elige una carpeta en Ajustes.</string>
     <string name="recording_error_connection_failed">Conexión fallida</string>
     <string name="recording_error_cannot_write_directory">No se puede escribir en el directorio seleccionado</string>
     <string name="recording_error_cannot_create_file">No se puede crear el archivo de grabación</string>
@@ -577,95 +243,71 @@
     <string name="recording_error_io">Error de E/S: %s</string>
     <string name="recording_error_generic">Error: %s</string>
     <string name="recording_error_hls_playlist">No se pudo obtener la lista de reproducción HLS</string>
-    <string name="recording_error_proxy_blocked">Grabación bloqueada: el proxy requerido (Tor/personalizado) no está disponible</string>
+    <string name="recording_error_proxy_blocked">Grabación bloqueada: Tor o el proxy necesario no está disponible</string>
+    <string name="recording_error_already_running">Ya hay una grabación en curso</string>
+    <string name="recording_error_nothing_recorded">No se ha grabado nada</string>
+    <string name="schedule_encrypted_library_note">Las grabaciones programadas se hacen sin tu contraseña, por eso la emisora (incluido su inicio de sesión de proxy) y los horarios se guardan fuera de la biblioteca cifrada, cifrados con una clave del dispositivo.</string>
+    <string name="schedule_channel_name">Grabaciones programadas</string>
+    <string name="schedule_channel_description">Muestra las grabaciones programadas mientras se realizan</string>
+    <string name="schedule_results_channel_name">Resultados de grabaciones programadas</string>
+    <string name="schedule_results_channel_description">Te avisa si una grabación programada se guardó o se perdió</string>
+    <string name="schedule_notification_title">Grabación programada</string>
+    <string name="schedule_recording_until">Grabando hasta las %s</string>
+    <string name="schedule_waiting_for_route">Esperando a Tor o al proxy necesario. Sin él no se envía nada.</string>
+    <string name="schedule_waiting_for_station">La emisora no responde. Se intentará hasta las %s.</string>
+    <string name="schedule_result_saved">Grabación guardada</string>
+    <string name="schedule_result_partly">Grabación incompleta</string>
+    <string name="schedule_result_missed">Grabación perdida</string>
+    <string name="schedule_reason_stopped">Detuviste la grabación.</string>
+    <string name="schedule_reason_changed">Se cambió la programación o su emisora.</string>
+    <string name="schedule_reason_blocked">Tor o el proxy necesario no estaba disponible. Sin él no se envió nada.</string>
+    <string name="schedule_reason_no_connection">No se pudo conectar con la emisora.</string>
+    <string name="schedule_reason_cannot_save">No se pudo guardar la grabación. Comprueba el espacio libre y la carpeta de grabaciones.</string>
+    <string name="schedule_reason_not_started">A esa hora el teléfono estaba apagado o la aplicación estaba detenida.</string>
+    <string name="schedule_reason_not_allowed">La aplicación no puede empezar a tiempo. Permítele usar alarmas exactas en los ajustes del teléfono.</string>
+    <string name="schedule_reason_app_stopped">La aplicación se detuvo durante la grabación.</string>
+    <string name="schedule_reason_stream_ended">La emisora terminó la transmisión.</string>
+    <string name="schedule_sync_failed">El cambio se guardó, pero no se pudieron actualizar las alarmas. Es posible que las grabaciones no se realicen como se muestra.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Proxy personalizado no configurado</string>
-    <string name="custom_proxy_configured_description">El proxy personalizado está configurado. Toca para ver detalles.</string>
-    <string name="custom_proxy_not_configured_description">El proxy personalizado no está configurado. Toca para configurar.</string>
-    <string name="custom_proxy_privacy_warning_description">Forzar proxy personalizado está habilitado pero no configurado. La privacidad puede estar comprometida.</string>
 
     
-    <string name="dialog_configure_global_proxy">Configurar proxy personalizado global</string>
-    <string name="validation_enter_proxy_host">❌ Por favor ingresa un host de proxy</string>
-    <string name="testing_connection">Probando conexión...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Ninguna</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
-    <string name="dialog_reset_session_bandwidth">Restablecer ancho de banda de sesión</string>
-    <string name="reset_bandwidth_message">¿Restablecer el contador de ancho de banda de sesión a cero?</string>
+    <string name="dialog_reset_session_bandwidth">Poner la sesión a cero</string>
+    <string name="reset_bandwidth_message">¿Volver a contar desde cero los datos de esta sesión?</string>
 
     
-    <string name="all_filters_applied">Todos los filtros ya están aplicados</string>
 
     
-    <string name="password_change_rekey_failed">Contraseña cambiada pero fallo al renovar clave de base de datos: %s</string>
 
     
-    <string name="empty_state_title">No se encontraron estaciones</string>
-    <string name="empty_state_message">Sintoniza añadiendo tu primera estación.\nHaz clic en el botón de abajo.</string>
-    <string name="empty_state_add_button">Añadir nueva estación</string>
 
     
     <string name="error_stream_failed">Error al conectar con la transmisión</string>
     <string name="error_stream_max_retries">Conexión fallida después de varios intentos</string>
-    <string name="error_tor_not_connected">Tor no está conectado. Activa Tor para reproducir esta transmisión.</string>
-    <string name="error_i2p_not_connected">I2P no está ejecutándose. Inicia I2P (ej. InviZible Pro) para reproducir esta transmisión.</string>
-    <string name="error_tor_required_for_clearnet">Tor no está conectado. El modo forzar Tor requiere Tor para transmisiones clearnet.</string>
-    <string name="error_custom_proxy_not_configured">Proxy personalizado no configurado. Configúralo en Ajustes.</string>
-    <string name="error_unsupported_codec">Los flujos %1$s no son compatibles</string>
-    <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción — la emisora puede estar fuera de línea</string>
-    <string name="error_station_geoblocked">Emisora bloqueada en tu región (o desde este nodo de salida)</string>
-    <string name="error_station_gone">La emisora ya no existe en esa URL</string>
+    <string name="error_tor_not_connected">Tor no está conectado</string>
+    <string name="error_i2p_not_connected">I2P no está en marcha. Inicia tu aplicación de I2P y vuelve a intentarlo.</string>
+    <string name="error_custom_proxy_not_configured">Proxy sin configurar</string>
+    <string name="error_station_proxy_invalid">El proxy de esta emisora no tiene un host o puerto válido. Edita la emisora para reproducirla.</string>
+    <string name="error_proxy_host_required">Introduce el host del proxy</string>
+    <string name="error_proxy_port_invalid">Introduce un puerto del 1 al 65535</string>
+    <string name="error_unsupported_codec">No se pueden reproducir emisiones %1$s</string>
+    <string name="error_playlist_unreadable">No se pudo leer la lista de reproducción, la emisora puede estar fuera de línea</string>
+    <string name="error_station_geoblocked">El servidor rechazó el acceso, quizá por tu región o por el nodo de salida</string>
+    <string name="error_station_no_apps">SomaFM no permite apps como esta. Escúchala en somafm.com</string>
+    <string name="error_station_gone">El servidor no encuentra esta transmisión en este momento</string>
     <string name="error_station_auth_required">La emisora requiere autenticación</string>
-    <string name="notification_unsupported_codec">Los flujos %1$s no son compatibles</string>
-    <string name="notification_playlist_unreadable">No se pudo leer la lista de reproducción</string>
 
     
-    <string name="cd_add_radio_station">Añadir estación de radio</string>
-    <string name="cd_embedded_tor">Tor integrado</string>
-    <string name="cd_cover_art_preview">Vista previa de portada</string>
-    <string name="cd_custom_proxy_status">Estado del proxy personalizado</string>
-    <string name="cd_like">Me gusta</string>
-    <string name="cd_album_art">Portada del álbum</string>
-    <string name="cd_record">Grabar</string>
-    <string name="cd_play_pause">Reproducir/Pausar</string>
     <string name="cd_volume">Volumen</string>
-    <string name="cd_tor_status_icon">Icono de estado de Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Abrir</string>
-    <string name="cd_more_options">Más opciones</string>
-    <string name="cd_tor_status">Estado de Tor</string>
-    <string name="cd_bandwidth_icon">Icono de ancho de banda</string>
-    <string name="cd_like_station">Marcar estación como favorita</string>
     <string name="cd_add_to_library">Añadir a la biblioteca</string>
     <string name="cd_stop">Detener</string>
-<string name="browse_i2p_stations">Estaciones I2P</string>
-    <string name="browse_privacy_radio">Radio de Privacidad</string>
-    <string name="browse_privacy_radio_subtitle">Estaciones de radio anónimas vía Tor e I2P</string>
-    <string name="browse_tor_stations">Estaciones Tor</string>
-    <string name="button_add">Añadir</string>
-    <string name="custom_proxy_blocked_snackbar">No se filtraron datos — las transmisiones están bloqueadas. Configure su proxy a continuación.</string>
-    <string name="custom_proxy_status_proxy_required">Proxy Requerido</string>
-    <string name="custom_proxy_status_proxy_required_description">Las transmisiones están bloqueadas hasta que se configure el proxy. Toca para configurar.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Transmisiones bloqueadas hasta configuración</string>
-    <string name="failed_to_fetch_stations">Error al obtener estaciones %s del servidor</string>
-    <string name="notification_i2p_not_connected">I2P no está en ejecución - transmisión bloqueada</string>
-    <string name="now_playing_connecting">Conectando…</string>
-    <string name="searching">Buscando…</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 no admite resolución DNS remota. Las consultas DNS pueden resolverse localmente, lo que podría revelar los dominios a los que accede a su ISP. Considere usar SOCKS5 para mayor privacidad.</string>
+    <string name="failed_to_fetch_stations">Error al obtener emisoras %s del servidor</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">Personalizado</string>
     <string name="equalizer_preset_flat">Plano</string>
-    <string name="equalizer_preset_bass_boost">Refuerzo de graves</string>
-    <string name="equalizer_preset_treble_boost">Refuerzo de agudos</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">Clásica</string>
@@ -677,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P no está en ejecución</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Red y API</string>
-    <string name="settings_disable_radiobrowser_api">Desactivar API de RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Dejar de obtener emisoras de clearnet desde RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Desactivar API de Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Dejar de obtener emisoras Tor/I2P desde Radio Registry</string>
-    <string name="settings_disable_cover_art">Desactivar carátulas</string>
-    <string name="settings_disable_cover_art_description">Evitar cargar imágenes de emisoras desde servidores externos</string>
-    <string name="settings_network_api_info">La aplicación solo se conecta a: API de RadioBrowser para emisoras de clearnet, API de Radio Registry para emisoras Tor/I2P, servidores externos para carátulas y transmisiones de radio al reproducir.</string>
-    <string name="settings_offline_mode_note">Ambas APIs desactivadas: La pestaña Explorar muestra solo la biblioteca local. Puedes seguir reproduciendo emisoras guardadas e importar emisoras desde archivos.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Integraciones</string>
-    <string name="settings_android_auto">Compatibilidad con Android Auto</string>
-    <string name="settings_android_auto_description">Expón tus emisoras a la aplicación Android Auto de Google para poder reproducirlas desde la unidad principal del coche. Desactivado por defecto.</string>
-    <string name="settings_android_auto_info">Cuando está activado, solo las emisoras sin proxy aparecen en Android Auto. Las emisoras que usan un proxy (Tor, I2P, etc.) están ocultas de Android Auto por defecto por privacidad.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto está desactivado porque hay un ajuste de forzar proxy activado (Forzar Tor, Forzar Tor excepto I2P o Forzar proxy personalizado). La reproducción desde Android Auto usa una canalización de audio separada que no pasa por esos proxies, así que activarlo los eludiría. Desactiva forzar proxy para activar Android Auto.</string>
+    <string name="settings_android_auto_description">Escucha tus emisoras en el coche</string>
     <string name="android_auto_warning_title">¿Activar Android Auto?</string>
-    <string name="android_auto_warning_message">Antes de activarlo, esto es lo que cambia:\n\n• Tus emisoras clearnet aparecerán en Android Auto.\n\n• El proceso de Android Auto de Google verá el nombre de la emisora, la pista actual y la carátula mientras reproduces.\n\n• Las emisoras Tor, I2P y de proxy personalizado permanecen ocultas por defecto. Después de activar Android Auto, puedes elegir que también se muestren: los ajustes te advertirán sobre el compromiso de privacidad antes de hacerlo.\n\n• Si alguna vez activas Forzar Tor o Forzar proxy personalizado, Android Auto se desactivará automáticamente hasta que vuelvas a apagarlo.\n\n• Puedes desactivar Android Auto de nuevo en cualquier momento desde Ajustes.</string>
+    <string name="android_auto_warning_message">• La aplicación Android Auto de Google puede ver la emisora, la canción y la imagen que reproduces.\n\n• Las emisoras de Tor, I2P y proxy siguen ocultas a menos que las actives.\n\n• Solo disponible mientras Conexión esté en «%1$s».</string>
     <string name="android_auto_warning_enable">Activar Android Auto</string>
     <string name="android_auto_warning_cancel">Cancelar</string>
-    <string name="auto_node_favorites">Favoritos</string>
+    <string name="auto_node_favorites">Favoritas</string>
     <string name="auto_node_all_stations">Todas las emisoras</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Mostrar emisoras proxy en Android Auto</string>
-    <string name="settings_aa_allow_proxy_stations_description">Desactivado por defecto. Cuando está activado, tus emisoras Tor / I2P / proxy personalizado también aparecen en Android Auto y se reproducen a través de su proxy. El audio en sí es privado, pero el nombre de la emisora y los metadatos son visibles para el proceso de Android Auto de Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Siguen sonando a través de Tor, I2P o tu proxy. Google puede ver la emisora y la canción.</string>
     <string name="aa_allow_proxy_warning_title">¿Mostrar emisoras proxy en Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">El audio de estas emisoras seguirá enrutándose a través de su proxy Tor / I2P / personalizado configurado en tu teléfono: la reproducción en sí permanece en el proxy.\n\nPero el proceso de Android Auto de Google ve el nombre de la emisora, la pista actual y la carátula. Así que aunque *lo que estás escuchando* no se envía a Google, *el hecho de que estás escuchando una emisora concreta* será visible para Google. Si la privacidad es imprescindible, no uses Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">El audio sigue yendo por Tor, I2P o tu proxy, pero la aplicación Android Auto de Google puede ver la emisora, la canción y la imagen.</string>
     <string name="aa_allow_proxy_warning_enable">Mostrarlas</string>
     <string name="aa_allow_proxy_warning_cancel">Mantenerlas ocultas</string>
 
@@ -712,53 +340,20 @@
     <string name="aa_notification_channel_name">Android Auto</string>
     <string name="aa_notification_channel_description">Notificaciones únicas sobre la configuración de Android Auto. La aplicación no usa este canal para reproducción continua.</string>
     <string name="aa_first_connect_title">Android Auto ya está conectado</string>
-    <string name="aa_first_connect_text">Tus emisoras clearnet se muestran en el coche. Toca para elegir si las emisoras Tor, I2P y de proxy personalizado también deben aparecer.</string>
+    <string name="aa_first_connect_text">Tus emisoras web se ven en el coche. Toca aquí para elegir si también deben aparecer las de Tor, I2P y proxy.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Modo sin conexión</string>
-    <string name="browse_offline_mode_message">Las APIs externas están desactivadas en los ajustes. Ve a tu Biblioteca para acceder a emisoras guardadas, o activa las APIs en Ajustes para explorar emisoras en línea.</string>
-    <string name="browse_radiobrowser_disabled">API de RadioBrowser desactivada</string>
-    <string name="browse_radioregistry_disabled">API de emisoras de privacidad desactivada</string>
-    <string name="browse_disabled_title">Exploración desactivada</string>
-    <string name="browse_disabled_message">Tanto RadioBrowser como Radio Registry APIs están desactivadas en los ajustes. Activa al menos una API para explorar emisoras en línea.</string>
-    <string name="browse_disabled_tip_title">Tus emisoras guardadas aún funcionan</string>
-    <string name="browse_disabled_tip_message">Ve a la pestaña Biblioteca para reproducir emisoras que ya has guardado, o importa emisoras desde un archivo.</string>
-    <string name="browse_privacy_only_title">Radio de Privacidad</string>
-    <string name="browse_privacy_only_message">La API de RadioBrowser está desactivada. Mostrando solo emisoras Tor e I2P.</string>
-    <string name="station_already_in_library">La emisora ya está en tu biblioteca</string>
     <string name="button_close">Cerrar</string>
-    <string name="button_got_it">Entendido</string>
-    <string name="cd_drag_handle">Arrastra para reordenar</string>
-    <string name="cd_sleep_timer_countdown">Temporizador de suspensión en marcha. Toca para cancelar.</string>
-    <string name="custom_order_hint_message">Las emisoras se reproducen en el orden que organices aquí, y puedes saltar entre ellas desde la notificación, la pantalla de bloqueo y Android Auto. Mantén pulsada una emisora — o arrastra el controlador — para moverla. Tu orden se guarda automáticamente.</string>
-    <string name="custom_order_hint_title">Cola personalizada</string>
     <string name="error_import_image_failed">No se pudo importar la imagen</string>
-    <string name="genre_action_delete">Eliminar</string>
-    <string name="genre_action_rename">Cambiar nombre</string>
-    <string name="genre_delete_confirm_message">¿Mover %2$d emisora(s) que usan \"%1$s\" a Otro? El género se eliminará de la lista.</string>
-    <string name="genre_delete_confirm_title">¿Eliminar género?</string>
-    <string name="genre_deleted_toast">Género \"%1$s\" eliminado</string>
     <string name="genre_rename_title">Cambiar nombre del género</string>
-    <string name="genre_renamed_toast">Género renombrado</string>
-    <string name="genres_delete_selected_message">¿Mover todas las emisoras de %1$d género(s) a Otro? Los géneros se eliminarán de la lista.</string>
     <string name="genres_delete_selected_title">¿Eliminar géneros?</string>
-    <string name="genres_deleted_toast">%1$d género(s) eliminado(s)</string>
     <string name="manage_genres">Gestionar géneros</string>
-    <string name="manage_genres_empty">Aún no tienes géneros personalizados que gestionar. Los géneros se añaden cuando los asignas a una emisora.</string>
-    <string name="manage_genres_selected_count">%1$d seleccionado(s)</string>
-    <string name="menu_move_down">Mover abajo</string>
-    <string name="menu_move_up">Mover arriba</string>
+    <string name="manage_genres_empty">Aún no tienes géneros propios. Un género se añade cuando lo indicas en una emisora.</string>
     <string name="notification_action_next">Siguiente</string>
     <string name="notification_action_previous">Anterior</string>
     <string name="settings_auto_reconnect">Reconexión automática</string>
-    <string name="settings_auto_reconnect_description">Seguir reintentando una transmisión interrumpida y reanudar cuando vuelva la conexión</string>
-    <string name="settings_auto_reconnect_off">Apagado</string>
-    <string name="settings_auto_reconnect_on">%1$d min</string>
-    <string name="settings_reconnect_duration">Seguir intentando durante (minutos)</string>
-    <string name="settings_reconnect_interval">Reintentar cada (segundos)</string>
+    <string name="settings_auto_reconnect_description">Volver a conectar si se corta un stream</string>
     <string name="settings_sleep_timer_hours_label">Horas</string>
     <string name="settings_sleep_timer_minutes_label">Minutos</string>
     <string name="settings_sleep_timer_remaining">Quedan %1$s</string>
-    <string name="sleep_timer_cancelled">Temporizador de suspensión cancelado</string>
-    <string name="sort_custom">Cola personalizada</string>
+    <string name="sleep_timer_cancelled">Temporizador cancelado</string>
 </resources>

@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">المكتبة</string>
-    <string name="tab_now_playing">قيد التشغيل</string>
     <string name="tab_settings">الإعدادات</string>
 
     
     <string name="equalizer">المعادل</string>
-    <string name="equalizer_no_audio">قم بتشغيل محطة أولاً</string>
-    <string name="equalizer_not_found">لم يتم العثور على تطبيق معادل. قم بتثبيت تطبيق معادل مثل Wavelet.</string>
-    <string name="equalizer_preset">إعداد مسبق</string>
-    <string name="equalizer_custom">مخصص</string>
-    <string name="equalizer_reset">إعادة تعيين إلى مسطح</string>
-    <string name="equalizer_init_failed">تعذر تهيئة المعادل</string>
-    <string name="equalizer_bass_boost">معزز الجهير</string>
-    <string name="equalizer_surround_sound">صوت محيطي</string>
 
     
     <string name="sort_default">افتراضي</string>
     <string name="sort_name">الاسم</string>
     <string name="sort_recent">الأحدث</string>
-    <string name="sort_liked">المفضلة</string>
     <string name="sort_genre">النوع</string>
 
     
-    <string name="search_stations">البحث في المكتبة</string>
-    <string name="search_countries">البحث عن الدول…</string>
     <string name="search_genres">البحث عن الأنواع…</string>
 
     
-    <string name="genre_all">جميع الأنواع</string>
-    <string name="filter_by_genre">التصفية حسب النوع</string>
 
     
     <string name="genre_alternative">البديل</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">أخرى</string>
 
      
-    <string name="about_description">deutsia radio هو مشغل راديو متعدد الشبكات مجاني ومفتوح المصدر يجمع البث من شبكات clearnet و Tor (.onion) و I2P. استمتع بمحطاتك المفضلة في واجهة Material You مع تكامل InviZible Pro ومنع التسرب القابل للتكوين</string>
 
     
     <string name="tab_browse">تصفح</string>
-    <string name="search_radio_browser">البحث عن آلاف المحطات…</string>
-    <string name="search_privacy_stations">البحث في محطات الخصوصية…</string>
-    <string name="browse_top_voted">الأكثر تصويتاً</string>
-    <string name="browse_popular">شائعة</string>
-    <string name="browse_random">عشوائية</string>
-    <string name="browse_history">السجل</string>
-    <string name="browse_no_results">لم يتم العثور على محطات</string>
-    <string name="browse_no_results_hint">جرب بحثاً أو تصفية مختلفة</string>
-    <string name="filter_country">الدولة</string>
-    <string name="filter_genre">النوع</string>
-    <string name="filter_language">اللغة</string>
-    <string name="filter_all_countries">جميع الدول</string>
-    <string name="filter_all_genres">جميع الأنواع</string>
-    <string name="filter_all_languages">جميع اللغات</string>
-    <string name="select_country">اختر الدولة</string>
-    <string name="select_genre">اختر النوع</string>
-    <string name="select_language">اختر اللغة</string>
-    <string name="loading_countries">تحميل الدول…</string>
-    <string name="loading_genres">تحميل الأنواع…</string>
-    <string name="loading_languages">تحميل اللغات…</string>
-    <string name="search_languages">البحث عن اللغات…</string>
+    <string name="error_radio_browser_unavailable">خدمة Radio Browser غير متاحة الآن. حاول مرة أخرى لاحقًا.</string>
+    <string name="error_directory_blocked">لم يُرسل أي طلب لأن Tor أو الوكيل المخصص غير متصل.</string>
     <string name="station_saved">تمت إضافة %s إلى المكتبة</string>
-    <string name="station_removed">تمت إزالة %s من المكتبة</string>
     <string name="station_added_to_favorites">تمت إضافة %s إلى المفضلة</string>
     <string name="station_removed_from_favorites">تمت إزالة %s من المفضلة</string>
-    <string name="tor_required_warning">تم تمكين فرض Tor لكن Tor غير متصل. اتصل بـ Tor لتصفح المحطات.</string>
-    <string name="browse_by_genre">تصفح حسب النوع</string>
-    <string name="browse_trending">الأكثر رواجاً الآن</string>
-    <string name="browse_new_stations">محطات جديدة</string>
-    <string name="browse_popular_usa">شائع في الولايات المتحدة</string>
-    <string name="browse_popular_germany">شائع في ألمانيا</string>
-    <string name="browse_spanish_radio">الراديو الإسباني</string>
-    <string name="browse_french_radio">الراديو الفرنسي</string>
-    <string name="see_all">عرض الكل</string>
-    <string name="add_filter">فلتر</string>
-    <string name="browse_results_count">جارٍ التحميل…</string>
-    <string name="browse_results_format">%d محطة</string>
-    <string name="back">رجوع</string>
-    <string name="browse_all_stations">جميع المحطات</string>
 
     
     <string name="notification_connecting">جارٍ الاتصال...</string>
-    <string name="notification_paused">متوقف مؤقتاً</string>
-    <string name="notification_playing">قيد التشغيل</string>
-    <string name="notification_playing_recording">قيد التشغيل • التسجيل</string>
-    <string name="notification_buffering">جارٍ التخزين المؤقت...</string>
-    <string name="notification_reconnecting">جارٍ إعادة الاتصال...</string>
-    <string name="notification_connection_failed">فشل الاتصال</string>
-    <string name="notification_tor_blocked">Tor غير متصل - تم حظر البث</string>
-    <string name="notification_audio_focus_denied">تم رفض تركيز الصوت</string>
     <string name="notification_channel_name">تشغيل deutsia radio</string>
     <string name="notification_channel_description">يعرض حالة تشغيل الراديو</string>
-    <string name="notification_action_pause">إيقاف مؤقت</string>
+    <string name="notification_action_play">تشغيل</string>
     <string name="notification_action_stop">إيقاف</string>
 
     
     <string name="recording_failed">فشل التسجيل: %s</string>
-    <string name="recording_saved">تم حفظ التسجيل: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">جارٍ إيقاف التسجيل...</string>
-    <string name="recording_starting">جارٍ بدء التسجيل...</string>
-    <string name="recording_no_station">لا توجد محطة قيد التشغيل</string>
-    <string name="recording_directory_updated">تم تحديث دليل التسجيل</string>
 
     
-    <string name="dialog_add_station">إضافة محطة راديو</string>
-    <string name="dialog_edit_station">تحرير محطة راديو</string>
-    <string name="dialog_sort_stations">ترتيب المحطات</string>
-    <string name="dialog_delete_stations">حذف المحطات</string>
     <string name="button_save">حفظ</string>
     <string name="button_edit">تعديل</string>
-    <string name="button_select_all">تحديد الكل</string>
     <string name="button_cancel">إلغاء</string>
     <string name="button_import">استيراد</string>
-    <string name="button_export">تصدير</string>
-    <string name="button_open">فتح</string>
-    <string name="button_configure">تكوين</string>
-    <string name="button_apply">تطبيق</string>
     <string name="button_reset">إعادة تعيين</string>
-    <string name="button_change">تغيير</string>
-    <string name="button_start">بدء</string>
-    <string name="button_test_connection">اختبار الاتصال</string>
-    <string name="hint_test_connection_disclaimer">ملاحظة: سيتصل الاختبار بـ httpbin.org عبر الوكيل الخاص بك</string>
-    <string name="button_choose_image">اختر صورة</string>
     <string name="button_clear">مسح</string>
 
     
-    <string name="settings_appearance">المظهر</string>
-    <string name="settings_theme">السمة</string>
-    <string name="settings_theme_description">اختر فاتح أو داكن أو النظام</string>
-    <string name="settings_theme_system_default">افتراضي النظام</string>
     <string name="settings_theme_light">فاتح</string>
     <string name="settings_theme_dark">داكن</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">استخدم الألوان الديناميكية المستندة إلى الخلفية</string>
-    <string name="settings_color_scheme">نظام الألوان</string>
-    <string name="settings_color_scheme_description">اختر اللون المفضل لديك</string>
     <string name="settings_color_blue">أزرق</string>
-    <string name="settings_color_blue_default">أزرق (افتراضي)</string>
     <string name="settings_color_peach">خوخي</string>
     <string name="settings_color_green">أخضر</string>
     <string name="settings_color_purple">بنفسجي</string>
     <string name="settings_color_orange">برتقالي</string>
     <string name="settings_language">اللغة</string>
-    <string name="settings_language_description">اختر لغتك المفضلة</string>
-    <string name="settings_disable_toasts">تعطيل رسائل التنبيه</string>
-    <string name="settings_disable_toasts_description">إخفاء الإشعارات المنبثقة للتحذيرات والأخطاء</string>
 
     
-    <string name="language_choose">اختيار اللغة</string>
-    <string name="language_system_default">افتراضي النظام</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,357 +106,116 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">شبكة Tor</string>
-    <string name="settings_enable_tor">تمكين Tor (عبر InviZible Pro)</string>
-    <string name="settings_enable_tor_description">الاتصال عبر شبكة Tor</string>
-    <string name="settings_tor_disconnected">غير متصل</string>
-    <string name="settings_tor_not_running">Tor غير قيد التشغيل</string>
-    <string name="settings_force_tor">فرض Tor على كل شيء</string>
-    <string name="settings_force_tor_description">توجيه جميع البث عبر Tor. لن يتصل بدون Tor.</string>
-    <string name="settings_force_tor_except_i2p">فرض Tor باستثناء I2P</string>
-    <string name="settings_force_tor_except_i2p_description">توجيه clearnet عبر Tor، وبث I2P مباشرة إلى وكيل I2P.</string>
-    <string name="settings_tor_info">يتطلب InviZible Pro (مجاني من Play Store أو F-Droid). انقر على أيقونة Tor في شريط الأدوات للوصول السريع.\n\nتحظر أوضاع الفرض الاتصالات عندما يكون Tor غير متوفر.</string>
-    <string name="settings_tor_privacy_notice">الخصوصية: بدون تفعيل فرض Tor، تتصل محطات clearnet والصور مباشرة بالإنترنت. تستخدم التسجيلات نفس الاتصال المستخدم للبث.</string>
 
     
-    <string name="settings_custom_proxy">وكيل مخصص</string>
-    <string name="settings_enable_custom_proxy">تمكين وكيل مخصص</string>
-    <string name="settings_enable_custom_proxy_description">استخدام وكيل مخصص للاتصالات</string>
-    <string name="settings_configure_proxy">تكوين وكيل عام</string>
-    <string name="settings_configure_proxy_description">إعداد إعدادات الوكيل المخصص</string>
-    <string name="settings_force_custom_proxy">فرض وكيل مخصص</string>
-    <string name="settings_force_custom_proxy_description">توجيه كل حركة المرور عبر وكيل مخصص. لن يتصل بدون وكيل.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">فرض وكيل مخصص باستثناء محطات Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">توجيه جميع حركة المرور clearnet عبر وكيل مخصص، ولكن السماح لمحطات Tor و I2P باستخدام وكلائها الأصليين.</string>
-    <string name="settings_custom_proxy_privacy_notice">الخصوصية: بدون تفعيل فرض الوكيل المخصص، تتصل محطات clearnet والصور مباشرة بالإنترنت. تستخدم التسجيلات نفس الاتصال المستخدم للبث.</string>
 
     
-    <string name="settings_bandwidth_usage">استخدام النطاق الترددي</string>
-    <string name="settings_total_usage">الاستخدام الإجمالي (مدى الحياة)</string>
-    <string name="settings_session_usage">استخدام الجلسة</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">التشغيل</string>
     <string name="settings_sleep_timer">مؤقت النوم</string>
-    <string name="settings_sleep_timer_description">إيقاف التشغيل تلقائياً بعد الوقت المحدد</string>
-    <string name="settings_sleep_timer_off">إيقاف</string>
-    <string name="settings_sleep_timer_15min">15 دقيقة</string>
-    <string name="settings_sleep_timer_30min">30 دقيقة</string>
-    <string name="settings_sleep_timer_45min">45 دقيقة</string>
-    <string name="settings_sleep_timer_60min">60 دقيقة</string>
-    <string name="settings_sleep_timer_90min">90 دقيقة</string>
-    <string name="settings_sleep_timer_enable">تفعيل مؤقت النوم</string>
-    <string name="settings_sleep_timer_min">1 دقيقة</string>
-    <string name="settings_sleep_timer_max">12 ساعة</string>
-    <string name="settings_sleep_timer_presets">إعدادات سريعة</string>
-    <string name="settings_sleep_timer_precision_hint">اضغط مطولاً على شريط التمرير للتكبير</string>
-    <string name="settings_equalizer_description">ضبط نطاقات تردد الصوت والتأثيرات</string>
-    <string name="settings_recording_directory">دليل التسجيل</string>
-    <string name="settings_recording_directory_default">افتراضي (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">اختر مجلد مخصص...</string>
-    <string name="settings_recording_directory_clear">مسح المجلد المخصص</string>
-    <string name="settings_record_across_stations">التسجيل عبر المحطات</string>
-    <string name="settings_record_across_stations_description">الاستمرار في التسجيل عند تبديل المحطات</string>
-    <string name="settings_record_all_stations">تسجيل جميع المحطات</string>
-    <string name="settings_record_all_stations_description">التبديل إلى بث المحطة الجديدة في نفس الملف</string>
+    <string name="settings_sleep_timer_off">متوقف</string>
+    <string name="settings_recording_directory_default">افتراضي (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">إدارة المحطات</string>
-    <string name="settings_import_from_file">استيراد من ملف</string>
     <string name="settings_import_from_file_description">الاستيراد من CSV أو JSON أو M3U أو PLS</string>
-    <string name="settings_add_i2p_stations">إضافة محطات I2P</string>
-    <string name="settings_add_i2p_stations_description">%d محطة I2P متاحة</string>
-    <string name="settings_add_i2p_stations_description_generic">إضافة محطات راديو I2P منتقاة</string>
-    <string name="settings_add_tor_stations">إضافة محطات Tor</string>
-    <string name="settings_add_tor_stations_description">%d محطة Tor متاحة</string>
-    <string name="settings_add_tor_stations_description_generic">إضافة محطات راديو Tor منتقاة</string>
     <string name="settings_export_stations">تصدير المحطات</string>
     <string name="settings_export_stations_description">تصدير محطاتك إلى ملف</string>
 
     
-    <string name="settings_about">حول</string>
-    <string name="settings_version">الإصدار 1.8</string>
-    <string name="settings_view_github">عرض على GitHub</string>
-    <string name="settings_donate">تبرع</string>
     <string name="settings_donate_description">إذا ساعدك هذا التطبيق، فكر في التبرع</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">نسخ العنوان</string>
 
     
-    <string name="tor_connection_details">تفاصيل الاتصال</string>
-    <string name="tor_proxy_host">مضيف الوكيل</string>
-    <string name="tor_socks_port">منفذ SOCKS</string>
-    <string name="tor_what_is_invizible">ما هو InviZible Pro؟</string>
-    <string name="tor_invizible_description">يوفر InviZible Pro خدمات Tor و DNSCrypt و I2P. لاستخدام Tor: افتح InviZible Pro، انتقل إلى الإعدادات ← البدء السريع ← قم بتفعيل \"وضع البروكسي\"، ثم قم بتشغيل Tor.</string>
-    <string name="tor_connect">الاتصال بـ Tor</string>
-    <string name="tor_open_invizible">فتح InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">جارٍ الاتصال...</string>
-    <string name="tor_status_connected">متصل بـ Tor</string>
-    <string name="tor_status_disconnected">تم قطع اتصال Tor</string>
-    <string name="tor_status_off">Tor متوقف</string>
-    <string name="tor_status_error">خطأ في Tor</string>
-    <string name="tor_status_leak_warning">تحذير من التسرب</string>
-    <string name="tor_status_install_invizible">تثبيت InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">تم قطع اتصال Tor. انقر للاتصال.</string>
-    <string name="tor_status_connecting_description">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_status_connected_description">متصل بـ Tor. انقر لعرض التفاصيل.</string>
-    <string name="tor_status_connected_force_description">متصل بـ Tor (الوضع الإجباري). انقر لعرض التفاصيل.</string>
-    <string name="tor_status_error_description">فشل اتصال Tor. انقر لإعادة المحاولة.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro غير مثبت. انقر للتثبيت.</string>
-    <string name="tor_status_leak_warning_description">تم تمكين وضع Tor الإجباري ولكن غير متصل. قد تكون الخصوصية معرضة للخطر.</string>
 
-    <string name="tor_status_tor_required">Tor مطلوب</string>
-    <string name="tor_status_tor_required_description">البث محظور حتى إعادة اتصال Tor. اضغط لإعادة الاتصال.</string>
-    <string name="tor_control_title_blocked">البث محظور</string>
-    <string name="tor_control_subtitle_blocked">وضع إجبار Tor يحمي خصوصيتك. جميع البث محظور حتى إعادة اتصال Tor — لم تتسرب أي بيانات.</string>
-
-    <string name="tor_status_connecting_message">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_status_connected_message">متصل عبر Tor</string>
-    <string name="tor_control_title_stopped">تم قطع اتصال Tor</string>
-    <string name="tor_control_subtitle_stopped">انقر على الاتصال للتصفح بشكل مجهول عبر Tor</string>
-    <string name="tor_control_subtitle_connecting">إنشاء اتصال آمن عبر InviZible Pro</string>
-    <string name="tor_control_title_connecting">جارٍ الاتصال بـ Tor...</string>
-    <string name="tor_control_title_connected">متصل بـ Tor</string>
-    <string name="tor_control_title_connected_force">متصل بـ Tor (وضع الإجبار)</string>
-    <string name="tor_control_subtitle_connected">بثوث Onion متاحة الآن. استخدم وضع الإجبار لتوجيه كل حركة المرور عبر Tor.</string>
-    <string name="tor_control_subtitle_connected_force">قطع الاتصال عبر InviZible Pro أو تعطيل فرض Tor في الإعدادات</string>
-    <string name="tor_control_title_error">فشل الاتصال</string>
-    <string name="tor_control_subtitle_error">تعذر الاتصال بشبكة Tor</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro مطلوب</string>
-    <string name="tor_control_subtitle_invizible_required">قم بتثبيت InviZible Pro للاتصال بشبكة Tor</string>
-    <string name="tor_control_button_connecting">جارٍ الاتصال...</string>
-    <string name="tor_control_button_disconnect">قطع الاتصال</string>
-    <string name="tor_control_button_cancel">إلغاء</string>
-    <string name="tor_control_button_retry">إعادة المحاولة</string>
-    <string name="tor_control_button_install">تثبيت InviZible Pro</string>
-    <string name="tor_control_button_install_lite">تثبيت InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">فتح InviZible Pro</string>
-    <string name="tor_control_button_open_app">فتح %s</string>
 
     
-    <string name="add_edit_tor_info">استخدام Tor المضمن - لا حاجة لتكوين الوكيل</string>
-    <string name="add_edit_authentication_optional">المصادقة (اختياري)</string>
-    <string name="add_edit_advanced_options">خيارات متقدمة</string>
-    <string name="add_edit_cover_art">صورة الغلاف</string>
-    <string name="add_edit_or_enter_url">أو أدخل عنوان URL للصورة</string>
 
     
-    <string name="hint_station_name">اسم المحطة</string>
-    <string name="hint_stream_url">عنوان URL للبث</string>
     <string name="hint_genre">النوع</string>
-    <string name="hint_proxy_type">نوع الوكيل</string>
     <string name="hint_proxy_host">مضيف الوكيل</string>
-    <string name="hint_proxy_port">منفذ الوكيل</string>
     <string name="hint_protocol">البروتوكول</string>
     <string name="hint_username_optional">اسم المستخدم (اختياري)</string>
     <string name="hint_password_optional">كلمة المرور (اختياري)</string>
     <string name="hint_auth_method">طريقة المصادقة</string>
     <string name="hint_connection_timeout">مهلة الاتصال (بالثواني)</string>
-    <string name="hint_cover_art_url">عنوان URL لصورة الغلاف (اختياري)</string>
-    <string name="hint_username_optional_caps">اسم المستخدم (اختياري)</string>
-    <string name="hint_password_optional_caps">كلمة المرور (اختياري)</string>
-    <string name="hint_auth_type">نوع المصادقة</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">لا شيء</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">مباشر</string>
-    <string name="now_playing_no_station">لا توجد محطة قيد التشغيل</string>
-    <string name="now_playing_no_station_subtitle">اختر محطة من القائمة</string>
-    <string name="now_playing_volume_title">مستوى صوت الراديو</string>
-    <string name="now_playing_volume_description">يضبط بث الراديو فقط</string>
 
     
-    <string name="toast_session_bandwidth_reset">تمت إعادة تعيين نطاق الجلسة الترددي</string>
     <string name="toast_custom_proxy_saved">تم حفظ إعدادات الوكيل المخصص</string>
-    <string name="toast_custom_proxy_cleared">تم مسح إعدادات الوكيل المخصص</string>
     <string name="toast_address_copied">تم نسخ العنوان إلى الحافظة</string>
     <string name="toast_metadata_copied">تم نسخ معلومات الأغنية إلى الحافظة</string>
-    <string name="toast_using_default_directory">استخدام الدليل الافتراضي</string>
 
     
-    <string name="custom_proxy_status_connected">متصل</string>
-    <string name="custom_proxy_status_configured">تم تكوين الوكيل</string>
-    <string name="custom_proxy_status_not_configured">غير مكوّن</string>
-    <string name="custom_proxy_status_no_proxy">لم يتم تعيين وكيل</string>
-    <string name="custom_proxy_status_leak_warning">تحذير من التسرب</string>
-    <string name="custom_proxy_status_leak_detail">تم التمكين القسري ولكن غير مكوّن</string>
 
     
     <string name="tor_channel_name">اتصال Tor</string>
     <string name="tor_channel_description">يعرض حالة اتصال Tor</string>
-    <string name="tor_notification_disconnected">تم قطع اتصال Tor</string>
-    <string name="tor_notification_tap_to_open">انقر لفتح التطبيق</string>
-    <string name="tor_notification_connecting">جارٍ الاتصال عبر InviZible Pro...</string>
-    <string name="tor_notification_please_wait">يرجى الانتظار</string>
-    <string name="tor_notification_connected">تم الاتصال بـ Tor</string>
-    <string name="tor_notification_error">خطأ في Tor</string>
-    <string name="tor_notification_connection_failed">فشل الاتصال</string>
-    <string name="tor_notification_invizible_required">InviZible Pro مطلوب</string>
-    <string name="tor_notification_install_invizible">يرجى تثبيت InviZible Pro لدعم Tor</string>
-    <string name="tor_notification_action_stop">إيقاف Tor</string>
 
     
-    <string name="error_unknown">خطأ غير معروف</string>
     <string name="folder_custom">مجلد مخصص</string>
 
     
-    <string name="default_genre_other">أخرى</string>
-    <string name="default_proxy_none">لا شيء</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">مخصص</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
-    <string name="default_auth_basic">أساسي</string>
-    <string name="default_auth_digest">ملخص</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">الأمان &amp; الخصوصية</string>
     <string name="settings_app_lock">قفل التطبيق</string>
-    <string name="settings_app_lock_description">يتطلب كلمة مرور أو بصمة لفتح التطبيق</string>
-    <string name="settings_biometric_auth">المصادقة البيومترية</string>
-    <string name="settings_biometric_auth_description">استخدام بصمة الإصبع أو الوجه لفتح القفل</string>
-    <string name="settings_require_auth_on_launch">طلب المصادقة عند التشغيل</string>
-    <string name="settings_require_auth_on_launch_description">دائماً يتطلب المصادقة عند فتح التطبيق</string>
-    <string name="settings_set_password">تعيين كلمة مرور</string>
     <string name="settings_change_password">تغيير كلمة المرور</string>
-    <string name="settings_database_encryption">تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_description">تشفير قاعدة البيانات بالكامل باستخدام SQLCipher بكلمة مرور التطبيق الخاصة بك (يتطلب إعادة التشغيل)</string>
-    <string name="settings_database_encryption_warning">تحذير: هذه ميزة تجريبية. تأكد من وجود نسخة احتياطية قبل التمكين!</string>
-    <string name="settings_database_encryption_enable_title">تمكين تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_enable_message">سيؤدي هذا إلى تشفير قاعدة بيانات الراديو بالكامل باستخدام كلمة مرور التطبيق. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.\n\nتحذير: هذا تجريبي. تأكد من وجود نسخة احتياطية!</string>
-    <string name="settings_database_encryption_disable_title">تعطيل تشفير قاعدة البيانات؟</string>
-    <string name="settings_database_encryption_disable_message">سيؤدي هذا إلى فك تشفير قاعدة البيانات وإزالة التشفير. سيتم إعادة تشغيل التطبيق لتطبيق التغييرات.</string>
-    <string name="settings_database_encryption_enabled">تم تمكين تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_disabled">تم تعطيل تشفير قاعدة البيانات</string>
-    <string name="settings_database_encryption_error">فشل تغيير إعداد التشفير</string>
-    <string name="settings_database_encryption_password_required_title">كلمة مرور التطبيق مطلوبة</string>
-    <string name="settings_database_encryption_password_required_message">يستخدم تشفير قاعدة البيانات كلمة مرور التطبيق لإنشاء مفتاح التشفير. يرجى تعيين كلمة مرور للتطبيق أولاً عن طريق تمكين \"قفل التطبيق\" أعلاه.\n\nبمجرد التعيين، يمكنك تمكين تشفير قاعدة البيانات باستخدام نفس كلمة المرور - لا حاجة لكلمة مرور منفصلة.</string>
 
     
     <string name="auth_dialog_title">تعيين كلمة مرور التطبيق</string>
-    <string name="auth_dialog_change_title">تغيير كلمة المرور</string>
-    <string name="auth_dialog_change_message">ملاحظة: إذا تم تمكين تشفير قاعدة البيانات، فسيتم تحديثه تلقائياً لاستخدام كلمة المرور الجديدة.</string>
     <string name="auth_dialog_current_password">كلمة المرور الحالية</string>
     <string name="auth_dialog_new_password">كلمة المرور الجديدة</string>
     <string name="auth_dialog_confirm_password">تأكيد كلمة المرور</string>
     <string name="auth_dialog_set">تعيين كلمة المرور</string>
-    <string name="auth_dialog_change">تغيير كلمة المرور</string>
     <string name="auth_error_passwords_dont_match">كلمات المرور غير متطابقة</string>
     <string name="auth_error_password_too_short">يجب أن تكون كلمة المرور 4 أحرف على الأقل</string>
-    <string name="auth_error_current_password_wrong">كلمة المرور الحالية غير صحيحة</string>
+    <string name="auth_error_password_not_saved">تعذّر حفظ كلمة المرور</string>
     <string name="auth_password_set">تم تعيين كلمة المرور بنجاح</string>
+    <string name="auth_please_wait">لحظة من فضلك…</string>
     <string name="auth_password_changed">تم تغيير كلمة المرور بنجاح</string>
-    <string name="auth_enter_password_to_encrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_enter_password_to_decrypt">تحقق من كلمة مرور التطبيق</string>
-    <string name="auth_password_for_encryption">أدخل كلمة مرور التطبيق الحالية لتمكين تشفير قاعدة البيانات.\n\nسيتم استخدام كلمة مرور التطبيق لاشتقاق مفتاح التشفير. لا حاجة لكلمة مرور منفصلة.</string>
-    <string name="auth_password_for_decryption">أدخل كلمة مرور التطبيق للتحقق وفك تشفير قاعدة البيانات قبل تعطيل التشفير.</string>
-    <string name="auth_encrypting_database">جارٍ تشفير قاعدة البيانات بكلمة مرور التطبيق…</string>
-    <string name="auth_decrypting_database">جارٍ فك تشفير قاعدة البيانات…</string>
-    <string name="auth_rekeying_database">جارٍ تحديث تشفير قاعدة البيانات بكلمة المرور الجديدة…</string>
 
     
-    <string name="auth_unlock_app">فتح قفل deutsia radio</string>
     <string name="auth_enter_password">أدخل كلمة المرور</string>
     <string name="auth_password_hint">كلمة المرور</string>
     <string name="auth_unlock_button">فتح القفل</string>
-    <string name="auth_use_biometric">استخدام القياسات الحيوية</string>
     <string name="auth_error_wrong_password">كلمة مرور خاطئة</string>
     <string name="auth_biometric_title">فتح قفل deutsia radio</string>
     <string name="auth_biometric_subtitle">المصادقة للمتابعة</string>
     <string name="auth_biometric_negative">استخدام كلمة المرور</string>
 
     
-    <string name="delete_stations_message">هل أنت متأكد من حذف %1$d محطة%2$s؟</string>
-    <string name="delete_stations_message_single">هل أنت متأكد من حذف %d محطة؟</string>
-    <string name="delete_stations_message_plural">هل أنت متأكد من حذف %d محطة؟</string>
     <string name="button_delete">حذف</string>
-    <string name="deleted_stations_message">تم حذف %1$d محطة%2$s</string>
-    <string name="deleted_stations_message_single">تم حذف %d محطة</string>
-    <string name="deleted_stations_message_plural">تم حذف %d محطة</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • مخصص</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">مخصص</string>
-    <string name="proxy_type_none">لا يوجد</string>
 
     
-    <string name="tor_status_not_active">Tor غير نشط</string>
-    <string name="tor_status_connecting_network">الاتصال بشبكة Tor...</string>
-    <string name="tor_status_connected_via_tor">متصل عبر Tor</string>
-    <string name="tor_status_connection_error">خطأ في الاتصال</string>
-    <string name="tor_status_invizible_required">تطبيق InviZible Pro مطلوب</string>
-    <string name="tor_status_detail_socks5">بروكسي SOCKS5 على %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">إنشاء الاتصال...</string>
-    <string name="tor_status_detail_unknown_error">حدث خطأ غير معروف</string>
-    <string name="tor_status_detail_tap_to_connect">اضغط للاتصال</string>
-    <string name="tor_status_detail_install_invizible">قم بتثبيت InviZible Pro من Play Store أو F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">غير متصل</string>
-    <string name="settings_tor_not_running_detail">Tor غير قيد التشغيل</string>
-    <string name="button_start_tor">ابدأ</string>
-    <string name="settings_tor_connecting_status">جاري الاتصال...</string>
-    <string name="settings_tor_establishing_connection">إنشاء اتصال Tor</string>
-    <string name="button_starting">جاري البدء...</string>
-    <string name="settings_tor_connected_status">متصل</string>
-    <string name="settings_tor_socks_port">منفذ SOCKS: %d</string>
-    <string name="button_stop_tor">إيقاف</string>
-    <string name="settings_tor_connection_failed">فشل الاتصال</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro مطلوب</string>
-    <string name="settings_tor_install_invizible_message">يرجى تثبيت InviZible Pro لاستخدام Tor</string>
-    <string name="button_install_invizible_caps">تثبيت InviZible Pro</string>
-    <string name="settings_tor_force_warning">فشل الاتصال</string>
-    <string name="settings_tor_force_warning_detail">فرض Tor مفعّل لكنه غير متصل</string>
-    <string name="button_retry">إعادة المحاولة</string>
-    <string name="settings_recording_directory_default_label">افتراضي (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor غير متصل! ستفشل البثوث حتى يتصل Tor.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor غير متصل! ستفشل البثوث غير I2P حتى يتصل Tor.</string>
     <string name="button_off">إيقاف</string>
 
     
     <string name="dialog_import_stations">استيراد المحطات</string>
-    <string name="import_message">حدد ملفًا لاستيراد محطات الراديو منه.\n\nالتنسيقات المدعومة:\n• CSV\n• JSON\n• قائمة تشغيل M3U\n• قائمة تشغيل PLS</string>
-    <string name="button_select_file">تحديد ملف</string>
-    <string name="import_curated_title">استيراد محطات %s</string>
-    <string name="import_curated_message">استيراد %1$d محطة راديو %2$s منتقاة؟\n\nهذه المحطات مهيأة مسبقًا بإعدادات البروكسي وجاهزة للاستخدام.</string>
     <string name="no_stations_found_in_list">لم يتم العثور على محطات في قائمة %s</string>
-    <string name="failed_to_import_stations">فشل استيراد محطات %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">تصدير المحطات</string>
     <string name="no_stations_in_file">لم يتم العثور على محطات في الملف</string>
     <string name="dialog_import_failed">فشل الاستيراد</string>
     <string name="button_ok">حسنًا</string>
     <string name="format_unknown">غير معروف</string>
-    <string name="found_stations_message">تم العثور على %1$d محطة بتنسيق %2$s.\n\n</string>
-    <string name="warnings_header">تحذيرات:\n</string>
     <string name="more_warnings">• ...و %d أخرى\n</string>
-    <string name="import_confirmation">هل تريد استيراد هذه المحطات؟</string>
     <string name="import_replace_existing">استبدال المحطات الحالية</string>
     <string name="import_replace_hint">يمسح مكتبتك بالكامل قبل الاستيراد</string>
     <string name="import_replace_confirm_title">استبدال جميع المحطات؟</string>
@@ -562,6 +231,7 @@
     
     <string name="recording_error_no_stream">لا يوجد بث قيد التشغيل</string>
     <string name="recording_error_cannot_create_directory">لا يمكن إنشاء الدليل</string>
+    <string name="recording_storage_permission_denied">يحتاج Android إلى إذنك لحفظ التسجيلات. اسمح بالوصول إلى التخزين أو اختر مجلدًا في الإعدادات.</string>
     <string name="recording_error_connection_failed">فشل الاتصال</string>
     <string name="recording_error_cannot_write_directory">لا يمكن الكتابة إلى الدليل المحدد</string>
     <string name="recording_error_cannot_create_file">لا يمكن إنشاء ملف التسجيل</string>
@@ -572,99 +242,72 @@
     <string name="recording_error_io">خطأ إدخال/إخراج: %s</string>
     <string name="recording_error_generic">خطأ: %s</string>
     <string name="recording_error_hls_playlist">تعذر جلب قائمة تشغيل HLS</string>
-    <string name="recording_error_proxy_blocked">تم حظر التسجيل: البروكسي المطلوب (Tor/مخصص) غير متاح</string>
+    <string name="recording_error_proxy_blocked">تم حظر التسجيل: الوكيل المطلوب (Tor/مخصص) غير متاح</string>
+    <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
+    <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
+    <string name="schedule_encrypted_library_note">تعمل التسجيلات المجدولة بدون كلمة مرورك، لذلك تُحفظ المحطة (مع بيانات الدخول إلى الوكيل) والأوقات خارج المكتبة المشفّرة، مشفّرة بمفتاح من الجهاز.</string>
+    <string name="schedule_channel_name">التسجيلات المجدولة</string>
+    <string name="schedule_channel_description">يعرض التسجيلات المجدولة أثناء تشغيلها</string>
+    <string name="schedule_results_channel_name">نتائج التسجيلات المجدولة</string>
+    <string name="schedule_results_channel_description">يخبرك ما إذا كان التسجيل المجدول قد حُفظ أو فات</string>
+    <string name="schedule_notification_title">تسجيل مجدول</string>
+    <string name="schedule_recording_until">التسجيل حتى %s</string>
+    <string name="schedule_waiting_for_route">في انتظار Tor أو الوكيل المطلوب. لا يُرسل أي شيء بدونه.</string>
+    <string name="schedule_waiting_for_station">المحطة لا تستجيب. ستستمر المحاولة حتى %s.</string>
+    <string name="schedule_result_saved">تم حفظ التسجيل</string>
+    <string name="schedule_result_partly">التسجيل غير مكتمل</string>
+    <string name="schedule_result_missed">فات التسجيل</string>
+    <string name="schedule_reason_stopped">لقد أوقفت التسجيل.</string>
+    <string name="schedule_reason_changed">تم تغيير الجدول أو محطته.</string>
+    <string name="schedule_reason_blocked">لم يكن Tor أو الوكيل المطلوب متاحًا. لم يُرسل أي شيء بدونه.</string>
+    <string name="schedule_reason_no_connection">تعذر الوصول إلى المحطة.</string>
+    <string name="schedule_reason_cannot_save">تعذر حفظ التسجيل. تحقق من مساحة التخزين الفارغة ومجلد التسجيلات.</string>
+    <string name="schedule_reason_not_started">كان الهاتف مغلقًا أو كان التطبيق متوقفًا في ذلك الوقت.</string>
+    <string name="schedule_reason_not_allowed">لا يمكن للتطبيق أن يبدأ في الوقت المحدد. اسمح له بضبط منبهات دقيقة في إعدادات الهاتف.</string>
+    <string name="schedule_reason_app_stopped">توقف التطبيق أثناء التسجيل.</string>
+    <string name="schedule_reason_stream_ended">أنهت المحطة البث.</string>
+    <string name="schedule_sync_failed">تم حفظ التغيير، لكن تعذر تحديث المنبهات. قد لا تعمل التسجيلات كما هو معروض.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">البروكسي المخصص غير مهيأ</string>
-    <string name="custom_proxy_configured_description">البروكسي المخصص مهيأ. اضغط لعرض التفاصيل.</string>
-    <string name="custom_proxy_not_configured_description">البروكسي المخصص غير مهيأ. اضغط للتهيئة.</string>
-    <string name="custom_proxy_privacy_warning_description">فرض البروكسي المخصص مفعّل لكنه غير مهيأ. قد تكون الخصوصية معرضة للخطر.</string>
 
     
-    <string name="dialog_configure_global_proxy">تهيئة البروكسي المخصص العام</string>
-    <string name="validation_enter_proxy_host">❌ يرجى إدخال مضيف البروكسي</string>
-    <string name="testing_connection">اختبار الاتصال...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">لا يوجد</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">إعادة تعيين عرض النطاق للجلسة</string>
     <string name="reset_bandwidth_message">إعادة تعيين عداد عرض النطاق للجلسة إلى الصفر؟</string>
 
     
-    <string name="all_filters_applied">جميع الفلاتر مطبقة بالفعل</string>
 
     
-    <string name="password_change_rekey_failed">تم تغيير كلمة المرور لكن فشل إعادة تشفير قاعدة البيانات: %s</string>
 
     
-    <string name="empty_state_title">لم يتم العثور على محطات</string>
-    <string name="empty_state_message">ابدأ بإضافة محطتك الأولى.\nانقر على الزر أدناه.</string>
-    <string name="empty_state_add_button">إضافة محطة جديدة</string>
 
     
     <string name="error_stream_failed">فشل الاتصال بالبث</string>
     <string name="error_stream_max_retries">فشل الاتصال بعد عدة محاولات</string>
-    <string name="error_tor_not_connected">Tor غير متصل. قم بتفعيل Tor لتشغيل هذا البث.</string>
-    <string name="error_i2p_not_connected">I2P لا يعمل. قم بتشغيل I2P (مثل InviZible Pro) لتشغيل هذا البث.</string>
-    <string name="error_tor_required_for_clearnet">Tor غير متصل. وضع إجبار Tor يتطلب Tor للبث العادي.</string>
-    <string name="error_custom_proxy_not_configured">البروكسي المخصص غير مهيأ. قم بتهيئته في الإعدادات.</string>
+    <string name="error_tor_not_connected">‏Tor غير متصل</string>
+    <string name="error_i2p_not_connected">‏I2P لا يعمل. شغّل تطبيق I2P ثم أعد المحاولة.</string>
+    <string name="error_custom_proxy_not_configured">لم يتم إعداد الوكيل</string>
+    <string name="error_station_proxy_invalid">لا يحتوي وكيل هذه المحطة على مضيف أو منفذ صالح. عدّل المحطة لتشغيلها.</string>
+    <string name="error_proxy_host_required">أدخل مضيف الوكيل</string>
+    <string name="error_proxy_port_invalid">أدخل منفذًا من 1 إلى 65535</string>
     <string name="error_unsupported_codec">بث %1$s غير مدعوم</string>
-    <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل — قد تكون المحطة غير متصلة</string>
-    <string name="error_station_geoblocked">المحطة محظورة في منطقتك (أو من عقدة الخروج هذه)</string>
-    <string name="error_station_gone">المحطة لم تعد موجودة على هذا الرابط</string>
+    <string name="error_playlist_unreadable">تعذر قراءة قائمة التشغيل، قد تكون المحطة غير متصلة</string>
+    <string name="error_station_geoblocked">رفض الخادم الوصول، ربما بسبب منطقتك أو عقدة الخروج</string>
+    <string name="error_station_no_apps">لا تسمح SomaFM بتطبيقات مثل هذا التطبيق. استمع على somafm.com</string>
+    <string name="error_station_gone">لا يجد الخادم هذا البث في الوقت الحالي</string>
     <string name="error_station_auth_required">المحطة تتطلب مصادقة</string>
-    <string name="notification_unsupported_codec">بث %1$s غير مدعوم</string>
-    <string name="notification_playlist_unreadable">تعذر قراءة قائمة التشغيل</string>
 
     
-    <string name="cd_add_radio_station">إضافة محطة راديو</string>
-    <string name="cd_embedded_tor">Tor مدمج</string>
-    <string name="cd_cover_art_preview">معاينة صورة الغلاف</string>
-    <string name="cd_custom_proxy_status">حالة البروكسي المخصص</string>
-    <string name="cd_like">إعجاب</string>
-    <string name="cd_album_art">صورة الألبوم</string>
-    <string name="cd_record">تسجيل</string>
-    <string name="cd_play_pause">تشغيل/إيقاف مؤقت</string>
     <string name="cd_volume">مستوى الصوت</string>
-    <string name="cd_tor_status_icon">أيقونة حالة Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">فتح</string>
-    <string name="cd_more_options">خيارات أخرى</string>
-    <string name="cd_tor_status">حالة Tor</string>
-    <string name="cd_bandwidth_icon">أيقونة عرض النطاق</string>
-    <string name="cd_like_station">إضافة المحطة للمفضلة</string>
     <string name="cd_add_to_library">إضافة للمكتبة</string>
     <string name="cd_stop">إيقاف</string>
-<string name="browse_i2p_stations">محطات I2P</string>
-    <string name="browse_privacy_radio">راديو الخصوصية</string>
-    <string name="browse_privacy_radio_subtitle">محطات راديو مجهولة عبر Tor و I2P</string>
-    <string name="browse_tor_stations">محطات Tor</string>
-    <string name="button_add">إضافة</string>
-    <string name="custom_proxy_blocked_snackbar">لم تتسرب أي بيانات — البث محظور. قم بتكوين الوكيل أدناه.</string>
-    <string name="custom_proxy_status_proxy_required">الوكيل مطلوب</string>
-    <string name="custom_proxy_status_proxy_required_description">البث محظور حتى يتم تكوين الوكيل. اضغط للتكوين.</string>
-    <string name="custom_proxy_status_proxy_required_detail">البث محظور حتى التكوين</string>
     <string name="failed_to_fetch_stations">فشل في جلب محطات %s من الخادم</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P غير قيد التشغيل - البث محظور</string>
-    <string name="now_playing_connecting">جارٍ الاتصال…</string>
-    <string name="searching">جارٍ البحث…</string>
-    <string name="settings_color_classic">كلاسيكي</string>
-    <string name="settings_color_classic_default">كلاسيكي (افتراضي)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 لا يدعم حل DNS البعيد. قد يتم حل استعلامات DNS محليًا، مما قد يكشف النطاقات التي تصل إليها لمزود خدمة الإنترنت الخاص بك. فكر في استخدام SOCKS5 لمزيد من الخصوصية.</string>
+    <string name="settings_color_classic">كريمي</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">مخصص</string>
     <string name="equalizer_preset_flat">مسطح</string>
-    <string name="equalizer_preset_bass_boost">تعزيز الجهير</string>
-    <string name="equalizer_preset_treble_boost">تعزيز الطبقات العالية</string>
     <string name="equalizer_preset_rock">روك</string>
     <string name="equalizer_preset_pop">بوب</string>
     <string name="equalizer_preset_classical">كلاسيكي</string>
@@ -676,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P لا يعمل</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">الشبكة والواجهة البرمجية</string>
-    <string name="settings_disable_radiobrowser_api">تعطيل واجهة RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">إيقاف جلب محطات الإنترنت العادي من RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">تعطيل واجهة Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">إيقاف جلب محطات Tor/I2P من Radio Registry</string>
-    <string name="settings_disable_cover_art">تعطيل صور الغلاف</string>
-    <string name="settings_disable_cover_art_description">منع تحميل صور المحطات من الخوادم الخارجية</string>
-    <string name="settings_network_api_info">يتصل التطبيق فقط بـ: واجهة RadioBrowser لمحطات الإنترنت العادي، وواجهة Radio Registry لمحطات Tor/I2P، والخوادم الخارجية لصور الغلاف، والبث المباشر عند التشغيل.</string>
-    <string name="settings_offline_mode_note">كلتا الواجهتين معطلتان: يعرض تبويب التصفح المكتبة المحلية فقط. يمكنك الاستمرار في تشغيل المحطات المحفوظة واستيراد محطات من الملفات.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">عمليات الدمج</string>
-    <string name="settings_android_auto">دعم Android Auto</string>
-    <string name="settings_android_auto_description">اكشف محطاتك لتطبيق Android Auto من Google حتى تتمكن من تشغيلها من وحدة رأس السيارة. معطّل افتراضيًا.</string>
-    <string name="settings_android_auto_info">عند التفعيل، تظهر فقط المحطات غير المعتمدة على وكيل في Android Auto. المحطات التي تستخدم وكيلًا (Tor، I2P، إلخ) مخفية افتراضيًا من Android Auto للحفاظ على الخصوصية.</string>
-    <string name="settings_android_auto_blocked_force_proxy">تم تعطيل Android Auto لأن إعداد فرض الوكيل مفعّل (فرض Tor، أو فرض Tor باستثناء I2P، أو فرض الوكيل المخصص). يستخدم التشغيل من Android Auto خط صوتي منفصل لا يمر عبر تلك الوكلاء، لذا فإن تفعيله سيتجاوزها. أوقف فرض الوكيل لتفعيل Android Auto.</string>
+    <string name="settings_android_auto_description">شغّل محطاتك في السيارة</string>
     <string name="android_auto_warning_title">تفعيل Android Auto؟</string>
-    <string name="android_auto_warning_message">قبل تفعيل هذا، إليك ما سيتغير:\n\n• ستظهر محطاتك على الإنترنت العادي في Android Auto.\n\n• ستشاهد عملية Android Auto من Google اسم المحطة والمقطع الحالي والغلاف أثناء التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل المخصص مخفية افتراضيًا. بعد تفعيل Android Auto، يمكنك اختيار السماح بإظهارها أيضًا: ستحذرك الإعدادات من المساومة على الخصوصية قبل ذلك.\n\n• إذا فعّلت يومًا فرض Tor أو فرض الوكيل المخصص، سيتم تعطيل Android Auto تلقائيًا حتى تعيد إيقاف ذلك.\n\n• يمكنك إيقاف Android Auto مرة أخرى في أي وقت من الإعدادات.</string>
+    <string name="android_auto_warning_message">• يمكن لتطبيق Android Auto من Google رؤية المحطة والأغنية والصورة قيد التشغيل.\n\n• تبقى محطات Tor وI2P والوكيل مخفية ما لم تفعّلها.\n\n• متاح فقط عندما يكون «الاتصال» مضبوطًا على «%1$s».</string>
     <string name="android_auto_warning_enable">تفعيل Android Auto</string>
     <string name="android_auto_warning_cancel">إلغاء</string>
     <string name="auto_node_favorites">المفضلة</string>
     <string name="auto_node_all_stations">جميع المحطات</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">إظهار محطات الوكيل في Android Auto</string>
-    <string name="settings_aa_allow_proxy_stations_description">معطّل افتراضيًا. عند التفعيل، ستظهر أيضًا محطات Tor / I2P / الوكيل المخصص في Android Auto وتُشغَّل عبر وكيلها. الصوت نفسه خاص، ولكن اسم المحطة والبيانات الوصفية مرئية لعملية Android Auto من Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">ما زالت تعمل عبر Tor أو I2P أو الوكيل. يمكن لـ Google رؤية المحطة والأغنية.</string>
     <string name="aa_allow_proxy_warning_title">إظهار محطات الوكيل في Android Auto؟</string>
-    <string name="aa_allow_proxy_warning_message">سيظل صوت هذه المحطات يمر عبر وكيل Tor / I2P / المخصص المكوَّن على هاتفك: يبقى التشغيل نفسه عبر الوكيل.\n\nولكن عملية Android Auto من Google ترى اسم المحطة والمقطع الحالي والغلاف. فبينما *ما تستمع إليه* لا يُرسل إلى Google، فإن *حقيقة استماعك إلى محطة معينة* ستكون مرئية لـ Google. إذا كانت الخصوصية ضرورية، فلا تستخدم Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">يظل الصوت يمر عبر Tor أو I2P أو الوكيل، لكن تطبيق Android Auto من Google يمكنه رؤية المحطة والأغنية والصورة.</string>
     <string name="aa_allow_proxy_warning_enable">إظهارها</string>
     <string name="aa_allow_proxy_warning_cancel">إبقاؤها مخفية</string>
 
@@ -713,51 +342,18 @@
     <string name="aa_first_connect_title">تم الاتصال بـ Android Auto</string>
     <string name="aa_first_connect_text">تظهر محطات الإنترنت العادي في السيارة. اضغط لاختيار ما إذا كانت محطات Tor وI2P والوكيل المخصص يجب أن تظهر أيضًا.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">وضع عدم الاتصال</string>
-    <string name="browse_offline_mode_message">الواجهات الخارجية معطلة في الإعدادات. انتقل إلى مكتبتك للوصول إلى المحطات المحفوظة، أو قم بتفعيل الواجهات في الإعدادات لتصفح المحطات عبر الإنترنت.</string>
-    <string name="browse_radiobrowser_disabled">واجهة RadioBrowser معطلة</string>
-    <string name="browse_radioregistry_disabled">واجهة محطات الخصوصية معطلة</string>
-    <string name="browse_disabled_title">التصفح معطل</string>
-    <string name="browse_disabled_message">كلتا واجهتي RadioBrowser وRadio Registry معطلتان في الإعدادات. قم بتفعيل واجهة واحدة على الأقل لتصفح المحطات عبر الإنترنت.</string>
-    <string name="browse_disabled_tip_title">محطاتك المحفوظة تعمل</string>
-    <string name="browse_disabled_tip_message">انتقل إلى تبويب المكتبة لتشغيل المحطات التي حفظتها، أو استورد محطات من ملف.</string>
-    <string name="browse_privacy_only_title">راديو الخصوصية</string>
-    <string name="browse_privacy_only_message">واجهة RadioBrowser معطلة. يتم عرض محطات Tor وI2P فقط.</string>
-    <string name="station_already_in_library">المحطة موجودة بالفعل في مكتبتك</string>
     <string name="button_close">إغلاق</string>
-    <string name="button_got_it">حسناً</string>
-    <string name="cd_drag_handle">اسحب لإعادة الترتيب</string>
-    <string name="cd_sleep_timer_countdown">مؤقت النوم قيد التشغيل. انقر للإلغاء.</string>
-    <string name="custom_order_hint_message">تُشغَّل المحطات بالترتيب الذي ترتّبه هنا، ويمكنك التنقل بينها من الإشعار وشاشة القفل وAndroid Auto. اضغط مطوّلاً على محطة — أو اسحب مقبض السحب — لنقلها. يُحفظ ترتيبك تلقائياً.</string>
-    <string name="custom_order_hint_title">قائمة مخصّصة</string>
     <string name="error_import_image_failed">تعذّر استيراد الصورة</string>
-    <string name="genre_action_delete">حذف</string>
-    <string name="genre_action_rename">إعادة تسمية</string>
-    <string name="genre_delete_confirm_message">نقل %2$d محطة تستخدم \"%1$s\" إلى أخرى؟ ستتم إزالة النوع من القائمة.</string>
-    <string name="genre_delete_confirm_title">حذف النوع؟</string>
-    <string name="genre_deleted_toast">تم حذف النوع \"%1$s\"</string>
     <string name="genre_rename_title">إعادة تسمية النوع</string>
-    <string name="genre_renamed_toast">تمت إعادة تسمية النوع</string>
-    <string name="genres_delete_selected_message">نقل جميع المحطات من %1$d نوع إلى أخرى؟ ستتم إزالة الأنواع من القائمة.</string>
     <string name="genres_delete_selected_title">حذف الأنواع؟</string>
-    <string name="genres_deleted_toast">تم حذف %1$d نوع</string>
     <string name="manage_genres">إدارة الأنواع</string>
     <string name="manage_genres_empty">ليس لديك أي أنواع مخصّصة لإدارتها بعد. تُضاف الأنواع عند تعيينها على محطة.</string>
-    <string name="manage_genres_selected_count">تم تحديد %1$d</string>
-    <string name="menu_move_down">نقل لأسفل</string>
-    <string name="menu_move_up">نقل لأعلى</string>
     <string name="notification_action_next">التالي</string>
     <string name="notification_action_previous">السابق</string>
     <string name="settings_auto_reconnect">إعادة الاتصال تلقائياً</string>
-    <string name="settings_auto_reconnect_description">متابعة محاولة إعادة الاتصال بالبث المنقطع والاستئناف عند عودة الاتصال</string>
-    <string name="settings_auto_reconnect_off">إيقاف</string>
-    <string name="settings_auto_reconnect_on">%1$d دقيقة</string>
-    <string name="settings_reconnect_duration">متابعة المحاولة لمدة (دقائق)</string>
-    <string name="settings_reconnect_interval">إعادة المحاولة كل (ثوانٍ)</string>
+    <string name="settings_auto_reconnect_description">إعادة الاتصال عند انقطاع البث</string>
     <string name="settings_sleep_timer_hours_label">ساعات</string>
     <string name="settings_sleep_timer_minutes_label">دقائق</string>
     <string name="settings_sleep_timer_remaining">متبقٍ %1$s</string>
     <string name="sleep_timer_cancelled">تم إلغاء مؤقت النوم</string>
-    <string name="sort_custom">قائمة مخصّصة</string>
 </resources>

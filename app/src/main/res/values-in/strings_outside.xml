@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_hidden_playing">Radio sedang diputar</string>
+    <string name="media_hidden">Buka kunci untuk melihat stasiun</string>
+    <string name="set_hide_names">Sembunyikan nama stasiun di layar kunci</string>
+    <string name="set_hide_names_detail">Juga menyembunyikan judul lagu, serta nama di layar mobil dan headset saat terkunci. Android Auto tidak terpengaruh. Selalu aktif dengan enkripsi.</string>
+    <string name="lock_title">Terkunci</string>
+    <string name="lock_encrypted">Koleksi Anda terenkripsi.</string>
+    <string name="lock_wrong">Sandi salah</string>
+    <string name="lock_show">Tampilkan</string>
+    <string name="lock_hide">Sembunyikan</string>
+    <string name="lock_fingerprint">Biometrik</string>
+    <string name="lock_checking">Membuka kunci</string>
+</resources>

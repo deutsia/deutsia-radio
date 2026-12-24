@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.opensource.i2pradio">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -8,16 +8,26 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Without this, Android 11+ reports InviZible as not installed. -->
+    <queries>
+        <package android:name="pan.alexander.tordnscrypt.gp" />
+        <package android:name="pan.alexander.tordnscrypt" />
+        <package android:name="pan.alexander.tordnscrypt.lite" />
+        <!-- To check who signed Android Auto before it gets the stations. -->
+        <package android:name="com.google.android.projection.gearhead" />
+    </queries>
 
     <application
         android:name=".I2PRadioApplication"
         android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="deutsia radio"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -38,6 +48,8 @@
 
         <activity
             android:name=".MainActivity"
+            android:enableOnBackInvokedCallback="true"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -50,6 +62,7 @@
             android:exported="false"
             android:theme="@style/Theme.I2PRadio"
             android:screenOrientation="portrait"
+            android:windowSoftInputMode="adjustResize"
             android:launchMode="singleTop" />
 
         <service
@@ -63,6 +76,26 @@
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <service
+            android:name=".recording.ScheduledRecordingService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- The system can send these although the receiver is not exported.
+             RecordingScheduler switches it on while something is planned. -->
+        <receiver
+            android:name=".recording.ScheduleReceiver"
+            android:enabled="false"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.app.action.SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED" />
+            </intent-filter>
+        </receiver>
 
         <!--
             Opt-in Android Auto media library service.
@@ -84,6 +117,28 @@
                 <action android:name="android.media.browse.MediaBrowserService" />
             </intent-filter>
         </service>
+
+        <!--
+            Pictures of the stations for the car app, so that it never loads
+            one from the internet itself. On and off with the service above,
+            and it answers only apps that are connected to that service.
+        -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.recordings"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/recording_paths" />
+        </provider>
+
+        <provider
+            android:name=".auto.CarPictures"
+            android:authorities="${applicationId}.carpictures"
+            android:enabled="false"
+            android:exported="true"
+            tools:ignore="ExportedContentProvider" />
 
     </application>
 

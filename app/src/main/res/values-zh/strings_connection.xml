@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">连接</string>
+    <string name="conn_own_detail">网络电台正常连接。Tor 和 I2P 电台使用各自的网络。</string>
+    <string name="conn_tor_detail">音频流、搜索和徽标。如果 Tor 断开，播放会停止。</string>
+    <string name="conn_tor_i2p">Tor，但 I2P 电台使用 I2P</string>
+    <string name="conn_tor_i2p_detail">I2P 电台使用 I2P，其他一切使用 Tor</string>
+    <string name="conn_proxy_except_detail">Tor 和 I2P 电台仍使用各自的网络</string>
+    <string name="conn_stops">更改此项会停止播放和录音。</string>
+    <string name="conn_tor_stops_all">运行中。停止 Tor 会停止所有播放。</string>
+    <string name="conn_tor_stops_except">运行中。停止 Tor 会停止除 I2P 电台外的一切。</string>
+    <string name="conn_i2p_answers">已连接到 %1$s</string>
+    <string name="conn_i2p_what">I2P 电台需要一个正在运行的 I2P 应用，例如 InviZible Pro 或 i2pd，其 HTTP 代理位于 %1$s。</string>
+    <string name="conn_i2p_check">再次检查</string>
+    <string name="conn_my_proxy">自定义代理</string>
+    <string name="conn_data">流量使用情况</string>
+    <string name="conn_data_detail">本次 %1$s，总计 %2$s</string>
+    <string name="conn_proxy_missing">未配置</string>
+    <string name="conn_not_tested">尚未测试</string>
+    <string name="conn_worked">%1$s 测试成功</string>
+    <string name="conn_failed">%1$s 测试失败</string>
+    <string name="conn_host">主机</string>
+    <string name="conn_socks4_lead">不支持仅限 SOCKS4 的代理。</string>
+    <string name="conn_socks4">SOCKS4 会泄露 DNS 查询，因此应用始终使用 SOCKS5。</string>
+    <string name="conn_https">到代理本身的连接未加密。</string>
+    <string name="conn_sign_in">身份验证</string>
+    <string name="conn_give_up">超时（秒）</string>
+    <string name="conn_timeout_invalid">请输入 1 到 3600 秒</string>
+    <string name="conn_test">测试</string>
+    <string name="conn_test_detail">通过代理连接 %1$s</string>
+    <string name="conn_testing">正在测试</string>
+    <string name="conn_test_not_now">使用“%1$s”时不可用：代理会看到您的 IP 地址</string>
+    <string name="conn_test_works">代理可用</string>
+    <string name="conn_test_login">身份验证失败</string>
+    <string name="conn_test_refused">代理错误：%1$s</string>
+    <string name="conn_test_silent">无法连接。请检查地址、类型和登录信息。</string>
+    <string name="conn_test_slow">%1$s 秒后超时</string>
+    <string name="conn_saving">保存不会启用代理。请在“连接”中开启。</string>
+    <string name="conn_saving_used">此代理正在使用。保存会停止播放和录音。</string>
+    <string name="conn_clear">清除代理设置</string>
+    <string name="conn_clear_title">清除代理设置？</string>
+    <string name="conn_clear_detail">移除地址和登录信息。</string>
+    <string name="conn_proxy_blocks">“%1$s”已开启。配置代理之前不会播放任何内容。</string>
+    <string name="conn_closes_auto">当所有电台都强制使用 Tor 或代理时不可用，因为 Android Auto 无法遵循该设置。要使用它，请将“连接”设为“%1$s”。</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">您的 %1$s 个 .i2p 电台无法以这种方式播放</item>
+    </plurals>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">내 녹음</string>
+    <string name="rec_none">녹음이 여기에 표시됩니다.</string>
+    <string name="rec_all">모두 보기 (%1$s)</string>
+    <string name="rec_more">%1$s 더보기</string>
+    <string name="rec_share">공유</string>
+    <string name="rec_delete">녹음 삭제</string>
+    <string name="rec_delete_detail">기기에서 파일이 삭제됩니다.</string>
+    <string name="rec_not_deleted">녹음을 삭제할 수 없습니다</string>
+    <string name="rec_no_app">이 녹음을 재생할 수 있는 앱이 휴대전화에 없습니다</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">पासवर्ड की जगह बायोमेट्रिक्स से अनलॉक करें</string>
+    <string name="fin_text">इस डिवाइस पर एन्क्रिप्टेड लाइब्रेरी को बायोमेट्रिक्स से अनलॉक करें। आपका पासवर्ड काम करता रहेगा।</string>
+    <string name="fin_everyone">इस डिवाइस पर रजिस्टर किया गया कोई भी फ़िंगरप्रिंट या चेहरा इसे अनलॉक कर सकता है। नया रजिस्टर करने पर यह बंद हो जाता है।</string>
+    <string name="fin_force_lead">पासवर्ड से कम सुरक्षित।</string>
+    <string name="fin_force">बायोमेट्रिक्स का इस्तेमाल आपकी सहमति के बिना हो सकता है।</string>
+    <string name="fin_button">चालू करें</string>
+    <string name="fin_confirm">बायोमेट्रिक्स से पुष्टि करें</string>
+    <string name="fin_on">बायोमेट्रिक अनलॉक चालू है</string>
+    <string name="fin_not_on">बायोमेट्रिक अनलॉक चालू नहीं हो सका। आपका पासवर्ड अब भी काम करता है।</string>
+    <string name="fin_too_many">बहुत ज़्यादा कोशिशें हुईं। अपने डिवाइस को उसके पिन या पासवर्ड से अनलॉक करें, फिर कोशिश करें।</string>
+    <string name="fin_not_off">बायोमेट्रिक अनलॉक बंद नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="fin_changed">इस डिवाइस के बायोमेट्रिक्स बदल गए हैं। अपना पासवर्ड डालें।</string>
+    <string name="fin_password_first">ऐप अपडेट हुआ है। बायोमेट्रिक्स फिर से इस्तेमाल करने के लिए एक बार अपना पासवर्ड डालें।</string>
+    <string name="fin_failed">बायोमेट्रिक अनलॉक नहीं हो सका। अपना पासवर्ड डालें।</string>
+    <string name="fin_locked_out">बहुत ज़्यादा कोशिशें हुईं। अपना पासवर्ड डालें।</string>
+    <string name="fin_change_ends">पासवर्ड बदलने पर बायोमेट्रिक अनलॉक बंद हो जाता है। बाद में आप इसे फिर चालू कर सकते हैं।</string>
+    <string name="fin_offer_title">बायोमेट्रिक अनलॉक बंद है</string>
+    <string name="fin_offer">आपकी लाइब्रेरी की कुंजी नई है। बायोमेट्रिक अनलॉक फिर से चालू करें?</string>
+</resources>

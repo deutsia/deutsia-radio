@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="conn_title">Koneksi</string>
+    <string name="conn_own_detail">Stasiun web terhubung secara biasa. Stasiun Tor dan I2P memakai jaringannya sendiri.</string>
+    <string name="conn_tor_detail">Stream, penelusuran, dan logo. Pemutaran berhenti jika Tor terputus.</string>
+    <string name="conn_tor_i2p">Tor, tetapi stasiun I2P memakai I2P</string>
+    <string name="conn_tor_i2p_detail">Stasiun I2P memakai I2P, yang lainnya memakai Tor</string>
+    <string name="conn_proxy_except_detail">Stasiun Tor dan I2P tetap memakai jaringannya sendiri</string>
+    <string name="conn_stops">Mengubah ini akan menghentikan pemutaran dan perekaman.</string>
+    <string name="conn_tor_stops_all">Berjalan. Menghentikan Tor akan menghentikan semua pemutaran.</string>
+    <string name="conn_tor_stops_except">Berjalan. Menghentikan Tor akan menghentikan semuanya kecuali stasiun I2P.</string>
+    <string name="conn_i2p_answers">Terhubung di %1$s</string>
+    <string name="conn_i2p_what">Stasiun I2P memerlukan aplikasi I2P yang berjalan dengan proxy HTTP di %1$s, seperti InviZible Pro atau i2pd.</string>
+    <string name="conn_i2p_check">Periksa lagi</string>
+    <string name="conn_my_proxy">Proxy kustom</string>
+    <string name="conn_data">Penggunaan data</string>
+    <string name="conn_data_detail">Sesi ini %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Belum dikonfigurasi</string>
+    <string name="conn_not_tested">belum diuji</string>
+    <string name="conn_worked">berhasil pukul %1$s</string>
+    <string name="conn_failed">gagal pukul %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">Proxy yang hanya mendukung SOCKS4 tidak didukung.</string>
+    <string name="conn_socks4">SOCKS4 membocorkan pencarian DNS, jadi aplikasi selalu memakai SOCKS5.</string>
+    <string name="conn_https">Koneksi ke proxy itu sendiri tidak dienkripsi.</string>
+    <string name="conn_sign_in">Autentikasi</string>
+    <string name="conn_give_up">Batas waktu (detik)</string>
+    <string name="conn_timeout_invalid">Masukkan 1 sampai 3600 detik</string>
+    <string name="conn_test">Uji</string>
+    <string name="conn_test_detail">Terhubung ke %1$s melalui proxy</string>
+    <string name="conn_testing">Menguji</string>
+    <string name="conn_test_not_now">Tidak tersedia dengan “%1$s”: proxy akan melihat alamat IP Anda</string>
+    <string name="conn_test_works">Proxy berfungsi</string>
+    <string name="conn_test_login">Autentikasi gagal</string>
+    <string name="conn_test_refused">Error proxy: %1$s</string>
+    <string name="conn_test_silent">Tidak dapat terhubung. Periksa alamat, jenis, dan info login.</string>
+    <string name="conn_test_slow">Waktu habis setelah %1$s dtk</string>
+    <string name="conn_saving">Menyimpan tidak mengaktifkan proxy. Aktifkan di “Koneksi”.</string>
+    <string name="conn_saving_used">Proxy ini sedang dipakai. Menyimpan akan menghentikan pemutaran dan perekaman.</string>
+    <string name="conn_clear">Hapus setelan proxy</string>
+    <string name="conn_clear_title">Hapus setelan proxy?</string>
+    <string name="conn_clear_detail">Menghapus alamat dan info login.</string>
+    <string name="conn_proxy_blocks">“%1$s” aktif. Tidak ada yang diputar sampai proxy dikonfigurasi.</string>
+    <string name="conn_closes_auto">Tidak tersedia selama Tor atau proxy diwajibkan untuk semua stasiun, karena Android Auto tidak dapat mengikutinya. Setel Koneksi ke “%1$s” untuk memakainya.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">%1$s stasiun .i2p Anda tidak dapat diputar dengan cara ini</item>
+    </plurals>
+</resources>

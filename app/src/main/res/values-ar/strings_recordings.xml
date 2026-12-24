@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">تسجيلاتك</string>
+    <string name="rec_none">تظهر تسجيلاتك هنا.</string>
+    <string name="rec_all">عرض الكل (%1$s)</string>
+    <string name="rec_more">المزيد عن %1$s</string>
+    <string name="rec_share">مشاركة</string>
+    <string name="rec_delete">حذف التسجيل</string>
+    <string name="rec_delete_detail">يؤدي هذا إلى حذف الملف من جهازك.</string>
+    <string name="rec_not_deleted">تعذّر حذف التسجيل</string>
+    <string name="rec_no_app">لا يوجد تطبيق على هذا الهاتف يمكنه تشغيل هذا التسجيل</string>
+</resources>

@@ -329,4 +329,32 @@ class RadioRegistryClientTorFallbackTest {
         assertEquals("Endpoint should be preserved in fallback", onionPath, clearnetPath)
         assertTrue("Should contain network=tor", onionPath.contains("network=tor"))
     }
+
+    // ========================================================================
+    // Force Tor with the Tor integration switched off
+    // ========================================================================
+
+    @Test
+    fun `force tor with the integration off and tor down sends nothing`() = runTest {
+        every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
+        every { TorManager.isConnected() } returns false
+        RadioRegistryClient.testInterceptor = createInterceptor()
+
+        val result = client.getStations()
+
+        assertTrue(result is RadioRegistryResult.Error)
+        assertTrue("Requested $requestedUrls", requestedUrls.isEmpty())
+        assertTrue(client.isTorRequiredButNotConnected())
+    }
+
+    @Test
+    fun `force tor with the integration off still goes through a connected tor`() = runTest {
+        every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
+        RadioRegistryClient.testInterceptor = createInterceptor(onionResponse = null)
+
+        client.getStations()
+
+        assertTrue("Requested $requestedUrls", requestedUrls.first().contains(".onion"))
+        assertFalse(client.isTorRequiredButNotConnected())
+    }
 }

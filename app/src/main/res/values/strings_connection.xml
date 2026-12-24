@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <!-- How each station, search and logo is reached -->
+    <string name="conn_title">Connection</string>
+    <string name="conn_own_detail">Web stations connect normally. Tor and I2P stations use their own network.</string>
+    <string name="conn_tor_detail">Streams, searches and logos. Playback stops if Tor disconnects.</string>
+    <string name="conn_tor_i2p">Tor, but I2P stations use I2P</string>
+    <string name="conn_tor_i2p_detail">I2P stations use I2P, everything else uses Tor</string>
+    <string name="conn_proxy_except_detail">Tor and I2P stations keep their own network</string>
+    <!-- Under the five rules -->
+    <string name="conn_stops">Changing this stops playback and recording.</string>
+    <string name="conn_tor_stops_all">Running. Stopping Tor stops all playback.</string>
+    <string name="conn_tor_stops_except">Running. Stopping Tor stops everything except I2P stations.</string>
+    <string name="conn_i2p_answers">Connected at %1$s</string>
+    <!-- Address and port -->
+    <string name="conn_i2p_what">I2P stations need a running I2P app with its HTTP proxy at %1$s, such as InviZible Pro or i2pd.</string>
+    <string name="conn_i2p_check">Check again</string>
+    <string name="conn_my_proxy">Custom proxy</string>
+    <string name="conn_data">Data usage</string>
+    <!-- Two amounts, such as 84.0 MB -->
+    <string name="conn_data_detail">This session %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Not configured</string>
+    <!-- After "SOCKS5" and a comma -->
+    <string name="conn_not_tested">not tested yet</string>
+    <!-- After "SOCKS5" and a comma. A time -->
+    <string name="conn_worked">worked at %1$s</string>
+    <!-- After "SOCKS5" and a comma. A time -->
+    <string name="conn_failed">failed at %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">SOCKS4-only proxies are not supported.</string>
+    <string name="conn_socks4">SOCKS4 leaks DNS lookups, so the app always uses SOCKS5.</string>
+    <string name="conn_https">The connection to the proxy itself is not encrypted.</string>
+    <string name="conn_sign_in">Authentication</string>
+    <string name="conn_give_up">Timeout (seconds)</string>
+    <string name="conn_timeout_invalid">Enter 1 to 3600 seconds</string>
+    <!-- A button, and the line beside it -->
+    <string name="conn_test">Test</string>
+    <!-- A host -->
+    <string name="conn_test_detail">Connects to %1$s through the proxy</string>
+    <string name="conn_testing">Testing</string>
+    <!-- The name of the rule, such as route_all_tor -->
+    <string name="conn_test_not_now">Not available with “%1$s”: the proxy would see your IP address</string>
+    <string name="conn_test_works">The proxy works</string>
+    <string name="conn_test_login">Authentication failed</string>
+    <!-- Such as "HTTP 503" -->
+    <string name="conn_test_refused">Proxy error: %1$s</string>
+    <string name="conn_test_silent">Could not connect. Check the address, type and login.</string>
+    <!-- A number of seconds. A slow proxy may still work for the stations -->
+    <string name="conn_test_slow">Timed out after %1$s s</string>
+    <string name="conn_saving">Saving does not enable the proxy. Turn it on under “Connection”.</string>
+    <string name="conn_saving_used">This proxy is in use. Saving stops playback and recording.</string>
+    <string name="conn_clear">Clear proxy settings</string>
+    <string name="conn_clear_title">Clear the proxy settings?</string>
+    <string name="conn_clear_detail">Removes the address and login.</string>
+    <!-- The name of the rule, such as route_all_proxy -->
+    <string name="conn_proxy_blocks">“%1$s” is on. Nothing plays until a proxy is configured.</string>
+    <!-- The name of the rule route_own -->
+    <string name="conn_closes_auto">Not available while Tor or a proxy is forced for all stations, because Android Auto cannot follow that. Set Connection to “%1$s” to use it.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Your .i2p station cannot play this way</item>
+        <item quantity="other">Your %1$s .i2p stations cannot play this way</item>
+    </plurals>
+</resources>

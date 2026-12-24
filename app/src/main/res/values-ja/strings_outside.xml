@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">ラジオを再生中</string>
+    <string name="media_hidden">ロックを解除すると放送局が表示されます</string>
+    <string name="set_hide_names">ロック画面で放送局名を隠す</string>
+    <string name="set_hide_names_detail">ロック中は曲名のほか、車やヘッドセットの画面の名前も隠します。Android Auto には影響しません。暗号化中は常にオンです。</string>
+    <string name="lock_title">ロック中</string>
+    <string name="lock_encrypted">ライブラリは暗号化されています。</string>
+    <string name="lock_wrong">パスワードが違います</string>
+    <string name="lock_show">表示</string>
+    <string name="lock_hide">隠す</string>
+    <string name="lock_fingerprint">生体認証</string>
+    <string name="lock_checking">ロックを解除しています</string>
+</resources>

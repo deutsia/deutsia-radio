@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">ضبط‌های شما</string>
+    <string name="rec_none">ضبط‌های شما اینجا نشان داده می‌شوند.</string>
+    <string name="rec_all">نمایش همه (%1$s)</string>
+    <string name="rec_more">گزینه‌های بیشتر برای %1$s</string>
+    <string name="rec_share">هم‌رسانی</string>
+    <string name="rec_delete">حذف ضبط</string>
+    <string name="rec_delete_detail">با این کار فایل از دستگاه شما حذف می‌شود.</string>
+    <string name="rec_not_deleted">ضبط حذف نشد</string>
+    <string name="rec_no_app">هیچ برنامه‌ای در این گوشی نمی‌تواند این ضبط را پخش کند</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Розблокування за біометрією замість пароля</string>
+    <string name="fin_text">Відкривайте зашифровану бібліотеку на цьому пристрої за допомогою біометрії. Пароль і далі працюватиме.</string>
+    <string name="fin_everyone">Її можна розблокувати будь-яким відбитком або обличчям, доданим на цьому пристрої. Додавання нового вимикає цю функцію.</string>
+    <string name="fin_force_lead">Менш надійно, ніж пароль.</string>
+    <string name="fin_force">Біометрію можна використати без вашої згоди.</string>
+    <string name="fin_button">Увімкнути</string>
+    <string name="fin_confirm">Підтвердьте за допомогою біометрії</string>
+    <string name="fin_on">Біометричне розблокування ввімкнено</string>
+    <string name="fin_not_on">Не вдалося ввімкнути біометричне розблокування. Пароль і далі працює.</string>
+    <string name="fin_too_many">Забагато спроб. Розблокуйте пристрій PIN-кодом або паролем і спробуйте знову.</string>
+    <string name="fin_not_off">Не вдалося вимкнути біометричне розблокування. Спробуйте ще раз.</string>
+    <string name="fin_changed">Біометричні дані на цьому пристрої змінилися. Введіть пароль.</string>
+    <string name="fin_password_first">Застосунок оновлено. Введіть пароль один раз, щоб знову використовувати біометрію.</string>
+    <string name="fin_failed">Не вдалося розблокувати за біометрією. Введіть пароль.</string>
+    <string name="fin_locked_out">Забагато спроб. Введіть пароль.</string>
+    <string name="fin_change_ends">Зміна пароля вимикає біометричне розблокування. Потім його можна ввімкнути знову.</string>
+    <string name="fin_offer_title">Біометричне розблокування вимкнено</string>
+    <string name="fin_offer">Бібліотека має новий ключ. Увімкнути біометричне розблокування знову?</string>
+</resources>

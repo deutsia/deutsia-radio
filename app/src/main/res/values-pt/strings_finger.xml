@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Desbloquear com biometria em vez da senha</string>
+    <string name="fin_text">Desbloqueie a biblioteca criptografada com biometria neste dispositivo. Sua senha continua funcionando.</string>
+    <string name="fin_everyone">Qualquer impressão digital ou rosto cadastrado neste dispositivo pode desbloqueá-la. Cadastrar um novo desativa isto.</string>
+    <string name="fin_force_lead">Menos seguro que uma senha.</string>
+    <string name="fin_force">A biometria pode ser usada sem o seu consentimento.</string>
+    <string name="fin_button">Ativar</string>
+    <string name="fin_confirm">Confirme com biometria</string>
+    <string name="fin_on">O desbloqueio por biometria está ativado</string>
+    <string name="fin_not_on">Não foi possível ativar o desbloqueio por biometria. Sua senha ainda funciona.</string>
+    <string name="fin_too_many">Tentativas demais. Desbloqueie o dispositivo com o PIN ou a senha dele e tente de novo.</string>
+    <string name="fin_not_off">Não foi possível desativar o desbloqueio por biometria. Tente de novo.</string>
+    <string name="fin_changed">A biometria deste dispositivo mudou. Digite sua senha.</string>
+    <string name="fin_password_first">O app foi atualizado. Digite sua senha uma vez para voltar a usar a biometria.</string>
+    <string name="fin_failed">Falha no desbloqueio por biometria. Digite sua senha.</string>
+    <string name="fin_locked_out">Tentativas demais. Digite sua senha.</string>
+    <string name="fin_change_ends">Mudar a senha desativa o desbloqueio por biometria. Você pode ativá-lo de novo depois.</string>
+    <string name="fin_offer_title">O desbloqueio por biometria está desativado</string>
+    <string name="fin_offer">Sua biblioteca tem uma chave nova. Ativar o desbloqueio por biometria de novo?</string>
+</resources>

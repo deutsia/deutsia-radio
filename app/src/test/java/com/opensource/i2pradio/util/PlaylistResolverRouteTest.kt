@@ -1,0 +1,117 @@
+package com.opensource.i2pradio.util
+
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.net.TorSnapshot
+import android.util.Log
+import com.opensource.i2pradio.net.SettingsSource
+import io.mockk.every
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import okhttp3.Dns
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import java.net.InetAddress
+import java.util.concurrent.CopyOnWriteArrayList
+
+class PlaylistResolverRouteTest {
+
+    private val server = MockWebServer()
+    private val lookups = CopyOnWriteArrayList<String>()
+    private val client = OkHttpClient.Builder().dns(object : Dns {
+        override fun lookup(hostname: String): List<InetAddress> {
+            lookups += hostname
+            return Dns.SYSTEM.lookup(hostname)
+        }
+    }).build()
+
+    @Before fun setUp() = server.start()
+    @After fun tearDown() = server.shutdown()
+
+    private fun pls(target: String) = MockResponse()
+        .setHeader("Content-Type", "audio/x-scpls").setBody("[playlist]\nFile1=$target\n")
+
+    @Test
+    fun `target on another route is returned without being contacted`() {
+        val target = "http://abcdef.onion/stream"
+        server.enqueue(pls(target))
+        val result = PlaylistResolver.resolve(server.url("/a.pls").toString(), client) {
+            !StreamRouter.isHiddenServiceUrl(it)
+        }
+        assertEquals(PlaylistResolver.Result.Resolved(target), result)
+        assertEquals(1, server.requestCount)
+        assertEquals(emptyList<String>(), lookups.filter { it.endsWith(".onion") })
+    }
+
+    /** The release version keeps its warnings, and they end up in bug reports. */
+    @Test
+    fun `no address goes to the log, whatever fails`() {
+        val logged = CopyOnWriteArrayList<String>()
+        mockkStatic(Log::class)
+        try {
+            every { Log.w(any<String>(), any<String>()) } answers { logged += secondArg<String>(); 0 }
+            every { Log.w(any<String>(), any<String>(), any()) } answers { logged += secondArg<String>() + thirdArg<Throwable>(); 0 }
+            every { Log.e(any<String>(), any<String>()) } answers { logged += secondArg<String>(); 0 }
+            server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody("<html>"))
+            repeat(PlaylistResolver.MAX_DEPTH + 1) { server.enqueue(pls(server.url("/secret$it.pls").toString())) }
+            val results = listOf(server.url("/secret").toString(), server.url("/secret.pls").toString(), "http://secret.invalid/a.pls")
+                .map { url -> PlaylistResolver.resolve(url, client) { true } }
+            assertEquals(3, results.filterIsInstance<PlaylistResolver.Result.Failed>().onEach { logged += it.reason }.size)
+        } finally {
+            unmockkStatic(Log::class)
+        }
+        assertEquals(6, logged.size)
+        assertEquals(emptyList<String>(), logged.filter { "secret" in it || server.hostName in it || "127.0.0.1" in it })
+    }
+
+    @Test
+    fun `tor and i2p may take as long as for the stream`() {
+        assertEquals(6L, StreamResolver.timeoutSeconds(StreamRoute.Direct))
+        for (type in ProxyType.values()) assertEquals(60L, StreamResolver.timeoutSeconds(StreamRoute.Proxied(type, ProxySettings(), SettingsSource.DEFAULT)))
+    }
+
+    /** What RadioService does with a station, up to the route the stream itself gets. */
+    private fun routeAfterResolving(stationUrl: String, entry: String, type: ProxyType): StreamRoute {
+        server.enqueue(pls(entry))
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/mpeg"))
+        val (pinnedType, pinnedProxy) = StreamRouter.pinToNetwork(type, ProxySettings("127.0.0.1", 4444), stationUrl)
+        fun route(url: String) = StreamRouter.decide(
+            ForceFlags(), TorSnapshot(false, "", 0), false, pinnedType, pinnedProxy, url, null
+        )
+        // Stands in for the Tor or I2P proxy: every name leads to the test server.
+        val proxied = OkHttpClient.Builder().proxy(server.toProxyAddress()).build()
+        val result = PlaylistResolver.resolve(stationUrl, proxied) { route(it) == route(stationUrl) }
+        assertEquals(PlaylistResolver.Result.Resolved(entry), result)
+        return route(entry)
+    }
+
+    @Test
+    fun `playlist of a hidden service never leads to a direct connection`() {
+        for ((host, expected) in listOf("abc.onion" to ProxyType.TOR, "abc.i2p" to ProxyType.I2P)) {
+            val route = routeAfterResolving("http://$host/listen.pls", "http://tracker.example/s", ProxyType.NONE)
+            assertEquals(expected, (route as StreamRoute.Proxied).type)
+            assertEquals(expected.getDefaultPort(), route.proxy.port)
+        }
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun `target on the same route is still probed`() {
+        val target = server.url("/live").toString()
+        server.enqueue(pls(target))
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/mpeg"))
+        val result = PlaylistResolver.resolve(server.url("/b.pls").toString(), client) {
+            !StreamRouter.isHiddenServiceUrl(it)
+        }
+        assertEquals(PlaylistResolver.Result.Resolved(target), result)
+        assertEquals(2, server.requestCount)
+    }
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">ရေဒီယို ဖွင့်နေသည်</string>
+    <string name="media_hidden">ဌာနကို ကြည့်ရန် သော့ဖွင့်ပါ</string>
+    <string name="set_hide_names">လော့ခ်မျက်နှာပြင်တွင် ဌာနအမည်များ ဖျောက်ထားရန်</string>
+    <string name="set_hide_names_detail">သီချင်းအမည်များကိုလည်းကောင်း၊ လော့ခ်ချထားစဉ် ကားနှင့် နားကြပ်မျက်နှာပြင်များရှိ အမည်များကိုလည်းကောင်း ဖျောက်သည်။ Android Auto ကို မသက်ရောက်ပါ။ ကုဒ်ဝှက်ထားလျှင် အမြဲဖွင့်ထားသည်။</string>
+    <string name="lock_title">လော့ခ်ချထားသည်</string>
+    <string name="lock_encrypted">သင့်စာကြည့်တိုက်ကို ကုဒ်ဝှက်ထားသည်။</string>
+    <string name="lock_wrong">စကားဝှက် မှားနေသည်</string>
+    <string name="lock_show">ပြရန်</string>
+    <string name="lock_hide">ဖျောက်ရန်</string>
+    <string name="lock_fingerprint">ဇီဝမက်ထရစ်</string>
+    <string name="lock_checking">လော့ခ်ဖွင့်နေသည်</string>
+</resources>

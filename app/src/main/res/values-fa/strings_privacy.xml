@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">برای باز کردن برنامه رمز عبور لازم باشد</string>
+    <string name="prv_lock_always">با رمزگذاری همیشه روشن است</string>
+    <string name="prv_finger">باز کردن قفل با زیست‌سنجشی</string>
+    <string name="prv_finger_detail">استفاده به‌جای رمز عبور</string>
+    <string name="prv_encrypt">رمزگذاری کتابخانه</string>
+    <string name="prv_restarts">برنامه را دوباره راه‌اندازی می‌کند</string>
+    <string name="prv_outside_lead">رمزگذاری نمی‌شود:</string>
+    <string name="prv_outside">تنظیمات، تصویر ایستگاه‌ها، ضبط‌ها و جایگاه آخرین ایستگاه پخش‌شده در کتابخانه.</string>
+    <string name="prv_contact">سرویس‌های برخط</string>
+    <string name="prv_directory">فهرست راهنمای ایستگاه‌ها</string>
+    <string name="prv_directory_detail">‏Radio Browser. جست‌وجوهای شما را دریافت می‌کند.</string>
+    <string name="prv_hidden_directory">فهرست راهنمای Tor و I2P</string>
+    <string name="prv_logos">نشان ایستگاه‌ها</string>
+    <string name="prv_logos_detail">نشان ایستگاه‌های Tor و I2P هرگز مستقیم بارگیری نمی‌شود</string>
+    <string name="prv_pictures_off">به نشان ایستگاه‌ها نیاز دارد</string>
+    <string name="prv_stays">سابقه</string>
+    <string name="prv_history">سابقهٔ شنیدن</string>
+    <string name="prv_history_detail">75 ایستگاه آخر پخش‌شده از «مرور»، زمان‌های آخرین پخش و فهرست‌های ذخیره‌شده را نگه می‌دارد. با خاموش کردن، این‌ها حذف می‌شوند. آخرین ایستگاه همچنان به خاطر سپرده می‌شود.</string>
+    <string name="prv_history_failed">سابقه هنوز حذف نشد. برنامه وقتی کتابخانه باز شود دوباره تلاش می‌کند.</string>
+    <string name="find_played_off">سابقهٔ شنیدن خاموش است</string>
+    <string name="find_played_off_detail">آن را در «حریم خصوصی و قفل» روشن کنید.</string>
+    <string name="pwd_set_text">هنگام باز شدن برنامه لازم است. این کار کتابخانهٔ شما را رمزگذاری نمی‌کند.</string>
+    <string name="pwd_set_warning">رمز عبور فراموش‌شده را نمی‌توان بازنشانی کرد. اگر پشتیبان می‌خواهید، اول ایستگاه‌ها را صادر کنید.</string>
+    <string name="pwd_set_button">روشن کردن قفل</string>
+    <string name="prv_no_reset">بازنشانی ممکن نیست.</string>
+    <string name="enc_text">ایستگاه‌ها، اطلاعات ورود پروکسی و سابقهٔ شما را رمزگذاری می‌کند. هر بار که برنامه را باز کنید رمز عبور لازم است.</string>
+    <string name="enc_same">رمز عبور کنونی برنامه را وارد کنید.</string>
+    <string name="enc_warning">اگر رمز عبور را فراموش کنید یا کلید دستگاه از دست برود، ایستگاه‌های شما از دست می‌روند. اگر پشتیبان می‌خواهید، اول آن‌ها را صادر کنید.</string>
+    <string name="enc_button">رمزگذاری و راه‌اندازی دوباره</string>
+    <string name="enc_export">اول صادر کردن</string>
+    <string name="dec_title">خاموش کردن رمزگذاری</string>
+    <string name="dec_text">ایستگاه‌های شما بدون رمزگذاری ذخیره می‌شوند.</string>
+    <string name="dec_asks">قفل برنامه روشن می‌ماند.</string>
+    <string name="dec_opens">قفل برنامه خاموش است، پس برنامه بدون رمز عبور باز می‌شود.</string>
+    <string name="dec_button">رمزگشایی و راه‌اندازی دوباره</string>
+    <string name="chg_text">کتابخانهٔ شما دوباره رمزگذاری می‌شود، سپس برنامه بازراه‌اندازی می‌شود.</string>
+    <string name="chg_button">تغییر و راه‌اندازی دوباره</string>
+    <string name="enc_working">در حال رمزگذاری</string>
+    <string name="dec_working">در حال رمزگشایی</string>
+    <string name="chg_working">در حال تغییر رمز عبور</string>
+    <string name="enc_stay">برنامه را باز نگه دارید.</string>
+    <string name="enc_copying">در حال کپی</string>
+    <string name="enc_then">سپس بررسی و بازراه‌اندازی</string>
+    <string name="enc_keeps">کتابخانهٔ قدیمی فقط پس از تأیید کتابخانهٔ جدید حذف می‌شود.</string>
+    <string name="enc_only_locked">رمز عبور تعیین شد و قفل برنامه روشن است، اما ایستگاه‌های شما رمزگذاری نشدند. شاید حافظه پر باشد. دوباره امتحان کنید.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

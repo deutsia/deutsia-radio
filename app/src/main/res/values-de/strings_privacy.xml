@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Zum Öffnen der App ein Passwort verlangen</string>
+    <string name="prv_lock_always">Mit Verschlüsselung immer an</string>
+    <string name="prv_finger">Biometrisches Entsperren</string>
+    <string name="prv_finger_detail">Statt des Passworts verwenden</string>
+    <string name="prv_encrypt">Bibliothek verschlüsseln</string>
+    <string name="prv_restarts">Startet die App neu</string>
+    <string name="prv_outside_lead">Nicht verschlüsselt:</string>
+    <string name="prv_outside">Einstellungen, Senderbilder, Aufnahmen und die Position des zuletzt gehörten Senders in der Bibliothek.</string>
+    <string name="prv_contact">Onlinedienste</string>
+    <string name="prv_directory">Senderverzeichnis</string>
+    <string name="prv_directory_detail">Radio Browser. Erhält deine Suchen.</string>
+    <string name="prv_hidden_directory">Tor- und I2P-Verzeichnis</string>
+    <string name="prv_logos">Senderlogos</string>
+    <string name="prv_logos_detail">Logos von Tor- und I2P-Sendern werden nie direkt geladen</string>
+    <string name="prv_pictures_off">Benötigt Senderlogos</string>
+    <string name="prv_stays">Verlauf</string>
+    <string name="prv_history">Hörverlauf</string>
+    <string name="prv_history_detail">Speichert die letzten 75 aus Entdecken abgespielten Sender, die Zeiten der letzten Wiedergabe und zwischengespeicherte Listen. Beim Ausschalten werden sie gelöscht. Der letzte Sender bleibt trotzdem gespeichert.</string>
+    <string name="prv_history_failed">Der Verlauf konnte noch nicht gelöscht werden. Die App versucht es wieder, wenn deine Bibliothek geöffnet wird.</string>
+    <string name="find_played_off">Hörverlauf ist aus</string>
+    <string name="find_played_off_detail">Schalte ihn unter Privatsphäre und Sperre ein.</string>
+    <string name="pwd_set_text">Wird beim Öffnen der App verlangt. Deine Bibliothek wird dadurch nicht verschlüsselt.</string>
+    <string name="pwd_set_warning">Ein vergessenes Passwort lässt sich nicht zurücksetzen. Exportiere deine Sender vorher, wenn du eine Sicherung willst.</string>
+    <string name="pwd_set_button">Sperre einschalten</string>
+    <string name="prv_no_reset">Es lässt sich nicht zurücksetzen.</string>
+    <string name="enc_text">Verschlüsselt deine Sender, Proxy-Anmeldungen und deinen Verlauf. Dein Passwort wird bei jedem Öffnen der App verlangt.</string>
+    <string name="enc_same">Gib dein aktuelles App-Passwort ein.</string>
+    <string name="enc_warning">Wenn du das Passwort vergisst oder der Geräteschlüssel verloren geht, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Sicherung willst.</string>
+    <string name="enc_button">Verschlüsseln und neu starten</string>
+    <string name="enc_export">Erst exportieren</string>
+    <string name="dec_title">Verschlüsselung ausschalten</string>
+    <string name="dec_text">Deine Sender werden unverschlüsselt gespeichert.</string>
+    <string name="dec_asks">Die App-Sperre bleibt an.</string>
+    <string name="dec_opens">Die App-Sperre ist aus, deshalb öffnet sich die App ohne Passwort.</string>
+    <string name="dec_button">Entschlüsseln und neu starten</string>
+    <string name="chg_text">Deine Bibliothek wird neu verschlüsselt, dann startet die App neu.</string>
+    <string name="chg_button">Ändern und neu starten</string>
+    <string name="enc_working">Wird verschlüsselt</string>
+    <string name="dec_working">Wird entschlüsselt</string>
+    <string name="chg_working">Passwort wird geändert</string>
+    <string name="enc_stay">Lass die App geöffnet.</string>
+    <string name="enc_copying">Wird kopiert</string>
+    <string name="enc_then">dann Prüfung und Neustart</string>
+    <string name="enc_keeps">Die alte Bibliothek wird erst gelöscht, wenn die neue geprüft wurde.</string>
+    <string name="enc_only_locked">Das Passwort ist gesetzt und die App-Sperre ist an, aber deine Sender konnten nicht verschlüsselt werden. Vielleicht ist der Speicher voll. Versuche es noch einmal.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

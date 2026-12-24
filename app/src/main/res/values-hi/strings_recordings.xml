@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">आपकी रिकॉर्डिंग</string>
+    <string name="rec_none">आपकी रिकॉर्डिंग यहाँ दिखती हैं।</string>
+    <string name="rec_all">सभी दिखाएँ (%1$s)</string>
+    <string name="rec_more">%1$s के लिए और विकल्प</string>
+    <string name="rec_share">शेयर करें</string>
+    <string name="rec_delete">रिकॉर्डिंग मिटाएँ</string>
+    <string name="rec_delete_detail">इससे फ़ाइल आपके डिवाइस से मिट जाती है।</string>
+    <string name="rec_not_deleted">रिकॉर्डिंग मिटाई नहीं जा सकी</string>
+    <string name="rec_no_app">इस फ़ोन का कोई ऐप यह रिकॉर्डिंग नहीं चला सकता</string>
+</resources>

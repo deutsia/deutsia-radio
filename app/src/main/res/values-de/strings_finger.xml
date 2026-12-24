@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Mit Biometrie statt mit dem Passwort entsperren</string>
+    <string name="fin_text">Entsperre die verschlüsselte Bibliothek auf diesem Gerät mit Biometrie. Dein Passwort funktioniert weiterhin.</string>
+    <string name="fin_everyone">Jeder Fingerabdruck und jedes Gesicht, das auf diesem Gerät registriert ist, kann sie entsperren. Wird etwas Neues registriert, schaltet sich diese Option aus.</string>
+    <string name="fin_force_lead">Weniger sicher als ein Passwort.</string>
+    <string name="fin_force">Biometrie kann ohne deine Zustimmung verwendet werden.</string>
+    <string name="fin_button">Einschalten</string>
+    <string name="fin_confirm">Mit Biometrie bestätigen</string>
+    <string name="fin_on">Biometrisches Entsperren ist an</string>
+    <string name="fin_not_on">Biometrisches Entsperren konnte nicht eingeschaltet werden. Dein Passwort funktioniert weiterhin.</string>
+    <string name="fin_too_many">Zu viele Versuche. Entsperre dein Gerät mit PIN oder Passwort und versuche es dann noch einmal.</string>
+    <string name="fin_not_off">Biometrisches Entsperren konnte nicht ausgeschaltet werden. Versuche es noch einmal.</string>
+    <string name="fin_changed">Die Biometrie auf diesem Gerät hat sich geändert. Gib dein Passwort ein.</string>
+    <string name="fin_password_first">Die App wurde aktualisiert. Gib einmal dein Passwort ein, um Biometrie wieder zu nutzen.</string>
+    <string name="fin_failed">Biometrisches Entsperren fehlgeschlagen. Gib dein Passwort ein.</string>
+    <string name="fin_locked_out">Zu viele Versuche. Gib dein Passwort ein.</string>
+    <string name="fin_change_ends">Eine Passwortänderung schaltet biometrisches Entsperren aus. Du kannst es danach wieder einschalten.</string>
+    <string name="fin_offer_title">Biometrisches Entsperren ist aus</string>
+    <string name="fin_offer">Deine Bibliothek hat einen neuen Schlüssel. Biometrisches Entsperren wieder einschalten?</string>
+</resources>

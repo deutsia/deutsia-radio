@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">deutsia radio में आपका स्वागत है</string>
+    <string name="intro_welcome_text">दुनिया भर का इंटरनेट रेडियो, साथ में Tor और I2P का वैकल्पिक सपोर्ट। कोई विज्ञापन नहीं, कोई ट्रैकर नहीं, कोई खाता नहीं।</string>
+    <string name="intro_start">यह कैसे काम करता है</string>
+    <string name="intro_browse">नाम, शैली या देश से खोजें। स्टेशन सहेजने के लिए + पर टैप करें।</string>
+    <string name="intro_library">आपके सहेजे गए स्टेशन। चलाने के लिए किसी पर टैप करें।</string>
+    <string name="intro_player">प्लेयर</string>
+    <string name="intro_player_detail">रिकॉर्ड करने, स्लीप टाइमर सेट करने या ध्वनि बदलने के लिए नीचे की पट्टी पर टैप करें।</string>
+    <string name="intro_extras">वैकल्पिक सेटअप</string>
+    <string name="intro_extras_text">आप इसे छोड़ सकते हैं। यह सब सेटिंग्स में है।</string>
+    <string name="intro_hidden">सिर्फ़ .onion और .i2p स्टेशनों के लिए, या सब कुछ Tor के ज़रिए भेजने के लिए</string>
+    <string name="intro_look">डार्क मोड, Material You और भाषा</string>
+    <string name="intro_skip">छोड़ें</string>
+    <string name="intro_done">शुरू करें</string>
+    <string name="intro_again">परिचय दिखाएँ</string>
+    <string name="set_connection_detail">%1$s। Tor, I2P और प्रॉक्सी</string>
+</resources>

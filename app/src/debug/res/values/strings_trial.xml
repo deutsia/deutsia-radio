@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only in debug builds. -->
+<resources>
+    <string name="trial_name" translatable="false">Dial trial</string>
+    <string name="trial_menu_list" translatable="false">%1$s stations</string>
+    <string name="trial_menu_state" translatable="false">Show: %1$s</string>
+    <string name="trial_menu_colours" translatable="false">Light or dark</string>
+    <string name="trial_menu_counts" translatable="false">Counted: %1$s stops, %2$s plays, %3$s questions, %4$s turns kept the station</string>
+    <string name="trial_tor_required" translatable="false">Tor required, stream blocked</string>
+</resources>

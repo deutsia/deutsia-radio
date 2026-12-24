@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">What moved</string>
+    <!-- Shown once after an update from 1.8.1 or older. 1: "Sleep", 2: "Sound", 3: "Show and sort", 4: "Your order", as they are called in the app -->
+    <string name="moved_text">Player: tap the bar at the bottom. Swipe it down to stop.\n\nSleep timer, volume and equalizer: in the player, under “%1$s” and “%2$s”.\n\nTor and proxy: Settings, Connection. Tor stations now play only through Tor.\n\nThe custom queue is now “%4$s”, under “%3$s” in the library.\n\nThe “Disable” switches are now “on means allowed”. Your choices were kept.</string>
+</resources>

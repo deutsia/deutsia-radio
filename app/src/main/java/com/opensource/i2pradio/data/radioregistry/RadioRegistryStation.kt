@@ -38,38 +38,32 @@ data class RadioRegistryStation(
          * Parse a RadioRegistryStation from a JSONObject
          */
         fun fromJson(json: JSONObject): RadioRegistryStation {
+            // A null of the server would be read as the word "null".
+            fun text(name: String) = if (json.isNull(name)) null else json.optString(name).takeIf { it.isNotEmpty() }
             return RadioRegistryStation(
                 id = json.optString("id", ""),
                 name = json.optString("name", "").trim(),
                 streamUrl = json.optString("streamUrl", ""),
-                homepage = json.optString("homepage", "").takeIf { it.isNotEmpty() },
-                faviconUrl = json.optString("faviconUrl", "").takeIf { it.isNotEmpty() },
-                genre = json.optString("genre", "").takeIf { it.isNotEmpty() },
-                codec = json.optString("codec", "").takeIf { it.isNotEmpty() },
+                homepage = text("homepage"),
+                faviconUrl = text("faviconUrl"),
+                genre = text("genre"),
+                codec = text("codec"),
                 bitrate = json.optInt("bitrate", 0).takeIf { it > 0 },
-                language = json.optString("language", "").takeIf { it.isNotEmpty() },
+                language = text("language"),
                 network = json.optString("network", ""),
-                country = json.optString("country", "").takeIf { it.isNotEmpty() },
-                countryCode = json.optString("countryCode", "").takeIf { it.isNotEmpty() },
+                country = text("country"),
+                countryCode = text("countryCode"),
                 isOnline = json.optBoolean("lastCheckOk", false),
-                lastCheckTime = json.optString("lastCheckTime", "").takeIf { it.isNotEmpty() },
+                lastCheckTime = text("lastCheckTime"),
                 status = json.optString("status", "approved"),
                 checkCount = json.optInt("checkCount", 0),
                 checkOkCount = json.optInt("checkOkCount", 0),
-                submittedAt = json.optString("submittedAt", "").takeIf { it.isNotEmpty() },
-                createdAt = json.optString("createdAt", "").takeIf { it.isNotEmpty() },
-                updatedAt = json.optString("updatedAt", "").takeIf { it.isNotEmpty() }
+                submittedAt = text("submittedAt"),
+                createdAt = text("createdAt"),
+                updatedAt = text("updatedAt")
             )
         }
     }
-
-    /**
-     * Calculate uptime percentage based on check history
-     */
-    val uptimePercent: Float
-        get() = if (checkCount > 0) {
-            (checkOkCount.toFloat() / checkCount.toFloat()) * 100f
-        } else 0f
 
     /**
      * Check if this station uses Tor
@@ -95,31 +89,6 @@ data class RadioRegistryStation(
     }
 
     /**
-     * Get a display string for quality info (bitrate + codec)
-     */
-    fun getQualityInfo(): String {
-        val parts = mutableListOf<String>()
-        bitrate?.let { if (it > 0) parts.add("${it}kbps") }
-        codec?.let { if (it.isNotEmpty()) parts.add(it.uppercase()) }
-        return parts.joinToString(" • ")
-    }
-
-    /**
-     * Get the genre string with network indicator suffix
-     */
-    fun getGenreWithNetwork(): String {
-        val genreText = getPrimaryGenre()
-        val networkIndicator = if (isTorStation) "Tor" else if (isI2pStation) "I2P" else null
-        return if (networkIndicator != null && genreText.isNotEmpty() && genreText != "Other") {
-            "$genreText · $networkIndicator"
-        } else if (networkIndicator != null) {
-            networkIndicator
-        } else {
-            genreText
-        }
-    }
-
-    /**
      * Get the primary genre (without network indicator).
      * Strips network tags (I2P, Tor) from the genre string since the API
      * may include them as a prefix (e.g., "I2P,Electronic").
@@ -131,17 +100,6 @@ data class RadioRegistryStation(
             .map { it.trim() }
             .filter { it.isNotEmpty() && it.lowercase() !in networkTags }
         return parts.firstOrNull() ?: "Other"
-    }
-
-    /**
-     * Get network indicator (Tor or I2P)
-     */
-    fun getNetworkIndicator(): String? {
-        return when {
-            isTorStation -> "Tor"
-            isI2pStation -> "I2P"
-            else -> null
-        }
     }
 
     /**
@@ -181,7 +139,9 @@ data class RadioRegistryStation(
 data class StationListResponse(
     val stations: List<RadioRegistryStation>,
     val total: Int,
-    val online: Int
+    val online: Int,
+    /** As it came, to be kept. */
+    val body: String = ""
 ) {
     companion object {
         fun fromJson(json: JSONObject): StationListResponse {
@@ -202,7 +162,8 @@ data class StationListResponse(
             return StationListResponse(
                 stations = stations,
                 total = json.optInt("total", stations.size),
-                online = json.optInt("online", stations.count { it.isOnline })
+                online = json.optInt("online", stations.count { it.isOnline }),
+                body = json.toString()
             )
         }
     }

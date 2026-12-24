@@ -1,0 +1,582 @@
+package com.opensource.i2pradio.auto
+
+import android.app.Notification
+import android.app.NotificationManager
+import android.content.ComponentName
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Color
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.os.Parcel
+import android.os.Process
+import android.os.ResultReceiver
+import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.PlaybackStateCompat
+import android.view.KeyEvent
+import androidx.media3.common.MediaItem
+import androidx.media3.session.DefaultMediaNotificationProvider
+import androidx.media3.session.MediaBrowser
+import androidx.media3.session.SessionToken
+import androidx.test.platform.app.InstrumentationRegistry
+import com.google.common.util.concurrent.ListenableFuture
+import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioRepository
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.ui.FakeSocks
+import com.opensource.i2pradio.ui.LocalServer
+import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.TimeQuestions
+import com.opensource.i2pradio.ui.TimeQuestions.wasAskedForAPart
+import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.writeSettings
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.ByteArrayOutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+
+/**
+ * A real media browser at the real service, as Android Auto uses it. Every station has the address
+ * of a server on this device, so one that is played or shown past its proxy is seen there.
+ */
+class CarTest {
+    private val test = InstrumentationRegistry.getInstrumentation()
+    private val context = test.targetContext
+    private val library = RadioRepository(context)
+    private val logo = ByteArrayOutputStream().also {
+        Bitmap.createBitmap(256, 256, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }.compress(Bitmap.CompressFormat.PNG, 100, it)
+    }.toByteArray()
+    @Volatile private var logoTakes = 0L
+    private val server = LocalServer.radio(page = { if ("logo" in it) logo.also { Thread.sleep(logoTakes) } else null })
+    private val rulesBefore = PreferencesHelper.getForceFlags(context)
+    private var tor: FakeSocks? = null
+    private var browser: MediaBrowser? = null
+    private val ids = mutableMapOf<String, Long>()
+
+    private fun free(port: Int) = runCatching { Socket().use { it.connect(InetSocketAddress("127.0.0.1", port), 300) } }.isFailure
+
+    @Before
+    fun setUp() {
+        assumeTrue("Something listens at port 9050 or 4444", free(9050) && free(4444))
+        test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
+        rule(AppRule.NONE)
+        PreferencesHelper.setCustomProxy(context, ProxySettings(port = 8080))
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        forget()
+        fun station(name: String, type: ProxyType, port: Int = 0, liked: Boolean = false) = RadioStation(
+            name = name, streamUrl = "${server.url}/$name.wav", genre = GENRE, proxyType = type.name, useProxy = type != ProxyType.NONE,
+            proxyHost = if (port == 0) "" else "127.0.0.1", proxyPort = port, isLiked = liked, coverArtUri = "${server.url}/logo-$name.png"
+        )
+        for (station in listOf(
+            station(DIRECT, ProxyType.NONE, liked = true), station(SECOND, ProxyType.NONE),
+            station(TOR, ProxyType.TOR, 9050, liked = true), station(I2P, ProxyType.I2P, 4444), station(OWN, ProxyType.CUSTOM, 9),
+            // Its type does not say what it is.
+            station(ONION, ProxyType.NONE).copy(streamUrl = "http://abcdefghij.onion/live.wav")
+        )) ids[station.name] = runBlocking { library.insertStation(station) }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
+    }
+
+    @After
+    fun tearDown() {
+        main { browser?.release() }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, false)
+        PreferencesHelper.setForceFlags(context, rulesBefore)
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        forget()
+        writeSettings(context)
+        tor?.close()
+        server.close()
+    }
+
+    private fun rule(rule: AppRule) = PreferencesHelper.setForceFlags(context, rule.flags)
+    private fun forget() = runBlocking { library.getAllStationsSync().filter { it.genre == GENRE }.forEach { library.deleteStation(it) } }
+
+    private fun <T> main(what: () -> T): T {
+        var value: Result<T>? = null
+        test.runOnMainSync { value = runCatching(what) }
+        return value!!.getOrThrow()
+    }
+
+    private fun <T> ListenableFuture<T>.await(): T = get(20, TimeUnit.SECONDS)
+    private val component = ComponentName(context, DeutsiaMediaLibraryService::class.java)
+
+    private fun connect() = main { MediaBrowser.Builder(context, SessionToken(context, component)).buildAsync() }.await().also { browser = it }
+
+    private fun wait(what: String, seconds: Int = 20, done: () -> Boolean) {
+        val end = System.currentTimeMillis() + seconds * 1000
+        while (!done()) {
+            if (System.currentTimeMillis() > end) throw AssertionError("$what never came: ${main { browser?.run { "$playbackState $playerError ${mediaMetadata.title}" } }}")
+            Thread.sleep(50)
+        }
+    }
+
+    private fun children(node: String): List<MediaItem> = main { browser!!.getChildren(node, 0, 1000, null) }.await().value.orEmpty()
+    private fun names(node: String) = children(node).map { it.mediaMetadata.title.toString() }.filter { it in ids }
+
+    private fun play(name: String) = main {
+        browser!!.run {
+            setMediaItem(MediaItem.Builder().setMediaId("station:${ids[name]}").build())
+            prepare()
+            play()
+        }
+    }
+
+    private fun plays() = main { browser!!.isPlaying }
+    private fun streams() = server.paths.filter { it.endsWith(".wav") }
+
+    @Test
+    fun withoutTheSecondConsentOnlyDirectStationsAreThere() {
+        connect()
+        assertEquals(listOf(R.string.auto_node_favorites, R.string.auto_node_all_stations).map(context::getString), children("root").map { it.mediaMetadata.title.toString() })
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+        assertEquals(listOf(DIRECT), names("favorites"))
+        // Not even by asking for it, as from an old list.
+        for (name in listOf(TOR, I2P, OWN, ONION)) {
+            assertNull(name, main { browser!!.getItem("station:${ids[name]}") }.await().value)
+            play(name)
+            Thread.sleep(1_000)
+            assertFalse(name, plays())
+        }
+        assertEquals(emptyList<String>(), streams())
+    }
+
+    @Test
+    fun withTheSecondConsentAllAreThere() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        assertEquals(listOf(DIRECT, SECOND, TOR, I2P, OWN, ONION), names("all_stations"))
+        assertEquals(listOf(DIRECT, TOR), names("favorites"))
+    }
+
+    /** Android drops the service of a component that is switched off without telling it, so its session is still there. */
+    @Test
+    fun switchedOffAndOnAgainItAnswersAgain() {
+        connect()
+        val first = browser!!
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, false)
+        wait("The end of the service") { main { !first.isConnected } }
+        AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
+        connect()
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
+    @Test
+    fun aDirectStationPlaysAndSkipsToTheNext() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        wait("The route") { main { browser!!.mediaMetadata.artist } == context.getString(R.string.way_direct) }
+        assertEquals(DIRECT, main { browser!!.mediaMetadata.title.toString() })
+        main { browser!!.seekToNextMediaItem() }
+        wait("The next one") { plays() && main { browser!!.mediaMetadata.title.toString() } == SECOND }
+        // Skipping never leads to a station with a proxy.
+        val queue = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
+        assertFalse(listOf(TOR, I2P, OWN, ONION).any { "station:${ids[it]}" in queue })
+    }
+
+    /** The player library would ask Google's time server, directly, whatever the route of the station is. */
+    @Test
+    fun aLiveDashStationAsksNoTimeServer() {
+        for (timing in listOf("", TimeQuestions.NTP)) {
+            TimeQuestions.begin()
+            TimeQuestions.station(timing).use { station ->
+                edit(DIRECT) { it.copy(streamUrl = "${station.url}/live.mpd") }
+                if (browser == null) connect()
+                play(DIRECT)
+                wait("A part") { station.wasAskedForAPart }
+                main { browser!!.stop() }
+            }
+            assertEquals("Asked a time server: $timing", 0, TimeQuestions.count)
+        }
+    }
+
+    @Test
+    fun withoutTorAndI2PNothingGoesDirect() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        for (name in listOf(TOR, I2P, OWN, ONION)) {
+            // After one that is direct, whose route must not stay.
+            play(DIRECT)
+            wait("The sound") { plays() }
+            val before = streams().size
+            play(name)
+            wait("The refusal of $name") { main { browser!!.playerError } != null }
+            assertFalse(plays())
+            assertEquals(name, before, streams().size)
+        }
+        assertFalse(streams().any { TOR in it || I2P in it || OWN in it })
+    }
+
+    @Test
+    fun theCarIsToldThatTorIsMissing() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(TOR)
+        wait("The refusal") { main { browser!!.playerError } != null }
+        assertEquals(context.getString(R.string.mini_needs_tor, TOR), main { browser!!.playerError!!.message })
+    }
+
+    @Test
+    fun aTorStationPlaysThroughTorAndEndsWithItsConsent() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val socks = FakeSocks(9050, server.url.substringAfterLast(':').toInt()).also { tor = it }
+        connect()
+        play(TOR)
+        wait("The sound") { plays() }
+        wait("The route") { main { browser!!.mediaMetadata.artist } == context.getString(R.string.sheet_through_tor) }
+        assertEquals(socks.asked.size, server.visits.get())
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        wait("The end") { !plays() && main { browser!!.mediaItemCount } == 0 }
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
+    /** Neither the way nor the song is true of a station that is silent. */
+    @Test
+    fun throughTorIsOnlySaidWhileItPlays() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val through = context.getString(R.string.sheet_through_tor)
+        fun says() = main { browser!!.mediaMetadata.artist?.toString().orEmpty() }
+        tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
+        connect()
+        play(TOR)
+        wait("The route") { says() == through }
+        main { browser!!.pause() }
+        wait("The end of the words") { !plays() && says() == GENRE }
+        main { browser!!.play() }
+        wait("The route again") { plays() && says() == through }
+        // What is loaded would still play for a while.
+        main { browser!!.pause() }
+        tor!!.close()
+        main { browser!!.play() }
+        wait("The refusal") { main { browser!!.playerError } != null }
+        wait("The end of the words") { says() == GENRE }
+        assertEquals(context.getString(R.string.mini_needs_tor, TOR), main { browser!!.playerError!!.message })
+    }
+
+    @Test
+    fun aStationThatIsGoneIsNotTheFaultOfTor() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        LocalServer.status(404).use { gone ->
+            val socks = FakeSocks(9050, gone.url.substringAfterLast(':').toInt()).also { tor = it }
+            connect()
+            play(TOR)
+            wait("The error") { main { browser!!.playerError } != null }
+            assertTrue("Tor carried it", socks.asked.isNotEmpty())
+            assertFalse(main { browser!!.playerError!!.message } == context.getString(R.string.mini_needs_tor, TOR))
+        }
+    }
+
+    private fun edit(name: String, how: (RadioStation) -> RadioStation) = runBlocking {
+        library.updateStation(how(library.getStationById(ids[name]!!)!!))
+    }
+    private fun throughTor(station: RadioStation) =
+        station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 9050)
+    private fun queue() = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
+
+    @Test
+    fun aWaitingStationThatWasMovedToTorIsNotPlayedDirectly() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        // At once, before the queue can follow.
+        edit(SECOND, ::throughTor)
+        main { browser!!.seekToNextMediaItem() }
+        wait("The new queue") { "station:${ids[SECOND]}" !in queue() || main { browser!!.playerError } != null }
+        Thread.sleep(2_000)
+        assertFalse(streams().any { SECOND in it })
+    }
+
+    @Test
+    fun aPlayingStationThatWasMovedToTorGoesOnThroughTorOrEnds() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        val socks = FakeSocks(9050, server.url.substringAfterLast(':').toInt()).also { tor = it }
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val direct = streams().size
+        edit(DIRECT, ::throughTor)
+        wait("The new route") { plays() && main { browser!!.mediaMetadata.artist } == context.getString(R.string.sheet_through_tor) }
+        assertEquals("Nothing came past Tor", socks.asked.size, streams().size - direct)
+        assertEquals(listOf("station:${ids[DIRECT]}"), queue())
+        // Without the consent for such stations the same change ends it.
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        play(SECOND)
+        wait("The sound") { plays() }
+        val before = streams().size
+        edit(SECOND, ::throughTor)
+        wait("The end") { !plays() && "station:${ids[SECOND]}" !in queue() }
+        assertEquals(before, streams().size)
+    }
+
+    @Test
+    fun aPlayingStationWithANewAddressGoesOnThere() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        edit(DIRECT) { it.copy(streamUrl = "${server.url}/moved.wav") }
+        wait("The new address") { plays() && streams().last() == "/moved.wav" }
+        assertTrue("station:${ids[SECOND]}" in queue())
+        runBlocking { library.deleteStation(library.getStationById(ids[DIRECT]!!)!!) }
+        wait("The end") { !plays() && "station:${ids[DIRECT]}" !in queue() }
+    }
+
+    /** The lock screen shows this notification, and the session too if it is one for media. */
+    @Test
+    fun hiddenNamesAreNotInTheNotificationEither() {
+        val before = PreferencesHelper.hidesNamesOnLockScreen(context)
+        fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
+            .firstOrNull { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        fun title() = posted()?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
+        fun isPlain() = posted()?.run {
+            title() == context.getString(R.string.media_hidden_playing) && getLargeIcon() == null &&
+                // media3 always adds the session, but Android only looks at it behind this style.
+                extras.getString(Notification.EXTRA_TEMPLATE) == null && extras.keySet().none { DIRECT in extras.get(it).toString() }
+        } == true
+        try {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            // Longer than everything else, so that nothing new comes after the picture.
+            logoTakes = 2_000
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            wait("The logo") { server.paths.any { "logo-$DIRECT" in it } }
+            Thread.sleep(4_000)
+            assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
+            // Without anything new from the player.
+            PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            wait("The name and the picture") { title() == DIRECT && posted()?.getLargeIcon() != null }
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            wait("The neutral words") { isPlain() }
+            Thread.sleep(2_000)
+            assertTrue(posted()!!.run { "$this ${extras.keySet().map { it to extras.get(it) }} ${getLargeIcon()}" }, isPlain())
+        } finally {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, before)
+        }
+    }
+
+    /**
+     * Android's own media panel dismisses a notification that was one for media and is not any more,
+     * as soon as it has seen the first. The station would play on without any.
+     */
+    @Test
+    fun hidingTheNamesOfAStationThatPlaysLeavesItsNotification() {
+        val before = PreferencesHelper.hidesNamesOnLockScreen(context)
+        fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.filter { it.packageName == context.packageName }
+            .map { it.notification }.filter { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+        fun titles() = posted().map { it.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() }
+        val hidden = context.getString(R.string.media_hidden_playing)
+        try {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            for (round in 1..2) {
+                wait("The name") { titles() == listOf(DIRECT) }
+                // The panel takes up to a second to read it.
+                Thread.sleep(3_000)
+                assertEquals("With names, round $round", listOf(DIRECT), titles())
+                PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+                wait("The neutral words") { titles() == listOf(hidden) }
+                Thread.sleep(3_000)
+                assertEquals("Without names, round $round", listOf(hidden), titles())
+                PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            }
+            // The one that does not stand any more must not come back with the names when it stops.
+            wait("The name") { titles() == listOf(DIRECT) }
+            main { browser!!.pause() }
+            wait("The silence") { !plays() }
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            wait("No name") { titles().none { it == DIRECT } }
+            Thread.sleep(1_000)
+            assertTrue(titles().toString(), titles().none { it == DIRECT })
+        } finally {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, before)
+        }
+    }
+
+    @Test
+    fun aRuleForTheWholeAppEndsEverything() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        rule(AppRule.TOR)
+        wait("The end") { !main { browser!!.isConnected && browser!!.isPlaying } }
+        val visits = streams().size
+        if (main { browser!!.isConnected }) {
+            assertEquals(emptyList<String>(), names("all_stations"))
+            play(DIRECT)
+        }
+        Thread.sleep(2_000)
+        assertEquals(visits, streams().size)
+    }
+
+    @Test
+    fun picturesComeFromTheAppAndNeverPastTor() {
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, true)
+        connect()
+        val art = children("all_stations").filter { it.mediaMetadata.title.toString() in ids }.associate { it.mediaMetadata.title.toString() to it.mediaMetadata.artworkUri!! }
+        assertEquals(setOf("content"), art.values.map { it.scheme }.toSet())
+        // The list alone loads nothing.
+        assertEquals(0, server.visits.get())
+        for (name in listOf(TOR, I2P, ONION)) {
+            val plate = picture(art[name]!!)!!
+            assertEquals(plate.width, plate.height)
+            assertFalse("The logo cannot be there", plate.getPixel(plate.width / 2, plate.height / 2) == Color.RED)
+        }
+        assertEquals("Without Tor and I2P nothing is loaded", 0, server.visits.get())
+        assertEquals(Color.RED, picture(art[DIRECT]!!)!!.run { getPixel(width / 2, height / 2) })
+        PreferencesHelper.setAndroidAutoProxyStationsAllowed(context, false)
+        assertNull("The consent was taken back", picture(art[TOR]!!))
+        assertNotNull(picture(art[SECOND]!!))
+        rule(AppRule.TOR)
+        assertNull(picture(art[SECOND]!!))
+    }
+
+    private fun picture(uri: Uri): Bitmap? = try {
+        context.contentResolver.openInputStream(uri)?.use(BitmapFactory::decodeStream)
+    } catch (e: java.io.FileNotFoundException) {
+        null
+    }
+
+    /** Android Auto itself still speaks the older language of the two. */
+    @Test
+    fun theOlderBrowserFindsAndPlaysAStation() {
+        var connected = false
+        val old = main {
+            MediaBrowserCompat(context, component, object : MediaBrowserCompat.ConnectionCallback() {
+                override fun onConnected() { connected = true }
+            }, null).apply { connect() }
+        }
+        wait("The older browser") { connected }
+        try {
+            var found: List<MediaBrowserCompat.MediaItem>? = null
+            main {
+                old.subscribe("all_stations", object : MediaBrowserCompat.SubscriptionCallback() {
+                    override fun onChildrenLoaded(parentId: String, children: List<MediaBrowserCompat.MediaItem>) { found = children }
+                })
+            }
+            wait("The stations") { found != null }
+            val item = found!!.first { it.description.title == DIRECT }
+            assertEquals("content", item.description.iconUri!!.scheme)
+            assertFalse(found!!.any { it.description.title == TOR })
+            val controls = main { MediaControllerCompat(context, old.sessionToken) }
+            main { controls.transportControls.playFromMediaId(item.mediaId, null) }
+            wait("The sound") { main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING }
+            assertEquals(DIRECT, main { controls.metadata.description.title.toString() })
+            main { controls.transportControls.stop() }
+        } finally {
+            main { old.disconnect() }
+        }
+    }
+
+    /** What another app on the phone gets when it asks like a car. The test package is one, with its own number. */
+    private fun stranger(what: String, picture: Uri? = null): Bundle {
+        val answers = LinkedBlockingQueue<Bundle>()
+        val receiver = object : ResultReceiver(Handler(Looper.getMainLooper())) {
+            override fun onReceiveResult(code: Int, data: Bundle) { answers += data }
+        }
+        // So that it is sent as the class that both apps have.
+        val parcel = Parcel.obtain().also { receiver.writeToParcel(it, 0); it.setDataPosition(0) }
+        val plain = ResultReceiver.CREATOR.createFromParcel(parcel).also { parcel.recycle() }
+        val intent = Intent().setComponent(ComponentName(test.context.packageName, "com.opensource.i2pradio.auto.Stranger"))
+            .putExtra("what", what).putExtra("service", component).putExtra("answer", plain).putExtra("picture", picture)
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        return answers.poll(20, TimeUnit.SECONDS) ?: throw AssertionError("The other app never answered")
+    }
+
+    @Test
+    fun anotherAppGetsNothing() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val art = children("all_stations").first { it.mediaMetadata.title.toString() == DIRECT }.mediaMetadata.artworkUri
+        val got = stranger("browse", picture = art)
+        assertNotEquals(Process.myUid(), got.getInt("uid"))
+        assertEquals("refused", got.getString("result"))
+        assertEquals("SecurityException", got.getString("picture"))
+        // It cannot start or stop anything with the button of a headset either.
+        assertEquals("sent", stranger("button").getString("result"))
+        Thread.sleep(2_000)
+        assertTrue(plays())
+        assertFalse(got.getInt("uid") in CarPictures.guests)
+    }
+
+    @Test
+    fun theSystemAndTheButtonsStillWork() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        // The shell has the number of a part of Android, like Bluetooth. The key goes to the session that plays.
+        // On Android 11 its command has no name, which ends the media library. No button is without one.
+        fun key(name: String) = test.uiAutomation.executeShellCommand("cmd media_session dispatch $name").close()
+        if (Build.VERSION.SDK_INT != 30) {
+            key("pause")
+            wait("The pause") { !plays() }
+            key("play")
+            wait("The sound again") { plays() }
+        }
+        // The way of a headset with a wire.
+        fun button(code: Int) = test.uiAutomation.executeShellCommand("input keyevent $code").close()
+        button(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        wait("The pause by a button") { !plays() }
+        button(KeyEvent.KEYCODE_MEDIA_PLAY)
+        wait("The sound by a button") { plays() }
+        // The buttons of the notification.
+        val notification = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
+            .first { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.actions?.isNotEmpty() == true }
+        val pause = notification.actions.first { it.title.toString().equals("pause", ignoreCase = true) }
+        pause.actionIntent.send()
+        wait("The pause from the notification") { !plays() }
+    }
+
+    @Test
+    fun onlyPartsOfTheSystemAndTheRealAndroidAutoAreTrusted() {
+        fun of(name: String, uid: Int = context.packageManager.getApplicationInfo(name, 0).uid) = CarGuests.of(context, name, uid)
+        assertEquals(CarGuest.EVERYTHING, of(context.packageName))
+        assertEquals(CarGuest.EVERYTHING, of("com.android.systemui"))
+        assertEquals("Bluetooth", CarGuest.EVERYTHING, of("com.android.bluetooth", Process.BLUETOOTH_UID))
+        val stranger = test.context.applicationInfo.uid
+        assertEquals(CarGuest.NOBODY, of(test.context.packageName))
+        // It says that it is somebody else.
+        for (name in listOf(CarGuests.ANDROID_AUTO, "com.android.systemui", context.packageName, "android", "android.media.session.MediaController", ""))
+            assertEquals(name, CarGuest.NOBODY, of(name, stranger))
+        // Without a name only the oldest versions of Android ask, and never for the list.
+        assertEquals(if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY, of("android.media.session.MediaController", -1))
+        // The one in an emulator has the name, but not the key of the real one.
+        val auto = runCatching { context.packageManager.getApplicationInfo(CarGuests.ANDROID_AUTO, 0).uid }.getOrNull()
+        if (auto != null && context.packageManager.checkPermission(android.Manifest.permission.MEDIA_CONTENT_CONTROL, CarGuests.ANDROID_AUTO) != PackageManager.PERMISSION_GRANTED)
+            assertEquals(CarGuest.NOBODY, of(CarGuests.ANDROID_AUTO, auto))
+    }
+
+    private companion object {
+        const val GENRE = "CarTest"
+        const val DIRECT = "Harbour"
+        const val SECOND = "Second"
+        const val TOR = "TorStation"
+        const val I2P = "I2PStation"
+        const val OWN = "OwnProxy"
+        const val ONION = "OnionByAddress"
+    }
+}

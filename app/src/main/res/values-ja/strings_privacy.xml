@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">アプリを開くときにパスワードを求めます</string>
+    <string name="prv_lock_always">暗号化中は常にオン</string>
+    <string name="prv_finger">生体認証でロック解除</string>
+    <string name="prv_finger_detail">パスワードの代わりに使います</string>
+    <string name="prv_encrypt">ライブラリを暗号化</string>
+    <string name="prv_restarts">アプリが再起動します</string>
+    <string name="prv_outside_lead">暗号化されないもの:</string>
+    <string name="prv_outside">設定、放送局の画像、録音、最後に再生した放送局のライブラリ内の位置。</string>
+    <string name="prv_contact">オンラインサービス</string>
+    <string name="prv_directory">放送局ディレクトリ</string>
+    <string name="prv_directory_detail">Radio Browser。検索内容が送信されます。</string>
+    <string name="prv_hidden_directory">Tor と I2P のディレクトリ</string>
+    <string name="prv_logos">局のロゴ</string>
+    <string name="prv_logos_detail">Tor と I2P の放送局のロゴは決して直接読み込みません</string>
+    <string name="prv_pictures_off">局のロゴをオンにする必要があります</string>
+    <string name="prv_stays">履歴</string>
+    <string name="prv_history">再生履歴</string>
+    <string name="prv_history_detail">「閲覧」から再生した最近の 75 局、最後に再生した時刻、キャッシュしたリストを保存します。オフにすると削除されます。最後の放送局は引き続き記憶されます。</string>
+    <string name="prv_history_failed">履歴をまだ削除できませんでした。ライブラリを開いたときにもう一度試します。</string>
+    <string name="find_played_off">再生履歴はオフです</string>
+    <string name="find_played_off_detail">「プライバシーとロック」でオンにできます。</string>
+    <string name="pwd_set_text">アプリを開くときに必要です。ライブラリは暗号化されません。</string>
+    <string name="pwd_set_warning">忘れたパスワードはリセットできません。バックアップが必要な場合は、先に放送局をエクスポートしてください。</string>
+    <string name="pwd_set_button">ロックをオンにする</string>
+    <string name="prv_no_reset">リセットはできません。</string>
+    <string name="enc_text">放送局、プロキシのログイン情報、再生履歴を暗号化します。アプリを開くたびにパスワードが必要です。</string>
+    <string name="enc_same">現在のアプリのパスワードを入力してください。</string>
+    <string name="enc_warning">パスワードを忘れるか、端末の鍵が失われると、放送局は失われます。バックアップが必要な場合は、先にエクスポートしてください。</string>
+    <string name="enc_button">暗号化して再起動</string>
+    <string name="enc_export">先にエクスポート</string>
+    <string name="dec_title">暗号化をオフにする</string>
+    <string name="dec_text">放送局は暗号化されずに保存されます。</string>
+    <string name="dec_asks">アプリロックはオンのままです。</string>
+    <string name="dec_opens">アプリロックがオフのため、アプリはパスワードなしで開きます。</string>
+    <string name="dec_button">復号して再起動</string>
+    <string name="chg_text">ライブラリを再暗号化した後、アプリが再起動します。</string>
+    <string name="chg_button">変更して再起動</string>
+    <string name="enc_working">暗号化中</string>
+    <string name="dec_working">復号中</string>
+    <string name="chg_working">パスワードを変更中</string>
+    <string name="enc_stay">アプリを開いたままにしてください。</string>
+    <string name="enc_copying">コピー中</string>
+    <string name="enc_then">その後、確認して再起動</string>
+    <string name="enc_keeps">古いライブラリは、新しいライブラリの確認後にのみ削除されます。</string>
+    <string name="enc_only_locked">パスワードを設定しアプリロックをオンにしましたが、放送局を暗号化できませんでした。ストレージがいっぱいかもしれません。もう一度お試しください。</string>
+    <string name="enc_sentences">%1$s。%2$s</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">ချိတ်ဆက်မှု</string>
+    <string name="conn_own_detail">ဝဘ်ဌာနများသည် ပုံမှန်အတိုင်း ချိတ်ဆက်သည်။ Tor နှင့် I2P ဌာနများသည် ၎င်းတို့၏ ကွန်ရက်ကို သုံးသည်။</string>
+    <string name="conn_tor_detail">ထုတ်လွှင့်မှု၊ ရှာဖွေမှုနှင့် လိုဂိုများ။ Tor ချိတ်ဆက်မှု ပြတ်လျှင် ဖွင့်ခြင်း ရပ်သည်။</string>
+    <string name="conn_tor_i2p">Tor၊ သို့သော် I2P ဌာနများက I2P သုံးသည်</string>
+    <string name="conn_tor_i2p_detail">I2P ဌာနများက I2P ကို သုံးပြီး ကျန်အားလုံးက Tor ကို သုံးသည်</string>
+    <string name="conn_proxy_except_detail">Tor နှင့် I2P ဌာနများသည် ၎င်းတို့၏ ကွန်ရက်ကို ဆက်သုံးသည်</string>
+    <string name="conn_stops">ဤအရာကို ပြောင်းလျှင် ဖွင့်ခြင်းနှင့် အသံသွင်းခြင်း ရပ်သွားသည်။</string>
+    <string name="conn_tor_stops_all">လည်ပတ်နေသည်။ Tor ကို ရပ်လျှင် ဖွင့်ခြင်းအားလုံး ရပ်သည်။</string>
+    <string name="conn_tor_stops_except">လည်ပတ်နေသည်။ Tor ကို ရပ်လျှင် I2P ဌာနများမှလွဲ၍ အားလုံး ရပ်သည်။</string>
+    <string name="conn_i2p_answers">%1$s တွင် ချိတ်ဆက်ထားသည်</string>
+    <string name="conn_i2p_what">I2P ဌာနများအတွက် HTTP ပရောက်စီကို %1$s တွင် ဖွင့်ထားပြီး လည်ပတ်နေသော I2P အက်ပ် လိုအပ်သည်။ ဥပမာ InviZible Pro သို့မဟုတ် i2pd။</string>
+    <string name="conn_i2p_check">ထပ်စစ်ဆေးရန်</string>
+    <string name="conn_my_proxy">စိတ်ကြိုက် ပရောက်စီ</string>
+    <string name="conn_data">ဒေတာသုံးစွဲမှု</string>
+    <string name="conn_data_detail">ဤတစ်ကြိမ် %1$s၊ စုစုပေါင်း %2$s</string>
+    <string name="conn_proxy_missing">မသတ်မှတ်ရသေးပါ</string>
+    <string name="conn_not_tested">မစမ်းသပ်ရသေးပါ</string>
+    <string name="conn_worked">%1$s တွင် အလုပ်လုပ်ခဲ့သည်</string>
+    <string name="conn_failed">%1$s တွင် မအောင်မြင်ပါ</string>
+    <string name="conn_host">ဟို့စ်</string>
+    <string name="conn_socks4_lead">SOCKS4 သာ သုံးသော ပရောက်စီများကို မပံ့ပိုးပါ။</string>
+    <string name="conn_socks4">SOCKS4 သည် DNS ရှာဖွေမှုများကို ပေါက်ကြားစေသောကြောင့် အက်ပ်က SOCKS5 ကို အမြဲသုံးသည်။</string>
+    <string name="conn_https">ပရောက်စီသို့ ချိတ်ဆက်မှုကို ကုဒ်မဝှက်ထားပါ။</string>
+    <string name="conn_sign_in">အထောက်အထားစိစစ်ခြင်း</string>
+    <string name="conn_give_up">အချိန်ကန့်သတ်ချက် (စက္ကန့်)</string>
+    <string name="conn_timeout_invalid">1 မှ 3600 စက္ကန့်အထိ ထည့်ပါ</string>
+    <string name="conn_test">စမ်းသပ်ရန်</string>
+    <string name="conn_test_detail">ပရောက်စီမှတစ်ဆင့် %1$s သို့ ချိတ်ဆက်သည်</string>
+    <string name="conn_testing">စမ်းသပ်နေသည်</string>
+    <string name="conn_test_not_now">“%1$s” ဖြင့် မရနိုင်ပါ။ ပရောက်စီက သင့် IP လိပ်စာကို မြင်သွားမည်</string>
+    <string name="conn_test_works">ပရောက်စီ အလုပ်လုပ်သည်</string>
+    <string name="conn_test_login">အထောက်အထားစိစစ်၍ မရပါ</string>
+    <string name="conn_test_refused">ပရောက်စီ အမှား- %1$s</string>
+    <string name="conn_test_silent">ချိတ်ဆက်၍ မရပါ။ လိပ်စာ၊ အမျိုးအစားနှင့် လော့ဂ်အင်ကို စစ်ဆေးပါ။</string>
+    <string name="conn_test_slow">%1$s စက္ကန့်အကြာတွင် အချိန်ကုန်သွားသည်</string>
+    <string name="conn_saving">သိမ်းရုံဖြင့် ပရောက်စီ မဖွင့်ပါ။ “ချိတ်ဆက်မှု” အောက်တွင် ဖွင့်ပါ။</string>
+    <string name="conn_saving_used">ဤပရောက်စီကို သုံးနေသည်။ သိမ်းလျှင် ဖွင့်ခြင်းနှင့် အသံသွင်းခြင်း ရပ်သွားသည်။</string>
+    <string name="conn_clear">ပရောက်စီ ဆက်တင်များကို ရှင်းရန်</string>
+    <string name="conn_clear_title">ပရောက်စီ ဆက်တင်များကို ရှင်းမလား။</string>
+    <string name="conn_clear_detail">လိပ်စာနှင့် လော့ဂ်အင်ကို ဖယ်ရှားသည်။</string>
+    <string name="conn_proxy_blocks">“%1$s” ဖွင့်ထားသည်။ ပရောက်စီ မသတ်မှတ်မချင်း ဘာမှ မဖွင့်ပါ။</string>
+    <string name="conn_closes_auto">ဌာနအားလုံးအတွက် Tor သို့မဟုတ် ပရောက်စီကို မဖြစ်မနေ သုံးထားစဉ် Android Auto က ၎င်းကို မလိုက်နာနိုင်သောကြောင့် မရနိုင်ပါ။ သုံးရန် “ချိတ်ဆက်မှု” ကို “%1$s” ဟု သတ်မှတ်ပါ။</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="other">သင့် .i2p ဌာန %1$s ခုကို ဤနည်းဖြင့် မဖွင့်နိုင်ပါ</item>
+    </plurals>
+</resources>

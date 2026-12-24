@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Uygulamayı açmak için şifre iste</string>
+    <string name="prv_lock_always">Şifreleme varken her zaman açık</string>
+    <string name="prv_finger">Biyometrik kilit açma</string>
+    <string name="prv_finger_detail">Şifre yerine kullan</string>
+    <string name="prv_encrypt">Kitaplığı şifrele</string>
+    <string name="prv_restarts">Uygulamayı yeniden başlatır</string>
+    <string name="prv_outside_lead">Şifrelenmeyenler:</string>
+    <string name="prv_outside">ayarlar, istasyon resimleri, kayıtlar ve son çalınan istasyonun kitaplıktaki konumu.</string>
+    <string name="prv_contact">Çevrimiçi hizmetler</string>
+    <string name="prv_directory">İstasyon dizini</string>
+    <string name="prv_directory_detail">Radio Browser. Aramalarınızı alır.</string>
+    <string name="prv_hidden_directory">Tor ve I2P dizini</string>
+    <string name="prv_logos">İstasyon logoları</string>
+    <string name="prv_logos_detail">Tor ve I2P istasyonlarının logoları asla doğrudan yüklenmez</string>
+    <string name="prv_pictures_off">İstasyon logoları gerekir</string>
+    <string name="prv_stays">Geçmiş</string>
+    <string name="prv_history">Dinleme geçmişi</string>
+    <string name="prv_history_detail">Göz At bölümünden çalınan son 75 istasyonu, son çalma zamanlarını ve önbelleğe alınan listeleri tutar. Kapatmak bunları siler. Son istasyon yine hatırlanır.</string>
+    <string name="prv_history_failed">Geçmiş henüz silinemedi. Kitaplığınız açıldığında uygulama yeniden dener.</string>
+    <string name="find_played_off">Dinleme geçmişi kapalı</string>
+    <string name="find_played_off_detail">Gizlilik ve kilit bölümünde açın.</string>
+    <string name="pwd_set_text">Uygulama açılırken gerekir. Bu, kitaplığınızı şifrelemez.</string>
+    <string name="pwd_set_warning">Unutulan şifre sıfırlanamaz. Yedek istiyorsanız önce istasyonlarınızı dışa aktarın.</string>
+    <string name="pwd_set_button">Kilidi etkinleştir</string>
+    <string name="prv_no_reset">Sıfırlama yoktur.</string>
+    <string name="enc_text">İstasyonlarınızı, proxy giriş bilgilerini ve geçmişi şifreler. Uygulamayı her açtığınızda şifreniz gerekir.</string>
+    <string name="enc_same">Geçerli uygulama şifrenizi girin.</string>
+    <string name="enc_warning">Şifreyi unutursanız veya cihaz anahtarı kaybolursa istasyonlarınız kaybolur. Yedek istiyorsanız önce dışa aktarın.</string>
+    <string name="enc_button">Şifrele ve yeniden başlat</string>
+    <string name="enc_export">Önce dışa aktar</string>
+    <string name="dec_title">Şifrelemeyi kapat</string>
+    <string name="dec_text">İstasyonlarınız şifrelenmeden saklanacak.</string>
+    <string name="dec_asks">Uygulama kilidi açık kalır.</string>
+    <string name="dec_opens">Uygulama kilidi kapalı, bu yüzden uygulama şifresiz açılır.</string>
+    <string name="dec_button">Şifrelemeyi kaldır ve yeniden başlat</string>
+    <string name="chg_text">Kitaplığınız yeniden şifrelenir, ardından uygulama yeniden başlar.</string>
+    <string name="chg_button">Değiştir ve yeniden başlat</string>
+    <string name="enc_working">Şifreleniyor</string>
+    <string name="dec_working">Şifreleme kaldırılıyor</string>
+    <string name="chg_working">Şifre değiştiriliyor</string>
+    <string name="enc_stay">Uygulamayı açık tutun.</string>
+    <string name="enc_copying">Kopyalanıyor</string>
+    <string name="enc_then">sonra doğrulama ve yeniden başlatma</string>
+    <string name="enc_keeps">Eski kitaplık ancak yenisi doğrulandıktan sonra silinir.</string>
+    <string name="enc_only_locked">Şifre ayarlandı ve uygulama kilidi etkin, ama istasyonlarınız şifrelenemedi. Depolama dolu olabilir. Yeniden deneyin.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

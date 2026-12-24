@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Richiedi una password per aprire l’app</string>
+    <string name="prv_lock_always">Sempre attivo con la cifratura</string>
+    <string name="prv_finger">Sblocco biometrico</string>
+    <string name="prv_finger_detail">Da usare al posto della password</string>
+    <string name="prv_encrypt">Cifra la libreria</string>
+    <string name="prv_restarts">Riavvia l\'app</string>
+    <string name="prv_outside_lead">Non cifrati:</string>
+    <string name="prv_outside">le impostazioni, le immagini delle stazioni, le registrazioni e la posizione nella libreria dell’ultima stazione ascoltata.</string>
+    <string name="prv_contact">Servizi online</string>
+    <string name="prv_directory">Elenco pubblico delle stazioni</string>
+    <string name="prv_directory_detail">Radio Browser. Riceve le tue ricerche.</string>
+    <string name="prv_hidden_directory">Elenco pubblico Tor e I2P</string>
+    <string name="prv_logos">Loghi delle stazioni</string>
+    <string name="prv_logos_detail">I loghi delle stazioni Tor e I2P non vengono mai caricati direttamente</string>
+    <string name="prv_pictures_off">Richiede i loghi delle stazioni</string>
+    <string name="prv_stays">Cronologia</string>
+    <string name="prv_history">Cronologia degli ascolti</string>
+    <string name="prv_history_detail">Conserva le ultime 75 stazioni ascoltate da Sfoglia, gli orari dell’ultimo ascolto e gli elenchi nella cache. Se la disattivi, vengono eliminati. L’ultima stazione viene comunque ricordata.</string>
+    <string name="prv_history_failed">Non è stato ancora possibile eliminare la cronologia. L\'app riproverà quando si apre la libreria.</string>
+    <string name="find_played_off">La cronologia degli ascolti è disattivata</string>
+    <string name="find_played_off_detail">Attivala in Privacy e blocco.</string>
+    <string name="pwd_set_text">Richiesta all’apertura dell’app. Questo non cifra la tua libreria.</string>
+    <string name="pwd_set_warning">Una password dimenticata non si può reimpostare. Esporta prima le tue stazioni se vuoi un backup.</string>
+    <string name="pwd_set_button">Attiva il blocco</string>
+    <string name="prv_no_reset">Non si può reimpostare.</string>
+    <string name="enc_text">Cifra le tue stazioni, gli accessi ai proxy e la cronologia. La password viene richiesta ogni volta che apri l’app.</string>
+    <string name="enc_same">Inserisci la password attuale dell’app.</string>
+    <string name="enc_warning">Se dimentichi la password o la chiave del dispositivo va persa, le tue stazioni sono perse. Esportale prima se vuoi un backup.</string>
+    <string name="enc_button">Cifra e riavvia</string>
+    <string name="enc_export">Prima esporta</string>
+    <string name="dec_title">Disattiva la cifratura</string>
+    <string name="dec_text">Le tue stazioni verranno salvate senza cifratura.</string>
+    <string name="dec_asks">Il blocco app resta attivo.</string>
+    <string name="dec_opens">Il blocco app è disattivato, quindi l’app si apre senza password.</string>
+    <string name="dec_button">Decifra e riavvia</string>
+    <string name="chg_text">La tua libreria viene cifrata di nuovo, poi l’app si riavvia.</string>
+    <string name="chg_button">Cambia e riavvia</string>
+    <string name="enc_working">Cifratura</string>
+    <string name="dec_working">Decifratura</string>
+    <string name="chg_working">Cambio della password</string>
+    <string name="enc_stay">Tieni aperta l’app.</string>
+    <string name="enc_copying">Copia</string>
+    <string name="enc_then">poi verifica e riavvio</string>
+    <string name="enc_keeps">La vecchia libreria viene eliminata solo dopo la verifica della nuova.</string>
+    <string name="enc_only_locked">La password è impostata e il blocco dell\'app è attivo, ma non è stato possibile cifrare le stazioni. Forse lo spazio è pieno. Riprova.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

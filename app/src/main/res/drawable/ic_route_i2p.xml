@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- I2P route sign, above 20 dp. Own drawing, not the I2P project logo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@android:color/white"
+        android:fillType="evenOdd"
+        android:pathData="M6 .5H18C21.5 .5 23.5 2.5 23.5 6V18C23.5 21.5 21.5 23.5 18 23.5H6C2.5 23.5 .5 21.5 .5 18V6C.5 2.5 2.5 .5 6 .5ZM2.34 4.3H4.86V15.1H2.34ZM6.18 7.54C6.54 5.38 7.86 4.18 9.78 4.18C11.82 4.18 13.02 5.38 13.02 7.3C13.02 8.86 12.18 10.06 10.74 11.5L9.42 12.82H13.14V15.1H6.3V13.18L9.18 10.18C10.02 9.22 10.5 8.5 10.5 7.54C10.5 6.82 10.14 6.34 9.54 6.34C8.82 6.34 8.46 6.94 8.34 7.9ZM14.46 4.3H18.3C20.46 4.3 21.66 5.62 21.66 7.84C21.66 10.06 20.34 11.38 18.18 11.38H16.98V15.1H14.46ZM16.98 6.46V9.22H17.94C18.78 9.22 19.14 8.74 19.14 7.84C19.14 6.94 18.78 6.46 17.94 6.46ZM2.88 18.40a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0ZM7.92 18.40a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0ZM12.97 18.40a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0ZM18.02 18.40a1.55 1.55 0 1 0 3.1 0a1.55 1.55 0 1 0 -3.1 0Z"/>
+</vector>

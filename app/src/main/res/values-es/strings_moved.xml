@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Qué ha cambiado de sitio</string>
+    <string name="moved_text">Reproductor: toca la barra de abajo. Deslízala hacia abajo para detener.\n\nTemporizador, volumen y ecualizador: en el reproductor, en «%1$s» y «%2$s».\n\nTor y proxy: Ajustes, Conexión. Las emisoras Tor ahora solo suenan a través de Tor.\n\nLa cola personalizada ahora es «%4$s», en «%3$s» en la biblioteca.\n\nEn los interruptores «Desactivar», activado ahora significa permitido. Tus elecciones se han conservado.</string>
+</resources>

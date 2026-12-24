@@ -1,7 +1,7 @@
 images:
-  - assets/browse_fixed.png
-  - assets/add_fixed2.png
-  - assets/3.png
-  - assets/4.png
-  - assets/1.png
-  - assets/gps.png
+  - assets/browse.png
+  - assets/add-station.png
+  - assets/record.png
+  - assets/lock.png
+  - assets/tor.png
+  - assets/library.png

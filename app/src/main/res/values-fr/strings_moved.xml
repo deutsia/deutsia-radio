@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Ce qui a changé de place</string>
+    <string name="moved_text">Lecteur : touchez la barre en bas. Balayez-la vers le bas pour arrêter.\n\nMinuterie, volume et égaliseur : dans le lecteur, sous « %1$s » et « %2$s ».\n\nTor et proxy : Paramètres, Connexion. Les stations Tor passent désormais uniquement par Tor.\n\nLa file personnalisée est maintenant « %4$s », sous « %3$s » dans la bibliothèque.\n\nPour les options « Désactiver », activé veut maintenant dire autorisé. Vos choix ont été gardés.</string>
+</resources>

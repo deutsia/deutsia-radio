@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A finger or a face for the encrypted library: in the settings, at the login and after a new password. -->
+<resources>
+    <string name="fin_detail">Unlock with biometrics instead of the password</string>
+    <string name="fin_text">Unlock the encrypted library with biometrics on this device. Your password keeps working.</string>
+    <string name="fin_everyone">Any fingerprint or face enrolled on this device can unlock it. Enrolling a new one turns this off.</string>
+    <string name="fin_force_lead">Less secure than a password.</string>
+    <string name="fin_force">Biometrics can be used without your consent.</string>
+    <string name="fin_button">Turn on</string>
+    <string name="fin_confirm">Confirm with biometrics</string>
+    <string name="fin_on">Biometric unlock is on</string>
+    <string name="fin_not_on">Could not turn on biometric unlock. Your password still works.</string>
+    <string name="fin_too_many">Too many attempts. Unlock your device with its PIN or password, then try again.</string>
+    <string name="fin_not_off">Could not turn off biometric unlock. Try again.</string>
+    <string name="fin_changed">Biometrics on this device have changed. Enter your password.</string>
+    <string name="fin_password_first">The app was updated. Enter your password once to use biometrics again.</string>
+    <string name="fin_failed">Biometric unlock failed. Enter your password.</string>
+    <string name="fin_locked_out">Too many attempts. Enter your password.</string>
+    <string name="fin_change_ends">Changing the password turns off biometric unlock. You can turn it on again afterwards.</string>
+    <string name="fin_offer_title">Biometric unlock is off</string>
+    <string name="fin_offer">Your library has a new key. Turn on biometric unlock again?</string>
+</resources>

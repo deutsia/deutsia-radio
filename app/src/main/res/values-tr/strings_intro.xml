@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">deutsia radio’ya hoş geldiniz</string>
+    <string name="intro_welcome_text">Dünyanın dört bir yanından internet radyosu, isteğe bağlı Tor ve I2P desteğiyle. Reklam yok, izleyici yok, hesap yok.</string>
+    <string name="intro_start">Nasıl çalışır</string>
+    <string name="intro_browse">Ada, türe veya ülkeye göre arayın. İstasyonu kaydetmek için + işaretine dokunun.</string>
+    <string name="intro_library">Kayıtlı istasyonlarınız. Çalmak için birine dokunun.</string>
+    <string name="intro_player">Oynatıcı</string>
+    <string name="intro_player_detail">Kayıt yapmak, uyku zamanlayıcısı kurmak veya sesi ayarlamak için alttaki çubuğa dokunun.</string>
+    <string name="intro_extras">İsteğe bağlı kurulum</string>
+    <string name="intro_extras_text">Bunu atlayabilirsiniz. Hepsi Ayarlar’da.</string>
+    <string name="intro_hidden">Yalnızca .onion ve .i2p istasyonları için veya her şeyi Tor üzerinden yönlendirmek için</string>
+    <string name="intro_look">Koyu mod, Material You ve dil</string>
+    <string name="intro_skip">Atla</string>
+    <string name="intro_done">Başla</string>
+    <string name="intro_again">Tanıtımı göster</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P ve proxy</string>
+</resources>

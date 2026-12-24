@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">طلب كلمة مرور لفتح التطبيق</string>
+    <string name="prv_lock_always">مفعّل دائمًا مع التشفير</string>
+    <string name="prv_finger">فتح القفل بالمقاييس الحيوية</string>
+    <string name="prv_finger_detail">استخدامها بدلًا من كلمة المرور</string>
+    <string name="prv_encrypt">تشفير المكتبة</string>
+    <string name="prv_restarts">يعيد تشغيل التطبيق</string>
+    <string name="prv_outside_lead">غير مشفّر:</string>
+    <string name="prv_outside">الإعدادات وصور المحطات والتسجيلات وموضع آخر محطة شُغّلت في المكتبة.</string>
+    <string name="prv_contact">الخدمات على الإنترنت</string>
+    <string name="prv_directory">دليل المحطات</string>
+    <string name="prv_directory_detail">‏Radio Browser. يتلقى عمليات بحثك.</string>
+    <string name="prv_hidden_directory">دليل Tor وI2P</string>
+    <string name="prv_logos">شعارات المحطات</string>
+    <string name="prv_logos_detail">لا تُحمّل شعارات محطات Tor وI2P مباشرةً أبدًا</string>
+    <string name="prv_pictures_off">يتطلب شعارات المحطات</string>
+    <string name="prv_stays">السجلّ</string>
+    <string name="prv_history">سجلّ الاستماع</string>
+    <string name="prv_history_detail">يحتفظ بآخر 75 محطة شُغّلت من «تصفح»، وأوقات آخر تشغيل، والقوائم المخزنة مؤقتًا. إيقافه يحذفها. تبقى آخر محطة محفوظة.</string>
+    <string name="prv_history_failed">تعذّر حذف السجل حتى الآن. سيحاول التطبيق مرة أخرى عند فتح مكتبتك.</string>
+    <string name="find_played_off">سجلّ الاستماع متوقف</string>
+    <string name="find_played_off_detail">فعّله في «الخصوصية والقفل».</string>
+    <string name="pwd_set_text">مطلوبة عند فتح التطبيق. هذا لا يشفّر مكتبتك.</string>
+    <string name="pwd_set_warning">لا يمكن إعادة تعيين كلمة مرور منسية. صدّر محطاتك أولًا إن أردت نسخة احتياطية.</string>
+    <string name="pwd_set_button">تشغيل القفل</string>
+    <string name="prv_no_reset">لا يمكن إعادة التعيين.</string>
+    <string name="enc_text">يشفّر محطاتك وبيانات الدخول إلى الوكيل والسجلّ. تلزم كلمة مرورك في كل مرة تفتح فيها التطبيق.</string>
+    <string name="enc_same">أدخل كلمة المرور الحالية للتطبيق.</string>
+    <string name="enc_warning">إذا نسيت كلمة المرور أو فُقد مفتاح الجهاز، تضيع محطاتك. صدّرها أولًا إن أردت نسخة احتياطية.</string>
+    <string name="enc_button">التشفير وإعادة التشغيل</string>
+    <string name="enc_export">التصدير أولًا</string>
+    <string name="dec_title">إيقاف التشفير</string>
+    <string name="dec_text">ستُحفظ محطاتك بدون تشفير.</string>
+    <string name="dec_asks">يبقى قفل التطبيق مفعّلًا.</string>
+    <string name="dec_opens">قفل التطبيق متوقف، لذلك يُفتح التطبيق بدون كلمة مرور.</string>
+    <string name="dec_button">فك التشفير وإعادة التشغيل</string>
+    <string name="chg_text">يُعاد تشفير مكتبتك، ثم يُعاد تشغيل التطبيق.</string>
+    <string name="chg_button">التغيير وإعادة التشغيل</string>
+    <string name="enc_working">جارٍ التشفير</string>
+    <string name="dec_working">جارٍ فك التشفير</string>
+    <string name="chg_working">جارٍ تغيير كلمة المرور</string>
+    <string name="enc_stay">أبقِ التطبيق مفتوحًا.</string>
+    <string name="enc_copying">جارٍ النسخ</string>
+    <string name="enc_then">ثم التحقق وإعادة التشغيل</string>
+    <string name="enc_keeps">لا تُحذف المكتبة القديمة إلا بعد التحقق من الجديدة.</string>
+    <string name="enc_only_locked">تم تعيين كلمة المرور وقفل التطبيق قيد التشغيل، لكن تعذّر تشفير محطاتك. ربما امتلأت مساحة التخزين. حاول مرة أخرى.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

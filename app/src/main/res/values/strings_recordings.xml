@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Your recordings</string>
+    <string name="rec_none">Your recordings appear here.</string>
+    <string name="rec_all">Show all %1$s</string>
+    <!-- The name of the station that was recorded -->
+    <string name="rec_more">More for %1$s</string>
+    <string name="rec_share">Share</string>
+    <string name="rec_delete">Delete recording</string>
+    <string name="rec_delete_detail">This deletes the file from your device.</string>
+    <string name="rec_not_deleted">The recording could not be deleted</string>
+    <string name="rec_no_app">No app on this phone can play this recording</string>
+</resources>

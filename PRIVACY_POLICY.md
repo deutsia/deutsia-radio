@@ -1,12 +1,23 @@
 # Privacy Policy
 
-**Last Updated:** December 18, 2025
+**Last Updated:** December 24, 2026
 
 **deutsia radio** ("the App") is an open-source, privacy-focused radio streaming application developed by deutsia. This Privacy Policy explains how the App handles your information.
 
 ## Summary
 
-**deutsia radio does not collect, store, or transmit any personal data to us or third parties.** All data remains on your device.
+The App has no account, no ads and no tracking. Your stations, history and settings stay on your device.
+
+To work, the App contacts servers. Whoever is contacted directly can see your IP address:
+
+- The stations you play or record
+- **RadioBrowser**, which sees your searches
+- **Radio Registry** (api.deutsia.com), which is run by the developer of this App and sends the list of Tor and I2P stations
+- The servers that hold the logos of stations. The logos of Tor and I2P stations are never loaded directly
+- If you turn on song pictures (off at first), the addresses that stations name for them
+- If you test your proxy, example.com, through that proxy
+
+"Connection" in Settings can send all of this through Tor or your own proxy. You can turn off both directories, logos and song pictures under Settings > Privacy and lock.
 
 ## Information We Do NOT Collect
 
@@ -22,14 +33,14 @@ The App stores the following data **locally on your device only**:
 
 - **Favorite Stations** - Radio stations you mark as favorites
 - **Custom Stations** - Stations you manually add to your library
-- **Listening History** - Recently played stations
+- **Listening History** - Recently played stations and when you last played a station of your library. You can turn this off under Settings > Privacy and lock, which also deletes it. The last station stays in the player
 - **App Settings** - Your preferences (theme, proxy settings, etc.)
 - **Recorded Audio** - Radio streams you choose to record (saved to your device storage)
 
 This local data is:
-- Never transmitted to us or any third party
-- Optionally encrypted using SQLCipher (if you enable database encryption)
-- Protected by app lock (biometric/PIN) if enabled
+- Not sent to us or to anyone else
+- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings, pictures of stations and recorded audio files are not encrypted. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it. If you make a recovery code, the app stores the key of the library a second time, locked with that code. The code itself is never stored. If you let a fingerprint or face open the encrypted library, the app stores its key once more, locked with a key of the Android Keystore that works only after the phone has recognized you. The app never gets your fingerprint or face, only the answer of the phone
+- Protected by app lock (password, fingerprint or face) if enabled
 - Completely under your control and can be deleted at any time
 
 ## Third-Party Services
@@ -38,12 +49,17 @@ This local data is:
 
 The App connects to [RadioBrowser](https://www.radio-browser.info/) to browse and search for radio stations. RadioBrowser is a free, open-source community database. When you search or browse stations:
 - Your search queries are sent to RadioBrowser servers
-- No personal information is transmitted
+- RadioBrowser can see your IP address, unless you connect through Tor or a proxy
 - RadioBrowser's privacy practices are governed by their own policies
+- If the directory is down, the App loads a copy of the whole station list from another server of the same project (backups.radio-browser.info), at most once a day and the same way as your searches. That server sees that you load it, but not what you search for: this happens on your phone
+
+### Radio Registry
+
+The list of Tor and I2P stations comes from https://api.deutsia.com, which is run by the developer of this App. It is asked when you open Browse or add all stations of one of these networks. You can turn it off ("Tor and I2P directory").
 
 ### Radio Stream Providers
 
-When you play a radio station, the App connects directly to that station's streaming server. Each station operator has their own privacy practices. The App does not control or monitor these connections beyond what is necessary for playback.
+When you play a radio station, the App connects to that station's streaming server: directly, or through Tor, I2P or a proxy if the station or your settings say so. Each station operator has their own privacy practices. The App does not control or monitor these connections beyond what is necessary for playback.
 
 ### Proxy Services (Optional)
 
@@ -51,7 +67,7 @@ The App does **not** include or operate any proxy software. If you configure the
 
 - **Tor**: The App connects to external Tor proxy apps (such as InviZible Pro or Orbot) via localhost SOCKS5 (typically port 9050). You must install and run these apps separately.
 - **I2P**: The App connects to the I2P Android app's HTTP proxy (typically port 4444). You must install and run the I2P app separately.
-- **Custom Proxies**: You can configure any SOCKS4/SOCKS5/HTTP/HTTPS proxy of your choice.
+- **Custom Proxies**: You can configure a SOCKS5 or HTTP proxy of your choice. The connection to an HTTP proxy itself is not encrypted. A proxy that only knows SOCKS4 does not work.
 
 The App simply routes traffic through whichever proxy you configure - it does not operate any proxy infrastructure itself. Each proxy service has their own privacy policies.
 
@@ -65,15 +81,18 @@ The App requests the following Android permissions:
 | Foreground Service | Continue playback when app is in background |
 | Wake Lock | Prevent device from sleeping during playback |
 | Notifications | Show playback controls in notification area |
-| Storage/Media | Save recorded audio files to your device |
-| Biometric | Optional app lock feature |
+| Storage (Android 7 to 9) | Save recorded audio files to your device |
+| Exact alarms | Optional: start scheduled recordings on time |
+| Start after a restart | Set scheduled recordings again after the phone was restarted |
+| Network state | Reconnect when a network returns |
+| Biometric | Optional: unlock the app, and with encryption the library, with a fingerprint or face |
 
 ## Data Security
 
-- **Local Encryption**: Optional SQLCipher database encryption protects your local data at rest
+- **Local Encryption**: Optional SQLCipher database encryption protects your stations and listening history at rest. What it does not cover is listed above under the local data
 - **Credential Protection**: Proxy passwords are encrypted using AES-256-GCM via Android Jetpack Security
-- **App Lock**: Optional biometric or PIN protection prevents unauthorized access
-- **No Cloud Sync**: Your data never leaves your device
+- **App Lock**: Optional password, fingerprint or face protection
+- **No Cloud Sync**: The App does not copy your stations, history or settings anywhere
 
 ## Children's Privacy
 

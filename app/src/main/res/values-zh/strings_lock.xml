@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">无法打开您的电台</string>
+    <string name="library_trouble_key_store">手机的密钥库没有响应。请重启手机后再试。</string>
+    <string name="library_trouble_mismatch">加密设置与您的电台文件不匹配。没有更改或删除任何内容。</string>
+    <string name="library_trouble_damaged">您的电台文件已损坏。文件没有被删除。</string>
+    <string name="library_trouble_too_new">之前使用过更新版本的应用。您的电台还在。请重新安装更新的版本。</string>
+    <string name="library_trouble_other">出了点问题。存储空间可能已满。没有删除任何内容。请腾出一些空间后再试。</string>
+    <string name="proxy_password_unreadable">目前无法读取已保存的密码。如果不输入新密码，它将保持不变。</string>
+    <string name="library_trouble_lock_lost">应用锁的数据缺失或已损坏。您的电台没有被删除。</string>
+    <string name="lock_earlier_password">这是应用的密码，但它打不开您的资料库。请输入您之前使用的密码。如果那个也打不开，说明旧版本的应用丢失了密钥，再也没有人能打开这个资料库了。</string>
+    <string name="lock_no_memory">可用内存不足。请关闭其他应用后重试。</string>
+    <string name="auth_error_password_too_short_encrypted">使用加密时，新密码至少需要 8 个字符</string>
+    <string name="library_new">新建资料库</string>
+    <string name="library_new_title">要新建资料库吗？</string>
+    <string name="library_new_message">新资料库里没有电台。旧资料库不会被删除，会保留在应用的文件夹中，但应用目前无法打开它。</string>
+    <string name="library_new_password">新资料库也会加密。请为它设置密码。</string>
+    <string name="library_new_done">已新建资料库。旧资料库已保留。</string>
+    <string name="lock_remove">移除应用锁</string>
+    <string name="lock_remove_title">要移除应用锁吗？</string>
+    <string name="lock_remove_message">之后应用无需密码即可打开。您的电台会保留。您可以在设置中设置新密码。</string>
+    <string name="library_plain_title">您的资料库不再加密</string>
+    <string name="library_plain_message">存放电台的文件本应加密，但现在没有加密。要用您的密码重新加密吗？</string>
+    <string name="library_plain_encrypt">重新加密</string>
+    <string name="library_plain_keep">保持不加密</string>
+    <string name="library_gone">存放电台的文件不见了。已创建新的加密资料库。</string>
+    <string name="library_gone_copy">存放电台的文件不见了。已创建新的加密资料库。有一份来自中断的密码更改的副本，但没有人能打开它。该副本已保留。</string>
+    <string name="library_found_add">添加</string>
+    <string name="library_found_delete">删除</string>
+    <string name="library_found_later">以后再说</string>
+    <plurals name="library_found">
+        <item quantity="other">从中断的更改中找到 %1$s 个资料库里没有的电台。</item>
+    </plurals>
+    <string name="library_new_lock_removed">应用锁会被移除。您可以在设置中重新启用。</string>
+    <string name="encrypt_new_password">您的密码对加密的资料库来说太短。请选择至少 8 个字符的新密码。它也会成为应用的密码。</string>
+    <string name="library_found_settings">副本中有您已有的电台，但带有您的资料库里没有的代理、登录信息或喜欢标记。如果添加，这样的电台可能会出现两次。</string>
+    <string name="library_found_failed">无法添加这些电台。副本已保留，下次会再次询问您。</string>
+    <string name="library_open_copy_title">有一份旧副本未加密</string>
+    <string name="library_open_copy_message">这部手机上还有一份未加密的旧资料库副本。它是在新建资料库或更改中断时保留下来的。加密不会保护它：任何能访问应用文件的人都能读取其中的电台。其中可能有您的资料库里没有的电台。删除副本后将无法恢复。</string>
+    <string name="library_open_copy_delete">删除副本</string>
+    <string name="library_open_copy_keep">保留副本</string>
+    <string name="encrypt_schedules_note">预定录音无需密码即可运行，因此其电台（包括代理登录信息）、时间和结果会单独保存，并用设备密钥加密。</string>
+    <string name="proxy_passwords_replace_title">不再使用旧密码？</string>
+    <string name="proxy_passwords_replace_message">应用无法读取已保存的代理密码。如果还没有重启手机，请先试试。如果没有帮助，应用必须重新开始保存密码，才能存下您的新密码。旧密码会保留，但应用不再使用它们。之后您需要重新输入所有其他代理的密码，包括单个电台的密码。</string>
+    <string name="proxy_passwords_replace">保存新密码</string>
+    <string name="lock_forget_old_title">仍要设置密码吗？</string>
+    <string name="lock_forget_old_message">应用无法读取旧应用锁的设置。如果还没有重启手机，请先试试。您的电台没有加密，会保持原样。如果继续，旧设置将不再有效，应用会使用您的新密码。</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">Радіо грає</string>
+    <string name="media_hidden">Розблокуйте, щоб побачити станцію</string>
+    <string name="set_hide_names">Приховувати назви станцій на екрані блокування</string>
+    <string name="set_hide_names_detail">Також приховує назви пісень, а поки телефон заблоковано, і назви на дисплеях автомобіля та гарнітури. На Android Auto не впливає. З шифруванням завжди ввімкнено.</string>
+    <string name="lock_title">Заблоковано</string>
+    <string name="lock_encrypted">Вашу бібліотеку зашифровано.</string>
+    <string name="lock_wrong">Неправильний пароль</string>
+    <string name="lock_show">Показати</string>
+    <string name="lock_hide">Приховати</string>
+    <string name="lock_fingerprint">Біометрія</string>
+    <string name="lock_checking">Розблокування</string>
+</resources>

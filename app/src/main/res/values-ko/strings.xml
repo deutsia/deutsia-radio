@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">라이브러리</string>
-    <string name="tab_now_playing">재생 중</string>
     <string name="tab_settings">설정</string>
 
     
     <string name="equalizer">이퀄라이저</string>
-    <string name="equalizer_no_audio">먼저 방송국을 재생하세요</string>
-    <string name="equalizer_not_found">이퀄라이저 앱을 찾을 수 없습니다. Wavelet과 같은 이퀄라이저 앱을 설치하세요.</string>
-    <string name="equalizer_preset">프리셋</string>
-    <string name="equalizer_custom">사용자 정의</string>
-    <string name="equalizer_reset">플랫으로 재설정</string>
-    <string name="equalizer_init_failed">이퀄라이저를 초기화할 수 없습니다</string>
-    <string name="equalizer_bass_boost">베이스 부스터</string>
-    <string name="equalizer_surround_sound">서라운드 사운드</string>
 
     
     <string name="sort_default">기본</string>
     <string name="sort_name">이름</string>
     <string name="sort_recent">최근</string>
-    <string name="sort_liked">좋아요</string>
     <string name="sort_genre">장르</string>
 
     
-    <string name="search_stations">라이브러리 검색</string>
-    <string name="search_countries">국가 검색…</string>
     <string name="search_genres">장르 검색…</string>
 
     
-    <string name="genre_all">모든 장르</string>
-    <string name="filter_by_genre">장르별 필터</string>
 
     
     <string name="genre_alternative">얼터너티브</string>
@@ -44,7 +30,7 @@
     <string name="genre_edm">EDM</string>
     <string name="genre_electronic">일렉트로닉</string>
     <string name="genre_folk">포크</string>
-    <string name="genre_funk">펑크</string>
+    <string name="genre_funk">펑크(Funk)</string>
     <string name="genre_gospel">가스펠</string>
     <string name="genre_hip_hop">힙합</string>
     <string name="genre_indie">인디</string>
@@ -56,7 +42,7 @@
     <string name="genre_news">뉴스</string>
     <string name="genre_oldies">올디스</string>
     <string name="genre_pop">팝</string>
-    <string name="genre_punk">펑크</string>
+    <string name="genre_punk">펑크 록</string>
     <string name="genre_r_and_b">R&amp;B</string>
     <string name="genre_reggae">레게</string>
     <string name="genre_rock">록</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">기타</string>
 
      
-    <string name="about_description">deutsia radio는 클리어넷, Tor(.onion) 및 I2P 네트워크의 스트림을 통합하는 무료 오픈소스 멀티넷 라디오 플레이어입니다. InviZible Pro 통합 및 구성 가능한 유출 방지 기능이 있는 Material You 인터페이스에서 좋아하는 방송국을 즐기세요</string>
 
     
     <string name="tab_browse">탐색</string>
-    <string name="search_radio_browser">수천 개의 방송국 검색…</string>
-    <string name="search_privacy_stations">프라이버시 스테이션 검색…</string>
-    <string name="browse_top_voted">최다 투표</string>
-    <string name="browse_popular">인기</string>
-    <string name="browse_random">랜덤</string>
-    <string name="browse_history">기록</string>
-    <string name="browse_no_results">방송국을 찾을 수 없음</string>
-    <string name="browse_no_results_hint">다른 검색어나 필터를 시도하세요</string>
-    <string name="filter_country">국가</string>
-    <string name="filter_genre">장르</string>
-    <string name="filter_language">언어</string>
-    <string name="filter_all_countries">모든 국가</string>
-    <string name="filter_all_genres">모든 장르</string>
-    <string name="filter_all_languages">모든 언어</string>
-    <string name="select_country">국가 선택</string>
-    <string name="select_genre">장르 선택</string>
-    <string name="select_language">언어 선택</string>
-    <string name="loading_countries">국가 로드 중…</string>
-    <string name="loading_genres">장르 로드 중…</string>
-    <string name="loading_languages">언어 로드 중…</string>
-    <string name="search_languages">언어 검색…</string>
+    <string name="error_radio_browser_unavailable">지금은 Radio Browser를 사용할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="error_directory_blocked">Tor 또는 사용자 지정 프록시가 연결되지 않아 요청을 보내지 않았습니다.</string>
     <string name="station_saved">%s이(가) 라이브러리에 추가됨</string>
-    <string name="station_removed">%s이(가) 라이브러리에서 제거됨</string>
     <string name="station_added_to_favorites">%s이(가) 즐겨찾기에 추가됨</string>
     <string name="station_removed_from_favorites">%s이(가) 즐겨찾기에서 제거됨</string>
-    <string name="tor_required_warning">강제 Tor가 활성화되었지만 Tor가 연결되지 않았습니다. 방송국을 탐색하려면 Tor에 연결하세요.</string>
-    <string name="browse_by_genre">장르별로 탐색</string>
-    <string name="browse_trending">지금 인기</string>
-    <string name="browse_new_stations">새로운 스테이션</string>
-    <string name="browse_popular_usa">미국에서 인기</string>
-    <string name="browse_popular_germany">독일에서 인기</string>
-    <string name="browse_spanish_radio">스페인어 라디오</string>
-    <string name="browse_french_radio">프랑스어 라디오</string>
-    <string name="see_all">모두 보기</string>
-    <string name="add_filter">필터</string>
-    <string name="browse_results_count">로딩 중…</string>
-    <string name="browse_results_format">%d개 스테이션</string>
-    <string name="back">뒤로</string>
-    <string name="browse_all_stations">모든 스테이션</string>
 
     
     <string name="notification_connecting">연결 중...</string>
-    <string name="notification_paused">일시정지됨</string>
-    <string name="notification_playing">재생 중</string>
-    <string name="notification_playing_recording">재생 중 • 녹음 중</string>
-    <string name="notification_buffering">버퍼링 중...</string>
-    <string name="notification_reconnecting">재연결 중...</string>
-    <string name="notification_connection_failed">연결 실패</string>
-    <string name="notification_tor_blocked">Tor 연결 안 됨 - 스트림 차단됨</string>
-    <string name="notification_audio_focus_denied">오디오 포커스 거부됨</string>
     <string name="notification_channel_name">deutsia radio 재생</string>
     <string name="notification_channel_description">라디오 재생 상태 표시</string>
-    <string name="notification_action_pause">일시정지</string>
+    <string name="notification_action_play">재생</string>
     <string name="notification_action_stop">중지</string>
 
     
     <string name="recording_failed">녹음 실패: %s</string>
-    <string name="recording_saved">녹음 저장됨: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">녹음 중지 중...</string>
-    <string name="recording_starting">녹음 시작 중...</string>
-    <string name="recording_no_station">재생 중인 방송국 없음</string>
-    <string name="recording_directory_updated">녹음 디렉토리 업데이트됨</string>
 
     
-    <string name="dialog_add_station">라디오 방송국 추가</string>
-    <string name="dialog_edit_station">라디오 방송국 편집</string>
-    <string name="dialog_sort_stations">방송국 정렬</string>
-    <string name="dialog_delete_stations">방송국 삭제</string>
     <string name="button_save">저장</string>
     <string name="button_edit">편집</string>
-    <string name="button_select_all">모두 선택</string>
     <string name="button_cancel">취소</string>
     <string name="button_import">가져오기</string>
-    <string name="button_export">내보내기</string>
-    <string name="button_open">열기</string>
-    <string name="button_configure">구성</string>
-    <string name="button_apply">적용</string>
     <string name="button_reset">재설정</string>
-    <string name="button_change">변경</string>
-    <string name="button_start">시작</string>
-    <string name="button_test_connection">연결 테스트</string>
-    <string name="hint_test_connection_disclaimer">참고: 테스트 시 프록시를 통해 httpbin.org에 연결됩니다</string>
-    <string name="button_choose_image">이미지 선택</string>
     <string name="button_clear">지우기</string>
 
     
-    <string name="settings_appearance">외형</string>
-    <string name="settings_theme">테마</string>
-    <string name="settings_theme_description">밝게, 어둡게 또는 시스템 선택</string>
-    <string name="settings_theme_system_default">시스템 기본값</string>
     <string name="settings_theme_light">라이트</string>
     <string name="settings_theme_dark">다크</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">배경화면 기반 동적 색상 사용</string>
-    <string name="settings_color_scheme">색 구성표</string>
-    <string name="settings_color_scheme_description">선호하는 색상 선택</string>
     <string name="settings_color_blue">파랑</string>
-    <string name="settings_color_blue_default">파랑 (기본값)</string>
     <string name="settings_color_peach">피치</string>
     <string name="settings_color_green">초록</string>
     <string name="settings_color_purple">보라</string>
     <string name="settings_color_orange">주황</string>
     <string name="settings_language">언어</string>
-    <string name="settings_language_description">원하는 언어를 선택하세요</string>
-    <string name="settings_disable_toasts">토스트 메시지 비활성화</string>
-    <string name="settings_disable_toasts_description">경고 및 오류 팝업 알림 숨기기</string>
 
     
-    <string name="language_choose">언어 선택</string>
-    <string name="language_system_default">시스템 기본값</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,475 +106,208 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor 네트워크</string>
-    <string name="settings_enable_tor">Tor 활성화 (InviZible Pro 사용)</string>
-    <string name="settings_enable_tor_description">Tor 네트워크를 통해 연결</string>
-    <string name="settings_tor_disconnected">연결 끊김</string>
-    <string name="settings_tor_not_running">Tor가 실행되지 않음</string>
-    <string name="settings_force_tor">모든 것에 Tor 강제</string>
-    <string name="settings_force_tor_description">모든 스트림을 Tor를 통해 라우팅. Tor 없이는 연결되지 않습니다.</string>
-    <string name="settings_force_tor_except_i2p">I2P 제외하고 Tor 강제</string>
-    <string name="settings_force_tor_except_i2p_description">클리어넷을 Tor를 통해 라우팅하고, I2P 스트림은 I2P 프록시로 직접 연결.</string>
-    <string name="settings_tor_info">InviZible Pro 필요 (Play Store 또는 F-Droid에서 무료). 빠른 접근을 위해 도구 모음의 Tor 아이콘을 탭하세요.\n\n강제 모드는 Tor를 사용할 수 없을 때 연결을 차단합니다.</string>
-    <string name="settings_tor_privacy_notice">개인정보: Tor 강제가 활성화되지 않으면 클리어넷 방송국 및 이미지가 인터넷에 직접 연결됩니다. 녹음은 스트림과 동일한 연결을 사용합니다.</string>
 
     
-    <string name="settings_custom_proxy">사용자 지정 프록시</string>
-    <string name="settings_enable_custom_proxy">사용자 지정 프록시 활성화</string>
-    <string name="settings_enable_custom_proxy_description">연결에 사용자 지정 프록시 사용</string>
-    <string name="settings_configure_proxy">전역 프록시 구성</string>
-    <string name="settings_configure_proxy_description">사용자 지정 프록시 설정 구성</string>
-    <string name="settings_force_custom_proxy">사용자 지정 프록시 강제</string>
-    <string name="settings_force_custom_proxy_description">모든 트래픽을 사용자 지정 프록시를 통해 라우팅. 프록시 없이는 연결되지 않습니다.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2P 방송국 제외 사용자 지정 프록시 강제</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">모든 클리어넷 트래픽을 사용자 지정 프록시를 통해 라우팅하지만, Tor 및 I2P 방송국은 네이티브 프록시를 사용하도록 허용.</string>
-    <string name="settings_custom_proxy_privacy_notice">개인정보: 사용자 지정 프록시 강제가 활성화되지 않으면 클리어넷 방송국 및 이미지가 인터넷에 직접 연결됩니다. 녹음은 스트림과 동일한 연결을 사용합니다.</string>
 
     
-    <string name="settings_bandwidth_usage">대역폭 사용량</string>
-    <string name="settings_total_usage">총 사용량 (수명)</string>
-    <string name="settings_session_usage">세션 사용량</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">재생</string>
-    <string name="settings_sleep_timer">수면 타이머</string>
-    <string name="settings_sleep_timer_description">설정된 시간 후 재생 자동 중지</string>
+    <string name="settings_sleep_timer">취침 타이머</string>
     <string name="settings_sleep_timer_off">끄기</string>
-    <string name="settings_sleep_timer_15min">15분</string>
-    <string name="settings_sleep_timer_30min">30분</string>
-    <string name="settings_sleep_timer_45min">45분</string>
-    <string name="settings_sleep_timer_60min">60분</string>
-    <string name="settings_sleep_timer_90min">90분</string>
-    <string name="settings_sleep_timer_enable">취침 타이머 활성화</string>
-    <string name="settings_sleep_timer_min">1분</string>
-    <string name="settings_sleep_timer_max">12시간</string>
-    <string name="settings_sleep_timer_presets">빠른 프리셋</string>
-    <string name="settings_sleep_timer_precision_hint">확대하려면 슬라이더를 길게 누르세요</string>
-    <string name="settings_equalizer_description">오디오 주파수 대역 및 효과 조정</string>
-    <string name="settings_recording_directory">녹음 디렉토리</string>
-    <string name="settings_recording_directory_default">기본값 (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">사용자 지정 폴더 선택...</string>
-    <string name="settings_recording_directory_clear">사용자 지정 폴더 지우기</string>
-    <string name="settings_record_across_stations">방송국 간 녹음</string>
-    <string name="settings_record_across_stations_description">방송국을 전환할 때 녹음 계속</string>
-    <string name="settings_record_all_stations">모든 방송국 녹음</string>
-    <string name="settings_record_all_stations_description">동일한 파일에서 새 방송국의 스트림으로 전환</string>
+    <string name="settings_recording_directory_default">기본값 (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">방송국 관리</string>
-    <string name="settings_import_from_file">파일에서 가져오기</string>
     <string name="settings_import_from_file_description">CSV, JSON, M3U 또는 PLS에서 가져오기</string>
-    <string name="settings_add_i2p_stations">I2P 방송국 추가</string>
-    <string name="settings_add_i2p_stations_description">%d개 I2P 방송국 이용 가능</string>
-    <string name="settings_add_i2p_stations_description_generic">선별된 I2P 라디오 방송국 추가</string>
-    <string name="settings_add_tor_stations">Tor 방송국 추가</string>
-    <string name="settings_add_tor_stations_description">%d개 Tor 방송국 이용 가능</string>
-    <string name="settings_add_tor_stations_description_generic">선별된 Tor 라디오 방송국 추가</string>
     <string name="settings_export_stations">방송국 내보내기</string>
     <string name="settings_export_stations_description">방송국을 파일로 내보내기</string>
 
     
-    <string name="settings_about">정보</string>
-    <string name="settings_version">버전 1.8</string>
-    <string name="settings_view_github">GitHub에서 보기</string>
-    <string name="settings_donate">기부</string>
     <string name="settings_donate_description">이 앱이 도움이 되었다면 기부를 고려해주세요</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">주소 복사</string>
 
     
-    <string name="tor_connection_details">연결 세부정보</string>
-    <string name="tor_proxy_host">프록시 호스트</string>
-    <string name="tor_socks_port">SOCKS 포트</string>
-    <string name="tor_what_is_invizible">InviZible Pro란 무엇인가요?</string>
-    <string name="tor_invizible_description">InviZible Pro는 Tor, DNSCrypt 및 I2P를 제공하는 강력한 프라이버시 앱입니다. 사용하려면 설정 → Quick Start로 이동하여 "프록시 모드"를 활성화한 다음 Tor를 시작하세요.</string>
-    <string name="tor_connect">Tor에 연결</string>
-    <string name="tor_open_invizible">InviZible Pro 열기</string>
 
     
-    <string name="tor_status_connecting">연결 중...</string>
-    <string name="tor_status_connected">Tor 연결됨</string>
-    <string name="tor_status_disconnected">Tor 연결 끊김</string>
-    <string name="tor_status_off">Tor 꺼짐</string>
-    <string name="tor_status_error">Tor 오류</string>
-    <string name="tor_status_leak_warning">누출 경고</string>
-    <string name="tor_status_install_invizible">InviZible Pro 설치</string>
 
     
-    <string name="tor_status_off_description">Tor가 연결 끊김 상태입니다. 탭하여 연결하세요.</string>
-    <string name="tor_status_connecting_description">Tor 연결 중...</string>
-    <string name="tor_status_connected_description">Tor가 연결되었습니다. 탭하여 세부정보를 확인하세요.</string>
-    <string name="tor_status_connected_force_description">Tor가 연결되었습니다(강제 모드). 탭하여 세부정보를 확인하세요.</string>
-    <string name="tor_status_error_description">Tor 연결에 실패했습니다. 탭하여 다시 시도하세요.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro가 설치되지 않았습니다. 탭하여 설치하세요.</string>
-    <string name="tor_status_leak_warning_description">강제 Tor 모드가 활성화되었지만 연결되지 않았습니다. 개인정보가 위험할 수 있습니다.</string>
 
-    <string name="tor_status_tor_required">Tor 필요</string>
-    <string name="tor_status_tor_required_description">Tor가 재연결될 때까지 스트림이 차단되었습니다. 탭하여 재연결하세요.</string>
-    <string name="tor_control_title_blocked">스트림 차단됨</string>
-    <string name="tor_control_subtitle_blocked">강제 Tor 모드가 개인정보를 보호하고 있습니다. Tor가 재연결될 때까지 모든 스트림이 차단되었습니다 — 데이터가 유출되지 않았습니다.</string>
-
-    <string name="tor_status_connecting_message">Tor에 연결 중...</string>
-    <string name="tor_status_connected_message">Tor를 통해 연결됨</string>
-    <string name="tor_control_title_stopped">Tor 연결 끊김</string>
-    <string name="tor_control_subtitle_stopped">연결을 탭하여 Tor를 통해 익명으로 탐색</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro를 통해 안전한 연결 설정 중</string>
-    <string name="tor_control_title_connecting">Tor에 연결 중...</string>
-    <string name="tor_control_title_connected">Tor에 연결됨</string>
-    <string name="tor_control_title_connected_force">Tor에 연결됨 (강제 모드)</string>
-    <string name="tor_control_subtitle_connected">Onion 스트림을 사용할 수 있습니다. 모든 트래픽을 Tor를 통해 라우팅하려면 강제 모드를 사용하세요.</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro를 통해 연결을 끊거나 설정에서 강제 Tor를 비활성화하세요</string>
-    <string name="tor_control_title_error">연결 실패</string>
-    <string name="tor_control_subtitle_error">Tor 네트워크에 연결할 수 없습니다</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro 필요</string>
-    <string name="tor_control_subtitle_invizible_required">Tor 네트워크에 연결하려면 InviZible Pro를 설치하세요</string>
-    <string name="tor_control_button_connecting">연결 중...</string>
-    <string name="tor_control_button_disconnect">연결 끊기</string>
-    <string name="tor_control_button_cancel">취소</string>
-    <string name="tor_control_button_retry">재연결</string>
-    <string name="tor_control_button_install">InviZible Pro 설치</string>
-    <string name="tor_control_button_install_lite">InviZible Lite 설치</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro 열기</string>
-    <string name="tor_control_button_open_app">%s 열기</string>
 
     
-    <string name="add_edit_tor_info">내장 Tor 사용 - 프록시 구성 불필요</string>
-    <string name="add_edit_authentication_optional">인증 (선택사항)</string>
-    <string name="add_edit_advanced_options">고급 옵션</string>
-    <string name="add_edit_cover_art">커버 아트</string>
-    <string name="add_edit_or_enter_url">또는 이미지 URL 입력</string>
 
     
-    <string name="hint_station_name">방송국 이름</string>
-    <string name="hint_stream_url">스트림 URL</string>
     <string name="hint_genre">장르</string>
-    <string name="hint_proxy_type">프록시 유형</string>
     <string name="hint_proxy_host">프록시 호스트</string>
-    <string name="hint_proxy_port">프록시 포트</string>
     <string name="hint_protocol">프로토콜</string>
     <string name="hint_username_optional">사용자 이름 (선택사항)</string>
     <string name="hint_password_optional">비밀번호 (선택사항)</string>
     <string name="hint_auth_method">인증 방법</string>
     <string name="hint_connection_timeout">연결 시간 초과 (초)</string>
-    <string name="hint_cover_art_url">커버 아트 URL (선택사항)</string>
-    <string name="hint_username_optional_caps">사용자 이름 (선택사항)</string>
-    <string name="hint_password_optional_caps">비밀번호 (선택사항)</string>
-    <string name="hint_auth_type">인증 유형</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">없음</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">라이브</string>
-    <string name="now_playing_no_station">재생 중인 방송국 없음</string>
-    <string name="now_playing_no_station_subtitle">목록에서 방송국 선택</string>
-    <string name="now_playing_volume_title">라디오 볼륨</string>
-    <string name="now_playing_volume_description">라디오 스트림만 조정</string>
 
     
-    <string name="toast_session_bandwidth_reset">세션 대역폭 재설정됨</string>
     <string name="toast_custom_proxy_saved">사용자 지정 프록시 설정 저장됨</string>
-    <string name="toast_custom_proxy_cleared">사용자 지정 프록시 설정 지워짐</string>
     <string name="toast_address_copied">주소가 클립보드에 복사됨</string>
     <string name="toast_metadata_copied">노래 정보가 클립보드에 복사됨</string>
-    <string name="toast_using_default_directory">기본 디렉토리 사용 중</string>
 
     
-    <string name="custom_proxy_status_connected">연결됨</string>
-    <string name="custom_proxy_status_configured">프록시 구성됨</string>
-    <string name="custom_proxy_status_not_configured">구성되지 않음</string>
-    <string name="custom_proxy_status_no_proxy">프록시 설정 안 됨</string>
-    <string name="custom_proxy_status_leak_warning">유출 경고</string>
-    <string name="custom_proxy_status_leak_detail">강제 활성화되었으나 구성되지 않음</string>
 
     
     <string name="tor_channel_name">Tor 연결</string>
     <string name="tor_channel_description">Tor 연결 상태 표시</string>
-    <string name="tor_notification_disconnected">Tor 연결 끊김</string>
-    <string name="tor_notification_tap_to_open">탭하여 앱 열기</string>
-    <string name="tor_notification_connecting">InviZible Pro를 통해 연결 중...</string>
-    <string name="tor_notification_please_wait">잠시 기다려주세요</string>
-    <string name="tor_notification_connected">Tor 연결됨</string>
-    <string name="tor_notification_error">Tor 오류</string>
-    <string name="tor_notification_connection_failed">연결 실패</string>
-    <string name="tor_notification_invizible_required">InviZible Pro 필요</string>
-    <string name="tor_notification_install_invizible">Tor 지원을 위해 InviZible Pro를 설치하세요</string>
-    <string name="tor_notification_action_stop">Tor 중지</string>
 
     
-    <string name="error_unknown">알 수 없는 오류</string>
     <string name="folder_custom">사용자 지정 폴더</string>
 
     
-    <string name="default_genre_other">기타</string>
-    <string name="default_proxy_none">없음</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">사용자 지정</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
-    <string name="default_auth_basic">기본</string>
-    <string name="default_auth_digest">다이제스트</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">보안 &amp; 개인정보</string>
     <string name="settings_app_lock">앱 잠금</string>
-    <string name="settings_app_lock_description">앱 잠금 해제에 비밀번호 또는 생체 인증 필요</string>
-    <string name="settings_biometric_auth">생체 인증</string>
-    <string name="settings_biometric_auth_description">지문 또는 얼굴 잠금 해제 사용</string>
-    <string name="settings_require_auth_on_launch">실행 시 인증 요구</string>
-    <string name="settings_require_auth_on_launch_description">앱을 열 때 항상 인증 필요</string>
-    <string name="settings_set_password">비밀번호 설정</string>
     <string name="settings_change_password">비밀번호 변경</string>
-    <string name="settings_database_encryption">데이터베이스 암호화</string>
-    <string name="settings_database_encryption_description">앱 비밀번호를 사용하여 SQLCipher로 전체 데이터베이스 암호화 (재시작 필요)</string>
-    <string name="settings_database_encryption_warning">경고: 이것은 실험적 기능입니다. 활성화하기 전에 백업이 있는지 확인하세요!</string>
-    <string name="settings_database_encryption_enable_title">데이터베이스 암호화 활성화?</string>
-    <string name="settings_database_encryption_enable_message">앱 비밀번호를 사용하여 전체 라디오 데이터베이스를 암호화합니다. 변경사항을 적용하려면 앱이 재시작됩니다.\n\n경고: 이것은 실험적입니다. 백업이 있는지 확인하세요!</string>
-    <string name="settings_database_encryption_disable_title">데이터베이스 암호화 비활성화?</string>
-    <string name="settings_database_encryption_disable_message">데이터베이스를 복호화하고 암호화를 제거합니다. 변경사항을 적용하려면 앱이 재시작됩니다.</string>
-    <string name="settings_database_encryption_enabled">데이터베이스 암호화 활성화됨</string>
-    <string name="settings_database_encryption_disabled">데이터베이스 암호화 비활성화됨</string>
-    <string name="settings_database_encryption_error">암호화 설정 변경 실패</string>
-    <string name="settings_database_encryption_password_required_title">앱 비밀번호 필요</string>
-    <string name="settings_database_encryption_password_required_message">데이터베이스 암호화는 앱 비밀번호를 사용하여 암호화 키를 생성합니다. 위에서 \"앱 잠금\"을 활성화하여 먼저 앱 비밀번호를 설정하세요.\n\n설정하면 동일한 비밀번호를 사용하여 데이터베이스 암호화를 활성화할 수 있습니다 - 별도의 비밀번호가 필요하지 않습니다.</string>
 
     
     <string name="auth_dialog_title">앱 비밀번호 설정</string>
-    <string name="auth_dialog_change_title">비밀번호 변경</string>
-    <string name="auth_dialog_change_message">참고: 데이터베이스 암호화가 활성화된 경우 새 비밀번호를 사용하도록 자동으로 업데이트됩니다.</string>
     <string name="auth_dialog_current_password">현재 비밀번호</string>
     <string name="auth_dialog_new_password">새 비밀번호</string>
     <string name="auth_dialog_confirm_password">비밀번호 확인</string>
     <string name="auth_dialog_set">비밀번호 설정</string>
-    <string name="auth_dialog_change">비밀번호 변경</string>
     <string name="auth_error_passwords_dont_match">비밀번호가 일치하지 않습니다</string>
     <string name="auth_error_password_too_short">비밀번호는 최소 4자 이상이어야 합니다</string>
-    <string name="auth_error_current_password_wrong">현재 비밀번호가 올바르지 않습니다</string>
+    <string name="auth_error_password_not_saved">비밀번호를 저장할 수 없습니다</string>
     <string name="auth_password_set">비밀번호가 성공적으로 설정됨</string>
+    <string name="auth_please_wait">잠시만 기다려 주세요…</string>
     <string name="auth_password_changed">비밀번호가 성공적으로 변경됨</string>
-    <string name="auth_enter_password_to_encrypt">앱 비밀번호 확인</string>
-    <string name="auth_enter_password_to_decrypt">앱 비밀번호 확인</string>
-    <string name="auth_password_for_encryption">데이터베이스 암호화를 활성화하려면 기존 앱 비밀번호를 입력하세요.\n\n앱 비밀번호는 암호화 키를 생성하는 데 사용됩니다. 별도의 비밀번호가 필요하지 않습니다.</string>
-    <string name="auth_password_for_decryption">암호화를 비활성화하기 전에 앱 비밀번호를 입력하여 데이터베이스를 확인하고 복호화하세요.</string>
-    <string name="auth_encrypting_database">앱 비밀번호로 데이터베이스 암호화 중…</string>
-    <string name="auth_decrypting_database">데이터베이스 복호화 중…</string>
-    <string name="auth_rekeying_database">새 비밀번호로 데이터베이스 암호화 업데이트 중…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio 잠금 해제</string>
     <string name="auth_enter_password">비밀번호를 입력하세요</string>
     <string name="auth_password_hint">비밀번호</string>
     <string name="auth_unlock_button">잠금 해제</string>
-    <string name="auth_use_biometric">생체 인증 사용</string>
     <string name="auth_error_wrong_password">잘못된 비밀번호</string>
     <string name="auth_biometric_title">deutsia radio 잠금 해제</string>
     <string name="auth_biometric_subtitle">계속하려면 인증하세요</string>
     <string name="auth_biometric_negative">비밀번호 사용</string>
 
     
-    <string name="delete_stations_message">%1$d개의 스테이션%2$s을(를) 삭제하시겠습니까?</string>
-    <string name="delete_stations_message_single">%d개의 스테이션을 삭제하시겠습니까?</string>
-    <string name="delete_stations_message_plural">%d개의 스테이션을 삭제하시겠습니까?</string>
     <string name="button_delete">삭제</string>
-    <string name="deleted_stations_message">%1$d개의 스테이션%2$s을(를) 삭제했습니다</string>
-    <string name="deleted_stations_message_single">%d개의 스테이션을 삭제했습니다</string>
-    <string name="deleted_stations_message_plural">%d개의 스테이션을 삭제했습니다</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • 사용자 지정</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">사용자 지정</string>
-    <string name="proxy_type_none">없음</string>
 
     
-    <string name="tor_status_not_active">Tor가 활성화되지 않음</string>
-    <string name="tor_status_connecting_network">Tor 네트워크에 연결 중...</string>
-    <string name="tor_status_connected_via_tor">Tor를 통해 연결됨</string>
-    <string name="tor_status_connection_error">연결 오류</string>
-    <string name="tor_status_invizible_required">InviZible Pro 앱이 필요합니다</string>
-    <string name="tor_status_detail_socks5">%1$s:%2$d의 SOCKS5 프록시</string>
-    <string name="tor_status_detail_establishing">연결 설정 중...</string>
-    <string name="tor_status_detail_unknown_error">알 수 없는 오류가 발생했습니다</string>
-    <string name="tor_status_detail_tap_to_connect">탭하여 연결</string>
-    <string name="tor_status_detail_install_invizible">Play Store 또는 F-Droid에서 InviZible Pro를 설치하세요</string>
 
     
-    <string name="settings_tor_disconnected_status">연결 끊김</string>
-    <string name="settings_tor_not_running_detail">Tor가 실행 중이 아닙니다</string>
-    <string name="button_start_tor">시작</string>
-    <string name="settings_tor_connecting_status">연결 중...</string>
-    <string name="settings_tor_establishing_connection">Tor 연결 설정 중</string>
-    <string name="button_starting">시작 중...</string>
-    <string name="settings_tor_connected_status">연결됨</string>
-    <string name="settings_tor_socks_port">SOCKS 포트: %d</string>
-    <string name="button_stop_tor">중지</string>
-    <string name="settings_tor_connection_failed">연결 실패</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro 필요</string>
-    <string name="settings_tor_install_invizible_message">Tor를 사용하려면 InviZible Pro를 설치하세요</string>
-    <string name="button_install_invizible_caps">InviZible Pro 설치</string>
-    <string name="settings_tor_force_warning">연결 실패</string>
-    <string name="settings_tor_force_warning_detail">강제 Tor가 활성화되었지만 연결되지 않음</string>
-    <string name="button_retry">재시도</string>
-    <string name="settings_recording_directory_default_label">기본값 (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor가 연결되지 않았습니다! Tor가 연결될 때까지 스트림이 실패합니다.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor가 연결되지 않았습니다! Tor가 연결될 때까지 비-I2P 스트림이 실패합니다.</string>
     <string name="button_off">끄기</string>
 
     
-    <string name="dialog_import_stations">스테이션 가져오기</string>
-    <string name="import_message">라디오 스테이션을 가져올 파일을 선택하세요.\n\n지원되는 형식:\n• CSV\n• JSON\n• M3U 재생목록\n• PLS 재생목록</string>
-    <string name="button_select_file">파일 선택</string>
-    <string name="import_curated_title">%s 스테이션 가져오기</string>
-    <string name="import_curated_message">%1$d개의 선별된 %2$s 라디오 스테이션을 가져오시겠습니까?\n\n이 스테이션들은 프록시 설정으로 미리 구성되어 있으며 바로 사용할 수 있습니다.</string>
-    <string name="no_stations_found_in_list">%s 목록에서 스테이션을 찾을 수 없습니다</string>
-    <string name="failed_to_import_stations">%1$s 스테이션 가져오기 실패: %2$s</string>
-    <string name="dialog_export_stations_title">스테이션 내보내기</string>
-    <string name="no_stations_in_file">파일에서 스테이션을 찾을 수 없습니다</string>
+    <string name="dialog_import_stations">방송국 가져오기</string>
+    <string name="no_stations_found_in_list">%s 목록에서 방송국을 찾을 수 없습니다</string>
+    <string name="no_stations_in_file">파일에서 방송국을 찾을 수 없습니다</string>
     <string name="dialog_import_failed">가져오기 실패</string>
     <string name="button_ok">확인</string>
     <string name="format_unknown">알 수 없음</string>
-    <string name="found_stations_message">%2$s 형식의 스테이션 %1$d개를 찾았습니다.\n\n</string>
-    <string name="warnings_header">경고:\n</string>
     <string name="more_warnings">• ...외 %d개\n</string>
-    <string name="import_confirmation">이 스테이션들을 가져오시겠습니까?</string>
-    <string name="import_replace_existing">기존 스테이션 교체</string>
+    <string name="import_replace_existing">기존 방송국 교체</string>
     <string name="import_replace_hint">가져오기 전에 전체 라이브러리를 지웁니다</string>
-    <string name="import_replace_confirm_title">모든 스테이션을 교체하시겠습니까?</string>
-    <string name="import_replace_confirm_message">가져오기 전에 기존의 %1$d개 스테이션(좋아요 및 프리셋 스테이션 포함)이 모두 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
+    <string name="import_replace_confirm_title">모든 방송국을 교체하시겠습니까?</string>
+    <string name="import_replace_confirm_message">가져오기 전에 기존의 %1$d개 방송국(좋아요 및 프리셋 방송국 포함)이 모두 영구적으로 삭제됩니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="button_replace_and_import">교체 후 가져오기</string>
     <string name="import_error_message">가져오기 오류: %s</string>
-    <string name="imported_stations_success">%d개의 스테이션을 가져왔습니다</string>
+    <string name="imported_stations_success">%d개의 방송국을 가져왔습니다</string>
     <string name="imported_stations_with_skipped">%1$d개 가져옴, 중복 %2$d개 건너뜀</string>
-    <string name="no_stations_to_export">내보낼 스테이션이 없습니다</string>
-    <string name="exported_stations_success">%1$d개의 스테이션을 %2$s(으)로 내보냈습니다</string>
+    <string name="no_stations_to_export">내보낼 방송국이 없습니다</string>
+    <string name="exported_stations_success">%1$d개의 방송국을 %2$s(으)로 내보냈습니다</string>
     <string name="export_error_message">내보내기 오류: %s</string>
 
     
     <string name="recording_error_no_stream">재생 중인 스트림이 없습니다</string>
-    <string name="recording_error_cannot_create_directory">디렉토리를 만들 수 없습니다</string>
+    <string name="recording_error_cannot_create_directory">폴더를 만들 수 없습니다</string>
+    <string name="recording_storage_permission_denied">녹음을 저장하려면 Android 권한이 필요합니다. 저장공간 접근을 허용하거나 설정에서 폴더를 선택하세요.</string>
     <string name="recording_error_connection_failed">연결 실패</string>
-    <string name="recording_error_cannot_write_directory">선택한 디렉토리에 쓸 수 없습니다</string>
+    <string name="recording_error_cannot_write_directory">선택한 폴더에 쓸 수 없습니다</string>
     <string name="recording_error_cannot_create_file">녹음 파일을 만들 수 없습니다</string>
     <string name="recording_error_cannot_open_file">쓰기 위해 파일을 열 수 없습니다</string>
-    <string name="recording_error_directory_access">디렉토리 접근 오류: %s</string>
+    <string name="recording_error_directory_access">폴더 접근 오류: %s</string>
     <string name="recording_error_connection_timeout">연결 시간 초과</string>
     <string name="recording_error_connection_refused">연결이 거부되었습니다</string>
     <string name="recording_error_io">I/O 오류: %s</string>
     <string name="recording_error_generic">오류: %s</string>
     <string name="recording_error_hls_playlist">HLS 재생목록을 가져올 수 없음</string>
     <string name="recording_error_proxy_blocked">녹음 차단됨: 필요한 프록시 (Tor/사용자 지정)를 사용할 수 없음</string>
+    <string name="recording_error_already_running">이미 녹음이 진행 중입니다</string>
+    <string name="recording_error_nothing_recorded">녹음된 내용이 없습니다</string>
+    <string name="schedule_encrypted_library_note">예약 녹음은 비밀번호 없이 실행되므로 방송국(프록시 로그인 정보 포함)과 시간은 기기 키로 암호화되어 암호화된 라이브러리 밖에 저장됩니다.</string>
+    <string name="schedule_channel_name">예약 녹음</string>
+    <string name="schedule_channel_description">진행 중인 예약 녹음을 표시합니다</string>
+    <string name="schedule_results_channel_name">예약 녹음 결과</string>
+    <string name="schedule_results_channel_description">예약 녹음이 저장되었는지 놓쳤는지 알려 줍니다</string>
+    <string name="schedule_notification_title">예약 녹음</string>
+    <string name="schedule_recording_until">%s까지 녹음</string>
+    <string name="schedule_waiting_for_route">Tor 또는 필요한 프록시를 기다리는 중입니다. 없으면 아무것도 전송되지 않습니다.</string>
+    <string name="schedule_waiting_for_station">방송국이 응답하지 않습니다. %s까지 다시 시도합니다.</string>
+    <string name="schedule_result_saved">녹음 저장됨</string>
+    <string name="schedule_result_partly">녹음이 불완전함</string>
+    <string name="schedule_result_missed">녹음을 놓침</string>
+    <string name="schedule_reason_stopped">사용자가 녹음을 중지했습니다.</string>
+    <string name="schedule_reason_changed">예약 또는 해당 방송국이 변경되었습니다.</string>
+    <string name="schedule_reason_blocked">Tor 또는 필요한 프록시를 사용할 수 없었습니다. 없는 동안 아무것도 전송되지 않았습니다.</string>
+    <string name="schedule_reason_no_connection">방송국에 연결할 수 없었습니다.</string>
+    <string name="schedule_reason_cannot_save">녹음을 저장할 수 없습니다. 남은 저장공간과 녹음 폴더를 확인하세요.</string>
+    <string name="schedule_reason_not_started">그 시간에 휴대전화가 꺼져 있었거나 앱이 중지되어 있었습니다.</string>
+    <string name="schedule_reason_not_allowed">앱이 제시간에 시작할 수 없습니다. 휴대전화 설정에서 정확한 알람 설정을 허용하세요.</string>
+    <string name="schedule_reason_app_stopped">녹음 중에 앱이 중지되었습니다.</string>
+    <string name="schedule_reason_stream_ended">방송국이 스트림을 종료했습니다.</string>
+    <string name="schedule_sync_failed">변경 사항은 저장되었지만 알람을 업데이트할 수 없습니다. 녹음이 표시된 대로 진행되지 않을 수 있습니다.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">사용자 지정 프록시가 구성되지 않음</string>
-    <string name="custom_proxy_configured_description">사용자 지정 프록시가 구성되었습니다. 탭하여 세부 정보를 확인하세요.</string>
-    <string name="custom_proxy_not_configured_description">사용자 지정 프록시가 구성되지 않았습니다. 탭하여 구성하세요.</string>
-    <string name="custom_proxy_privacy_warning_description">강제 사용자 지정 프록시가 활성화되었지만 구성되지 않았습니다. 개인정보가 위험할 수 있습니다.</string>
 
     
-    <string name="dialog_configure_global_proxy">전역 사용자 지정 프록시 구성</string>
-    <string name="validation_enter_proxy_host">❌ 프록시 호스트를 입력하세요</string>
-    <string name="testing_connection">연결 테스트 중...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">없음</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">세션 대역폭 재설정</string>
     <string name="reset_bandwidth_message">세션 대역폭 카운터를 0으로 재설정하시겠습니까?</string>
 
     
-    <string name="all_filters_applied">모든 필터가 이미 적용되었습니다</string>
 
     
-    <string name="password_change_rekey_failed">비밀번호는 변경되었지만 데이터베이스 재암호화에 실패했습니다: %s</string>
 
     
-    <string name="empty_state_title">방송국을 찾을 수 없음</string>
-    <string name="empty_state_message">첫 번째 방송국을 추가하여 시작하세요.\n아래 버튼을 클릭하세요.</string>
-    <string name="empty_state_add_button">새 방송국 추가</string>
 
     
     <string name="error_stream_failed">스트림 연결에 실패했습니다</string>
     <string name="error_stream_max_retries">여러 번 시도 후 연결에 실패했습니다</string>
-    <string name="error_tor_not_connected">Tor가 연결되지 않았습니다. 이 스트림을 재생하려면 Tor를 활성화하세요.</string>
-    <string name="error_i2p_not_connected">I2P가 실행되지 않습니다. 이 스트림을 재생하려면 I2P(예: InviZible Pro)를 시작하세요.</string>
-    <string name="error_tor_required_for_clearnet">Tor가 연결되지 않았습니다. Tor 강제 모드에서는 클리어넷 스트림에 Tor가 필요합니다.</string>
-    <string name="error_custom_proxy_not_configured">사용자 지정 프록시가 구성되지 않았습니다. 설정에서 구성하세요.</string>
+    <string name="error_tor_not_connected">Tor가 연결되지 않음</string>
+    <string name="error_i2p_not_connected">I2P가 실행 중이 아닙니다. I2P 앱을 시작한 뒤 다시 시도하세요.</string>
+    <string name="error_custom_proxy_not_configured">프록시가 설정되지 않음</string>
+    <string name="error_station_proxy_invalid">이 방송국의 프록시에 유효한 호스트 또는 포트가 없습니다. 재생하려면 방송국을 편집하세요.</string>
+    <string name="error_proxy_host_required">프록시 호스트를 입력하세요</string>
+    <string name="error_proxy_port_invalid">1~65535 사이의 포트를 입력하세요</string>
     <string name="error_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
-    <string name="error_playlist_unreadable">재생목록을 읽을 수 없음 — 스테이션이 오프라인일 수 있음</string>
-    <string name="error_station_geoblocked">해당 지역에서 스테이션이 차단됨 (또는 이 출구 노드에서)</string>
-    <string name="error_station_gone">해당 URL에 스테이션이 더 이상 존재하지 않음</string>
-    <string name="error_station_auth_required">스테이션에 인증이 필요함</string>
-    <string name="notification_unsupported_codec">%1$s 스트림은 지원되지 않습니다</string>
-    <string name="notification_playlist_unreadable">재생목록을 읽을 수 없음</string>
+    <string name="error_playlist_unreadable">재생목록을 읽을 수 없음, 방송국이 오프라인일 수 있음</string>
+    <string name="error_station_geoblocked">서버가 접근을 거부했습니다. 지역 또는 출구 노드 때문일 수 있습니다</string>
+    <string name="error_station_no_apps">SomaFM은 이런 앱을 허용하지 않습니다. somafm.com에서 들으세요</string>
+    <string name="error_station_gone">현재 서버에서 이 스트림을 찾을 수 없습니다</string>
+    <string name="error_station_auth_required">방송국에 인증이 필요함</string>
 
     
-    <string name="cd_add_radio_station">라디오 방송국 추가</string>
-    <string name="cd_embedded_tor">내장 Tor</string>
-    <string name="cd_cover_art_preview">앨범 아트 미리보기</string>
-    <string name="cd_custom_proxy_status">사용자 정의 프록시 상태</string>
-    <string name="cd_like">좋아요</string>
-    <string name="cd_album_art">앨범 아트</string>
-    <string name="cd_record">녹음</string>
-    <string name="cd_play_pause">재생/일시정지</string>
     <string name="cd_volume">볼륨</string>
-    <string name="cd_tor_status_icon">Tor 상태 아이콘</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">열기</string>
-    <string name="cd_more_options">추가 옵션</string>
-    <string name="cd_tor_status">Tor 상태</string>
-    <string name="cd_bandwidth_icon">대역폭 아이콘</string>
-    <string name="cd_like_station">즐겨찾기에 방송국 추가</string>
     <string name="cd_add_to_library">라이브러리에 추가</string>
     <string name="cd_stop">중지</string>
-<string name="browse_i2p_stations">I2P 방송국</string>
-    <string name="browse_privacy_radio">프라이버시 라디오</string>
-    <string name="browse_privacy_radio_subtitle">Tor 및 I2P를 통한 익명 라디오 방송국</string>
-    <string name="browse_tor_stations">Tor 방송국</string>
-    <string name="button_add">추가</string>
-    <string name="custom_proxy_blocked_snackbar">데이터 유출 없음 — 스트림이 차단되었습니다. 아래에서 프록시를 구성하세요.</string>
-    <string name="custom_proxy_status_proxy_required">프록시 필요</string>
-    <string name="custom_proxy_status_proxy_required_description">프록시가 구성될 때까지 스트림이 차단됩니다. 탭하여 구성하세요.</string>
-    <string name="custom_proxy_status_proxy_required_detail">구성될 때까지 스트림 차단됨</string>
     <string name="failed_to_fetch_stations">서버에서 %s 방송국을 가져오지 못했습니다</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P가 실행되고 있지 않음 - 스트림 차단됨</string>
-    <string name="now_playing_connecting">연결 중…</string>
-    <string name="searching">검색 중…</string>
-    <string name="settings_color_classic">클래식</string>
-    <string name="settings_color_classic_default">클래식 (기본값)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4는 원격 DNS 확인을 지원하지 않습니다. DNS 쿼리가 로컬로 확인될 수 있으며, 이는 액세스하는 도메인을 ISP에 노출할 수 있습니다. 더 나은 프라이버시를 위해 SOCKS5 사용을 고려하세요.</string>
+    <string name="settings_color_classic">크림</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">사용자 정의</string>
     <string name="equalizer_preset_flat">플랫</string>
-    <string name="equalizer_preset_bass_boost">베이스 부스트</string>
-    <string name="equalizer_preset_treble_boost">트레블 부스트</string>
     <string name="equalizer_preset_rock">록</string>
     <string name="equalizer_preset_pop">팝</string>
     <string name="equalizer_preset_classical">클래식</string>
@@ -676,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P가 실행되고 있지 않습니다</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">네트워크 및 API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API 비활성화</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser에서 클리어넷 방송국 가져오기 중지</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API 비활성화</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry에서 Tor/I2P 방송국 가져오기 중지</string>
-    <string name="settings_disable_cover_art">커버 아트 비활성화</string>
-    <string name="settings_disable_cover_art_description">외부 서버에서 방송국 아트워크 로드 방지</string>
-    <string name="settings_network_api_info">앱은 다음에만 연결됩니다: 클리어넷 방송국용 RadioBrowser API, Tor/I2P 방송국용 Radio Registry API, 커버 아트용 외부 서버, 재생 시 라디오 스트림.</string>
-    <string name="settings_offline_mode_note">두 API 모두 비활성화됨: 탐색 탭에 로컬 라이브러리만 표시됩니다. 저장된 방송국을 재생하고 파일에서 방송국을 가져올 수 있습니다.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">통합</string>
-    <string name="settings_android_auto">Android Auto 지원</string>
-    <string name="settings_android_auto_description">Google의 Android Auto 앱에 방송국을 노출하여 차량 헤드 유닛에서 재생할 수 있도록 합니다. 기본값은 꺼짐입니다.</string>
-    <string name="settings_android_auto_info">활성화되면 프록시되지 않은 방송국만 Android Auto에 표시됩니다. 프록시된 방송국(Tor, I2P 등)은 프라이버시를 위해 기본적으로 Android Auto에서 숨겨집니다.</string>
-    <string name="settings_android_auto_blocked_force_proxy">강제 프록시 설정(Tor 강제, I2P 제외 Tor 강제 또는 사용자 지정 프록시 강제)이 활성화되어 있기 때문에 Android Auto가 비활성화되었습니다. Android Auto에서의 재생은 해당 프록시를 거치지 않는 별도의 오디오 파이프라인을 사용하므로 활성화하면 이를 우회하게 됩니다. Android Auto를 활성화하려면 강제 프록시를 끄세요.</string>
-    <string name="android_auto_warning_title">Android Auto를 활성화하시겠습니까?</string>
-    <string name="android_auto_warning_message">이를 켜기 전에 다음 변경 사항을 확인하세요:\n\n• 클리어넷 방송국이 Android Auto에 표시됩니다.\n\n• 재생 중 Google의 Android Auto 프로세스가 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 사용자 지정 프록시 방송국은 기본적으로 숨겨진 상태로 유지됩니다. Android Auto를 활성화한 후 해당 방송국도 표시할지 선택할 수 있으며, 설정에서 실행 전에 프라이버시 트레이드오프에 대해 경고합니다.\n\n• Tor 강제 또는 사용자 지정 프록시 강제를 켜면 다시 끌 때까지 Android Auto가 자동으로 비활성화됩니다.\n\n• 설정에서 언제든지 Android Auto를 다시 끌 수 있습니다.</string>
+    <string name="settings_android_auto_description">차에서 방송국을 재생합니다</string>
+    <string name="android_auto_warning_title">Android Auto를 켤까요?</string>
+    <string name="android_auto_warning_message">• Google의 Android Auto 앱은 재생하는 방송국, 노래, 아트워크를 볼 수 있습니다.\n\n• Tor, I2P 및 프록시 방송국은 직접 켜지 않는 한 숨겨져 있습니다.\n\n• “연결”이 “%1$s”(으)로 설정된 동안에만 사용할 수 있습니다.</string>
     <string name="android_auto_warning_enable">Android Auto 활성화</string>
     <string name="android_auto_warning_cancel">취소</string>
     <string name="auto_node_favorites">즐겨찾기</string>
     <string name="auto_node_all_stations">모든 방송국</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto에 프록시 방송국 표시</string>
-    <string name="settings_aa_allow_proxy_stations_description">기본적으로 꺼져 있습니다. 켜면 Tor / I2P / 사용자 지정 프록시 방송국도 Android Auto에 표시되며 해당 프록시를 통해 재생됩니다. 오디오 자체는 비공개이지만, 방송국 이름과 메타데이터는 Google의 Android Auto 프로세스에 표시됩니다.</string>
+    <string name="settings_aa_allow_proxy_stations_description">재생은 계속 Tor, I2P 또는 프록시를 거칩니다. Google은 방송국과 노래를 볼 수 있습니다.</string>
     <string name="aa_allow_proxy_warning_title">Android Auto에 프록시 방송국을 표시하시겠습니까?</string>
-    <string name="aa_allow_proxy_warning_message">이 방송국의 오디오는 휴대전화에서 구성된 Tor / I2P / 사용자 지정 프록시를 통해 계속 라우팅됩니다: 재생 자체는 프록시된 상태로 유지됩니다.\n\n하지만 Google의 Android Auto 프로세스는 방송국 이름, 현재 트랙 및 아트워크를 볼 수 있습니다. 따라서 *듣고 있는 것* 은 Google에 전송되지 않지만, *특정 방송국을 듣고 있다는 사실* 은 Google에서 볼 수 있습니다. 프라이버시가 꼭 필요하다면 Android Auto를 사용하지 마세요. </string>
+    <string name="aa_allow_proxy_warning_message">오디오는 계속 Tor, I2P 또는 프록시를 거치지만, Google의 Android Auto 앱은 방송국, 노래, 아트워크를 볼 수 있습니다.</string>
     <string name="aa_allow_proxy_warning_enable">표시하기</string>
     <string name="aa_allow_proxy_warning_cancel">숨긴 상태로 유지</string>
 
@@ -713,51 +342,18 @@
     <string name="aa_first_connect_title">Android Auto가 연결되었습니다</string>
     <string name="aa_first_connect_text">클리어넷 방송국이 자동차에 표시되고 있습니다. Tor, I2P 및 사용자 지정 프록시 방송국도 표시할지 선택하려면 탭하세요.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">오프라인 모드</string>
-    <string name="browse_offline_mode_message">외부 API가 설정에서 비활성화되어 있습니다. 저장된 방송국에 액세스하려면 라이브러리로 이동하거나 설정에서 API를 활성화하여 온라인 방송국을 탐색하세요.</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API 비활성화됨</string>
-    <string name="browse_radioregistry_disabled">프라이버시 방송국 API 비활성화됨</string>
-    <string name="browse_disabled_title">탐색 비활성화됨</string>
-    <string name="browse_disabled_message">RadioBrowser와 Radio Registry API가 모두 설정에서 비활성화되어 있습니다. 온라인 방송국을 탐색하려면 최소 하나의 API를 활성화하세요.</string>
-    <string name="browse_disabled_tip_title">저장된 방송국은 여전히 작동합니다</string>
-    <string name="browse_disabled_tip_message">이미 저장한 방송국을 재생하려면 라이브러리 탭으로 이동하거나 파일에서 방송국을 가져오세요.</string>
-    <string name="browse_privacy_only_title">프라이버시 라디오</string>
-    <string name="browse_privacy_only_message">RadioBrowser API가 비활성화되어 있습니다. Tor 및 I2P 방송국만 표시됩니다.</string>
-    <string name="station_already_in_library">방송국이 이미 라이브러리에 있습니다</string>
     <string name="button_close">닫기</string>
-    <string name="button_got_it">확인</string>
-    <string name="cd_drag_handle">드래그하여 순서 변경</string>
-    <string name="cd_sleep_timer_countdown">수면 타이머 실행 중. 탭하여 취소.</string>
-    <string name="custom_order_hint_message">스테이션은 여기서 정렬한 순서대로 재생되며 알림, 잠금화면, Android Auto에서 건너뛸 수 있습니다. 스테이션을 길게 누르거나 — 그립 핸들을 드래그하여 — 이동합니다. 순서는 자동으로 저장됩니다.</string>
-    <string name="custom_order_hint_title">사용자 지정 대기열</string>
     <string name="error_import_image_failed">이미지를 가져올 수 없습니다</string>
-    <string name="genre_action_delete">삭제</string>
-    <string name="genre_action_rename">이름 변경</string>
-    <string name="genre_delete_confirm_message">\"%1$s\"을(를) 사용하는 스테이션 %2$d개를 기타로 이동할까요? 장르가 목록에서 제거됩니다.</string>
-    <string name="genre_delete_confirm_title">장르를 삭제할까요?</string>
-    <string name="genre_deleted_toast">장르 \"%1$s\" 삭제됨</string>
     <string name="genre_rename_title">장르 이름 변경</string>
-    <string name="genre_renamed_toast">장르 이름이 변경됨</string>
-    <string name="genres_delete_selected_message">%1$d개 장르의 모든 스테이션을 기타로 이동할까요? 장르가 목록에서 제거됩니다.</string>
     <string name="genres_delete_selected_title">장르를 삭제할까요?</string>
-    <string name="genres_deleted_toast">장르 %1$d개 삭제됨</string>
     <string name="manage_genres">장르 관리</string>
-    <string name="manage_genres_empty">아직 관리할 사용자 지정 장르가 없습니다. 장르는 스테이션에 설정하면 추가됩니다.</string>
-    <string name="manage_genres_selected_count">%1$d개 선택됨</string>
-    <string name="menu_move_down">아래로 이동</string>
-    <string name="menu_move_up">위로 이동</string>
+    <string name="manage_genres_empty">아직 관리할 사용자 지정 장르가 없습니다. 장르는 방송국에 설정하면 추가됩니다.</string>
     <string name="notification_action_next">다음</string>
     <string name="notification_action_previous">이전</string>
     <string name="settings_auto_reconnect">자동 재연결</string>
-    <string name="settings_auto_reconnect_description">끊긴 스트림을 계속 재시도하고 연결이 복구되면 다시 재생</string>
-    <string name="settings_auto_reconnect_off">끄기</string>
-    <string name="settings_auto_reconnect_on">%1$d분</string>
-    <string name="settings_reconnect_duration">시도 지속 시간(분)</string>
-    <string name="settings_reconnect_interval">재시도 간격(초)</string>
+    <string name="settings_auto_reconnect_description">스트림이 끊기면 다시 연결합니다</string>
     <string name="settings_sleep_timer_hours_label">시간</string>
     <string name="settings_sleep_timer_minutes_label">분</string>
     <string name="settings_sleep_timer_remaining">%1$s 남음</string>
-    <string name="sleep_timer_cancelled">수면 타이머 취소됨</string>
-    <string name="sort_custom">사용자 지정 대기열</string>
+    <string name="sleep_timer_cancelled">취침 타이머 취소됨</string>
 </resources>

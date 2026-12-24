@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Deine Aufnahmen</string>
+    <string name="rec_none">Deine Aufnahmen erscheinen hier.</string>
+    <string name="rec_all">Alle %1$s anzeigen</string>
+    <string name="rec_more">Mehr zu %1$s</string>
+    <string name="rec_share">Teilen</string>
+    <string name="rec_delete">Aufnahme löschen</string>
+    <string name="rec_delete_detail">Dadurch wird die Datei von deinem Gerät gelöscht.</string>
+    <string name="rec_not_deleted">Die Aufnahme konnte nicht gelöscht werden</string>
+    <string name="rec_no_app">Keine App auf diesem Handy kann diese Aufnahme abspielen</string>
+</resources>

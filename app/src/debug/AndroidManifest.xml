@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="Deutsia Test"
+        tools:replace="android:label">
+        <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.trial.DialTrialActivity -->
+        <activity
+            android:name=".ui.trial.DialTrialActivity"
+            android:exported="true"
+            android:label="@string/trial_name"
+            android:taskAffinity=".dialtrial"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <!-- Started from a computer: adb shell am start -n com.opensource.i2pradio.test/com.opensource.i2pradio.ui.gallery.GalleryActivity -->
+        <activity
+            android:name=".ui.gallery.GalleryActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">O rádio está tocando</string>
+    <string name="media_hidden">Desbloqueie para ver a estação</string>
+    <string name="set_hide_names">Ocultar nomes das estações na tela de bloqueio</string>
+    <string name="set_hide_names_detail">Também oculta os títulos das músicas, e os nomes nas telas do carro e dos fones enquanto bloqueado. O Android Auto não é afetado. Sempre ativado com criptografia.</string>
+    <string name="lock_title">Bloqueado</string>
+    <string name="lock_encrypted">Sua biblioteca está criptografada.</string>
+    <string name="lock_wrong">Senha incorreta</string>
+    <string name="lock_show">Mostrar</string>
+    <string name="lock_hide">Ocultar</string>
+    <string name="lock_fingerprint">Biometria</string>
+    <string name="lock_checking">Desbloqueando</string>
+</resources>

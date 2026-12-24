@@ -1,69 +1,24 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import androidx.annotation.StringRes
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
-import java.security.GeneralSecurityException
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import com.opensource.i2pradio.R
+import javax.crypto.Cipher
 
 /**
- * Utility class for managing biometric and password authentication.
- * Uses Android Jetpack Security library for secure password storage.
- *
- * SECURITY FIXES APPLIED:
- * ✓ Replaced weak SHA-256 with PBKDF2-HMAC-SHA256 (600,000 iterations)
- * ✓ Fixed timing attack with constant-time comparison
- * ✓ Memory wiping for sensitive data
- * ✓ Proper exception handling
+ * The question for a finger or a face. Without encryption it only guards the screen. With it, the phone lets [LibraryLock] use
+ * the key of the library once.
  */
 object BiometricAuthManager {
-    private const val ENCRYPTED_PREFS_NAME = "encrypted_auth"
-    private const val KEY_PASSWORD_HASH = "password_hash"
-
-    // Cache EncryptedSharedPreferences to avoid repeated slow initialization
-    // MasterKey creation and EncryptedSharedPreferences.create() are expensive operations
-    @Volatile
-    private var cachedPrefs: android.content.SharedPreferences? = null
-    private val prefsLock = Any()
-
-    /**
-     * Get or create the master key for encryption
-     */
-    private fun getMasterKey(context: Context): MasterKey {
-        return MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
-    }
-
-    /**
-     * Get EncryptedSharedPreferences instance for storing auth data
-     * Cached to avoid repeated slow initialization (MasterKey + crypto setup)
-     */
-    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences {
-        // Fast path - return cached instance
-        cachedPrefs?.let { return it }
-
-        // Slow path - create and cache
-        synchronized(prefsLock) {
-            // Double-check after acquiring lock
-            cachedPrefs?.let { return it }
-
-            return try {
-                EncryptedSharedPreferences.create(
-                    context.applicationContext,  // Use app context to avoid leaks
-                    ENCRYPTED_PREFS_NAME,
-                    getMasterKey(context.applicationContext),
-                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-                ).also { cachedPrefs = it }
-            } catch (e: GeneralSecurityException) {
-                throw RuntimeException("Failed to create EncryptedSharedPreferences", e)
-            }
-        }
-    }
+    private val CLOSED = setOf(
+        BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_CANCELED
+    )
 
     /**
      * Check if biometric authentication is available on the device
@@ -77,21 +32,43 @@ object BiometricAuthManager {
     }
 
     /**
-     * Check if biometric or device credentials are available
+     * As [showBiometricPrompt], for a key that needs it. In the words of the app, because those of the phone say nothing of the password.
+     * @param cipher works afterwards, but not this one if the screen was made anew: only the one that [onSuccess] gets does
+     * @param onRefused why it can't be asked any more. A finger that was not recognized can be tried again.
      */
-    fun isBiometricOrCredentialsAvailable(context: Context): Boolean {
-        val biometricManager = BiometricManager.from(context)
-        return when (biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-            BiometricManager.Authenticators.DEVICE_CREDENTIAL
-        )) {
-            BiometricManager.BIOMETRIC_SUCCESS -> true
-            else -> false
+    fun askForKey(
+        activity: FragmentActivity, @StringRes title: Int, @StringRes text: Int, @StringRes button: Int, cipher: Cipher,
+        onSuccess: (Cipher) -> Unit, onRefused: (tooMany: Boolean) -> Unit, onClosed: () -> Unit
+    ) {
+        val answer = object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) = when (errorCode) {
+                in CLOSED, BiometricPrompt.ERROR_TIMEOUT -> onClosed()
+                else -> onRefused(errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_LOCKOUT_PERMANENT)
+            }
+
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) =
+                result.cryptoObject?.cipher?.let(onSuccess) ?: onRefused(false)
+        }
+        val question = BiometricPrompt.PromptInfo.Builder().setTitle(activity.getString(title)).setSubtitle(activity.getString(text))
+            .setNegativeButtonText(activity.getString(button)).setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build()
+        BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), answer).run {
+            authenticate(question, BiometricPrompt.CryptoObject(cipher))
+            endsWith(activity)
         }
     }
 
+    /** Before Android 9 the sensor waits on after the app was left, and a finger would open it for whoever comes next. */
+    private fun BiometricPrompt.endsWith(activity: FragmentActivity) = activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            owner.lifecycle.removeObserver(this)
+            if (!activity.isChangingConfigurations) cancelAuthentication()
+        }
+    })
+
     /**
      * Show biometric authentication prompt
+     *
+     * @param onClosed the user or the system closed it, for example to type the password
      */
     fun showBiometricPrompt(
         activity: FragmentActivity,
@@ -100,6 +77,7 @@ object BiometricAuthManager {
         negativeButtonText: String,
         onSuccess: () -> Unit,
         onError: (String) -> Unit,
+        onClosed: () -> Unit,
         onFailed: () -> Unit
     ) {
         val executor = ContextCompat.getMainExecutor(activity)
@@ -108,7 +86,8 @@ object BiometricAuthManager {
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
                     super.onAuthenticationError(errorCode, errString)
-                    onError(errString.toString())
+                    // The text of the first of these is that of the button.
+                    if (errorCode in CLOSED) onClosed() else onError(errString.toString())
                 }
 
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
@@ -129,65 +108,6 @@ object BiometricAuthManager {
             .build()
 
         biometricPrompt.authenticate(promptInfo)
-    }
-
-    // ===== Password Management =====
-
-    /**
-     * Set the app password (stores hashed password with salt)
-     *
-     * FIXED: Now uses PBKDF2 with 600,000 iterations instead of weak SHA-256
-     */
-    fun setPassword(context: Context, password: String) {
-        // Use secure PBKDF2 hashing with automatic salt generation
-        val hash = PasswordHashUtil.hashPassword(password)
-
-        val prefs = getEncryptedPreferences(context)
-        prefs.edit()
-            .putString(KEY_PASSWORD_HASH, hash)
-            .apply()
-    }
-
-    /**
-     * Verify if the provided password matches the stored hash
-     *
-     * FIXED: Now uses constant-time comparison to prevent timing attacks
-     */
-    fun verifyPassword(context: Context, password: String): Boolean {
-        val prefs = getEncryptedPreferences(context)
-        val storedHash = prefs.getString(KEY_PASSWORD_HASH, null) ?: return false
-
-        // Use constant-time comparison via PasswordHashUtil
-        return PasswordHashUtil.verifyPassword(password, storedHash)
-    }
-
-    /**
-     * Check if a password is set
-     */
-    fun hasPassword(context: Context): Boolean {
-        val prefs = getEncryptedPreferences(context)
-        return prefs.getString(KEY_PASSWORD_HASH, null) != null
-    }
-
-    /**
-     * Clear the stored password
-     */
-    fun clearPassword(context: Context) {
-        val prefs = getEncryptedPreferences(context)
-        prefs.edit()
-            .remove(KEY_PASSWORD_HASH)
-            .apply()
-    }
-
-    /**
-     * Change the password (requires old password verification)
-     */
-    fun changePassword(context: Context, oldPassword: String, newPassword: String): Boolean {
-        if (!verifyPassword(context, oldPassword)) {
-            return false
-        }
-
-        setPassword(context, newPassword)
-        return true
+        biometricPrompt.endsWith(activity)
     }
 }

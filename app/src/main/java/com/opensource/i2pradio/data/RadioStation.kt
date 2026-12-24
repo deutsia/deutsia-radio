@@ -3,6 +3,9 @@ package com.opensource.i2pradio.data
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.opensource.i2pradio.net.LogoOwner
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamRouter
 
 /**
  * Proxy type for radio streams
@@ -81,7 +84,7 @@ enum class ProxyProtocol {
 
 /**
  * Proxy authentication method
- * - NONE: No authentication required
+ * - NONE: Nothing was chosen. A login is then sent as Basic, but only if the proxy asks
  * - BASIC: HTTP Basic authentication (username:password in Base64)
  * - DIGEST: HTTP Digest authentication (more secure than Basic)
  */
@@ -91,13 +94,22 @@ enum class ProxyAuthType {
     DIGEST;
 
     companion object {
+        /**
+         * Store [name], never the text of a dropdown. Up to 1.8.1 that text was stored, in
+         * the language of the app, so those words are understood too.
+         */
         fun fromString(value: String?): ProxyAuthType {
-            return when (value?.uppercase()) {
-                "BASIC" -> BASIC
-                "DIGEST" -> DIGEST
+            val text = value?.trim() ?: return NONE
+            return when {
+                OLD_BASIC.any { it.equals(text, ignoreCase = true) } -> BASIC
+                OLD_DIGEST.any { it.equals(text, ignoreCase = true) } -> DIGEST
                 else -> NONE
             }
         }
+
+        // The other languages of the app say Basic and Digest.
+        private val OLD_BASIC = listOf("BASIC", "أساسي", "پایه", "기본", "အခြေခံ", "Temel", "Cơ bản", "基本")
+        private val OLD_DIGEST = listOf("DIGEST", "ملخص", "خلاصه", "다이제스트", "Özet", "Tóm tắt", "摘要")
     }
 }
 
@@ -162,6 +174,17 @@ data class RadioStation(
      * Get the ProxyType enum from the stored string
      */
     fun getProxyTypeEnum(): ProxyType = ProxyType.fromString(proxyType)
+
+    /** Whether this is a Tor or I2P station, by its type or by its URL alone. */
+    fun isHiddenService(): Boolean = StreamRouter.isHiddenServiceStation(getProxyTypeEnum(), streamUrl)
+
+    /** How its logo may be loaded. The password of the proxy is as it is stored. */
+    fun logoOwner() = LogoOwner(
+        isHiddenService(),
+        if (getProxyTypeEnum() != ProxyType.CUSTOM) null else ProxySettings(
+            if (useProxy) proxyHost else "", proxyPort, customProxyProtocol, proxyUsername, proxyPassword, proxyAuthType, getEffectiveConnectionTimeout()
+        )
+    )
 
     /**
      * Check if this station uses any proxy (I2P or Tor)

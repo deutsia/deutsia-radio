@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">恢复代码</string>
+    <string name="rcv_none">未设置。忘记的密码无法重置。</string>
+    <string name="rcv_made">创建于 %1$s</string>
+    <string name="rcv_text">如果忘记密码或设备密钥丢失，可用此代码打开资料库并设置新密码。</string>
+    <string name="rcv_logins">如果设备密钥丢失，代理密码无法恢复。</string>
+    <string name="rcv_danger">任何人只要有此代码和您的应用数据，无需密码就能打开您的资料库。</string>
+    <string name="rcv_replaces">在您确认新代码之前，它一直有效。</string>
+    <string name="rcv_make">创建恢复代码</string>
+    <string name="rcv_replace">创建新代码</string>
+    <string name="rcv_remove">移除代码</string>
+    <string name="rcv_remove_text">如果其他人可能知道此代码，请同时更改密码。这样您的电台会获得新的密钥。</string>
+    <string name="rcv_saved">恢复代码现已生效</string>
+    <string name="rcv_removed">恢复代码已移除</string>
+    <string name="rcv_code_title">您的恢复代码</string>
+    <string name="rcv_code_text">仅显示一次。其中不含 I、L、O 或 U。</string>
+    <string name="rcv_code_keep">请保存在安全的地方，不要存在此设备上。</string>
+    <string name="rcv_then">确认后，应用会继续操作，然后重新启动。代码从那时起生效。</string>
+    <string name="rcv_code_done">我已保存</string>
+    <string name="rcv_lost">您刚才看到的代码没有保存，无法使用。如有需要，请另外创建一个。</string>
+    <string name="rcv_switch_detail">可选。忘记密码时可打开您的电台</string>
+    <string name="rcv_change_ends">设置新密码后，您现有的恢复代码将失效。</string>
+    <string name="rcv_change_none">之后您将没有恢复代码。</string>
+    <string name="rcv_only_way">只有恢复代码能重置密码。</string>
+    <string name="enc_warning_code">如果密码和恢复代码都丢失，您的电台就会丢失。如果设备密钥丢失，只有恢复代码能打开它们。如需备份，请先导出。</string>
+    <string name="enc_text_code">加密您的电台、代理登录信息和收听记录。每次打开应用时都需要输入密码。恢复代码也可以在任何设备上打开您的电台和收听记录。</string>
+    <string name="rcv_forgot">忘记密码？</string>
+    <string name="rcv_use">使用恢复代码</string>
+    <string name="rcv_use_text">输入代码并设置新密码。之后该代码失效，应用会重新启动。</string>
+    <string name="rcv_wrong">代码错误。已被替换、移除或使用过的代码不再有效。</string>
+    <string name="rcv_length">代码有 26 个字符。您输入了 %1$s 个。</string>
+    <string name="rcv_stranger">恢复代码中不使用 %1$s。</string>
+    <string name="rcv_open">设置密码并重新启动</string>
+    <string name="rcv_told_made">已为您的电台创建恢复代码（%1$s）。如果不是您本人操作，请更改密码。</string>
+    <string name="rcv_told_replaced">恢复代码已被替换（%1$s）。之前的代码不再有效。如果不是您本人操作，请更改密码。</string>
+    <string name="rcv_told_used">有人使用恢复代码设置了新密码（%1$s）。该代码不再有效。要创建新代码吗？</string>
+    <string name="rcv_told_logins">无法读取已保存的代理密码，因为手机没有对应的密钥。请重新输入。</string>
+</resources>

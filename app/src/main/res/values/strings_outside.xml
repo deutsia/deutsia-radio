@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <!-- The station and its route, or the artist, the station and its route -->
+    <string name="media_two" translatable="false">%1$s · %2$s</string>
+    <string name="media_three" translatable="false">%1$s · %2$s · %3$s</string>
+    <string name="media_hidden_playing">Radio is playing</string>
+    <string name="media_hidden">Unlock to see the station</string>
+    <string name="set_hide_names">Hide station names on lock screen</string>
+    <string name="set_hide_names_detail">Also hides song titles, and names on car and headset displays while locked. Android Auto is not affected. Always on with encryption.</string>
+    <string name="lock_title">Locked</string>
+    <string name="lock_encrypted">Your library is encrypted.</string>
+    <string name="lock_wrong">Wrong password</string>
+    <string name="lock_show">Show</string>
+    <string name="lock_hide">Hide</string>
+    <string name="lock_fingerprint">Biometrics</string>
+    <string name="lock_checking">Unlocking</string>
+</resources>

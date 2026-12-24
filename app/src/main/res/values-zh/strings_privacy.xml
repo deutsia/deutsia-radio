@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">打开应用时要求输入密码</string>
+    <string name="prv_lock_always">加密时始终开启</string>
+    <string name="prv_finger">生物识别解锁</string>
+    <string name="prv_finger_detail">代替密码使用</string>
+    <string name="prv_encrypt">加密资料库</string>
+    <string name="prv_restarts">会重新启动应用</string>
+    <string name="prv_outside_lead">未加密：</string>
+    <string name="prv_outside">设置、电台图片、录音，以及上次播放的电台在资料库中的位置。</string>
+    <string name="prv_contact">在线服务</string>
+    <string name="prv_directory">电台目录</string>
+    <string name="prv_directory_detail">Radio Browser。会收到您的搜索内容。</string>
+    <string name="prv_hidden_directory">Tor 和 I2P 目录</string>
+    <string name="prv_logos">电台徽标</string>
+    <string name="prv_logos_detail">Tor 和 I2P 电台的徽标绝不会直接加载</string>
+    <string name="prv_pictures_off">需要开启电台徽标</string>
+    <string name="prv_stays">历史记录</string>
+    <string name="prv_history">收听记录</string>
+    <string name="prv_history_detail">保留最近从“浏览”中播放的 75 个电台、上次播放时间和缓存的列表。关闭后会将其删除。仍会记住最后一个电台。</string>
+    <string name="prv_history_failed">暂时无法删除历史记录。资料库打开时应用会再试一次。</string>
+    <string name="find_played_off">收听记录已关闭</string>
+    <string name="find_played_off_detail">可在“隐私与锁定”中开启。</string>
+    <string name="pwd_set_text">打开应用时需要输入。这不会加密您的资料库。</string>
+    <string name="pwd_set_warning">忘记的密码无法重置。如需备份，请先导出电台。</string>
+    <string name="pwd_set_button">开启应用锁</string>
+    <string name="prv_no_reset">无法重置。</string>
+    <string name="enc_text">加密您的电台、代理登录信息和收听记录。每次打开应用时都需要输入密码。</string>
+    <string name="enc_same">请输入当前的应用密码。</string>
+    <string name="enc_warning">如果忘记密码或设备密钥丢失，您的电台就会丢失。如需备份，请先导出。</string>
+    <string name="enc_button">加密并重启</string>
+    <string name="enc_export">先导出</string>
+    <string name="dec_title">关闭加密</string>
+    <string name="dec_text">您的电台将以未加密的形式保存。</string>
+    <string name="dec_asks">应用锁保持开启。</string>
+    <string name="dec_opens">应用锁已关闭，因此打开应用无需密码。</string>
+    <string name="dec_button">解密并重启</string>
+    <string name="chg_text">资料库会重新加密，然后应用会重新启动。</string>
+    <string name="chg_button">更改并重启</string>
+    <string name="enc_working">正在加密</string>
+    <string name="dec_working">正在解密</string>
+    <string name="chg_working">正在更改密码</string>
+    <string name="enc_stay">请保持应用打开。</string>
+    <string name="enc_copying">正在复制</string>
+    <string name="enc_then">然后验证并重新启动</string>
+    <string name="enc_keeps">只有在新资料库通过验证后，才会删除旧资料库。</string>
+    <string name="enc_only_locked">密码已设置，应用锁已开启，但无法加密您的电台。存储空间可能已满。请重试。</string>
+    <string name="enc_sentences">%1$s。%2$s</string>
+</resources>

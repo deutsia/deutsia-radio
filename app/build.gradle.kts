@@ -3,20 +3,25 @@ import java.io.FileInputStream
 
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("kotlin-kapt")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+    id("androidx.room")
 }
 
 android {
     namespace = "com.opensource.i2pradio"
-    compileSdk = 34
+    // Compose 1.13 needs the 37.1 APIs. This does not change behaviour; targetSdk does.
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "com.opensource.i2pradio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10801
-        versionName = "1.8.1"
+        versionCode = 10900
+        versionName = "1.9.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     // Load keystore properties
@@ -38,6 +43,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Installs beside the real app and never touches its stations. The name is in the debug manifest.
+            applicationIdSuffix = ".test"
+        }
         release {
             signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
@@ -54,8 +63,8 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = "11"
+    buildFeatures {
+        compose = true
     }
 
     testOptions {
@@ -64,9 +73,20 @@ android {
         }
     }
 
+    // Google's encrypted dependency list in the signing block; F-Droid's scanner rejects it
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     lint {
         disable += "NullSafeMutableLiveData"
     }
+}
+
+room {
+    // One file per database version, for the migration tests. Commit them, never change an old one.
+    schemaDirectory("$projectDir/schemas")
 }
 
 dependencies {
@@ -82,6 +102,9 @@ dependencies {
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
+    // Streaming JSON parsing for the offline Radio Browser catalog fallback
+    implementation("com.google.code.gson:gson:2.11.0")
+
     // Coroutines for async operations
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
 
@@ -96,10 +119,29 @@ dependencies {
     // Room for saving radios
     implementation("androidx.room:room-runtime:2.8.4")
     implementation("androidx.room:room-ktx:2.8.4")
-    kapt("androidx.room:room-compiler:2.8.4")  // IMPORTANT: Room annotation processor
+    ksp("androidx.room:room-compiler:2.8.4")  // IMPORTANT: Room annotation processor
 
     // Coil for image loading
-    implementation("io.coil-kt:coil:2.5.0")
+    implementation("io.coil-kt:coil:2.7.0")
+    // The base artifact has no singleton loader, so Compose code must pass the one that knows the route
+    implementation("io.coil-kt:coil-compose-base:2.7.0")
+
+    // Compose with Material 3
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.foundation:foundation")
+    implementation("androidx.compose.animation:animation")
+    implementation("androidx.compose.runtime:runtime-livedata")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1")
+    implementation("androidx.graphics:graphics-shapes:1.1.0")
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     // ViewPager2 for tabs
     implementation("androidx.viewpager2:viewpager2:1.1.0")
@@ -112,18 +154,28 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-livedata-ktx:2.10.0")
     implementation("androidx.media:media:1.7.0")
 
-    // Security - EncryptedSharedPreferences for secure password storage
+    // EncryptedSharedPreferences, for the settings of versions up to 1.8.1, the proxy logins and the scheduled recordings
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
 
     // Biometric authentication
-    implementation("androidx.biometric:biometric:1.1.0")
+    // Not older: 1.1.0 finds no sensor before Android 10 together with the present androidx.core
+    implementation("androidx.biometric:biometric:1.4.0")
 
     // SQLCipher for database encryption
-    implementation("net.zetetic:android-database-sqlcipher:4.5.4")
+    implementation("net.zetetic:sqlcipher-android:4.22.0")
+    // Argon2id, which makes guessing passwords slow
+    implementation("com.lambdapioneer.argon2kt:argon2kt:1.6.0")
     implementation("androidx.sqlite:sqlite-ktx:2.6.2")
+    androidTestImplementation("androidx.room:room-testing:2.8.4")
+    // What room-testing needs. Tests get the version of the app, where Navigation brings an older one.
+    debugRuntimeOnly("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 
     // Test dependencies
     testImplementation("io.mockk:mockk:1.14.7")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2")
     testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
+    // To compare with, for Argon2id and PBKDF2
+    testImplementation("org.bouncycastle:bcprov-jdk18on:1.87")
+    // Android's own org.json is only a stub in unit tests
+    testImplementation("org.json:json:20240303")
 }

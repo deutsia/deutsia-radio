@@ -23,6 +23,18 @@ class EqualizerManager(private val context: Context) {
         // Fixed 5-band EQ frequencies (in Hz) for consistent UI
         val FIXED_BAND_FREQUENCIES = listOf(60, 230, 910, 3600, 14000)
         const val FIXED_BAND_COUNT = 5
+
+        /**
+         * Parse saved band levels ("a,b,c,d,e", in millibels) into exactly [FIXED_BAND_COUNT] values.
+         * Every value keeps its own position: a missing or unreadable entry becomes 0 (flat)
+         * instead of shifting the bands after it. Extra entries are ignored.
+         */
+        internal fun parseBandLevels(saved: String?): ShortArray {
+            val entries = saved?.split(",").orEmpty()
+            return ShortArray(FIXED_BAND_COUNT) { band ->
+                entries.getOrNull(band)?.trim()?.toShortOrNull() ?: 0
+            }
+        }
     }
 
     private var equalizer: Equalizer? = null
@@ -72,8 +84,10 @@ class EqualizerManager(private val context: Context) {
             return true
         }
 
+        var newEqualizer: Equalizer? = null
         return try {
-            equalizer = Equalizer(0, audioSessionId).apply {
+            newEqualizer = Equalizer(0, audioSessionId)
+            newEqualizer.apply {
                 // Get equalizer properties - use this@EqualizerManager to reference outer class properties
                 this@EqualizerManager.numberOfBands = this.numberOfBands
                 this@EqualizerManager.bandLevelRange = this.bandLevelRange
@@ -95,12 +109,13 @@ class EqualizerManager(private val context: Context) {
                 // Build mapping from fixed bands to native bands
                 buildFixedToNativeBandMap()
 
+                // Restore saved band levels before enabling, so the unrestored curve is never heard
+                restoreFixedBandLevels(this)
+
                 // Enable equalizer if previously enabled
                 enabled = PreferencesHelper.isEqualizerEnabled(context)
-
-                // Restore saved band levels
-                restoreFixedBandLevels()
             }
+            equalizer = newEqualizer
 
             // Initialize Bass Boost
             // Note: strengthSupported can return false on some devices even when the effect works
@@ -157,6 +172,11 @@ class EqualizerManager(private val context: Context) {
             true
         } catch (e: Exception) {
             Log.e(TAG, "Failed to initialize equalizer", e)
+            try {
+                newEqualizer?.release()
+            } catch (releaseError: Exception) {
+                Log.w(TAG, "Error releasing equalizer after failed setup", releaseError)
+            }
             equalizer = null
             false
         }
@@ -165,57 +185,7 @@ class EqualizerManager(private val context: Context) {
     /**
      * Check if equalizer is initialized and ready
      */
-    fun isInitialized(): Boolean = equalizer != null || isPreviewMode
-
-    // Preview mode flag - allows UI to show without active audio session
-    private var isPreviewMode: Boolean = false
-
-    /**
-     * Initialize for preview mode - shows UI with saved settings but no audio effect.
-     * Settings configured in preview mode are saved and applied when playback starts.
-     */
-    fun initializeForPreview() {
-        isPreviewMode = true
-
-        // Set default band level range for preview (typical Android values)
-        bandLevelRange = shortArrayOf(-1500, 1500)
-        numberOfBands = FIXED_BAND_COUNT.toShort()
-
-        // Create preset names for UI
-        presetNames = listOf(
-            context.getString(R.string.equalizer_preset_custom),
-            context.getString(R.string.equalizer_preset_flat),
-            context.getString(R.string.equalizer_preset_bass_boost),
-            context.getString(R.string.equalizer_preset_treble_boost),
-            context.getString(R.string.equalizer_preset_rock),
-            context.getString(R.string.equalizer_preset_pop),
-            context.getString(R.string.equalizer_preset_classical),
-            context.getString(R.string.equalizer_preset_jazz)
-        )
-
-        // Use fixed frequencies as center frequencies for preview
-        centerFrequencies = FIXED_BAND_FREQUENCIES
-
-        // Default band mapping (1:1 for preview)
-        fixedToNativeBandMap = IntArray(FIXED_BAND_COUNT) { it }
-
-        // Restore saved band levels for preview
-        val bandsString = PreferencesHelper.getEqualizerBands(context)
-        if (bandsString != null) {
-            val levels = bandsString.split(",").mapNotNull { it.toShortOrNull() }
-            levels.forEachIndexed { index, level ->
-                if (index < FIXED_BAND_COUNT) {
-                    fixedBandLevels[index] = level
-                }
-            }
-        }
-
-        // Mark bass boost and virtualizer as available for preview
-        isBassBoostSupported = true
-        isVirtualizerSupported = true
-
-        Log.d(TAG, "Initialized in preview mode - settings will be applied when playback starts")
-    }
+    fun isInitialized(): Boolean = equalizer != null
 
     /**
      * Check if equalizer is enabled
@@ -226,11 +196,11 @@ class EqualizerManager(private val context: Context) {
      * Enable or disable the equalizer and audio effects
      */
     fun setEnabled(enabled: Boolean) {
-        // Always save the preference (even in preview mode)
+        // Always save the preference
         PreferencesHelper.setEqualizerEnabled(context, enabled)
-        Log.d(TAG, "Equalizer enabled: $enabled (preview: $isPreviewMode)")
+        Log.d(TAG, "Equalizer enabled: $enabled")
 
-        // Apply to equalizer if active (not in preview mode)
+        // Apply to equalizer if active
         equalizer?.let { eq ->
             eq.enabled = enabled
         }
@@ -253,11 +223,11 @@ class EqualizerManager(private val context: Context) {
     fun setBandLevel(band: Short, level: Short) {
         if (band < 0 || band >= FIXED_BAND_COUNT) return
 
-        // Store the level for this fixed band (always, even in preview mode)
+        // Store the level for this fixed band
         fixedBandLevels[band.toInt()] = level
         saveFixedBandLevels()
 
-        // Apply to equalizer if active (not in preview mode)
+        // Apply to equalizer if active
         equalizer?.let { eq ->
             try {
                 val nativeBand = fixedToNativeBandMap[band.toInt()]
@@ -347,7 +317,7 @@ class EqualizerManager(private val context: Context) {
      * Reset all bands to flat (0 dB)
      */
     fun resetToFlat() {
-        // Reset fixed band levels (always, even in preview mode)
+        // Reset fixed band levels
         for (i in 0 until FIXED_BAND_COUNT) {
             fixedBandLevels[i] = 0
         }
@@ -384,26 +354,34 @@ class EqualizerManager(private val context: Context) {
     }
 
     /**
-     * Restore fixed band levels from preferences and apply to native bands
+     * Load the saved levels into [fixedBandLevels], limited to [bandLevelRange].
+     * @return false if the user has never saved a curve
      */
-    private fun restoreFixedBandLevels() {
-        val bandsString = PreferencesHelper.getEqualizerBands(context) ?: return
-        val levels = bandsString.split(",").mapNotNull { it.toShortOrNull() }
-
-        equalizer?.let { eq ->
-            levels.forEachIndexed { index, level ->
-                if (index < FIXED_BAND_COUNT) {
-                    fixedBandLevels[index] = level
-                    val nativeBand = fixedToNativeBandMap[index]
-                    try {
-                        eq.setBandLevel(nativeBand.toShort(), level)
-                    } catch (e: Exception) {
-                        Log.w(TAG, "Failed to restore fixed band $index level", e)
-                    }
-                }
-            }
-            Log.d(TAG, "Restored ${levels.size} fixed band levels")
+    private fun loadSavedBandLevels(): Boolean {
+        val saved = PreferencesHelper.getEqualizerBands(context) ?: return false
+        parseBandLevels(saved).forEachIndexed { band, level ->
+            fixedBandLevels[band] = level.coerceIn(bandLevelRange[0], bandLevelRange[1])
         }
+        return true
+    }
+
+    /**
+     * Restore fixed band levels from preferences and apply them to the native bands of [eq].
+     * Takes the effect as a parameter because [equalizer] is only assigned once setup is complete.
+     */
+    private fun restoreFixedBandLevels(eq: Equalizer) {
+        if (!loadSavedBandLevels()) return
+
+        var restored = 0
+        fixedBandLevels.forEachIndexed { band, level ->
+            try {
+                eq.setBandLevel(fixedToNativeBandMap[band].toShort(), level)
+                restored++
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to restore fixed band $band level", e)
+            }
+        }
+        Log.d(TAG, "Restored $restored of $FIXED_BAND_COUNT band levels: ${fixedBandLevels.contentToString()}")
     }
 
     /**
@@ -453,9 +431,9 @@ class EqualizerManager(private val context: Context) {
      * Set bass boost strength (0-1000)
      */
     fun setBassBoostStrength(strength: Short) {
-        // Always save preference (even in preview mode)
+        // Always save preference
         PreferencesHelper.setBassBoostStrength(context, strength)
-        Log.d(TAG, "Bass boost strength set to: $strength (preview: $isPreviewMode)")
+        Log.d(TAG, "Bass boost strength set to: $strength")
 
         // Apply to bass boost if active
         bassBoost?.let { bb ->
@@ -489,9 +467,9 @@ class EqualizerManager(private val context: Context) {
      * Set virtualizer strength (0-1000)
      */
     fun setVirtualizerStrength(strength: Short) {
-        // Always save preference (even in preview mode)
+        // Always save preference
         PreferencesHelper.setVirtualizerStrength(context, strength)
-        Log.d(TAG, "Virtualizer strength set to: $strength (preview: $isPreviewMode)")
+        Log.d(TAG, "Virtualizer strength set to: $strength")
 
         // Apply to virtualizer if active
         virtualizer?.let { virt ->

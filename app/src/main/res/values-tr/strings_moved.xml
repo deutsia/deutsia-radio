@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Neler yer değiştirdi</string>
+    <string name="moved_text">Oynatıcı: alttaki çubuğa dokunun. Durdurmak için çubuğu aşağı kaydırın.\n\nUyku zamanlayıcısı, ses düzeyi ve ekolayzer: oynatıcıda, “%1$s” ve “%2$s” altında.\n\nTor ve proxy: Ayarlar, Bağlantı. Tor istasyonları artık yalnızca Tor üzerinden çalar.\n\nÖzel sıranın adı artık “%4$s”; kitaplıkta “%3$s” altındadır.\n\n“Devre dışı bırak” anahtarlarında artık “açık, izin verildi demektir”. Seçimleriniz korundu.</string>
+</resources>

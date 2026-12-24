@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The route sheet and the mini player. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="sheet_name" translatable="false">%1$s</string>
+    <string name="sheet_try_again">Try again</string>
+    <string name="sheet_get_invizible">Get InviZible Pro</string>
+    <string name="sheet_open_invizible">Open InviZible Pro</string>
+    <string name="sheet_set_up_proxy">Set up proxy</string>
+    <string name="sheet_edit_station">Edit this station</string>
+    <!-- The name of the rule, such as route_all_tor -->
+    <string name="sheet_rule_waits">You chose “%1$s”, so streams, searches and logos wait.</string>
+    <!-- %2$s is "I2P" or "Tor / I2P" -->
+    <string name="sheet_rule_waits_except">You chose “%1$s”, so only %2$s stations can play now.</string>
+    <string name="sheet_no_fallback">There is no fallback to a direct connection.</string>
+    <string name="sheet_station_needs_tor">%1$s needs Tor, but nothing answered at its Tor address.</string>
+    <!-- A time -->
+    <string name="sheet_started_at">Started at %1$s</string>
+    <!-- A time -->
+    <string name="sheet_last_connected">Installed, last connected at %1$s</string>
+    <string name="sheet_installed">Installed</string>
+    <string name="sheet_tor_lost">Tor stopped answering.</string>
+    <string name="sheet_tor_no_answer">No response on the Tor port. Open InviZible Pro and start Tor.</string>
+    <string name="sheet_missing">InviZible Pro is missing</string>
+    <string name="sheet_what_invizible_is">InviZible Pro is a free, open source app that runs Tor on Android. This opens your app store outside the app\'s connection.</string>
+    <string name="sheet_did_not_start">InviZible did not start Tor</string>
+    <string name="sheet_proxy_missing">Proxy not configured</string>
+    <string name="sheet_station_invalid">%1$s cannot be played until its address or proxy is corrected.</string>
+    <string name="sheet_starting">Starting Tor</string>
+    <string name="sheet_starting_detail">This usually takes less than a minute.</string>
+    <string name="sheet_through_tor">Through Tor</string>
+    <string name="sheet_through_i2p">Through I2P</string>
+    <string name="sheet_through_proxy">Through a proxy</string>
+    <!-- %2$s is Tor or I2P -->
+    <string name="sheet_hidden">%1$s cannot see your IP address, only that someone is listening through %2$s.</string>
+    <string name="sheet_proxy_sees">%1$s sees the IP address of the proxy. The proxy sees yours.</string>
+    <string name="sheet_direct_sees">%1$s can see your IP address.</string>
+    <string name="sheet_own">Web stations, searches and logos use your normal connection. Tor and I2P stations use their own network, which needs an app such as InviZible Pro.</string>
+    <string name="sheet_all_tor">Streams, searches and logos go through Tor. If Tor stops, they stop too.</string>
+    <string name="sheet_all_tor_i2p">I2P stations go through I2P, everything else through Tor. If Tor stops, only I2P stations play.</string>
+    <string name="sheet_all_proxy">Streams, searches and logos go through your proxy, which sees your IP address.</string>
+    <string name="sheet_all_proxy_except">Tor and I2P stations use their own network, everything else goes through your proxy, which sees your IP address.</string>
+    <!-- The name of the app that runs Tor -->
+    <string name="sheet_tor_by">Tor, by %1$s</string>
+    <!-- Address and port -->
+    <string name="sheet_tor_running">Running, %1$s</string>
+    <string name="sheet_tor_not_connected">Not connected</string>
+    <string name="sheet_stop_title">Stop Tor?</string>
+    <string name="sheet_stop_all">You chose “%1$s”. If Tor stops, playback, searches and logos stop too.</string>
+    <string name="sheet_stop_except">You chose “%1$s”. If Tor stops, everything but I2P stations stops too.</string>
+    <string name="sheet_invizible_goes_on">InviZible Pro itself may keep running until you stop it there.</string>
+    <string name="sheet_keep_tor">Keep Tor running</string>
+    <string name="sheet_stop_tor">Stop Tor</string>
+    <string name="sheet_stop_tor_and_playback">Stop Tor and playback</string>
+    <string name="sheet_others">Other stations</string>
+    <!-- A number of stations -->
+    <string name="sheet_others_detail">Using the normal connection: %1$s</string>
+    <string name="sheet_change">Connection settings</string>
+    <string name="sheet_recording_detail">Recordings use a separate connection</string>
+    <string name="mini_tor_required">Tor required</string>
+    <string name="mini_proxy_required">Proxy required</string>
+    <string name="mini_waits_for_tor">%1$s is waiting for Tor</string>
+    <string name="mini_needs_tor">%1$s needs Tor</string>
+    <string name="mini_reconnecting_try">Reconnecting, try %1$s</string>
+    <string name="mini_buffering">Buffering</string>
+    <string name="mini_paused">Paused</string>
+    <!-- On a round button of 60 dp: starts Tor -->
+    <string name="mini_start">Start</string>
+    <string name="mini_open">Open the player</string>
+    <string name="mini_close">Stop and close the player</string>
+    <!-- Short, beside a moon: minutes until the radio stops -->
+    <string name="mini_minutes">%1$s min</string>
+    <string name="mini_timer_said">The radio stops in %1$s minutes</string>
+    <!-- A length such as 03:27 -->
+    <string name="mini_recording_said">Recording, %1$s</string>
+    <!-- A time -->
+    <string name="timer_ends">The radio stops at %1$s</string>
+    <string name="timer_cancel">Cancel timer</string>
+</resources>

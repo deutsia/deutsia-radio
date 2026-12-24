@@ -1,0 +1,10 @@
+v1.9.0
+Export your stations BEFORE you update. Going back is not supported: an older version may delete your stations.
+
+- New look. The player opens from the bar at the bottom, pull it down to close
+- Sleep timer and equalizer are in the player
+- Tor stations now play only through Tor
+- Encrypted library: faster login after the first time. Your old password still works
+- Optional recovery code for a forgotten password
+- A library that can't be opened is never deleted
+- Scheduled recordings

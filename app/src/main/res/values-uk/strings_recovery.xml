@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Код відновлення</string>
+    <string name="rcv_none">Не задано. Забутий пароль не можна скинути.</string>
+    <string name="rcv_made">Створено: %1$s</string>
+    <string name="rcv_text">За допомогою цього коду можна відкрити бібліотеку й задати новий пароль, якщо ви забудете свій або ключ пристрою буде втрачено.</string>
+    <string name="rcv_logins">Паролі проксі не можна відновити, якщо ключ пристрою втрачено.</string>
+    <string name="rcv_danger">Кожен, хто має цей код і дані вашого застосунку, може відкрити бібліотеку без пароля.</string>
+    <string name="rcv_replaces">Він діє, доки ви не підтвердите новий.</string>
+    <string name="rcv_make">Створити код відновлення</string>
+    <string name="rcv_replace">Створити новий код</string>
+    <string name="rcv_remove">Видалити код</string>
+    <string name="rcv_remove_text">Якщо код може знати хтось інший, змініть і пароль. Тоді станції отримають новий ключ.</string>
+    <string name="rcv_saved">Код відновлення тепер діє</string>
+    <string name="rcv_removed">Код відновлення видалено</string>
+    <string name="rcv_code_title">Ваш код відновлення</string>
+    <string name="rcv_code_text">Показується лише один раз. У ньому ніколи немає літер I, L, O та U.</string>
+    <string name="rcv_code_keep">Зберігайте його в надійному місці, не на цьому пристрої.</string>
+    <string name="rcv_then">Після підтвердження застосунок продовжить роботу, а потім перезапуститься. Відтоді код діє.</string>
+    <string name="rcv_code_done">Код збережено</string>
+    <string name="rcv_lost">Код, який щойно було показано, не збережено, і він не працює. Створіть інший, якщо він потрібен.</string>
+    <string name="rcv_switch_detail">За бажанням. Відкриває станції, якщо ви забудете пароль</string>
+    <string name="rcv_change_ends">З новим паролем ваш теперішній код відновлення перестане працювати.</string>
+    <string name="rcv_change_none">Після цього у вас не буде коду відновлення.</string>
+    <string name="rcv_only_way">Скинути пароль можна лише цим кодом.</string>
+    <string name="enc_warning_code">Якщо ви втратите і пароль, і код відновлення, станції буде втрачено. Якщо втрачено ключ пристрою, їх відкриє лише код. Спершу експортуйте їх, якщо потрібна резервна копія.</string>
+    <string name="enc_text_code">Шифрує ваші станції, дані для входу в проксі та історію. Пароль потрібен щоразу, коли ви відкриваєте застосунок. Код відновлення теж відкриває станції та історію, на будь-якому пристрої.</string>
+    <string name="rcv_forgot">Забутий пароль?</string>
+    <string name="rcv_use">Використати код відновлення</string>
+    <string name="rcv_use_text">Введіть код і виберіть новий пароль. Після цього код перестане працювати, а застосунок перезапуститься.</string>
+    <string name="rcv_wrong">Неправильний код. Замінені, видалені або використані коди більше не працюють.</string>
+    <string name="rcv_length">У коді 26 знаків. Введено: %1$s.</string>
+    <string name="rcv_stranger">%1$s не використовується в кодах відновлення.</string>
+    <string name="rcv_open">Задати пароль і перезапустити</string>
+    <string name="rcv_told_made">Створено код відновлення для ваших станцій (%1$s). Якщо це зробили не ви, змініть пароль.</string>
+    <string name="rcv_told_replaced">Код відновлення замінено (%1$s). Попередній більше не працює. Якщо це зробили не ви, змініть пароль.</string>
+    <string name="rcv_told_used">За допомогою коду відновлення задано новий пароль (%1$s). Код більше не працює. Потрібен новий?</string>
+    <string name="rcv_told_logins">Збережені паролі проксі неможливо прочитати: телефон не має ключа до них. Введіть їх знову.</string>
+</resources>

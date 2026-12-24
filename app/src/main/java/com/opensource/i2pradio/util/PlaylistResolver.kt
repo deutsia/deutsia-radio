@@ -8,7 +8,6 @@ import okhttp3.Response
 import org.xmlpull.v1.XmlPullParser
 import java.io.StringReader
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 
 /**
  * Resolves playlist pointer URLs (.pls / .m3u / .asx / .xspf) into direct stream URLs.
@@ -19,9 +18,10 @@ import java.util.concurrent.TimeUnit
  * additional signals (codec hint, hls hint, URL extension, content-type).
  *
  * Resolution is bounded by MAX_DEPTH so chained pointers (.pls -> .m3u ->
- * stream) work, but we abort before infinite recursion. The same OkHttpClient
- * supplied by the caller is used so Tor / I2P / custom proxy settings remain
- * consistent with subsequent playback and recording traffic.
+ * stream) work, but we abort before infinite recursion. Every request goes through
+ * the OkHttpClient of the caller, and so over the route of the station.
+ *
+ * No address and no text of an exception goes to the log: both can name a station.
  */
 object PlaylistResolver {
 
@@ -30,10 +30,6 @@ object PlaylistResolver {
     /** Maximum chained pointer resolutions (pls -> m3u -> stream is 2 hops). */
     const val MAX_DEPTH: Int = 2
 
-    // Kept short so a slow pointer host can't stall playback for tens of
-    // seconds. ExoPlayer's own timeouts still govern the actual stream fetch
-    // once resolution completes.
-    private const val FETCH_TIMEOUT_SECONDS = 6L
     private const val MAX_PLAYLIST_BYTES = 256 * 1024L
 
     // In-memory cache of successful resolutions. Avoids the extra HTTP
@@ -82,18 +78,25 @@ object PlaylistResolver {
      *
      * @param originalUrl URL as provided by the station source (may already
      *                    be a direct stream).
-     * @param httpClient  Shared OkHttpClient used for playback/recording.
-     *                    Critical: reusing this client keeps the proxy route
-     *                    consistent with downstream traffic.
+     * @param httpClient  Has the route of the station, and says how long to wait.
+     * @param mayFetch    Asked before a URL found inside a playlist is fetched.
+     *                    False means it needs a different route than
+     *                    [httpClient] provides (e.g. a .onion stream listed in
+     *                    a clearnet playlist): it is then returned as the
+     *                    result without being contacted.
      * @return [Result.Resolved] with the final direct URL, or [Result.Failed]
      *         if resolution failed.
      */
-    fun resolve(originalUrl: String, httpClient: OkHttpClient): Result {
+    fun resolve(
+        originalUrl: String,
+        httpClient: OkHttpClient,
+        mayFetch: (String) -> Boolean
+    ): Result {
         cacheLookup(originalUrl)?.let { cached ->
             Log.d(TAG, "Resolver cache hit for $originalUrl -> ${cached.resolvedUrl}")
             return Result.Resolved(cached.resolvedUrl, cached.hlsDetected)
         }
-        val result = resolveInternal(originalUrl, httpClient, depth = 0)
+        val result = resolveInternal(originalUrl, httpClient, mayFetch, depth = 0)
         if (result is Result.Resolved) {
             cachePut(originalUrl, result.url, result.hlsDetected)
         }
@@ -171,9 +174,14 @@ object PlaylistResolver {
         )
     }
 
-    private fun resolveInternal(url: String, httpClient: OkHttpClient, depth: Int): Result {
+    private fun resolveInternal(
+        url: String,
+        httpClient: OkHttpClient,
+        mayFetch: (String) -> Boolean,
+        depth: Int
+    ): Result {
         if (depth > MAX_DEPTH) {
-            Log.w(TAG, "Exceeded max resolution depth ($MAX_DEPTH) for $url")
+            Log.w(TAG, "Exceeded max resolution depth ($MAX_DEPTH)")
             return Result.Failed("pointer chain too deep")
         }
 
@@ -196,22 +204,16 @@ object PlaylistResolver {
 
         // For known pointer extensions, no need to probe - just download.
         val formatFromExt = extHint
-        val client = httpClient.newBuilder()
-            // Short read timeout for playlist fetches; the shared client keeps
-            // read timeout at 0 for continuous audio streaming.
-            .readTimeout(FETCH_TIMEOUT_SECONDS, TimeUnit.SECONDS)
-            .build()
-
         val request = Request.Builder()
             .url(url)
-            .header("User-Agent", "DeutsiaRadio/1.0")
+            .header("User-Agent", StreamUserAgent.VALUE)
             .header("Accept", "*/*")
             .build()
 
         val body: String
         val contentType: String
         try {
-            client.newCall(request).execute().use { response ->
+            httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     return Result.Failed("HTTP ${response.code}")
                 }
@@ -224,7 +226,7 @@ object PlaylistResolver {
                 // extractors, which would just error out a few reconnect
                 // attempts later.
                 if (isHtmlContentType(contentType)) {
-                    Log.w(TAG, "Server returned HTML for $url - not a stream")
+                    Log.w(TAG, "Server returned HTML - not a stream")
                     return Result.Failed("got HTML (status page?) instead of audio")
                 }
 
@@ -262,12 +264,13 @@ object PlaylistResolver {
                 } ?: return Result.Failed("no entries in ${format.name} playlist")
 
                 val next = absolutise(url, parsed)
-                Log.d(TAG, "Resolved ${format.name} pointer $url -> $next (depth=$depth)")
-                return resolveInternal(next, httpClient, depth + 1)
+                Log.d(TAG, "Resolved ${format.name} pointer (depth=$depth)")
+                if (!mayFetch(next)) return Result.Resolved(next)
+                return resolveInternal(next, httpClient, mayFetch, depth + 1)
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Playlist fetch failed for $url: ${e.message}")
-            return Result.Failed(e.message ?: e.javaClass.simpleName)
+            Log.w(TAG, "Playlist fetch failed: ${e.javaClass.simpleName}")
+            return Result.Failed(e.javaClass.simpleName)
         }
     }
 
@@ -454,7 +457,7 @@ object PlaylistResolver {
             }
             null
         } catch (e: Exception) {
-            Log.w(TAG, "XML parse failed: ${e.message}")
+            Log.w(TAG, "XML parse failed: ${e.javaClass.simpleName}")
             null
         }
     }

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Recovery code</string>
+    <string name="rcv_none">Not set. A forgotten password cannot be reset.</string>
+    <string name="rcv_made">Made on %1$s</string>
+    <string name="rcv_text">Use this code to open your library and set a new password if you forget yours or the device key is lost.</string>
+    <string name="rcv_logins">Proxy passwords are not recoverable if the device key is lost.</string>
+    <!-- A note beside it -->
+    <string name="rcv_danger">Anyone with this code and your app data can open your library without the password.</string>
+    <string name="rcv_replaces">It works until you confirm a new one.</string>
+    <string name="rcv_make">Create recovery code</string>
+    <string name="rcv_replace">Make a new code</string>
+    <string name="rcv_remove">Remove the code</string>
+    <string name="rcv_remove_text">If somebody else may know the code, change the password too. That gives your stations a new key.</string>
+    <string name="rcv_saved">The recovery code works now</string>
+    <string name="rcv_removed">The recovery code was removed</string>
+    <string name="rcv_code_title">Your recovery code</string>
+    <string name="rcv_code_text">Shown only once. It never contains I, L, O or U.</string>
+    <string name="rcv_code_keep">Store it somewhere safe, not on this device.</string>
+    <string name="rcv_then">When you confirm, the app goes on and then restarts. The code works from then on.</string>
+    <string name="rcv_code_done">I have saved it</string>
+    <string name="rcv_lost">The code you have just seen was not saved and does not work. Make another one if you want one.</string>
+    <string name="rcv_switch_detail">Optional. Opens your stations if you forget the password</string>
+    <string name="rcv_change_ends">The new password ends the recovery code that you have now.</string>
+    <string name="rcv_change_none">Afterwards you will have no recovery code.</string>
+    <!-- Before enc_warning_code -->
+    <string name="rcv_only_way">Only the code resets a password.</string>
+    <string name="enc_warning_code">If you lose both the password and the recovery code, your stations are lost. If the device key is lost, only the code opens them. Export them first if you want a backup.</string>
+    <string name="enc_text_code">Encrypts your stations, proxy logins and history. Your password is required each time you open the app. The recovery code also opens your stations and history, on any device.</string>
+    <string name="rcv_forgot">Forgot password?</string>
+    <string name="rcv_use">Use the recovery code</string>
+    <string name="rcv_use_text">Enter the code and choose a new password. The code then stops working, and the app restarts.</string>
+    <string name="rcv_wrong">Wrong code. Replaced, removed or used codes no longer work.</string>
+    <!-- %1$s is a number -->
+    <string name="rcv_length">The code has 26 characters. You entered %1$s.</string>
+    <!-- %1$s is one character, such as U -->
+    <string name="rcv_stranger">%1$s is not used in recovery codes.</string>
+    <string name="rcv_open">Set password and restart</string>
+    <!-- %1$s is a day and a time, also in the next two -->
+    <string name="rcv_told_made">A recovery code for your stations was made (%1$s). If that was not you, change the password.</string>
+    <string name="rcv_told_replaced">The recovery code was replaced (%1$s). The one before no longer works. If that was not you, change the password.</string>
+    <string name="rcv_told_used">The recovery code was used to set a new password (%1$s). It no longer works. Do you want a new one?</string>
+    <!-- After rcv_told_used, if it is so -->
+    <string name="rcv_told_logins">Saved proxy passwords can\'t be read, because the phone has no key for them. Enter them again.</string>
+</resources>

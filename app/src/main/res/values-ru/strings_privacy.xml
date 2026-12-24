@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Запрашивать пароль при открытии приложения</string>
+    <string name="prv_lock_always">При шифровании всегда включена</string>
+    <string name="prv_finger">Биометрическая разблокировка</string>
+    <string name="prv_finger_detail">Использовать вместо пароля</string>
+    <string name="prv_encrypt">Зашифровать библиотеку</string>
+    <string name="prv_restarts">Перезапускает приложение</string>
+    <string name="prv_outside_lead">Не шифруются:</string>
+    <string name="prv_outside">настройки, картинки станций, записи и позиция последней прослушанной станции в библиотеке.</string>
+    <string name="prv_contact">Онлайн-сервисы</string>
+    <string name="prv_directory">Каталог станций</string>
+    <string name="prv_directory_detail">Radio Browser. Получает ваши поисковые запросы.</string>
+    <string name="prv_hidden_directory">Каталог Tor и I2P</string>
+    <string name="prv_logos">Логотипы станций</string>
+    <string name="prv_logos_detail">Логотипы станций Tor и I2P никогда не загружаются напрямую</string>
+    <string name="prv_pictures_off">Требуются логотипы станций</string>
+    <string name="prv_stays">История</string>
+    <string name="prv_history">История прослушивания</string>
+    <string name="prv_history_detail">Хранит последние 75 станций, включённых из обзора, время последнего прослушивания и списки в кеше. При выключении всё это удаляется. Последняя станция по-прежнему запоминается.</string>
+    <string name="prv_history_failed">Историю пока не удалось удалить. Приложение попробует снова, когда откроется библиотека.</string>
+    <string name="find_played_off">История прослушивания выключена</string>
+    <string name="find_played_off_detail">Включите её в разделе «Приватность и блокировка».</string>
+    <string name="pwd_set_text">Требуется при открытии приложения. Библиотека при этом не шифруется.</string>
+    <string name="pwd_set_warning">Забытый пароль нельзя сбросить. Сначала экспортируйте станции, если нужна резервная копия.</string>
+    <string name="pwd_set_button">Включить блокировку</string>
+    <string name="prv_no_reset">Сбросить пароль нельзя.</string>
+    <string name="enc_text">Шифрует ваши станции, данные для входа в прокси и историю. Пароль требуется при каждом открытии приложения.</string>
+    <string name="enc_same">Введите текущий пароль приложения.</string>
+    <string name="enc_warning">Если вы забудете пароль или ключ устройства будет утерян, станции будут потеряны. Сначала экспортируйте их, если нужна резервная копия.</string>
+    <string name="enc_button">Зашифровать и перезапустить</string>
+    <string name="enc_export">Сначала экспортировать</string>
+    <string name="dec_title">Выключить шифрование</string>
+    <string name="dec_text">Станции будут храниться без шифрования.</string>
+    <string name="dec_asks">Блокировка приложения останется включённой.</string>
+    <string name="dec_opens">Блокировка приложения выключена, поэтому оно открывается без пароля.</string>
+    <string name="dec_button">Расшифровать и перезапустить</string>
+    <string name="chg_text">Библиотека будет зашифрована заново, затем приложение перезапустится.</string>
+    <string name="chg_button">Изменить и перезапустить</string>
+    <string name="enc_working">Шифрование</string>
+    <string name="dec_working">Расшифровка</string>
+    <string name="chg_working">Смена пароля</string>
+    <string name="enc_stay">Не закрывайте приложение.</string>
+    <string name="enc_copying">Копирование</string>
+    <string name="enc_then">затем проверка и перезапуск</string>
+    <string name="enc_keeps">Старая библиотека удаляется только после проверки новой.</string>
+    <string name="enc_only_locked">Пароль установлен, и блокировка включена, но зашифровать станции не удалось. Возможно, память заполнена. Попробуйте ещё раз.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

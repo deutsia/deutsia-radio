@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Desbloquear con biometría en lugar de la contraseña</string>
+    <string name="fin_text">Desbloquea la biblioteca cifrada con biometría en este dispositivo. Tu contraseña sigue funcionando.</string>
+    <string name="fin_everyone">Cualquier huella o rostro registrado en este dispositivo puede desbloquearla. Si se registra otro, esto se desactiva.</string>
+    <string name="fin_force_lead">Menos seguro que una contraseña.</string>
+    <string name="fin_force">La biometría se puede usar sin tu consentimiento.</string>
+    <string name="fin_button">Activar</string>
+    <string name="fin_confirm">Confirma con biometría</string>
+    <string name="fin_on">El desbloqueo biométrico está activado</string>
+    <string name="fin_not_on">No se pudo activar el desbloqueo biométrico. Tu contraseña sigue funcionando.</string>
+    <string name="fin_too_many">Demasiados intentos. Desbloquea el dispositivo con su PIN o contraseña y vuelve a intentarlo.</string>
+    <string name="fin_not_off">No se pudo desactivar el desbloqueo biométrico. Inténtalo de nuevo.</string>
+    <string name="fin_changed">La biometría de este dispositivo ha cambiado. Introduce tu contraseña.</string>
+    <string name="fin_password_first">La aplicación se ha actualizado. Introduce tu contraseña una vez para volver a usar la biometría.</string>
+    <string name="fin_failed">Error en el desbloqueo biométrico. Introduce tu contraseña.</string>
+    <string name="fin_locked_out">Demasiados intentos. Introduce tu contraseña.</string>
+    <string name="fin_change_ends">Cambiar la contraseña desactiva el desbloqueo biométrico. Puedes volver a activarlo después.</string>
+    <string name="fin_offer_title">El desbloqueo biométrico está desactivado</string>
+    <string name="fin_offer">Tu biblioteca tiene una clave nueva. ¿Volver a activar el desbloqueo biométrico?</string>
+</resources>

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">ایستگاه‌های شما باز نمی‌شوند</string>
+    <string name="library_trouble_key_store">مخزن کلید گوشی پاسخ نمی‌دهد. گوشی را دوباره راه‌اندازی کنید و باز امتحان کنید.</string>
+    <string name="library_trouble_mismatch">تنظیمات رمزگذاری و فایل ایستگاه‌های شما با هم جور نیستند. چیزی تغییر نکرده یا حذف نشده است.</string>
+    <string name="library_trouble_damaged">فایل ایستگاه‌های شما آسیب دیده است. این فایل حذف نشده است.</string>
+    <string name="library_trouble_too_new">پیش‌تر نسخهٔ جدیدتری از برنامه استفاده شده است. ایستگاه‌های شما هنوز هستند. نسخهٔ جدیدتر را دوباره نصب کنید.</string>
+    <string name="library_trouble_other">مشکلی پیش آمد. شاید حافظه پر باشد. چیزی حذف نشده است. کمی فضا خالی کنید و دوباره امتحان کنید.</string>
+    <string name="proxy_password_unreadable">رمز عبور ذخیره‌شده فعلاً خوانده نمی‌شود. تا وقتی رمز تازه‌ای وارد نکنید، همان می‌ماند.</string>
+    <string name="library_trouble_lock_lost">داده‌های قفل برنامه موجود نیست یا آسیب دیده است. ایستگاه‌های شما حذف نشده‌اند.</string>
+    <string name="lock_earlier_password">این رمز عبور برنامه است، اما کتابخانه شما را باز نمی‌کند. رمزی را که پیش از آن داشتید وارد کنید. اگر آن هم بازش نکرد، نسخه قدیمی‌تری از برنامه کلید را از دست داده است و دیگر هیچ‌کس نمی‌تواند کتابخانه را باز کند.</string>
+    <string name="lock_no_memory">حافظه آزاد کافی نیست. برنامه‌های دیگر را ببندید و دوباره امتحان کنید.</string>
+    <string name="auth_error_password_too_short_encrypted">با رمزگذاری، رمز عبور جدید باید حداقل 8 کاراکتر باشد</string>
+    <string name="library_new">شروع کتابخانه جدید</string>
+    <string name="library_new_title">کتابخانه جدید شروع شود؟</string>
+    <string name="library_new_message">بدون ایستگاه شروع می‌کنید. کتابخانه قدیمی حذف نمی‌شود. در پوشه‌ای از برنامه نگه داشته می‌شود، اما برنامه فعلاً نمی‌تواند آن را باز کند.</string>
+    <string name="library_new_password">کتابخانه جدید هم رمزگذاری می‌شود. برای آن یک رمز عبور انتخاب کنید.</string>
+    <string name="library_new_done">کتابخانه جدیدی شروع شد. کتابخانه قدیمی نگه داشته شد.</string>
+    <string name="lock_remove">برداشتن قفل برنامه</string>
+    <string name="lock_remove_title">قفل برنامه برداشته شود؟</string>
+    <string name="lock_remove_message">پس از آن برنامه بدون رمز عبور باز می‌شود. ایستگاه‌های شما می‌مانند. می‌توانید در تنظیمات رمز عبور جدیدی تعیین کنید.</string>
+    <string name="library_plain_title">کتابخانه شما دیگر رمزگذاری‌شده نیست</string>
+    <string name="library_plain_message">فایل ایستگاه‌های شما باید رمزگذاری‌شده باشد، اما نیست. می‌خواهید دوباره با رمز عبورتان رمزگذاری شود؟</string>
+    <string name="library_plain_encrypt">رمزگذاری دوباره</string>
+    <string name="library_plain_keep">بدون رمزگذاری بماند</string>
+    <string name="library_gone">فایل ایستگاه‌های شما وجود نداشت. کتابخانه جدید و رمزگذاری‌شده‌ای ساخته شد.</string>
+    <string name="library_gone_copy">فایل ایستگاه‌های شما وجود نداشت. کتابخانه جدید و رمزگذاری‌شده‌ای ساخته شد. نسخه‌ای از یک تغییر رمز عبور ناتمام هست، اما هیچ‌کس نمی‌تواند آن را باز کند. آن نسخه نگه داشته شد.</string>
+    <string name="library_found_add">افزودن</string>
+    <string name="library_found_delete">حذف</string>
+    <string name="library_found_later">بعداً</string>
+    <plurals name="library_found">
+        <item quantity="one">%1$s ایستگاه از یک تغییر ناتمام پیدا شد که در کتابخانه شما نیست.</item>
+        <item quantity="other">%1$s ایستگاه از یک تغییر ناتمام پیدا شد که در کتابخانه شما نیست.</item>
+    </plurals>
+    <string name="library_new_lock_removed">قفل برنامه برداشته می‌شود. می‌توانید دوباره آن را در تنظیمات فعال کنید.</string>
+    <string name="encrypt_new_password">رمز عبور شما برای کتابخانه رمزگذاری‌شده خیلی کوتاه است. رمز جدیدی با حداقل 8 کاراکتر انتخاب کنید. این رمز، رمز عبور برنامه هم می‌شود.</string>
+    <string name="library_found_settings">در این نسخه ایستگاه‌هایی هست که از قبل دارید، اما با پروکسی، اطلاعات ورود یا پسندی که در کتابخانه شما نیست. اگر آن‌ها را اضافه کنید، ممکن است چنین ایستگاهی دو بار دیده شود.</string>
+    <string name="library_found_failed">ایستگاه‌ها اضافه نشدند. نسخه نگه داشته شد و دفعه بعد دوباره از شما پرسیده می‌شود.</string>
+    <string name="library_open_copy_title">یک نسخه قدیمی رمزگذاری نشده است</string>
+    <string name="library_open_copy_message">هنوز یک نسخه قدیمی از کتابخانه شما در این گوشی هست که رمزگذاری نشده است. این نسخه هنگام شروع کتابخانه جدید یا قطع شدن یک تغییر نگه داشته شده است. رمزگذاری شامل آن نمی‌شود: هر کس به فایل‌های برنامه دسترسی پیدا کند می‌تواند ایستگاه‌های آن را بخواند. ممکن است ایستگاه‌هایی داشته باشد که در کتابخانه شما نیستند. اگر نسخه را حذف کنید، دیگر برنمی‌گردد.</string>
+    <string name="library_open_copy_delete">حذف نسخه</string>
+    <string name="library_open_copy_keep">نگه داشتن نسخه</string>
+    <string name="encrypt_schedules_note">ضبط‌های زمان‌بندی‌شده بدون رمز عبور شما اجرا می‌شوند، پس ایستگاه‌ها (همراه با اطلاعات ورود پروکسی)، زمان‌ها و نتیجه‌های آن‌ها جداگانه ذخیره می‌شوند و با کلید دستگاه رمزگذاری شده‌اند.</string>
+    <string name="proxy_passwords_replace_title">رمزهای عبور قدیمی کنار گذاشته شوند؟</string>
+    <string name="proxy_passwords_replace_message">برنامه نمی‌تواند رمزهای عبور ذخیره‌شده پروکسی را بخواند. اگر هنوز گوشی را دوباره راه‌اندازی نکرده‌اید، اول همین را امتحان کنید. اگر کمکی نکرد، رمز تازه شما فقط وقتی ذخیره می‌شود که برنامه از نو شروع کند. رمزهای قدیمی نگه داشته می‌شوند، اما برنامه دیگر از آن‌ها استفاده نمی‌کند. سپس باید رمز همه پروکسی‌های دیگر، از جمله رمز ایستگاه‌های جداگانه، را دوباره وارد کنید.</string>
+    <string name="proxy_passwords_replace">ذخیره رمز عبور تازه</string>
+    <string name="lock_forget_old_title">با این حال رمز عبور تعیین شود؟</string>
+    <string name="lock_forget_old_message">برنامه نمی‌تواند تنظیمات یک قفل قدیمی برنامه را بخواند. اگر هنوز گوشی را دوباره راه‌اندازی نکرده‌اید، اول همین را امتحان کنید. ایستگاه‌های شما رمزگذاری نشده‌اند و همان‌طور که هستند می‌مانند. اگر ادامه دهید، تنظیمات قدیمی دیگر اعتبار ندارند و رمز تازه شما برای برنامه تعیین می‌شود.</string>
+</resources>

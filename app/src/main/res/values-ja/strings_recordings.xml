@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">録音一覧</string>
+    <string name="rec_none">録音がここに表示されます。</string>
+    <string name="rec_all">すべて表示 (%1$s)</string>
+    <string name="rec_more">%1$s のその他の操作</string>
+    <string name="rec_share">共有</string>
+    <string name="rec_delete">録音を削除</string>
+    <string name="rec_delete_detail">端末からファイルが削除されます。</string>
+    <string name="rec_not_deleted">録音を削除できませんでした</string>
+    <string name="rec_no_app">この録音を再生できるアプリが端末にありません</string>
+</resources>

@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">लाइब्रेरी</string>
-    <string name="tab_now_playing">अभी चल रहा है</string>
     <string name="tab_settings">सेटिंग्स</string>
 
     
     <string name="equalizer">इक्वलाइज़र</string>
-    <string name="equalizer_no_audio">पहले एक स्टेशन चलाएं</string>
-    <string name="equalizer_not_found">कोई इक्वलाइज़र ऐप नहीं मिला। Wavelet जैसा इक्वलाइज़र ऐप इंस्टॉल करें।</string>
-    <string name="equalizer_preset">प्रीसेट</string>
-    <string name="equalizer_custom">कस्टम</string>
-    <string name="equalizer_reset">फ्लैट पर रीसेट करें</string>
-    <string name="equalizer_init_failed">इक्वलाइज़र को इनिशियलाइज़ नहीं किया जा सका</string>
-    <string name="equalizer_bass_boost">बास बूस्टर</string>
-    <string name="equalizer_surround_sound">सराउंड साउंड</string>
 
     
     <string name="sort_default">डिफ़ॉल्ट</string>
     <string name="sort_name">नाम</string>
     <string name="sort_recent">हाल के</string>
-    <string name="sort_liked">पसंदीदा</string>
     <string name="sort_genre">शैली</string>
 
     
-    <string name="search_stations">लाइब्रेरी खोजें</string>
-    <string name="search_countries">देश खोजें…</string>
     <string name="search_genres">शैली खोजें…</string>
 
     
-    <string name="genre_all">सभी शैलियां</string>
-    <string name="filter_by_genre">शैली के अनुसार फ़िल्टर करें</string>
 
     
     <string name="genre_alternative">वैकल्पिक</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">अन्य</string>
 
      
-    <string name="about_description">deutsia radio एक मुफ़्त और ओपन-सोर्स मल्टीनेट रेडियो प्लेयर है जो clearnet, Tor (.onion) और I2P नेटवर्क से स्ट्रीम को एक साथ लाता है। Material You इंटरफ़ेस में InviZible Pro एकीकरण और कॉन्फ़िगर करने योग्य लीक रोकथाम के साथ अपने पसंदीदा स्टेशनों का आनंद लें</string>
 
     
     <string name="tab_browse">ब्राउज़ करें</string>
-    <string name="search_radio_browser">हजारों स्टेशनों को खोजें…</string>
-    <string name="search_privacy_stations">गोपनीयता स्टेशन खोजें…</string>
-    <string name="browse_top_voted">सबसे अधिक वोट वाले</string>
-    <string name="browse_popular">लोकप्रिय</string>
-    <string name="browse_random">यादृच्छिक</string>
-    <string name="browse_history">इतिहास</string>
-    <string name="browse_no_results">कोई स्टेशन नहीं मिला</string>
-    <string name="browse_no_results_hint">एक अलग खोज या फ़िल्टर आज़माएं</string>
-    <string name="filter_country">देश</string>
-    <string name="filter_genre">शैली</string>
-    <string name="filter_language">भाषा</string>
-    <string name="filter_all_countries">सभी देश</string>
-    <string name="filter_all_genres">सभी शैलियां</string>
-    <string name="filter_all_languages">सभी भाषाएं</string>
-    <string name="select_country">देश चुनें</string>
-    <string name="select_genre">शैली चुनें</string>
-    <string name="select_language">भाषा चुनें</string>
-    <string name="loading_countries">देश लोड हो रहे हैं…</string>
-    <string name="loading_genres">शैलियां लोड हो रही हैं…</string>
-    <string name="loading_languages">भाषाएं लोड हो रही हैं…</string>
-    <string name="search_languages">भाषाएं खोजें…</string>
+    <string name="error_radio_browser_unavailable">Radio Browser अभी उपलब्ध नहीं है। बाद में फिर कोशिश करें।</string>
+    <string name="error_directory_blocked">कोई अनुरोध नहीं भेजा गया, क्योंकि Tor या कस्टम प्रॉक्सी कनेक्ट नहीं है।</string>
     <string name="station_saved">%s लाइब्रेरी में जोड़ा गया</string>
-    <string name="station_removed">%s लाइब्रेरी से हटाया गया</string>
     <string name="station_added_to_favorites">%s पसंदीदा में जोड़ा गया</string>
     <string name="station_removed_from_favorites">%s पसंदीदा से हटाया गया</string>
-    <string name="tor_required_warning">Tor को फ़ोर्स करें सक्षम है लेकिन Tor कनेक्ट नहीं है। स्टेशनों को ब्राउज़ करने के लिए Tor से कनेक्ट करें।</string>
-    <string name="browse_by_genre">शैली के अनुसार ब्राउज़ करें</string>
-    <string name="browse_trending">अभी ट्रेंडिंग</string>
-    <string name="browse_new_stations">नए स्टेशन</string>
-    <string name="browse_popular_usa">अमेरिका में लोकप्रिय</string>
-    <string name="browse_popular_germany">जर्मनी में लोकप्रिय</string>
-    <string name="browse_spanish_radio">स्पैनिश रेडियो</string>
-    <string name="browse_french_radio">फ्रेंच रेडियो</string>
-    <string name="see_all">सभी देखें</string>
-    <string name="add_filter">फ़िल्टर</string>
-    <string name="browse_results_count">लोड हो रहा है…</string>
-    <string name="browse_results_format">%d स्टेशन</string>
-    <string name="back">वापस</string>
-    <string name="browse_all_stations">सभी स्टेशन</string>
 
     
     <string name="notification_connecting">कनेक्ट हो रहा है...</string>
-    <string name="notification_paused">रोका गया</string>
-    <string name="notification_playing">चल रहा है</string>
-    <string name="notification_playing_recording">चल रहा है • रिकॉर्डिंग</string>
-    <string name="notification_buffering">बफ़र हो रहा है...</string>
-    <string name="notification_reconnecting">फिर से कनेक्ट हो रहा है...</string>
-    <string name="notification_connection_failed">कनेक्शन विफल</string>
-    <string name="notification_tor_blocked">Tor कनेक्ट नहीं है - स्ट्रीम ब्लॉक हुई</string>
-    <string name="notification_audio_focus_denied">ऑडियो फ़ोकस अस्वीकृत</string>
     <string name="notification_channel_name">deutsia radio प्लेबैक</string>
     <string name="notification_channel_description">रेडियो प्लेबैक स्थिति दिखाता है</string>
-    <string name="notification_action_pause">रोकें</string>
-    <string name="notification_action_stop">बंद करें</string>
+    <string name="notification_action_play">चलाएँ</string>
+    <string name="notification_action_stop">रोकें</string>
 
     
     <string name="recording_failed">रिकॉर्डिंग विफल: %s</string>
-    <string name="recording_saved">रिकॉर्डिंग सहेजी गई: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">रिकॉर्डिंग बंद हो रही है...</string>
-    <string name="recording_starting">रिकॉर्डिंग शुरू हो रही है...</string>
-    <string name="recording_no_station">कोई स्टेशन नहीं चल रहा</string>
-    <string name="recording_directory_updated">रिकॉर्डिंग निर्देशिका अपडेट हुई</string>
 
     
-    <string name="dialog_add_station">रेडियो स्टेशन जोड़ें</string>
-    <string name="dialog_edit_station">रेडियो स्टेशन संपादित करें</string>
-    <string name="dialog_sort_stations">स्टेशन क्रमबद्ध करें</string>
-    <string name="dialog_delete_stations">स्टेशन हटाएं</string>
     <string name="button_save">सहेजें</string>
     <string name="button_edit">संपादित करें</string>
-    <string name="button_select_all">सभी चुनें</string>
     <string name="button_cancel">रद्द करें</string>
     <string name="button_import">आयात करें</string>
-    <string name="button_export">निर्यात करें</string>
-    <string name="button_open">खोलें</string>
-    <string name="button_configure">कॉन्फ़िगर करें</string>
-    <string name="button_apply">लागू करें</string>
     <string name="button_reset">रीसेट करें</string>
-    <string name="button_change">बदलें</string>
-    <string name="button_start">शुरू करें</string>
-    <string name="button_test_connection">कनेक्शन परीक्षण करें</string>
-    <string name="hint_test_connection_disclaimer">नोट: परीक्षण आपके प्रॉक्सी के माध्यम से httpbin.org से कनेक्ट होगा</string>
-    <string name="button_choose_image">छवि चुनें</string>
     <string name="button_clear">साफ़ करें</string>
 
     
-    <string name="settings_appearance">दिखावट</string>
-    <string name="settings_theme">थीम</string>
-    <string name="settings_theme_description">हल्का, गहरा या सिस्टम चुनें</string>
-    <string name="settings_theme_system_default">सिस्टम डिफ़ॉल्ट</string>
-    <string name="settings_theme_light">हल्का</string>
-    <string name="settings_theme_dark">गहरा</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">वॉलपेपर-आधारित डायनामिक रंगों का उपयोग करें</string>
-    <string name="settings_color_scheme">रंग योजना</string>
-    <string name="settings_color_scheme_description">अपना पसंदीदा रंग चुनें</string>
+    <string name="settings_theme_light">लाइट</string>
+    <string name="settings_theme_dark">डार्क</string>
     <string name="settings_color_blue">नीला</string>
-    <string name="settings_color_blue_default">नीला (डिफ़ॉल्ट)</string>
     <string name="settings_color_peach">आड़ू</string>
     <string name="settings_color_green">हरा</string>
     <string name="settings_color_purple">बैंगनी</string>
     <string name="settings_color_orange">नारंगी</string>
     <string name="settings_language">भाषा</string>
-    <string name="settings_language_description">अपनी पसंदीदा भाषा चुनें</string>
-    <string name="settings_disable_toasts">टोस्ट संदेश अक्षम करें</string>
-    <string name="settings_disable_toasts_description">चेतावनियों और त्रुटियों के लिए पॉपअप सूचनाएं छिपाएं</string>
 
     
-    <string name="language_choose">भाषा चुनें</string>
-    <string name="language_system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,362 +106,121 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor नेटवर्क</string>
-    <string name="settings_enable_tor">Tor सक्षम करें (InviZible Pro के माध्यम से)</string>
-    <string name="settings_enable_tor_description">Tor नेटवर्क के माध्यम से कनेक्ट करें</string>
-    <string name="settings_tor_disconnected">डिसकनेक्ट किया गया</string>
-    <string name="settings_tor_not_running">Tor चल नहीं रहा है</string>
-    <string name="settings_force_tor">सब कुछ के लिए Tor फ़ोर्स करें</string>
-    <string name="settings_force_tor_description">सभी स्ट्रीम को Tor के माध्यम से रूट करें। Tor के बिना कनेक्ट नहीं होगा।</string>
-    <string name="settings_force_tor_except_i2p">I2P को छोड़कर Tor फ़ोर्स करें</string>
-    <string name="settings_force_tor_except_i2p_description">clearnet को Tor के माध्यम से रूट करें, I2P स्ट्रीम सीधे I2P प्रॉक्सी पर।</string>
-    <string name="settings_tor_info">InviZible Pro की आवश्यकता है (Play Store या F-Droid से मुफ़्त)। त्वरित पहुंच के लिए टूलबार में Tor आइकन पर टैप करें।\n\nफ़ोर्स मोड Tor उपलब्ध न होने पर कनेक्शन ब्लॉक करते हैं।</string>
-    <string name="settings_tor_privacy_notice">गोपनीयता: Tor फ़ोर्स सक्षम किए बिना, clearnet स्टेशन और चित्र सीधे इंटरनेट से कनेक्ट होते हैं। रिकॉर्डिंग स्ट्रीम के समान कनेक्शन का उपयोग करती हैं।</string>
 
     
-    <string name="settings_custom_proxy">कस्टम प्रॉक्सी</string>
-    <string name="settings_enable_custom_proxy">कस्टम प्रॉक्सी सक्षम करें</string>
-    <string name="settings_enable_custom_proxy_description">कनेक्शन के लिए कस्टम प्रॉक्सी का उपयोग करें</string>
-    <string name="settings_configure_proxy">ग्लोबल प्रॉक्सी कॉन्फ़िगर करें</string>
-    <string name="settings_configure_proxy_description">अपनी कस्टम प्रॉक्सी सेटिंग्स सेट करें</string>
-    <string name="settings_force_custom_proxy">कस्टम प्रॉक्सी फ़ोर्स करें</string>
-    <string name="settings_force_custom_proxy_description">सभी ट्रैफ़िक को कस्टम प्रॉक्सी के माध्यम से रूट करें। प्रॉक्सी के बिना कनेक्ट नहीं होगा।</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2P स्टेशनों को छोड़कर कस्टम प्रॉक्सी फ़ोर्स करें</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">सभी clearnet ट्रैफ़िक को कस्टम प्रॉक्सी के माध्यम से रूट करें, लेकिन Tor और I2P स्टेशनों को उनके मूल प्रॉक्सी का उपयोग करने दें।</string>
-    <string name="settings_custom_proxy_privacy_notice">गोपनीयता: कस्टम प्रॉक्सी फ़ोर्स सक्षम किए बिना, clearnet स्टेशन और चित्र सीधे इंटरनेट से कनेक्ट होते हैं। रिकॉर्डिंग स्ट्रीम के समान कनेक्शन का उपयोग करती हैं।</string>
 
     
-    <string name="settings_bandwidth_usage">बैंडविड्थ उपयोग</string>
-    <string name="settings_total_usage">कुल उपयोग (जीवनकाल)</string>
-    <string name="settings_session_usage">सत्र उपयोग</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">प्लेबैक</string>
     <string name="settings_sleep_timer">स्लीप टाइमर</string>
-    <string name="settings_sleep_timer_description">निर्धारित समय के बाद स्वचालित रूप से प्लेबैक बंद करें</string>
     <string name="settings_sleep_timer_off">बंद</string>
-    <string name="settings_sleep_timer_15min">15 मिनट</string>
-    <string name="settings_sleep_timer_30min">30 मिनट</string>
-    <string name="settings_sleep_timer_45min">45 मिनट</string>
-    <string name="settings_sleep_timer_60min">60 मिनट</string>
-    <string name="settings_sleep_timer_90min">90 मिनट</string>
-    <string name="settings_sleep_timer_enable">स्लीप टाइमर सक्षम करें</string>
-    <string name="settings_sleep_timer_min">1 मिनट</string>
-    <string name="settings_sleep_timer_max">12 घंटे</string>
-    <string name="settings_sleep_timer_presets">त्वरित प्रीसेट</string>
-    <string name="settings_sleep_timer_precision_hint">ज़ूम करने के लिए स्लाइडर को दबाए रखें</string>
-    <string name="settings_equalizer_description">ऑडियो फ़्रीक्वेंसी बैंड और प्रभाव समायोजित करें</string>
-    <string name="settings_recording_directory">रिकॉर्डिंग निर्देशिका</string>
-    <string name="settings_recording_directory_default">डिफ़ॉल्ट (संगीत/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">कस्टम फ़ोल्डर चुनें...</string>
-    <string name="settings_recording_directory_clear">कस्टम फ़ोल्डर साफ़ करें</string>
-    <string name="settings_record_across_stations">स्टेशनों में रिकॉर्ड करें</string>
-    <string name="settings_record_across_stations_description">स्टेशन बदलते समय रिकॉर्डिंग जारी रखें</string>
-    <string name="settings_record_all_stations">सभी स्टेशन रिकॉर्ड करें</string>
-    <string name="settings_record_all_stations_description">एक ही फ़ाइल में नए स्टेशन की स्ट्रीम पर स्विच करें</string>
+    <string name="settings_recording_directory_default">डिफ़ॉल्ट (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">स्टेशन प्रबंधन</string>
-    <string name="settings_import_from_file">फ़ाइल से आयात करें</string>
     <string name="settings_import_from_file_description">CSV, JSON, M3U या PLS से आयात करें</string>
-    <string name="settings_add_i2p_stations">I2P स्टेशन जोड़ें</string>
-    <string name="settings_add_i2p_stations_description">%d I2P स्टेशन उपलब्ध</string>
-    <string name="settings_add_i2p_stations_description_generic">चयनित I2P रेडियो स्टेशन जोड़ें</string>
-    <string name="settings_add_tor_stations">Tor स्टेशन जोड़ें</string>
-    <string name="settings_add_tor_stations_description">%d Tor स्टेशन उपलब्ध</string>
-    <string name="settings_add_tor_stations_description_generic">चयनित Tor रेडियो स्टेशन जोड़ें</string>
     <string name="settings_export_stations">स्टेशन निर्यात करें</string>
     <string name="settings_export_stations_description">अपने स्टेशनों को फ़ाइल में निर्यात करें</string>
 
     
-    <string name="settings_about">के बारे में</string>
-    <string name="settings_version">संस्करण 1.8</string>
-    <string name="settings_view_github">GitHub पर देखें</string>
-    <string name="settings_donate">दान करें</string>
     <string name="settings_donate_description">यदि इस ऐप ने आपकी मदद की, तो दान करने पर विचार करें</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">पता कॉपी करें</string>
 
     
-    <string name="tor_connection_details">कनेक्शन विवरण</string>
-    <string name="tor_proxy_host">प्रॉक्सी होस्ट</string>
-    <string name="tor_socks_port">SOCKS पोर्ट</string>
-    <string name="tor_what_is_invizible">InviZible Pro क्या है?</string>
-    <string name="tor_invizible_description">InviZible Pro Tor, DNSCrypt और I2P प्रदान करता है। प्रॉक्सी मोड सक्षम करने के लिए: InviZible Pro खोलें → सेटिंग्स → क्विक स्टार्ट → "प्रॉक्सी मोड" सक्षम करें, फिर Tor शुरू करें।</string>
-    <string name="tor_connect">Tor से कनेक्ट करें</string>
-    <string name="tor_open_invizible">InviZible Pro खोलें</string>
 
     
-    <string name="tor_status_connecting">कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected">Tor कनेक्ट किया गया</string>
-    <string name="tor_status_disconnected">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_status_off">Tor बंद</string>
-    <string name="tor_status_error">Tor त्रुटि</string>
-    <string name="tor_status_leak_warning">लीक चेतावनी</string>
-    <string name="tor_status_install_invizible">InviZible Pro इंस्टॉल करें</string>
 
     
-    <string name="tor_status_off_description">Tor डिसकनेक्ट है। कनेक्ट करने के लिए टैप करें।</string>
-    <string name="tor_status_connecting_description">Tor कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_description">Tor कनेक्ट है। विवरण देखने के लिए टैप करें।</string>
-    <string name="tor_status_connected_force_description">Tor कनेक्ट है (फ़ोर्स मोड)। विवरण देखने के लिए टैप करें।</string>
-    <string name="tor_status_error_description">Tor कनेक्शन विफल रहा। पुनः प्रयास के लिए टैप करें।</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro इंस्टॉल नहीं है। इंस्टॉल करने के लिए टैप करें।</string>
-    <string name="tor_status_leak_warning_description">फ़ोर्स Tor मोड सक्षम है लेकिन कनेक्ट नहीं है। गोपनीयता खतरे में हो सकती है।</string>
 
-    <string name="tor_status_tor_required">Tor आवश्यक</string>
-    <string name="tor_status_tor_required_description">Tor फिर से कनेक्ट होने तक स्ट्रीम ब्लॉक हैं। फिर से कनेक्ट करने के लिए टैप करें।</string>
-    <string name="tor_control_title_blocked">स्ट्रीम ब्लॉक</string>
-    <string name="tor_control_subtitle_blocked">फोर्स Tor मोड आपकी गोपनीयता की रक्षा कर रहा है। Tor फिर से कनेक्ट होने तक सभी स्ट्रीम ब्लॉक हैं — कोई डेटा लीक नहीं हुआ है।</string>
-
-    <string name="tor_status_connecting_message">Tor से कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_message">Tor के माध्यम से कनेक्ट किया गया</string>
-    <string name="tor_control_title_stopped">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_control_subtitle_stopped">Tor के माध्यम से गुमनाम रूप से ब्राउज़ करने के लिए कनेक्ट पर टैप करें</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro के माध्यम से सुरक्षित कनेक्शन स्थापित हो रहा है</string>
-    <string name="tor_control_title_connecting">Tor से कनेक्ट हो रहा है...</string>
-    <string name="tor_control_title_connected">Tor से कनेक्ट किया गया</string>
-    <string name="tor_control_title_connected_force">Tor से कनेक्ट किया गया (फ़ोर्स मोड)</string>
-    <string name="tor_control_subtitle_connected">Onion स्ट्रीम अब उपलब्ध हैं। सभी ट्रैफ़िक को Tor के माध्यम से रूट करने के लिए फ़ोर्स मोड का उपयोग करें।</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro के माध्यम से डिसकनेक्ट करें या सेटिंग्स में Tor फ़ोर्स करें अक्षम करें</string>
-    <string name="tor_control_title_error">कनेक्शन विफल</string>
-    <string name="tor_control_subtitle_error">Tor नेटवर्क से कनेक्ट नहीं हो सका</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro आवश्यक</string>
-    <string name="tor_control_subtitle_invizible_required">Tor नेटवर्क से कनेक्ट करने के लिए InviZible Pro इंस्टॉल करें</string>
-    <string name="tor_control_button_connecting">कनेक्ट हो रहा है...</string>
-    <string name="tor_control_button_disconnect">डिसकनेक्ट करें</string>
-    <string name="tor_control_button_cancel">रद्द करें</string>
-    <string name="tor_control_button_retry">कनेक्शन पुनः प्रयास करें</string>
-    <string name="tor_control_button_install">InviZible Pro इंस्टॉल करें</string>
-    <string name="tor_control_button_install_lite">InviZible Lite इंस्टॉल करें</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro खोलें</string>
-    <string name="tor_control_button_open_app">%s खोलें</string>
 
     
-    <string name="add_edit_tor_info">एम्बेडेड Tor का उपयोग - कोई प्रॉक्सी कॉन्फ़िगरेशन आवश्यक नहीं</string>
-    <string name="add_edit_authentication_optional">प्रमाणीकरण (वैकल्पिक)</string>
-    <string name="add_edit_advanced_options">उन्नत विकल्प</string>
-    <string name="add_edit_cover_art">कवर आर्ट</string>
-    <string name="add_edit_or_enter_url">या छवि URL दर्ज करें</string>
 
     
-    <string name="hint_station_name">स्टेशन का नाम</string>
-    <string name="hint_stream_url">स्ट्रीम URL</string>
     <string name="hint_genre">शैली</string>
-    <string name="hint_proxy_type">प्रॉक्सी प्रकार</string>
     <string name="hint_proxy_host">प्रॉक्सी होस्ट</string>
-    <string name="hint_proxy_port">प्रॉक्सी पोर्ट</string>
     <string name="hint_protocol">प्रोटोकॉल</string>
     <string name="hint_username_optional">उपयोगकर्ता नाम (वैकल्पिक)</string>
     <string name="hint_password_optional">पासवर्ड (वैकल्पिक)</string>
     <string name="hint_auth_method">प्रमाणीकरण विधि</string>
     <string name="hint_connection_timeout">कनेक्शन टाइमआउट (सेकंड)</string>
-    <string name="hint_cover_art_url">कवर आर्ट URL (वैकल्पिक)</string>
-    <string name="hint_username_optional_caps">उपयोगकर्ता नाम (वैकल्पिक)</string>
-    <string name="hint_password_optional_caps">पासवर्ड (वैकल्पिक)</string>
-    <string name="hint_auth_type">प्रमाणीकरण प्रकार</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">कोई नहीं</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">लाइव</string>
-    <string name="now_playing_no_station">कोई स्टेशन नहीं चल रहा</string>
-    <string name="now_playing_no_station_subtitle">सूची से एक स्टेशन चुनें</string>
-    <string name="now_playing_volume_title">रेडियो वॉल्यूम</string>
-    <string name="now_playing_volume_description">केवल रेडियो स्ट्रीम समायोजित करता है</string>
 
     
-    <string name="toast_session_bandwidth_reset">सत्र बैंडविड्थ रीसेट</string>
     <string name="toast_custom_proxy_saved">कस्टम प्रॉक्सी सेटिंग्स सहेजी गईं</string>
-    <string name="toast_custom_proxy_cleared">कस्टम प्रॉक्सी सेटिंग्स साफ़ हुईं</string>
     <string name="toast_address_copied">पता क्लिपबोर्ड पर कॉपी किया गया</string>
     <string name="toast_metadata_copied">गाने की जानकारी क्लिपबोर्ड पर कॉपी की गई</string>
-    <string name="toast_using_default_directory">डिफ़ॉल्ट निर्देशिका का उपयोग किया जा रहा है</string>
 
     
-    <string name="custom_proxy_status_connected">कनेक्ट किया गया</string>
-    <string name="custom_proxy_status_configured">प्रॉक्सी कॉन्फ़िगर किया गया</string>
-    <string name="custom_proxy_status_not_configured">कॉन्फ़िगर नहीं किया गया</string>
-    <string name="custom_proxy_status_no_proxy">कोई प्रॉक्सी सेट नहीं</string>
-    <string name="custom_proxy_status_leak_warning">लीक चेतावनी</string>
-    <string name="custom_proxy_status_leak_detail">फ़ोर्स सक्षम लेकिन कॉन्फ़िगर नहीं</string>
 
     
     <string name="tor_channel_name">Tor कनेक्शन</string>
     <string name="tor_channel_description">Tor कनेक्शन स्थिति दिखाता है</string>
-    <string name="tor_notification_disconnected">Tor डिसकनेक्ट किया गया</string>
-    <string name="tor_notification_tap_to_open">ऐप खोलने के लिए टैप करें</string>
-    <string name="tor_notification_connecting">InviZible Pro के माध्यम से कनेक्ट हो रहा है...</string>
-    <string name="tor_notification_please_wait">कृपया प्रतीक्षा करें</string>
-    <string name="tor_notification_connected">Tor कनेक्ट किया गया</string>
-    <string name="tor_notification_error">Tor त्रुटि</string>
-    <string name="tor_notification_connection_failed">कनेक्शन विफल</string>
-    <string name="tor_notification_invizible_required">InviZible Pro आवश्यक</string>
-    <string name="tor_notification_install_invizible">कृपया Tor समर्थन के लिए InviZible Pro इंस्टॉल करें</string>
-    <string name="tor_notification_action_stop">Tor बंद करें</string>
 
     
-    <string name="error_unknown">अज्ञात त्रुटि</string>
     <string name="folder_custom">कस्टम फ़ोल्डर</string>
 
     
-    <string name="default_genre_other">अन्य</string>
-    <string name="default_proxy_none">कोई नहीं</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">कस्टम</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
-    <string name="settings_security_privacy">सुरक्षा और गोपनीयता</string>
     <string name="settings_app_lock">ऐप लॉक</string>
-    <string name="settings_app_lock_description">ऐप अनलॉक करने के लिए पासवर्ड या बायोमेट्रिक चाहिए</string>
-    <string name="settings_biometric_auth">बायोमेट्रिक प्रमाणीकरण</string>
-    <string name="settings_biometric_auth_description">फ़िंगरप्रिंट या फ़ेस अनलॉक का उपयोग करें</string>
-    <string name="settings_require_auth_on_launch">लॉन्च पर प्रमाणीकरण आवश्यक</string>
-    <string name="settings_require_auth_on_launch_description">ऐप खोलते समय हमेशा प्रमाणीकरण आवश्यक</string>
-    <string name="settings_set_password">पासवर्ड सेट करें</string>
     <string name="settings_change_password">पासवर्ड बदलें</string>
-    <string name="settings_database_encryption">डेटाबेस एन्क्रिप्शन</string>
-    <string name="settings_database_encryption_description">अपने ऐप पासवर्ड का उपयोग करके SQLCipher के साथ संपूर्ण डेटाबेस एन्क्रिप्ट करें (पुनरारंभ आवश्यक)</string>
-    <string name="settings_database_encryption_warning">चेतावनी: यह एक प्रायोगिक सुविधा है। सक्षम करने से पहले सुनिश्चित करें कि आपके पास बैकअप है!</string>
-    <string name="settings_database_encryption_enable_title">डेटाबेस एन्क्रिप्शन सक्षम करें?</string>
-    <string name="settings_database_encryption_enable_message">यह आपके ऐप पासवर्ड का उपयोग करके आपके संपूर्ण रेडियो डेटाबेस को एन्क्रिप्ट करेगा। परिवर्तन लागू करने के लिए ऐप पुनरारंभ होगा।\n\nचेतावनी: यह प्रायोगिक है। सुनिश्चित करें कि आपके पास बैकअप है!</string>
-    <string name="settings_database_encryption_disable_title">डेटाबेस एन्क्रिप्शन अक्षम करें?</string>
-    <string name="settings_database_encryption_disable_message">यह आपके डेटाबेस को डिक्रिप्ट करेगा और एन्क्रिप्शन हटा देगा। परिवर्तन लागू करने के लिए ऐप पुनरारंभ होगा।</string>
-    <string name="settings_database_encryption_enabled">डेटाबेस एन्क्रिप्शन सक्षम</string>
-    <string name="settings_database_encryption_disabled">डेटाबेस एन्क्रिप्शन अक्षम</string>
-    <string name="settings_database_encryption_error">एन्क्रिप्शन सेटिंग बदलने में विफल</string>
-    <string name="settings_database_encryption_password_required_title">ऐप पासवर्ड आवश्यक</string>
-    <string name="settings_database_encryption_password_required_message">डेटाबेस एन्क्रिप्शन एन्क्रिप्शन कुंजी उत्पन्न करने के लिए आपके ऐप पासवर्ड का उपयोग करता है। कृपया पहले ऊपर \"ऐप लॉक\" सक्षम करके एक ऐप पासवर्ड सेट करें।\n\nएक बार सेट हो जाने पर, आप उसी पासवर्ड का उपयोग करके डेटाबेस एन्क्रिप्शन सक्षम कर सकते हैं - कोई अलग पासवर्ड आवश्यक नहीं।</string>
 
     
     <string name="auth_dialog_title">ऐप पासवर्ड सेट करें</string>
-    <string name="auth_dialog_change_title">पासवर्ड बदलें</string>
-    <string name="auth_dialog_change_message">नोट: यदि डेटाबेस एन्क्रिप्शन सक्षम है, तो इसे स्वचालित रूप से नए पासवर्ड का उपयोग करने के लिए अपडेट किया जाएगा।</string>
     <string name="auth_dialog_current_password">वर्तमान पासवर्ड</string>
     <string name="auth_dialog_new_password">नया पासवर्ड</string>
-    <string name="auth_dialog_confirm_password">पासवर्ड पुष्टि करें</string>
+    <string name="auth_dialog_confirm_password">नया पासवर्ड फिर से</string>
     <string name="auth_dialog_set">पासवर्ड सेट करें</string>
-    <string name="auth_dialog_change">पासवर्ड बदलें</string>
     <string name="auth_error_passwords_dont_match">पासवर्ड मेल नहीं खाते</string>
     <string name="auth_error_password_too_short">पासवर्ड कम से कम 4 वर्ण का होना चाहिए</string>
-    <string name="auth_error_current_password_wrong">वर्तमान पासवर्ड गलत है</string>
+    <string name="auth_error_password_not_saved">पासवर्ड सहेजा नहीं जा सका</string>
     <string name="auth_password_set">पासवर्ड सफलतापूर्वक सेट किया गया</string>
+    <string name="auth_please_wait">एक क्षण…</string>
     <string name="auth_password_changed">पासवर्ड सफलतापूर्वक बदला गया</string>
-    <string name="auth_enter_password_to_encrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
-    <string name="auth_enter_password_to_decrypt">अपने ऐप पासवर्ड की पुष्टि करें</string>
-    <string name="auth_password_for_encryption">डेटाबेस एन्क्रिप्शन सक्षम करने के लिए अपना मौजूदा ऐप पासवर्ड दर्ज करें।\n\nआपके ऐप पासवर्ड का उपयोग एन्क्रिप्शन कुंजी प्राप्त करने के लिए किया जाएगा। कोई अलग पासवर्ड आवश्यक नहीं।</string>
-    <string name="auth_password_for_decryption">एन्क्रिप्शन अक्षम करने से पहले डेटाबेस को सत्यापित और डिक्रिप्ट करने के लिए अपना ऐप पासवर्ड दर्ज करें।</string>
-    <string name="auth_encrypting_database">आपके ऐप पासवर्ड के साथ डेटाबेस एन्क्रिप्ट हो रहा है…</string>
-    <string name="auth_decrypting_database">डेटाबेस डिक्रिप्ट हो रहा है…</string>
-    <string name="auth_rekeying_database">नए पासवर्ड के साथ डेटाबेस एन्क्रिप्शन अपडेट हो रहा है…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio अनलॉक करें</string>
     <string name="auth_enter_password">अपना पासवर्ड दर्ज करें</string>
     <string name="auth_password_hint">पासवर्ड</string>
     <string name="auth_unlock_button">अनलॉक करें</string>
-    <string name="auth_use_biometric">बायोमेट्रिक उपयोग करें</string>
     <string name="auth_error_wrong_password">गलत पासवर्ड</string>
     <string name="auth_biometric_title">deutsia radio अनलॉक करें</string>
     <string name="auth_biometric_subtitle">जारी रखने के लिए प्रमाणीकरण करें</string>
     <string name="auth_biometric_negative">पासवर्ड उपयोग करें</string>
 
     
-    <string name="delete_stations_message">क्या आप वाकई %1$d स्टेशन%2$s को हटाना चाहते हैं?</string>
-    <string name="delete_stations_message_single">क्या आप वाकई %d स्टेशन को हटाना चाहते हैं?</string>
-    <string name="delete_stations_message_plural">क्या आप वाकई %d स्टेशन को हटाना चाहते हैं?</string>
-    <string name="button_delete">हटाएं</string>
-    <string name="deleted_stations_message">%1$d स्टेशन%2$s हटा दिया गया</string>
-    <string name="deleted_stations_message_single">%d स्टेशन हटा दिया गया</string>
-    <string name="deleted_stations_message_plural">%d स्टेशन हटा दिए गए</string>
+    <string name="button_delete">हटाएँ</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • कस्टम</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">कस्टम</string>
-    <string name="proxy_type_none">कोई नहीं</string>
 
     
-    <string name="tor_status_not_active">Tor सक्रिय नहीं है</string>
-    <string name="tor_status_connecting_network">Tor नेटवर्क से कनेक्ट हो रहा है...</string>
-    <string name="tor_status_connected_via_tor">Tor के माध्यम से कनेक्ट किया गया</string>
-    <string name="tor_status_connection_error">कनेक्शन त्रुटि</string>
-    <string name="tor_status_invizible_required">InviZible Pro ऐप की आवश्यकता है</string>
-    <string name="tor_status_detail_socks5">%1$s:%2$d पर SOCKS5 प्रॉक्सी</string>
-    <string name="tor_status_detail_establishing">कनेक्शन स्थापित हो रहा है...</string>
-    <string name="tor_status_detail_unknown_error">अज्ञात त्रुटि हुई</string>
-    <string name="tor_status_detail_tap_to_connect">कनेक्ट करने के लिए टैप करें</string>
-    <string name="tor_status_detail_install_invizible">Play Store या F-Droid से InviZible Pro इंस्टॉल करें</string>
 
     
-    <string name="settings_tor_disconnected_status">डिस्कनेक्ट किया गया</string>
-    <string name="settings_tor_not_running_detail">Tor चल नहीं रहा है</string>
-    <string name="button_start_tor">शुरू करें</string>
-    <string name="settings_tor_connecting_status">कनेक्ट हो रहा है...</string>
-    <string name="settings_tor_establishing_connection">Tor कनेक्शन स्थापित हो रहा है</string>
-    <string name="button_starting">शुरू हो रहा है...</string>
-    <string name="settings_tor_connected_status">कनेक्ट किया गया</string>
-    <string name="settings_tor_socks_port">SOCKS पोर्ट: %d</string>
-    <string name="button_stop_tor">रोकें</string>
-    <string name="settings_tor_connection_failed">कनेक्शन विफल</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro आवश्यक</string>
-    <string name="settings_tor_install_invizible_message">कृपया Tor उपयोग करने के लिए InviZible Pro इंस्टॉल करें</string>
-    <string name="button_install_invizible_caps">InviZible Pro इंस्टॉल करें</string>
-    <string name="settings_tor_force_warning">कनेक्शन विफल</string>
-    <string name="settings_tor_force_warning_detail">फ़ोर्स Tor सक्षम है लेकिन कनेक्ट नहीं है</string>
-    <string name="button_retry">पुन: प्रयास करें</string>
-    <string name="settings_recording_directory_default_label">डिफ़ॉल्ट (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor कनेक्ट नहीं है! Tor कनेक्ट होने तक स्ट्रीम विफल हो जाएंगे।</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor कनेक्ट नहीं है! Tor कनेक्ट होने तक गैर-I2P स्ट्रीम विफल हो जाएंगे।</string>
     <string name="button_off">बंद</string>
 
     
     <string name="dialog_import_stations">स्टेशन आयात करें</string>
-    <string name="import_message">रेडियो स्टेशन आयात करने के लिए एक फ़ाइल चुनें।\n\nसमर्थित प्रारूप:\n• CSV\n• JSON\n• M3U प्लेलिस्ट\n• PLS प्लेलिस्ट</string>
-    <string name="button_select_file">फ़ाइल चुनें</string>
-    <string name="import_curated_title">%s स्टेशन आयात करें</string>
-    <string name="import_curated_message">%1$d चयनित %2$s रेडियो स्टेशन आयात करें?\n\nये स्टेशन प्रॉक्सी सेटिंग्स के साथ पूर्व-कॉन्फ़िगर हैं और उपयोग के लिए तैयार हैं।</string>
     <string name="no_stations_found_in_list">%s सूची में कोई स्टेशन नहीं मिला</string>
-    <string name="failed_to_import_stations">%1$s स्टेशन आयात करने में विफल: %2$s</string>
-    <string name="dialog_export_stations_title">स्टेशन निर्यात करें</string>
     <string name="no_stations_in_file">फ़ाइल में कोई स्टेशन नहीं मिला</string>
     <string name="dialog_import_failed">आयात विफल</string>
     <string name="button_ok">ठीक है</string>
     <string name="format_unknown">अज्ञात</string>
-    <string name="found_stations_message">%2$s प्रारूप में %1$d स्टेशन मिले।\n\n</string>
-    <string name="warnings_header">चेतावनियां:\n</string>
     <string name="more_warnings">• ...और %d और\n</string>
-    <string name="import_confirmation">क्या आप इन स्टेशनों को आयात करना चाहते हैं?</string>
-    <string name="import_replace_existing">मौजूदा स्टेशन बदलें</string>
-    <string name="import_replace_hint">आयात से पहले आपकी पूरी लाइब्रेरी साफ़ कर देगा</string>
-    <string name="import_replace_confirm_title">सभी स्टेशन बदलें?</string>
-    <string name="import_replace_confirm_message">यह आयात से पहले %1$d मौजूदा स्टेशन(स्टेशनों) को स्थायी रूप से हटा देगा (पसंदीदा और प्रीसेट स्टेशनों सहित)। इसे पूर्ववत नहीं किया जा सकता।</string>
-    <string name="button_replace_and_import">बदलें और आयात करें</string>
+    <string name="import_replace_existing">मौजूदा स्टेशन हटाकर ये रखें</string>
+    <string name="import_replace_hint">आयात से पहले आपकी पूरी लाइब्रेरी हटा दी जाती है</string>
+    <string name="import_replace_confirm_title">सभी मौजूदा स्टेशन हटाएँ?</string>
+    <string name="import_replace_confirm_message">आयात से पहले आपके सभी %1$d मौजूदा स्टेशन (पसंदीदा और प्रीसेट स्टेशनों सहित) हमेशा के लिए हटा दिए जाएँगे। इसे वापस नहीं लाया जा सकता।</string>
+    <string name="button_replace_and_import">हटाएँ और आयात करें</string>
     <string name="import_error_message">आयात त्रुटि: %s</string>
     <string name="imported_stations_success">%d स्टेशन आयात किए गए</string>
     <string name="imported_stations_with_skipped">%1$d आयात किए गए, %2$d डुप्लिकेट छोड़े गए</string>
@@ -561,110 +230,84 @@
 
     
     <string name="recording_error_no_stream">कोई स्ट्रीम नहीं चल रहा है</string>
-    <string name="recording_error_cannot_create_directory">डायरेक्टरी नहीं बनाई जा सकती</string>
+    <string name="recording_error_cannot_create_directory">फ़ोल्डर नहीं बनाया जा सकता</string>
+    <string name="recording_storage_permission_denied">रिकॉर्डिंग सहेजने के लिए Android को आपकी अनुमति चाहिए। स्टोरेज का एक्सेस दें या सेटिंग्स में कोई फ़ोल्डर चुनें।</string>
     <string name="recording_error_connection_failed">कनेक्शन विफल</string>
-    <string name="recording_error_cannot_write_directory">चयनित डायरेक्टरी में नहीं लिखा जा सकता</string>
+    <string name="recording_error_cannot_write_directory">चयनित फ़ोल्डर में नहीं लिखा जा सकता</string>
     <string name="recording_error_cannot_create_file">रिकॉर्डिंग फ़ाइल नहीं बनाई जा सकती</string>
     <string name="recording_error_cannot_open_file">लिखने के लिए फ़ाइल नहीं खोली जा सकती</string>
-    <string name="recording_error_directory_access">डायरेक्टरी एक्सेस त्रुटि: %s</string>
+    <string name="recording_error_directory_access">फ़ोल्डर एक्सेस त्रुटि: %s</string>
     <string name="recording_error_connection_timeout">कनेक्शन टाइमआउट</string>
     <string name="recording_error_connection_refused">कनेक्शन अस्वीकृत</string>
     <string name="recording_error_io">I/O त्रुटि: %s</string>
     <string name="recording_error_generic">त्रुटि: %s</string>
     <string name="recording_error_hls_playlist">HLS प्लेलिस्ट प्राप्त करने में असमर्थ</string>
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
+    <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
+    <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
+    <string name="schedule_encrypted_library_note">शेड्यूल की गई रिकॉर्डिंग आपके पासवर्ड के बिना चलती हैं, इसलिए स्टेशन (उसके प्रॉक्सी लॉगिन सहित) और समय, एन्क्रिप्टेड लाइब्रेरी के बाहर सेव होते हैं, डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+    <string name="schedule_channel_name">शेड्यूल की गई रिकॉर्डिंग</string>
+    <string name="schedule_channel_description">चल रही शेड्यूल की गई रिकॉर्डिंग दिखाता है</string>
+    <string name="schedule_results_channel_name">शेड्यूल की गई रिकॉर्डिंग के परिणाम</string>
+    <string name="schedule_results_channel_description">बताता है कि शेड्यूल की गई रिकॉर्डिंग सहेजी गई या छूट गई</string>
+    <string name="schedule_notification_title">शेड्यूल की गई रिकॉर्डिंग</string>
+    <string name="schedule_recording_until">%s तक रिकॉर्डिंग</string>
+    <string name="schedule_waiting_for_route">Tor या ज़रूरी प्रॉक्सी की प्रतीक्षा है। उसके बिना कुछ भी नहीं भेजा जाता।</string>
+    <string name="schedule_waiting_for_station">स्टेशन जवाब नहीं दे रहा है। %s तक कोशिश जारी रहेगी।</string>
+    <string name="schedule_result_saved">रिकॉर्डिंग सहेजी गई</string>
+    <string name="schedule_result_partly">रिकॉर्डिंग अधूरी है</string>
+    <string name="schedule_result_missed">रिकॉर्डिंग छूट गई</string>
+    <string name="schedule_reason_stopped">आपने रिकॉर्डिंग रोकी।</string>
+    <string name="schedule_reason_changed">शेड्यूल या उसका स्टेशन बदला गया।</string>
+    <string name="schedule_reason_blocked">Tor या ज़रूरी प्रॉक्सी उपलब्ध नहीं था। उसके बिना कुछ भी नहीं भेजा गया।</string>
+    <string name="schedule_reason_no_connection">स्टेशन से कनेक्ट नहीं हो सका।</string>
+    <string name="schedule_reason_cannot_save">रिकॉर्डिंग सहेजी नहीं जा सकी। खाली स्टोरेज और रिकॉर्डिंग फ़ोल्डर जाँचें।</string>
+    <string name="schedule_reason_not_started">उस समय फ़ोन बंद था या ऐप रोका गया था।</string>
+    <string name="schedule_reason_not_allowed">ऐप समय पर शुरू नहीं हो सकता। फ़ोन की सेटिंग्स में उसे सटीक अलार्म सेट करने की अनुमति दें।</string>
+    <string name="schedule_reason_app_stopped">रिकॉर्डिंग के दौरान ऐप रोका गया।</string>
+    <string name="schedule_reason_stream_ended">स्टेशन ने स्ट्रीम समाप्त की।</string>
+    <string name="schedule_sync_failed">बदलाव सहेजा गया, लेकिन अलार्म अपडेट नहीं हो सके। हो सकता है कि रिकॉर्डिंग दिखाए गए समय पर न चलें।</string>
 
     
-    <string name="custom_proxy_not_configured_notification">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है</string>
-    <string name="custom_proxy_configured_description">कस्टम प्रॉक्सी कॉन्फ़िगर है। विवरण देखने के लिए टैप करें।</string>
-    <string name="custom_proxy_not_configured_description">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है। कॉन्फ़िगर करने के लिए टैप करें।</string>
-    <string name="custom_proxy_privacy_warning_description">फ़ोर्स कस्टम प्रॉक्सी सक्षम है लेकिन कॉन्फ़िगर नहीं है। गोपनीयता खतरे में हो सकती है।</string>
 
     
-    <string name="dialog_configure_global_proxy">वैश्विक कस्टम प्रॉक्सी कॉन्फ़िगर करें</string>
-    <string name="validation_enter_proxy_host">❌ कृपया एक प्रॉक्सी होस्ट दर्ज करें</string>
-    <string name="testing_connection">कनेक्शन परीक्षण हो रहा है...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">कोई नहीं</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">सत्र बैंडविड्थ रीसेट करें</string>
     <string name="reset_bandwidth_message">सत्र बैंडविड्थ काउंटर को शून्य पर रीसेट करें?</string>
 
     
-    <string name="all_filters_applied">सभी फ़िल्टर पहले से लागू हैं</string>
 
     
-    <string name="password_change_rekey_failed">पासवर्ड बदल गया लेकिन डेटाबेस पुन: एन्क्रिप्ट करने में विफल: %s</string>
 
     
-    <string name="empty_state_title">कोई स्टेशन नहीं मिला</string>
-    <string name="empty_state_message">अपना पहला स्टेशन जोड़कर शुरू करें।\nनीचे दिए गए बटन पर क्लिक करें।</string>
-    <string name="empty_state_add_button">नया स्टेशन जोड़ें</string>
 
     
     <string name="error_stream_failed">स्ट्रीम से कनेक्ट करने में विफल</string>
     <string name="error_stream_max_retries">कई प्रयासों के बाद कनेक्शन विफल</string>
-    <string name="error_tor_not_connected">Tor कनेक्ट नहीं है। इस स्ट्रीम को चलाने के लिए Tor सक्षम करें।</string>
-    <string name="error_i2p_not_connected">I2P नहीं चल रहा है। इस स्ट्रीम को चलाने के लिए I2P शुरू करें (जैसे InviZible Pro)।</string>
-    <string name="error_tor_required_for_clearnet">Tor कनेक्ट नहीं है। फोर्स Tor मोड के लिए क्लियरनेट स्ट्रीम में Tor आवश्यक है।</string>
-    <string name="error_custom_proxy_not_configured">कस्टम प्रॉक्सी कॉन्फ़िगर नहीं है। सेटिंग्स में कॉन्फ़िगर करें।</string>
+    <string name="error_tor_not_connected">Tor कनेक्ट नहीं है</string>
+    <string name="error_i2p_not_connected">I2P नहीं चल रहा है। अपना I2P ऐप शुरू करें और फिर कोशिश करें।</string>
+    <string name="error_custom_proxy_not_configured">प्रॉक्सी कॉन्फ़िगर नहीं है</string>
+    <string name="error_station_proxy_invalid">इस स्टेशन के प्रॉक्सी में मान्य होस्ट या पोर्ट नहीं है। चलाने के लिए स्टेशन संपादित करें।</string>
+    <string name="error_proxy_host_required">प्रॉक्सी होस्ट दर्ज करें</string>
+    <string name="error_proxy_port_invalid">1 से 65535 तक का पोर्ट दर्ज करें</string>
     <string name="error_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
-    <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी — स्टेशन ऑफ़लाइन हो सकता है</string>
-    <string name="error_station_geoblocked">आपके क्षेत्र में स्टेशन अवरुद्ध है (या इस एग्ज़िट नोड से)</string>
-    <string name="error_station_gone">स्टेशन अब उस URL पर मौजूद नहीं है</string>
+    <string name="error_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी, स्टेशन ऑफ़लाइन हो सकता है</string>
+    <string name="error_station_geoblocked">सर्वर ने पहुँच अस्वीकार कर दी, संभवतः आपके क्षेत्र या एग्ज़िट नोड के कारण</string>
+    <string name="error_station_no_apps">SomaFM इस तरह के ऐप की अनुमति नहीं देता। somafm.com पर सुनें</string>
+    <string name="error_station_gone">सर्वर को अभी यह स्ट्रीम नहीं मिल रही है</string>
     <string name="error_station_auth_required">स्टेशन को प्रमाणीकरण की आवश्यकता है</string>
-    <string name="notification_unsupported_codec">%1$s स्ट्रीम समर्थित नहीं हैं</string>
-    <string name="notification_playlist_unreadable">प्लेलिस्ट नहीं पढ़ी जा सकी</string>
 
     
-    <string name="cd_add_radio_station">रेडियो स्टेशन जोड़ें</string>
-    <string name="cd_embedded_tor">एम्बेडेड Tor</string>
-    <string name="cd_cover_art_preview">कवर आर्ट पूर्वावलोकन</string>
-    <string name="cd_custom_proxy_status">कस्टम प्रॉक्सी स्थिति</string>
-    <string name="cd_like">पसंद करें</string>
-    <string name="cd_album_art">एल्बम आर्ट</string>
-    <string name="cd_record">रिकॉर्ड</string>
-    <string name="cd_play_pause">प्ले/रोकें</string>
     <string name="cd_volume">वॉल्यूम</string>
-    <string name="cd_tor_status_icon">Tor स्थिति आइकन</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">खोलें</string>
-    <string name="cd_more_options">अधिक विकल्प</string>
-    <string name="cd_tor_status">Tor स्थिति</string>
-    <string name="cd_bandwidth_icon">बैंडविड्थ आइकन</string>
-    <string name="cd_like_station">स्टेशन को पसंदीदा में जोड़ें</string>
     <string name="cd_add_to_library">लाइब्रेरी में जोड़ें</string>
     <string name="cd_stop">रोकें</string>
-<string name="browse_i2p_stations">I2P स्टेशन</string>
-    <string name="browse_privacy_radio">गोपनीयता रेडियो</string>
-    <string name="browse_privacy_radio_subtitle">Tor और I2P के माध्यम से गुमनाम रेडियो स्टेशन</string>
-    <string name="browse_tor_stations">Tor स्टेशन</string>
-    <string name="button_add">जोड़ें</string>
-    <string name="custom_proxy_blocked_snackbar">कोई डेटा लीक नहीं हुआ — स्ट्रीम अवरुद्ध हैं। नीचे अपनी प्रॉक्सी कॉन्फ़िगर करें।</string>
-    <string name="custom_proxy_status_proxy_required">प्रॉक्सी आवश्यक</string>
-    <string name="custom_proxy_status_proxy_required_description">प्रॉक्सी कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध हैं। कॉन्फ़िगर करने के लिए टैप करें।</string>
-    <string name="custom_proxy_status_proxy_required_detail">कॉन्फ़िगर होने तक स्ट्रीम अवरुद्ध</string>
     <string name="failed_to_fetch_stations">सर्वर से %s स्टेशन प्राप्त करने में विफल</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P चल नहीं रहा है - स्ट्रीम अवरुद्ध</string>
-    <string name="now_playing_connecting">कनेक्ट हो रहा है…</string>
-    <string name="searching">खोज रहे हैं…</string>
-    <string name="settings_color_classic">क्लासिक</string>
-    <string name="settings_color_classic_default">क्लासिक (डिफ़ॉल्ट)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 रिमोट DNS रिज़ॉल्यूशन का समर्थन नहीं करता है। DNS क्वेरीज़ स्थानीय रूप से हल की जा सकती हैं, जो आपके ISP को उन डोमेन को प्रकट कर सकती हैं जिन्हें आप एक्सेस करते हैं। बेहतर गोपनीयता के लिए SOCKS5 का उपयोग करने पर विचार करें।</string>
+    <string name="settings_color_classic">क्रीम</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">कस्टम</string>
     <string name="equalizer_preset_flat">फ़्लैट</string>
-    <string name="equalizer_preset_bass_boost">बास बूस्ट</string>
-    <string name="equalizer_preset_treble_boost">ट्रेबल बूस्ट</string>
     <string name="equalizer_preset_rock">रॉक</string>
     <string name="equalizer_preset_pop">पॉप</string>
     <string name="equalizer_preset_classical">शास्त्रीय</string>
@@ -676,88 +319,41 @@
     <string name="i2p_status_unavailable">I2P चल नहीं रहा है</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">नेटवर्क और API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API अक्षम करें</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser से क्लियरनेट स्टेशन प्राप्त करना बंद करें</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API अक्षम करें</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry से Tor/I2P स्टेशन प्राप्त करना बंद करें</string>
-    <string name="settings_disable_cover_art">कवर आर्ट अक्षम करें</string>
-    <string name="settings_disable_cover_art_description">बाहरी सर्वरों से स्टेशन आर्टवर्क लोड होने से रोकें</string>
-    <string name="settings_network_api_info">ऐप केवल इनसे कनेक्ट होता है: क्लियरनेट स्टेशनों के लिए RadioBrowser API, Tor/I2P स्टेशनों के लिए Radio Registry API, कवर आर्ट के लिए बाहरी सर्वर, और चलाते समय रेडियो स्ट्रीम।</string>
-    <string name="settings_offline_mode_note">दोनों APIs अक्षम: ब्राउज़ टैब केवल स्थानीय लाइब्रेरी दिखाता है। आप अभी भी सहेजे गए स्टेशन चला सकते हैं और फ़ाइलों से स्टेशन आयात कर सकते हैं।</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">एकीकरण</string>
-    <string name="settings_android_auto">Android Auto समर्थन</string>
-    <string name="settings_android_auto_description">अपने स्टेशन Google के Android Auto ऐप को उजागर करें ताकि आप उन्हें कार हेड यूनिट से चला सकें। डिफ़ॉल्ट रूप से बंद।</string>
-    <string name="settings_android_auto_info">सक्षम होने पर, केवल गैर-प्रॉक्सी स्टेशन Android Auto में दिखाई देते हैं। प्रॉक्सी वाले स्टेशन (Tor, I2P, आदि) गोपनीयता के लिए Android Auto से डिफ़ॉल्ट रूप से छिपे रहते हैं।</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto अक्षम है क्योंकि एक फ़ोर्स-प्रॉक्सी सेटिंग चालू है (फ़ोर्स Tor, I2P को छोड़कर फ़ोर्स Tor, या फ़ोर्स कस्टम प्रॉक्सी)। Android Auto से प्लेबैक एक अलग ऑडियो पाइपलाइन का उपयोग करता है जो उन प्रॉक्सियों से नहीं गुज़रती, इसलिए इसे सक्षम करना उन्हें बायपास कर देगा। Android Auto सक्षम करने के लिए फ़ोर्स-प्रॉक्सी बंद करें।</string>
+    <string name="settings_android_auto_description">कार में अपने स्टेशन चलाएँ</string>
     <string name="android_auto_warning_title">Android Auto सक्षम करें?</string>
-    <string name="android_auto_warning_message">इसे चालू करने से पहले, यहां क्या बदलता है:\n\n• आपके क्लियरनेट स्टेशन Android Auto में दिखाई देंगे।\n\n• Google की Android Auto प्रक्रिया आपके चलाते समय स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखेगी।\n\n• Tor, I2P और कस्टम-प्रॉक्सी स्टेशन डिफ़ॉल्ट रूप से छिपे रहते हैं। Android Auto सक्षम करने के बाद, आप उन्हें भी दिखाने की अनुमति दे सकते हैं: पहले सेटिंग्स आपको गोपनीयता समझौते के बारे में चेतावनी देगी।\n\n• यदि आप कभी फ़ोर्स Tor या फ़ोर्स कस्टम प्रॉक्सी चालू करते हैं, तो Android Auto स्वचालित रूप से अक्षम हो जाएगा जब तक आप इसे वापस बंद नहीं करते।\n\n• आप किसी भी समय सेटिंग्स से Android Auto को फिर से बंद कर सकते हैं।</string>
+    <string name="android_auto_warning_message">• Google का Android Auto ऐप आपका चलाया स्टेशन, गाना और आर्टवर्क देख सकता है।\n\n• Tor, I2P और प्रॉक्सी स्टेशन तब तक छिपे रहते हैं जब तक आप उन्हें चालू न करें।\n\n• सिर्फ़ तब उपलब्ध जब “कनेक्शन” “%1$s” पर सेट हो।</string>
     <string name="android_auto_warning_enable">Android Auto सक्षम करें</string>
     <string name="android_auto_warning_cancel">रद्द करें</string>
     <string name="auto_node_favorites">पसंदीदा</string>
     <string name="auto_node_all_stations">सभी स्टेशन</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto में प्रॉक्सी स्टेशन दिखाएं</string>
-    <string name="settings_aa_allow_proxy_stations_description">डिफ़ॉल्ट रूप से बंद। चालू होने पर, आपके Tor / I2P / कस्टम-प्रॉक्सी स्टेशन भी Android Auto में दिखाई देते हैं और अपने प्रॉक्सी के माध्यम से चलते हैं। ऑडियो स्वयं निजी है, लेकिन स्टेशन का नाम और मेटाडेटा Google की Android Auto प्रक्रिया को दिखाई देते हैं।</string>
-    <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएं?</string>
-    <string name="aa_allow_proxy_warning_message">इन स्टेशनों के लिए ऑडियो अभी भी आपके फ़ोन पर कॉन्फ़िगर किए गए Tor / I2P / कस्टम प्रॉक्सी के माध्यम से रूट होगा: प्लेबैक स्वयं प्रॉक्सीकृत रहता है।\n\nलेकिन Google की Android Auto प्रक्रिया स्टेशन का नाम, वर्तमान ट्रैक और आर्टवर्क देखती है। तो जबकि *आप जो सुन रहे हैं* वह Google को नहीं भेजा जाता है, *यह तथ्य कि आप एक विशिष्ट स्टेशन सुन रहे हैं* Google को दिखाई देगा। यदि गोपनीयता अनिवार्य है, तो Android Auto का उपयोग न करें। </string>
-    <string name="aa_allow_proxy_warning_enable">दिखाएं</string>
+    <string name="settings_aa_allow_proxy_stations_description">वे अब भी Tor, I2P या आपके प्रॉक्सी के ज़रिए चलते हैं। Google स्टेशन और गाना देख सकता है।</string>
+    <string name="aa_allow_proxy_warning_title">Android Auto में प्रॉक्सी स्टेशन दिखाएँ?</string>
+    <string name="aa_allow_proxy_warning_message">आवाज़ अब भी Tor, I2P या आपके प्रॉक्सी से होकर जाती है, लेकिन Google का Android Auto ऐप स्टेशन, गाना और आर्टवर्क देख सकता है।</string>
+    <string name="aa_allow_proxy_warning_enable">दिखाएँ</string>
     <string name="aa_allow_proxy_warning_cancel">छिपा रखें</string>
 
     <!-- AA: first-connect notification (Moment 2) -->
     <string name="aa_notification_channel_name">Android Auto</string>
-    <string name="aa_notification_channel_description">Android Auto सेटअप के बारे में एक बार की सूचनाएं। ऐप चल रहे प्लेबैक के लिए इस चैनल का उपयोग नहीं करता है।</string>
+    <string name="aa_notification_channel_description">Android Auto सेटअप के बारे में एक बार की सूचनाएँ। ऐप चल रहे प्लेबैक के लिए इस चैनल का उपयोग नहीं करता है।</string>
     <string name="aa_first_connect_title">Android Auto अब कनेक्ट है</string>
-    <string name="aa_first_connect_text">आपके क्लियरनेट स्टेशन कार में दिख रहे हैं। Tor, I2P और कस्टम-प्रॉक्सी स्टेशन भी दिखने चाहिए या नहीं यह चुनने के लिए टैप करें।</string>
+    <string name="aa_first_connect_text">आपके वेब स्टेशन कार में दिख रहे हैं। Tor, I2P और कस्टम-प्रॉक्सी स्टेशन भी दिखने चाहिए या नहीं यह चुनने के लिए टैप करें।</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">ऑफ़लाइन मोड</string>
-    <string name="browse_offline_mode_message">बाहरी APIs सेटिंग्स में अक्षम हैं। सहेजे गए स्टेशनों तक पहुंचने के लिए अपनी लाइब्रेरी पर जाएं, या ऑनलाइन स्टेशन ब्राउज़ करने के लिए सेटिंग्स में APIs सक्षम करें।</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API अक्षम है</string>
-    <string name="browse_radioregistry_disabled">गोपनीयता स्टेशन API अक्षम है</string>
-    <string name="browse_disabled_title">ब्राउज़िंग अक्षम</string>
-    <string name="browse_disabled_message">RadioBrowser और Radio Registry दोनों APIs सेटिंग्स में अक्षम हैं। ऑनलाइन स्टेशन ब्राउज़ करने के लिए कम से कम एक API सक्षम करें।</string>
-    <string name="browse_disabled_tip_title">आपके सहेजे गए स्टेशन अभी भी काम करते हैं</string>
-    <string name="browse_disabled_tip_message">पहले से सहेजे गए स्टेशन चलाने के लिए लाइब्रेरी टैब पर जाएं, या किसी फ़ाइल से स्टेशन आयात करें।</string>
-    <string name="browse_privacy_only_title">प्राइवेसी रेडियो</string>
-    <string name="browse_privacy_only_message">RadioBrowser API अक्षम है। केवल Tor और I2P स्टेशन दिखाए जा रहे हैं।</string>
-    <string name="station_already_in_library">स्टेशन पहले से आपकी लाइब्रेरी में है</string>
     <string name="button_close">बंद करें</string>
-    <string name="button_got_it">समझ गए</string>
-    <string name="cd_drag_handle">पुनर्व्यवस्थित करने के लिए खींचें</string>
-    <string name="cd_sleep_timer_countdown">स्लीप टाइमर चल रहा है. रद्द करने के लिए टैप करें.</string>
-    <string name="custom_order_hint_message">स्टेशन उसी क्रम में चलते हैं जिसे आप यहाँ व्यवस्थित करते हैं, और आप सूचना, लॉक स्क्रीन और Android Auto से उनके बीच स्किप कर सकते हैं. किसी स्टेशन को हटाने के लिए उसे दबाकर रखें — या ग्रिप हैंडल खींचें. आपका क्रम स्वतः सहेज लिया जाता है.</string>
-    <string name="custom_order_hint_title">कस्टम कतार</string>
     <string name="error_import_image_failed">छवि आयात नहीं की जा सकी</string>
-    <string name="genre_action_delete">हटाएँ</string>
-    <string name="genre_action_rename">नाम बदलें</string>
-    <string name="genre_delete_confirm_message">\"%1$s\" का उपयोग करने वाले %2$d स्टेशन को अन्य में ले जाएँ? शैली सूची से हटा दी जाएगी.</string>
-    <string name="genre_delete_confirm_title">शैली हटाएँ?</string>
-    <string name="genre_deleted_toast">शैली \"%1$s\" हटाई गई</string>
     <string name="genre_rename_title">शैली का नाम बदलें</string>
-    <string name="genre_renamed_toast">शैली का नाम बदला गया</string>
-    <string name="genres_delete_selected_message">%1$d शैली के सभी स्टेशन अन्य में ले जाएँ? शैलियाँ सूची से हटा दी जाएँगी.</string>
     <string name="genres_delete_selected_title">शैलियाँ हटाएँ?</string>
-    <string name="genres_deleted_toast">%1$d शैली हटाई गईं</string>
     <string name="manage_genres">शैलियाँ प्रबंधित करें</string>
-    <string name="manage_genres_empty">अभी आपके पास प्रबंधित करने के लिए कोई कस्टम शैली नहीं है. शैलियाँ तब जुड़ती हैं जब आप उन्हें किसी स्टेशन पर सेट करते हैं.</string>
-    <string name="manage_genres_selected_count">%1$d चयनित</string>
-    <string name="menu_move_down">नीचे ले जाएँ</string>
-    <string name="menu_move_up">ऊपर ले जाएँ</string>
+    <string name="manage_genres_empty">अभी आपके पास प्रबंधित करने के लिए कोई कस्टम शैली नहीं है। शैलियाँ तब जुड़ती हैं जब आप उन्हें किसी स्टेशन पर सेट करते हैं।</string>
     <string name="notification_action_next">अगला</string>
     <string name="notification_action_previous">पिछला</string>
-    <string name="settings_auto_reconnect">स्वतः पुनः कनेक्ट</string>
-    <string name="settings_auto_reconnect_description">बाधित स्ट्रीम को पुनः प्रयास करते रहें और कनेक्शन लौटने पर फिर से शुरू करें</string>
-    <string name="settings_auto_reconnect_off">बंद</string>
-    <string name="settings_auto_reconnect_on">%1$d मिनट</string>
-    <string name="settings_reconnect_duration">इतने समय तक प्रयास करें (मिनट)</string>
-    <string name="settings_reconnect_interval">हर बार पुनः प्रयास करें (सेकंड)</string>
+    <string name="settings_auto_reconnect">अपने आप फिर कनेक्ट करें</string>
+    <string name="settings_auto_reconnect_description">स्ट्रीम टूटने पर फिर से कनेक्ट करें</string>
     <string name="settings_sleep_timer_hours_label">घंटे</string>
     <string name="settings_sleep_timer_minutes_label">मिनट</string>
     <string name="settings_sleep_timer_remaining">%1$s शेष</string>
     <string name="sleep_timer_cancelled">स्लीप टाइमर रद्द किया गया</string>
-    <string name="sort_custom">कस्टम कतार</string>
 </resources>

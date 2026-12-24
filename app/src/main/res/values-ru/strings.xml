@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Библиотека</string>
-    <string name="tab_now_playing">Сейчас играет</string>
     <string name="tab_settings">Настройки</string>
 
     
     <string name="equalizer">Эквалайзер</string>
-    <string name="equalizer_no_audio">Сначала запустите станцию</string>
-    <string name="equalizer_not_found">Приложение эквалайзера не найдено. Установите эквалайзер, например Wavelet.</string>
-    <string name="equalizer_preset">Пресет</string>
-    <string name="equalizer_custom">Пользовательский</string>
-    <string name="equalizer_reset">Сбросить на плоский</string>
-    <string name="equalizer_init_failed">Не удалось инициализировать эквалайзер</string>
-    <string name="equalizer_bass_boost">Усиление басов</string>
-    <string name="equalizer_surround_sound">Объёмный звук</string>
 
     
     <string name="sort_default">По умолчанию</string>
     <string name="sort_name">По названию</string>
     <string name="sort_recent">Недавние</string>
-    <string name="sort_liked">Избранное</string>
     <string name="sort_genre">По жанру</string>
 
     
-    <string name="search_stations">Поиск в библиотеке</string>
-    <string name="search_countries">Поиск стран…</string>
     <string name="search_genres">Поиск жанров…</string>
 
     
-    <string name="genre_all">Все жанры</string>
-    <string name="filter_by_genre">Фильтр по жанру</string>
 
     
     <string name="genre_alternative">Альтернатива</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">Другое</string>
 
      
-    <string name="about_description">deutsia radio — это бесплатный радиоплеер с открытым исходным кодом, объединяющий потоки из clearnet, Tor (.onion) и I2P сетей. Наслаждайтесь любимыми станциями в интерфейсе Material You с интеграцией InviZible Pro и настраиваемой защитой от утечек</string>
 
     
     <string name="tab_browse">Обзор</string>
-    <string name="search_radio_browser">Поиск среди тысяч станций…</string>
-    <string name="search_privacy_stations">Поиск станций приватности…</string>
-    <string name="browse_top_voted">Самые популярные</string>
-    <string name="browse_popular">Популярные</string>
-    <string name="browse_random">Случайные</string>
-    <string name="browse_history">История</string>
-    <string name="browse_no_results">Станции не найдены</string>
-    <string name="browse_no_results_hint">Попробуйте другой поиск или фильтр</string>
-    <string name="filter_country">Страна</string>
-    <string name="filter_genre">Жанр</string>
-    <string name="filter_language">Язык</string>
-    <string name="filter_all_countries">Все страны</string>
-    <string name="filter_all_genres">Все жанры</string>
-    <string name="filter_all_languages">Все языки</string>
-    <string name="select_country">Выбрать страну</string>
-    <string name="select_genre">Выбрать жанр</string>
-    <string name="select_language">Выбрать язык</string>
-    <string name="loading_countries">Загрузка стран…</string>
-    <string name="loading_genres">Загрузка жанров…</string>
-    <string name="loading_languages">Загрузка языков…</string>
-    <string name="search_languages">Поиск языков…</string>
+    <string name="error_radio_browser_unavailable">Radio Browser сейчас недоступен. Повторите попытку позже.</string>
+    <string name="error_directory_blocked">Запрос не отправлен: Tor или ваш прокси не подключён.</string>
     <string name="station_saved">%s добавлена в библиотеку</string>
-    <string name="station_removed">%s удалена из библиотеки</string>
     <string name="station_added_to_favorites">%s добавлена в избранное</string>
     <string name="station_removed_from_favorites">%s удалена из избранного</string>
-    <string name="tor_required_warning">Принудительный Tor включён, но Tor не подключён. Подключитесь к Tor для просмотра станций.</string>
-    <string name="browse_by_genre">Обзор по жанрам</string>
-    <string name="browse_trending">В тренде сейчас</string>
-    <string name="browse_new_stations">Новые станции</string>
-    <string name="browse_popular_usa">Популярно в США</string>
-    <string name="browse_popular_germany">Популярно в Германии</string>
-    <string name="browse_spanish_radio">Испанское радио</string>
-    <string name="browse_french_radio">Французское радио</string>
-    <string name="see_all">Показать все</string>
-    <string name="add_filter">Фильтр</string>
-    <string name="browse_results_count">Загрузка…</string>
-    <string name="browse_results_format">%d станций</string>
-    <string name="back">Назад</string>
-    <string name="browse_all_stations">Все станции</string>
 
     
     <string name="notification_connecting">Подключение...</string>
-    <string name="notification_paused">Приостановлено</string>
-    <string name="notification_playing">Воспроизведение</string>
-    <string name="notification_playing_recording">Воспроизведение • Запись</string>
-    <string name="notification_buffering">Буферизация...</string>
-    <string name="notification_reconnecting">Переподключение...</string>
-    <string name="notification_connection_failed">Ошибка подключения</string>
-    <string name="notification_tor_blocked">Tor не подключён - поток заблокирован</string>
-    <string name="notification_audio_focus_denied">Отказано в аудио фокусе</string>
     <string name="notification_channel_name">Воспроизведение deutsia radio</string>
     <string name="notification_channel_description">Показывает статус воспроизведения радио</string>
-    <string name="notification_action_pause">Пауза</string>
+    <string name="notification_action_play">Воспроизвести</string>
     <string name="notification_action_stop">Стоп</string>
 
     
     <string name="recording_failed">Ошибка записи: %s</string>
-    <string name="recording_saved">Запись сохранена: %1$s (%2$dКБ)</string>
-    <string name="recording_stopping">Остановка записи...</string>
-    <string name="recording_starting">Начало записи...</string>
-    <string name="recording_no_station">Станция не воспроизводится</string>
-    <string name="recording_directory_updated">Каталог записи обновлён</string>
 
     
-    <string name="dialog_add_station">Добавить радиостанцию</string>
-    <string name="dialog_edit_station">Редактировать радиостанцию</string>
-    <string name="dialog_sort_stations">Сортировка станций</string>
-    <string name="dialog_delete_stations">Удалить станции</string>
     <string name="button_save">Сохранить</string>
     <string name="button_edit">Изменить</string>
-    <string name="button_select_all">Выбрать все</string>
     <string name="button_cancel">Отмена</string>
     <string name="button_import">Импорт</string>
-    <string name="button_export">Экспорт</string>
-    <string name="button_open">Открыть</string>
-    <string name="button_configure">Настроить</string>
-    <string name="button_apply">Применить</string>
     <string name="button_reset">Сбросить</string>
-    <string name="button_change">Изменить</string>
-    <string name="button_start">Старт</string>
-    <string name="button_test_connection">Проверить соединение</string>
-    <string name="hint_test_connection_disclaimer">Примечание: Тестирование подключится к httpbin.org через ваш прокси</string>
-    <string name="button_choose_image">Выбрать изображение</string>
     <string name="button_clear">Очистить</string>
 
     
-    <string name="settings_appearance">Внешний вид</string>
-    <string name="settings_theme">Тема</string>
-    <string name="settings_theme_description">Выберите светлую, тёмную или системную</string>
-    <string name="settings_theme_system_default">Системная</string>
     <string name="settings_theme_light">Светлая</string>
     <string name="settings_theme_dark">Тёмная</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Использовать динамические цвета на основе обоев</string>
-    <string name="settings_color_scheme">Цветовая схема</string>
-    <string name="settings_color_scheme_description">Выберите предпочитаемый цвет</string>
     <string name="settings_color_blue">Синий</string>
-    <string name="settings_color_blue_default">Синий (По умолчанию)</string>
     <string name="settings_color_peach">Персиковый</string>
     <string name="settings_color_green">Зелёный</string>
     <string name="settings_color_purple">Фиолетовый</string>
     <string name="settings_color_orange">Оранжевый</string>
     <string name="settings_language">Язык</string>
-    <string name="settings_language_description">Выберите предпочитаемый язык</string>
-    <string name="settings_disable_toasts">Отключить всплывающие уведомления</string>
-    <string name="settings_disable_toasts_description">Скрыть всплывающие уведомления о предупреждениях и ошибках</string>
 
     
-    <string name="language_choose">Выбрать язык</string>
-    <string name="language_system_default">Системный</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,372 +106,132 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Сеть Tor</string>
-    <string name="settings_enable_tor">Включить Tor (через InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Подключаться через сеть Tor</string>
-    <string name="settings_tor_disconnected">Отключено</string>
-    <string name="settings_tor_not_running">Tor не запущен</string>
-    <string name="settings_force_tor">Принудительный Tor для всего</string>
-    <string name="settings_force_tor_description">Маршрутизировать все потоки через Tor. Не подключится без Tor.</string>
-    <string name="settings_force_tor_except_i2p">Принудительный Tor кроме I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Маршрутизировать clearnet через Tor, I2P потоки напрямую к I2P прокси.</string>
-    <string name="settings_tor_info">Требуется InviZible Pro (бесплатно в Play Store или F-Droid). Нажмите на иконку Tor на панели инструментов для быстрого доступа.\n\nРежимы принуждения блокируют соединения, когда Tor недоступен.</string>
-    <string name="settings_tor_privacy_notice">Конфиденциальность: Без включенного принудительного Tor, clearnet станции и изображения подключаются напрямую к интернету. Записи используют то же соединение, что и поток.</string>
 
     
-    <string name="settings_custom_proxy">Пользовательский прокси</string>
-    <string name="settings_enable_custom_proxy">Включить пользовательский прокси</string>
-    <string name="settings_enable_custom_proxy_description">Использовать пользовательский прокси для соединений</string>
-    <string name="settings_configure_proxy">Настроить глобальный прокси</string>
-    <string name="settings_configure_proxy_description">Настройте параметры пользовательского прокси</string>
-    <string name="settings_force_custom_proxy">Принудительный пользовательский прокси</string>
-    <string name="settings_force_custom_proxy_description">Маршрутизировать весь трафик через пользовательский прокси. Не подключится без прокси.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Принудительный пользовательский прокси кроме Tor/I2P станций</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Маршрутизировать весь clearnet трафик через пользовательский прокси, но разрешить Tor и I2P станциям использовать их собственные прокси.</string>
-    <string name="settings_custom_proxy_privacy_notice">Конфиденциальность: Без включенного принудительного пользовательского прокси, clearnet станции и изображения подключаются напрямую к интернету. Записи используют то же соединение, что и поток.</string>
 
     
-    <string name="settings_bandwidth_usage">Использование трафика</string>
-    <string name="settings_total_usage">Общее использование (за всё время)</string>
-    <string name="settings_session_usage">Использование сеанса</string>
-    <string name="settings_bandwidth_zero">0 Б</string>
 
     
     <string name="settings_playback">Воспроизведение</string>
     <string name="settings_sleep_timer">Таймер сна</string>
-    <string name="settings_sleep_timer_description">Автоостановка воспроизведения через заданное время</string>
     <string name="settings_sleep_timer_off">Выключено</string>
-    <string name="settings_sleep_timer_15min">15 минут</string>
-    <string name="settings_sleep_timer_30min">30 минут</string>
-    <string name="settings_sleep_timer_45min">45 минут</string>
-    <string name="settings_sleep_timer_60min">60 минут</string>
-    <string name="settings_sleep_timer_90min">90 минут</string>
-    <string name="settings_sleep_timer_enable">Включить таймер сна</string>
-    <string name="settings_sleep_timer_min">1 мин</string>
-    <string name="settings_sleep_timer_max">12 часов</string>
-    <string name="settings_sleep_timer_presets">Быстрые настройки</string>
-    <string name="settings_sleep_timer_precision_hint">Удерживайте ползунок для увеличения</string>
-    <string name="settings_equalizer_description">Настройка частотных полос и эффектов</string>
-    <string name="settings_recording_directory">Каталог записей</string>
-    <string name="settings_recording_directory_default">По умолчанию (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Выбрать пользовательскую папку...</string>
-    <string name="settings_recording_directory_clear">Очистить пользовательскую папку</string>
-    <string name="settings_record_across_stations">Записывать при переключении станций</string>
-    <string name="settings_record_across_stations_description">Продолжать запись при переключении станций</string>
-    <string name="settings_record_all_stations">Записывать все станции</string>
-    <string name="settings_record_all_stations_description">Переключаться на поток новой станции в том же файле</string>
+    <string name="settings_recording_directory_default">По умолчанию (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">Управление станциями</string>
-    <string name="settings_import_from_file">Импорт из файла</string>
     <string name="settings_import_from_file_description">Импорт из CSV, JSON, M3U или PLS</string>
-    <string name="settings_add_i2p_stations">Добавить I2P станции</string>
-    <string name="settings_add_i2p_stations_description">%d I2P станций доступно</string>
-    <string name="settings_add_i2p_stations_description_generic">Добавить отобранные I2P радиостанции</string>
-    <string name="settings_add_tor_stations">Добавить Tor станции</string>
-    <string name="settings_add_tor_stations_description">%d Tor станций доступно</string>
-    <string name="settings_add_tor_stations_description_generic">Добавить отобранные Tor радиостанции</string>
     <string name="settings_export_stations">Экспорт станций</string>
     <string name="settings_export_stations_description">Экспортировать ваши станции в файл</string>
 
     
-    <string name="settings_about">О программе</string>
-    <string name="settings_version">Версия 1.8</string>
-    <string name="settings_view_github">Посмотреть на GitHub</string>
-    <string name="settings_donate">Поддержать</string>
     <string name="settings_donate_description">Если это приложение вам помогло, рассмотрите возможность поддержки</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Копировать адрес</string>
 
     
-    <string name="tor_connection_details">Детали соединения</string>
-    <string name="tor_proxy_host">Хост прокси</string>
-    <string name="tor_socks_port">Порт SOCKS</string>
-    <string name="tor_what_is_invizible">Что такое InviZible Pro?</string>
-    <string name="tor_invizible_description">InviZible Pro предоставляет Tor, DNSCrypt и I2P в одном приложении. Перейдите в Настройки → Быстрый старт → включите "Режим прокси", затем запустите Tor.</string>
-    <string name="tor_connect">Подключиться к Tor</string>
-    <string name="tor_open_invizible">Открыть InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Подключение...</string>
-    <string name="tor_status_connected">Tor подключён</string>
-    <string name="tor_status_disconnected">Tor отключён</string>
-    <string name="tor_status_off">Tor выключен</string>
-    <string name="tor_status_error">Ошибка Tor</string>
-    <string name="tor_status_leak_warning">Предупреждение об утечке</string>
-    <string name="tor_status_install_invizible">Установить InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor отключён. Нажмите для подключения.</string>
-    <string name="tor_status_connecting_description">Tor подключается...</string>
-    <string name="tor_status_connected_description">Tor подключён. Нажмите для просмотра деталей.</string>
-    <string name="tor_status_connected_force_description">Tor подключён (Принудительный режим). Нажмите для просмотра деталей.</string>
-    <string name="tor_status_error_description">Подключение к Tor не удалось. Нажмите для повтора.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro не установлен. Нажмите для установки.</string>
-    <string name="tor_status_leak_warning_description">Принудительный режим Tor включён, но не подключён. Конфиденциальность может быть под угрозой.</string>
 
-    <string name="tor_status_tor_required">Требуется Tor</string>
-    <string name="tor_status_tor_required_description">Потоки заблокированы до повторного подключения Tor. Нажмите для переподключения.</string>
-    <string name="tor_control_title_blocked">Потоки заблокированы</string>
-    <string name="tor_control_subtitle_blocked">Принудительный режим Tor защищает вашу конфиденциальность. Все потоки заблокированы до повторного подключения Tor — утечки данных не произошло.</string>
-
-    <string name="tor_status_connecting_message">Подключение к Tor...</string>
-    <string name="tor_status_connected_message">Подключено через Tor</string>
-    <string name="tor_control_title_stopped">Tor отключён</string>
-    <string name="tor_control_subtitle_stopped">Нажмите Подключиться для анонимного просмотра через Tor</string>
-    <string name="tor_control_subtitle_connecting">Установка безопасного соединения через InviZible Pro</string>
-    <string name="tor_control_title_connecting">Подключение к Tor...</string>
-    <string name="tor_control_title_connected">Подключено к Tor</string>
-    <string name="tor_control_title_connected_force">Подключено к Tor (принудительный режим)</string>
-    <string name="tor_control_subtitle_connected">Onion-потоки теперь доступны. Используйте принудительный режим для маршрутизации всего трафика через Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Отключитесь через InviZible Pro или отключите принудительный Tor в настройках</string>
-    <string name="tor_control_title_error">Ошибка подключения</string>
-    <string name="tor_control_subtitle_error">Не удалось подключиться к сети Tor</string>
-    <string name="tor_control_title_invizible_required">Требуется InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">Установите InviZible Pro для подключения к сети Tor</string>
-    <string name="tor_control_button_connecting">Подключение...</string>
-    <string name="tor_control_button_disconnect">Отключиться</string>
-    <string name="tor_control_button_cancel">Отмена</string>
-    <string name="tor_control_button_retry">Повторить подключение</string>
-    <string name="tor_control_button_install">Установить InviZible Pro</string>
-    <string name="tor_control_button_install_lite">Установить InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Открыть InviZible Pro</string>
-    <string name="tor_control_button_open_app">Открыть %s</string>
 
     
-    <string name="add_edit_tor_info">Используется встроенный Tor - настройка прокси не требуется</string>
-    <string name="add_edit_authentication_optional">Аутентификация (необязательно)</string>
-    <string name="add_edit_advanced_options">Расширенные параметры</string>
-    <string name="add_edit_cover_art">Обложка</string>
-    <string name="add_edit_or_enter_url">Или введите URL изображения</string>
 
     
-    <string name="hint_station_name">Название станции</string>
-    <string name="hint_stream_url">URL потока</string>
     <string name="hint_genre">Жанр</string>
-    <string name="hint_proxy_type">Тип прокси</string>
     <string name="hint_proxy_host">Хост прокси</string>
-    <string name="hint_proxy_port">Порт прокси</string>
     <string name="hint_protocol">Протокол</string>
     <string name="hint_username_optional">Имя пользователя (необязательно)</string>
     <string name="hint_password_optional">Пароль (необязательно)</string>
     <string name="hint_auth_method">Метод аутентификации</string>
     <string name="hint_connection_timeout">Тайм-аут соединения (секунды)</string>
-    <string name="hint_cover_art_url">URL обложки (необязательно)</string>
-    <string name="hint_username_optional_caps">Имя пользователя (необязательно)</string>
-    <string name="hint_password_optional_caps">Пароль (необязательно)</string>
-    <string name="hint_auth_type">Тип аутентификации</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">Нет</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 дБ</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">ПРЯМОЙ ЭФИР</string>
-    <string name="now_playing_no_station">Станция не воспроизводится</string>
-    <string name="now_playing_no_station_subtitle">Выберите станцию из списка</string>
-    <string name="now_playing_volume_title">Громкость радио</string>
-    <string name="now_playing_volume_description">Регулирует только поток радио</string>
 
     
-    <string name="toast_session_bandwidth_reset">Трафик сеанса сброшен</string>
-    <string name="toast_custom_proxy_saved">Настройки пользовательского прокси сохранены</string>
-    <string name="toast_custom_proxy_cleared">Настройки пользовательского прокси очищены</string>
+    <string name="toast_custom_proxy_saved">Настройки прокси сохранены</string>
     <string name="toast_address_copied">Адрес скопирован в буфер обмена</string>
     <string name="toast_metadata_copied">Информация о песне скопирована в буфер обмена</string>
-    <string name="toast_using_default_directory">Используется каталог по умолчанию</string>
 
     
-    <string name="custom_proxy_status_connected">Подключено</string>
-    <string name="custom_proxy_status_configured">Прокси настроен</string>
-    <string name="custom_proxy_status_not_configured">Не настроено</string>
-    <string name="custom_proxy_status_no_proxy">Прокси не установлен</string>
-    <string name="custom_proxy_status_leak_warning">Предупреждение об утечке</string>
-    <string name="custom_proxy_status_leak_detail">Принуждение включено, но не настроено</string>
 
     
     <string name="tor_channel_name">Соединение Tor</string>
     <string name="tor_channel_description">Показывает статус соединения Tor</string>
-    <string name="tor_notification_disconnected">Tor отключён</string>
-    <string name="tor_notification_tap_to_open">Нажмите, чтобы открыть приложение</string>
-    <string name="tor_notification_connecting">Подключение через InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Пожалуйста, подождите</string>
-    <string name="tor_notification_connected">Tor подключён</string>
-    <string name="tor_notification_error">Ошибка Tor</string>
-    <string name="tor_notification_connection_failed">Ошибка подключения</string>
-    <string name="tor_notification_invizible_required">Требуется InviZible Pro</string>
-    <string name="tor_notification_install_invizible">Пожалуйста, установите InviZible Pro для поддержки Tor</string>
-    <string name="tor_notification_action_stop">Остановить Tor</string>
 
     
-    <string name="error_unknown">Неизвестная ошибка</string>
     <string name="folder_custom">Пользовательская папка</string>
 
     
-    <string name="default_genre_other">Другое</string>
-    <string name="default_proxy_none">Нет</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Пользовательский</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
     <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
-    <string name="settings_security_privacy">Безопасность и конфиденциальность</string>
     <string name="settings_app_lock">Блокировка приложения</string>
-    <string name="settings_app_lock_description">Требовать пароль или биометрию для разблокировки приложения</string>
-    <string name="settings_biometric_auth">Биометрическая аутентификация</string>
-    <string name="settings_biometric_auth_description">Использовать отпечаток пальца или разблокировку лицом</string>
-    <string name="settings_require_auth_on_launch">Требовать аутентификацию при запуске</string>
-    <string name="settings_require_auth_on_launch_description">Всегда требовать аутентификацию при открытии приложения</string>
-    <string name="settings_set_password">Установить пароль</string>
     <string name="settings_change_password">Изменить пароль</string>
-    <string name="settings_database_encryption">Шифрование базы данных</string>
-    <string name="settings_database_encryption_description">Зашифровать всю базу данных с помощью SQLCipher, используя ваш пароль приложения (требуется перезапуск)</string>
-    <string name="settings_database_encryption_warning">Предупреждение: Это экспериментальная функция. Убедитесь, что у вас есть резервная копия перед включением!</string>
-    <string name="settings_database_encryption_enable_title">Включить шифрование базы данных?</string>
-    <string name="settings_database_encryption_enable_message">Это зашифрует всю вашу базу данных радио, используя ваш пароль приложения. Приложение перезапустится для применения изменений.\n\nПРЕДУПРЕЖДЕНИЕ: Это экспериментально. Убедитесь, что у вас есть резервная копия!</string>
-    <string name="settings_database_encryption_disable_title">Отключить шифрование базы данных?</string>
-    <string name="settings_database_encryption_disable_message">Это расшифрует вашу базу данных и удалит шифрование. Приложение перезапустится для применения изменений.</string>
-    <string name="settings_database_encryption_enabled">Шифрование базы данных включено</string>
-    <string name="settings_database_encryption_disabled">Шифрование базы данных отключено</string>
-    <string name="settings_database_encryption_error">Не удалось изменить настройки шифрования</string>
-    <string name="settings_database_encryption_password_required_title">Требуется пароль приложения</string>
-    <string name="settings_database_encryption_password_required_message">Шифрование базы данных использует ваш пароль приложения для генерации ключа шифрования. Сначала установите пароль приложения, включив \"Блокировку приложения\" выше.\n\nПосле установки вы сможете включить шифрование базы данных, используя тот же пароль - отдельный пароль не требуется.</string>
 
     
     <string name="auth_dialog_title">Установить пароль приложения</string>
-    <string name="auth_dialog_change_title">Изменить пароль</string>
-    <string name="auth_dialog_change_message">Примечание: Если шифрование базы данных включено, оно будет автоматически обновлено для использования нового пароля.</string>
     <string name="auth_dialog_current_password">Текущий пароль</string>
     <string name="auth_dialog_new_password">Новый пароль</string>
     <string name="auth_dialog_confirm_password">Подтвердить пароль</string>
     <string name="auth_dialog_set">Установить пароль</string>
-    <string name="auth_dialog_change">Изменить пароль</string>
     <string name="auth_error_passwords_dont_match">Пароли не совпадают</string>
     <string name="auth_error_password_too_short">Пароль должен содержать не менее 4 символов</string>
-    <string name="auth_error_current_password_wrong">Текущий пароль неверный</string>
+    <string name="auth_error_password_not_saved">Не удалось сохранить пароль</string>
     <string name="auth_password_set">Пароль успешно установлен</string>
+    <string name="auth_please_wait">Одну минуту…</string>
     <string name="auth_password_changed">Пароль успешно изменён</string>
-    <string name="auth_enter_password_to_encrypt">Подтвердите ваш пароль приложения</string>
-    <string name="auth_enter_password_to_decrypt">Подтвердите ваш пароль приложения</string>
-    <string name="auth_password_for_encryption">Введите ваш существующий пароль приложения для включения шифрования базы данных.\n\nВаш пароль приложения будет использован для получения ключа шифрования. Отдельный пароль не требуется.</string>
-    <string name="auth_password_for_decryption">Введите ваш пароль приложения для подтверждения и расшифровки базы данных перед отключением шифрования.</string>
-    <string name="auth_encrypting_database">Шифрование базы данных вашим паролем приложения…</string>
-    <string name="auth_decrypting_database">Расшифровка базы данных…</string>
-    <string name="auth_rekeying_database">Обновление шифрования базы данных новым паролем…</string>
 
     
-    <string name="auth_unlock_app">Разблокировать deutsia radio</string>
     <string name="auth_enter_password">Введите ваш пароль</string>
     <string name="auth_password_hint">Пароль</string>
-    <string name="auth_unlock_button">Разблокировать</string>
-    <string name="auth_use_biometric">Использовать биометрию</string>
+    <string name="auth_unlock_button">Открыть</string>
     <string name="auth_error_wrong_password">Неверный пароль</string>
     <string name="auth_biometric_title">Разблокировать deutsia radio</string>
-    <string name="auth_biometric_subtitle">Аутентифицируйтесь для продолжения</string>
+    <string name="auth_biometric_subtitle">Подтвердите, что это вы</string>
     <string name="auth_biometric_negative">Использовать пароль</string>
 
     
-    <string name="delete_stations_message">Вы уверены, что хотите удалить %1$d станци%2$s?</string>
-    <string name="delete_stations_message_single">Вы уверены, что хотите удалить %d станцию?</string>
-    <string name="delete_stations_message_plural">Вы уверены, что хотите удалить %d станций?</string>
     <string name="button_delete">Удалить</string>
-    <string name="deleted_stations_message">Удалено %1$d станци%2$s</string>
-    <string name="deleted_stations_message_single">Удалена %d станция</string>
-    <string name="deleted_stations_message_plural">Удалено %d станций</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • Пользовательский</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Пользовательский</string>
-    <string name="proxy_type_none">Нет</string>
 
     
-    <string name="tor_status_not_active">Tor не активен</string>
-    <string name="tor_status_connecting_network">Подключение к сети Tor...</string>
-    <string name="tor_status_connected_via_tor">Подключено через Tor</string>
-    <string name="tor_status_connection_error">Ошибка подключения</string>
-    <string name="tor_status_invizible_required">Требуется приложение InviZible Pro</string>
-    <string name="tor_status_detail_socks5">Прокси SOCKS5 на %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Установка соединения...</string>
-    <string name="tor_status_detail_unknown_error">Произошла неизвестная ошибка</string>
-    <string name="tor_status_detail_tap_to_connect">Нажмите для подключения</string>
-    <string name="tor_status_detail_install_invizible">Установите InviZible Pro из Play Store или F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Отключено</string>
-    <string name="settings_tor_not_running_detail">Tor не запущен</string>
-    <string name="button_start_tor">Запустить</string>
-    <string name="settings_tor_connecting_status">Подключение...</string>
-    <string name="settings_tor_establishing_connection">Установка соединения Tor</string>
-    <string name="button_starting">Запуск...</string>
-    <string name="settings_tor_connected_status">Подключено</string>
-    <string name="settings_tor_socks_port">Порт SOCKS: %d</string>
-    <string name="button_stop_tor">Остановить</string>
-    <string name="settings_tor_connection_failed">Не удалось подключиться</string>
-    <string name="settings_tor_invizible_required_status">Требуется InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">Пожалуйста, установите InviZible Pro для использования Tor</string>
-    <string name="button_install_invizible_caps">Установить InviZible Pro</string>
-    <string name="settings_tor_force_warning">Не удалось подключиться</string>
-    <string name="settings_tor_force_warning_detail">Принудительный Tor включён, но не подключён</string>
-    <string name="button_retry">Повторить</string>
-    <string name="settings_recording_directory_default_label">По умолчанию (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor не подключён! Трансляции будут недоступны до подключения Tor.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor не подключён! Не-I2P трансляции будут недоступны до подключения Tor.</string>
     <string name="button_off">Выкл</string>
 
     
     <string name="dialog_import_stations">Импорт станций</string>
-    <string name="import_message">Выберите файл для импорта радиостанций.\n\nПоддерживаемые форматы:\n• CSV\n• JSON\n• Плейлист M3U\n• Плейлист PLS</string>
-    <string name="button_select_file">Выбрать файл</string>
-    <string name="import_curated_title">Импорт станций %s</string>
-    <string name="import_curated_message">Импортировать %1$d отобранных радиостанций %2$s?\n\nЭти станции предварительно настроены с параметрами прокси и готовы к использованию.</string>
     <string name="no_stations_found_in_list">Станции не найдены в списке %s</string>
-    <string name="failed_to_import_stations">Не удалось импортировать станции %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Экспорт станций</string>
     <string name="no_stations_in_file">Станции не найдены в файле</string>
     <string name="dialog_import_failed">Импорт не удался</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Неизвестный</string>
-    <string name="found_stations_message">Найдено %1$d станций в формате %2$s.\n\n</string>
-    <string name="warnings_header">Предупреждения:\n</string>
     <string name="more_warnings">• ...и ещё %d\n</string>
-    <string name="import_confirmation">Вы хотите импортировать эти станции?</string>
     <string name="import_replace_existing">Заменить существующие станции</string>
     <string name="import_replace_hint">Очищает всю вашу библиотеку перед импортом</string>
     <string name="import_replace_confirm_title">Заменить все станции?</string>
-    <string name="import_replace_confirm_message">Это навсегда удалит все %1$d существующих станций (включая избранные и предустановленные) перед импортом. Это действие нельзя отменить.</string>
+    <string name="import_replace_confirm_message">Перед импортом будут навсегда удалены все ваши станции (%1$d), включая избранные и предустановленные. Это действие нельзя отменить.</string>
     <string name="button_replace_and_import">Заменить и импортировать</string>
     <string name="import_error_message">Ошибка импорта: %s</string>
-    <string name="imported_stations_success">Импортировано %d станций</string>
-    <string name="imported_stations_with_skipped">Импортировано %1$d, пропущено %2$d дубликатов</string>
+    <string name="imported_stations_success">Импортировано станций: %d</string>
+    <string name="imported_stations_with_skipped">Импортировано: %1$d, пропущено повторов: %2$d</string>
     <string name="no_stations_to_export">Нет станций для экспорта</string>
-    <string name="exported_stations_success">Экспортировано %1$d станций в %2$s</string>
+    <string name="exported_stations_success">Экспортировано станций: %1$d (%2$s)</string>
     <string name="export_error_message">Ошибка экспорта: %s</string>
 
     
     <string name="recording_error_no_stream">Нет воспроизводимого потока</string>
     <string name="recording_error_cannot_create_directory">Невозможно создать директорию</string>
+    <string name="recording_storage_permission_denied">Android требует разрешение на сохранение записей. Разрешите доступ к хранилищу или выберите папку в настройках.</string>
     <string name="recording_error_connection_failed">Не удалось подключиться</string>
     <string name="recording_error_cannot_write_directory">Невозможно записать в выбранную директорию</string>
     <string name="recording_error_cannot_create_file">Невозможно создать файл записи</string>
@@ -573,98 +243,71 @@
     <string name="recording_error_generic">Ошибка: %s</string>
     <string name="recording_error_hls_playlist">Не удалось получить плейлист HLS</string>
     <string name="recording_error_proxy_blocked">Запись заблокирована: требуемый прокси (Tor/пользовательский) недоступен</string>
+    <string name="recording_error_already_running">Запись уже идёт</string>
+    <string name="recording_error_nothing_recorded">Ничего не записано</string>
+    <string name="schedule_encrypted_library_note">Запланированные записи выполняются без вашего пароля, поэтому станция (включая данные для входа в прокси) и время хранятся вне зашифрованной библиотеки и зашифрованы ключом устройства.</string>
+    <string name="schedule_channel_name">Запланированные записи</string>
+    <string name="schedule_channel_description">Показывает запланированные записи, пока они идут</string>
+    <string name="schedule_results_channel_name">Результаты запланированных записей</string>
+    <string name="schedule_results_channel_description">Сообщает, сохранена или пропущена запланированная запись</string>
+    <string name="schedule_notification_title">Запланированная запись</string>
+    <string name="schedule_recording_until">Запись до %s</string>
+    <string name="schedule_waiting_for_route">Ожидание Tor или требуемого прокси. Без него ничего не отправляется.</string>
+    <string name="schedule_waiting_for_station">Станция не отвечает. Попытки продолжатся до %s.</string>
+    <string name="schedule_result_saved">Запись сохранена</string>
+    <string name="schedule_result_partly">Запись неполная</string>
+    <string name="schedule_result_missed">Запись пропущена</string>
+    <string name="schedule_reason_stopped">Вы остановили запись.</string>
+    <string name="schedule_reason_changed">Расписание или его станция были изменены.</string>
+    <string name="schedule_reason_blocked">Tor или требуемый прокси был недоступен. Без него ничего не отправлялось.</string>
+    <string name="schedule_reason_no_connection">Не удалось подключиться к станции.</string>
+    <string name="schedule_reason_cannot_save">Не удалось сохранить запись. Проверьте свободное место и папку для записей.</string>
+    <string name="schedule_reason_not_started">В это время телефон был выключен или приложение было остановлено.</string>
+    <string name="schedule_reason_not_allowed">Приложение не может начать вовремя. Разрешите ему точные будильники в настройках телефона.</string>
+    <string name="schedule_reason_app_stopped">Приложение было остановлено во время записи.</string>
+    <string name="schedule_reason_stream_ended">Станция завершила поток.</string>
+    <string name="schedule_sync_failed">Изменение сохранено, но не удалось обновить будильники. Записи могут идти не так, как показано.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Пользовательский прокси не настроен</string>
-    <string name="custom_proxy_configured_description">Пользовательский прокси настроен. Нажмите для просмотра деталей.</string>
-    <string name="custom_proxy_not_configured_description">Пользовательский прокси не настроен. Нажмите для настройки.</string>
-    <string name="custom_proxy_privacy_warning_description">Принудительный пользовательский прокси включён, но не настроен. Конфиденциальность может быть под угрозой.</string>
 
     
-    <string name="dialog_configure_global_proxy">Настройка глобального пользовательского прокси</string>
-    <string name="validation_enter_proxy_host">❌ Пожалуйста, введите хост прокси</string>
-    <string name="testing_connection">Проверка соединения...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Нет</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Сброс трафика сессии</string>
     <string name="reset_bandwidth_message">Сбросить счётчик трафика сессии до нуля?</string>
 
     
-    <string name="all_filters_applied">Все фильтры уже применены</string>
 
     
-    <string name="password_change_rekey_failed">Пароль изменён, но не удалось перешифровать базу данных: %s</string>
 
     
-    <string name="empty_state_title">Станции не найдены</string>
-    <string name="empty_state_message">Начните с добавления первой станции.\nНажмите кнопку ниже.</string>
-    <string name="empty_state_add_button">Добавить новую станцию</string>
 
     
     <string name="error_stream_failed">Не удалось подключиться к потоку</string>
     <string name="error_stream_max_retries">Подключение не удалось после нескольких попыток</string>
-    <string name="error_tor_not_connected">Tor не подключён. Включите Tor для воспроизведения этого потока.</string>
-    <string name="error_i2p_not_connected">I2P не запущен. Запустите I2P (напр. InviZible Pro) для воспроизведения этого потока.</string>
-    <string name="error_tor_required_for_clearnet">Tor не подключён. Режим принудительного Tor требует Tor для обычных потоков.</string>
-    <string name="error_custom_proxy_not_configured">Пользовательский прокси не настроен. Настройте его в Настройках.</string>
+    <string name="error_tor_not_connected">Tor не подключён</string>
+    <string name="error_i2p_not_connected">I2P не запущен. Запустите приложение I2P и попробуйте снова.</string>
+    <string name="error_custom_proxy_not_configured">Прокси не настроен</string>
+    <string name="error_station_proxy_invalid">У прокси этой станции нет правильного хоста или порта. Измените станцию, чтобы слушать её.</string>
+    <string name="error_proxy_host_required">Введите хост прокси</string>
+    <string name="error_proxy_port_invalid">Введите порт от 1 до 65535</string>
     <string name="error_unsupported_codec">Потоки %1$s не поддерживаются</string>
-    <string name="error_playlist_unreadable">Не удалось прочитать плейлист — станция может быть недоступна</string>
-    <string name="error_station_geoblocked">Станция заблокирована в вашем регионе (или с этой выходной ноды)</string>
-    <string name="error_station_gone">Станция больше не существует по этому URL</string>
+    <string name="error_playlist_unreadable">Не удалось прочитать плейлист, станция может быть недоступна</string>
+    <string name="error_station_geoblocked">Сервер отказал в доступе, возможно, из-за вашего региона или выходного узла</string>
+    <string name="error_station_no_apps">SomaFM не разрешает такие приложения. Слушайте на somafm.com</string>
+    <string name="error_station_gone">Сервер сейчас не находит этот поток</string>
     <string name="error_station_auth_required">Станция требует аутентификации</string>
-    <string name="notification_unsupported_codec">Потоки %1$s не поддерживаются</string>
-    <string name="notification_playlist_unreadable">Не удалось прочитать плейлист</string>
 
     
-    <string name="cd_add_radio_station">Добавить радиостанцию</string>
-    <string name="cd_embedded_tor">Встроенный Tor</string>
-    <string name="cd_cover_art_preview">Предпросмотр обложки</string>
-    <string name="cd_custom_proxy_status">Статус пользовательского прокси</string>
-    <string name="cd_like">Нравится</string>
-    <string name="cd_album_art">Обложка альбома</string>
-    <string name="cd_record">Запись</string>
-    <string name="cd_play_pause">Воспроизведение/Пауза</string>
     <string name="cd_volume">Громкость</string>
-    <string name="cd_tor_status_icon">Иконка статуса Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Открыть</string>
-    <string name="cd_more_options">Дополнительные параметры</string>
-    <string name="cd_tor_status">Статус Tor</string>
-    <string name="cd_bandwidth_icon">Иконка трафика</string>
-    <string name="cd_like_station">Добавить станцию в избранное</string>
     <string name="cd_add_to_library">Добавить в библиотеку</string>
     <string name="cd_stop">Остановить</string>
-<string name="browse_i2p_stations">I2P станции</string>
-    <string name="browse_privacy_radio">Радио приватности</string>
-    <string name="browse_privacy_radio_subtitle">Анонимные радиостанции через Tor и I2P</string>
-    <string name="browse_tor_stations">Tor станции</string>
-    <string name="button_add">Добавить</string>
-    <string name="custom_proxy_blocked_snackbar">Утечки данных нет — потоки заблокированы. Настройте прокси ниже.</string>
-    <string name="custom_proxy_status_proxy_required">Требуется прокси</string>
-    <string name="custom_proxy_status_proxy_required_description">Потоки заблокированы до настройки прокси. Нажмите для настройки.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Потоки заблокированы до настройки</string>
     <string name="failed_to_fetch_stations">Не удалось получить станции %s с сервера</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P не запущен - поток заблокирован</string>
-    <string name="now_playing_connecting">Подключение…</string>
-    <string name="searching">Поиск…</string>
-    <string name="settings_color_classic">Классический</string>
-    <string name="settings_color_classic_default">Классический (По умолчанию)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 не поддерживает удаленное разрешение DNS. DNS-запросы могут разрешаться локально, что может раскрыть домены, к которым вы обращаетесь, вашему интернет-провайдеру. Рассмотрите возможность использования SOCKS5 для лучшей конфиденциальности.</string>
+    <string name="settings_color_classic">Кремовый</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Пользовательский</string>
     <string name="equalizer_preset_flat">Плоский</string>
-    <string name="equalizer_preset_bass_boost">Усиление басов</string>
-    <string name="equalizer_preset_treble_boost">Усиление высоких</string>
     <string name="equalizer_preset_rock">Рок</string>
     <string name="equalizer_preset_pop">Поп</string>
     <string name="equalizer_preset_classical">Классика</string>
@@ -676,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P не запущен</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Сеть и API</string>
-    <string name="settings_disable_radiobrowser_api">Отключить API RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Прекратить получение clearnet-станций из RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Отключить API Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Прекратить получение Tor/I2P-станций из Radio Registry</string>
-    <string name="settings_disable_cover_art">Отключить обложки</string>
-    <string name="settings_disable_cover_art_description">Запретить загрузку изображений станций с внешних серверов</string>
-    <string name="settings_network_api_info">Приложение подключается только к: API RadioBrowser для clearnet-станций, API Radio Registry для Tor/I2P-станций, внешним серверам для обложек и радиопотокам при воспроизведении.</string>
-    <string name="settings_offline_mode_note">Оба API отключены: вкладка «Обзор» показывает только локальную библиотеку. Вы по-прежнему можете воспроизводить сохранённые станции и импортировать станции из файлов.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Интеграции</string>
-    <string name="settings_android_auto">Поддержка Android Auto</string>
-    <string name="settings_android_auto_description">Предоставляет ваши станции приложению Google Android Auto, чтобы вы могли воспроизводить их через автомобильную магнитолу. По умолчанию отключено.</string>
-    <string name="settings_android_auto_info">Когда включено, в Android Auto отображаются только станции без прокси. Станции с прокси (Tor, I2P и т.д.) по умолчанию скрыты из Android Auto для защиты конфиденциальности.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto отключён, потому что включена настройка принудительного прокси (Принудительный Tor, Принудительный Tor кроме I2P или Принудительный пользовательский прокси). Воспроизведение через Android Auto использует отдельный аудиоконвейер, который не проходит через эти прокси, поэтому его включение обошло бы их. Отключите принудительный прокси, чтобы включить Android Auto.</string>
+    <string name="settings_android_auto_description">Слушайте свои станции в машине</string>
     <string name="android_auto_warning_title">Включить Android Auto?</string>
-    <string name="android_auto_warning_message">Прежде чем включить, вот что изменится:\n\n• Ваши clearnet-станции появятся в Android Auto.\n\n• Процесс Google Android Auto увидит название станции, текущий трек и обложку во время воспроизведения.\n\n• Станции Tor, I2P и с пользовательским прокси по умолчанию остаются скрытыми. После включения Android Auto вы можете разрешить их отображение: Настройки предупредят вас о компромиссе конфиденциальности.\n\n• Если вы включите Принудительный Tor или Принудительный пользовательский прокси, Android Auto будет автоматически отключён, пока вы не выключите эту настройку.\n\n• Вы можете снова отключить Android Auto в любое время в Настройках.</string>
+    <string name="android_auto_warning_message">• Приложение Android Auto от Google может видеть станцию, песню и обложку, которые вы воспроизводите.\n\n• Станции Tor, I2P и прокси остаются скрытыми, пока вы их не включите.\n\n• Доступно, только пока в разделе «Подключение» выбрано «%1$s».</string>
     <string name="android_auto_warning_enable">Включить Android Auto</string>
     <string name="android_auto_warning_cancel">Отмена</string>
     <string name="auto_node_favorites">Избранное</string>
     <string name="auto_node_all_stations">Все станции</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Показывать прокси-станции в Android Auto</string>
-    <string name="settings_aa_allow_proxy_stations_description">По умолчанию отключено. Когда включено, ваши станции Tor / I2P / с пользовательским прокси также отображаются в Android Auto и воспроизводятся через свой прокси. Сам звук остаётся приватным, но название станции и метаданные видны процессу Google Android Auto.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Они по-прежнему играют через Tor, I2P или ваш прокси. Google может видеть станцию и песню.</string>
     <string name="aa_allow_proxy_warning_title">Показывать прокси-станции в Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Звук этих станций по-прежнему будет проходить через настроенный Tor / I2P / пользовательский прокси на вашем телефоне: само воспроизведение остаётся проксированным.\n\nНо процесс Google Android Auto видит название станции, текущий трек и обложку. Так что хотя *то, что вы слышите*, не отправляется в Google, *факт того, что вы слушаете определённую станцию*, будет виден Google. Если конфиденциальность обязательна, не используйте Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Звук по-прежнему идёт через Tor, I2P или ваш прокси, но приложение Android Auto от Google может видеть станцию, песню и обложку.</string>
     <string name="aa_allow_proxy_warning_enable">Показать</string>
     <string name="aa_allow_proxy_warning_cancel">Оставить скрытыми</string>
 
@@ -713,51 +342,18 @@
     <string name="aa_first_connect_title">Android Auto подключён</string>
     <string name="aa_first_connect_text">Ваши clearnet-станции отображаются в автомобиле. Нажмите, чтобы выбрать, должны ли также появиться станции Tor, I2P и с пользовательским прокси.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Автономный режим</string>
-    <string name="browse_offline_mode_message">Внешние API отключены в настройках. Перейдите в Библиотеку для доступа к сохранённым станциям или включите API в Настройках для просмотра онлайн-станций.</string>
-    <string name="browse_radiobrowser_disabled">API RadioBrowser отключён</string>
-    <string name="browse_radioregistry_disabled">API станций конфиденциальности отключён</string>
-    <string name="browse_disabled_title">Обзор отключён</string>
-    <string name="browse_disabled_message">API RadioBrowser и Radio Registry отключены в настройках. Включите хотя бы один API для просмотра онлайн-станций.</string>
-    <string name="browse_disabled_tip_title">Сохранённые станции по-прежнему работают</string>
-    <string name="browse_disabled_tip_message">Перейдите на вкладку «Библиотека» для воспроизведения уже сохранённых станций или импортируйте станции из файла.</string>
-    <string name="browse_privacy_only_title">Приватное радио</string>
-    <string name="browse_privacy_only_message">API RadioBrowser отключён. Отображаются только Tor и I2P станции.</string>
-    <string name="station_already_in_library">Станция уже в вашей библиотеке</string>
     <string name="button_close">Закрыть</string>
-    <string name="button_got_it">Понятно</string>
-    <string name="cd_drag_handle">Перетащите для изменения порядка</string>
-    <string name="cd_sleep_timer_countdown">Таймер сна запущен. Нажмите, чтобы отменить.</string>
-    <string name="custom_order_hint_message">Станции воспроизводятся в порядке, который вы задаёте здесь, и вы можете переключаться между ними из уведомления, с экрана блокировки и в Android Auto. Нажмите и удерживайте станцию — или перетащите за маркер — чтобы переместить её. Ваш порядок сохраняется автоматически.</string>
-    <string name="custom_order_hint_title">Своя очередь</string>
     <string name="error_import_image_failed">Не удалось импортировать изображение</string>
-    <string name="genre_action_delete">Удалить</string>
-    <string name="genre_action_rename">Переименовать</string>
-    <string name="genre_delete_confirm_message">Переместить %2$d станц. с «%1$s» в Другое? Жанр будет удалён из списка.</string>
-    <string name="genre_delete_confirm_title">Удалить жанр?</string>
-    <string name="genre_deleted_toast">Жанр «%1$s» удалён</string>
     <string name="genre_rename_title">Переименовать жанр</string>
-    <string name="genre_renamed_toast">Жанр переименован</string>
-    <string name="genres_delete_selected_message">Переместить все станции из %1$d жанр. в Другое? Жанры будут удалены из списка.</string>
     <string name="genres_delete_selected_title">Удалить жанры?</string>
-    <string name="genres_deleted_toast">Удалено жанров: %1$d</string>
     <string name="manage_genres">Управление жанрами</string>
     <string name="manage_genres_empty">У вас пока нет своих жанров для управления. Жанры добавляются, когда вы назначаете их станции.</string>
-    <string name="manage_genres_selected_count">Выбрано: %1$d</string>
-    <string name="menu_move_down">Переместить вниз</string>
-    <string name="menu_move_up">Переместить вверх</string>
     <string name="notification_action_next">Далее</string>
     <string name="notification_action_previous">Назад</string>
     <string name="settings_auto_reconnect">Автоматическое переподключение</string>
-    <string name="settings_auto_reconnect_description">Продолжать попытки переподключения к прерванному потоку и возобновлять при восстановлении связи</string>
-    <string name="settings_auto_reconnect_off">Выключено</string>
-    <string name="settings_auto_reconnect_on">%1$d мин</string>
-    <string name="settings_reconnect_duration">Продолжать попытки в течение (минут)</string>
-    <string name="settings_reconnect_interval">Повторять каждые (секунд)</string>
+    <string name="settings_auto_reconnect_description">Переподключаться при обрыве потока</string>
     <string name="settings_sleep_timer_hours_label">Часы</string>
     <string name="settings_sleep_timer_minutes_label">Минуты</string>
     <string name="settings_sleep_timer_remaining">Осталось %1$s</string>
     <string name="sleep_timer_cancelled">Таймер сна отменён</string>
-    <string name="sort_custom">Своя очередь</string>
 </resources>

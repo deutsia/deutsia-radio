@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Conexión</string>
+    <string name="conn_own_detail">Las emisoras web se conectan de forma normal. Las emisoras Tor e I2P usan su propia red.</string>
+    <string name="conn_tor_detail">Emisiones, búsquedas y logotipos. La reproducción se detiene si Tor se desconecta.</string>
+    <string name="conn_tor_i2p">Tor, pero las emisoras I2P usan I2P</string>
+    <string name="conn_tor_i2p_detail">Las emisoras I2P usan I2P, todo lo demás usa Tor</string>
+    <string name="conn_proxy_except_detail">Las emisoras Tor e I2P mantienen su propia red</string>
+    <string name="conn_stops">Cambiar esto detiene la reproducción y la grabación.</string>
+    <string name="conn_tor_stops_all">En marcha. Si detienes Tor, se detiene toda la reproducción.</string>
+    <string name="conn_tor_stops_except">En marcha. Si detienes Tor, se detiene todo menos las emisoras I2P.</string>
+    <string name="conn_i2p_answers">Conectado en %1$s</string>
+    <string name="conn_i2p_what">Las emisoras I2P necesitan una aplicación de I2P en marcha con su proxy HTTP en %1$s, como InviZible Pro o i2pd.</string>
+    <string name="conn_i2p_check">Comprobar de nuevo</string>
+    <string name="conn_my_proxy">Proxy personalizado</string>
+    <string name="conn_data">Uso de datos</string>
+    <string name="conn_data_detail">Esta sesión %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Sin configurar</string>
+    <string name="conn_not_tested">aún sin probar</string>
+    <string name="conn_worked">funcionó a las %1$s</string>
+    <string name="conn_failed">falló a las %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">Los proxies que solo admiten SOCKS4 no son compatibles.</string>
+    <string name="conn_socks4">SOCKS4 filtra las consultas DNS, así que la aplicación usa siempre SOCKS5.</string>
+    <string name="conn_https">La conexión con el propio proxy no está cifrada.</string>
+    <string name="conn_sign_in">Autenticación</string>
+    <string name="conn_give_up">Tiempo de espera (segundos)</string>
+    <string name="conn_timeout_invalid">Introduce de 1 a 3600 segundos</string>
+    <string name="conn_test">Probar</string>
+    <string name="conn_test_detail">Se conecta a %1$s a través del proxy</string>
+    <string name="conn_testing">Probando</string>
+    <string name="conn_test_not_now">No disponible con «%1$s»: el proxy vería tu dirección IP</string>
+    <string name="conn_test_works">El proxy funciona</string>
+    <string name="conn_test_login">Error de autenticación</string>
+    <string name="conn_test_refused">Error del proxy: %1$s</string>
+    <string name="conn_test_silent">No se pudo conectar. Revisa la dirección, el tipo y el inicio de sesión.</string>
+    <string name="conn_test_slow">Tiempo de espera agotado tras %1$s s</string>
+    <string name="conn_saving">Guardar no activa el proxy. Actívalo en «Conexión».</string>
+    <string name="conn_saving_used">Este proxy está en uso. Guardar detiene la reproducción y la grabación.</string>
+    <string name="conn_clear">Borrar los ajustes del proxy</string>
+    <string name="conn_clear_title">¿Borrar los ajustes del proxy?</string>
+    <string name="conn_clear_detail">Elimina la dirección y el inicio de sesión.</string>
+    <string name="conn_proxy_blocks">«%1$s» está activado. No se reproduce nada hasta que se configure un proxy.</string>
+    <string name="conn_closes_auto">No disponible mientras se fuerce Tor o un proxy para todas las emisoras, porque Android Auto no puede respetarlo. Pon Conexión en «%1$s» para usarlo.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Tu emisora .i2p no puede sonar así</item>
+        <item quantity="many">Tus %1$s de emisoras .i2p no pueden sonar así</item>
+        <item quantity="other">Tus %1$s emisoras .i2p no pueden sonar así</item>
+    </plurals>
+</resources>

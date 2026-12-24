@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_trouble_title">Stasiun Anda tidak dapat dibuka</string>
+    <string name="library_trouble_key_store">Penyimpanan kunci di ponsel tidak merespons. Mulai ulang ponsel, lalu coba lagi.</string>
+    <string name="library_trouble_mismatch">Setelan enkripsi dan file berisi stasiun Anda tidak cocok. Tidak ada yang diubah atau dihapus.</string>
+    <string name="library_trouble_damaged">File berisi stasiun Anda rusak. File tersebut tidak dihapus.</string>
+    <string name="library_trouble_too_new">Versi aplikasi yang lebih baru pernah digunakan sebelumnya. Stasiun Anda masih ada. Instal lagi versi yang lebih baru.</string>
+    <string name="library_trouble_other">Terjadi masalah. Mungkin penyimpanan penuh. Tidak ada yang dihapus. Kosongkan sebagian ruang, lalu coba lagi.</string>
+    <string name="proxy_password_unreadable">Sandi tersimpan tidak dapat dibaca saat ini. Sandi tetap seperti semula kecuali Anda memasukkan yang baru.</string>
+    <string name="library_trouble_lock_lost">Data kunci aplikasi hilang atau rusak. Stasiun Anda tidak dihapus.</string>
+    <string name="lock_earlier_password">Ini sandi aplikasi, tetapi tidak dapat membuka koleksi Anda. Masukkan sandi yang Anda pakai sebelumnya. Jika sandi itu juga tidak dapat membukanya, versi lama aplikasi telah menghilangkan kunci enkripsinya, dan tidak ada yang dapat membuka koleksi itu lagi.</string>
+    <string name="lock_no_memory">Memori kosong tidak cukup. Tutup aplikasi lain, lalu coba lagi.</string>
+    <string name="auth_error_password_too_short_encrypted">Dengan enkripsi, sandi baru harus minimal 8 karakter</string>
+    <string name="library_new">Mulai koleksi baru</string>
+    <string name="library_new_title">Mulai koleksi baru?</string>
+    <string name="library_new_message">Anda memulai tanpa stasiun. Koleksi lama tidak dihapus. Koleksi itu disimpan di folder aplikasi, tetapi aplikasi tidak dapat membukanya saat ini.</string>
+    <string name="library_new_password">Koleksi baru juga dienkripsi. Pilih sandi untuknya.</string>
+    <string name="library_new_done">Koleksi baru telah dimulai. Koleksi lama tetap disimpan.</string>
+    <string name="lock_remove">Hapus kunci aplikasi</string>
+    <string name="lock_remove_title">Hapus kunci aplikasi?</string>
+    <string name="lock_remove_message">Aplikasi kemudian terbuka tanpa sandi. Stasiun Anda tetap ada. Anda dapat menyetel sandi baru di setelan.</string>
+    <string name="library_plain_title">Koleksi Anda tidak lagi terenkripsi</string>
+    <string name="library_plain_message">File berisi stasiun Anda seharusnya terenkripsi, tetapi ternyata tidak. Enkripsi lagi dengan sandi Anda?</string>
+    <string name="library_plain_encrypt">Enkripsi lagi</string>
+    <string name="library_plain_keep">Biarkan tanpa enkripsi</string>
+    <string name="library_gone">File berisi stasiun Anda hilang. Koleksi baru yang terenkripsi telah dibuat.</string>
+    <string name="library_gone_copy">File berisi stasiun Anda hilang. Koleksi baru yang terenkripsi telah dibuat. Ada salinan dari perubahan sandi yang terhenti, tetapi tidak ada yang dapat membukanya. Salinan itu tetap disimpan.</string>
+    <string name="library_found_add">Tambahkan</string>
+    <string name="library_found_delete">Hapus</string>
+    <string name="library_found_later">Nanti</string>
+    <plurals name="library_found">
+        <item quantity="other">Ditemukan %1$s stasiun dari perubahan yang terhenti dan tidak ada di koleksi Anda.</item>
+    </plurals>
+    <string name="library_new_lock_removed">Kunci aplikasi dihapus. Anda dapat menyetelnya lagi di setelan.</string>
+    <string name="encrypt_new_password">Sandi Anda terlalu pendek untuk koleksi terenkripsi. Pilih yang baru dengan minimal 8 karakter. Sandi ini juga menjadi sandi aplikasi.</string>
+    <string name="library_found_settings">Salinan ini berisi stasiun yang sudah Anda miliki, tetapi dengan proxy, info login, atau tanda suka yang tidak ada di koleksi Anda. Jika ditambahkan, stasiun seperti itu dapat muncul dua kali.</string>
+    <string name="library_found_failed">Stasiun tidak dapat ditambahkan. Salinannya tetap disimpan, dan Anda akan ditanya lagi lain kali.</string>
+    <string name="library_open_copy_title">Salinan lama tidak terenkripsi</string>
+    <string name="library_open_copy_message">Ponsel ini masih memiliki salinan lama koleksi Anda yang tidak terenkripsi. Salinan itu disimpan saat koleksi baru dimulai atau suatu perubahan terhenti. Enkripsi tidak mencakupnya: siapa pun yang mendapatkan file aplikasi dapat membaca stasiun di dalamnya. Salinan itu mungkin berisi stasiun yang tidak ada di koleksi Anda. Jika Anda menghapusnya, salinan itu hilang selamanya.</string>
+    <string name="library_open_copy_delete">Hapus salinan</string>
+    <string name="library_open_copy_keep">Simpan salinan</string>
+    <string name="encrypt_schedules_note">Rekaman terjadwal berjalan tanpa sandi Anda, sehingga stasiun (termasuk info login proxy), waktu, dan hasilnya disimpan terpisah, dienkripsi dengan kunci enkripsi perangkat.</string>
+    <string name="proxy_passwords_replace_title">Tinggalkan sandi lama?</string>
+    <string name="proxy_passwords_replace_message">Aplikasi tidak dapat membaca sandi proxy yang tersimpan. Jika Anda belum memulai ulang ponsel, coba itu dulu. Jika tidak membantu, sandi baru Anda hanya dapat disimpan jika aplikasi memulai penyimpanan baru untuk sandi proxy. Sandi lama tetap disimpan, tetapi aplikasi tidak akan memakainya lagi. Setelah itu, Anda harus memasukkan lagi sandi semua proxy lain, termasuk sandi proxy untuk masing-masing stasiun.</string>
+    <string name="proxy_passwords_replace">Simpan sandi baru</string>
+    <string name="lock_forget_old_title">Tetap setel sandi?</string>
+    <string name="lock_forget_old_message">Aplikasi tidak dapat membaca setelan kunci aplikasi yang lama. Jika Anda belum memulai ulang ponsel, coba itu dulu. Stasiun Anda tidak terenkripsi dan tetap seperti semula. Jika Anda melanjutkan, setelan lama tidak berlaku lagi, dan aplikasi memakai sandi baru Anda.</string>
+</resources>

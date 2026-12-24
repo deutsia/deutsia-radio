@@ -39,15 +39,11 @@ object DigestAuthenticator {
      * @return A new request with the Proxy-Authorization header, or null if digest parsing fails
      */
     fun authenticate(response: Response, username: String, password: String): Request? {
-        // Get the Proxy-Authenticate header
-        val challenge = response.header("Proxy-Authenticate")
-            ?: response.header("WWW-Authenticate")
+        // A proxy that accepts several login types sends one header for each, in any order
+        val challenge = response.headers("Proxy-Authenticate")
+            .ifEmpty { response.headers("WWW-Authenticate") }
+            .firstOrNull { it.startsWith("Digest", ignoreCase = true) }
             ?: return null
-
-        // Only handle Digest challenges
-        if (!challenge.startsWith("Digest", ignoreCase = true)) {
-            return null
-        }
 
         // Parse the challenge parameters
         val params = parseDigestChallenge(challenge)
@@ -59,7 +55,7 @@ object DigestAuthenticator {
 
         // Extract request details
         val method = response.request.method
-        val uri = response.request.url.encodedPath
+        val uri = digestUri(response.request)
 
         // Generate client nonce for qop modes
         val cnonce = if (qop != null) {
@@ -103,6 +99,19 @@ object DigestAuthenticator {
         return response.request.newBuilder()
             .header("Proxy-Authorization", authHeader)
             .build()
+    }
+
+    /**
+     * The address the proxy sees and hashes. For a tunnel that is host:port, the target
+     * of the CONNECT request, and not the path, which only the server at its end sees.
+     */
+    private fun digestUri(request: Request): String {
+        val url = request.url
+        if (request.method == "CONNECT") {
+            val host = if (url.host.contains(':')) "[${url.host}]" else url.host
+            return "$host:${url.port}"
+        }
+        return url.encodedPath + (url.encodedQuery?.let { "?$it" } ?: "")
     }
 
     /**

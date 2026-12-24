@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">کد بازیابی</string>
+    <string name="rcv_none">تنظیم نشده. رمز عبور فراموش‌شده را نمی‌توان بازنشانی کرد.</string>
+    <string name="rcv_made">ساخته‌شده در %1$s</string>
+    <string name="rcv_text">اگر رمز عبور را فراموش کنید یا کلید دستگاه از دست برود، با این کد کتابخانهٔ خود را باز کنید و رمز عبور جدیدی بگذارید.</string>
+    <string name="rcv_logins">اگر کلید دستگاه از دست برود، رمزهای عبور پروکسی بازیابی نمی‌شوند.</string>
+    <string name="rcv_danger">هر کس این کد و دادهٔ برنامهٔ شما را داشته باشد، می‌تواند کتابخانهٔ شما را بدون رمز عبور باز کند.</string>
+    <string name="rcv_replaces">تا وقتی کد تازه‌ای را تأیید نکنید، کار می‌کند.</string>
+    <string name="rcv_make">ساختن کد بازیابی</string>
+    <string name="rcv_replace">ساختن کد تازه</string>
+    <string name="rcv_remove">حذف کد</string>
+    <string name="rcv_remove_text">اگر ممکن است کس دیگری کد را بداند، رمز عبور را هم عوض کنید. آن‌گاه ایستگاه‌های شما کلید تازه‌ای می‌گیرند.</string>
+    <string name="rcv_saved">کد بازیابی اکنون کار می‌کند</string>
+    <string name="rcv_removed">کد بازیابی حذف شد</string>
+    <string name="rcv_code_title">کد بازیابی شما</string>
+    <string name="rcv_code_text">فقط یک بار نشان داده می‌شود. هرگز I، L، O یا U ندارد.</string>
+    <string name="rcv_code_keep">آن را جای امنی نگه دارید، نه در این دستگاه.</string>
+    <string name="rcv_then">با تأیید شما برنامه ادامه می‌دهد و سپس دوباره راه‌اندازی می‌شود. کد از آن پس کار می‌کند.</string>
+    <string name="rcv_code_done">ذخیره‌اش کردم</string>
+    <string name="rcv_lost">کدی که همین حالا دیدید ذخیره نشد و کار نمی‌کند. اگر می‌خواهید، کد دیگری بسازید.</string>
+    <string name="rcv_switch_detail">اختیاری. اگر رمز عبور را فراموش کنید، ایستگاه‌ها را باز می‌کند</string>
+    <string name="rcv_change_ends">با رمز عبور تازه، کد بازیابی فعلی شما از کار می‌افتد.</string>
+    <string name="rcv_change_none">پس از آن کد بازیابی نخواهید داشت.</string>
+    <string name="rcv_only_way">فقط کد، رمز عبور را بازنشانی می‌کند.</string>
+    <string name="enc_warning_code">اگر هم رمز عبور و هم کد بازیابی را از دست بدهید، ایستگاه‌های شما از دست می‌روند. اگر کلید دستگاه از دست برود، فقط کد آن‌ها را باز می‌کند. اگر پشتیبان می‌خواهید، اول آن‌ها را صادر کنید.</string>
+    <string name="enc_text_code">ایستگاه‌ها، اطلاعات ورود پروکسی و سابقهٔ شما را رمزگذاری می‌کند. هر بار که برنامه را باز کنید رمز عبور لازم است. کد بازیابی هم ایستگاه‌ها و سابقهٔ شما را در هر دستگاهی باز می‌کند.</string>
+    <string name="rcv_forgot">رمز عبور را فراموش کرده‌اید؟</string>
+    <string name="rcv_use">استفاده از کد بازیابی</string>
+    <string name="rcv_use_text">کد را وارد کنید و رمز عبور تازه‌ای انتخاب کنید. پس از آن کد از کار می‌افتد و برنامه دوباره راه‌اندازی می‌شود.</string>
+    <string name="rcv_wrong">کد اشتباه است. کدهای جایگزین‌شده، حذف‌شده یا استفاده‌شده دیگر کار نمی‌کنند.</string>
+    <string name="rcv_length">کد 26 نویسه دارد. شما %1$s نویسه وارد کردید.</string>
+    <string name="rcv_stranger">%1$s در کدهای بازیابی به کار نمی‌رود.</string>
+    <string name="rcv_open">تعیین رمز و راه‌اندازی دوباره</string>
+    <string name="rcv_told_made">یک کد بازیابی برای ایستگاه‌های شما ساخته شد (%1$s). اگر کار شما نبود، رمز عبور را عوض کنید.</string>
+    <string name="rcv_told_replaced">کد بازیابی جایگزین شد (%1$s). کد قبلی دیگر کار نمی‌کند. اگر کار شما نبود، رمز عبور را عوض کنید.</string>
+    <string name="rcv_told_used">با کد بازیابی رمز عبور تازه‌ای تعیین شد (%1$s). آن کد دیگر کار نمی‌کند. کد تازه‌ای می‌خواهید؟</string>
+    <string name="rcv_told_logins">رمزهای عبور ذخیره‌شدهٔ پروکسی خوانده نمی‌شوند، چون گوشی کلید آن‌ها را ندارد. آن‌ها را دوباره وارد کنید.</string>
+</resources>

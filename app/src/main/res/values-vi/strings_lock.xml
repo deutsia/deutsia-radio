@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Không mở được các đài của bạn</string>
+    <string name="library_trouble_key_store">Kho khóa mã hóa của điện thoại không phản hồi. Hãy khởi động lại điện thoại rồi thử lại.</string>
+    <string name="library_trouble_mismatch">Cài đặt mã hóa và tệp chứa các đài của bạn không khớp nhau. Không có gì bị thay đổi hay xóa.</string>
+    <string name="library_trouble_damaged">Tệp chứa các đài của bạn bị hỏng. Tệp chưa bị xóa.</string>
+    <string name="library_trouble_too_new">Trước đó đã dùng một phiên bản ứng dụng mới hơn. Các đài của bạn vẫn còn. Hãy cài lại phiên bản mới hơn.</string>
+    <string name="library_trouble_other">Đã xảy ra lỗi. Có thể bộ nhớ đã đầy. Không có gì bị xóa. Hãy giải phóng dung lượng rồi thử lại.</string>
+    <string name="proxy_password_unreadable">Hiện không đọc được mật khẩu đã lưu. Mật khẩu vẫn giữ nguyên nếu bạn không nhập mật khẩu mới.</string>
+    <string name="library_trouble_lock_lost">Dữ liệu khóa ứng dụng bị thiếu hoặc bị hỏng. Các đài của bạn không bị xóa.</string>
+    <string name="lock_earlier_password">Đây là mật khẩu của ứng dụng, nhưng nó không mở được thư viện của bạn. Hãy nhập mật khẩu bạn dùng trước đó. Nếu mật khẩu đó cũng không mở được thì một phiên bản cũ của ứng dụng đã làm mất khóa mã hóa, và không ai còn mở được thư viện nữa.</string>
+    <string name="lock_no_memory">Không đủ bộ nhớ trống. Hãy đóng các ứng dụng khác rồi thử lại.</string>
+    <string name="auth_error_password_too_short_encrypted">Khi dùng mã hóa, mật khẩu mới phải có ít nhất 8 ký tự</string>
+    <string name="library_new">Bắt đầu thư viện mới</string>
+    <string name="library_new_title">Bắt đầu thư viện mới?</string>
+    <string name="library_new_message">Bạn bắt đầu mà không có đài nào. Thư viện cũ không bị xóa. Nó được giữ trong một thư mục của ứng dụng, nhưng hiện ứng dụng không mở được.</string>
+    <string name="library_new_password">Thư viện mới cũng được mã hóa. Hãy chọn mật khẩu cho thư viện này.</string>
+    <string name="library_new_done">Đã bắt đầu thư viện mới. Thư viện cũ được giữ lại.</string>
+    <string name="lock_remove">Bỏ khóa ứng dụng</string>
+    <string name="lock_remove_title">Bỏ khóa ứng dụng?</string>
+    <string name="lock_remove_message">Sau đó ứng dụng sẽ mở mà không cần mật khẩu. Các đài của bạn vẫn còn. Bạn có thể đặt mật khẩu mới trong phần cài đặt.</string>
+    <string name="library_plain_title">Thư viện của bạn không còn được mã hóa</string>
+    <string name="library_plain_message">Tệp chứa các đài của bạn đáng lẽ phải được mã hóa, nhưng không phải vậy. Bạn có muốn mã hóa lại bằng mật khẩu của mình không?</string>
+    <string name="library_plain_encrypt">Mã hóa lại</string>
+    <string name="library_plain_keep">Để không mã hóa</string>
+    <string name="library_gone">Tệp chứa các đài của bạn đã biến mất. Một thư viện mới được mã hóa đã được tạo.</string>
+    <string name="library_gone_copy">Tệp chứa các đài của bạn đã biến mất. Một thư viện mới được mã hóa đã được tạo. Có một bản sao từ lần đổi mật khẩu bị gián đoạn, nhưng không ai mở được. Bản sao đó được giữ lại.</string>
+    <string name="library_found_add">Thêm</string>
+    <string name="library_found_delete">Xóa</string>
+    <string name="library_found_later">Để sau</string>
+    <plurals name="library_found">
+        <item quantity="other">Tìm thấy %1$s đài từ một thay đổi bị gián đoạn mà thư viện của bạn không có.</item>
+    </plurals>
+    <string name="library_new_lock_removed">Khóa ứng dụng sẽ bị gỡ bỏ. Bạn có thể đặt lại trong phần cài đặt.</string>
+    <string name="encrypt_new_password">Mật khẩu của bạn quá ngắn cho một thư viện được mã hóa. Hãy chọn mật khẩu mới có ít nhất 8 ký tự. Nó cũng trở thành mật khẩu của ứng dụng.</string>
+    <string name="library_found_settings">Bản sao có những đài bạn đã có, nhưng kèm proxy, thông tin đăng nhập hoặc lượt thích mà thư viện của bạn không có. Nếu bạn thêm chúng, một đài như vậy có thể xuất hiện hai lần.</string>
+    <string name="library_found_failed">Không thể thêm các đài. Bản sao đã được giữ lại và lần sau bạn sẽ được hỏi lại.</string>
+    <string name="library_open_copy_title">Một bản sao cũ chưa được mã hóa</string>
+    <string name="library_open_copy_message">Điện thoại này vẫn còn một bản sao cũ của thư viện chưa được mã hóa. Bản sao được giữ lại khi một thư viện mới được bắt đầu hoặc một thay đổi bị gián đoạn. Mã hóa không bảo vệ bản sao này: ai truy cập được các tệp của ứng dụng đều có thể đọc các đài trong đó. Bản sao có thể chứa những đài không có trong thư viện của bạn. Nếu bạn xóa bản sao, nó sẽ mất vĩnh viễn.</string>
+    <string name="library_open_copy_delete">Xóa bản sao</string>
+    <string name="library_open_copy_keep">Giữ bản sao</string>
+    <string name="encrypt_schedules_note">Bản ghi âm đã lên lịch chạy mà không cần mật khẩu của bạn, nên các đài (kèm thông tin đăng nhập proxy), thời gian và kết quả được lưu riêng, mã hóa bằng khóa mã hóa của thiết bị.</string>
+    <string name="proxy_passwords_replace_title">Không dùng các mật khẩu cũ nữa?</string>
+    <string name="proxy_passwords_replace_message">Ứng dụng không đọc được các mật khẩu proxy đã lưu. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Nếu không có tác dụng, ứng dụng phải tạo nơi lưu mật khẩu mới thì mới lưu được mật khẩu mới của bạn. Các mật khẩu cũ vẫn được giữ, nhưng ứng dụng sẽ không dùng nữa. Khi đó bạn phải nhập lại mật khẩu của mọi proxy khác, kể cả của từng đài.</string>
+    <string name="proxy_passwords_replace">Lưu mật khẩu mới</string>
+    <string name="lock_forget_old_title">Vẫn đặt mật khẩu?</string>
+    <string name="lock_forget_old_message">Ứng dụng không đọc được cài đặt của một khóa ứng dụng cũ. Nếu bạn chưa khởi động lại điện thoại, hãy thử việc đó trước. Các đài của bạn không được mã hóa và vẫn giữ nguyên. Nếu bạn tiếp tục, cài đặt cũ không còn hiệu lực và ứng dụng nhận mật khẩu mới của bạn.</string>
+</resources>

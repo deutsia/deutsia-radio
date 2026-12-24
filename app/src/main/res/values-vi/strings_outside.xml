@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The lock, the notification and the lock screen of the phone. -->
+<resources>
+    <string name="media_hidden_playing">Radio đang phát</string>
+    <string name="media_hidden">Mở khóa để xem đài</string>
+    <string name="set_hide_names">Ẩn tên đài trên màn hình khóa</string>
+    <string name="set_hide_names_detail">Cũng ẩn tên bài hát, và ẩn các tên trên màn hình xe và tai nghe trong khi khóa. Android Auto không bị ảnh hưởng. Luôn bật khi dùng mã hóa.</string>
+    <string name="lock_title">Đã khóa</string>
+    <string name="lock_encrypted">Thư viện của bạn đã được mã hóa.</string>
+    <string name="lock_wrong">Sai mật khẩu</string>
+    <string name="lock_show">Hiện</string>
+    <string name="lock_hide">Ẩn</string>
+    <string name="lock_fingerprint">Sinh trắc học</string>
+    <string name="lock_checking">Đang mở khóa</string>
+</resources>

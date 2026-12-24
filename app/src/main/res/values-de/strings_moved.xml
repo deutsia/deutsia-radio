@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="moved_title">Was jetzt woanders ist</string>
+    <string name="moved_text">Player: Tippe auf die Leiste unten. Wische sie nach unten, um zu stoppen.\n\nSleeptimer, Lautstärke und Equalizer: im Player unter „%1$s“ und „%2$s“.\n\nTor und Proxy: Einstellungen, Verbindung. Tor-Sender spielen jetzt nur noch über Tor.\n\nDie eigene Warteschlange heißt jetzt „%4$s“, unter „%3$s“ in der Bibliothek.\n\nBei den Schaltern mit „Deaktivieren“ heißt an jetzt erlaubt. Deine Auswahl ist geblieben.</string>
+</resources>

@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Não foi possível abrir suas estações</string>
+    <string name="library_trouble_key_store">O armazenamento de chaves do telefone não responde. Reinicie o telefone e tente novamente.</string>
+    <string name="library_trouble_mismatch">As configurações da criptografia e o arquivo com suas estações não combinam. Nada foi alterado nem excluído.</string>
+    <string name="library_trouble_damaged">O arquivo com suas estações está danificado. Ele não foi excluído.</string>
+    <string name="library_trouble_too_new">Uma versão mais nova do app foi usada antes. Suas estações continuam lá. Instale a versão mais nova novamente.</string>
+    <string name="library_trouble_other">Algo deu errado. Talvez o armazenamento esteja cheio. Nada foi excluído. Libere espaço e tente novamente.</string>
+    <string name="proxy_password_unreadable">A senha salva não pode ser lida no momento. Ela fica como está se você não digitar uma nova.</string>
+    <string name="library_trouble_lock_lost">Os dados do bloqueio do app estão ausentes ou danificados. Suas estações não foram excluídas.</string>
+    <string name="lock_earlier_password">Esta é a senha do app, mas ela não abre sua biblioteca. Digite a que você tinha antes. Se ela também não abrir, uma versão antiga do app perdeu a chave e ninguém mais consegue abrir a biblioteca.</string>
+    <string name="lock_no_memory">Não há memória livre suficiente. Feche outros apps e tente de novo.</string>
+    <string name="auth_error_password_too_short_encrypted">Com criptografia, uma nova senha precisa de pelo menos 8 caracteres</string>
+    <string name="library_new">Começar uma nova biblioteca</string>
+    <string name="library_new_title">Começar uma nova biblioteca?</string>
+    <string name="library_new_message">Você começa sem estações. A biblioteca antiga não é excluída. Ela fica em uma pasta do app, mas no momento o app não consegue abri-la.</string>
+    <string name="library_new_password">A nova biblioteca também é criptografada. Escolha uma senha para ela.</string>
+    <string name="library_new_done">Uma nova biblioteca foi iniciada. A antiga foi guardada.</string>
+    <string name="lock_remove">Remover o bloqueio do app</string>
+    <string name="lock_remove_title">Remover o bloqueio do app?</string>
+    <string name="lock_remove_message">O app então abre sem senha. Suas estações ficam. Você pode definir uma nova senha nas configurações.</string>
+    <string name="library_plain_title">Sua biblioteca não está mais criptografada</string>
+    <string name="library_plain_message">O arquivo com suas estações deveria estar criptografado, mas não está. Quer criptografá-lo de novo com sua senha?</string>
+    <string name="library_plain_encrypt">Criptografar de novo</string>
+    <string name="library_plain_keep">Deixar sem criptografia</string>
+    <string name="library_gone">O arquivo com suas estações tinha sumido. Uma nova biblioteca criptografada foi criada.</string>
+    <string name="library_gone_copy">O arquivo com suas estações tinha sumido. Uma nova biblioteca criptografada foi criada. Existe uma cópia de uma troca de senha interrompida, mas ninguém consegue abri-la. Ela foi guardada.</string>
+    <string name="library_found_add">Adicionar</string>
+    <string name="library_found_delete">Excluir</string>
+    <string name="library_found_later">Mais tarde</string>
+    <plurals name="library_found">
+        <item quantity="one">Encontrada %1$s estação de uma alteração interrompida que falta na sua biblioteca.</item>
+        <item quantity="many">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
+        <item quantity="other">Encontradas %1$s estações de uma alteração interrompida que faltam na sua biblioteca.</item>
+    </plurals>
+    <string name="library_new_lock_removed">O bloqueio do app é removido. Você pode ativá-lo de novo nas configurações.</string>
+    <string name="encrypt_new_password">Sua senha é curta demais para uma biblioteca criptografada. Escolha uma nova com pelo menos 8 caracteres. Ela também passa a ser a senha do app.</string>
+    <string name="library_found_settings">A cópia tem estações que você já tem, mas com um proxy, um login ou uma curtida que falta na sua biblioteca. Se você as adicionar, uma estação dessas pode aparecer duas vezes.</string>
+    <string name="library_found_failed">Não foi possível adicionar as estações. A cópia foi mantida e você será perguntado de novo na próxima vez.</string>
+    <string name="library_open_copy_title">Uma cópia antiga não está criptografada</string>
+    <string name="library_open_copy_message">Este telefone ainda tem uma cópia antiga da sua biblioteca que não está criptografada. Ela foi guardada quando uma nova biblioteca foi iniciada ou uma alteração foi interrompida. A criptografia não a protege: quem tiver acesso aos arquivos do app pode ler as estações que estão nela. Ela pode conter estações que não estão na sua biblioteca. Se você excluir a cópia, ela se perde para sempre.</string>
+    <string name="library_open_copy_delete">Excluir a cópia</string>
+    <string name="library_open_copy_keep">Manter a cópia</string>
+    <string name="encrypt_schedules_note">As gravações agendadas são feitas sem a sua senha, por isso as estações (incluindo logins de proxy), os horários e os resultados delas são armazenados separadamente, criptografados com uma chave do dispositivo.</string>
+    <string name="proxy_passwords_replace_title">Deixar as senhas antigas para trás?</string>
+    <string name="proxy_passwords_replace_message">O app não consegue ler as senhas de proxy salvas. Se você ainda não reiniciou o telefone, tente isso primeiro. Se não ajudar, sua nova senha só pode ser salva se o app começar do zero. As senhas antigas são mantidas, mas o app não as usará mais. Você terá que digitar de novo as senhas de todos os outros proxies, também as de estações específicas.</string>
+    <string name="proxy_passwords_replace">Salvar a nova senha</string>
+    <string name="lock_forget_old_title">Definir uma senha mesmo assim?</string>
+    <string name="lock_forget_old_message">O app não consegue ler as configurações de um bloqueio antigo. Se você ainda não reiniciou o telefone, tente isso primeiro. Suas estações não estão criptografadas e ficam como estão. Se você continuar, as configurações antigas deixam de valer e o app recebe sua nova senha.</string>
+</resources>

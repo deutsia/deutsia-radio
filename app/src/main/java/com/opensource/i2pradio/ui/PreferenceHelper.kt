@@ -1,10 +1,25 @@
 package com.opensource.i2pradio.ui
 
 import android.content.Context
+import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import com.opensource.i2pradio.data.LibraryView
+import com.opensource.i2pradio.data.Network
+import com.opensource.i2pradio.data.ProxyAuthType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.net.ForceFlags
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.launch
 import org.json.JSONObject
+import java.util.Locale
 
 object PreferencesHelper {
     private const val PREFS_NAME = "DeutsiaRadioPrefs"
@@ -14,33 +29,45 @@ object PreferencesHelper {
 
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_PRESETS_INITIALIZED = "presets_initialized"
+    private const val KEY_WAITING_LOGOS = "waiting_logos"
     private const val KEY_MATERIAL_YOU_ENABLED = "material_you_enabled"
     private const val KEY_EMBEDDED_TOR_ENABLED = "embedded_tor_enabled"
     private const val KEY_AUTO_START_TOR = "auto_start_tor"
     private const val KEY_SLEEP_TIMER_MINUTES = "sleep_timer_minutes"
     private const val KEY_SORT_ORDER = "sort_order"
-    private const val KEY_CUSTOM_ORDER_HINT_SHOWN = "custom_order_hint_shown"
+    private const val KEY_LIBRARY_LIKED = "library_liked"
+    private const val KEY_LIBRARY_NETWORKS = "library_networks"
+    private const val KEY_LIBRARY_GENRES = "library_genres"
+    private const val KEY_LIBRARY_SEED = "library_seed"
     private const val KEY_EQUALIZER_ENABLED = "equalizer_enabled"
     private const val KEY_EQUALIZER_PRESET = "equalizer_preset"
     private const val KEY_EQUALIZER_BANDS = "equalizer_bands"
     private const val KEY_BASS_BOOST_STRENGTH = "bass_boost_strength"
     private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
     private const val KEY_RECORDING_DIRECTORY_URI = "recording_directory_uri"
+    // Only read, from before there could be several
     private const val KEY_GENRE_FILTER = "genre_filter"
+    private const val KEY_DIAL_TURNED = "dial_turned"
+    private const val KEY_PINNED_PLACES = "pinned_places"
     private const val KEY_FORCE_TOR_ALL = "force_tor_all"
     private const val KEY_FORCE_TOR_EXCEPT_I2P = "force_tor_except_i2p"
     private const val KEY_RECORD_ACROSS_STATIONS = "record_across_stations"
     private const val KEY_RECORD_ALL_STATIONS = "record_all_stations"
     private const val KEY_COLOR_SCHEME = "color_scheme"
+    private const val KEY_PURE_BLACK = "pure_black"
+    private const val KEY_TELL_WHAT_MOVED = "tell_what_moved"
+    private const val KEY_SHOWS_INTRO = "shows_intro"
+    private const val KEY_STATION_COLORS = "station_colors"
     private const val KEY_APP_LANGUAGE = "app_language"
 
     // Custom proxy settings (global defaults)
-    private const val KEY_CUSTOM_PROXY_ENABLED = "custom_proxy_enabled"
     private const val KEY_CUSTOM_PROXY_HOST = "custom_proxy_host"
     private const val KEY_CUSTOM_PROXY_PORT = "custom_proxy_port"
     private const val KEY_CUSTOM_PROXY_PROTOCOL = "custom_proxy_protocol"
     private const val KEY_CUSTOM_PROXY_USERNAME = "custom_proxy_username"
     private const val KEY_CUSTOM_PROXY_PASSWORD = "custom_proxy_password"
+    // Counted with every saved proxy. Its password is stored elsewhere, where [changes] does not look.
+    private const val KEY_CUSTOM_PROXY_SAVES = "custom_proxy_saves"
     private const val KEY_CUSTOM_PROXY_AUTH_TYPE = "custom_proxy_auth_type"
     private const val KEY_CUSTOM_PROXY_DNS_RESOLUTION = "custom_proxy_dns_resolution"
     private const val KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT = "custom_proxy_connection_timeout"
@@ -54,16 +81,20 @@ object PreferencesHelper {
 
     // Authentication settings
     private const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
+    private const val KEY_HIDE_NAMES = "hide_names_on_lock_screen"
+    private const val KEY_KEEP_HISTORY = "keep_history"
     private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
     private const val KEY_REQUIRE_AUTH_ON_LAUNCH = "require_auth_on_launch"
 
     // UI settings
+    private const val KEY_REFUSED = "refused_"
     private const val KEY_TOAST_MESSAGES_DISABLED = "toast_messages_disabled"
 
     // Network & API settings
     private const val KEY_DISABLE_RADIOBROWSER_API = "disable_radiobrowser_api"
     private const val KEY_DISABLE_RADIO_REGISTRY_API = "disable_radio_registry_api"
     private const val KEY_DISABLE_COVER_ART = "disable_cover_art"
+    private const val KEY_STREAM_ARTWORK_ENABLED = "stream_artwork_enabled"
 
     // Auto-reconnect settings
     private const val KEY_AUTO_RECONNECT_ENABLED = "auto_reconnect_enabled"
@@ -81,6 +112,11 @@ object PreferencesHelper {
 
     // Currently playing station persistence
     private const val KEY_CURRENT_STATION_JSON = "current_station_json"
+    /** Instead of the above while the library is encrypted. It says nothing without the library. */
+    private const val KEY_CURRENT_STATION_ID = "current_station_id"
+
+    /** The current station while the library is encrypted. */
+    private val hiddenStation = MutableStateFlow<RadioStation?>(null)
 
     fun saveThemeMode(context: Context, mode: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -103,7 +139,7 @@ object PreferencesHelper {
 
     fun isMaterialYouEnabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_MATERIAL_YOU_ENABLED, true)
+            .getBoolean(KEY_MATERIAL_YOU_ENABLED, false)
     }
 
     fun setPresetsInitialized(context: Context, initialized: Boolean) {
@@ -116,6 +152,16 @@ object PreferencesHelper {
     fun arePresetsInitialized(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_PRESETS_INITIALIZED, false)
+    }
+
+    /** Addresses of logos that are not loaded yet, see [com.opensource.i2pradio.util.FirstLogos]. */
+    fun getWaitingLogos(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_WAITING_LOGOS, null).orEmpty()
+
+    fun setWaitingLogos(context: Context, uris: Set<String>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
+            if (uris.isEmpty()) remove(KEY_WAITING_LOGOS) else putStringSet(KEY_WAITING_LOGOS, uris)
+        }.apply()
     }
 
     // Embedded Tor preferences
@@ -143,7 +189,7 @@ object PreferencesHelper {
             .getBoolean(KEY_AUTO_START_TOR, true) // Auto-start by default when Tor is enabled
     }
 
-    // Sleep timer preferences (0 = off)
+    // Where the sleep timer starts when it is opened. A 0 is from versions that stored "off" here.
     fun setSleepTimerMinutes(context: Context, minutes: Int) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -153,7 +199,7 @@ object PreferencesHelper {
 
     fun getSleepTimerMinutes(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_SLEEP_TIMER_MINUTES, 0)
+            .getInt(KEY_SLEEP_TIMER_MINUTES, 0).takeIf { it > 0 } ?: 45
     }
 
     // Auto-reconnect preferences
@@ -193,30 +239,47 @@ object PreferencesHelper {
             .getInt(KEY_RECONNECT_INTERVAL_SECONDS, DEFAULT_RECONNECT_INTERVAL_SECONDS)
     }
 
-    // Sort order preferences
-    fun setSortOrder(context: Context, sortOrder: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_SORT_ORDER, sortOrder)
+    /** What the library shows. Not with the search, see [LibraryChoice]. */
+    fun getLibraryView(context: Context): LibraryView {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val sort = prefs.getString(KEY_SORT_ORDER, null)
+        return LibraryView(
+            // "Liked" used to be one of the orders, by name.
+            liked = prefs.getBoolean(KEY_LIBRARY_LIKED, sort == "LIKED"),
+            networks = prefs.getStringSet(KEY_LIBRARY_NETWORKS, null).orEmpty()
+                .mapNotNullTo(mutableSetOf()) { name -> Network.entries.firstOrNull { it.name == name } },
+            // There used to be one genre at most.
+            genres = prefs.getStringSet(KEY_LIBRARY_GENRES, null)?.toSet() ?: setOfNotNull(prefs.getString(KEY_GENRE_FILTER, null)),
+            sort = if (sort == "LIKED") SortOrder.NAME else SortOrder.entries.firstOrNull { it.name == sort } ?: SortOrder.DEFAULT,
+            seed = prefs.getLong(KEY_LIBRARY_SEED, 0)
+        )
+    }
+
+    fun setLibraryView(context: Context, view: LibraryView) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putBoolean(KEY_LIBRARY_LIKED, view.liked)
+            .putStringSet(KEY_LIBRARY_NETWORKS, view.networks.mapTo(mutableSetOf()) { it.name })
+            .putStringSet(KEY_LIBRARY_GENRES, view.genres.toSet())
+            .remove(KEY_GENRE_FILTER)
+            .putString(KEY_SORT_ORDER, view.sort.name)
+            .putLong(KEY_LIBRARY_SEED, view.seed)
             .apply()
     }
 
-    fun getSortOrder(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_SORT_ORDER, "DEFAULT") ?: "DEFAULT"
+    /** Countries that stand on top of the list of places, as ISO codes. */
+    fun getPinnedPlaces(context: Context): Set<String> =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_PINNED_PLACES, null)?.toSet() ?: setOf("DE", "US")
+
+    fun setPinnedPlaces(context: Context, codes: Set<String>) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putStringSet(KEY_PINNED_PLACES, codes).apply()
     }
 
-    // One-time hint explaining how to reorder in Custom order
-    fun isCustomOrderHintShown(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_CUSTOM_ORDER_HINT_SHOWN, false)
-    }
+    // The player says once that its dial can be turned
+    fun wasDialTurned(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_DIAL_TURNED, false)
 
-    fun setCustomOrderHintShown(context: Context, shown: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_CUSTOM_ORDER_HINT_SHOWN, shown)
-            .apply()
+    fun setDialTurned(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_DIAL_TURNED, true).apply()
     }
 
     // Equalizer preferences
@@ -296,74 +359,59 @@ object PreferencesHelper {
             .getString(KEY_RECORDING_DIRECTORY_URI, null)
     }
 
-    // Genre filter preferences (null = All Genres)
-    fun setGenreFilter(context: Context, genre: String?) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_GENRE_FILTER, genre)
-            .apply()
-    }
-
-    fun getGenreFilter(context: Context): String? {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_GENRE_FILTER, null)
-    }
-
     // Force Tor settings - bulletproof mode for maximum privacy
     // These are mutually exclusive: only one can be enabled at a time
 
-    /**
-     * Force ALL traffic through Tor - no exceptions, no leaks.
-     * When enabled, all network traffic goes through Tor SOCKS proxy.
-     * If Tor is not connected, network requests will FAIL (no fallback to clearnet).
-     */
-    fun setForceTorAll(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_TOR_ALL, enabled)
-            .apply()
-        // If enabling this, disable the other options (mutual exclusivity)
-        if (enabled) {
-            setForceTorExceptI2P(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY, false)
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
+    // Rule and proxy are more than one value each. Nobody may read half of a change: the flags of no
+    // rule would let a connection go out directly, and a new proxy would get the login of the old one.
+    private val connectionLock = Any()
+
+    /** The rule for the whole app as it is stored. Up to 1.8.1 four switches set these flags. */
+    fun getForceFlags(context: Context): ForceFlags = synchronized(connectionLock) {
+        ForceFlags(
+            torAll = isForceTorAll(context),
+            torExceptI2P = isForceTorExceptI2P(context),
+            customProxy = isForceCustomProxy(context),
+            customProxyExceptTorI2P = isForceCustomProxyExceptTorI2P(context)
+        )
     }
 
+    /** Only stores them. A user's choice goes through [com.opensource.i2pradio.ui.connection.Connections]. */
+    fun setForceFlags(context: Context, force: ForceFlags) = synchronized(connectionLock) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_FORCE_TOR_ALL, force.torAll)
+            .putBoolean(KEY_FORCE_TOR_EXCEPT_I2P, force.torExceptI2P)
+            .putBoolean(KEY_FORCE_CUSTOM_PROXY, force.customProxy)
+            .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, force.customProxyExceptTorI2P)
+            // At once: if the phone dies now, the next start must not go by the old rule.
+            .commit()
+        Unit
+    }
+
+    /**
+     * Everything through Tor, without exceptions. If Tor is not connected, requests fail.
+     */
     fun isForceTorAll(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_TOR_ALL, false)
     }
 
     /**
-     * Force ALL traffic through Tor EXCEPT I2P traffic.
-     * I2P traffic uses the I2P HTTP proxy directly.
-     * All other traffic (clearnet) goes through Tor SOCKS proxy.
-     * If Tor is not connected, non-I2P requests will FAIL (no fallback).
+     * Everything through Tor, except that I2P stations use I2P. If Tor is not connected, all
+     * other requests fail.
      */
-    fun setForceTorExceptI2P(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_TOR_EXCEPT_I2P, enabled)
-            .apply()
-        // If enabling this, disable the other options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY, false)
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
-    }
-
     fun isForceTorExceptI2P(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_TOR_EXCEPT_I2P, false)
     }
+
+    /**
+     * Whether either Force Tor mode is on. Never combine this with
+     * [isEmbeddedTorEnabled]: with the integration off there is no Tor to use,
+     * so everything Force Tor covers has to stay blocked, not go out directly.
+     */
+    fun isForceTorActive(context: Context): Boolean = getForceFlags(context).run { torAll || torExceptI2P }
 
     // Record across stations setting
     // When disabled (default), switching stations while recording will stop and save the current recording
@@ -419,15 +467,9 @@ object PreferencesHelper {
             .getBoolean(KEY_RECORD_ALL_STATIONS, false)
     }
 
-    // Color Scheme preferences
-    // Available schemes: "default", "peach", "green", "purple", "orange"
-    // Each scheme has light/dark mode variants that work independently from Material You
+    // How the app looks
 
-    /**
-     * Set the color scheme.
-     * Available values: "default", "peach", "green", "purple", "orange"
-     * Default: "default" (blue theme)
-     */
+    /** One of the keys of [com.opensource.i2pradio.ui.theme.Scheme]. */
     fun setColorScheme(context: Context, scheme: String) {
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
@@ -435,22 +477,82 @@ object PreferencesHelper {
             .apply()
     }
 
-    /**
-     * Get the selected color scheme.
-     * Returns: "purple", "classic" (greyscale), "blue", "peach", "green", or "orange"
-     * Default: "purple"
-     */
+    /** Whether the user has refused this permission of Android when asked. */
+    fun wasRefused(context: Context, permission: String): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_REFUSED + permission, false)
+
+    fun setRefused(context: Context, permission: String, refused: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_REFUSED + permission, refused).apply()
+    }
+
+    /** Default: "classic", which is Cream. Who had another default has it stored, see [keepLook]. */
     fun getColorScheme(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_COLOR_SCHEME, "purple") ?: "purple"
+            .getString(KEY_COLOR_SCHEME, null) ?: "classic"
+    }
+
+    /** Black instead of dark. Does nothing while the app is light. */
+    fun setPureBlack(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_PURE_BLACK, on).apply()
+    }
+
+    fun isPureBlack(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_PURE_BLACK, false)
+
+    /** Whether the radio takes the colour of the station. Only Cream has that. */
+    fun setStationColors(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_STATION_COLORS, on).apply()
+    }
+
+    fun hasStationColors(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_STATION_COLORS, true)
+
+    /**
+     * Before version 2 the app began with the colours of the wallpaper, and with purple without them.
+     * New installs begin with Cream. Who used the app before keeps what they saw, also if they never
+     * chose it. Call it at the start of the app, before anything else is stored.
+     */
+    fun keepLook(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val missing = lookToStore(prefs.all)
+        if (missing.isEmpty()) return
+        prefs.edit().apply {
+            missing.forEach { (key, value) -> if (value is Boolean) putBoolean(key, value) else putString(key, value as String) }
+        }.apply()
+    }
+
+    internal fun lookToStore(stored: Map<String, *>): Map<String, Any> {
+        // Every start stores something.
+        val isNew = stored.isEmpty()
+        val missing = mapOf(
+            KEY_MATERIAL_YOU_ENABLED to !isNew, KEY_COLOR_SCHEME to if (isNew) "classic" else "purple", KEY_TELL_WHAT_MOVED to !isNew, KEY_SHOWS_INTRO to isNew
+        ).filterKeys { it !in stored }
+        // Who had chosen Greyscale did not want colours. Only an old version left that without the mark.
+        val wasGrey = stored[KEY_COLOR_SCHEME] == "classic" && KEY_TELL_WHAT_MOVED !in stored && KEY_STATION_COLORS !in stored
+        return if (wasGrey) missing + (KEY_STATION_COLORS to false) else missing
+    }
+
+    /** The introduction, at the first start or when asked for. */
+    fun showsIntro(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_SHOWS_INTRO, false)
+
+    fun setShowsIntro(context: Context, on: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_SHOWS_INTRO, on).apply()
+    }
+
+    fun hasToTellWhatMoved(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_TELL_WHAT_MOVED, false)
+
+    fun toldWhatMoved(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_TELL_WHAT_MOVED, false).apply()
     }
 
     // Language preferences
-    // Available languages: system (follow device), ar, de, es, fa, fr, hi, it, ja, ko, my, pt, ru, tr, uk, vi, zh
+    // Available languages: system (follow device), ar, de, es, fa, fr, hi, id, it, ja, ko, my, pt, ru, tr, uk, vi, zh
 
     /**
      * Set the app language.
-     * Available values: "system", "ar", "de", "es", "fa", "fr", "hi", "it", "ja", "ko", "my", "pt", "ru", "tr", "uk", "vi", "zh"
+     * Available values: "system", "ar", "de", "es", "fa", "fr", "hi", "id", "it", "ja", "ko", "my", "pt", "ru", "tr", "uk", "vi", "zh"
      * Default: "system" (follow device language)
      */
     fun setAppLanguage(context: Context, languageCode: String) {
@@ -474,30 +576,38 @@ object PreferencesHelper {
     // These settings allow users to configure a custom HTTP/SOCKS proxy with authentication
     // for enhanced privacy and network routing control
 
-    /**
-     * Enable/disable global custom proxy.
-     * When enabled, this provides default proxy settings that can be used for new stations.
-     */
-    fun setCustomProxyEnabled(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_CUSTOM_PROXY_ENABLED, enabled)
-            .apply()
-    }
-
-    fun isCustomProxyEnabled(context: Context): Boolean {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getBoolean(KEY_CUSTOM_PROXY_ENABLED, false)
+    /** The proxy that two of the rules use. It stays stored, whatever rule is chosen. */
+    fun getCustomProxy(context: Context, withLogin: Boolean = true): ProxySettings = synchronized(connectionLock) {
+        ProxySettings(
+            host = getCustomProxyHost(context),
+            port = getCustomProxyPort(context),
+            protocol = getCustomProxyProtocol(context),
+            username = if (withLogin) getCustomProxyUsername(context) else "",
+            password = if (withLogin) getCustomProxyPassword(context) else "",
+            authType = getCustomProxyAuthType(context),
+            connectionTimeoutSeconds = getCustomProxyConnectionTimeout(context)
+        )
     }
 
     /**
-     * Set custom proxy host (IP address or hostname)
+     * Only stores it, see [setForceFlags]. The password goes to the encrypted preferences.
+     *
+     * @param keepsPassword leaves the saved one alone, because it could not be read
+     * @return false if the password can't be stored
      */
-    fun setCustomProxyHost(context: Context, host: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_HOST, host)
+    fun setCustomProxy(context: Context, proxy: ProxySettings, keepsPassword: Boolean = false): Boolean = synchronized(connectionLock) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        prefs.edit()
+            .putString(KEY_CUSTOM_PROXY_HOST, proxy.host)
+            .putInt(KEY_CUSTOM_PROXY_PORT, proxy.port)
+            .putString(KEY_CUSTOM_PROXY_PROTOCOL, proxy.protocol)
+            .putString(KEY_CUSTOM_PROXY_USERNAME, proxy.username)
+            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(proxy.authType).name)
+            .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
             .apply()
+        val isSaved = keepsPassword || setCustomProxyPassword(context, proxy.password)
+        prefs.edit().putInt(KEY_CUSTOM_PROXY_SAVES, prefs.getInt(KEY_CUSTOM_PROXY_SAVES, 0) + 1).apply()
+        isSaved
     }
 
     fun getCustomProxyHost(context: Context): String {
@@ -505,44 +615,14 @@ object PreferencesHelper {
             .getString(KEY_CUSTOM_PROXY_HOST, "") ?: ""
     }
 
-    /**
-     * Set custom proxy port (typically 8080 for HTTP, 1080 for SOCKS)
-     */
-    fun setCustomProxyPort(context: Context, port: Int) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_CUSTOM_PROXY_PORT, port)
-            .apply()
-    }
-
     fun getCustomProxyPort(context: Context): Int {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getInt(KEY_CUSTOM_PROXY_PORT, 8080)
     }
 
-    /**
-     * Set custom proxy protocol (HTTP, HTTPS, SOCKS4, SOCKS5)
-     */
-    fun setCustomProxyProtocol(context: Context, protocol: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_PROTOCOL, protocol)
-            .apply()
-    }
-
     fun getCustomProxyProtocol(context: Context): String {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PROTOCOL, "HTTPS") ?: "HTTPS"
-    }
-
-    /**
-     * Set custom proxy username (optional, for authenticated proxies)
-     */
-    fun setCustomProxyUsername(context: Context, username: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_USERNAME, username)
-            .apply()
     }
 
     fun getCustomProxyUsername(context: Context): String {
@@ -553,8 +633,13 @@ object PreferencesHelper {
     /**
      * Set custom proxy password (optional, for authenticated proxies)
      * Password is stored encrypted using EncryptedSharedPreferences
+     * @return false if it can't be stored
      */
-    fun setCustomProxyPassword(context: Context, password: String) {
+    fun setCustomProxyPassword(context: Context, password: String): Boolean {
+        // Save password encrypted. First, because the old one may be the only one.
+        val isSaved = PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        if (!isSaved && password.isNotEmpty()) return false
+
         // Migrate old plain-text password if it exists
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -566,12 +651,13 @@ object PreferencesHelper {
                 .remove(KEY_CUSTOM_PROXY_PASSWORD)
                 .apply()
         }
-
-        // Save password encrypted
-        PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
+        return isSaved
     }
 
-    fun getCustomProxyPassword(context: Context): String {
+    fun getCustomProxyPassword(context: Context): String = getCustomProxyPasswordOrNull(context) ?: ""
+
+    /** Null if it can't be read now. Whoever would store the result must leave the saved one alone then. */
+    fun getCustomProxyPasswordOrNull(context: Context): String? {
         // Check for old plain-text password first
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -583,22 +669,14 @@ object PreferencesHelper {
         }
 
         // Return encrypted password
-        return PasswordEncryptionUtil.getCustomProxyPassword(context)
-    }
-
-    /**
-     * Set proxy authentication type (NONE, BASIC, DIGEST)
-     */
-    fun setCustomProxyAuthType(context: Context, authType: String) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, authType)
-            .apply()
+        return PasswordEncryptionUtil.getCustomProxyPasswordOrNull(context)
     }
 
     fun getCustomProxyAuthType(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, "NONE") ?: "NONE"
+        return ProxyAuthType.fromString(
+            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, null)
+        ).name
     }
 
     /**
@@ -614,16 +692,6 @@ object PreferencesHelper {
     fun isCustomProxyDnsResolutionEnabled(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_CUSTOM_PROXY_DNS_RESOLUTION, true)
-    }
-
-    /**
-     * Set custom proxy connection timeout in seconds (0 = use default 30s)
-     */
-    fun setCustomProxyConnectionTimeout(context: Context, timeoutSeconds: Int) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, timeoutSeconds)
-            .apply()
     }
 
     fun getCustomProxyConnectionTimeout(context: Context): Int {
@@ -646,54 +714,13 @@ object PreferencesHelper {
             .getBoolean(KEY_CUSTOM_PROXY_BYPASS_LOCAL, false)
     }
 
-    // Force Custom Proxy setting - forces all traffic through the configured custom proxy
-    /**
-     * Force ALL traffic through the custom proxy.
-     * When enabled, all network traffic goes through the configured custom proxy.
-     * If custom proxy is not configured, network requests will FAIL (no fallback).
-     * Mutually exclusive with Force Tor modes.
-     */
-    fun setForceCustomProxy(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_CUSTOM_PROXY, enabled)
-            .apply()
-        // If enabling this, disable Force Tor options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            setForceTorExceptI2P(context, false)
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .edit()
-                .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
-                .apply()
-        }
-    }
-
+    /** Everything through [getCustomProxy]. Without a proxy requests fail. */
     fun isForceCustomProxy(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_CUSTOM_PROXY, false)
     }
 
-    /**
-     * Force Custom Proxy Except Tor/I2P setting - forces clearnet traffic through custom proxy
-     * but allows Tor and I2P stations to use their native proxies.
-     * When enabled, clearnet traffic goes through the configured custom proxy.
-     * Tor and I2P stations use their native Tor SOCKS proxy and I2P HTTP proxy respectively.
-     * Mutually exclusive with Force Tor modes and Force Custom Proxy.
-     */
-    fun setForceCustomProxyExceptTorI2P(context: Context, enabled: Boolean) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, enabled)
-            .apply()
-        // If enabling this, disable other force options (mutual exclusivity)
-        if (enabled) {
-            setForceTorAll(context, false)
-            setForceTorExceptI2P(context, false)
-            setForceCustomProxy(context, false)
-        }
-    }
-
+    /** Tor and I2P stations use their own network, everything else goes through [getCustomProxy]. */
     fun isForceCustomProxyExceptTorI2P(context: Context): Boolean {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P, false)
@@ -776,14 +803,14 @@ object PreferencesHelper {
     }
 
     /**
-     * Format bytes as human-readable string (KB, MB, GB).
+     * Format bytes as human-readable string (KB, MB, GB), with the digits 0 to 9 in every language.
      */
     fun formatBandwidth(bytes: Long): String {
         return when {
             bytes < 1024 -> "$bytes B"
-            bytes < 1024 * 1024 -> String.format("%.2f KB", bytes / 1024.0)
-            bytes < 1024 * 1024 * 1024 -> String.format("%.2f MB", bytes / (1024.0 * 1024.0))
-            else -> String.format("%.2f GB", bytes / (1024.0 * 1024.0 * 1024.0))
+            bytes < 1024 * 1024 -> String.format(Locale.ROOT, "%.1f KB", bytes / 1024.0)
+            bytes < 1024 * 1024 * 1024 -> String.format(Locale.ROOT, "%.1f MB", bytes / (1024.0 * 1024.0))
+            else -> String.format(Locale.ROOT, "%.1f GB", bytes / (1024.0 * 1024.0 * 1024.0))
         }
     }
 
@@ -806,6 +833,20 @@ object PreferencesHelper {
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getBoolean(KEY_APP_LOCK_ENABLED, false)
     }
+
+    /** Whether the user wants no names of stations and songs on the locked phone. See LockScreenNames for the encrypted library. */
+    fun hidesNamesOnLockScreen(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_HIDE_NAMES, false)
+
+    fun setHidesNamesOnLockScreen(context: Context, hides: Boolean) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_HIDE_NAMES, hides).apply()
+
+    /** Whether the app remembers what was played and looked at. See [com.opensource.i2pradio.data.PlayHistory], which also deletes it. */
+    fun keepsHistory(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_KEEP_HISTORY, true)
+
+    fun setKeepsHistory(context: Context, keeps: Boolean) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP_HISTORY, keeps).apply()
 
     /**
      * Enable or disable biometric authentication
@@ -926,6 +967,41 @@ object PreferencesHelper {
     }
 
     /**
+     * Set whether the picture of a song may be loaded from an address that the station
+     * names in its stream. Has no effect while cover art is disabled.
+     */
+    fun setStreamArtworkEnabled(context: Context, enabled: Boolean) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putBoolean(KEY_STREAM_ARTWORK_ENABLED, enabled)
+            .apply()
+    }
+
+    /** Default: false. The station chooses the address, so it could track its listeners with it. */
+    fun isStreamArtworkEnabled(context: Context): Boolean {
+        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getBoolean(KEY_STREAM_ARTWORK_ENABLED, false)
+    }
+
+    /**
+     * Calls [onChange] on the main thread when a setting changes that allows or forbids
+     * loading such pictures, or their route. Returns what ends that.
+     */
+    fun observeTrackArtworkRules(context: Context, onChange: () -> Unit): () -> Unit {
+        val keys = setOf(
+            KEY_STREAM_ARTWORK_ENABLED, KEY_DISABLE_COVER_ART, KEY_FORCE_TOR_ALL, KEY_FORCE_TOR_EXCEPT_I2P,
+            KEY_FORCE_CUSTOM_PROXY, KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P
+        )
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in keys) onChange()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // The system holds the listener weakly. The caller keeps it alive with this.
+        return { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+
+    /**
      * Check if both APIs are disabled (offline mode).
      * In this mode, only local library stations are available.
      */
@@ -980,12 +1056,7 @@ object PreferencesHelper {
      * force-proxy is active: the component stays disabled and the toggle
      * in Settings is greyed out.
      */
-    fun isAndroidAutoBlockedByForceProxy(context: Context): Boolean {
-        return isForceTorAll(context) ||
-            isForceTorExceptI2P(context) ||
-            isForceCustomProxy(context) ||
-            isForceCustomProxyExceptTorI2P(context)
-    }
+    fun isAndroidAutoBlockedByForceProxy(context: Context): Boolean = getForceFlags(context).any
 
     /**
      * Has the user already been shown the "AA is now connected for the first
@@ -1041,15 +1112,23 @@ object PreferencesHelper {
     /**
      * Save the currently playing station to persistent storage.
      * This ensures the UI can restore the station info when MainActivity is recreated.
+     * With an encrypted library only its id is stored, see [getCurrentStationId].
      */
     fun saveCurrentStation(context: Context, station: RadioStation?) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
         if (station == null) {
             // Clear the saved station
+            hiddenStation.value = null
             prefs.edit()
                 .remove(KEY_CURRENT_STATION_JSON)
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            return
+        }
+        if (LibraryLock.isEncrypted(context)) {
+            hiddenStation.value = station
+            prefs.edit().hide(station.id).apply()
             return
         }
 
@@ -1091,17 +1170,37 @@ object PreferencesHelper {
 
             prefs.edit()
                 .putString(KEY_CURRENT_STATION_JSON, json.toString())
+                .remove(KEY_CURRENT_STATION_ID)
                 .apply()
+            hiddenStation.value = null
         } catch (e: Exception) {
             android.util.Log.e("PreferencesHelper", "Error saving current station", e)
         }
     }
+
+    private fun SharedPreferences.Editor.hide(id: Long) =
+        remove(KEY_CURRENT_STATION_JSON).run { if (id > 0) putLong(KEY_CURRENT_STATION_ID, id) else remove(KEY_CURRENT_STATION_ID) }
+
+    /** The library is encrypted. The address of the last station must not stay beside it as plain text. */
+    fun hideCurrentStation(context: Context) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!prefs.contains(KEY_CURRENT_STATION_JSON)) return
+        val station = getCurrentStation(context)
+        hiddenStation.value = station
+        // At once: the app may be restarted the next moment
+        prefs.edit().hide(station?.id ?: 0).commit()
+    }
+
+    /** Of the last station, if [getCurrentStation] does not know it since the app was started. To be looked up in the library. Or 0. */
+    fun getCurrentStationId(context: Context): Long =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(KEY_CURRENT_STATION_ID, 0)
 
     /**
      * Restore the currently playing station from persistent storage.
      * Returns null if no station was saved or if deserialization fails.
      */
     fun getCurrentStation(context: Context): RadioStation? {
+        hiddenStation.value?.let { return it }
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val jsonString = prefs.getString(KEY_CURRENT_STATION_JSON, null) ?: return null
 
@@ -1154,4 +1253,20 @@ object PreferencesHelper {
     fun clearCurrentStation(context: Context) {
         saveCurrentStation(context, null)
     }
+
+    /**
+     * Emits at once and again after every stored change, except for the data counters,
+     * which change all the time while something plays.
+     */
+    fun changes(context: Context): Flow<Unit> = callbackFlow {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        // The preferences keep only a weak reference. The flow holds this one while it is collected.
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key?.startsWith("bandwidth_") != true) trySend(Unit)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        // Emits at once
+        launch { hiddenStation.collect { trySend(Unit) } }
+        awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }.conflate()
 }

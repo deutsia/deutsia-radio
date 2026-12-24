@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Connexion</string>
+    <string name="conn_own_detail">Les stations web se connectent normalement. Les stations Tor et I2P utilisent leur propre réseau.</string>
+    <string name="conn_tor_detail">Flux, recherches et logos. La lecture s’arrête si Tor se déconnecte.</string>
+    <string name="conn_tor_i2p">Tor, mais les stations I2P utilisent I2P</string>
+    <string name="conn_tor_i2p_detail">Les stations I2P utilisent I2P, tout le reste utilise Tor</string>
+    <string name="conn_proxy_except_detail">Les stations Tor et I2P gardent leur propre réseau</string>
+    <string name="conn_stops">Changer ce réglage arrête la lecture et l’enregistrement.</string>
+    <string name="conn_tor_stops_all">En marche. Arrêter Tor arrête toute lecture.</string>
+    <string name="conn_tor_stops_except">En marche. Arrêter Tor arrête tout sauf les stations I2P.</string>
+    <string name="conn_i2p_answers">Connecté à %1$s</string>
+    <string name="conn_i2p_what">Les stations I2P nécessitent une application I2P lancée avec son proxy HTTP à %1$s, comme InviZible Pro ou i2pd.</string>
+    <string name="conn_i2p_check">Vérifier à nouveau</string>
+    <string name="conn_my_proxy">Proxy personnalisé</string>
+    <string name="conn_data">Consommation des données</string>
+    <string name="conn_data_detail">Cette session %1$s, total %2$s</string>
+    <string name="conn_proxy_missing">Non configuré</string>
+    <string name="conn_not_tested">pas encore testé</string>
+    <string name="conn_worked">a fonctionné à %1$s</string>
+    <string name="conn_failed">a échoué à %1$s</string>
+    <string name="conn_host">Hôte</string>
+    <string name="conn_socks4_lead">Les proxys uniquement SOCKS4 ne sont pas pris en charge.</string>
+    <string name="conn_socks4">SOCKS4 laisse fuiter les requêtes DNS, donc l’application utilise toujours SOCKS5.</string>
+    <string name="conn_https">La connexion au proxy lui-même n’est pas chiffrée.</string>
+    <string name="conn_sign_in">Authentification</string>
+    <string name="conn_give_up">Délai d’attente (secondes)</string>
+    <string name="conn_timeout_invalid">Saisissez de 1 à 3600 secondes</string>
+    <string name="conn_test">Tester</string>
+    <string name="conn_test_detail">Se connecte à %1$s par le proxy</string>
+    <string name="conn_testing">Test en cours</string>
+    <string name="conn_test_not_now">Indisponible avec « %1$s » : le proxy verrait votre adresse IP</string>
+    <string name="conn_test_works">Le proxy fonctionne</string>
+    <string name="conn_test_login">Échec de l’authentification</string>
+    <string name="conn_test_refused">Erreur du proxy : %1$s</string>
+    <string name="conn_test_silent">Connexion impossible. Vérifiez l’adresse, le type et les identifiants.</string>
+    <string name="conn_test_slow">Délai dépassé après %1$s s</string>
+    <string name="conn_saving">Enregistrer n’active pas le proxy. Activez-le sous « Connexion ».</string>
+    <string name="conn_saving_used">Ce proxy est utilisé. Enregistrer arrête la lecture et l’enregistrement audio.</string>
+    <string name="conn_clear">Effacer les paramètres du proxy</string>
+    <string name="conn_clear_title">Effacer les paramètres du proxy ?</string>
+    <string name="conn_clear_detail">Supprime l’adresse et les identifiants.</string>
+    <string name="conn_proxy_blocks">« %1$s » est activé. Rien n’est lu tant qu’aucun proxy n’est configuré.</string>
+    <string name="conn_closes_auto">Indisponible tant que Tor ou un proxy est imposé à toutes les stations, car Android Auto ne peut pas le respecter. Réglez Connexion sur « %1$s » pour l’utiliser.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Votre station .i2p ne peut pas être écoutée ainsi</item>
+        <item quantity="many">Vos %1$s de stations .i2p ne peuvent pas être écoutées ainsi</item>
+        <item quantity="other">Vos %1$s stations .i2p ne peuvent pas être écoutées ainsi</item>
+    </plurals>
+</resources>

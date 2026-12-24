@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">Thư viện</string>
-    <string name="tab_now_playing">Đang phát</string>
     <string name="tab_settings">Cài đặt</string>
 
     
-    <string name="equalizer">Bộ cân bằng</string>
-    <string name="equalizer_no_audio">Vui lòng phát một trạm trước</string>
-    <string name="equalizer_not_found">Không tìm thấy ứng dụng cân bằng. Hãy cài đặt ứng dụng cân bằng như Wavelet.</string>
-    <string name="equalizer_preset">Cài đặt sẵn</string>
-    <string name="equalizer_custom">Tùy chỉnh</string>
-    <string name="equalizer_reset">Đặt lại về phẳng</string>
-    <string name="equalizer_init_failed">Không thể khởi tạo bộ cân bằng</string>
-    <string name="equalizer_bass_boost">Tăng bass</string>
-    <string name="equalizer_surround_sound">Âm thanh vòm</string>
+    <string name="equalizer">Bộ chỉnh âm</string>
 
     
     <string name="sort_default">Mặc định</string>
     <string name="sort_name">Tên</string>
     <string name="sort_recent">Gần đây</string>
-    <string name="sort_liked">Đã thích</string>
     <string name="sort_genre">Thể loại</string>
 
     
-    <string name="search_stations">Tìm kiếm thư viện</string>
-    <string name="search_countries">Tìm kiếm quốc gia…</string>
     <string name="search_genres">Tìm kiếm thể loại…</string>
 
     
-    <string name="genre_all">Tất cả thể loại</string>
-    <string name="filter_by_genre">Lọc theo thể loại</string>
 
     
     <string name="genre_alternative">Alternative</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">Khác</string>
 
      
-    <string name="about_description">deutsia radio là trình phát radio đa mạng miễn phí và mã nguồn mở, tập hợp các luồng từ mạng clearnet, Tor (.onion) và I2P. Tận hưởng các trạm yêu thích của bạn trong giao diện Material You với tích hợp InviZible Pro và ngăn chặn rò rỉ có thể cấu hình</string>
 
     
     <string name="tab_browse">Duyệt</string>
-    <string name="search_radio_browser">Tìm kiếm hàng nghìn trạm…</string>
-    <string name="search_privacy_stations">Tìm kiếm đài riêng tư…</string>
-    <string name="browse_top_voted">Nhiều bình chọn nhất</string>
-    <string name="browse_popular">Phổ biến</string>
-    <string name="browse_random">Ngẫu nhiên</string>
-    <string name="browse_history">Lịch sử</string>
-    <string name="browse_no_results">Không tìm thấy trạm</string>
-    <string name="browse_no_results_hint">Thử tìm kiếm hoặc lọc khác</string>
-    <string name="filter_country">Quốc gia</string>
-    <string name="filter_genre">Thể loại</string>
-    <string name="filter_language">Ngôn ngữ</string>
-    <string name="filter_all_countries">Tất cả quốc gia</string>
-    <string name="filter_all_genres">Tất cả thể loại</string>
-    <string name="filter_all_languages">Tất cả ngôn ngữ</string>
-    <string name="select_country">Chọn quốc gia</string>
-    <string name="select_genre">Chọn thể loại</string>
-    <string name="select_language">Chọn ngôn ngữ</string>
-    <string name="loading_countries">Đang tải quốc gia…</string>
-    <string name="loading_genres">Đang tải thể loại…</string>
-    <string name="loading_languages">Đang tải ngôn ngữ…</string>
-    <string name="search_languages">Tìm kiếm ngôn ngữ…</string>
+    <string name="error_radio_browser_unavailable">Radio Browser hiện không khả dụng. Hãy thử lại sau.</string>
+    <string name="error_directory_blocked">Chưa gửi yêu cầu nào vì Tor hoặc proxy tùy chỉnh chưa được kết nối.</string>
     <string name="station_saved">Đã thêm %s vào thư viện</string>
-    <string name="station_removed">Đã xóa %s khỏi thư viện</string>
     <string name="station_added_to_favorites">Đã thêm %s vào yêu thích</string>
     <string name="station_removed_from_favorites">Đã xóa %s khỏi yêu thích</string>
-    <string name="tor_required_warning">Bắt buộc Tor đã bật nhưng Tor chưa kết nối. Kết nối với Tor để duyệt các trạm.</string>
-    <string name="browse_by_genre">Duyệt theo thể loại</string>
-    <string name="browse_trending">Đang thịnh hành</string>
-    <string name="browse_new_stations">Trạm mới</string>
-    <string name="browse_popular_usa">Phổ biến ở Mỹ</string>
-    <string name="browse_popular_germany">Phổ biến ở Đức</string>
-    <string name="browse_spanish_radio">Radio tiếng Tây Ban Nha</string>
-    <string name="browse_french_radio">Radio tiếng Pháp</string>
-    <string name="see_all">Xem tất cả</string>
-    <string name="add_filter">Bộ lọc</string>
-    <string name="browse_results_count">Đang tải…</string>
-    <string name="browse_results_format">%d trạm</string>
-    <string name="back">Quay lại</string>
-    <string name="browse_all_stations">Tất cả các trạm</string>
 
     
     <string name="notification_connecting">Đang kết nối...</string>
-    <string name="notification_paused">Đã tạm dừng</string>
-    <string name="notification_playing">Đang phát</string>
-    <string name="notification_playing_recording">Đang phát • Đang ghi</string>
-    <string name="notification_buffering">Đang lưu trữ...</string>
-    <string name="notification_reconnecting">Đang kết nối lại...</string>
-    <string name="notification_connection_failed">Kết nối thất bại</string>
-    <string name="notification_tor_blocked">Tor chưa kết nối - luồng bị chặn</string>
-    <string name="notification_audio_focus_denied">Từ chối lấy nét âm thanh</string>
     <string name="notification_channel_name">Phát deutsia radio</string>
     <string name="notification_channel_description">Hiển thị trạng thái phát radio</string>
-    <string name="notification_action_pause">Tạm dừng</string>
+    <string name="notification_action_play">Phát</string>
     <string name="notification_action_stop">Dừng</string>
 
     
-    <string name="recording_failed">Ghi thất bại: %s</string>
-    <string name="recording_saved">Đã lưu bản ghi: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">Đang dừng ghi...</string>
-    <string name="recording_starting">Đang bắt đầu ghi...</string>
-    <string name="recording_no_station">Không có trạm đang phát</string>
-    <string name="recording_directory_updated">Đã cập nhật thư mục ghi</string>
+    <string name="recording_failed">Ghi âm thất bại: %s</string>
 
     
-    <string name="dialog_add_station">Thêm trạm radio</string>
-    <string name="dialog_edit_station">Sửa trạm radio</string>
-    <string name="dialog_sort_stations">Sắp xếp trạm</string>
-    <string name="dialog_delete_stations">Xóa trạm</string>
     <string name="button_save">Lưu</string>
     <string name="button_edit">Chỉnh sửa</string>
-    <string name="button_select_all">Chọn tất cả</string>
     <string name="button_cancel">Hủy</string>
     <string name="button_import">Nhập</string>
-    <string name="button_export">Xuất</string>
-    <string name="button_open">Mở</string>
-    <string name="button_configure">Cấu hình</string>
-    <string name="button_apply">Áp dụng</string>
     <string name="button_reset">Đặt lại</string>
-    <string name="button_change">Thay đổi</string>
-    <string name="button_start">Bắt đầu</string>
-    <string name="button_test_connection">Kiểm tra kết nối</string>
-    <string name="hint_test_connection_disclaimer">Lưu ý: Kiểm tra sẽ kết nối đến httpbin.org qua proxy của bạn</string>
-    <string name="button_choose_image">Chọn hình ảnh</string>
     <string name="button_clear">Xóa</string>
 
     
-    <string name="settings_appearance">Giao diện</string>
-    <string name="settings_theme">Chủ đề</string>
-    <string name="settings_theme_description">Chọn sáng, tối hoặc hệ thống</string>
-    <string name="settings_theme_system_default">Mặc định hệ thống</string>
     <string name="settings_theme_light">Sáng</string>
     <string name="settings_theme_dark">Tối</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">Sử dụng màu động dựa trên hình nền</string>
-    <string name="settings_color_scheme">Bảng màu</string>
-    <string name="settings_color_scheme_description">Chọn màu ưa thích của bạn</string>
     <string name="settings_color_blue">Xanh dương</string>
-    <string name="settings_color_blue_default">Xanh dương (Mặc định)</string>
     <string name="settings_color_peach">Đào</string>
     <string name="settings_color_green">Xanh lá</string>
     <string name="settings_color_purple">Tím</string>
     <string name="settings_color_orange">Cam</string>
     <string name="settings_language">Ngôn ngữ</string>
-    <string name="settings_language_description">Chọn ngôn ngữ ưa thích của bạn</string>
-    <string name="settings_disable_toasts">Tắt thông báo toast</string>
-    <string name="settings_disable_toasts_description">Ẩn thông báo bật lên cho cảnh báo và lỗi</string>
 
     
-    <string name="language_choose">Chọn ngôn ngữ</string>
-    <string name="language_system_default">Mặc định hệ thống</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,358 +106,116 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Mạng Tor</string>
-    <string name="settings_enable_tor">Bật Tor (qua InviZible Pro)</string>
-    <string name="settings_enable_tor_description">Kết nối qua mạng Tor</string>
-    <string name="settings_tor_disconnected">Đã ngắt kết nối</string>
-    <string name="settings_tor_not_running">Tor không chạy</string>
-    <string name="settings_force_tor">Bắt buộc Tor cho mọi thứ</string>
-    <string name="settings_force_tor_description">Định tuyến tất cả luồng qua Tor. Không kết nối nếu không có Tor.</string>
-    <string name="settings_force_tor_except_i2p">Bắt buộc Tor trừ I2P</string>
-    <string name="settings_force_tor_except_i2p_description">Định tuyến clearnet qua Tor, luồng I2P trực tiếp đến proxy I2P.</string>
-    <string name="settings_tor_info">Yêu cầu InviZible Pro (miễn phí từ Play Store hoặc F-Droid). Nhấn vào biểu tượng Tor trên thanh công cụ để truy cập nhanh.\n\nChế độ bắt buộc chặn kết nối khi Tor không khả dụng.</string>
-    <string name="settings_tor_privacy_notice">Quyền riêng tư: Nếu không bật Bắt buộc Tor, các trạm clearnet và hình ảnh sẽ kết nối trực tiếp với internet. Các bản ghi âm sử dụng cùng kết nối với luồng.</string>
 
     
-    <string name="settings_custom_proxy">Proxy tùy chỉnh</string>
-    <string name="settings_enable_custom_proxy">Bật proxy tùy chỉnh</string>
-    <string name="settings_enable_custom_proxy_description">Sử dụng proxy tùy chỉnh cho kết nối</string>
-    <string name="settings_configure_proxy">Cấu hình proxy toàn cục</string>
-    <string name="settings_configure_proxy_description">Thiết lập cài đặt proxy tùy chỉnh của bạn</string>
-    <string name="settings_force_custom_proxy">Bắt buộc proxy tùy chỉnh</string>
-    <string name="settings_force_custom_proxy_description">Định tuyến tất cả lưu lượng qua proxy tùy chỉnh. Không kết nối nếu không có proxy.</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Bắt buộc proxy tùy chỉnh trừ trạm Tor/I2P</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">Định tuyến tất cả lưu lượng clearnet qua proxy tùy chỉnh, nhưng cho phép các trạm Tor và I2P sử dụng proxy gốc của chúng.</string>
-    <string name="settings_custom_proxy_privacy_notice">Quyền riêng tư: Nếu không bật Bắt buộc proxy tùy chỉnh, các trạm clearnet và hình ảnh sẽ kết nối trực tiếp với internet. Các bản ghi âm sử dụng cùng kết nối với luồng.</string>
 
     
-    <string name="settings_bandwidth_usage">Sử dụng băng thông</string>
-    <string name="settings_total_usage">Tổng sử dụng (Suốt đời)</string>
-    <string name="settings_session_usage">Sử dụng phiên</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">Phát</string>
     <string name="settings_sleep_timer">Hẹn giờ ngủ</string>
-    <string name="settings_sleep_timer_description">Tự động dừng phát sau thời gian đã đặt</string>
     <string name="settings_sleep_timer_off">Tắt</string>
-    <string name="settings_sleep_timer_15min">15 phút</string>
-    <string name="settings_sleep_timer_30min">30 phút</string>
-    <string name="settings_sleep_timer_45min">45 phút</string>
-    <string name="settings_sleep_timer_60min">60 phút</string>
-    <string name="settings_sleep_timer_90min">90 phút</string>
-    <string name="settings_sleep_timer_enable">Bật hẹn giờ ngủ</string>
-    <string name="settings_sleep_timer_min">1 phút</string>
-    <string name="settings_sleep_timer_max">12 giờ</string>
-    <string name="settings_sleep_timer_presets">Cài đặt nhanh</string>
-    <string name="settings_sleep_timer_precision_hint">Giữ thanh trượt để phóng to</string>
-    <string name="settings_equalizer_description">Điều chỉnh dải tần âm thanh và hiệu ứng</string>
-    <string name="settings_recording_directory">Thư mục ghi</string>
-    <string name="settings_recording_directory_default">Mặc định (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">Chọn thư mục tùy chỉnh...</string>
-    <string name="settings_recording_directory_clear">Xóa thư mục tùy chỉnh</string>
-    <string name="settings_record_across_stations">Ghi xuyên các trạm</string>
-    <string name="settings_record_across_stations_description">Tiếp tục ghi khi chuyển trạm</string>
-    <string name="settings_record_all_stations">Ghi tất cả trạm</string>
-    <string name="settings_record_all_stations_description">Chuyển sang luồng trạm mới trong cùng tệp</string>
+    <string name="settings_recording_directory_default">Mặc định (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">Quản lý trạm</string>
-    <string name="settings_import_from_file">Nhập từ tệp</string>
     <string name="settings_import_from_file_description">Nhập từ CSV, JSON, M3U hoặc PLS</string>
-    <string name="settings_add_i2p_stations">Thêm trạm I2P</string>
-    <string name="settings_add_i2p_stations_description">%d trạm I2P khả dụng</string>
-    <string name="settings_add_i2p_stations_description_generic">Thêm các trạm phát thanh I2P được tuyển chọn</string>
-    <string name="settings_add_tor_stations">Thêm trạm Tor</string>
-    <string name="settings_add_tor_stations_description">%d trạm Tor khả dụng</string>
-    <string name="settings_add_tor_stations_description_generic">Thêm các trạm phát thanh Tor được tuyển chọn</string>
-    <string name="settings_export_stations">Xuất trạm</string>
-    <string name="settings_export_stations_description">Xuất các trạm của bạn ra tệp</string>
+    <string name="settings_export_stations">Xuất đài</string>
+    <string name="settings_export_stations_description">Xuất các đài của bạn ra tệp</string>
 
     
-    <string name="settings_about">Giới thiệu</string>
-    <string name="settings_version">Phiên bản 1.8</string>
-    <string name="settings_view_github">Xem trên GitHub</string>
-    <string name="settings_donate">Quyên góp</string>
     <string name="settings_donate_description">Nếu ứng dụng này hữu ích cho bạn, hãy xem xét quyên góp</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">Sao chép địa chỉ</string>
 
     
-    <string name="tor_connection_details">Chi tiết kết nối</string>
-    <string name="tor_proxy_host">Máy chủ proxy</string>
-    <string name="tor_socks_port">Cổng SOCKS</string>
-    <string name="tor_what_is_invizible">InviZible Pro là gì?</string>
-    <string name="tor_invizible_description">InviZible Pro cung cấp Tor, DNSCrypt và I2P. Để sử dụng Tor: mở InviZible Pro, vào Cài đặt → Khởi động nhanh → bật \"Chế độ proxy\", sau đó khởi động Tor.</string>
-    <string name="tor_connect">Kết nối với Tor</string>
-    <string name="tor_open_invizible">Mở InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">Đang kết nối...</string>
-    <string name="tor_status_connected">Tor đã kết nối</string>
-    <string name="tor_status_disconnected">Tor đã ngắt kết nối</string>
-    <string name="tor_status_off">Tor tắt</string>
-    <string name="tor_status_error">Lỗi Tor</string>
-    <string name="tor_status_leak_warning">Cảnh báo rò rỉ</string>
-    <string name="tor_status_install_invizible">Cài đặt InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor đã ngắt kết nối. Nhấn để kết nối.</string>
-    <string name="tor_status_connecting_description">Tor đang kết nối...</string>
-    <string name="tor_status_connected_description">Tor đã kết nối. Nhấn để xem chi tiết.</string>
-    <string name="tor_status_connected_force_description">Tor đã kết nối (Chế độ Bắt buộc). Nhấn để xem chi tiết.</string>
-    <string name="tor_status_error_description">Kết nối Tor thất bại. Nhấn để thử lại.</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro chưa được cài đặt. Nhấn để cài đặt.</string>
-    <string name="tor_status_leak_warning_description">Chế độ Tor bắt buộc đã bật nhưng chưa kết nối. Quyền riêng tư có thể bị ảnh hưởng.</string>
-
-    <string name="tor_status_tor_required">Yêu cầu Tor</string>
-    <string name="tor_status_tor_required_description">Các luồng bị chặn cho đến khi Tor kết nối lại. Nhấn để kết nối lại.</string>
-    <string name="tor_control_title_blocked">Các luồng bị chặn</string>
-    <string name="tor_control_subtitle_blocked">Chế độ bắt buộc Tor đang bảo vệ quyền riêng tư của bạn. Tất cả các luồng bị chặn cho đến khi Tor kết nối lại — không có dữ liệu nào bị rò rỉ.</string>
-
-    <string name="tor_status_connecting_message">Đang kết nối với Tor...</string>
-    <string name="tor_status_connected_message">Đã kết nối qua Tor</string>
-    <string name="tor_control_title_stopped">Tor đã ngắt kết nối</string>
-    <string name="tor_control_subtitle_stopped">Nhấn Kết nối để duyệt ẩn danh qua Tor</string>
-    <string name="tor_control_subtitle_connecting">Đang thiết lập kết nối an toàn qua InviZible Pro</string>
-    <string name="tor_control_title_connecting">Đang kết nối với Tor...</string>
-    <string name="tor_control_title_connected">Đã kết nối với Tor</string>
-    <string name="tor_control_title_connected_force">Đã kết nối với Tor (Chế độ bắt buộc)</string>
-    <string name="tor_control_subtitle_connected">Các luồng Onion hiện đã có sẵn. Sử dụng Chế độ Bắt buộc để định tuyến tất cả lưu lượng qua Tor.</string>
-    <string name="tor_control_subtitle_connected_force">Ngắt kết nối qua InviZible Pro hoặc tắt Bắt buộc Tor trong cài đặt</string>
-    <string name="tor_control_title_error">Kết nối thất bại</string>
-    <string name="tor_control_subtitle_error">Không thể kết nối với mạng Tor</string>
-    <string name="tor_control_title_invizible_required">Yêu cầu InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">Cài đặt InviZible Pro để kết nối với mạng Tor</string>
-    <string name="tor_control_button_connecting">Đang kết nối...</string>
-    <string name="tor_control_button_disconnect">Ngắt kết nối</string>
-    <string name="tor_control_button_cancel">Hủy</string>
-    <string name="tor_control_button_retry">Thử lại kết nối</string>
-    <string name="tor_control_button_install">Cài đặt InviZible Pro</string>
-    <string name="tor_control_button_install_lite">Cài đặt InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">Mở InviZible Pro</string>
-    <string name="tor_control_button_open_app">Mở %s</string>
 
 
     
-    <string name="add_edit_tor_info">Sử dụng Tor nhúng - không cần cấu hình proxy</string>
-    <string name="add_edit_authentication_optional">Xác thực (Tùy chọn)</string>
-    <string name="add_edit_advanced_options">Tùy chọn nâng cao</string>
-    <string name="add_edit_cover_art">Ảnh bìa</string>
-    <string name="add_edit_or_enter_url">Hoặc nhập URL hình ảnh</string>
 
     
-    <string name="hint_station_name">Tên trạm</string>
-    <string name="hint_stream_url">URL luồng</string>
     <string name="hint_genre">Thể loại</string>
-    <string name="hint_proxy_type">Loại proxy</string>
     <string name="hint_proxy_host">Máy chủ proxy</string>
-    <string name="hint_proxy_port">Cổng proxy</string>
     <string name="hint_protocol">Giao thức</string>
     <string name="hint_username_optional">Tên người dùng (tùy chọn)</string>
     <string name="hint_password_optional">Mật khẩu (tùy chọn)</string>
     <string name="hint_auth_method">Phương thức xác thực</string>
     <string name="hint_connection_timeout">Hết thời gian kết nối (giây)</string>
-    <string name="hint_cover_art_url">URL ảnh bìa (tùy chọn)</string>
-    <string name="hint_username_optional_caps">Tên người dùng (Tùy chọn)</string>
-    <string name="hint_password_optional_caps">Mật khẩu (Tùy chọn)</string>
-    <string name="hint_auth_type">Loại xác thực</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">Không</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">TRỰC TIẾP</string>
-    <string name="now_playing_no_station">Không có trạm đang phát</string>
-    <string name="now_playing_no_station_subtitle">Chọn trạm từ danh sách</string>
-    <string name="now_playing_volume_title">Âm lượng radio</string>
-    <string name="now_playing_volume_description">Chỉ điều chỉnh luồng radio</string>
 
     
-    <string name="toast_session_bandwidth_reset">Đã đặt lại băng thông phiên</string>
     <string name="toast_custom_proxy_saved">Đã lưu cài đặt proxy tùy chỉnh</string>
-    <string name="toast_custom_proxy_cleared">Đã xóa cài đặt proxy tùy chỉnh</string>
-    <string name="toast_address_copied">Đã sao chép địa chỉ vào clipboard</string>
-    <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào clipboard</string>
-    <string name="toast_using_default_directory">Đang sử dụng thư mục mặc định</string>
+    <string name="toast_address_copied">Đã sao chép địa chỉ vào bộ nhớ tạm</string>
+    <string name="toast_metadata_copied">Đã sao chép thông tin bài hát vào bộ nhớ tạm</string>
 
     
-    <string name="custom_proxy_status_connected">Đã kết nối</string>
-    <string name="custom_proxy_status_configured">Đã cấu hình proxy</string>
-    <string name="custom_proxy_status_not_configured">Chưa cấu hình</string>
-    <string name="custom_proxy_status_no_proxy">Chưa đặt proxy</string>
-    <string name="custom_proxy_status_leak_warning">Cảnh báo rò rỉ</string>
-    <string name="custom_proxy_status_leak_detail">Đã bắt buộc nhưng chưa cấu hình</string>
 
     
     <string name="tor_channel_name">Kết nối Tor</string>
     <string name="tor_channel_description">Hiển thị trạng thái kết nối Tor</string>
-    <string name="tor_notification_disconnected">Đã ngắt kết nối Tor</string>
-    <string name="tor_notification_tap_to_open">Nhấn để mở ứng dụng</string>
-    <string name="tor_notification_connecting">Đang kết nối qua InviZible Pro...</string>
-    <string name="tor_notification_please_wait">Vui lòng đợi</string>
-    <string name="tor_notification_connected">Đã kết nối Tor</string>
-    <string name="tor_notification_error">Lỗi Tor</string>
-    <string name="tor_notification_connection_failed">Kết nối thất bại</string>
-    <string name="tor_notification_invizible_required">Yêu cầu InviZible Pro</string>
-    <string name="tor_notification_install_invizible">Vui lòng cài đặt InviZible Pro để hỗ trợ Tor</string>
-    <string name="tor_notification_action_stop">Dừng Tor</string>
 
     
-    <string name="error_unknown">Lỗi không xác định</string>
     <string name="folder_custom">Thư mục tùy chỉnh</string>
 
     
-    <string name="default_genre_other">Khác</string>
-    <string name="default_proxy_none">Không</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">Tùy chỉnh</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
-    <string name="default_auth_basic">Cơ bản</string>
-    <string name="default_auth_digest">Tóm tắt</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">Bảo mật &amp; Quyền riêng tư</string>
     <string name="settings_app_lock">Khóa ứng dụng</string>
-    <string name="settings_app_lock_description">Yêu cầu mật khẩu hoặc sinh trắc học để mở khóa ứng dụng</string>
-    <string name="settings_biometric_auth">Xác thực sinh trắc học</string>
-    <string name="settings_biometric_auth_description">Sử dụng vân tay hoặc mở khóa khuôn mặt</string>
-    <string name="settings_require_auth_on_launch">Yêu cầu xác thực khi khởi chạy</string>
-    <string name="settings_require_auth_on_launch_description">Luôn yêu cầu xác thực khi mở ứng dụng</string>
-    <string name="settings_set_password">Đặt mật khẩu</string>
     <string name="settings_change_password">Thay đổi mật khẩu</string>
-    <string name="settings_database_encryption">Mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_description">Mã hóa toàn bộ cơ sở dữ liệu bằng SQLCipher sử dụng mật khẩu ứng dụng của bạn (yêu cầu khởi động lại)</string>
-    <string name="settings_database_encryption_warning">Cảnh báo: Đây là tính năng thử nghiệm. Đảm bảo bạn có bản sao lưu trước khi bật!</string>
-    <string name="settings_database_encryption_enable_title">Bật mã hóa cơ sở dữ liệu?</string>
-    <string name="settings_database_encryption_enable_message">Điều này sẽ mã hóa toàn bộ cơ sở dữ liệu radio của bạn bằng mật khẩu ứng dụng. Ứng dụng sẽ khởi động lại để áp dụng thay đổi.\n\nCẢNH BÁO: Đây là thử nghiệm. Đảm bảo bạn có bản sao lưu!</string>
-    <string name="settings_database_encryption_disable_title">Tắt mã hóa cơ sở dữ liệu?</string>
-    <string name="settings_database_encryption_disable_message">Điều này sẽ giải mã cơ sở dữ liệu và xóa mã hóa của bạn. Ứng dụng sẽ khởi động lại để áp dụng thay đổi.</string>
-    <string name="settings_database_encryption_enabled">Đã bật mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_disabled">Đã tắt mã hóa cơ sở dữ liệu</string>
-    <string name="settings_database_encryption_error">Thất bại khi thay đổi cài đặt mã hóa</string>
-    <string name="settings_database_encryption_password_required_title">Yêu cầu mật khẩu ứng dụng</string>
-    <string name="settings_database_encryption_password_required_message">Mã hóa cơ sở dữ liệu sử dụng mật khẩu ứng dụng của bạn để tạo khóa mã hóa. Vui lòng đặt mật khẩu ứng dụng trước bằng cách bật \"Khóa ứng dụng\" ở trên.\n\nSau khi đặt, bạn có thể bật mã hóa cơ sở dữ liệu bằng cùng mật khẩu - không cần mật khẩu riêng.</string>
 
     
     <string name="auth_dialog_title">Đặt mật khẩu ứng dụng</string>
-    <string name="auth_dialog_change_title">Thay đổi mật khẩu</string>
-    <string name="auth_dialog_change_message">Lưu ý: Nếu mã hóa cơ sở dữ liệu được bật, nó sẽ tự động cập nhật để sử dụng mật khẩu mới.</string>
     <string name="auth_dialog_current_password">Mật khẩu hiện tại</string>
     <string name="auth_dialog_new_password">Mật khẩu mới</string>
     <string name="auth_dialog_confirm_password">Xác nhận mật khẩu</string>
     <string name="auth_dialog_set">Đặt mật khẩu</string>
-    <string name="auth_dialog_change">Thay đổi mật khẩu</string>
     <string name="auth_error_passwords_dont_match">Mật khẩu không khớp</string>
     <string name="auth_error_password_too_short">Mật khẩu phải có ít nhất 4 ký tự</string>
-    <string name="auth_error_current_password_wrong">Mật khẩu hiện tại không đúng</string>
+    <string name="auth_error_password_not_saved">Không thể lưu mật khẩu</string>
     <string name="auth_password_set">Đã đặt mật khẩu thành công</string>
+    <string name="auth_please_wait">Vui lòng chờ…</string>
     <string name="auth_password_changed">Đã thay đổi mật khẩu thành công</string>
-    <string name="auth_enter_password_to_encrypt">Xác minh mật khẩu ứng dụng của bạn</string>
-    <string name="auth_enter_password_to_decrypt">Xác minh mật khẩu ứng dụng của bạn</string>
-    <string name="auth_password_for_encryption">Nhập mật khẩu ứng dụng hiện có của bạn để bật mã hóa cơ sở dữ liệu.\n\nMật khẩu ứng dụng của bạn sẽ được sử dụng để tạo khóa mã hóa. Không cần mật khẩu riêng.</string>
-    <string name="auth_password_for_decryption">Nhập mật khẩu ứng dụng của bạn để xác minh và giải mã cơ sở dữ liệu trước khi tắt mã hóa.</string>
-    <string name="auth_encrypting_database">Đang mã hóa cơ sở dữ liệu bằng mật khẩu ứng dụng của bạn…</string>
-    <string name="auth_decrypting_database">Đang giải mã cơ sở dữ liệu…</string>
-    <string name="auth_rekeying_database">Đang cập nhật mã hóa cơ sở dữ liệu bằng mật khẩu mới…</string>
 
     
-    <string name="auth_unlock_app">Mở khóa deutsia radio</string>
     <string name="auth_enter_password">Nhập mật khẩu của bạn</string>
     <string name="auth_password_hint">Mật khẩu</string>
     <string name="auth_unlock_button">Mở khóa</string>
-    <string name="auth_use_biometric">Sử dụng sinh trắc học</string>
     <string name="auth_error_wrong_password">Mật khẩu sai</string>
     <string name="auth_biometric_title">Mở khóa deutsia radio</string>
     <string name="auth_biometric_subtitle">Xác thực để tiếp tục</string>
     <string name="auth_biometric_negative">Sử dụng mật khẩu</string>
 
     
-    <string name="delete_stations_message">Bạn có chắc chắn muốn xóa %1$d đài%2$s không?</string>
-    <string name="delete_stations_message_single">Bạn có chắc chắn muốn xóa %d đài không?</string>
-    <string name="delete_stations_message_plural">Bạn có chắc chắn muốn xóa %d đài không?</string>
     <string name="button_delete">Xóa</string>
-    <string name="deleted_stations_message">Đã xóa %1$d đài%2$s</string>
-    <string name="deleted_stations_message_single">Đã xóa %d đài</string>
-    <string name="deleted_stations_message_plural">Đã xóa %d đài</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • Tùy chỉnh</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">Tùy chỉnh</string>
-    <string name="proxy_type_none">Không có</string>
 
     
-    <string name="tor_status_not_active">Tor không hoạt động</string>
-    <string name="tor_status_connecting_network">Đang kết nối với mạng Tor...</string>
-    <string name="tor_status_connected_via_tor">Đã kết nối qua Tor</string>
-    <string name="tor_status_connection_error">Lỗi kết nối</string>
-    <string name="tor_status_invizible_required">Yêu cầu ứng dụng InviZible Pro</string>
-    <string name="tor_status_detail_socks5">Proxy SOCKS5 tại %1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">Đang thiết lập kết nối...</string>
-    <string name="tor_status_detail_unknown_error">Đã xảy ra lỗi không xác định</string>
-    <string name="tor_status_detail_tap_to_connect">Nhấn để kết nối</string>
-    <string name="tor_status_detail_install_invizible">Cài đặt InviZible Pro từ Play Store hoặc F-Droid</string>
 
     
-    <string name="settings_tor_disconnected_status">Đã ngắt kết nối</string>
-    <string name="settings_tor_not_running_detail">Tor không chạy</string>
-    <string name="button_start_tor">Bắt đầu</string>
-    <string name="settings_tor_connecting_status">Đang kết nối...</string>
-    <string name="settings_tor_establishing_connection">Đang thiết lập kết nối Tor</string>
-    <string name="button_starting">Đang khởi động...</string>
-    <string name="settings_tor_connected_status">Đã kết nối</string>
-    <string name="settings_tor_socks_port">Cổng SOCKS: %d</string>
-    <string name="button_stop_tor">Dừng</string>
-    <string name="settings_tor_connection_failed">Kết nối thất bại</string>
-    <string name="settings_tor_invizible_required_status">Yêu cầu InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">Vui lòng cài đặt InviZible Pro để sử dụng Tor</string>
-    <string name="button_install_invizible_caps">Cài đặt InviZible Pro</string>
-    <string name="settings_tor_force_warning">Kết nối thất bại</string>
-    <string name="settings_tor_force_warning_detail">Bắt buộc Tor được bật nhưng chưa kết nối</string>
-    <string name="button_retry">Thử lại</string>
-    <string name="settings_recording_directory_default_label">Mặc định (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor chưa kết nối! Các luồng sẽ thất bại cho đến khi Tor kết nối.</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor chưa kết nối! Các luồng không phải I2P sẽ thất bại cho đến khi Tor kết nối.</string>
     <string name="button_off">Tắt</string>
 
     
     <string name="dialog_import_stations">Nhập đài</string>
-    <string name="import_message">Chọn một tệp để nhập đài phát thanh.\n\nĐịnh dạng được hỗ trợ:\n• CSV\n• JSON\n• Danh sách phát M3U\n• Danh sách phát PLS</string>
-    <string name="button_select_file">Chọn tệp</string>
-    <string name="import_curated_title">Nhập đài %s</string>
-    <string name="import_curated_message">Nhập %1$d đài phát thanh %2$s được tuyển chọn?\n\nCác đài này được cấu hình sẵn với cài đặt proxy và sẵn sàng sử dụng.</string>
     <string name="no_stations_found_in_list">Không tìm thấy đài nào trong danh sách %s</string>
-    <string name="failed_to_import_stations">Không nhập được đài %1$s: %2$s</string>
-    <string name="dialog_export_stations_title">Xuất đài</string>
     <string name="no_stations_in_file">Không tìm thấy đài nào trong tệp</string>
     <string name="dialog_import_failed">Nhập thất bại</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">Không xác định</string>
-    <string name="found_stations_message">Tìm thấy %1$d đài ở định dạng %2$s.\n\n</string>
-    <string name="warnings_header">Cảnh báo:\n</string>
     <string name="more_warnings">• ...và %d cảnh báo khác\n</string>
-    <string name="import_confirmation">Bạn có muốn nhập các đài này không?</string>
     <string name="import_replace_existing">Thay thế các đài hiện có</string>
     <string name="import_replace_hint">Xóa toàn bộ thư viện của bạn trước khi nhập</string>
     <string name="import_replace_confirm_title">Thay thế tất cả các đài?</string>
@@ -563,6 +231,7 @@
     
     <string name="recording_error_no_stream">Không có luồng đang phát</string>
     <string name="recording_error_cannot_create_directory">Không thể tạo thư mục</string>
+    <string name="recording_storage_permission_denied">Android cần bạn cho phép để lưu bản ghi. Hãy cho phép truy cập bộ nhớ hoặc chọn một thư mục trong Cài đặt.</string>
     <string name="recording_error_connection_failed">Kết nối thất bại</string>
     <string name="recording_error_cannot_write_directory">Không thể ghi vào thư mục đã chọn</string>
     <string name="recording_error_cannot_create_file">Không thể tạo tệp ghi âm</string>
@@ -574,98 +243,71 @@
     <string name="recording_error_generic">Lỗi: %s</string>
     <string name="recording_error_hls_playlist">Không thể tải danh sách phát HLS</string>
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
+    <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
+    <string name="recording_error_nothing_recorded">Không ghi được gì</string>
+    <string name="schedule_encrypted_library_note">Bản ghi âm đã lên lịch chạy mà không cần mật khẩu của bạn, nên đài (kèm thông tin đăng nhập proxy) và thời gian được lưu bên ngoài thư viện đã mã hóa, mã hóa bằng khóa mã hóa của thiết bị.</string>
+    <string name="schedule_channel_name">Ghi âm đã lên lịch</string>
+    <string name="schedule_channel_description">Hiển thị các bản ghi âm đã lên lịch khi đang chạy</string>
+    <string name="schedule_results_channel_name">Kết quả ghi âm đã lên lịch</string>
+    <string name="schedule_results_channel_description">Cho biết bản ghi âm đã lên lịch được lưu hay bị lỡ</string>
+    <string name="schedule_notification_title">Ghi âm đã lên lịch</string>
+    <string name="schedule_recording_until">Ghi âm đến %s</string>
+    <string name="schedule_waiting_for_route">Đang chờ Tor hoặc proxy bắt buộc. Không có nó thì không gửi gì cả.</string>
+    <string name="schedule_waiting_for_station">Đài không trả lời. Sẽ thử lại đến %s.</string>
+    <string name="schedule_result_saved">Đã lưu bản ghi âm</string>
+    <string name="schedule_result_partly">Bản ghi âm không đầy đủ</string>
+    <string name="schedule_result_missed">Đã lỡ bản ghi âm</string>
+    <string name="schedule_reason_stopped">Bạn đã dừng ghi âm.</string>
+    <string name="schedule_reason_changed">Lịch hoặc đài của lịch đã được thay đổi.</string>
+    <string name="schedule_reason_blocked">Tor hoặc proxy bắt buộc không khả dụng. Không có gì được gửi khi thiếu nó.</string>
+    <string name="schedule_reason_no_connection">Không thể kết nối đến đài.</string>
+    <string name="schedule_reason_cannot_save">Không thể lưu bản ghi âm. Hãy kiểm tra dung lượng trống và thư mục ghi âm.</string>
+    <string name="schedule_reason_not_started">Lúc đó điện thoại đã tắt hoặc ứng dụng đã bị dừng.</string>
+    <string name="schedule_reason_not_allowed">Ứng dụng không thể bắt đầu đúng giờ. Hãy cho phép ứng dụng đặt báo thức chính xác trong cài đặt điện thoại.</string>
+    <string name="schedule_reason_app_stopped">Ứng dụng đã bị dừng trong khi ghi âm.</string>
+    <string name="schedule_reason_stream_ended">Đài đã kết thúc luồng phát.</string>
+    <string name="schedule_sync_failed">Thay đổi đã được lưu, nhưng không thể cập nhật báo thức. Việc ghi âm có thể không diễn ra như hiển thị.</string>
 
     
-    <string name="custom_proxy_not_configured_notification">Proxy tùy chỉnh chưa được cấu hình</string>
-    <string name="custom_proxy_configured_description">Proxy tùy chỉnh đã được cấu hình. Nhấn để xem chi tiết.</string>
-    <string name="custom_proxy_not_configured_description">Proxy tùy chỉnh chưa được cấu hình. Nhấn để cấu hình.</string>
-    <string name="custom_proxy_privacy_warning_description">Bắt buộc proxy tùy chỉnh được bật nhưng chưa được cấu hình. Quyền riêng tư có thể bị xâm phạm.</string>
 
     
-    <string name="dialog_configure_global_proxy">Cấu hình proxy tùy chỉnh toàn cục</string>
-    <string name="validation_enter_proxy_host">❌ Vui lòng nhập máy chủ proxy</string>
-    <string name="testing_connection">Đang kiểm tra kết nối...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">Không có</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">Đặt lại băng thông phiên</string>
     <string name="reset_bandwidth_message">Đặt lại bộ đếm băng thông phiên về 0?</string>
 
     
-    <string name="all_filters_applied">Tất cả bộ lọc đã được áp dụng</string>
 
     
-    <string name="password_change_rekey_failed">Đã đổi mật khẩu nhưng không thể mã hóa lại cơ sở dữ liệu: %s</string>
 
     
-    <string name="empty_state_title">Không tìm thấy đài nào</string>
-    <string name="empty_state_message">Bắt đầu bằng cách thêm đài đầu tiên.\nNhấp vào nút bên dưới.</string>
-    <string name="empty_state_add_button">Thêm đài mới</string>
 
     
     <string name="error_stream_failed">Không thể kết nối đến luồng</string>
     <string name="error_stream_max_retries">Kết nối thất bại sau nhiều lần thử</string>
-    <string name="error_tor_not_connected">Tor chưa được kết nối. Bật Tor để phát luồng này.</string>
-    <string name="error_i2p_not_connected">I2P chưa chạy. Khởi động I2P (ví dụ: InviZible Pro) để phát luồng này.</string>
-    <string name="error_tor_required_for_clearnet">Tor chưa được kết nối. Chế độ bắt buộc Tor yêu cầu Tor cho các luồng clearnet.</string>
-    <string name="error_custom_proxy_not_configured">Proxy tùy chỉnh chưa được cấu hình. Cấu hình trong Cài đặt.</string>
+    <string name="error_tor_not_connected">Tor chưa được kết nối</string>
+    <string name="error_i2p_not_connected">I2P chưa chạy. Hãy khởi động ứng dụng I2P rồi thử lại.</string>
+    <string name="error_custom_proxy_not_configured">Chưa định cấu hình proxy</string>
+    <string name="error_station_proxy_invalid">Proxy của đài này không có máy chủ hoặc cổng hợp lệ. Hãy chỉnh sửa đài để phát.</string>
+    <string name="error_proxy_host_required">Nhập máy chủ proxy</string>
+    <string name="error_proxy_port_invalid">Nhập cổng từ 1 đến 65535</string>
     <string name="error_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
-    <string name="error_playlist_unreadable">Không thể đọc danh sách phát — đài có thể đang ngoại tuyến</string>
-    <string name="error_station_geoblocked">Đài bị chặn tại khu vực của bạn (hoặc từ nút thoát này)</string>
-    <string name="error_station_gone">Đài không còn tồn tại tại URL đó</string>
+    <string name="error_playlist_unreadable">Không thể đọc danh sách phát, đài có thể đang ngoại tuyến</string>
+    <string name="error_station_geoblocked">Máy chủ từ chối truy cập, có thể do khu vực của bạn hoặc nút thoát</string>
+    <string name="error_station_no_apps">SomaFM không cho phép các ứng dụng như thế này. Hãy nghe tại somafm.com</string>
+    <string name="error_station_gone">Hiện máy chủ không tìm thấy luồng phát này</string>
     <string name="error_station_auth_required">Đài yêu cầu xác thực</string>
-    <string name="notification_unsupported_codec">Luồng %1$s không được hỗ trợ</string>
-    <string name="notification_playlist_unreadable">Không thể đọc danh sách phát</string>
 
     
-    <string name="cd_add_radio_station">Thêm đài radio</string>
-    <string name="cd_embedded_tor">Tor tích hợp</string>
-    <string name="cd_cover_art_preview">Xem trước ảnh bìa</string>
-    <string name="cd_custom_proxy_status">Trạng thái proxy tùy chỉnh</string>
-    <string name="cd_like">Thích</string>
-    <string name="cd_album_art">Ảnh bìa album</string>
-    <string name="cd_record">Ghi âm</string>
-    <string name="cd_play_pause">Phát/Tạm dừng</string>
     <string name="cd_volume">Âm lượng</string>
-    <string name="cd_tor_status_icon">Biểu tượng trạng thái Tor</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">Mở</string>
-    <string name="cd_more_options">Tùy chọn khác</string>
-    <string name="cd_tor_status">Trạng thái Tor</string>
-    <string name="cd_bandwidth_icon">Biểu tượng băng thông</string>
-    <string name="cd_like_station">Thêm đài vào yêu thích</string>
     <string name="cd_add_to_library">Thêm vào thư viện</string>
     <string name="cd_stop">Dừng</string>
-<string name="browse_i2p_stations">Đài I2P</string>
-    <string name="browse_privacy_radio">Radio Riêng Tư</string>
-    <string name="browse_privacy_radio_subtitle">Đài radio ẩn danh qua Tor và I2P</string>
-    <string name="browse_tor_stations">Đài Tor</string>
-    <string name="button_add">Thêm</string>
-    <string name="custom_proxy_blocked_snackbar">Không có dữ liệu bị rò rỉ — các luồng đã bị chặn. Cấu hình proxy của bạn bên dưới.</string>
-    <string name="custom_proxy_status_proxy_required">Yêu Cầu Proxy</string>
-    <string name="custom_proxy_status_proxy_required_description">Các luồng bị chặn cho đến khi proxy được cấu hình. Nhấn để cấu hình.</string>
-    <string name="custom_proxy_status_proxy_required_detail">Các luồng bị chặn cho đến khi cấu hình</string>
     <string name="failed_to_fetch_stations">Không thể tải các đài %s từ máy chủ</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P không chạy - luồng bị chặn</string>
-    <string name="now_playing_connecting">Đang kết nối…</string>
-    <string name="searching">Đang tìm kiếm…</string>
-    <string name="settings_color_classic">Cổ điển</string>
-    <string name="settings_color_classic_default">Cổ điển (Mặc định)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 không hỗ trợ phân giải DNS từ xa. Các truy vấn DNS có thể được phân giải cục bộ, điều này có thể tiết lộ các tên miền bạn truy cập cho ISP của bạn. Hãy xem xét sử dụng SOCKS5 để có quyền riêng tư tốt hơn.</string>
+    <string name="settings_color_classic">Kem</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">Tùy chỉnh</string>
     <string name="equalizer_preset_flat">Phẳng</string>
-    <string name="equalizer_preset_bass_boost">Tăng Bass</string>
-    <string name="equalizer_preset_treble_boost">Tăng Treble</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">Cổ điển</string>
@@ -677,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P không chạy</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">Mạng và API</string>
-    <string name="settings_disable_radiobrowser_api">Tắt API RadioBrowser</string>
-    <string name="settings_disable_radiobrowser_api_description">Ngừng lấy các đài clearnet từ RadioBrowser</string>
-    <string name="settings_disable_radio_registry_api">Tắt API Radio Registry</string>
-    <string name="settings_disable_radio_registry_api_description">Ngừng lấy các đài Tor/I2P từ Radio Registry</string>
-    <string name="settings_disable_cover_art">Tắt ảnh bìa</string>
-    <string name="settings_disable_cover_art_description">Ngăn tải hình ảnh đài từ máy chủ bên ngoài</string>
-    <string name="settings_network_api_info">Ứng dụng chỉ kết nối với: API RadioBrowser cho các đài clearnet, API Radio Registry cho các đài Tor/I2P, máy chủ bên ngoài cho ảnh bìa và luồng radio khi phát.</string>
-    <string name="settings_offline_mode_note">Cả hai API đã tắt: Tab Duyệt chỉ hiển thị thư viện cục bộ. Bạn vẫn có thể phát các đài đã lưu và nhập đài từ tệp.</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">Tích hợp</string>
-    <string name="settings_android_auto">Hỗ trợ Android Auto</string>
-    <string name="settings_android_auto_description">Hiển thị các đài của bạn cho ứng dụng Android Auto của Google để bạn có thể phát chúng từ đầu điều khiển trên xe hơi. Mặc định tắt.</string>
-    <string name="settings_android_auto_info">Khi bật, chỉ các đài không qua proxy mới xuất hiện trong Android Auto. Các đài qua proxy (Tor, I2P, v.v.) được ẩn khỏi Android Auto theo mặc định để bảo vệ quyền riêng tư.</string>
-    <string name="settings_android_auto_blocked_force_proxy">Android Auto bị tắt vì cài đặt bắt buộc proxy đang bật (Bắt buộc Tor, Bắt buộc Tor trừ I2P, hoặc Bắt buộc proxy tùy chỉnh). Việc phát từ Android Auto sử dụng một đường dẫn âm thanh riêng không đi qua các proxy đó, vì vậy bật nó sẽ bỏ qua chúng. Tắt bắt buộc proxy để bật Android Auto.</string>
+    <string name="settings_android_auto_description">Phát các đài của bạn trong xe</string>
     <string name="android_auto_warning_title">Bật Android Auto?</string>
-    <string name="android_auto_warning_message">Trước khi bật tính năng này, đây là những gì sẽ thay đổi:\n\n• Các đài clearnet của bạn sẽ xuất hiện trong Android Auto.\n\n• Tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa trong khi bạn đang phát.\n\n• Các đài Tor, I2P và proxy tùy chỉnh vẫn ẩn theo mặc định. Sau khi bật Android Auto, bạn có thể chọn hiển thị chúng: Cài đặt sẽ cảnh báo bạn về sự đánh đổi quyền riêng tư trước khi bạn thực hiện.\n\n• Nếu bạn bật Bắt buộc Tor hoặc Bắt buộc proxy tùy chỉnh, Android Auto sẽ tự động bị tắt cho đến khi bạn tắt chúng trở lại.\n\n• Bạn có thể tắt Android Auto bất kỳ lúc nào từ Cài đặt.</string>
+    <string name="android_auto_warning_message">• Ứng dụng Android Auto của Google có thể thấy đài, bài hát và ảnh bìa bạn phát.\n\n• Các đài Tor, I2P và proxy vẫn ẩn trừ khi bạn bật chúng.\n\n• Chỉ dùng được khi “Kết nối” được đặt thành “%1$s”.</string>
     <string name="android_auto_warning_enable">Bật Android Auto</string>
     <string name="android_auto_warning_cancel">Hủy</string>
     <string name="auto_node_favorites">Yêu thích</string>
     <string name="auto_node_all_stations">Tất cả các đài</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Hiển thị các đài proxy trong Android Auto</string>
-    <string name="settings_aa_allow_proxy_stations_description">Mặc định tắt. Khi bật, các đài Tor / I2P / proxy tùy chỉnh của bạn cũng sẽ xuất hiện trong Android Auto và phát qua proxy của chúng. Bản thân âm thanh vẫn riêng tư, nhưng tên đài và siêu dữ liệu sẽ hiển thị cho tiến trình Android Auto của Google.</string>
+    <string name="settings_aa_allow_proxy_stations_description">Chúng vẫn phát qua Tor, I2P hoặc proxy của bạn. Google có thể thấy đài và bài hát.</string>
     <string name="aa_allow_proxy_warning_title">Hiển thị các đài proxy trong Android Auto?</string>
-    <string name="aa_allow_proxy_warning_message">Âm thanh của các đài này vẫn sẽ được định tuyến qua Tor / I2P / proxy tùy chỉnh đã cấu hình trên điện thoại của bạn: bản thân việc phát vẫn đi qua proxy.\n\nTuy nhiên, tiến trình Android Auto của Google sẽ thấy tên đài, bản nhạc hiện tại và ảnh bìa. Vì vậy, trong khi *những gì bạn đang nghe* không được gửi cho Google, *việc bạn đang nghe một đài cụ thể* sẽ hiển thị cho Google. Nếu quyền riêng tư là bắt buộc, đừng sử dụng Android Auto. </string>
+    <string name="aa_allow_proxy_warning_message">Âm thanh vẫn đi qua Tor, I2P hoặc proxy của bạn, nhưng ứng dụng Android Auto của Google có thể thấy đài, bài hát và ảnh bìa.</string>
     <string name="aa_allow_proxy_warning_enable">Hiển thị chúng</string>
     <string name="aa_allow_proxy_warning_cancel">Giữ ẩn</string>
 
@@ -714,51 +342,18 @@
     <string name="aa_first_connect_title">Android Auto đã được kết nối</string>
     <string name="aa_first_connect_text">Các đài clearnet của bạn đang hiển thị trong xe. Nhấn để chọn xem các đài Tor, I2P và proxy tùy chỉnh có nên xuất hiện hay không.</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">Chế độ ngoại tuyến</string>
-    <string name="browse_offline_mode_message">Các API bên ngoài đã bị tắt trong cài đặt. Vào Thư viện để truy cập các đài đã lưu, hoặc bật API trong Cài đặt để duyệt các đài trực tuyến.</string>
-    <string name="browse_radiobrowser_disabled">API RadioBrowser đã tắt</string>
-    <string name="browse_radioregistry_disabled">API đài riêng tư đã tắt</string>
-    <string name="browse_disabled_title">Duyệt đã tắt</string>
-    <string name="browse_disabled_message">Cả API RadioBrowser và Radio Registry đều bị tắt trong cài đặt. Bật ít nhất một API để duyệt các đài trực tuyến.</string>
-    <string name="browse_disabled_tip_title">Các đài đã lưu vẫn hoạt động</string>
-    <string name="browse_disabled_tip_message">Vào tab Thư viện để phát các đài bạn đã lưu, hoặc nhập đài từ tệp.</string>
-    <string name="browse_privacy_only_title">Radio riêng tư</string>
-    <string name="browse_privacy_only_message">API RadioBrowser đã tắt. Chỉ hiển thị các đài Tor và I2P.</string>
-    <string name="station_already_in_library">Đài đã có trong thư viện của bạn</string>
     <string name="button_close">Đóng</string>
-    <string name="button_got_it">Đã hiểu</string>
-    <string name="cd_drag_handle">Kéo để sắp xếp lại</string>
-    <string name="cd_sleep_timer_countdown">Hẹn giờ ngủ đang chạy. Nhấn để hủy.</string>
-    <string name="custom_order_hint_message">Các đài phát theo thứ tự bạn sắp xếp ở đây và bạn có thể chuyển qua lại giữa chúng từ thông báo, màn hình khóa và Android Auto. Nhấn giữ một đài — hoặc kéo tay cầm — để di chuyển. Thứ tự của bạn được lưu tự động.</string>
-    <string name="custom_order_hint_title">Hàng đợi tùy chỉnh</string>
     <string name="error_import_image_failed">Không thể nhập hình ảnh</string>
-    <string name="genre_action_delete">Xóa</string>
-    <string name="genre_action_rename">Đổi tên</string>
-    <string name="genre_delete_confirm_message">Chuyển %2$d đài dùng \"%1$s\" sang Khác? Thể loại sẽ bị xóa khỏi danh sách.</string>
-    <string name="genre_delete_confirm_title">Xóa thể loại?</string>
-    <string name="genre_deleted_toast">Đã xóa thể loại \"%1$s\"</string>
     <string name="genre_rename_title">Đổi tên thể loại</string>
-    <string name="genre_renamed_toast">Đã đổi tên thể loại</string>
-    <string name="genres_delete_selected_message">Chuyển tất cả đài từ %1$d thể loại sang Khác? Các thể loại sẽ bị xóa khỏi danh sách.</string>
     <string name="genres_delete_selected_title">Xóa thể loại?</string>
-    <string name="genres_deleted_toast">Đã xóa %1$d thể loại</string>
     <string name="manage_genres">Quản lý thể loại</string>
     <string name="manage_genres_empty">Bạn chưa có thể loại tùy chỉnh nào để quản lý. Thể loại được thêm khi bạn đặt chúng cho một đài.</string>
-    <string name="manage_genres_selected_count">Đã chọn %1$d</string>
-    <string name="menu_move_down">Di chuyển xuống</string>
-    <string name="menu_move_up">Di chuyển lên</string>
     <string name="notification_action_next">Tiếp</string>
     <string name="notification_action_previous">Trước</string>
     <string name="settings_auto_reconnect">Tự động kết nối lại</string>
-    <string name="settings_auto_reconnect_description">Tiếp tục thử kết nối lại luồng bị gián đoạn và tiếp tục khi có lại kết nối</string>
-    <string name="settings_auto_reconnect_off">Tắt</string>
-    <string name="settings_auto_reconnect_on">%1$d phút</string>
-    <string name="settings_reconnect_duration">Tiếp tục thử trong (phút)</string>
-    <string name="settings_reconnect_interval">Thử lại sau mỗi (giây)</string>
+    <string name="settings_auto_reconnect_description">Kết nối lại khi luồng phát bị ngắt</string>
     <string name="settings_sleep_timer_hours_label">Giờ</string>
     <string name="settings_sleep_timer_minutes_label">Phút</string>
     <string name="settings_sleep_timer_remaining">Còn %1$s</string>
     <string name="sleep_timer_cancelled">Đã hủy hẹn giờ ngủ</string>
-    <string name="sort_custom">Hàng đợi tùy chỉnh</string>
 </resources>

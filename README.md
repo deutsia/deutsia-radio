@@ -18,73 +18,81 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 
 [<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png" alt="Get it on F-Droid" height="75">](https://f-droid.org/en/packages/com.opensource.i2pradio/)
 
-[<img src="https://raw.githubusercontent.com/zapstore/zapstore/master/assets/images/badge.png" alt="Get it on Zapstore" height="55">](https://zapstore.dev/apps/naddr1qqtkxmmd9ehhqetwwdhh2unrv5hxjvnswfskg6t0qgsrrtsvcg6q8cwwhuea7cnyfelpfh5m9zncns8sza8a0pjylt6cazcrqsqqqlstmp6eny)
+[<img src="https://img.shields.io/badge/Get_it_on_Zapstore-181717?style=for-the-badge" alt="Get it on Zapstore" height="44">](https://zapstore.dev/apps/naddr1qqtkxmmd9ehhqetwwdhh2unrv5hxjvnswfskg6t0qgsrrtsvcg6q8cwwhuea7cnyfelpfh5m9zncns8sza8a0pjylt6cazcrqsqqqlstmp6eny)
+
 ---
 
 </div>
 
 <div align="center">
-    <img src="assets/browse_fixed.png" width="30%"  alt=""/>
-    <img src="assets/add_fixed2.png" width="30%"  alt=""/>
-    <img src="assets/3.png" width="30%"  alt=""/>
+    <img src="assets/browse.png" width="30%"  alt="Easily browse 50,000+ stations"/>
+    <img src="assets/add-station.png" width="30%"  alt="Add any station from any network"/>
+    <img src="assets/record.png" width="30%"  alt="Record any station in style"/>
+    <br>
+    <img src="assets/lock.png" width="30%"  alt="Keep your listening private and secure"/>
+    <img src="assets/tor.png" width="30%"  alt="Stay private with Tor integration"/>
+    <img src="assets/library.png" width="30%"  alt="No ads. No clutter."/>
 </div>
 
 ---
 
-## Updates
-- **New Release: v1.8.0** - Android Auto support, bug fixes
+## Features
+- **50,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [directory](https://api.deutsia.com). You can also add any stream by URL
+- **Tor and I2P** (`.onion` and `.i2p`) next to ordinary web stations, all optional
+- **Everything through Tor or your own proxy**, if you want. If it stops, nothing connects without it
+- **Recording**, right away or on a schedule
+- **Sleep timer, equalizer** and automatic reconnect
+- **Material You**, 6 color themes, light, dark and pure black
+- **App lock** with a password or biometrics, and an optional encrypted library
+- **Android Auto**
+- **Import and export** as CSV, JSON, M3U or PLS
+- **18 languages**
+- No ads, no trackers, no account
 
 ---
 
-## Features
-- **Multinet Support** - Clearnet, I2P (.i2p), and Tor (.onion) with custom [Darknet API](http://api.deutsia.com) providing Tor/I2P stations
-- **Force Tor Modes** - Proxy-or-fail enforcement with instant leak prevention
-- **50,000+ Stations** - Access RadioBrowser API or add custom streams
-- **Material You** - Dynamic theming along with 6 color schemes and Dark/Light mode
-- **Stream Recording** - Record across multiple stations
-- **App Lock** - Secure your listening with biometric/PIN protection and optional database encrpytion 
-- **17 Languages** - Multilingual interface support
-- **Add any station** Support for Tor, Clearnet, I2P and per-station level custom proxy stations
-- **Full DNS Protection** - No DNS leaks to ISP/System DNS in Force Tor/Proxy modes, backed by 47 unit and integration tests
-- **Disable API connections** - Completely disable API connections + external cover art and utilize the app with only your local library
+## Connection
+
+Under Settings > Connection you choose one of five rules:
+
+| Rule | Web stations, searches, logos | Tor stations | I2P stations |
+|---|---|---|---|
+| **Automatic** (default) | Direct | Tor | I2P |
+| **Everything through Tor** | Tor | Tor | Blocked |
+| **Tor, but I2P stations use I2P** | Tor | Tor | I2P |
+| **Everything through custom proxy** | Your proxy | Your proxy | Your proxy |
+| **Custom proxy, except Tor and I2P stations** | Your proxy | Tor | I2P |
+
+- There is no fallback: if Tor or your proxy stops, whatever needs it is blocked
+- Under a Tor or proxy rule, names are looked up through the proxy. Only the name of your own proxy is looked up by the phone
+- Custom proxies can be SOCKS5 or HTTP, with Basic or Digest login. The connection to an HTTP proxy itself is not encrypted. Under "Automatic", a single station can also have a proxy of its own
 
 ---
 
 ## Privacy & Security
 
-**Optional Database Encryption** via SQLCipher:
-- All local data encrypted at rest (stations, settings, history)
-- App lock with biometric/PIN protection
-- Secure storage for favorites and playback data
+The app has no analytics and no telemetry. Your stations, history and settings stay on your phone. The directories and stations you use can see your IP address, unless you connect through Tor or a proxy.
 
-**Credential Protection** via Android Jetpack Security:
-- Proxy passwords encrypted with AES-256-GCM
-- Hardware-backed encryption keys (when available)
-- Secure credential storage for custom proxy authentication
+You can turn off the directories, logos and listening history under Settings > Privacy and lock, and use the app with only your own library.
 
-**Tor Integration** via InviZible Pro SOCKS5 proxy:
-- Instant disconnect detection (< 100ms)
-- Fail-safe proxy enforcement - no clearnet fallback
-- Automatic stream termination on proxy changes
+**Encrypted library (optional)**
+- SQLCipher encrypts your stations, history and scheduled recordings. Your password is required to open them (Argon2id and the Android Keystore)
+- An optional recovery code helps if you forget the password or the phone loses its key. It is shown once and works once, so keep it as safe as a password
+- Biometric unlock is optional and off by default. Keep in mind that someone could force you to use your finger or face
 
-**Force Tor Modes:**
-- **Force Tor All** - Route everything through Tor
-- **Force Tor Except I2P** - Tor for clearnet, I2P proxy for .i2p domains
+**What is not covered by your password**
+- Settings, station images and recorded audio files are not encrypted, and neither is the library position of the last played station
+- Scheduled recordings have to start without your password. The name, address and proxy settings (with login) of their stations, the times and the results are stored outside the library, encrypted with a key of the device
+- An older copy of the library that was kept without encryption stays that way. The app tells you about it and offers to delete it
+- If the phone loses its key, the recovery code does not bring back proxy passwords
 
-**I2P Integration** via HTTP proxy (port 4444):
-- Seamless .i2p domain routing
-- Compatible with official I2P Android app
-
-**Custom Proxies**
-- Support for Digest and Basic auth
-- Support for SOCKS4, SOCKS5, HTTP, and HTTPS proxies
-- Force modes for maximum privacy
+Proxy passwords are always encrypted (AES-256-GCM, with hardware-backed keys where available). Read the [privacy policy](PRIVACY_POLICY.md) for more.
 
 ---
 
 ## Requirements
 - Android 7.0 (API 24) or higher
-- **For Tor:** [InviZible Pro](https://invizible.net) - Use **proxy mode** (not VPN mode) for best compatibility (click on the three dot menu in the upper right hand corner to switch). Proxy mode is easy to configure and allows running a separate VPN in the background if desired. Using Tor as a full device VPN will make I2P streaming almost impossible due to its latency. Other Android Tor proxy providers can also be used, InviZible Pro is recommended and simplest to set up. 
+- **For Tor:** [InviZible Pro](https://invizible.net) in **proxy mode** (three dot menu in the upper right corner), so that you can still run a separate VPN. Using Tor as a VPN for the whole phone makes I2P streaming almost impossible. Other apps that offer Tor as a SOCKS5 proxy work too
 - **For I2P:** [I2P Android](https://geti2p.net/en/download) or [InviZible Pro](https://invizible.net) via i2pd
 
 ---
@@ -102,13 +110,13 @@ You can also use [Obtainium](https://github.com/ImranR98/Obtainium) to keep the 
 Releases are signed with [Sigstore](https://www.sigstore.dev/). To verify, download both the `.apk` and `.apk.sigstore` files from the same release, then run from the directory containing the downloaded files:
 
 ```bash
-# Replace version number with the release you downloaded
+# Replace the version number with the release you downloaded
 cd ~/Downloads
 cosign verify-blob \
-  --bundle deutsia-radio-v1.7.0.apk.sigstore \
+  --bundle deutsia-radio-v1.9.0.apk.sigstore \
   --certificate-identity siewargottlichschon@gmail.com \
   --certificate-oidc-issuer https://github.com/login/oauth \
-  deutsia-radio-v1.7.0.apk
+  deutsia-radio-v1.9.0.apk
 ```
 ### Verifying from Zapstore
 
@@ -120,10 +128,11 @@ npub1xxhqes35q0sua0enma3xgnn7zn0fk29838q0q96067ryf7h4369sq0f29n
 
 ## Tech Stack
 - Kotlin + Material Design 3
+- Jetpack Compose
 - ExoPlayer (Media3) for audio
 - OkHttp with SOCKS/HTTP proxy support
 - Coil for proxy-aware image loading
-- Room + SQLCipher for encrypted database
+- Room + SQLCipher for encrypted database, Argon2id (argon2kt) for the password
 
 ---
 
@@ -137,7 +146,7 @@ cd deutsia-radio
 
 APK output: `app/build/outputs/apk/debug/`
 
-Note: Java 21 (LTS) is required to build this project. Java 25+ is not yet supported by the Gradle/Kotlin toolchain. Set JAVA_HOME=/usr/lib/jvm/java-21-openjdk before building.
+Note: Use Java 17 or 21 (LTS) to build this project.
 
 ---
 
@@ -145,27 +154,19 @@ Note: Java 21 (LTS) is required to build this project. Java 25+ is not yet suppo
 
 **Do I need Tor or I2P to use this app?**
 
-No. Clearnet works on its own and gives you access to 50,000+ stations via the RadioBrowser API, like a normal radio app. Tor and I2P are completely optional for users who want privacy or access to darknet stations.
+No. It works like a normal radio app without them.
 
-**How do I remain private/anonymous while using this app?**
+**How do I stay private?**
 
-By default, the app connects directly from your IP address. To stay anonymous, you need to enable a Force mode in settings and/or run a VPN in the background. There are several options depending on your setup:
+By default, web stations connect directly from your IP address. To change that:
+1. Choose a Tor or proxy rule under Settings > Connection. You can try it yourself: stop Tor while a station plays, and only what is left in the buffer still plays
+2. Turn off the directories and station logos under Privacy and lock if you don't need them
+3. Encrypt your library
+4. Run a VPN next to InviZible Pro's proxy mode as an extra layer. ***If you do not trust this app, run a trusted VPN in the background***
 
-- **Force Tor All:** Routes all traffic (streams, API calls, cover art) through Tor. Nothing touches the internet directly. If Tor disconnects, all traffic is blocked - there are no clearnet fallbacks. Try it yourself by disconnecting from Invizible Pro midstream while playing a clearnet station - the connection will not continue playing any more than what's left in the buffer.  
-- **Force Tor Except I2P:** Routes clearnet traffic through Tor, but sends I2P traffic through the I2P HTTP proxy instead. This avoids the unnecessary latency of routing I2P over Tor.
-- **Force Custom Proxy:** Routes all traffic through a proxy you configure (SOCKS4, SOCKS5, HTTP, or HTTPS). Useful if you run your own proxy or use a non-Tor proxy provider. 
-- **Force Custom Proxy Except Tor/I2P:** Routes clearnet traffic through your custom proxy, while Tor and I2P stations use their native proxies.
+**Does starting Tor hide my IP?**
 
-For maximum privacy:
-1. Enable a Force mode (Tor or Custom Proxy)
-2. Disable the RadioBrowser API in settings if you don't need clearnet stations
-3. Disable cover art loading if you want to eliminate all image requests
-4. Enable database encryption to protect your local data at rest
-5. Run a VPN in the background alongside InviZible Pro's proxy mode for an extra layer of protection if you don't fully trust the app or any of the APIs it connects to. Radio stations are low bandwidth, so most quality VPNs will still handle Tor and even I2P stations without issue.
-
-All Force modes are fail-safe - if the proxy goes down, traffic is blocked, not leaked. This includes DNS leak prevention - in Force modes, all DNS queries are resolved through the proxy rather than your system/ISP DNS. 
-
-***If you do not trust this app, run a trusted VPN in the background***
+Not by itself. Under "Automatic", web stations, searches and logos still connect directly, and only Tor stations use Tor. Choose "Everything through Tor" to change that.
 
 **Is there a darknet website to download this app?**
 Yes. You can download anonymously via the I2P site:
@@ -173,33 +174,24 @@ Yes. You can download anonymously via the I2P site:
 
 There is no Tor mirror for the website. If you need to download over Tor, go to the [GitHub Releases](https://github.com/deutsia/deutsia-radio/releases) or [app website](https://app.deutsia.com) page using Tor Browser.
 
-**Do clearnet stations block Tor in Force Tor mode?**
+**Do clearnet stations block Tor?**
 Sometimes, but rarely. The vast majority of clearnet stations do not block Tor.
 
 **How do I import my stations from another app?**
-Go to Settings and use the import option. Supported formats are CSV, JSON, M3U, and PLS.
+Go to Settings > Import and export. Supported formats are CSV, JSON, M3U, and PLS.
 
 **Why is cleartext traffic enabled in the manifest?**
 I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Cleartext traffic must be enabled for these domains to work.
 
-**Why doesn't SOCKS4 fully protect my privacy like SOCKS5 and others?**
+**Can I use a SOCKS4 proxy?**
 
-SOCKS4 does not support remote DNS resolution. When using Force Custom Proxy with a SOCKS4 proxy, DNS queries are resolved locally through your system/ISP DNS, which can leak the domains you're connecting to. SOCKS5 resolves DNS through the proxy itself, preventing these leaks. If DNS privacy matters to you, use SOCKS5, http, or https instead of SOCKS4 for your custom proxy. The app will show a warning when you select SOCKS4 as a reminder.
+No. A proxy that only knows SOCKS4 does not work, because your phone would have to look up the names of the stations itself. Use SOCKS5 or HTTP.
 
-**What data does this app collect?**
-None. All data (proxy passwords, stations, history, settings, favorites) is stored locally on your device. There is no cloud sync, no analytics, and no telemetry. You can optionally encrypt all local data with SQLCipher.
-
-**Does cover art load through my proxy?**
-Yes - when a Force mode is enabled (and only then); station artwork is routed through the same proxy pipeline as streams, with full DNS leak prevention. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection.
+**Do logos load through my proxy?**
+Under a Tor or proxy rule, yes, and if the proxy stops they do not load at all. Without a rule, logos load directly, except those of Tor and I2P stations. You can turn logos off under Privacy and lock.
 
 **Can I use a different proxy instead of InviZible Pro?**
-Yes. Any SOCKS5 proxy that routes through Tor will work. You can also configure a custom proxy (SOCKS4, SOCKS5, HTTP, or HTTPS) with optional authentication in the app's proxy settings.
-
-**Does enabling Tor (non force mode) hide my IP?**
-Not inherently. Without enabling a force mode, all clearnet traffic (streams, cover art) will be loaded from your direct IP. Enabling this non force mode just allows you to access Tor stations easily without going the extra mile of routing everything through Tor. 
-
-**Does cover art load through my proxy?**
-Yes. Station artwork is loaded through the same proxy pipeline as streams across all three networks (clearnet, I2P, and Tor). In Force modes, all image requests include full DNS leak prevention, DNS is resolved through the proxy, not your system resolver. If the proxy disconnects, image loading is blocked rather than falling back to a direct connection. You can also disable cover art entirely in settings to eliminate all image requests.
+Yes. Tor stations work with any app that offers Tor as a SOCKS5 proxy on port 9050. You can also set up a custom proxy (SOCKS5 or HTTP).
 
 ---
 
@@ -226,7 +218,9 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 - [I2P Project](https://geti2p.net/) - Anonymous networking on Android
 - Built with [Claude Code](https://github.com/anthropics/claude-code)
 - [SQLCipher](https://www.zetetic.net/sqlcipher/) - Database encryption
-- [Tor/I2P Station API](http://api.deutsia.com) - Tor/I2P API, open-sourced [here](https://github.com/deutsia/Radio-Registry-API)
+- [argon2kt](https://github.com/lambdapioneer/argon2kt) - Argon2 for Android
+- [Tor/I2P Station API](https://api.deutsia.com) - Tor/I2P API, open-sourced [here](https://github.com/deutsia/Radio-Registry-API)
+
 ---
 
 ## License
@@ -246,11 +240,3 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
     See the License for the specific language governing permissions and
     limitations under the License.
-
----
-
-<div align="center">
-    <img src="assets/4.png" width="30%"  alt=""/>
-    <img src="assets/1.png" width="30%"  alt=""/>
-    <img src="assets/gps.png" width="30%"  alt=""/>
-</div>

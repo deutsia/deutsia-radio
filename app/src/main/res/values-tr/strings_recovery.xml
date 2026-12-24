@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">Kurtarma kodu</string>
+    <string name="rcv_none">Ayarlanmadı. Unutulan şifre sıfırlanamaz.</string>
+    <string name="rcv_made">Oluşturulma: %1$s</string>
+    <string name="rcv_text">Şifrenizi unutursanız veya cihaz anahtarı kaybolursa kitaplığınızı açmak ve yeni bir şifre belirlemek için bu kodu kullanın.</string>
+    <string name="rcv_logins">Cihaz anahtarı kaybolursa proxy şifreleri kurtarılamaz.</string>
+    <string name="rcv_danger">Bu koda ve uygulama verilerinize sahip olan herkes kitaplığınızı şifre olmadan açabilir.</string>
+    <string name="rcv_replaces">Yenisini onaylayana kadar çalışır.</string>
+    <string name="rcv_make">Kurtarma kodu oluştur</string>
+    <string name="rcv_replace">Yeni kod oluştur</string>
+    <string name="rcv_remove">Kodu kaldır</string>
+    <string name="rcv_remove_text">Kodu başka biri biliyor olabilirse şifreyi de değiştirin. Böylece istasyonlarınız yeni bir anahtar alır.</string>
+    <string name="rcv_saved">Kurtarma kodu artık çalışıyor</string>
+    <string name="rcv_removed">Kurtarma kodu kaldırıldı</string>
+    <string name="rcv_code_title">Kurtarma kodunuz</string>
+    <string name="rcv_code_text">Yalnızca bir kez gösterilir. Hiçbir zaman I, L, O veya U içermez.</string>
+    <string name="rcv_code_keep">Güvenli bir yerde saklayın, bu cihazda değil.</string>
+    <string name="rcv_then">Onayladığınızda uygulama devam eder ve sonra yeniden başlar. Kod o andan itibaren çalışır.</string>
+    <string name="rcv_code_done">Kaydettim</string>
+    <string name="rcv_lost">Az önce gördüğünüz kod kaydedilmedi ve çalışmıyor. İsterseniz başka bir tane oluşturun.</string>
+    <string name="rcv_switch_detail">İsteğe bağlı. Şifreyi unutursanız istasyonlarınızı açar</string>
+    <string name="rcv_change_ends">Yeni şifreyle birlikte elinizdeki kurtarma kodu çalışmaz olur.</string>
+    <string name="rcv_change_none">Sonrasında kurtarma kodunuz olmaz.</string>
+    <string name="rcv_only_way">Şifreyi yalnızca kod sıfırlar.</string>
+    <string name="enc_warning_code">Hem şifreyi hem kurtarma kodunu kaybederseniz istasyonlarınız kaybolur. Cihaz anahtarı kaybolursa onları yalnızca kod açar. Yedek istiyorsanız önce dışa aktarın.</string>
+    <string name="enc_text_code">İstasyonlarınızı, proxy giriş bilgilerini ve geçmişi şifreler. Uygulamayı her açtığınızda şifreniz gerekir. Kurtarma kodu da istasyonlarınızı ve geçmişinizi herhangi bir cihazda açar.</string>
+    <string name="rcv_forgot">Şifrenizi mi unuttunuz?</string>
+    <string name="rcv_use">Kurtarma kodunu kullan</string>
+    <string name="rcv_use_text">Kodu girin ve yeni bir şifre seçin. Ardından kod çalışmaz olur ve uygulama yeniden başlar.</string>
+    <string name="rcv_wrong">Yanlış kod. Değiştirilen, kaldırılan veya kullanılan kodlar artık çalışmaz.</string>
+    <string name="rcv_length">Kod 26 karakterdir. Girilen: %1$s.</string>
+    <string name="rcv_stranger">%1$s kurtarma kodlarında kullanılmaz.</string>
+    <string name="rcv_open">Şifreyi belirle ve yeniden başlat</string>
+    <string name="rcv_told_made">İstasyonlarınız için bir kurtarma kodu oluşturuldu (%1$s). Bunu siz yapmadıysanız şifreyi değiştirin.</string>
+    <string name="rcv_told_replaced">Kurtarma kodu değiştirildi (%1$s). Önceki artık çalışmıyor. Bunu siz yapmadıysanız şifreyi değiştirin.</string>
+    <string name="rcv_told_used">Kurtarma kodu yeni bir şifre belirlemek için kullanıldı (%1$s). Artık çalışmıyor. Yeni bir kod ister misiniz?</string>
+    <string name="rcv_told_logins">Kayıtlı proxy şifreleri okunamıyor, çünkü telefonda bunların anahtarı yok. Onları yeniden girin.</string>
+</resources>

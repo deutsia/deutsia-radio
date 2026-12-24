@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The recovery code of an encrypted library: in the settings, at the login and what is told after it. -->
+<resources>
+    <string name="rcv_title">रिकवरी कोड</string>
+    <string name="rcv_none">सेट नहीं है। भूला हुआ पासवर्ड रीसेट नहीं हो सकता।</string>
+    <string name="rcv_made">बनाया गया: %1$s</string>
+    <string name="rcv_text">अगर आप पासवर्ड भूल जाएँ या डिवाइस की कुंजी खो जाए, तो इस कोड से अपनी लाइब्रेरी खोलें और नया पासवर्ड सेट करें।</string>
+    <string name="rcv_logins">डिवाइस की कुंजी खो जाने पर प्रॉक्सी पासवर्ड वापस नहीं पाए जा सकते।</string>
+    <string name="rcv_danger">जिसके पास यह कोड और आपके ऐप का डेटा हो, वह पासवर्ड के बिना आपकी लाइब्रेरी खोल सकता है।</string>
+    <string name="rcv_replaces">जब तक आप नए कोड की पुष्टि न करें, यह काम करता है।</string>
+    <string name="rcv_make">रिकवरी कोड बनाएँ</string>
+    <string name="rcv_replace">नया कोड बनाएँ</string>
+    <string name="rcv_remove">कोड हटाएँ</string>
+    <string name="rcv_remove_text">अगर कोड किसी और को पता हो सकता है, तो पासवर्ड भी बदलें। इससे आपके स्टेशनों को नई कुंजी मिलती है।</string>
+    <string name="rcv_saved">रिकवरी कोड अब काम करता है</string>
+    <string name="rcv_removed">रिकवरी कोड हटा दिया गया</string>
+    <string name="rcv_code_title">आपका रिकवरी कोड</string>
+    <string name="rcv_code_text">सिर्फ़ एक बार दिखता है। इसमें I, L, O या U कभी नहीं होता।</string>
+    <string name="rcv_code_keep">इसे किसी सुरक्षित जगह रखें, इस डिवाइस पर नहीं।</string>
+    <string name="rcv_then">आपके पुष्टि करने पर ऐप आगे बढ़ता है और फिर दोबारा शुरू होता है। तब से कोड काम करता है।</string>
+    <string name="rcv_code_done">मैंने इसे सहेज लिया है</string>
+    <string name="rcv_lost">अभी दिखा कोड सहेजा नहीं गया और काम नहीं करता। चाहें तो दूसरा बनाएँ।</string>
+    <string name="rcv_switch_detail">वैकल्पिक। पासवर्ड भूलने पर आपके स्टेशन खोलता है</string>
+    <string name="rcv_change_ends">नए पासवर्ड के साथ आपका मौजूदा रिकवरी कोड काम करना बंद कर देता है।</string>
+    <string name="rcv_change_none">इसके बाद आपके पास कोई रिकवरी कोड नहीं होगा।</string>
+    <string name="rcv_only_way">पासवर्ड केवल कोड से रीसेट होता है।</string>
+    <string name="enc_warning_code">अगर पासवर्ड और रिकवरी कोड दोनों खो जाएँ, तो आपके स्टेशन खो जाएँगे। डिवाइस की कुंजी खो जाए, तो उन्हें सिर्फ़ कोड खोलता है। बैकअप चाहिए तो पहले उन्हें निर्यात करें।</string>
+    <string name="enc_text_code">आपके स्टेशन, प्रॉक्सी लॉगिन और इतिहास एन्क्रिप्ट करता है। हर बार ऐप खोलने पर आपका पासवर्ड ज़रूरी होगा। रिकवरी कोड भी आपके स्टेशन और इतिहास खोलता है, किसी भी डिवाइस पर।</string>
+    <string name="rcv_forgot">पासवर्ड भूल गए?</string>
+    <string name="rcv_use">रिकवरी कोड इस्तेमाल करें</string>
+    <string name="rcv_use_text">कोड डालें और नया पासवर्ड चुनें। इसके बाद कोड काम करना बंद कर देता है और ऐप फिर से शुरू होता है।</string>
+    <string name="rcv_wrong">गलत कोड। बदले, हटाए या इस्तेमाल किए गए कोड अब काम नहीं करते।</string>
+    <string name="rcv_length">कोड में 26 वर्ण होते हैं। आपने %1$s डाले हैं।</string>
+    <string name="rcv_stranger">रिकवरी कोड में %1$s इस्तेमाल नहीं होता।</string>
+    <string name="rcv_open">पासवर्ड सेट करके फिर शुरू करें</string>
+    <string name="rcv_told_made">आपके स्टेशनों के लिए रिकवरी कोड बनाया गया (%1$s)। अगर यह आपने नहीं किया, तो पासवर्ड बदलें।</string>
+    <string name="rcv_told_replaced">रिकवरी कोड बदला गया (%1$s)। पिछला अब काम नहीं करता। अगर यह आपने नहीं किया, तो पासवर्ड बदलें।</string>
+    <string name="rcv_told_used">रिकवरी कोड से नया पासवर्ड सेट किया गया (%1$s)। वह कोड अब काम नहीं करता। क्या आप नया चाहते हैं?</string>
+    <string name="rcv_told_logins">सहेजे गए प्रॉक्सी पासवर्ड पढ़े नहीं जा सकते, क्योंकि फ़ोन के पास उनकी कुंजी नहीं है। उन्हें फिर से डालें।</string>
+</resources>

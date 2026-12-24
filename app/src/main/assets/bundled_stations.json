@@ -3,30 +3,6 @@
   "description": "Bundled starter stations for deutsia radio - featuring multinet (I2P, Tor, clearnet)",
   "stations": [
     {
-      "name": "eQtv Ukraine",
-      "streamUrl": "http://mrkssh4b2qkrf5hl4yxrwbtuowbmjugozaa7emaybnokw5jtcydq.b32.i2p/eqtv.aac",
-      "genre": "News/Journalism",
-      "country": "Ukraine",
-      "countryCode": "UA",
-      "codec": "AAC",
-      "coverArtUri": "https://i.ibb.co/6cDHCvDS/2025.png",
-      "useProxy": true,
-      "proxyType": "I2P",
-      "proxyHost": "127.0.0.1",
-      "proxyPort": 4444
-    },
-    {
-      "name": "Lain Radio - Focus",
-      "streamUrl": "http://6z6g6lv4v7xhupvtjvo4jockd4af5dn47nrxcexu475tbhiflx6ln6ad.onion/radio/focus.mp3",
-      "genre": "Experimental",
-      "codec": "MP3",
-       "coverArtUri": "http://6z6g6lv4v7xhupvtjvo4jockd4af5dn47nrxcexu475tbhiflx6ln6ad.onion/404/background.gif",
-      "useProxy": true,
-      "proxyType": "TOR",
-      "proxyHost": "127.0.0.1",
-      "proxyPort": 9050
-    },
-    {
       "name": "Aktuelle HITS 24/7",
       "streamUrl": "https://rautemusik.stream43.radiohost.de/breakz",
       "genre": "Dance",
@@ -59,6 +35,29 @@
       "proxyType": "NONE",
       "proxyHost": "",
       "proxyPort": 0
+    },
+    {
+      "name": "Радіоточка",
+      "streamUrl": "http://mrkssh4b2qkrf5hl4yxrwbtuowbmjugozaa7emaybnokw5jtcydq.b32.i2p/tochka.aac",
+      "genre": "Pop",
+      "country": "Ukraine",
+      "countryCode": "UA",
+      "codec": "AAC",
+      "useProxy": true,
+      "proxyType": "I2P",
+      "proxyHost": "127.0.0.1",
+      "proxyPort": 4444
+    },
+    {
+      "name": "Lain Radio - Focus",
+      "streamUrl": "http://6z6g6lv4v7xhupvtjvo4jockd4af5dn47nrxcexu475tbhiflx6ln6ad.onion/radio/focus.mp3",
+      "genre": "Experimental",
+      "codec": "MP3",
+      "coverArtUri": "http://6z6g6lv4v7xhupvtjvo4jockd4af5dn47nrxcexu475tbhiflx6ln6ad.onion/404/background.gif",
+      "useProxy": true,
+      "proxyType": "TOR",
+      "proxyHost": "127.0.0.1",
+      "proxyPort": 9050
     }
   ]
 }

@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">资料库</string>
-    <string name="tab_now_playing">正在播放</string>
     <string name="tab_settings">设置</string>
 
     
     <string name="equalizer">均衡器</string>
-    <string name="equalizer_no_audio">请先播放电台</string>
-    <string name="equalizer_not_found">未找到均衡器应用。请安装 Wavelet 等均衡器应用。</string>
-    <string name="equalizer_preset">预设</string>
-    <string name="equalizer_custom">自定义</string>
-    <string name="equalizer_reset">重置为平坦</string>
-    <string name="equalizer_init_failed">无法初始化均衡器</string>
-    <string name="equalizer_bass_boost">低音增强</string>
-    <string name="equalizer_surround_sound">环绕声</string>
 
     
     <string name="sort_default">默认</string>
     <string name="sort_name">名称</string>
     <string name="sort_recent">最近</string>
-    <string name="sort_liked">喜欢</string>
     <string name="sort_genre">类型</string>
 
     
-    <string name="search_stations">搜索资料库</string>
-    <string name="search_countries">搜索国家…</string>
     <string name="search_genres">搜索类型…</string>
 
     
-    <string name="genre_all">所有类型</string>
-    <string name="filter_by_genre">按类型筛选</string>
 
     
     <string name="genre_alternative">另类摇滚</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">其他</string>
 
      
-    <string name="about_description">deutsia radio 是一款免费开源的多网络电台播放器，整合了来自明网、Tor（.onion）和 I2P 网络的流媒体。在具有 InviZible Pro 集成和可配置泄漏防护的 Material You 界面中享受您喜爱的电台</string>
 
     
     <string name="tab_browse">浏览</string>
-    <string name="search_radio_browser">搜索数千个电台…</string>
-    <string name="search_privacy_stations">搜索隐私电台…</string>
-    <string name="browse_top_voted">最多投票</string>
-    <string name="browse_popular">热门</string>
-    <string name="browse_random">随机</string>
-    <string name="browse_history">历史</string>
-    <string name="browse_no_results">未找到电台</string>
-    <string name="browse_no_results_hint">尝试不同的搜索或筛选</string>
-    <string name="filter_country">国家</string>
-    <string name="filter_genre">类型</string>
-    <string name="filter_language">语言</string>
-    <string name="filter_all_countries">所有国家</string>
-    <string name="filter_all_genres">所有类型</string>
-    <string name="filter_all_languages">所有语言</string>
-    <string name="select_country">选择国家</string>
-    <string name="select_genre">选择类型</string>
-    <string name="select_language">选择语言</string>
-    <string name="loading_countries">加载国家中…</string>
-    <string name="loading_genres">加载类型中…</string>
-    <string name="loading_languages">加载语言中…</string>
-    <string name="search_languages">搜索语言…</string>
+    <string name="error_radio_browser_unavailable">Radio Browser 目前不可用，请稍后再试。</string>
+    <string name="error_directory_blocked">Tor 或自定义代理未连接，因此未发送请求。</string>
     <string name="station_saved">%s 已添加到资料库</string>
-    <string name="station_removed">%s 已从资料库移除</string>
     <string name="station_added_to_favorites">%s 已添加到收藏</string>
     <string name="station_removed_from_favorites">%s 已从收藏移除</string>
-    <string name="tor_required_warning">强制 Tor 已启用但 Tor 未连接。请连接到 Tor 以浏览电台。</string>
-    <string name="browse_by_genre">按类型浏览</string>
-    <string name="browse_trending">当前热门</string>
-    <string name="browse_new_stations">新电台</string>
-    <string name="browse_popular_usa">美国热门</string>
-    <string name="browse_popular_germany">德国热门</string>
-    <string name="browse_spanish_radio">西班牙语电台</string>
-    <string name="browse_french_radio">法语电台</string>
-    <string name="see_all">查看全部</string>
-    <string name="add_filter">筛选</string>
-    <string name="browse_results_count">加载中…</string>
-    <string name="browse_results_format">%d 个电台</string>
-    <string name="back">返回</string>
-    <string name="browse_all_stations">所有电台</string>
 
     
     <string name="notification_connecting">连接中...</string>
-    <string name="notification_paused">已暂停</string>
-    <string name="notification_playing">播放中</string>
-    <string name="notification_playing_recording">播放中 • 录制中</string>
-    <string name="notification_buffering">缓冲中...</string>
-    <string name="notification_reconnecting">重新连接中...</string>
-    <string name="notification_connection_failed">连接失败</string>
-    <string name="notification_tor_blocked">Tor 未连接 - 流已阻止</string>
-    <string name="notification_audio_focus_denied">音频焦点被拒绝</string>
     <string name="notification_channel_name">deutsia radio 播放</string>
     <string name="notification_channel_description">显示电台播放状态</string>
-    <string name="notification_action_pause">暂停</string>
+    <string name="notification_action_play">播放</string>
     <string name="notification_action_stop">停止</string>
 
     
-    <string name="recording_failed">录制失败：%s</string>
-    <string name="recording_saved">录制已保存：%1$s (%2$dKB)</string>
-    <string name="recording_stopping">停止录制中...</string>
-    <string name="recording_starting">开始录制中...</string>
-    <string name="recording_no_station">无电台播放</string>
-    <string name="recording_directory_updated">录制目录已更新</string>
+    <string name="recording_failed">录音失败：%s</string>
 
     
-    <string name="dialog_add_station">添加电台</string>
-    <string name="dialog_edit_station">编辑电台</string>
-    <string name="dialog_sort_stations">排序电台</string>
-    <string name="dialog_delete_stations">删除电台</string>
     <string name="button_save">保存</string>
     <string name="button_edit">编辑</string>
-    <string name="button_select_all">全选</string>
     <string name="button_cancel">取消</string>
     <string name="button_import">导入</string>
-    <string name="button_export">导出</string>
-    <string name="button_open">打开</string>
-    <string name="button_configure">配置</string>
-    <string name="button_apply">应用</string>
     <string name="button_reset">重置</string>
-    <string name="button_change">更改</string>
-    <string name="button_start">开始</string>
-    <string name="button_test_connection">测试连接</string>
-    <string name="hint_test_connection_disclaimer">注意：测试将通过您的代理连接到 httpbin.org</string>
-    <string name="button_choose_image">选择图片</string>
     <string name="button_clear">清除</string>
 
     
-    <string name="settings_appearance">外观</string>
-    <string name="settings_theme">主题</string>
-    <string name="settings_theme_description">选择浅色、深色或跟随系统</string>
-    <string name="settings_theme_system_default">系统默认</string>
-    <string name="settings_theme_light">Light</string>
-    <string name="settings_theme_dark">Dark</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">使用基于壁纸的动态颜色</string>
-    <string name="settings_color_scheme">配色方案</string>
-    <string name="settings_color_scheme_description">选择您喜欢的颜色</string>
+    <string name="settings_theme_light">浅色</string>
+    <string name="settings_theme_dark">深色</string>
     <string name="settings_color_blue">蓝色</string>
-    <string name="settings_color_blue_default">蓝色（默认）</string>
     <string name="settings_color_peach">桃色</string>
     <string name="settings_color_green">绿色</string>
     <string name="settings_color_purple">紫色</string>
     <string name="settings_color_orange">橙色</string>
     <string name="settings_language">语言</string>
-    <string name="settings_language_description">选择您偏好的语言</string>
-    <string name="settings_disable_toasts">禁用消息提示</string>
-    <string name="settings_disable_toasts_description">隐藏警告和错误的弹出通知</string>
 
     
-    <string name="language_choose">选择语言</string>
-    <string name="language_system_default">系统默认</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,360 +106,118 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor 网络</string>
-    <string name="settings_enable_tor">启用 Tor（通过 InviZible Pro）</string>
-    <string name="settings_enable_tor_description">通过 Tor 网络连接</string>
-    <string name="settings_tor_disconnected">已断开</string>
-    <string name="settings_tor_not_running">Tor 未运行</string>
-    <string name="settings_force_tor">强制所有流量使用 Tor</string>
-    <string name="settings_force_tor_description">通过 Tor 路由所有流。没有 Tor 不会连接。</string>
-    <string name="settings_force_tor_except_i2p">强制 Tor（I2P 除外）</string>
-    <string name="settings_force_tor_except_i2p_description">明网通过 Tor 路由，I2P 流直接连接到 I2P 代理。</string>
-    <string name="settings_tor_info">需要 InviZible Pro（可从 Play Store 或 F-Droid 免费获取）。点击工具栏中的 Tor 图标以快速访问。\n\n强制模式会在 Tor 不可用时阻止连接。</string>
-    <string name="settings_tor_privacy_notice">隐私提示：未启用强制 Tor 时，明网电台和图片会直接连接到互联网。录制使用与流相同的连接。</string>
 
     
-    <string name="settings_custom_proxy">自定义代理</string>
-    <string name="settings_enable_custom_proxy">启用自定义代理</string>
-    <string name="settings_enable_custom_proxy_description">连接使用自定义代理</string>
-    <string name="settings_configure_proxy">配置全局代理</string>
-    <string name="settings_configure_proxy_description">设置您的自定义代理设置</string>
-    <string name="settings_force_custom_proxy">强制自定义代理</string>
-    <string name="settings_force_custom_proxy_description">通过自定义代理路由所有流量。没有代理不会连接。</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">强制自定义代理（Tor/I2P 电台除外）</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">通过自定义代理路由所有明网流量，但允许 Tor 和 I2P 电台使用其原生代理。</string>
-    <string name="settings_custom_proxy_privacy_notice">隐私提示：未启用强制自定义代理时，明网电台和图片会直接连接到互联网。录制使用与流相同的连接。</string>
 
     
-    <string name="settings_bandwidth_usage">带宽使用</string>
-    <string name="settings_total_usage">总使用量（生命周期）</string>
-    <string name="settings_session_usage">会话使用量</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">播放</string>
     <string name="settings_sleep_timer">睡眠定时器</string>
-    <string name="settings_sleep_timer_description">设定时间后自动停止播放</string>
     <string name="settings_sleep_timer_off">关闭</string>
-    <string name="settings_sleep_timer_15min">15分钟</string>
-    <string name="settings_sleep_timer_30min">30分钟</string>
-    <string name="settings_sleep_timer_45min">45分钟</string>
-    <string name="settings_sleep_timer_60min">60分钟</string>
-    <string name="settings_sleep_timer_90min">90分钟</string>
-    <string name="settings_sleep_timer_enable">启用睡眠定时器</string>
-    <string name="settings_sleep_timer_min">1 分钟</string>
-    <string name="settings_sleep_timer_max">12 小时</string>
-    <string name="settings_sleep_timer_presets">快速预设</string>
-    <string name="settings_sleep_timer_precision_hint">长按滑块以放大</string>
-    <string name="settings_equalizer_description">调整音频频段和效果</string>
-    <string name="settings_recording_directory">录制目录</string>
-    <string name="settings_recording_directory_default">默认（Music/deutsia_radio）</string>
-    <string name="settings_recording_directory_choose">选择自定义文件夹...</string>
-    <string name="settings_recording_directory_clear">清除自定义文件夹</string>
-    <string name="settings_record_across_stations">跨电台录制</string>
-    <string name="settings_record_across_stations_description">切换电台时保持录制</string>
-    <string name="settings_record_all_stations">录制所有电台</string>
-    <string name="settings_record_all_stations_description">在同一文件中切换到新电台的流</string>
+    <string name="settings_recording_directory_default">默认（Music/deutsia radio）</string>
 
     
-    <string name="settings_station_management">电台管理</string>
-    <string name="settings_import_from_file">从文件导入</string>
     <string name="settings_import_from_file_description">从 CSV、JSON、M3U 或 PLS 导入</string>
-    <string name="settings_add_i2p_stations">添加 I2P 电台</string>
-    <string name="settings_add_i2p_stations_description">%d 个 I2P 电台可用</string>
-    <string name="settings_add_i2p_stations_description_generic">添加精选的 I2P 广播电台</string>
-    <string name="settings_add_tor_stations">添加 Tor 电台</string>
-    <string name="settings_add_tor_stations_description">%d 个 Tor 电台可用</string>
-    <string name="settings_add_tor_stations_description_generic">添加精选的 Tor 广播电台</string>
     <string name="settings_export_stations">导出电台</string>
     <string name="settings_export_stations_description">将您的电台导出到文件</string>
 
     
-    <string name="settings_about">关于</string>
-    <string name="settings_version">版本 1.8</string>
-    <string name="settings_view_github">在 GitHub 上查看</string>
-    <string name="settings_donate">捐赠</string>
     <string name="settings_donate_description">如果此应用对您有帮助，请考虑捐赠</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">复制地址</string>
 
     
-    <string name="tor_connection_details">连接详情</string>
-    <string name="tor_proxy_host">代理主机</string>
-    <string name="tor_socks_port">SOCKS 端口</string>
-    <string name="tor_what_is_invizible">什么是 InviZible Pro？</string>
-    <string name="tor_invizible_description">InviZible Pro 提供 Tor、DNSCrypt 和 I2P 功能。要启用代理模式：打开 InviZible Pro → 设置 → 快速启动 → 启用"代理模式"，然后启动 Tor。</string>
-    <string name="tor_connect">连接到 Tor</string>
-    <string name="tor_open_invizible">打开 InviZible Pro</string>
 
     
-    <string name="tor_status_connecting">连接中...</string>
-    <string name="tor_status_connected">Tor已连接</string>
-    <string name="tor_status_disconnected">Tor已断开</string>
-    <string name="tor_status_off">Tor已关闭</string>
-    <string name="tor_status_error">Tor错误</string>
-    <string name="tor_status_leak_warning">泄漏警告</string>
-    <string name="tor_status_install_invizible">安装InviZible Pro</string>
 
     
-    <string name="tor_status_off_description">Tor已断开连接。点击以连接。</string>
-    <string name="tor_status_connecting_description">Tor正在连接...</string>
-    <string name="tor_status_connected_description">Tor已连接。点击查看详情。</string>
-    <string name="tor_status_connected_force_description">Tor已连接（强制模式）。点击查看详情。</string>
-    <string name="tor_status_error_description">Tor连接失败。点击重试。</string>
-    <string name="tor_status_install_invizible_description">未安装InviZible Pro。点击安装。</string>
-    <string name="tor_status_leak_warning_description">强制Tor模式已启用但未连接。隐私可能受到威胁。</string>
-
-    <string name="tor_status_tor_required">需要Tor</string>
-    <string name="tor_status_tor_required_description">在Tor重新连接之前，流被阻止。点击以重新连接。</string>
-    <string name="tor_control_title_blocked">流已被阻止</string>
-    <string name="tor_control_subtitle_blocked">强制Tor模式正在保护您的隐私。在Tor重新连接之前，所有流都被阻止——没有数据泄漏。</string>
-
-    <string name="tor_status_connecting_message">正在连接到Tor...</string>
-    <string name="tor_status_connected_message">已通过Tor连接</string>
-    <string name="tor_control_title_stopped">Tor已断开</string>
-    <string name="tor_control_subtitle_stopped">点击连接以通过Tor匿名浏览</string>
-    <string name="tor_control_subtitle_connecting">正在通过InviZible Pro建立安全连接</string>
-    <string name="tor_control_title_connecting">正在连接到Tor...</string>
-    <string name="tor_control_title_connected">已连接到Tor</string>
-    <string name="tor_control_title_connected_force">已连接到Tor（强制模式）</string>
-    <string name="tor_control_subtitle_connected">Onion流媒体现已可用。使用强制模式将所有流量通过Tor路由。</string>
-    <string name="tor_control_subtitle_connected_force">通过InviZible Pro断开连接或在设置中禁用强制Tor</string>
-    <string name="tor_control_title_error">连接失败</string>
-    <string name="tor_control_subtitle_error">无法连接到Tor网络</string>
-    <string name="tor_control_title_invizible_required">需要InviZible Pro</string>
-    <string name="tor_control_subtitle_invizible_required">安装InviZible Pro以连接到Tor网络</string>
-    <string name="tor_control_button_connecting">连接中...</string>
-    <string name="tor_control_button_disconnect">断开连接</string>
-    <string name="tor_control_button_cancel">取消</string>
-    <string name="tor_control_button_retry">重试连接</string>
-    <string name="tor_control_button_install">安装InviZible Pro</string>
-    <string name="tor_control_button_install_lite">安装InviZible Lite</string>
-    <string name="tor_control_button_open_invizible">打开InviZible Pro</string>
-    <string name="tor_control_button_open_app">打开 %s</string>
 
 
     
-    <string name="add_edit_tor_info">使用嵌入式 Tor - 无需配置代理</string>
-    <string name="add_edit_authentication_optional">身份验证（可选）</string>
-    <string name="add_edit_advanced_options">高级选项</string>
-    <string name="add_edit_cover_art">封面艺术</string>
-    <string name="add_edit_or_enter_url">或输入图片 URL</string>
 
     
-    <string name="hint_station_name">电台名称</string>
-    <string name="hint_stream_url">流 URL</string>
     <string name="hint_genre">类型</string>
-    <string name="hint_proxy_type">代理类型</string>
     <string name="hint_proxy_host">代理主机</string>
-    <string name="hint_proxy_port">代理端口</string>
     <string name="hint_protocol">协议</string>
     <string name="hint_username_optional">用户名（可选）</string>
     <string name="hint_password_optional">密码（可选）</string>
     <string name="hint_auth_method">认证方法</string>
     <string name="hint_connection_timeout">连接超时（秒）</string>
-    <string name="hint_cover_art_url">封面艺术 URL（可选）</string>
-    <string name="hint_username_optional_caps">用户名（可选）</string>
-    <string name="hint_password_optional_caps">密码（可选）</string>
-    <string name="hint_auth_type">认证类型</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">无</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">直播</string>
-    <string name="now_playing_no_station">无电台播放</string>
-    <string name="now_playing_no_station_subtitle">从列表中选择电台</string>
-    <string name="now_playing_volume_title">电台音量</string>
-    <string name="now_playing_volume_description">仅调整电台流</string>
 
     
-    <string name="toast_session_bandwidth_reset">会话带宽已重置</string>
     <string name="toast_custom_proxy_saved">自定义代理设置已保存</string>
-    <string name="toast_custom_proxy_cleared">自定义代理设置已清除</string>
     <string name="toast_address_copied">地址已复制到剪贴板</string>
     <string name="toast_metadata_copied">歌曲信息已复制到剪贴板</string>
-    <string name="toast_using_default_directory">使用默认目录</string>
 
     
-    <string name="custom_proxy_status_connected">已连接</string>
-    <string name="custom_proxy_status_configured">代理已配置</string>
-    <string name="custom_proxy_status_not_configured">未配置</string>
-    <string name="custom_proxy_status_no_proxy">未设置代理</string>
-    <string name="custom_proxy_status_leak_warning">泄漏警告</string>
-    <string name="custom_proxy_status_leak_detail">强制已启用但未配置</string>
 
     
     <string name="tor_channel_name">Tor 连接</string>
     <string name="tor_channel_description">显示 Tor 连接状态</string>
-    <string name="tor_notification_disconnected">Tor 已断开</string>
-    <string name="tor_notification_tap_to_open">点击打开应用</string>
-    <string name="tor_notification_connecting">通过 InviZible Pro 连接中...</string>
-    <string name="tor_notification_please_wait">请稍候</string>
-    <string name="tor_notification_connected">Tor 已连接</string>
-    <string name="tor_notification_error">Tor 错误</string>
-    <string name="tor_notification_connection_failed">连接失败</string>
-    <string name="tor_notification_invizible_required">需要 InviZible Pro</string>
-    <string name="tor_notification_install_invizible">请安装 InviZible Pro 以获得 Tor 支持</string>
-    <string name="tor_notification_action_stop">停止 Tor</string>
 
     
-    <string name="error_unknown">未知错误</string>
     <string name="folder_custom">自定义文件夹</string>
 
     
-    <string name="default_genre_other">其他</string>
-    <string name="default_proxy_none">无</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">自定义</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
-    <string name="default_auth_basic">基本</string>
-    <string name="default_auth_digest">摘要</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
+    <string name="default_auth_basic">Basic</string>
+    <string name="default_auth_digest">Digest</string>
 
     
-    <string name="settings_security_privacy">安全 &amp; 隐私</string>
     <string name="settings_app_lock">应用锁</string>
-    <string name="settings_app_lock_description">需要密码或生物识别来解锁应用</string>
-    <string name="settings_biometric_auth">生物识别认证</string>
-    <string name="settings_biometric_auth_description">使用指纹或面部解锁</string>
-    <string name="settings_require_auth_on_launch">启动时要求认证</string>
-    <string name="settings_require_auth_on_launch_description">打开应用时始终需要认证</string>
-    <string name="settings_set_password">设置密码</string>
     <string name="settings_change_password">更改密码</string>
-    <string name="settings_database_encryption">数据库加密</string>
-    <string name="settings_database_encryption_description">使用您的应用密码通过 SQLCipher 加密整个数据库（需要重启）</string>
-    <string name="settings_database_encryption_warning">警告：这是一个实验性功能。启用前请确保您有备份！</string>
-    <string name="settings_database_encryption_enable_title">启用数据库加密？</string>
-    <string name="settings_database_encryption_enable_message">这将使用您的应用密码加密整个电台数据库。应用将重启以应用更改。\n\n警告：这是实验性的。请确保您有备份！</string>
-    <string name="settings_database_encryption_disable_title">禁用数据库加密？</string>
-    <string name="settings_database_encryption_disable_message">这将解密您的数据库并移除加密。应用将重启以应用更改。</string>
-    <string name="settings_database_encryption_enabled">数据库加密已启用</string>
-    <string name="settings_database_encryption_disabled">数据库加密已禁用</string>
-    <string name="settings_database_encryption_error">更改加密设置失败</string>
-    <string name="settings_database_encryption_password_required_title">需要应用密码</string>
-    <string name="settings_database_encryption_password_required_message">数据库加密使用您的应用密码来生成加密密钥。请先通过启用上面的"应用锁"来设置应用密码。\n\n设置后，您可以使用相同的密码启用数据库加密 - 无需单独的密码。</string>
 
     
     <string name="auth_dialog_title">设置应用密码</string>
-    <string name="auth_dialog_change_title">更改密码</string>
-    <string name="auth_dialog_change_message">注意：如果启用了数据库加密，它将自动更新以使用新密码。</string>
     <string name="auth_dialog_current_password">当前密码</string>
     <string name="auth_dialog_new_password">新密码</string>
     <string name="auth_dialog_confirm_password">确认密码</string>
     <string name="auth_dialog_set">设置密码</string>
-    <string name="auth_dialog_change">更改密码</string>
     <string name="auth_error_passwords_dont_match">密码不匹配</string>
     <string name="auth_error_password_too_short">密码必须至少 4 个字符</string>
-    <string name="auth_error_current_password_wrong">当前密码不正确</string>
+    <string name="auth_error_password_not_saved">无法保存密码</string>
     <string name="auth_password_set">密码设置成功</string>
+    <string name="auth_please_wait">请稍候…</string>
     <string name="auth_password_changed">密码更改成功</string>
-    <string name="auth_enter_password_to_encrypt">验证您的应用密码</string>
-    <string name="auth_enter_password_to_decrypt">验证您的应用密码</string>
-    <string name="auth_password_for_encryption">输入您现有的应用密码以启用数据库加密。\n\n您的应用密码将用于派生加密密钥。无需单独的密码。</string>
-    <string name="auth_password_for_decryption">输入您的应用密码以验证并在禁用加密前解密数据库。</string>
-    <string name="auth_encrypting_database">使用您的应用密码加密数据库中…</string>
-    <string name="auth_decrypting_database">解密数据库中…</string>
-    <string name="auth_rekeying_database">使用新密码更新数据库加密中…</string>
 
     
-    <string name="auth_unlock_app">解锁 deutsia radio</string>
     <string name="auth_enter_password">输入您的密码</string>
     <string name="auth_password_hint">密码</string>
     <string name="auth_unlock_button">解锁</string>
-    <string name="auth_use_biometric">使用生物识别</string>
     <string name="auth_error_wrong_password">密码错误</string>
     <string name="auth_biometric_title">解锁 deutsia radio</string>
     <string name="auth_biometric_subtitle">认证以继续</string>
     <string name="auth_biometric_negative">使用密码</string>
 
     
-    <string name="delete_stations_message">确定要删除 %1$d 个电台%2$s吗？</string>
-    <string name="delete_stations_message_single">确定要删除 %d 个电台吗？</string>
-    <string name="delete_stations_message_plural">确定要删除 %d 个电台吗？</string>
     <string name="button_delete">删除</string>
-    <string name="deleted_stations_message">已删除 %1$d 个电台%2$s</string>
-    <string name="deleted_stations_message_single">已删除 %d 个电台</string>
-    <string name="deleted_stations_message_plural">已删除 %d 个电台</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • 自定义</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">自定义</string>
-    <string name="proxy_type_none">无</string>
 
     
-    <string name="tor_status_not_active">Tor 未激活</string>
-    <string name="tor_status_connecting_network">正在连接到 Tor 网络...</string>
-    <string name="tor_status_connected_via_tor">已通过 Tor 连接</string>
-    <string name="tor_status_connection_error">连接错误</string>
-    <string name="tor_status_invizible_required">需要 InviZible Pro 应用</string>
-    <string name="tor_status_detail_socks5">SOCKS5 代理：%1$s:%2$d</string>
-    <string name="tor_status_detail_establishing">正在建立连接...</string>
-    <string name="tor_status_detail_unknown_error">发生未知错误</string>
-    <string name="tor_status_detail_tap_to_connect">点击连接</string>
-    <string name="tor_status_detail_install_invizible">从 Play Store 或 F-Droid 安装 InviZible Pro</string>
 
     
-    <string name="settings_tor_disconnected_status">已断开连接</string>
-    <string name="settings_tor_not_running_detail">Tor 未运行</string>
-    <string name="button_start_tor">启动</string>
-    <string name="settings_tor_connecting_status">正在连接...</string>
-    <string name="settings_tor_establishing_connection">正在建立 Tor 连接</string>
-    <string name="button_starting">正在启动...</string>
-    <string name="settings_tor_connected_status">已连接</string>
-    <string name="settings_tor_socks_port">SOCKS 端口：%d</string>
-    <string name="button_stop_tor">停止</string>
-    <string name="settings_tor_connection_failed">连接失败</string>
-    <string name="settings_tor_invizible_required_status">需要 InviZible Pro</string>
-    <string name="settings_tor_install_invizible_message">请安装 InviZible Pro 以使用 Tor</string>
-    <string name="button_install_invizible_caps">安装 InviZible Pro</string>
-    <string name="settings_tor_force_warning">连接失败</string>
-    <string name="settings_tor_force_warning_detail">强制 Tor 已启用但未连接</string>
-    <string name="button_retry">重试</string>
-    <string name="settings_recording_directory_default_label">默认 (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor 未连接！在 Tor 连接之前，流将失败。</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor 未连接！在 Tor 连接之前，非 I2P 流将失败。</string>
     <string name="button_off">关闭</string>
 
     
     <string name="dialog_import_stations">导入电台</string>
-    <string name="import_message">选择一个文件以导入广播电台。\n\n支持的格式：\n• CSV\n• JSON\n• M3U 播放列表\n• PLS 播放列表</string>
-    <string name="button_select_file">选择文件</string>
-    <string name="import_curated_title">导入 %s 电台</string>
-    <string name="import_curated_message">导入 %1$d 个精选的 %2$s 广播电台？\n\n这些电台已预先配置代理设置，可立即使用。</string>
     <string name="no_stations_found_in_list">在 %s 列表中未找到电台</string>
-    <string name="failed_to_import_stations">导入 %1$s 电台失败：%2$s</string>
-    <string name="dialog_export_stations_title">导出电台</string>
     <string name="no_stations_in_file">文件中未找到电台</string>
     <string name="dialog_import_failed">导入失败</string>
     <string name="button_ok">确定</string>
     <string name="format_unknown">未知</string>
-    <string name="found_stations_message">在 %2$s 格式中找到 %1$d 个电台。\n\n</string>
-    <string name="warnings_header">警告：\n</string>
     <string name="more_warnings">• ...还有 %d 个\n</string>
-    <string name="import_confirmation">要导入这些电台吗？</string>
     <string name="import_replace_existing">替换现有电台</string>
-    <string name="import_replace_hint">导入前清空整个媒体库</string>
+    <string name="import_replace_hint">导入前清空整个资料库</string>
     <string name="import_replace_confirm_title">替换所有电台？</string>
     <string name="import_replace_confirm_message">这将在导入前永久删除所有 %1$d 个现有电台（包括喜欢的和预设的电台）。此操作无法撤销。</string>
     <string name="button_replace_and_import">替换并导入</string>
@@ -563,6 +231,7 @@
     
     <string name="recording_error_no_stream">没有正在播放的流</string>
     <string name="recording_error_cannot_create_directory">无法创建目录</string>
+    <string name="recording_storage_permission_denied">Android 需要您的许可才能保存录音。请允许访问存储空间，或在设置中选择文件夹。</string>
     <string name="recording_error_connection_failed">连接失败</string>
     <string name="recording_error_cannot_write_directory">无法写入所选目录</string>
     <string name="recording_error_cannot_create_file">无法创建录音文件</string>
@@ -573,99 +242,72 @@
     <string name="recording_error_io">I/O 错误：%s</string>
     <string name="recording_error_generic">错误：%s</string>
     <string name="recording_error_hls_playlist">无法获取HLS播放列表</string>
-    <string name="recording_error_proxy_blocked">录制被阻止：所需的代理（Tor/自定义）不可用</string>
+    <string name="recording_error_proxy_blocked">录音被阻止：所需的代理（Tor/自定义）不可用</string>
+    <string name="recording_error_already_running">已有录音正在进行</string>
+    <string name="recording_error_nothing_recorded">没有录到任何内容</string>
+    <string name="schedule_encrypted_library_note">预定录音无需密码即可运行，因此电台（包括其代理登录信息）和时间保存在加密资料库之外，并用设备密钥加密。</string>
+    <string name="schedule_channel_name">预定录音</string>
+    <string name="schedule_channel_description">在预定录音进行时显示</string>
+    <string name="schedule_results_channel_name">预定录音的结果</string>
+    <string name="schedule_results_channel_description">告诉您预定录音是已保存还是已错过</string>
+    <string name="schedule_notification_title">预定录音</string>
+    <string name="schedule_recording_until">录音至 %s</string>
+    <string name="schedule_waiting_for_route">正在等待 Tor 或所需的代理。没有它就不会发送任何数据。</string>
+    <string name="schedule_waiting_for_station">电台没有响应。将持续尝试至 %s。</string>
+    <string name="schedule_result_saved">录音已保存</string>
+    <string name="schedule_result_partly">录音不完整</string>
+    <string name="schedule_result_missed">错过了录音</string>
+    <string name="schedule_reason_stopped">您停止了录音。</string>
+    <string name="schedule_reason_changed">预定或其电台已更改。</string>
+    <string name="schedule_reason_blocked">Tor 或所需的代理不可用。没有它就没有发送任何数据。</string>
+    <string name="schedule_reason_no_connection">无法连接到电台。</string>
+    <string name="schedule_reason_cannot_save">无法保存录音。请检查可用存储空间和录音文件夹。</string>
+    <string name="schedule_reason_not_started">当时手机已关机或应用已停止。</string>
+    <string name="schedule_reason_not_allowed">应用无法准时开始。请在手机设置中允许它设置精确闹钟。</string>
+    <string name="schedule_reason_app_stopped">应用在录音期间被停止。</string>
+    <string name="schedule_reason_stream_ended">电台结束了直播流。</string>
+    <string name="schedule_sync_failed">更改已保存，但无法更新闹钟。录音可能不会按显示的时间进行。</string>
 
     
-    <string name="custom_proxy_not_configured_notification">自定义代理未配置</string>
-    <string name="custom_proxy_configured_description">自定义代理已配置。点击查看详情。</string>
-    <string name="custom_proxy_not_configured_description">自定义代理未配置。点击配置。</string>
-    <string name="custom_proxy_privacy_warning_description">强制自定义代理已启用但未配置。隐私可能受到威胁。</string>
 
     
-    <string name="dialog_configure_global_proxy">配置全局自定义代理</string>
-    <string name="validation_enter_proxy_host">❌ 请输入代理主机</string>
-    <string name="testing_connection">正在测试连接...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">无</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
     <string name="dialog_reset_session_bandwidth">重置会话带宽</string>
     <string name="reset_bandwidth_message">将会话带宽计数器重置为零？</string>
 
     
-    <string name="all_filters_applied">所有筛选器已应用</string>
 
     
-    <string name="password_change_rekey_failed">密码已更改，但数据库重新加密失败：%s</string>
 
     
-    <string name="empty_state_title">未找到电台</string>
-    <string name="empty_state_message">添加您的第一个电台开始收听。\n点击下方按钮。</string>
-    <string name="empty_state_add_button">添加新电台</string>
 
     
     <string name="error_stream_failed">连接流失败</string>
     <string name="error_stream_max_retries">多次尝试后连接失败</string>
-    <string name="error_tor_not_connected">Tor 未连接。启用 Tor 以播放此流。</string>
-    <string name="error_i2p_not_connected">I2P 未运行。启动 I2P（如 InviZible Pro）以播放此流。</string>
-    <string name="error_tor_required_for_clearnet">Tor 未连接。强制 Tor 模式需要 Tor 来播放明网流。</string>
-    <string name="error_custom_proxy_not_configured">自定义代理未配置。请在设置中配置。</string>
+    <string name="error_tor_not_connected">Tor 未连接</string>
+    <string name="error_i2p_not_connected">I2P 未运行。请启动 I2P 应用，然后重试。</string>
+    <string name="error_custom_proxy_not_configured">未配置代理</string>
+    <string name="error_station_proxy_invalid">此电台的代理没有有效的主机或端口。请编辑电台后再播放。</string>
+    <string name="error_proxy_host_required">请输入代理主机</string>
+    <string name="error_proxy_port_invalid">请输入 1 到 65535 之间的端口</string>
     <string name="error_unsupported_codec">不支持%1$s流</string>
-    <string name="error_playlist_unreadable">无法读取播放列表 — 电台可能离线</string>
-    <string name="error_station_geoblocked">电台在您所在区域被阻止（或来自此出口节点）</string>
-    <string name="error_station_gone">该URL上的电台已不存在</string>
+    <string name="error_playlist_unreadable">无法读取播放列表，电台可能离线</string>
+    <string name="error_station_geoblocked">服务器拒绝访问，可能是由于您所在的地区或出口节点</string>
+    <string name="error_station_no_apps">SomaFM 不允许此类应用播放。请前往 somafm.com 收听</string>
+    <string name="error_station_gone">服务器目前找不到此音频流</string>
     <string name="error_station_auth_required">电台需要身份验证</string>
-    <string name="notification_unsupported_codec">不支持%1$s流</string>
-    <string name="notification_playlist_unreadable">无法读取播放列表</string>
 
     
-    <string name="cd_add_radio_station">添加电台</string>
-    <string name="cd_embedded_tor">内置 Tor</string>
-    <string name="cd_cover_art_preview">封面预览</string>
-    <string name="cd_custom_proxy_status">自定义代理状态</string>
-    <string name="cd_like">喜欢</string>
-    <string name="cd_album_art">专辑封面</string>
-    <string name="cd_record">录制</string>
-    <string name="cd_play_pause">播放/暂停</string>
     <string name="cd_volume">音量</string>
-    <string name="cd_tor_status_icon">Tor 状态图标</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">打开</string>
-    <string name="cd_more_options">更多选项</string>
-    <string name="cd_tor_status">Tor 状态</string>
-    <string name="cd_bandwidth_icon">带宽图标</string>
-    <string name="cd_like_station">添加电台到收藏</string>
-    <string name="cd_add_to_library">添加到媒体库</string>
+    <string name="cd_add_to_library">添加到资料库</string>
     <string name="cd_stop">停止</string>
-<string name="browse_i2p_stations">I2P 电台</string>
-    <string name="browse_privacy_radio">隐私广播</string>
-    <string name="browse_privacy_radio_subtitle">通过 Tor 和 I2P 的匿名广播电台</string>
-    <string name="browse_tor_stations">Tor 电台</string>
-    <string name="button_add">添加</string>
-    <string name="custom_proxy_blocked_snackbar">没有数据泄露 — 流已被阻止。请在下方配置您的代理。</string>
-    <string name="custom_proxy_status_proxy_required">需要代理</string>
-    <string name="custom_proxy_status_proxy_required_description">在配置代理之前流被阻止。点击以配置。</string>
-    <string name="custom_proxy_status_proxy_required_detail">在配置之前流被阻止</string>
     <string name="failed_to_fetch_stations">无法从服务器获取 %s 电台</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P 未运行 - 流已被阻止</string>
-    <string name="now_playing_connecting">正在连接…</string>
-    <string name="searching">正在搜索…</string>
-    <string name="settings_color_classic">经典</string>
-    <string name="settings_color_classic_default">经典（默认）</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 不支持远程 DNS 解析。DNS 查询可能在本地解析，这可能会向您的 ISP 透露您访问的域名。考虑使用 SOCKS5 以获得更好的隐私保护。</string>
+    <string name="settings_color_classic">奶油色</string>
 
     <!-- Equalizer Preset Names -->
     <string name="equalizer_preset_custom">自定义</string>
     <string name="equalizer_preset_flat">平坦</string>
-    <string name="equalizer_preset_bass_boost">低音增强</string>
-    <string name="equalizer_preset_treble_boost">高音增强</string>
     <string name="equalizer_preset_rock">摇滚</string>
     <string name="equalizer_preset_pop">流行</string>
     <string name="equalizer_preset_classical">古典</string>
@@ -677,34 +319,20 @@
     <string name="i2p_status_unavailable">I2P 未运行</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">网络和 API</string>
-    <string name="settings_disable_radiobrowser_api">禁用 RadioBrowser API</string>
-    <string name="settings_disable_radiobrowser_api_description">停止从 RadioBrowser 获取明网电台</string>
-    <string name="settings_disable_radio_registry_api">禁用 Radio Registry API</string>
-    <string name="settings_disable_radio_registry_api_description">停止从 Radio Registry 获取 Tor/I2P 电台</string>
-    <string name="settings_disable_cover_art">禁用封面图片</string>
-    <string name="settings_disable_cover_art_description">阻止从外部服务器加载电台图片</string>
-    <string name="settings_network_api_info">应用仅连接到：用于明网电台的 RadioBrowser API、用于 Tor/I2P 电台的 Radio Registry API、用于封面的外部服务器以及播放时的广播流。</string>
-    <string name="settings_offline_mode_note">两个 API 均已禁用：浏览标签页仅显示本地库。您仍可以播放已保存的电台并从文件导入电台。</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">集成</string>
-    <string name="settings_android_auto">Android Auto 支持</string>
-    <string name="settings_android_auto_description">将您的电台公开给 Google 的 Android Auto 应用，以便您可以在汽车主机上播放。默认关闭。</string>
-    <string name="settings_android_auto_info">启用后，仅非代理电台会出现在 Android Auto 中。为保护隐私，代理电台（Tor、I2P 等）默认不会在 Android Auto 中显示。</string>
-    <string name="settings_android_auto_blocked_force_proxy">由于强制代理设置已启用（强制 Tor、强制 Tor 除 I2P 之外，或强制自定义代理），Android Auto 已被禁用。Android Auto 的播放使用独立的音频管道，不会通过这些代理，因此启用它会绕过代理。请关闭强制代理以启用 Android Auto。</string>
+    <string name="settings_android_auto_description">在车里播放您的电台</string>
     <string name="android_auto_warning_title">启用 Android Auto？</string>
-    <string name="android_auto_warning_message">在开启此功能之前，请注意以下变化：\n\n• 您的明网电台将出现在 Android Auto 中。\n\n• 播放时，Google 的 Android Auto 进程将看到电台名称、当前曲目和封面图片。\n\n• Tor、I2P 和自定义代理电台默认保持隐藏。启用 Android Auto 后，您可以选择让它们也显示：设置会在您操作前警告您有关隐私权衡的问题。\n\n• 如果您启用强制 Tor 或强制自定义代理，Android Auto 将自动被禁用，直到您将其关闭。\n\n• 您可以随时从设置中再次关闭 Android Auto。</string>
+    <string name="android_auto_warning_message">• Google 的 Android Auto 应用能看到您播放的电台、歌曲和封面。\n\n• Tor、I2P 和代理电台保持隐藏，除非您将其开启。\n\n• 仅在“连接”设为“%1$s”时可用。</string>
     <string name="android_auto_warning_enable">启用 Android Auto</string>
     <string name="android_auto_warning_cancel">取消</string>
     <string name="auto_node_favorites">收藏</string>
     <string name="auto_node_all_stations">所有电台</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">在 Android Auto 中显示代理电台</string>
-    <string name="settings_aa_allow_proxy_stations_description">默认关闭。开启后，您的 Tor / I2P / 自定义代理电台也会显示在 Android Auto 中，并通过其代理播放。音频本身是私密的，但电台名称和元数据对 Google 的 Android Auto 进程可见。</string>
+    <string name="settings_aa_allow_proxy_stations_description">它们仍通过 Tor、I2P 或您的代理播放。Google 能看到电台和歌曲。</string>
     <string name="aa_allow_proxy_warning_title">在 Android Auto 中显示代理电台？</string>
-    <string name="aa_allow_proxy_warning_message">这些电台的音频仍将通过您手机上配置的 Tor / I2P / 自定义代理路由：播放本身保持代理状态。\n\n但 Google 的 Android Auto 进程会看到电台名称、当前曲目和封面图片。因此，虽然*您所听到的内容*不会发送给 Google，但*您正在收听特定电台这一事实*将对 Google 可见。如果隐私是必须的，请勿使用 Android Auto。 </string>
+    <string name="aa_allow_proxy_warning_message">音频仍通过 Tor、I2P 或您的代理传输，但 Google 的 Android Auto 应用能看到电台、歌曲和封面。</string>
     <string name="aa_allow_proxy_warning_enable">显示它们</string>
     <string name="aa_allow_proxy_warning_cancel">保持隐藏</string>
 
@@ -714,51 +342,18 @@
     <string name="aa_first_connect_title">Android Auto 已连接</string>
     <string name="aa_first_connect_text">您的明网电台正在汽车中显示。点击选择是否也显示 Tor、I2P 和自定义代理电台。</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">离线模式</string>
-    <string name="browse_offline_mode_message">外部 API 已在设置中禁用。前往您的媒体库访问已保存的电台，或在设置中启用 API 以浏览在线电台。</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API 已禁用</string>
-    <string name="browse_radioregistry_disabled">隐私电台 API 已禁用</string>
-    <string name="browse_disabled_title">浏览已禁用</string>
-    <string name="browse_disabled_message">RadioBrowser 和 Radio Registry API 均已在设置中禁用。请启用至少一个 API 以浏览在线电台。</string>
-    <string name="browse_disabled_tip_title">您保存的电台仍然有效</string>
-    <string name="browse_disabled_tip_message">前往媒体库标签页播放已保存的电台，或从文件导入电台。</string>
-    <string name="browse_privacy_only_title">隐私广播</string>
-    <string name="browse_privacy_only_message">RadioBrowser API 已禁用。仅显示 Tor 和 I2P 电台。</string>
-    <string name="station_already_in_library">电台已在您的媒体库中</string>
     <string name="button_close">关闭</string>
-    <string name="button_got_it">知道了</string>
-    <string name="cd_drag_handle">拖动以重新排序</string>
-    <string name="cd_sleep_timer_countdown">睡眠定时器运行中。点按以取消。</string>
-    <string name="custom_order_hint_message">电台将按您在此处排列的顺序播放，您可以通过通知、锁屏和 Android Auto 在它们之间切换。长按电台 — 或拖动手柄 — 即可移动它。您的顺序会自动保存。</string>
-    <string name="custom_order_hint_title">自定义队列</string>
     <string name="error_import_image_failed">无法导入图片</string>
-    <string name="genre_action_delete">删除</string>
-    <string name="genre_action_rename">重命名</string>
-    <string name="genre_delete_confirm_message">将使用\"%1$s\"的 %2$d 个电台移至其他？该类型将从列表中移除。</string>
-    <string name="genre_delete_confirm_title">删除类型？</string>
-    <string name="genre_deleted_toast">已删除类型\"%1$s\"</string>
     <string name="genre_rename_title">重命名类型</string>
-    <string name="genre_renamed_toast">已重命名类型</string>
-    <string name="genres_delete_selected_message">将 %1$d 个类型的所有电台移至其他？这些类型将从列表中移除。</string>
     <string name="genres_delete_selected_title">删除类型？</string>
-    <string name="genres_deleted_toast">已删除 %1$d 个类型</string>
     <string name="manage_genres">管理类型</string>
     <string name="manage_genres_empty">您还没有可管理的自定义类型。当您为电台设置类型时，类型会被添加。</string>
-    <string name="manage_genres_selected_count">已选择 %1$d 个</string>
-    <string name="menu_move_down">下移</string>
-    <string name="menu_move_up">上移</string>
     <string name="notification_action_next">下一个</string>
     <string name="notification_action_previous">上一个</string>
     <string name="settings_auto_reconnect">自动重新连接</string>
-    <string name="settings_auto_reconnect_description">持续尝试重连中断的音频流，并在连接恢复时继续播放</string>
-    <string name="settings_auto_reconnect_off">关闭</string>
-    <string name="settings_auto_reconnect_on">%1$d 分钟</string>
-    <string name="settings_reconnect_duration">持续尝试时长（分钟）</string>
-    <string name="settings_reconnect_interval">重试间隔（秒）</string>
+    <string name="settings_auto_reconnect_description">音频流中断时重新连接</string>
     <string name="settings_sleep_timer_hours_label">小时</string>
     <string name="settings_sleep_timer_minutes_label">分钟</string>
     <string name="settings_sleep_timer_remaining">剩余 %1$s</string>
     <string name="sleep_timer_cancelled">已取消睡眠定时器</string>
-    <string name="sort_custom">自定义队列</string>
 </resources>

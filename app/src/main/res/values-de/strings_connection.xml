@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Verbindung</string>
+    <string name="conn_own_detail">Websender verbinden sich normal. Tor- und I2P-Sender nutzen ihr eigenes Netz.</string>
+    <string name="conn_tor_detail">Streams, Suchen und Logos. Die Wiedergabe stoppt, wenn Tor die Verbindung verliert.</string>
+    <string name="conn_tor_i2p">Tor, aber I2P-Sender nutzen I2P</string>
+    <string name="conn_tor_i2p_detail">I2P-Sender nutzen I2P, alles andere nutzt Tor</string>
+    <string name="conn_proxy_except_detail">Tor- und I2P-Sender behalten ihr eigenes Netz</string>
+    <string name="conn_stops">Eine Änderung stoppt Wiedergabe und Aufnahme.</string>
+    <string name="conn_tor_stops_all">Läuft. Wenn du Tor stoppst, stoppt jede Wiedergabe.</string>
+    <string name="conn_tor_stops_except">Läuft. Wenn du Tor stoppst, stoppt alles außer I2P-Sendern.</string>
+    <string name="conn_i2p_answers">Verbunden unter %1$s</string>
+    <string name="conn_i2p_what">I2P-Sender brauchen eine laufende I2P-App mit HTTP-Proxy unter %1$s, z. B. InviZible Pro oder i2pd.</string>
+    <string name="conn_i2p_check">Erneut prüfen</string>
+    <string name="conn_my_proxy">Eigener Proxy</string>
+    <string name="conn_data">Datennutzung</string>
+    <string name="conn_data_detail">Diese Sitzung %1$s, gesamt %2$s</string>
+    <string name="conn_proxy_missing">Nicht eingerichtet</string>
+    <string name="conn_not_tested">noch nicht getestet</string>
+    <string name="conn_worked">funktionierte um %1$s</string>
+    <string name="conn_failed">fehlgeschlagen um %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">Proxys, die nur SOCKS4 können, werden nicht unterstützt.</string>
+    <string name="conn_socks4">Bei SOCKS4 sind DNS-Anfragen nach außen sichtbar, deshalb nutzt die App immer SOCKS5.</string>
+    <string name="conn_https">Die Verbindung zum Proxy selbst ist nicht verschlüsselt.</string>
+    <string name="conn_sign_in">Authentifizierung</string>
+    <string name="conn_give_up">Zeitlimit (Sekunden)</string>
+    <string name="conn_timeout_invalid">Gib 1 bis 3600 Sekunden ein</string>
+    <string name="conn_test">Testen</string>
+    <string name="conn_test_detail">Verbindet sich über den Proxy mit %1$s</string>
+    <string name="conn_testing">Test läuft</string>
+    <string name="conn_test_not_now">Mit „%1$s“ nicht verfügbar: Der Proxy würde deine IP-Adresse sehen</string>
+    <string name="conn_test_works">Der Proxy funktioniert</string>
+    <string name="conn_test_login">Authentifizierung fehlgeschlagen</string>
+    <string name="conn_test_refused">Proxy-Fehler: %1$s</string>
+    <string name="conn_test_silent">Verbindung fehlgeschlagen. Prüfe Adresse, Typ und Anmeldung.</string>
+    <string name="conn_test_slow">Zeitüberschreitung nach %1$s s</string>
+    <string name="conn_saving">Speichern schaltet den Proxy nicht ein. Schalte ihn unter „Verbindung“ ein.</string>
+    <string name="conn_saving_used">Dieser Proxy wird verwendet. Speichern stoppt Wiedergabe und Aufnahme.</string>
+    <string name="conn_clear">Proxy-Einstellungen löschen</string>
+    <string name="conn_clear_title">Proxy-Einstellungen löschen?</string>
+    <string name="conn_clear_detail">Entfernt Adresse und Anmeldung.</string>
+    <string name="conn_proxy_blocks">„%1$s“ ist an. Es wird nichts abgespielt, bis ein Proxy eingerichtet ist.</string>
+    <string name="conn_closes_auto">Nicht verfügbar, solange Tor oder ein Proxy für alle Sender erzwungen wird, weil Android Auto das nicht einhalten kann. Stelle Verbindung auf „%1$s“, um es zu nutzen.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">Dein .i2p-Sender kann so nicht spielen</item>
+        <item quantity="other">Deine %1$s .i2p-Sender können so nicht spielen</item>
+    </plurals>
+</resources>

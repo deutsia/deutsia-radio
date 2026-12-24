@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">Impossibile aprire le tue stazioni</string>
+    <string name="library_trouble_key_store">L\'archivio delle chiavi del telefono non risponde. Riavvia il telefono e riprova.</string>
+    <string name="library_trouble_mismatch">Le impostazioni della cifratura e il file con le tue stazioni non corrispondono. Nulla è stato modificato o eliminato.</string>
+    <string name="library_trouble_damaged">Il file con le tue stazioni è danneggiato. Non è stato eliminato.</string>
+    <string name="library_trouble_too_new">In precedenza è stata usata una versione più recente dell\'app. Le tue stazioni ci sono ancora. Installa di nuovo la versione più recente.</string>
+    <string name="library_trouble_other">Qualcosa è andato storto. Forse la memoria è piena. Nulla è stato eliminato. Libera spazio e riprova.</string>
+    <string name="proxy_password_unreadable">Al momento la password salvata non può essere letta. Resta com\'è se non ne inserisci una nuova.</string>
+    <string name="library_trouble_lock_lost">I dati del blocco dell\'app mancano o sono danneggiati. Le tue stazioni non sono state eliminate.</string>
+    <string name="lock_earlier_password">Questa è la password dell\'app, ma non apre la tua libreria. Inserisci quella che avevi prima. Se nemmeno quella la apre, una versione precedente dell\'app ha perso la chiave e nessuno può più aprire la libreria.</string>
+    <string name="lock_no_memory">Non c\'è abbastanza memoria libera. Chiudi altre app e riprova.</string>
+    <string name="auth_error_password_too_short_encrypted">Con la cifratura una nuova password richiede almeno 8 caratteri</string>
+    <string name="library_new">Inizia una nuova libreria</string>
+    <string name="library_new_title">Iniziare una nuova libreria?</string>
+    <string name="library_new_message">Inizi senza stazioni. La vecchia libreria non viene eliminata. Resta in una cartella dell\'app, ma per ora l\'app non può aprirla.</string>
+    <string name="library_new_password">Anche la nuova libreria è cifrata. Scegli una password.</string>
+    <string name="library_new_done">È stata iniziata una nuova libreria. La vecchia è stata conservata.</string>
+    <string name="lock_remove">Rimuovi il blocco dell\'app</string>
+    <string name="lock_remove_title">Rimuovere il blocco dell\'app?</string>
+    <string name="lock_remove_message">L\'app si aprirà allora senza password. Le tue stazioni restano. Puoi impostare una nuova password nelle impostazioni.</string>
+    <string name="library_plain_title">La tua libreria non è più cifrata</string>
+    <string name="library_plain_message">Il file con le tue stazioni dovrebbe essere cifrato, ma non lo è. Vuoi cifrarlo di nuovo con la tua password?</string>
+    <string name="library_plain_encrypt">Cifra di nuovo</string>
+    <string name="library_plain_keep">Lascia senza cifratura</string>
+    <string name="library_gone">Il file con le tue stazioni non c\'era più. È stata creata una nuova libreria cifrata.</string>
+    <string name="library_gone_copy">Il file con le tue stazioni non c\'era più. È stata creata una nuova libreria cifrata. Esiste una copia di un cambio di password interrotto, ma nessuno può aprirla. È stata conservata.</string>
+    <string name="library_found_add">Aggiungile</string>
+    <string name="library_found_delete">Eliminale</string>
+    <string name="library_found_later">Più tardi</string>
+    <plurals name="library_found">
+        <item quantity="one">Trovata %1$s stazione di una modifica interrotta che manca nella tua libreria.</item>
+        <item quantity="many">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
+        <item quantity="other">Trovate %1$s stazioni di una modifica interrotta che mancano nella tua libreria.</item>
+    </plurals>
+    <string name="library_new_lock_removed">Il blocco dell\'app viene rimosso. Puoi riattivarlo nelle impostazioni.</string>
+    <string name="encrypt_new_password">La tua password è troppo corta per una libreria cifrata. Scegline una nuova di almeno 8 caratteri. Diventa anche la password dell\'app.</string>
+    <string name="library_found_settings">La copia contiene stazioni che hai già, ma con un proxy, un accesso o un cuore di preferita che manca nella tua libreria. Se le aggiungi, una stazione del genere può comparire due volte.</string>
+    <string name="library_found_failed">Non è stato possibile aggiungere le stazioni. La copia è stata conservata e la domanda ti verrà posta di nuovo la prossima volta.</string>
+    <string name="library_open_copy_title">Una vecchia copia non è cifrata</string>
+    <string name="library_open_copy_message">Su questo telefono c\'è ancora una vecchia copia della tua libreria che non è cifrata. È stata conservata quando è stata iniziata una nuova libreria o è stata interrotta una modifica. La cifratura non la protegge: chi accede ai file dell\'app può leggere le stazioni che contiene. Può contenere stazioni che non sono nella tua libreria. Se elimini la copia, è persa per sempre.</string>
+    <string name="library_open_copy_delete">Elimina la copia</string>
+    <string name="library_open_copy_keep">Conserva la copia</string>
+    <string name="encrypt_schedules_note">Le registrazioni programmate partono senza la tua password, quindi le loro stazioni (inclusi gli accessi ai proxy), gli orari e i risultati vengono salvati separatamente, cifrati con una chiave del dispositivo.</string>
+    <string name="proxy_passwords_replace_title">Abbandonare le vecchie password?</string>
+    <string name="proxy_passwords_replace_message">L\'app non può leggere le password dei proxy salvate. Se non hai ancora riavviato il telefono, prova prima quello. Se non basta, la nuova password può essere salvata solo se l\'app ricomincia da capo. Le vecchie password vengono conservate, ma l\'app non le userà più. Dovrai inserire di nuovo le password di tutti gli altri proxy, anche quelle di singole stazioni.</string>
+    <string name="proxy_passwords_replace">Salva la nuova password</string>
+    <string name="lock_forget_old_title">Impostare comunque una password?</string>
+    <string name="lock_forget_old_message">L\'app non può leggere le impostazioni di un vecchio blocco. Se non hai ancora riavviato il telefono, prova prima quello. Le tue stazioni non sono cifrate e restano come sono. Se continui, le vecchie impostazioni non contano più e l\'app riceve la tua nuova password.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Le tue registrazioni</string>
+    <string name="rec_none">Le tue registrazioni compaiono qui.</string>
+    <string name="rec_all">Mostra tutte (%1$s)</string>
+    <string name="rec_more">Altro per %1$s</string>
+    <string name="rec_share">Condividi</string>
+    <string name="rec_delete">Elimina registrazione</string>
+    <string name="rec_delete_detail">Questo elimina il file dal tuo dispositivo.</string>
+    <string name="rec_not_deleted">Impossibile eliminare la registrazione</string>
+    <string name="rec_no_app">Nessuna app su questo telefono può riprodurre questa registrazione</string>
+</resources>

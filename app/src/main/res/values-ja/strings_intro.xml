@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">deutsia radio へようこそ</string>
+    <string name="intro_welcome_text">世界中のインターネットラジオ。必要に応じて Tor と I2P も使えます。広告、トラッカー、アカウントはありません。</string>
+    <string name="intro_start">使い方</string>
+    <string name="intro_browse">名前、ジャンル、国で検索します。+ をタップすると放送局を保存します。</string>
+    <string name="intro_library">保存した放送局です。タップすると再生します。</string>
+    <string name="intro_player">プレーヤー</string>
+    <string name="intro_player_detail">下のバーをタップすると、録音、スリープタイマーの設定、音の調整ができます。</string>
+    <string name="intro_extras">任意の設定</string>
+    <string name="intro_extras_text">スキップできます。すべて「設定」にあります。</string>
+    <string name="intro_hidden">.onion と .i2p の放送局を聴く場合、またはすべてを Tor 経由にする場合のみ</string>
+    <string name="intro_look">ダークモード、Material You、言語</string>
+    <string name="intro_skip">スキップ</string>
+    <string name="intro_done">始める</string>
+    <string name="intro_again">紹介を表示</string>
+    <string name="set_connection_detail">%1$s。Tor、I2P、プロキシ</string>
+</resources>

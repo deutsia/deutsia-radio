@@ -13,8 +13,6 @@ import org.json.JSONObject
 object DefaultStations {
     private const val TAG = "DefaultStations"
     private const val BUNDLED_STATIONS_FILE = "bundled_stations.json"
-    private const val I2P_STATIONS_FILE = "i2p_stations.json"
-    private const val TOR_STATIONS_FILE = "tor_stations.json"
 
     /**
      * Get preset stations from bundled JSON asset.
@@ -26,30 +24,6 @@ object DefaultStations {
         } catch (e: Exception) {
             Log.e(TAG, "Failed to load bundled stations, using fallback", e)
             getFallbackStations()
-        }
-    }
-
-    /**
-     * Get I2P curated stations from JSON asset.
-     */
-    fun getI2pStations(context: Context): List<RadioStation> {
-        return try {
-            loadStationsFromFile(context, I2P_STATIONS_FILE)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to load I2P stations", e)
-            emptyList()
-        }
-    }
-
-    /**
-     * Get Tor curated stations from JSON asset.
-     */
-    fun getTorStations(context: Context): List<RadioStation> {
-        return try {
-            loadStationsFromFile(context, TOR_STATIONS_FILE)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to load Tor stations", e)
-            emptyList()
         }
     }
 
@@ -139,14 +113,5 @@ object DefaultStations {
                 isPreset = false
             )
         )
-    }
-
-    /**
-     * Legacy method for backward compatibility.
-     * @deprecated Use getPresetStations(context) instead
-     */
-    @Deprecated("Use getPresetStations(context) instead", ReplaceWith("getPresetStations(context)"))
-    fun getPresetStations(): List<RadioStation> {
-        return getFallbackStations()
     }
 }

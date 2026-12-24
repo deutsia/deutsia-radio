@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Why the library stays shut. Nothing in it was lost. -->
+    <string name="library_trouble_title">放送局を開けません</string>
+    <string name="library_trouble_key_store">端末のキーストアが応答しません。端末を再起動して、もう一度お試しください。</string>
+    <string name="library_trouble_mismatch">暗号化の設定と放送局のファイルが一致しません。何も変更も削除もされていません。</string>
+    <string name="library_trouble_damaged">放送局のファイルが壊れています。ファイルは削除されていません。</string>
+    <string name="library_trouble_too_new">以前に新しいバージョンのアプリが使われていました。放送局は残っています。新しいバージョンをもう一度インストールしてください。</string>
+    <string name="library_trouble_other">問題が発生しました。ストレージがいっぱいかもしれません。何も削除されていません。空き容量を増やして、もう一度お試しください。</string>
+    <string name="proxy_password_unreadable">保存されているパスワードを現在読み取れません。新しいパスワードを入力しない限り、そのまま残ります。</string>
+    <string name="library_trouble_lock_lost">アプリロックのデータがないか、壊れています。放送局は削除されていません。</string>
+    <string name="lock_earlier_password">これはアプリのパスワードですが、ライブラリは開けません。その前に使っていたものを入力してください。それでも開けない場合は、以前のバージョンのアプリが鍵を失っており、ライブラリはもう誰にも開けません。</string>
+    <string name="lock_no_memory">空きメモリが足りません。ほかのアプリを閉じて、もう一度お試しください。</string>
+    <string name="auth_error_password_too_short_encrypted">暗号化を使う場合、新しいパスワードは8文字以上必要です</string>
+    <string name="library_new">新しいライブラリを始める</string>
+    <string name="library_new_title">新しいライブラリを始めますか？</string>
+    <string name="library_new_message">放送局がない状態から始まります。古いライブラリは削除されません。アプリのフォルダに残りますが、今のところアプリでは開けません。</string>
+    <string name="library_new_password">新しいライブラリも暗号化されます。パスワードを決めてください。</string>
+    <string name="library_new_done">新しいライブラリを始めました。古いものは残してあります。</string>
+    <string name="lock_remove">アプリロックを削除</string>
+    <string name="lock_remove_title">アプリロックを削除しますか？</string>
+    <string name="lock_remove_message">これ以降、アプリはパスワードなしで開きます。放送局はそのまま残ります。新しいパスワードは設定で決められます。</string>
+    <string name="library_plain_title">ライブラリの暗号化が外れています</string>
+    <string name="library_plain_message">放送局のファイルは暗号化されているはずですが、されていません。パスワードでもう一度暗号化しますか？</string>
+    <string name="library_plain_encrypt">もう一度暗号化</string>
+    <string name="library_plain_keep">暗号化しない</string>
+    <string name="library_gone">放送局のファイルがありませんでした。暗号化された新しいライブラリを作成しました。</string>
+    <string name="library_gone_copy">放送局のファイルがありませんでした。暗号化された新しいライブラリを作成しました。中断されたパスワード変更のコピーがありますが、誰にも開けません。コピーは残してあります。</string>
+    <string name="library_found_add">追加する</string>
+    <string name="library_found_delete">削除する</string>
+    <string name="library_found_later">あとで</string>
+    <plurals name="library_found">
+        <item quantity="other">中断された変更から、ライブラリにない放送局が%1$s件見つかりました。</item>
+    </plurals>
+    <string name="library_new_lock_removed">アプリロックは削除されます。設定でもう一度有効にできます。</string>
+    <string name="encrypt_new_password">このパスワードは暗号化されたライブラリには短すぎます。8文字以上の新しいパスワードを決めてください。アプリのパスワードもこれに変わります。</string>
+    <string name="library_found_settings">コピーには、すでにライブラリにある放送局が、ライブラリにないプロキシ、ログイン情報、またはお気に入りの付いた状態で入っています。追加すると、同じ放送局が2つ表示されることがあります。</string>
+    <string name="library_found_failed">放送局を追加できませんでした。コピーは残してあり、次回もう一度確認します。</string>
+    <string name="library_open_copy_title">古いコピーが暗号化されていません</string>
+    <string name="library_open_copy_message">この端末には、暗号化されていない古いライブラリのコピーが残っています。新しいライブラリを始めたとき、または変更が中断されたときに残されたものです。暗号化の対象外なので、アプリのファイルにアクセスできる人は中の放送局を読み取れます。ライブラリにない放送局が入っている可能性があります。コピーを削除すると元に戻せません。</string>
+    <string name="library_open_copy_delete">コピーを削除</string>
+    <string name="library_open_copy_keep">コピーを残す</string>
+    <string name="encrypt_schedules_note">予約録音はパスワードなしで実行されるため、放送局（プロキシのログイン情報を含む）、時刻、結果は、端末の鍵で暗号化して別に保存されます。</string>
+    <string name="proxy_passwords_replace_title">古いパスワードを使わないことにしますか？</string>
+    <string name="proxy_passwords_replace_message">保存されているプロキシのパスワードを読み取れません。まだ端末を再起動していない場合は、先にお試しください。それでも読み取れない場合、新しいパスワードを保存するには、保存先を新しく作り直す必要があります。古いパスワードは残りますが、アプリでは使われなくなります。ほかのすべてのプロキシのパスワードは、放送局ごとのものも含めて、もう一度入力が必要です。</string>
+    <string name="proxy_passwords_replace">新しいパスワードを保存</string>
+    <string name="lock_forget_old_title">それでもパスワードを設定しますか？</string>
+    <string name="lock_forget_old_message">以前のアプリロックの設定を読み取れません。まだ端末を再起動していない場合は、先にお試しください。放送局は暗号化されておらず、そのまま残ります。続けると、古い設定は無効になり、新しいパスワードがアプリに設定されます。</string>
+</resources>

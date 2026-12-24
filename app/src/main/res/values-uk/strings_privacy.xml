@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Privacy and lock: its page, those about the password, and what is remembered. -->
+<resources>
+    <string name="prv_lock_detail">Запитувати пароль для відкриття застосунку</string>
+    <string name="prv_lock_always">З шифруванням завжди ввімкнено</string>
+    <string name="prv_finger">Біометричне розблокування</string>
+    <string name="prv_finger_detail">Використовувати замість пароля</string>
+    <string name="prv_encrypt">Зашифрувати бібліотеку</string>
+    <string name="prv_restarts">Перезапускає застосунок</string>
+    <string name="prv_outside_lead">Не шифруються:</string>
+    <string name="prv_outside">налаштування, зображення станцій, записи та позиція останньої відтвореної станції в бібліотеці.</string>
+    <string name="prv_contact">Онлайн-сервіси</string>
+    <string name="prv_directory">Каталог станцій</string>
+    <string name="prv_directory_detail">Radio Browser. Отримує ваші пошукові запити.</string>
+    <string name="prv_hidden_directory">Каталог Tor та I2P</string>
+    <string name="prv_logos">Логотипи станцій</string>
+    <string name="prv_logos_detail">Логотипи станцій Tor та I2P ніколи не завантажуються напряму</string>
+    <string name="prv_pictures_off">Потрібні логотипи станцій</string>
+    <string name="prv_stays">Історія</string>
+    <string name="prv_history">Історія прослуховування</string>
+    <string name="prv_history_detail">Зберігає останні 75 станцій, увімкнених з огляду, час останнього прослуховування та списки в кеші. Вимкнення видаляє все це. Остання станція й далі запам’ятовується.</string>
+    <string name="prv_history_failed">Історію поки не вдалося видалити. Застосунок спробує знову, коли відкриється бібліотека.</string>
+    <string name="find_played_off">Історію прослуховування вимкнено</string>
+    <string name="find_played_off_detail">Увімкніть її в розділі «Приватність і блокування».</string>
+    <string name="pwd_set_text">Потрібен під час відкриття застосунку. Бібліотека при цьому не шифрується.</string>
+    <string name="pwd_set_warning">Забутий пароль не можна скинути. Спершу експортуйте станції, якщо потрібна резервна копія.</string>
+    <string name="pwd_set_button">Увімкнути блокування</string>
+    <string name="prv_no_reset">Скинути пароль не можна.</string>
+    <string name="enc_text">Шифрує ваші станції, дані для входу в проксі та історію. Пароль потрібен щоразу, коли ви відкриваєте застосунок.</string>
+    <string name="enc_same">Введіть поточний пароль застосунку.</string>
+    <string name="enc_warning">Якщо ви забудете пароль або ключ пристрою буде втрачено, станції буде втрачено. Спершу експортуйте їх, якщо потрібна резервна копія.</string>
+    <string name="enc_button">Зашифрувати й перезапустити</string>
+    <string name="enc_export">Спершу експортувати</string>
+    <string name="dec_title">Вимкнути шифрування</string>
+    <string name="dec_text">Станції зберігатимуться без шифрування.</string>
+    <string name="dec_asks">Блокування застосунку залишається ввімкненим.</string>
+    <string name="dec_opens">Блокування застосунку вимкнено, тому він відкривається без пароля.</string>
+    <string name="dec_button">Розшифрувати й перезапустити</string>
+    <string name="chg_text">Бібліотеку буде зашифровано знову, потім застосунок перезапуститься.</string>
+    <string name="chg_button">Змінити й перезапустити</string>
+    <string name="enc_working">Шифрування</string>
+    <string name="dec_working">Розшифрування</string>
+    <string name="chg_working">Зміна пароля</string>
+    <string name="enc_stay">Не закривайте застосунок.</string>
+    <string name="enc_copying">Копіювання</string>
+    <string name="enc_then">потім перевірка й перезапуск</string>
+    <string name="enc_keeps">Стара бібліотека видаляється лише після перевірки нової.</string>
+    <string name="enc_only_locked">Пароль установлено, і блокування ввімкнено, але зашифрувати станції не вдалося. Можливо, пам’ять заповнена. Спробуйте ще раз.</string>
+    <string name="enc_sentences">%1$s. %2$s</string>
+</resources>

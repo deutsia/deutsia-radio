@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Tus grabaciones</string>
+    <string name="rec_none">Tus grabaciones aparecerán aquí.</string>
+    <string name="rec_all">Mostrar todas (%1$s)</string>
+    <string name="rec_more">Más de %1$s</string>
+    <string name="rec_share">Compartir</string>
+    <string name="rec_delete">Eliminar grabación</string>
+    <string name="rec_delete_detail">Esto elimina el archivo de tu dispositivo.</string>
+    <string name="rec_not_deleted">No se pudo eliminar la grabación</string>
+    <string name="rec_no_app">Ninguna aplicación de este teléfono puede reproducir esta grabación</string>
+</resources>

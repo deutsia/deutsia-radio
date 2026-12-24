@@ -1,9 +1,8 @@
 package com.opensource.i2pradio.utils
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.util.Base64
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
 import java.security.GeneralSecurityException
 import javax.crypto.AEADBadTagException
 import javax.crypto.Cipher
@@ -31,10 +30,10 @@ import javax.crypto.spec.SecretKeySpec
  * 2. Direct encryption/decryption for database fields
  */
 object PasswordEncryptionUtil {
-    private const val ENCRYPTED_PREFS_NAME = "encrypted_passwords"
     private const val KEY_CUSTOM_PROXY_PASSWORD = "custom_proxy_password"
 
     // For database field encryption
+    private const val KEY_OF_DATABASE = "db_encryption_key"
     private const val TRANSFORMATION = "AES/GCM/NoPadding"
     private const val KEY_SIZE = 256
     private const val GCM_IV_LENGTH = 12
@@ -49,60 +48,147 @@ object PasswordEncryptionUtil {
     class PasswordDecryptionException(message: String, cause: Throwable? = null) :
         Exception(message, cause)
 
+    /** Encrypted with a key that is gone: see [replaceUnreadable], or only the library was restored. */
+    internal class LostPasswordException(cause: Throwable) : OldSettings.UnreadableException("The key of this password is gone", cause)
+
+    // The login of the proxy that is in use is in memory anyway, in its HTTP client.
+    @Volatile private var customProxyPassword: String? = null
+
+    private var cachedPrefs: SharedPreferences? = null
+
+    private const val PREFERENCES = "DeutsiaRadioPrefs"
+    /** The file that counts instead of [OldSettings.PROXY]. The name of its key is the same. */
+    private const val KEY_OWN_FILE = "proxy_passwords_file"
+
+    private fun preferences(context: Context) = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+    private fun ownFile(context: Context): String? = preferences(context).getString(KEY_OWN_FILE, null)
+
+    private fun open(context: Context): SharedPreferences? =
+        ownFile(context).let { if (it == null) OldSettings.open(context, OldSettings.PROXY) else OldSettings.open(context, it, it) }
+
     /**
-     * Get or create the master key for encryption
+     * A new file with a key of its own, which counts from now on. The one before stays on the disk as it is. So does the key
+     * that it shares with other files.
+     * @throws OldSettings.UnreadableException
      */
-    private fun getMasterKey(context: Context): MasterKey {
-        return MasterKey.Builder(context)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
+    private fun makeOwn(context: Context): SharedPreferences {
+        val file = "${OldSettings.PROXY}_${java.util.UUID.randomUUID().toString().take(8)}"
+        val made = OldSettings.openOrCreate(context, file, file, others = emptyList())
+        if (!preferences(context).edit().putString(KEY_OWN_FILE, file).commit()) {
+            preferences(context).edit().remove(KEY_OWN_FILE).commit()
+            context.deleteSharedPreferences(file)
+            throw OldSettings.UnreadableException("The name of $file can't be stored")
+        }
+        customProxyPassword = null
+        cachedPrefs = made
+        return made
+    }
+
+    enum class Look { READABLE, READABLE_AGAIN, UNREADABLE }
+
+    /** Whether what is stored can be read. The Keystore gets some time. Not on the main thread. */
+    fun lookAgain(context: Context): Look {
+        if (isReadable(context)) return Look.READABLE
+        for (pause in listOf(100L, 500L, 1500L)) {
+            Thread.sleep(pause)
+            if (isReadable(context)) return Look.READABLE_AGAIN
+        }
+        return Look.UNREADABLE
+    }
+
+    @Synchronized
+    private fun isReadable(context: Context): Boolean = try {
+        settings(context)?.read(KEY_OF_DATABASE)
+        true
+    } catch (e: OldSettings.UnreadableException) {
+        false
     }
 
     /**
-     * Get EncryptedSharedPreferences instance for storing passwords
+     * Only if the user wants it: begin anew without the passwords that can't be read. They are not deleted.
+     * @return whether new ones can be stored now
      */
-    private fun getEncryptedPreferences(context: Context): android.content.SharedPreferences {
-        return try {
-            EncryptedSharedPreferences.create(
-                context,
-                ENCRYPTED_PREFS_NAME,
-                getMasterKey(context),
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
-        } catch (e: GeneralSecurityException) {
-            throw RuntimeException("Failed to create EncryptedSharedPreferences", e)
-        }
+    @Synchronized
+    fun replaceUnreadable(context: Context): Boolean = isReadable(context) || try {
+        makeOwn(context.applicationContext)
+        true
+    } catch (e: OldSettings.UnreadableException) {
+        android.util.Log.e("PasswordEncryption", "The passwords can't be replaced", e)
+        false
+    }
+
+    /**
+     * Null if nothing was ever stored. Opened only once: that asks the Android Keystore, which is slow.
+     * @throws OldSettings.UnreadableException
+     */
+    @Synchronized
+    private fun settings(context: Context): SharedPreferences? =
+        cachedPrefs ?: open(context.applicationContext)?.also { cachedPrefs = it }
+
+    @Synchronized
+    private fun settingsToWrite(context: Context): SharedPreferences = settings(context) ?: context.applicationContext.let { app ->
+        val own = ownFile(app)
+        when {
+            own != null -> OldSettings.openOrCreate(app, own, own, others = emptyList())
+            OldSettings.canReplace(app, OldSettings.PROXY) -> OldSettings.openOrCreate(app, OldSettings.PROXY)
+            // Other files need the shared key, and it is out of reach
+            else -> makeOwn(app)
+        }.also { cachedPrefs = it }
+    }
+
+    private fun SharedPreferences.read(entry: String): String? = try {
+        getString(entry, null)
+    } catch (e: SecurityException) {
+        throw OldSettings.UnreadableException("$entry is damaged", e)
     }
 
     // ===== Global Proxy Password (EncryptedSharedPreferences) =====
 
     /**
      * Save the global custom proxy password securely
+     * @return whether it is on the disk. It can't be stored if the Keystore does not answer or the storage is full.
      */
-    fun saveCustomProxyPassword(context: Context, password: String) {
-        getEncryptedPreferences(context)
-            .edit()
-            .putString(KEY_CUSTOM_PROXY_PASSWORD, password)
-            .apply()
+    @Synchronized
+    fun saveCustomProxyPassword(context: Context, password: String): Boolean {
+        customProxyPassword = null
+        return try {
+            // Nothing to forget if there is no file
+            val settings = if (password.isEmpty()) settings(context) else settingsToWrite(context)
+            settings?.edit()?.putString(KEY_CUSTOM_PROXY_PASSWORD, password)?.commit() ?: true
+        } catch (e: OldSettings.UnreadableException) {
+            android.util.Log.e("PasswordEncryption", "The proxy password can't be stored", e)
+            false
+        }
     }
 
     /**
-     * Retrieve the global custom proxy password
+     * Retrieve the global custom proxy password. Decrypted only once, because the route of
+     * every logo behind that proxy asks for it while a list scrolls.
+     *
+     * Empty if it can't be read. The proxy then refuses the login, and nothing goes around it.
      */
-    fun getCustomProxyPassword(context: Context): String {
-        return getEncryptedPreferences(context)
-            .getString(KEY_CUSTOM_PROXY_PASSWORD, "") ?: ""
+    fun getCustomProxyPassword(context: Context): String = getCustomProxyPasswordOrNull(context) ?: ""
+
+    /** As [getCustomProxyPassword], but null if it can't be read, for whoever would store the result. */
+    fun getCustomProxyPasswordOrNull(context: Context): String? = customProxyPassword ?: synchronized(this) {
+        customProxyPassword ?: try {
+            (settings(context)?.read(KEY_CUSTOM_PROXY_PASSWORD) ?: "").also { customProxyPassword = it }
+        } catch (e: OldSettings.UnreadableException) {
+            android.util.Log.e("PasswordEncryption", "The proxy password can't be read", e)
+            null
+        }
     }
 
     /**
      * Clear the global custom proxy password
      */
+    @Synchronized
     fun clearCustomProxyPassword(context: Context) {
-        getEncryptedPreferences(context)
-            .edit()
-            .remove(KEY_CUSTOM_PROXY_PASSWORD)
-            .apply()
+        customProxyPassword = null
+        settings(context)
+            ?.edit()
+            ?.remove(KEY_CUSTOM_PROXY_PASSWORD)
+            ?.apply()
     }
 
     // ===== Database Field Encryption (for per-station passwords) =====
@@ -112,10 +198,14 @@ object PasswordEncryptionUtil {
      * This is stored in EncryptedSharedPreferences for security
      *
      * FIXED: Now uses SecretKeySpec instead of anonymous SecretKey object
+     *
+     * @return null if there is none and [create] is false
+     * @throws OldSettings.UnreadableException also if a new one can't be stored
      */
-    private fun getDatabaseEncryptionKey(context: Context): SecretKey {
-        val prefs = getEncryptedPreferences(context)
-        val keyString = prefs.getString("db_encryption_key", null)
+    @Synchronized
+    private fun getDatabaseEncryptionKey(context: Context, create: Boolean): SecretKey? {
+        val prefs = (if (create) settingsToWrite(context) else settings(context)) ?: return null
+        val keyString = prefs.read(KEY_OF_DATABASE)
 
         return if (keyString != null) {
             // Decode existing key
@@ -127,6 +217,8 @@ object PasswordEncryptionUtil {
                 // Wipe sensitive data from memory
                 keyBytes.fill(0)
             }
+        } else if (!create) {
+            null
         } else {
             // Generate new key
             val keyGenerator = KeyGenerator.getInstance("AES")
@@ -136,10 +228,16 @@ object PasswordEncryptionUtil {
             // Save key for future use
             val keyBytes = key.encoded
             val keyString = Base64.encodeToString(keyBytes, Base64.NO_WRAP) // FIXED: NO_WRAP
-            prefs.edit().putString("db_encryption_key", keyString).apply()
+            val isStored = prefs.edit().putString(KEY_OF_DATABASE, keyString).commit()
 
             // Wipe sensitive data
             keyBytes.fill(0)
+
+            if (!isStored) {
+                // It is in memory all the same, and must not be used from there
+                prefs.edit().remove(KEY_OF_DATABASE).commit()
+                throw OldSettings.UnreadableException("The key of the passwords can't be stored")
+            }
 
             key
         }
@@ -151,6 +249,7 @@ object PasswordEncryptionUtil {
      * Format: [IV(12 bytes)][Encrypted Data][Auth Tag(16 bytes)]
      *
      * FIXED: Uses NO_WRAP for Base64, adds AAD for context binding
+     * @throws OldSettings.UnreadableException if there is no key that can be read again later
      */
     fun encryptPassword(context: Context, plaintext: String): String {
         if (plaintext.isEmpty()) return ""
@@ -158,7 +257,7 @@ object PasswordEncryptionUtil {
         val plaintextBytes = plaintext.toByteArray(Charsets.UTF_8)
 
         return try {
-            val key = getDatabaseEncryptionKey(context)
+            val key = getDatabaseEncryptionKey(context, create = true)
             val cipher = Cipher.getInstance(TRANSFORMATION)
 
             // Generate random IV
@@ -198,6 +297,7 @@ object PasswordEncryptionUtil {
      *
      * FIXED: Uses NO_WRAP for Base64, specific exception handling, AAD verification
      * @throws PasswordDecryptionException if decryption fails
+     * @throws OldSettings.UnreadableException if the key can't be read, maybe only for now
      */
     fun decryptPassword(context: Context, encrypted: String): String {
         if (encrypted.isEmpty()) return ""
@@ -214,7 +314,8 @@ object PasswordEncryptionUtil {
             val iv = combined.copyOfRange(0, GCM_IV_LENGTH)
             val encryptedBytes = combined.copyOfRange(GCM_IV_LENGTH, combined.size)
 
-            val key = getDatabaseEncryptionKey(context)
+            val key = getDatabaseEncryptionKey(context, create = false)
+                ?: throw PasswordDecryptionException("There is no key")
             val cipher = Cipher.getInstance(TRANSFORMATION)
 
             val gcmSpec = GCMParameterSpec(GCM_TAG_LENGTH, iv)
@@ -261,6 +362,9 @@ object PasswordEncryptionUtil {
         } catch (e: PasswordDecryptionException) {
             android.util.Log.e("PasswordEncryption", "Failed to decrypt password", e)
             ""
+        } catch (e: OldSettings.UnreadableException) {
+            android.util.Log.e("PasswordEncryption", "The key can't be read", e)
+            ""
         }
     }
 
@@ -268,6 +372,9 @@ object PasswordEncryptionUtil {
      * Check if a password string is encrypted by attempting decryption
      *
      * FIXED: Actually verifies GCM decryption instead of just checking length
+     *
+     * @throws OldSettings.UnreadableException if nobody can tell. An encrypted password must not be
+     *   encrypted again, or be sent to a proxy, because of that.
      */
     fun isEncrypted(context: Context, password: String): Boolean {
         if (password.isEmpty()) return false
@@ -277,12 +384,22 @@ object PasswordEncryptionUtil {
             decryptPassword(context, password)
             true
         } catch (e: PasswordDecryptionException) {
+            // Its key was left behind, or the library was restored without the settings. It would be sent to the proxy as if somebody had typed it.
+            if (looksEncrypted(password)) throw LostPasswordException(e)
             // Decryption failed - not encrypted or corrupted
             false
+        } catch (e: OldSettings.UnreadableException) {
+            throw e
         } catch (e: Exception) {
             // Any other error - treat as not encrypted
             false
         }
+    }
+
+    private fun looksEncrypted(password: String): Boolean = try {
+        Base64.decode(password, Base64.NO_WRAP).size > GCM_IV_LENGTH + GCM_TAG_LENGTH / 8
+    } catch (e: IllegalArgumentException) {
+        false
     }
 
     /**

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Mở khóa bằng sinh trắc học thay cho mật khẩu</string>
+    <string name="fin_text">Mở khóa thư viện đã mã hóa bằng sinh trắc học trên thiết bị này. Mật khẩu của bạn vẫn dùng được.</string>
+    <string name="fin_everyone">Mọi vân tay hoặc khuôn mặt đã đăng ký trên thiết bị này đều có thể mở khóa. Đăng ký thêm sẽ tắt tính năng này.</string>
+    <string name="fin_force_lead">Kém an toàn hơn mật khẩu.</string>
+    <string name="fin_force">Sinh trắc học có thể bị dùng mà không có sự đồng ý của bạn.</string>
+    <string name="fin_button">Bật</string>
+    <string name="fin_confirm">Xác nhận bằng sinh trắc học</string>
+    <string name="fin_on">Mở khóa bằng sinh trắc học đang bật</string>
+    <string name="fin_not_on">Không bật được tính năng mở khóa bằng sinh trắc học. Mật khẩu của bạn vẫn dùng được.</string>
+    <string name="fin_too_many">Thử quá nhiều lần. Hãy mở khóa thiết bị bằng mã PIN hoặc mật khẩu rồi thử lại.</string>
+    <string name="fin_not_off">Không tắt được tính năng mở khóa bằng sinh trắc học. Hãy thử lại.</string>
+    <string name="fin_changed">Sinh trắc học trên thiết bị này đã thay đổi. Hãy nhập mật khẩu.</string>
+    <string name="fin_password_first">Ứng dụng đã được cập nhật. Hãy nhập mật khẩu một lần để dùng lại sinh trắc học.</string>
+    <string name="fin_failed">Không mở khóa được bằng sinh trắc học. Hãy nhập mật khẩu.</string>
+    <string name="fin_locked_out">Thử quá nhiều lần. Hãy nhập mật khẩu.</string>
+    <string name="fin_change_ends">Đổi mật khẩu sẽ tắt tính năng mở khóa bằng sinh trắc học. Sau đó bạn có thể bật lại.</string>
+    <string name="fin_offer_title">Mở khóa bằng sinh trắc học đang tắt</string>
+    <string name="fin_offer">Thư viện của bạn có khóa mã hóa mới. Bật lại tính năng mở khóa bằng sinh trắc học?</string>
+</resources>

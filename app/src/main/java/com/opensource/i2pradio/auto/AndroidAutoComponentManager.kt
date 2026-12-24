@@ -42,6 +42,9 @@ object AndroidAutoComponentManager {
     private const val MEDIA_LIBRARY_SERVICE_CLASS =
         "com.opensource.i2pradio.auto.DeutsiaMediaLibraryService"
 
+    /** The pictures for the car, see [CarPictures]. Of no use without the service. */
+    private const val PICTURES_CLASS = "com.opensource.i2pradio.auto.CarPictures"
+
     /**
      * The *effective* state of AA, combining the user's opt-in preference
      * with the force-proxy override. This is what controls the component.
@@ -58,7 +61,9 @@ object AndroidAutoComponentManager {
      * already matches the desired state.
      */
     fun applyStoredPreference(context: Context) {
-        setComponentEnabled(context, isEffectivelyEnabled(context))
+        val enabled = isEffectivelyEnabled(context)
+        setComponentEnabled(context, PICTURES_CLASS, enabled)
+        setComponentEnabled(context, MEDIA_LIBRARY_SERVICE_CLASS, enabled)
     }
 
     /**
@@ -74,14 +79,14 @@ object AndroidAutoComponentManager {
     }
 
     /**
-     * Flip the [DeutsiaMediaLibraryService] component on or off via
+     * Flip a component on or off via
      * [PackageManager.setComponentEnabledSetting]. Uses
      * [PackageManager.DONT_KILL_APP] so the running app isn't torn down by
      * the state change.
      */
-    private fun setComponentEnabled(context: Context, enabled: Boolean) {
+    private fun setComponentEnabled(context: Context, className: String, enabled: Boolean) {
         val pm = context.packageManager
-        val component = ComponentName(context.packageName, MEDIA_LIBRARY_SERVICE_CLASS)
+        val component = ComponentName(context.packageName, className)
 
         val desiredState = if (enabled) {
             PackageManager.COMPONENT_ENABLED_STATE_ENABLED

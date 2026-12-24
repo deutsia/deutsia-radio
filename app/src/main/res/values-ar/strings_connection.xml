@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">الاتصال</string>
+    <string name="conn_own_detail">تتصل محطات الويب بالطريقة العادية. وتستخدم محطات Tor وI2P شبكتها الخاصة.</string>
+    <string name="conn_tor_detail">البث وعمليات البحث والشعارات. يتوقف التشغيل إذا انقطع اتصال Tor.</string>
+    <string name="conn_tor_i2p">Tor، لكن محطات I2P تستخدم I2P</string>
+    <string name="conn_tor_i2p_detail">تستخدم محطات I2P شبكة I2P، ويستخدم كل ما عداها Tor</string>
+    <string name="conn_proxy_except_detail">تبقى محطات Tor وI2P على شبكتها الخاصة</string>
+    <string name="conn_stops">تغيير هذا الإعداد يوقف التشغيل والتسجيل.</string>
+    <string name="conn_tor_stops_all">قيد التشغيل. إيقاف Tor يوقف كل تشغيل.</string>
+    <string name="conn_tor_stops_except">قيد التشغيل. إيقاف Tor يوقف كل شيء ما عدا محطات I2P.</string>
+    <string name="conn_i2p_answers">متصل على %1$s</string>
+    <string name="conn_i2p_what">تحتاج محطات I2P إلى تطبيق I2P قيد التشغيل يعمل وكيل HTTP الخاص به على %1$s، مثل InviZible Pro أو i2pd.</string>
+    <string name="conn_i2p_check">تحقق مرة أخرى</string>
+    <string name="conn_my_proxy">وكيل مخصص</string>
+    <string name="conn_data">استخدام البيانات</string>
+    <string name="conn_data_detail">هذه الجلسة %1$s، الإجمالي %2$s</string>
+    <string name="conn_proxy_missing">لم يتم الإعداد</string>
+    <string name="conn_not_tested">لم يُختبر بعد</string>
+    <string name="conn_worked">نجح في %1$s</string>
+    <string name="conn_failed">فشل في %1$s</string>
+    <string name="conn_host">المضيف</string>
+    <string name="conn_socks4_lead">خوادم الوكيل التي تدعم SOCKS4 فقط غير متوافقة.</string>
+    <string name="conn_socks4">يسرّب SOCKS4 طلبات DNS، لذلك يستخدم التطبيق SOCKS5 دائمًا.</string>
+    <string name="conn_https">الاتصال بالوكيل نفسه غير مشفّر.</string>
+    <string name="conn_sign_in">المصادقة</string>
+    <string name="conn_give_up">المهلة (بالثواني)</string>
+    <string name="conn_timeout_invalid">أدخل من 1 إلى 3600 ثانية</string>
+    <string name="conn_test">اختبار</string>
+    <string name="conn_test_detail">يتصل بـ %1$s عبر الوكيل</string>
+    <string name="conn_testing">جارٍ الاختبار</string>
+    <string name="conn_test_not_now">غير متاح مع «%1$s»: سيرى الوكيل عنوان IP الخاص بك</string>
+    <string name="conn_test_works">الوكيل يعمل</string>
+    <string name="conn_test_login">تعذرت المصادقة</string>
+    <string name="conn_test_refused">خطأ في الوكيل: %1$s</string>
+    <string name="conn_test_silent">تعذر الاتصال. تحقق من العنوان والنوع وبيانات الدخول.</string>
+    <string name="conn_test_slow">انتهت المهلة بعد %1$s ث</string>
+    <string name="conn_saving">الحفظ لا يفعّل الوكيل. فعّله ضمن «الاتصال».</string>
+    <string name="conn_saving_used">هذا الوكيل قيد الاستخدام. الحفظ يوقف التشغيل والتسجيل.</string>
+    <string name="conn_clear">محو إعدادات الوكيل</string>
+    <string name="conn_clear_title">مسح إعدادات الوكيل؟</string>
+    <string name="conn_clear_detail">يزيل العنوان وبيانات الدخول.</string>
+    <string name="conn_proxy_blocks">الخيار «%1$s» مفعّل. لن يعمل أي شيء حتى يتم إعداد وكيل.</string>
+    <string name="conn_closes_auto">غير متاح عند فرض Tor أو وكيل على كل المحطات، لأن Android Auto لا يستطيع الالتزام بذلك. لاستخدامه، اضبط «الاتصال» على «%1$s».</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="zero">%1$s محطة ‎.i2p لا تعمل بهذه الطريقة</item>
+        <item quantity="one">محطة ‎.i2p واحدة لديك لا تعمل بهذه الطريقة</item>
+        <item quantity="two">محطتا ‎.i2p لديك لا تعملان بهذه الطريقة</item>
+        <item quantity="few">%1$s محطات ‎.i2p لديك لا تعمل بهذه الطريقة</item>
+        <item quantity="many">%1$s محطة ‎.i2p لديك لا تعمل بهذه الطريقة</item>
+        <item quantity="other">%1$s محطة ‎.i2p لديك لا تعمل بهذه الطريقة</item>
+    </plurals>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The list of what was recorded. -->
+<resources>
+    <string name="rec_title">Ваши записи</string>
+    <string name="rec_none">Здесь появятся ваши записи.</string>
+    <string name="rec_all">Показать все (%1$s)</string>
+    <string name="rec_more">Ещё: %1$s</string>
+    <string name="rec_share">Поделиться</string>
+    <string name="rec_delete">Удалить запись</string>
+    <string name="rec_delete_detail">Файл будет удалён с устройства.</string>
+    <string name="rec_not_deleted">Не удалось удалить запись</string>
+    <string name="rec_no_app">На этом телефоне нет приложения, которое может воспроизвести эту запись</string>
+</resources>

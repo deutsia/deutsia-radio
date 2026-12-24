@@ -2,35 +2,21 @@
 <resources>
     <string name="app_name">deutsia radio</string>
     <string name="tab_radios">စာကြည့်တိုက်</string>
-    <string name="tab_now_playing">ယခုဖွင့်နေသည်</string>
     <string name="tab_settings">ဆက်တင်များ</string>
 
     
-    <string name="equalizer">အသံညှိစက်</string>
-    <string name="equalizer_no_audio">ဦးစွာ စတေးရှင်းတစ်ခုကို ဖွင့်ပါ</string>
-    <string name="equalizer_not_found">အသံညှိစက် အက်ပ်မတွေ့ပါ။ Wavelet ကဲ့သို့ အသံညှိစက်အက်ပ်ကို တပ်ဆင်ပါ။</string>
-    <string name="equalizer_preset">ကြိုတင်သတ်မှတ်ချက်</string>
-    <string name="equalizer_custom">စိတ်ကြိုက်</string>
-    <string name="equalizer_reset">ပုံမှန်သို့ ပြန်သတ်မှတ်ရန်</string>
-    <string name="equalizer_init_failed">အသံညှိစက်ကို စတင်၍မရပါ</string>
-    <string name="equalizer_bass_boost">အသံနိမ့် မြှင့်တင်ရေး</string>
-    <string name="equalizer_surround_sound">ပတ်ဝန်းကျင် အသံ</string>
+    <string name="equalizer">အီကွလိုက်ဇာ</string>
 
     
     <string name="sort_default">မူလ</string>
     <string name="sort_name">အမည်</string>
     <string name="sort_recent">မကြာသေးမီ</string>
-    <string name="sort_liked">နှစ်သက်သော</string>
     <string name="sort_genre">အမျိုးအစား</string>
 
     
-    <string name="search_stations">စာကြည့်တိုက်တွင် ရှာရန်</string>
-    <string name="search_countries">နိုင်ငံများကို ရှာပါ…</string>
     <string name="search_genres">အမျိုးအစားများကို ရှာပါ…</string>
 
     
-    <string name="genre_all">အမျိုးအစားအားလုံး</string>
-    <string name="filter_by_genre">အမျိုးအစားအလိုက် စစ်ထုတ်ရန်</string>
 
     
     <string name="genre_alternative">Alternative</string>
@@ -67,120 +53,44 @@
     <string name="genre_other">အခြား</string>
 
      
-    <string name="about_description">deutsia radio သည် clearnet၊ Tor (.onion) နှင့် I2P ကွန်ရက်များမှ ထုတ်လွှင့်မှုများကို ပေါင်းစည်းထားသော အခမဲ့ပွင့်လင်းအရင်းအမြစ် မာလ်တီနက် ရေဒီယိုပလေယာဖြစ်သည်။ InviZible Pro ပေါင်းစည်းမှုနှင့် ပြင်ဆင်နိုင်သော leak ကာကွယ်မှုဖြင့် Material You အင်တာဖေ့စ်တွင် သင့်အကြိုက်ဆုံး စတေးရှင်းများကို ခံစားပါ</string>
 
     
     <string name="tab_browse">ရှာဖွေရန်</string>
-    <string name="search_radio_browser">စတေးရှင်းထောင်ပေါင်းများစွာကို ရှာပါ…</string>
-    <string name="search_privacy_stations">ကိုယ်ရေးကိုယ်တာ ဘေးကင်းရေးစခန်းများကို ရှာဖွေရန်…</string>
-    <string name="browse_top_voted">အများဆုံး မဲရသော</string>
-    <string name="browse_popular">လူကြိုက်များသော</string>
-    <string name="browse_random">ကျပန်း</string>
-    <string name="browse_history">မှတ်တမ်း</string>
-    <string name="browse_no_results">စတေးရှင်းများ မတွေ့ပါ</string>
-    <string name="browse_no_results_hint">အခြား ရှာဖွေမှု သို့မဟုတ် စစ်ထုတ်မှုကို စမ်းကြည့်ပါ</string>
-    <string name="filter_country">နိုင်ငံ</string>
-    <string name="filter_genre">အမျိုးအစား</string>
-    <string name="filter_language">ဘာသာစကား</string>
-    <string name="filter_all_countries">နိုင်ငံအားလုံး</string>
-    <string name="filter_all_genres">အမျိုးအစားအားလုံး</string>
-    <string name="filter_all_languages">ဘာသာစကားအားလုံး</string>
-    <string name="select_country">နိုင်ငံကို ရွေးချယ်ပါ</string>
-    <string name="select_genre">အမျိုးအစားကို ရွေးချယ်ပါ</string>
-    <string name="select_language">ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="loading_countries">နိုင်ငံများကို ဖွင့်နေသည်…</string>
-    <string name="loading_genres">အမျိုးအစားများကို ဖွင့်နေသည်…</string>
-    <string name="loading_languages">ဘာသာစကားများကို ဖွင့်နေသည်…</string>
-    <string name="search_languages">ဘာသာစကားများကို ရှာပါ…</string>
+    <string name="error_radio_browser_unavailable">Radio Browser ကို ယခု အသုံးပြု၍မရပါ။ နောက်မှ ထပ်စမ်းကြည့်ပါ။</string>
+    <string name="error_directory_blocked">Tor သို့မဟုတ် စိတ်ကြိုက် ပရောက်စီ ချိတ်ဆက်မထားသောကြောင့် တောင်းဆိုမှု မပို့ခဲ့ပါ။</string>
     <string name="station_saved">%s ကို စာကြည့်တိုက်သို့ ထည့်ပြီးပါပြီ</string>
-    <string name="station_removed">%s ကို စာကြည့်တိုက်မှ ဖယ်ရှားပြီးပါပြီ</string>
     <string name="station_added_to_favorites">%s ကို အကြိုက်ဆုံးများသို့ ထည့်ပြီးပါပြီ</string>
     <string name="station_removed_from_favorites">%s ကို အကြိုက်ဆုံးများမှ ဖယ်ရှားပြီးပါပြီ</string>
-    <string name="tor_required_warning">Tor ကို အတင်းအဓမ္မ သုံးရန် ဖွင့်ထားသော်လည်း Tor မချိတ်ဆက်ထားပါ။ စတေးရှင်းများကို ရှာကြည့်ရန် Tor သို့ ချိတ်ဆက်ပါ။</string>
-    <string name="browse_by_genre">အမျိုးအစားအလိုက် ရှာဖွေရန်</string>
-    <string name="browse_trending">လက်ရှိ လူကြိုက်များသော</string>
-    <string name="browse_new_stations">စခန်းအသစ်များ</string>
-    <string name="browse_popular_usa">အမေရိကတွင် လူကြိုက်များသော</string>
-    <string name="browse_popular_germany">ဂျာမနီတွင် လူကြိုက်များသော</string>
-    <string name="browse_spanish_radio">စပိန်ရေဒီယို</string>
-    <string name="browse_french_radio">ပြင်သစ်ရေဒီယို</string>
-    <string name="see_all">အားလုံးကြည့်ရန်</string>
-    <string name="add_filter">စစ်ထုတ်မှု</string>
-    <string name="browse_results_count">တင်နေသည်…</string>
-    <string name="browse_results_format">%d စခန်းများ</string>
-    <string name="back">နောက်သို့</string>
-    <string name="browse_all_stations">စခန်းအားလုံး</string>
 
     
     <string name="notification_connecting">ချိတ်ဆက်နေသည်...</string>
-    <string name="notification_paused">ခေတ္တရပ်ထားသည်</string>
-    <string name="notification_playing">ဖွင့်နေသည်</string>
-    <string name="notification_playing_recording">ဖွင့်နေသည် • ရိုက်ကူးနေသည်</string>
-    <string name="notification_buffering">ဖွင့်ရန် ပြင်ဆင်နေသည်...</string>
-    <string name="notification_reconnecting">ပြန်လည်ချိတ်ဆက်နေသည်...</string>
-    <string name="notification_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="notification_tor_blocked">Tor မချိတ်ဆက်ထားပါ - ထုတ်လွှင့်မှုကို ပိတ်ဆို့ထားသည်</string>
-    <string name="notification_audio_focus_denied">အသံ အာရုံစိုက်မှု ငြင်းပယ်ခံရသည်</string>
     <string name="notification_channel_name">deutsia radio ဖွင့်ခြင်း</string>
     <string name="notification_channel_description">ရေဒီယို ဖွင့်ခြင်း အခြေအနေကို ပြသည်</string>
-    <string name="notification_action_pause">ခေတ္တရပ်ရန်</string>
+    <string name="notification_action_play">ဖွင့်ရန်</string>
     <string name="notification_action_stop">ရပ်ရန်</string>
 
     
-    <string name="recording_failed">ရိုက်ကူးမှု မအောင်မြင်ပါ: %s</string>
-    <string name="recording_saved">ရိုက်ကူးမှုကို သိမ်းဆည်းပြီးပါပြီ: %1$s (%2$dKB)</string>
-    <string name="recording_stopping">ရိုက်ကူးမှုကို ရပ်နေသည်...</string>
-    <string name="recording_starting">ရိုက်ကူးမှုကို စတင်နေသည်...</string>
-    <string name="recording_no_station">စတေးရှင်း မဖွင့်ထားပါ</string>
-    <string name="recording_directory_updated">ရိုက်ကူးမှု ဖိုင်တွဲကို အပ်ဒိတ်လုပ်ပြီးပါပြီ</string>
+    <string name="recording_failed">အသံသွင်းမှု မအောင်မြင်ပါ: %s</string>
 
     
-    <string name="dialog_add_station">ရေဒီယိုစတေးရှင်း ထည့်ရန်</string>
-    <string name="dialog_edit_station">ရေဒီယိုစတေးရှင်း တည်းဖြတ်ရန်</string>
-    <string name="dialog_sort_stations">စတေးရှင်းများကို စီရန်</string>
-    <string name="dialog_delete_stations">စတေးရှင်းများကို ဖျက်ရန်</string>
     <string name="button_save">သိမ်းဆည်းရန်</string>
     <string name="button_edit">ပြင်ဆင်ရန်</string>
-    <string name="button_select_all">အားလုံး ရွေးပါ</string>
     <string name="button_cancel">ပယ်ဖျက်ရန်</string>
     <string name="button_import">တင်သွင်းရန်</string>
-    <string name="button_export">ထုတ်ယူရန်</string>
-    <string name="button_open">ဖွင့်ရန်</string>
-    <string name="button_configure">ပြင်ဆင်သတ်မှတ်ရန်</string>
-    <string name="button_apply">အသုံးချရန်</string>
     <string name="button_reset">ပြန်လည်သတ်မှတ်ရန်</string>
-    <string name="button_change">ပြောင်းလဲရန်</string>
-    <string name="button_start">စတင်ရန်</string>
-    <string name="button_test_connection">ချိတ်ဆက်မှုကို စမ်းသပ်ရန်</string>
-    <string name="hint_test_connection_disclaimer">မှတ်ချက်: စမ်းသပ်မှုသည် သင့် proxy မှတစ်ဆင့် httpbin.org သို့ ချိတ်ဆက်မည်</string>
-    <string name="button_choose_image">ပုံကို ရွေးချယ်ရန်</string>
     <string name="button_clear">ရှင်းလင်းရန်</string>
 
     
-    <string name="settings_appearance">အသွင်အပြင်</string>
-    <string name="settings_theme">အပြင်အဆင်</string>
-    <string name="settings_theme_description">အလင်း၊ အမှောင် သို့မဟုတ် စနစ် ရွေးချယ်ပါ</string>
-    <string name="settings_theme_system_default">စနစ် မူလအတိုင်း</string>
     <string name="settings_theme_light">အလင်း</string>
     <string name="settings_theme_dark">အမှောင်</string>
-    <string name="settings_material_you">Material You</string>
-    <string name="settings_material_you_description">နောက်ခံပုံအခြေခံ ဒိုင်းနမစ်အရောင်များကို သုံးပါ</string>
-    <string name="settings_color_scheme">အရောင်အစီအစဉ်</string>
-    <string name="settings_color_scheme_description">သင့်အကြိုက် အရောင်ကို ရွေးချယ်ပါ</string>
     <string name="settings_color_blue">အပြာ</string>
-    <string name="settings_color_blue_default">အပြာ (မူလ)</string>
     <string name="settings_color_peach">ပန်းရောင်ဝါ</string>
     <string name="settings_color_green">အစိမ်း</string>
     <string name="settings_color_purple">ခရမ်းရောင်</string>
     <string name="settings_color_orange">လိမ္မော်ရောင်</string>
     <string name="settings_language">ဘာသာစကား</string>
-    <string name="settings_language_description">သင့်အကြိုက်ဆုံး ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="settings_disable_toasts">Toast မက်ဆေ့ချ်များ ပိတ်ထားရန်</string>
-    <string name="settings_disable_toasts_description">သတိပေးချက်နှင့် အမှားများအတွက် ပေါ်လာသော အသိပေးချက်များ ဖျောက်ထားရန်</string>
 
     
-    <string name="language_choose">ဘာသာစကားကို ရွေးချယ်ပါ</string>
-    <string name="language_system_default">စနစ် မူလအတိုင်း</string>
     <string name="language_arabic">العربية</string>
     <string name="language_german">Deutsch</string>
     <string name="language_english">English</string>
@@ -196,376 +106,135 @@
     <string name="language_russian">Русский</string>
     <string name="language_turkish">Türkçe</string>
     <string name="language_ukrainian">Українська</string>
+    <string name="language_indonesian">Bahasa Indonesia</string>
     <string name="language_vietnamese">Tiếng Việt</string>
     <string name="language_chinese">中文</string>
 
     
-    <string name="settings_tor_network">Tor ကွန်ရက်</string>
-    <string name="settings_enable_tor">Tor ကို ဖွင့်ရန် (InviZible Pro မှတစ်ဆင့်)</string>
-    <string name="settings_enable_tor_description">Tor ကွန်ရက်မှတစ်ဆင့် ချိတ်ဆက်ပါ</string>
-    <string name="settings_tor_disconnected">ချိတ်ဆက်မထားပါ</string>
-    <string name="settings_tor_not_running">Tor မလုပ်ဆောင်နေပါ</string>
-    <string name="settings_force_tor">Tor ကို အားလုံးအတွက် အတင်းအဓမ္မသုံးရန်</string>
-    <string name="settings_force_tor_description">ထုတ်လွှင့်မှုအားလုံးကို Tor မှတစ်ဆင့် ပို့ပါ။ Tor မရှိဘဲ ချိတ်ဆက်မည်မဟုတ်ပါ။</string>
-    <string name="settings_force_tor_except_i2p">I2P မှလွဲ၍ Tor ကို အတင်းအဓမ္မသုံးရန်</string>
-    <string name="settings_force_tor_except_i2p_description">clearnet ကို Tor မှတစ်ဆင့်၊ I2P ထုတ်လွှင့်မှုများကို I2P proxy သို့ တိုက်ရိုက် ပို့ပါ။</string>
-    <string name="settings_tor_info">InviZible Pro လိုအပ်သည် (Play Store သို့မဟုတ် F-Droid မှ အခမဲ့)။ အမြန်ဝင်ရောက်ရန် toolbar ရှိ Tor အိုင်ကွန်ကို တို့ပါ။\n\nအတင်းအဓမ္မ မုဒ်များသည် Tor မရနိုင်သောအခါ ချိတ်ဆက်မှုများကို ပိတ်ဆို့သည်။</string>
-    <string name="settings_tor_privacy_notice">ကိုယ်ရေးလုံခြုံမှု: Tor အတင်းအဓမ္မ ဖွင့်မထားပါက၊ clearnet စတေးရှင်းများနှင့် ပုံများသည် အင်တာနက်သို့ တိုက်ရိုက်ချိတ်ဆက်သည်။ အသံဖမ်းယူမှုများသည် ထုတ်လွှင့်မှုကဲ့သို့ တူညီသော ချိတ်ဆက်မှုကို သုံးသည်။</string>
 
     
-    <string name="settings_custom_proxy">စိတ်ကြိုက် Proxy</string>
-    <string name="settings_enable_custom_proxy">စိတ်ကြိုက် Proxy ကို ဖွင့်ရန်</string>
-    <string name="settings_enable_custom_proxy_description">ချိတ်ဆက်မှုများအတွက် စိတ်ကြိုက် proxy ကို သုံးပါ</string>
-    <string name="settings_configure_proxy">Global Proxy ကို ပြင်ဆင်သတ်မှတ်ရန်</string>
-    <string name="settings_configure_proxy_description">သင့် စိတ်ကြိုက် proxy ဆက်တင်များကို သတ်မှတ်ပါ</string>
-    <string name="settings_force_custom_proxy">စိတ်ကြိုက် Proxy ကို အတင်းအဓမ္မသုံးရန်</string>
-    <string name="settings_force_custom_proxy_description">အသွားအလာအားလုံးကို စိတ်ကြိုက် proxy မှတစ်ဆင့် ပို့ပါ။ proxy မရှိဘဲ ချိတ်ဆက်မည်မဟုတ်ပါ။</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p">Tor/I2P စတေးရှင်းများမှလွဲ၍ စိတ်ကြိုက် Proxy ကို အတင်းအဓမ္မသုံးရန်</string>
-    <string name="settings_force_custom_proxy_except_tor_i2p_description">clearnet အသွားအလာအားလုံးကို စိတ်ကြိုက် proxy မှတစ်ဆင့် ပို့ပါ၊ သို့သော် Tor နှင့် I2P စတေးရှင်းများကို ၎င်းတို့၏ မူရင်း proxies များကို သုံးခွင့်ပြုပါ။</string>
-    <string name="settings_custom_proxy_privacy_notice">ကိုယ်ရေးလုံခြုံမှု: စိတ်ကြိုက် Proxy အတင်းအဓမ္မ ဖွင့်မထားပါက၊ clearnet စတေးရှင်းများနှင့် ပုံများသည် အင်တာနက်သို့ တိုက်ရိုက်ချိတ်ဆက်သည်။ အသံဖမ်းယူမှုများသည် ထုတ်လွှင့်မှုကဲ့သို့ တူညီသော ချိတ်ဆက်မှုကို သုံးသည်။</string>
 
     
-    <string name="settings_bandwidth_usage">အင်တာနက် အသုံးပြုမှု</string>
-    <string name="settings_total_usage">စုစုပေါင်း အသုံးပြုမှု (တစ်သက်လုံး)</string>
-    <string name="settings_session_usage">Session အသုံးပြုမှု</string>
-    <string name="settings_bandwidth_zero">0 B</string>
 
     
     <string name="settings_playback">ဖွင့်ခြင်း</string>
-    <string name="settings_sleep_timer">အိပ်စက် အချိန်တိုင်း</string>
-    <string name="settings_sleep_timer_description">သတ်မှတ်ချိန်ကျပြီး နောက် အလိုအလျောက် ရပ်ရန်</string>
+    <string name="settings_sleep_timer">အိပ်ချိန်တိုင်မာ</string>
     <string name="settings_sleep_timer_off">ပိတ်ထားသည်</string>
-    <string name="settings_sleep_timer_15min">၁၅ မိနစ်</string>
-    <string name="settings_sleep_timer_30min">၃၀ မိနစ်</string>
-    <string name="settings_sleep_timer_45min">၄၅ မိနစ်</string>
-    <string name="settings_sleep_timer_60min">၆၀ မိနစ်</string>
-    <string name="settings_sleep_timer_90min">၉၀ မိနစ်</string>
-    <string name="settings_sleep_timer_enable">အိပ်စက်ချိန်သတ်မှတ်ခြင်း ဖွင့်ပါ</string>
-    <string name="settings_sleep_timer_min">၁ မိနစ်</string>
-    <string name="settings_sleep_timer_max">၁၂ နာရီ</string>
-    <string name="settings_sleep_timer_presets">အမြန်ကြိုတင်သတ်မှတ်မှုများ</string>
-    <string name="settings_sleep_timer_precision_hint">ချဲ့ရန် slider ကို ဖိထားပါ</string>
-    <string name="settings_equalizer_description">အသံ ကြိမ်နှုန်း ဘန်းများနှင့် အကျိုးသက်ရောက်မှုများကို ညှိပါ</string>
-    <string name="settings_recording_directory">ရိုက်ကူးမှု ဖိုင်တွဲ</string>
-    <string name="settings_recording_directory_default">မူလ (Music/deutsia_radio)</string>
-    <string name="settings_recording_directory_choose">စိတ်ကြိုက် ဖိုင်တွဲကို ရွေးချယ်ပါ...</string>
-    <string name="settings_recording_directory_clear">စိတ်ကြိုက် ဖိုင်တွဲကို ရှင်းလင်းပါ</string>
-    <string name="settings_record_across_stations">စတေးရှင်းများကို ဖြတ်၍ ရိုက်ကူးရန်</string>
-    <string name="settings_record_across_stations_description">စတေးရှင်းပြောင်းသောအခါ ရိုက်ကူးမှုကို ဆက်လုပ်ပါ</string>
-    <string name="settings_record_all_stations">စတေးရှင်းအားလုံးကို ရိုက်ကူးရန်</string>
-    <string name="settings_record_all_stations_description">ဖိုင်တူတွင် စတေးရှင်းအသစ်၏ ထုတ်လွှင့်မှုသို့ ပြောင်းပါ</string>
+    <string name="settings_recording_directory_default">မူလ (Music/deutsia radio)</string>
 
     
-    <string name="settings_station_management">စတေးရှင်း စီမံခန့်ခွဲမှု</string>
-    <string name="settings_import_from_file">ဖိုင်မှ တင်သွင်းရန်</string>
     <string name="settings_import_from_file_description">CSV၊ JSON၊ M3U သို့မဟုတ် PLS မှ တင်သွင်းပါ</string>
-    <string name="settings_add_i2p_stations">I2P စတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_i2p_stations_description">%d I2P စတေးရှင်း ရရှိနိုင်</string>
-    <string name="settings_add_i2p_stations_description_generic">ရွေးချယ်ထားသော I2P ရေဒီယိုစတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_tor_stations">Tor စတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_add_tor_stations_description">%d Tor စတေးရှင်း ရရှိနိုင်</string>
-    <string name="settings_add_tor_stations_description_generic">ရွေးချယ်ထားသော Tor ရေဒီယိုစတေးရှင်းများ ထည့်ရန်</string>
-    <string name="settings_export_stations">စတေးရှင်းများကို ထုတ်ယူရန်</string>
-    <string name="settings_export_stations_description">သင့်စတေးရှင်းများကို ဖိုင်သို့ ထုတ်ယူပါ</string>
+    <string name="settings_export_stations">ဌာနများကို ထုတ်ယူရန်</string>
+    <string name="settings_export_stations_description">သင့်ဌာနများကို ဖိုင်သို့ ထုတ်ယူပါ</string>
 
     
-    <string name="settings_about">အကြောင်း</string>
-    <string name="settings_version">ဗားရှင်း 1.8</string>
-    <string name="settings_view_github">GitHub တွင် ကြည့်ရန်</string>
-    <string name="settings_donate">လှူဒါန်းရန်</string>
     <string name="settings_donate_description">ဒီအက်ပ်က သင့်ကို ကူညီခဲ့ရင် လှူဒါန်းရန် စဉ်းစားပါ</string>
-    <string name="settings_monero">Monero (XMR)</string>
     <string name="settings_monero_address">83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN</string>
     <string name="settings_copy_address">လိပ်စာကို ကူးယူရန်</string>
 
     
-    <string name="tor_connection_details">ချိတ်ဆက်မှု အသေးစိတ်</string>
-    <string name="tor_proxy_host">Proxy လက်ခံဌာန</string>
-    <string name="tor_socks_port">SOCKS Port</string>
-    <string name="tor_what_is_invizible">InviZible Pro ဆိုတာ ဘာလဲ?</string>
-    <string name="tor_invizible_description">InviZible Pro သည် Tor၊ DNSCrypt နှင့် I2P ကို ပံ့ပိုးပေးသည်။ Tor ကို အသုံးပြုရန်: InviZible Pro ကို ဖွင့်ပါ၊ ဆက်တင်များ → အမြန်စတင်ရန် သို့ သွားပါ → \"Proxy mode\" ကို ဖွင့်ပါ၊ ထို့နောက် Tor ကို စတင်ပါ။</string>
-    <string name="tor_connect">Tor သို့ ချိတ်ဆက်ရန်</string>
-    <string name="tor_open_invizible">InviZible Pro ကို ဖွင့်ရန်</string>
 
     
-    <string name="tor_status_connecting">ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected">Tor ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_status_disconnected">Tor ချိတ်ဆက်မထားပါ</string>
-    <string name="tor_status_off">Tor ပိတ်ထားသည်</string>
-    <string name="tor_status_error">Tor အမှား</string>
-    <string name="tor_status_leak_warning">Leak သတိပေးချက်</string>
-    <string name="tor_status_install_invizible">InviZible Pro ကို တပ်ဆင်ပါ</string>
 
     
-    <string name="tor_status_off_description">Tor ချိတ်ဆက်မထားပါ။ ချိတ်ဆက်ရန် တို့ပါ။</string>
-    <string name="tor_status_connecting_description">Tor ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected_description">Tor ချိတ်ဆက်ပြီးပါပြီ။ အသေးစိတ်ကြည့်ရန် တို့ပါ။</string>
-    <string name="tor_status_connected_force_description">Tor ချိတ်ဆက်ပြီးပါပြီ (အတင်းအဓမ္မ မုဒ်)။ အသေးစိတ်ကြည့်ရန် တို့ပါ။</string>
-    <string name="tor_status_error_description">Tor ချိတ်ဆက်မှု မအောင်မြင်ပါ။ ပြန်ကြိုးစားရန် တို့ပါ။</string>
-    <string name="tor_status_install_invizible_description">InviZible Pro တပ်ဆင်မထားပါ။ တပ်ဆင်ရန် တို့ပါ။</string>
-    <string name="tor_status_leak_warning_description">အတင်းအဓမ္မ Tor မုဒ် ဖွင့်ထားသည် သို့သော် ချိတ်ဆက်မထားပါ။ ကိုယ်ရေးကိုယ်တာ အန္တရာယ်ရှိနိုင်သည်။</string>
-
-    <string name="tor_status_tor_required">Tor လိုအပ်သည်</string>
-    <string name="tor_status_tor_required_description">Tor ပြန်လည်ချိတ်ဆက်သည်အထိ streams များကို ပိတ်ဆို့ထားသည်။ ပြန်လည်ချိတ်ဆက်ရန် တို့ပါ။</string>
-    <string name="tor_control_title_blocked">Streams များ ပိတ်ဆို့ထားသည်</string>
-    <string name="tor_control_subtitle_blocked">Force Tor mode သည် သင်၏ ကိုယ်ရေးကိုယ်တာကို ကာကွယ်ပေးနေသည်။ Tor ပြန်လည်ချိတ်ဆက်သည်အထိ streams အားလုံးကို ပိတ်ဆို့ထားသည် — ဒေတာများ ယိုစိမ့်ခြင်း မရှိပါ။</string>
-
-    <string name="tor_status_connecting_message">Tor သို့ ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected_message">Tor မှတစ်ဆင့် ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_control_title_stopped">Tor ချိတ်ဆက်မထားပါ</string>
-    <string name="tor_control_subtitle_stopped">Tor မှတစ်ဆင့် အမည်မဖော်ဘဲ ရှာကြည့်ရန် ချိတ်ဆက်ရန်ကို တို့ပါ</string>
-    <string name="tor_control_subtitle_connecting">InviZible Pro မှတစ်ဆင့် လုံခြုံသော ချိတ်ဆက်မှုကို ထူထောင်နေသည်</string>
-    <string name="tor_control_title_connecting">Tor သို့ ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_control_title_connected">Tor သို့ ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_control_title_connected_force">Tor သို့ ချိတ်ဆက်ပြီးပါပြီ (အတင်းအဓမ္မ မုဒ်)</string>
-    <string name="tor_control_subtitle_connected">Onion တိုက်ရိုက်လွှင့်မှုများ ရရှိနိုင်ပါပြီ။ အသွားအလာအားလုံးကို Tor မှတစ်ဆင့် ပို့ဆောင်ရန် အတင်းအဓမ္မ မုဒ်ကို အသုံးပြုပါ။</string>
-    <string name="tor_control_subtitle_connected_force">InviZible Pro မှတစ်ဆင့် ချိတ်ဆက်မှုကို ဖြုတ်ပါ သို့မဟုတ် ဆက်တင်များတွင် အတင်းအဓမ္မ Tor ကို ပိတ်ပါ</string>
-    <string name="tor_control_title_error">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="tor_control_subtitle_error">Tor ကွန်ရက်သို့ ချိတ်ဆက်၍ မရပါ</string>
-    <string name="tor_control_title_invizible_required">InviZible Pro လိုအပ်သည်</string>
-    <string name="tor_control_subtitle_invizible_required">Tor ကွန်ရက်သို့ ချိတ်ဆက်ရန် InviZible Pro ကို တပ်ဆင်ပါ</string>
-    <string name="tor_control_button_connecting">ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_control_button_disconnect">ချိတ်ဆက်မှုကို ဖြုတ်ပါ</string>
-    <string name="tor_control_button_cancel">ပယ်ဖျက်ပါ</string>
-    <string name="tor_control_button_retry">ချိတ်ဆက်မှုကို ပြန်လည်ကြိုးစားပါ</string>
-    <string name="tor_control_button_install">InviZible Pro ကို တပ်ဆင်ပါ</string>
-    <string name="tor_control_button_install_lite">InviZible Lite ကို တပ်ဆင်ပါ</string>
-    <string name="tor_control_button_open_invizible">InviZible Pro ကို ဖွင့်ပါ</string>
-    <string name="tor_control_button_open_app">%s ကို ဖွင့်ပါ</string>
 
 
     
-    <string name="add_edit_tor_info">ထည့်သွင်းထားသော Tor ကို သုံးနေသည် - proxy config မလိုပါ</string>
-    <string name="add_edit_authentication_optional">အထောက်အထား (ရွေးချယ်နိုင်သော)</string>
-    <string name="add_edit_advanced_options">အဆင့်မြင့် ရွေးချယ်စရာများ</string>
-    <string name="add_edit_cover_art">အဖုံးပုံ</string>
-    <string name="add_edit_or_enter_url">သို့မဟုတ် ပုံ URL ကို ထည့်ပါ</string>
 
     
-    <string name="hint_station_name">စတေးရှင်း အမည်</string>
-    <string name="hint_stream_url">Stream URL</string>
     <string name="hint_genre">အမျိုးအစား</string>
-    <string name="hint_proxy_type">Proxy အမျိုးအစား</string>
-    <string name="hint_proxy_host">Proxy လက်ခံဌာန</string>
-    <string name="hint_proxy_port">Proxy Port</string>
+    <string name="hint_proxy_host">ပရောက်စီ ဟို့စ်</string>
     <string name="hint_protocol">ပရိုတိုကော</string>
     <string name="hint_username_optional">အသုံးပြုသူအမည် (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_password_optional">စကားဝှက် (ရွေးချယ်နိုင်သော)</string>
     <string name="hint_auth_method">အထောက်အထား နည်းလမ်း</string>
     <string name="hint_connection_timeout">ချိတ်ဆက်မှု အချိန်ကုန် (စက္ကန့်)</string>
-    <string name="hint_cover_art_url">အဖုံးပုံ URL (ရွေးချယ်နိုင်သော)</string>
-    <string name="hint_username_optional_caps">အသုံးပြုသူအမည် (ရွေးချယ်နိုင်သော)</string>
-    <string name="hint_password_optional_caps">စကားဝှက် (ရွေးချယ်နိုင်သော)</string>
-    <string name="hint_auth_type">အထောက်အထား အမျိုးအစား</string>
 
     
-    <string name="default_proxy_host_i2p">127.0.0.1</string>
-    <string name="default_proxy_port_i2p">4444</string>
-    <string name="default_proxy_port_http">8080</string>
-    <string name="default_auth_none">မရှိပါ</string>
-    <string name="default_timeout">30</string>
-    <string name="default_equalizer_db">0 dB</string>
 
     
-    <string name="now_playing_time_placeholder">00:00</string>
-    <string name="now_playing_live">တိုက်ရိုက်</string>
-    <string name="now_playing_no_station">စတေးရှင်း မဖွင့်ထားပါ</string>
-    <string name="now_playing_no_station_subtitle">စာရင်းမှ စတေးရှင်းတစ်ခုကို ရွေးချယ်ပါ</string>
-    <string name="now_playing_volume_title">ရေဒီယို အသံအတိုး</string>
-    <string name="now_playing_volume_description">ရေဒီယို ထုတ်လွှင့်မှုကိုသာ ညှိပါ</string>
 
     
-    <string name="toast_session_bandwidth_reset">Session bandwidth ကို ပြန်လည်သတ်မှတ်ပြီးပါပြီ</string>
-    <string name="toast_custom_proxy_saved">စိတ်ကြိုက် proxy ဆက်တင်များကို သိမ်းဆည်းပြီးပါပြီ</string>
-    <string name="toast_custom_proxy_cleared">စိတ်ကြိုက် proxy ဆက်တင်များကို ရှင်းလင်းပြီးပါပြီ</string>
+    <string name="toast_custom_proxy_saved">စိတ်ကြိုက် ပရောက်စီ ဆက်တင်များကို သိမ်းဆည်းပြီးပါပြီ</string>
     <string name="toast_address_copied">လိပ်စာကို clipboard သို့ ကူးယူပြီးပါပြီ</string>
     <string name="toast_metadata_copied">သီချင်းအချက်အလက်ကို clipboard သို့ ကူးယူပြီးပါပြီ</string>
-    <string name="toast_using_default_directory">မူလ ဖိုင်တွဲကို သုံးနေသည်</string>
 
     
-    <string name="custom_proxy_status_connected">ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="custom_proxy_status_configured">Proxy ကို ပြင်ဆင်သတ်မှတ်ပြီးပါပြီ</string>
-    <string name="custom_proxy_status_not_configured">ပြင်ဆင်သတ်မှတ်မထားပါ</string>
-    <string name="custom_proxy_status_no_proxy">Proxy မသတ်မှတ်ထားပါ</string>
-    <string name="custom_proxy_status_leak_warning">Leak သတိပေးချက်</string>
-    <string name="custom_proxy_status_leak_detail">အတင်းအဓမ္မ ဖွင့်ထားသော်လည်း ပြင်ဆင်သတ်မှတ်မထားပါ</string>
 
     
     <string name="tor_channel_name">Tor ချိတ်ဆက်မှု</string>
     <string name="tor_channel_description">Tor ချိတ်ဆက်မှု အခြေအနေကို ပြသည်</string>
-    <string name="tor_notification_disconnected">Tor ချိတ်ဆက်မထားပါ</string>
-    <string name="tor_notification_tap_to_open">အက်ပ်ကို ဖွင့်ရန် တို့ပါ</string>
-    <string name="tor_notification_connecting">InviZible Pro မှတစ်ဆင့် ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_notification_please_wait">ခဏစောင့်ပါ</string>
-    <string name="tor_notification_connected">Tor ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="tor_notification_error">Tor အမှား</string>
-    <string name="tor_notification_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="tor_notification_invizible_required">InviZible Pro လိုအပ်သည်</string>
-    <string name="tor_notification_install_invizible">Tor ပံ့ပိုးမှုအတွက် InviZible Pro ကို တပ်ဆင်ပါ</string>
-    <string name="tor_notification_action_stop">Tor ကို ရပ်ရန်</string>
 
     
-    <string name="error_unknown">မသိသော အမှား</string>
     <string name="folder_custom">စိတ်ကြိုက် ဖိုင်တွဲ</string>
 
     
-    <string name="default_genre_other">အခြား</string>
-    <string name="default_proxy_none">မရှိပါ</string>
-    <string name="default_proxy_i2p">I2P</string>
-    <string name="default_proxy_tor">Tor</string>
-    <string name="default_proxy_custom">စိတ်ကြိုက်</string>
-    <string name="default_protocol_http">HTTP</string>
-    <string name="default_protocol_https">HTTPS</string>
-    <string name="default_protocol_socks4">SOCKS4</string>
-    <string name="default_protocol_socks5">SOCKS5</string>
-    <string name="default_auth_basic">အခြေခံ</string>
+    <string name="default_auth_basic">Basic</string>
     <string name="default_auth_digest">Digest</string>
-    <string name="default_port_8080">8080</string>
-    <string name="default_timeout_30">30</string>
 
     
-    <string name="settings_security_privacy">လုံခြုံရေးနှင့် ကိုယ်ရေးကိုယ်တာ</string>
-    <string name="settings_app_lock">အက်ပ် သော့ခတ်မှု</string>
-    <string name="settings_app_lock_description">အက်ပ်ကို ဖွင့်ရန် စကားဝှက် သို့မဟုတ် ဇီဝအထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_biometric_auth">ဇီဝအထောက်အထား အတည်ပြုမှု</string>
-    <string name="settings_biometric_auth_description">လက်ဗွေ သို့မဟုတ် မျက်နှာ သော့ဖွင့်မှုကို သုံးပါ</string>
-    <string name="settings_require_auth_on_launch">ဖွင့်သည့်အခါတွင် အထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_require_auth_on_launch_description">အက်ပ်ကို ဖွင့်သောအခါ အမြဲတမ်း အထောက်အထား လိုအပ်ရန်</string>
-    <string name="settings_set_password">စကားဝှက် သတ်မှတ်ရန်</string>
+    <string name="settings_app_lock">အက်ပ်လော့ခ်</string>
     <string name="settings_change_password">စကားဝှက် ပြောင်းလဲရန်</string>
-    <string name="settings_database_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှု</string>
-    <string name="settings_database_encryption_description">သင့် အက်ပ် စကားဝှက်ကို သုံး၍ SQLCipher ဖြင့် ဒေတာဘေ့စ်တစ်ခုလုံးကို ကုဒ်ဝှက်ပါ (ပြန်လည်စတင်ရန် လိုအပ်သည်)</string>
-    <string name="settings_database_encryption_warning">သတိပေးချက်: ဒါဟာ စမ်းသပ်မှု လုပ်ဆောင်ချက်တစ်ခုပါ။ ဖွင့်မီ အရန်သိမ်းထားပါ!</string>
-    <string name="settings_database_encryption_enable_title">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်မလား?</string>
-    <string name="settings_database_encryption_enable_message">ဤသည်က သင့် အက်ပ် စကားဝှက်ကို သုံး၍ သင့် ရေဒီယို ဒေတာဘေ့စ်တစ်ခုလုံးကို ကုဒ်ဝှက်မည်။ အပြောင်းအလဲများ အသုံးချရန် အက်ပ်ကို ပြန်လည်စတင်မည်။\n\nသတိပေးချက်: ဒါဟာ စမ်းသပ်မှုပါ။ အရန်သိမ်းထားပါ!</string>
-    <string name="settings_database_encryption_disable_title">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်မလား?</string>
-    <string name="settings_database_encryption_disable_message">ဤသည်က သင့် ဒေတာဘေ့စ်ကို ကုဒ်ဖြည်ပြီး ကုဒ်ဝှက်မှုကို ဖယ်ရှားမည်။ အပြောင်းအလဲများ အသုံးချရန် အက်ပ်ကို ပြန်လည်စတင်မည်။</string>
-    <string name="settings_database_encryption_enabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ပြီးပါပြီ</string>
-    <string name="settings_database_encryption_disabled">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ပိတ်ပြီးပါပြီ</string>
-    <string name="settings_database_encryption_error">ကုဒ်ဝှက်မှု ဆက်တင်ကို ပြောင်းလဲ၍ မရပါ</string>
-    <string name="settings_database_encryption_password_required_title">အက်ပ် စကားဝှက် လိုအပ်သည်</string>
-    <string name="settings_database_encryption_password_required_message">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုသည် ကုဒ်ဝှက်မှု သော့ကို ဖန်တီးရန် သင့် အက်ပ် စကားဝှက်ကို သုံးသည်။ ဦးစွာ အပေါ်က \"အက်ပ် သော့ခတ်မှု\" ကို ဖွင့်ပြီး အက်ပ် စကားဝှက်ကို သတ်မှတ်ပါ။\n\nသတ်မှတ်ပြီးရင် တူညီသော စကားဝှက်ကို သုံး၍ ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်နိုင်ပါသည် - သီးခြား စကားဝှက် မလိုပါ။</string>
 
     
     <string name="auth_dialog_title">အက်ပ် စကားဝှက် သတ်မှတ်ရန်</string>
-    <string name="auth_dialog_change_title">စကားဝှက် ပြောင်းလဲရန်</string>
-    <string name="auth_dialog_change_message">မှတ်ချက်: ဒေတာဘေ့စ် ကုဒ်ဝှက်မှု ဖွင့်ထားရင် စကားဝှက်အသစ်ကို သုံးရန် အလိုအလျောက် အပ်ဒိတ်လုပ်မည်။</string>
     <string name="auth_dialog_current_password">လက်ရှိ စကားဝှက်</string>
     <string name="auth_dialog_new_password">စကားဝှက်အသစ်</string>
     <string name="auth_dialog_confirm_password">စကားဝှက်ကို အတည်ပြုပါ</string>
     <string name="auth_dialog_set">စကားဝှက် သတ်မှတ်ရန်</string>
-    <string name="auth_dialog_change">စကားဝှက် ပြောင်းလဲရန်</string>
     <string name="auth_error_passwords_dont_match">စကားဝှက်များ မတူပါ</string>
-    <string name="auth_error_password_too_short">စကားဝှက်သည် အနည်းဆုံး ၄ လုံး ရှိရမည်</string>
-    <string name="auth_error_current_password_wrong">လက်ရှိ စကားဝှက် မမှန်ပါ</string>
+    <string name="auth_error_password_too_short">စကားဝှက်သည် အနည်းဆုံး 4 လုံး ရှိရမည်</string>
+    <string name="auth_error_password_not_saved">စကားဝှက်ကို သိမ်း၍ မရပါ</string>
     <string name="auth_password_set">စကားဝှက်ကို သတ်မှတ်ပြီးပါပြီ</string>
+    <string name="auth_please_wait">ခဏစောင့်ပါ…</string>
     <string name="auth_password_changed">စကားဝှက်ကို ပြောင်းလဲပြီးပါပြီ</string>
-    <string name="auth_enter_password_to_encrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
-    <string name="auth_enter_password_to_decrypt">သင့် အက်ပ် စကားဝှက်ကို အတည်ပြုပါ</string>
-    <string name="auth_password_for_encryption">ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို ဖွင့်ရန် သင့် လက်ရှိ အက်ပ် စကားဝှက်ကို ထည့်ပါ။\n\nကုဒ်ဝှက်မှု သော့ကို ဖန်တီးရန် သင့် အက်ပ် စကားဝှက်ကို သုံးမည်။ သီးခြား စကားဝှက် မလိုပါ။</string>
-    <string name="auth_password_for_decryption">ကုဒ်ဝှက်မှုကို ပိတ်မီ ဒေတာဘေ့စ်ကို အတည်ပြုပြီး ကုဒ်ဖြည်ရန် သင့် အက်ပ် စကားဝှက်ကို ထည့်ပါ။</string>
-    <string name="auth_encrypting_database">သင့် အက်ပ် စကားဝှက်ဖြင့် ဒေတာဘေ့စ်ကို ကုဒ်ဝှက်နေသည်…</string>
-    <string name="auth_decrypting_database">ဒေတာဘေ့စ်ကို ကုဒ်ဖြည်နေသည်…</string>
-    <string name="auth_rekeying_database">စကားဝှက်အသစ်ဖြင့် ဒေတာဘေ့စ် ကုဒ်ဝှက်မှုကို အပ်ဒိတ်လုပ်နေသည်…</string>
 
     
-    <string name="auth_unlock_app">deutsia radio ကို သော့ဖွင့်ပါ</string>
     <string name="auth_enter_password">သင့်စကားဝှက်ကို ထည့်ပါ</string>
     <string name="auth_password_hint">စကားဝှက်</string>
     <string name="auth_unlock_button">သော့ဖွင့်ရန်</string>
-    <string name="auth_use_biometric">ဇီဝအထောက်အထား သုံးပါ</string>
     <string name="auth_error_wrong_password">စကားဝှက် မမှန်ပါ</string>
     <string name="auth_biometric_title">deutsia radio ကို သော့ဖွင့်ပါ</string>
     <string name="auth_biometric_subtitle">ဆက်လက်လုပ်ဆောင်ရန် အထောက်အထား အတည်ပြုပါ</string>
     <string name="auth_biometric_negative">စကားဝှက် သုံးပါ</string>
 
     
-    <string name="delete_stations_message">%1$d ဘူတာ%2$s ကို ဖျက်ရန် သေချာပါသလား?</string>
-    <string name="delete_stations_message_single">%d ဘူတာကို ဖျက်ရန် သေချာပါသလား?</string>
-    <string name="delete_stations_message_plural">%d ဘူတာကို ဖျက်ရန် သေချာပါသလား?</string>
     <string name="button_delete">ဖျက်ပါ</string>
-    <string name="deleted_stations_message">%1$d ဘူတာ%2$s ဖျက်လိုက်ပါပြီ</string>
-    <string name="deleted_stations_message_single">%d ဘူတာ ဖျက်လိုက်ပါပြီ</string>
-    <string name="deleted_stations_message_plural">%d ဘူတာ ဖျက်လိုက်ပါပြီ</string>
 
     
-    <string name="proxy_label_i2p"> • I2P</string>
-    <string name="proxy_label_tor"> • Tor</string>
-    <string name="proxy_label_custom"> • စိတ်ကြိုက်</string>
-    <string name="proxy_type_i2p">I2P</string>
-    <string name="proxy_type_tor">Tor</string>
-    <string name="proxy_type_custom">စိတ်ကြိုက်</string>
-    <string name="proxy_type_none">မရှိပါ</string>
 
     
-    <string name="tor_status_not_active">Tor လုပ်ငန်းလည်ပတ်မှု မရှိပါ</string>
-    <string name="tor_status_connecting_network">Tor ကွန်ရက်သို့ ချိတ်ဆက်နေသည်...</string>
-    <string name="tor_status_connected_via_tor">Tor မှတစ်ဆင့် ချိတ်ဆက်ပြီး</string>
-    <string name="tor_status_connection_error">ချိတ်ဆက်မှု အမှား</string>
-    <string name="tor_status_invizible_required">InviZible Pro အက်ပ် လိုအပ်သည်</string>
-    <string name="tor_status_detail_socks5">%1$s:%2$d တွင် SOCKS5 ပရောက်ဆီ</string>
-    <string name="tor_status_detail_establishing">ချိတ်ဆက်မှု ပြုလုပ်နေသည်...</string>
-    <string name="tor_status_detail_unknown_error">အမည်မသိ အမှား ဖြစ်ပေါ်ခဲ့သည်</string>
-    <string name="tor_status_detail_tap_to_connect">ချိတ်ဆက်ရန် တို့ပါ</string>
-    <string name="tor_status_detail_install_invizible">Play Store သို့မဟုတ် F-Droid မှ InviZible Pro ကို ထည့်သွင်းပါ</string>
 
     
-    <string name="settings_tor_disconnected_status">ချိတ်ဆက်မှု ဖြတ်တောက်ထားသည်</string>
-    <string name="settings_tor_not_running_detail">Tor လုပ်ဆောင်နေခြင်း မရှိပါ</string>
-    <string name="button_start_tor">စတင်ပါ</string>
-    <string name="settings_tor_connecting_status">ချိတ်ဆက်နေသည်...</string>
-    <string name="settings_tor_establishing_connection">Tor ချိတ်ဆက်မှု ပြုလုပ်နေသည်</string>
-    <string name="button_starting">စတင်နေသည်...</string>
-    <string name="settings_tor_connected_status">ချိတ်ဆက်ပြီး</string>
-    <string name="settings_tor_socks_port">SOCKS ပို့: %d</string>
-    <string name="button_stop_tor">ရပ်ပါ</string>
-    <string name="settings_tor_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="settings_tor_invizible_required_status">InviZible Pro လိုအပ်သည်</string>
-    <string name="settings_tor_install_invizible_message">Tor သုံးရန် InviZible Pro ကို ထည့်သွင်းပါ</string>
-    <string name="button_install_invizible_caps">InviZible Pro ထည့်သွင်းပါ</string>
-    <string name="settings_tor_force_warning">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="settings_tor_force_warning_detail">Tor အတင်းအကြပ် ဖွင့်ထားသည် သို့သော် ချိတ်ဆက်မထားပါ</string>
-    <string name="button_retry">ထပ်ကြိုးစားပါ</string>
-    <string name="settings_recording_directory_default_label">မူလ (Music/deutsia_radio)</string>
-    <string name="warning_tor_not_connected">⚠️ Tor ချိတ်ဆက်မထားပါ! Tor ချိတ်ဆက်သည်အထိ စထရင်များ ကျရှုံးလိမ့်မည်။</string>
-    <string name="warning_tor_not_connected_except_i2p">⚠️ Tor ချိတ်ဆက်မထားပါ! Tor ချိတ်ဆက်သည်အထိ I2P မဟုတ်သော စထရင်များ ကျရှုံးလိမ့်မည်။</string>
     <string name="button_off">ပိတ်ထားသည်</string>
 
     
-    <string name="dialog_import_stations">ဘူတာများ တင်သွင်းပါ</string>
-    <string name="import_message">ရေဒီယိုဘူတာများ တင်သွင်းရန် ဖိုင်တစ်ခု ရွေးပါ။\n\nပံ့ပိုးသော ပုံစံများ:\n• CSV\n• JSON\n• M3U သီချင်းစာရင်း\n• PLS သီချင်းစာရင်း</string>
-    <string name="button_select_file">ဖိုင်ရွေးပါ</string>
-    <string name="import_curated_title">%s ဘူတာများ တင်သွင်းပါ</string>
-    <string name="import_curated_message">%1$d ရွေးချယ်ထားသော %2$s ရေဒီယိုဘူတာများ တင်သွင်းမလား?\n\nဤဘူတာများသည် ပရောက်ဆီ ဆက်တင်များဖြင့် ကြိုတင်ပြင်ဆင်ထားပြီး အသုံးပြုရန် အဆင်သင့်ဖြစ်ပါသည်။</string>
-    <string name="no_stations_found_in_list">%s စာရင်းတွင် ဘူတာများ မတွေ့ပါ</string>
-    <string name="failed_to_import_stations">%1$s ဘူတာများ တင်သွင်းမှု မအောင်မြင်ပါ: %2$s</string>
-    <string name="dialog_export_stations_title">ဘူတာများ တင်ပို့ပါ</string>
-    <string name="no_stations_in_file">ဖိုင်တွင် ဘူတာများ မတွေ့ပါ</string>
+    <string name="dialog_import_stations">ဌာနများ တင်သွင်းပါ</string>
+    <string name="no_stations_found_in_list">%s စာရင်းတွင် ဌာနများ မတွေ့ပါ</string>
+    <string name="no_stations_in_file">ဖိုင်တွင် ဌာနများ မတွေ့ပါ</string>
     <string name="dialog_import_failed">တင်သွင်းမှု မအောင်မြင်ပါ</string>
     <string name="button_ok">OK</string>
     <string name="format_unknown">အမည်မသိ</string>
-    <string name="found_stations_message">%2$s ပုံစံတွင် ဘူတာ %1$d တွေ့ရှိသည်။\n\n</string>
-    <string name="warnings_header">သတိပေးချက်များ:\n</string>
     <string name="more_warnings">• ...နှင့် နောက်ထပ် %d ခု\n</string>
-    <string name="import_confirmation">ဤဘူတာများကို တင်သွင်းမလား?</string>
-    <string name="import_replace_existing">ရှိပြီးသား ဘူတာများကို အစားထိုးမည်</string>
+    <string name="import_replace_existing">ရှိပြီးသား ဌာနများကို အစားထိုးမည်</string>
     <string name="import_replace_hint">တင်သွင်းခြင်းမပြုမီ သင်၏စာကြည့်တိုက်တစ်ခုလုံးကို ရှင်းလင်းသည်</string>
-    <string name="import_replace_confirm_title">ဘူတာအားလုံးကို အစားထိုးမလား?</string>
-    <string name="import_replace_confirm_message">ဤလုပ်ဆောင်ချက်သည် တင်သွင်းခြင်းမပြုမီ ရှိပြီးသား ဘူတာ %1$d ခုလုံး (နှစ်သက်ထားသည့်နှင့် ကြိုတင်သတ်မှတ်ထားသည့် ဘူတာများအပါအဝင်) ကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။</string>
+    <string name="import_replace_confirm_title">ဌာနအားလုံးကို အစားထိုးမလား?</string>
+    <string name="import_replace_confirm_message">ဤလုပ်ဆောင်ချက်သည် တင်သွင်းခြင်းမပြုမီ ရှိပြီးသား ဌာန %1$d ခုလုံး (နှစ်သက်ထားသည့်နှင့် ကြိုတင်သတ်မှတ်ထားသည့် ဌာနများအပါအဝင်) ကို အပြီးတိုင် ဖျက်ပစ်ပါမည်။ ဤလုပ်ဆောင်ချက်ကို ပြန်ပြင်၍မရပါ။</string>
     <string name="button_replace_and_import">အစားထိုးပြီး တင်သွင်းမည်</string>
     <string name="import_error_message">တင်သွင်းမှု အမှား: %s</string>
-    <string name="imported_stations_success">ဘူတာ %d ခု တင်သွင်းပြီး</string>
+    <string name="imported_stations_success">ဌာန %d ခု တင်သွင်းပြီး</string>
     <string name="imported_stations_with_skipped">%1$d ခု တင်သွင်းပြီး၊ ထပ်နေသော %2$d ခု ကျော်လွှားသည်</string>
-    <string name="no_stations_to_export">တင်ပို့ရန် ဘူတာများ မရှိပါ</string>
-    <string name="exported_stations_success">ဘူတာ %1$d ခုကို %2$s သို့ တင်ပို့ပြီး</string>
-    <string name="export_error_message">တင်ပို့မှု အမှား: %s</string>
+    <string name="no_stations_to_export">ထုတ်ယူရန် ဌာန မရှိပါ</string>
+    <string name="exported_stations_success">ဌာန %1$d ခုကို %2$s သို့ ထုတ်ယူပြီး</string>
+    <string name="export_error_message">ထုတ်ယူမှု အမှား: %s</string>
 
     
     <string name="recording_error_no_stream">ဖွင့်နေသော စထရင် မရှိပါ</string>
     <string name="recording_error_cannot_create_directory">ဖိုင်တွဲ ဖန်တီး၍ မရပါ</string>
+    <string name="recording_storage_permission_denied">အသံသွင်းမှုများကို သိမ်းရန် Android က သင့်ခွင့်ပြုချက် လိုအပ်သည်။ သိုလှောင်ခန်းကို ဝင်သုံးခွင့်ပြုပါ သို့မဟုတ် ဆက်တင်များတွင် ဖိုင်တွဲတစ်ခု ရွေးပါ။</string>
     <string name="recording_error_connection_failed">ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
     <string name="recording_error_cannot_write_directory">ရွေးချယ်ထားသော ဖိုင်တွဲသို့ ရေး၍ မရပါ</string>
-    <string name="recording_error_cannot_create_file">မှတ်တမ်းတင်ဖိုင် ဖန်တီး၍ မရပါ</string>
+    <string name="recording_error_cannot_create_file">အသံသွင်းဖိုင် ဖန်တီး၍ မရပါ</string>
     <string name="recording_error_cannot_open_file">ရေးရန် ဖိုင်ကို ဖွင့်၍ မရပါ</string>
     <string name="recording_error_directory_access">ဖိုင်တွဲ အသုံးပြုမှု အမှား: %s</string>
     <string name="recording_error_connection_timeout">ချိတ်ဆက်မှု အချိန်ကုန်သွားပြီ</string>
@@ -573,99 +242,72 @@
     <string name="recording_error_io">I/O အမှား: %s</string>
     <string name="recording_error_generic">အမှား: %s</string>
     <string name="recording_error_hls_playlist">HLS ပလေးလစ်ကို ရယူ၍မရပါ</string>
-    <string name="recording_error_proxy_blocked">အသံသွင်းခြင်း ပိတ်ဆို့ထားသည်- လိုအပ်သော ပရောက်ဆီ (Tor/စိတ်ကြိုက်) မရနိုင်ပါ</string>
+    <string name="recording_error_proxy_blocked">အသံသွင်းခြင်း ပိတ်ဆို့ထားသည်- လိုအပ်သော ပရောက်စီ (Tor/စိတ်ကြိုက်) မရနိုင်ပါ</string>
+    <string name="recording_error_already_running">အသံသွင်းမှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်</string>
+    <string name="recording_error_nothing_recorded">ဘာမှ အသံမသွင်းရသေးပါ</string>
+    <string name="schedule_encrypted_library_note">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် သင့်စကားဝှက်မပါဘဲ လည်ပတ်သောကြောင့် ဌာန (၎င်း၏ ပရောက်စီ လော့ဂ်အင် အပါအဝင်) နှင့် အချိန်များကို စက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး ကုဒ်ဝှက်ထားသော စာကြည့်တိုက်ပြင်ပတွင် သိမ်းထားသည်။</string>
+    <string name="schedule_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ</string>
+    <string name="schedule_channel_description">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများကို လုပ်ဆောင်နေစဉ် ပြသည်</string>
+    <string name="schedule_results_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ၏ ရလဒ်များ</string>
+    <string name="schedule_results_channel_description">သတ်မှတ်ထားသော အသံသွင်းမှုကို သိမ်းပြီးကြောင်း သို့မဟုတ် လွတ်သွားကြောင်း အသိပေးသည်</string>
+    <string name="schedule_notification_title">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှု</string>
+    <string name="schedule_recording_until">%s အထိ အသံသွင်းနေသည်</string>
+    <string name="schedule_waiting_for_route">Tor သို့မဟုတ် လိုအပ်သော ပရောက်စီကို စောင့်နေသည်။ ၎င်းမရှိဘဲ ဘာမျှ မပို့ပါ။</string>
+    <string name="schedule_waiting_for_station">ဌာနက မတုံ့ပြန်ပါ။ %s အထိ ထပ်ကြိုးစားမည်။</string>
+    <string name="schedule_result_saved">အသံသွင်းမှုကို သိမ်းပြီးပါပြီ</string>
+    <string name="schedule_result_partly">အသံသွင်းမှု မပြည့်စုံပါ</string>
+    <string name="schedule_result_missed">အသံသွင်းမှု လွတ်သွားသည်</string>
+    <string name="schedule_reason_stopped">သင်က အသံသွင်းမှုကို ရပ်ခဲ့သည်။</string>
+    <string name="schedule_reason_changed">အချိန်ဇယား သို့မဟုတ် ၎င်း၏ ဌာနကို ပြောင်းလဲခဲ့သည်။</string>
+    <string name="schedule_reason_blocked">Tor သို့မဟုတ် လိုအပ်သော ပရောက်စီ မရနိုင်ခဲ့ပါ။ ၎င်းမရှိဘဲ ဘာမျှ မပို့ခဲ့ပါ။</string>
+    <string name="schedule_reason_no_connection">ဌာနသို့ ချိတ်ဆက်၍ မရခဲ့ပါ။</string>
+    <string name="schedule_reason_cannot_save">အသံသွင်းမှုကို သိမ်း၍ မရခဲ့ပါ။ သိုလှောင်ခန်း လွတ်နေသည့်နေရာနှင့် အသံသွင်းဖိုင်တွဲကို စစ်ဆေးပါ။</string>
+    <string name="schedule_reason_not_started">ထိုအချိန်တွင် ဖုန်းပိတ်ထားသည် သို့မဟုတ် အက်ပ်ကို ရပ်ထားသည်။</string>
+    <string name="schedule_reason_not_allowed">အက်ပ်သည် အချိန်မီ မစတင်နိုင်ပါ။ ဖုန်းဆက်တင်များတွင် တိကျသော နှိုးစက်များ သတ်မှတ်ခွင့် ပေးပါ။</string>
+    <string name="schedule_reason_app_stopped">အသံသွင်းနေစဉ် အက်ပ် ရပ်သွားသည်။</string>
+    <string name="schedule_reason_stream_ended">ဌာနက ထုတ်လွှင့်မှုကို အဆုံးသတ်ခဲ့သည်။</string>
+    <string name="schedule_sync_failed">ပြောင်းလဲမှုကို သိမ်းပြီးပါပြီ၊ သို့သော် နှိုးစက်များကို အပ်ဒိတ်လုပ်၍ မရပါ။ အသံသွင်းမှုများသည် ပြထားသည့်အတိုင်း မဖြစ်နိုင်ပါ။</string>
 
     
-    <string name="custom_proxy_not_configured_notification">စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်မထားပါ</string>
-    <string name="custom_proxy_configured_description">စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်ထားပြီး။ အသေးစိတ် ကြည့်ရန် တို့ပါ။</string>
-    <string name="custom_proxy_not_configured_description">စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်မထားပါ။ ပြင်ဆင်ရန် တို့ပါ။</string>
-    <string name="custom_proxy_privacy_warning_description">စိတ်ကြိုက် ပရောက်ဆီ အတင်းအကြပ် ဖွင့်ထားသည် သို့သော် ပြင်ဆင်မထားပါ။ ကိုယ်ရေးလုံခြုံမှု အန္တရာယ်ရှိနိုင်သည်။</string>
 
     
-    <string name="dialog_configure_global_proxy">တစ်ကမ္ဘာလုံး စိတ်ကြိုက် ပရောက်ဆီ ပြင်ဆင်ပါ</string>
-    <string name="validation_enter_proxy_host">❌ ပရောက်ဆီ ဟိုစ် ထည့်ပါ</string>
-    <string name="testing_connection">ချိတ်ဆက်မှု စမ်းသပ်နေသည်...</string>
-    <string name="protocol_http_caps">HTTP</string>
-    <string name="protocol_https_caps">HTTPS</string>
-    <string name="protocol_socks4_caps">SOCKS4</string>
-    <string name="protocol_socks5_caps">SOCKS5</string>
-    <string name="auth_none_caps">မရှိပါ</string>
-    <string name="auth_basic_caps">Basic</string>
-    <string name="auth_digest_caps">Digest</string>
 
     
-    <string name="dialog_reset_session_bandwidth">အစည်းအဝေး bandwidth ပြန်လည်သတ်မှတ်ပါ</string>
-    <string name="reset_bandwidth_message">အစည်းအဝေး bandwidth ကောင်တာကို သုညသို့ ပြန်လည်သတ်မှတ်မလား?</string>
+    <string name="dialog_reset_session_bandwidth">ဤတစ်ကြိမ် သုံးထားသော ဒေတာ ပြန်စရန်</string>
+    <string name="reset_bandwidth_message">ဤတစ်ကြိမ် သုံးထားသော ဒေတာ ရေတွက်မှုကို သုညမှ ပြန်စမလား။</string>
 
     
-    <string name="all_filters_applied">စစ်ထုတ်မှု အားလုံး အသုံးပြုပြီးပြီ</string>
 
     
-    <string name="password_change_rekey_failed">စကားဝှက် ပြောင်းလဲပြီးပါပြီ သို့သော် ဒေတာဘေ့စ် ပြန်လည်ကုဒ်ဝှက်မှု မအောင်မြင်ပါ: %s</string>
 
     
-    <string name="empty_state_title">ဘူတာရုံ မတွေ့ရှိပါ</string>
-    <string name="empty_state_message">သင်၏ ပထမဆုံး ဘူတာရုံကို ထည့်ပါ။\nအောက်ပါ ခလုတ်ကို နှိပ်ပါ။</string>
-    <string name="empty_state_add_button">ဘူတာရုံ အသစ် ထည့်ပါ</string>
 
     
     <string name="error_stream_failed">ထုတ်လွှင့်မှုသို့ ချိတ်ဆက်ရန် မအောင်မြင်ပါ</string>
     <string name="error_stream_max_retries">အကြိမ်ပေါင်းများစွာ ကြိုးစားပြီးနောက် ချိတ်ဆက်မှု မအောင်မြင်ပါ</string>
-    <string name="error_tor_not_connected">Tor ချိတ်ဆက်မထားပါ။ ဤထုတ်လွှင့်မှုကို ဖွင့်ရန် Tor ကို ဖွင့်ပါ။</string>
-    <string name="error_i2p_not_connected">I2P မလည်ပတ်ပါ။ ဤထုတ်လွှင့်မှုကို ဖွင့်ရန် I2P (ဥပမာ InviZible Pro) ကို စတင်ပါ။</string>
-    <string name="error_tor_required_for_clearnet">Tor ချိတ်ဆက်မထားပါ။ Force Tor မုဒ်တွင် clearnet ထုတ်လွှင့်မှုများအတွက် Tor လိုအပ်သည်။</string>
-    <string name="error_custom_proxy_not_configured">စိတ်ကြိုက် ပရောက်ဆီ စီစဉ်မထားပါ။ ဆက်တင်များတွင် စီစဉ်ပါ။</string>
+    <string name="error_tor_not_connected">Tor ချိတ်ဆက်မထားပါ</string>
+    <string name="error_i2p_not_connected">I2P မလည်ပတ်ပါ။ သင့် I2P အက်ပ်ကို စတင်ပြီး ထပ်ကြိုးစားပါ။</string>
+    <string name="error_custom_proxy_not_configured">ပရောက်စီ မသတ်မှတ်ရသေးပါ</string>
+    <string name="error_station_proxy_invalid">ဤဌာန၏ ပရောက်စီတွင် မှန်ကန်သော ဟို့စ် သို့မဟုတ် ပို့တ် မရှိပါ။ ဖွင့်ရန် ဌာနကို ပြင်ပါ။</string>
+    <string name="error_proxy_host_required">ပရောက်စီ ဟို့စ်ကို ထည့်ပါ</string>
+    <string name="error_proxy_port_invalid">1 မှ 65535 အတွင်း ပို့တ်ကို ထည့်ပါ</string>
     <string name="error_unsupported_codec">%1$s streams ကို မပံ့ပိုးပါ</string>
-    <string name="error_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ — ဌာနသည် အော့ဖ်လိုင်းဖြစ်နိုင်သည်</string>
-    <string name="error_station_geoblocked">သင့်ဒေသတွင် (သို့မဟုတ် ဤထွက်ပေါက် node မှ) ဌာနကို ပိတ်ဆို့ထားသည်</string>
-    <string name="error_station_gone">ဤ URL တွင် ဌာနမရှိတော့ပါ</string>
+    <string name="error_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ၊ ဌာနသည် အော့ဖ်လိုင်းဖြစ်နိုင်သည်</string>
+    <string name="error_station_geoblocked">ဆာဗာက ဝင်ရောက်ခွင့်ကို ငြင်းပယ်ခဲ့သည်၊ သင့်ဒေသ သို့မဟုတ် ထွက်ပေါက် node ကြောင့် ဖြစ်နိုင်သည်</string>
+    <string name="error_station_no_apps">SomaFM သည် ဤကဲ့သို့သော အက်ပ်များကို ခွင့်မပြုပါ။ somafm.com တွင် နားထောင်ပါ</string>
+    <string name="error_station_gone">ဆာဗာက ဤ stream ကို ယခု ရှာမတွေ့ပါ</string>
     <string name="error_station_auth_required">ဌာနသည် အထောက်အထား စိစစ်ခြင်း လိုအပ်သည်</string>
-    <string name="notification_unsupported_codec">%1$s streams ကို မပံ့ပိုးပါ</string>
-    <string name="notification_playlist_unreadable">ပလေးလစ်ကို ဖတ်၍မရပါ</string>
 
     
-    <string name="cd_add_radio_station">ရေဒီယို ဘူတာရုံ ထည့်ပါ</string>
-    <string name="cd_embedded_tor">ပါဝင်သော Tor</string>
-    <string name="cd_cover_art_preview">အဖုံးပုံ အကြိုကြည့်ရှုခြင်း</string>
-    <string name="cd_custom_proxy_status">စိတ်ကြိုက် ပရောက်စီ အခြေအနေ</string>
-    <string name="cd_like">နှစ်သက်</string>
-    <string name="cd_album_art">အယ်လ်ဘမ် ပုံ</string>
-    <string name="cd_record">အသံဖမ်း</string>
-    <string name="cd_play_pause">ဖွင့်/ခေတ္တရပ်</string>
     <string name="cd_volume">အသံ</string>
-    <string name="cd_tor_status_icon">Tor အခြေအနေ အိုင်ကွန်</string>
-    <string name="cd_invizible_pro">InviZible Pro</string>
-    <string name="cd_open">ဖွင့်</string>
-    <string name="cd_more_options">နောက်ထပ် ရွေးချယ်စရာများ</string>
-    <string name="cd_tor_status">Tor အခြေအနေ</string>
-    <string name="cd_bandwidth_icon">bandwidth အိုင်ကွန်</string>
-    <string name="cd_like_station">ဘူတာရုံကို အကြိုက်ဆုံးထဲ ထည့်ပါ</string>
     <string name="cd_add_to_library">စာကြည့်တိုက်သို့ ထည့်ပါ</string>
     <string name="cd_stop">ရပ်</string>
-<string name="browse_i2p_stations">I2P ဘူတာများ</string>
-    <string name="browse_privacy_radio">ကိုယ်ရေးကိုယ်တာ ရေဒီယို</string>
-    <string name="browse_privacy_radio_subtitle">Tor နှင့် I2P မှတစ်ဆင့် အမည်ဝှက် ရေဒီယိုဘူတာများ</string>
-    <string name="browse_tor_stations">Tor ဘူတာများ</string>
-    <string name="button_add">ထည့်ရန်</string>
-    <string name="custom_proxy_blocked_snackbar">ဒေတာ ပေါက်ကြားမှု မရှိပါ — သီးခံများကို ပိတ်ဆို့ထားသည်။ အောက်တွင် သင့်ပရောက်ဆီကို စီစဉ်ပါ။</string>
-    <string name="custom_proxy_status_proxy_required">ပရောက်ဆီ လိုအပ်သည်</string>
-    <string name="custom_proxy_status_proxy_required_description">ပရောက်ဆီ စီစဉ်ပြီးသည်အထိ သီးခံများကို ပိတ်ဆို့ထားသည်။ စီစဉ်ရန် တို့ပါ။</string>
-    <string name="custom_proxy_status_proxy_required_detail">စီစဉ်ပြီးသည်အထိ သီးခံများ ပိတ်ဆို့ထား</string>
-    <string name="failed_to_fetch_stations">ဆာဗာမှ %s ဘူတာများကို ရယူရန် မအောင်မြင်ပါ</string>
-    <string name="genre_i2p">I2P</string>
-    <string name="genre_tor">Tor</string>
-    <string name="notification_i2p_not_connected">I2P အလုပ်မလုပ်ပါ - သီးခံ ပိတ်ဆို့ထား</string>
-    <string name="now_playing_connecting">ချိတ်ဆက်နေသည်…</string>
-    <string name="searching">ရှာဖွေနေသည်…</string>
-    <string name="settings_color_classic">ဂန္တဝင်</string>
-    <string name="settings_color_classic_default">ဂန္တဝင် (မူလသတ်မှတ်)</string>
-    <string name="warning_socks4_dns_limitation">SOCKS4 သည် အဝေးမှ DNS ဖြေရှင်းခြင်းကို မပံ့ပိုးပါ။ DNS စုံစမ်းမှုများကို ဒေသတွင်း ဖြေရှင်းနိုင်ပြီး သင့် ISP သို့ သင်ဝင်ရောက်သော ဒိုမိန်းများကို ဖော်ပြနိုင်သည်။ ပိုမိုကောင်းမွန်သော ကိုယ်ရေးကိုယ်တာအတွက် SOCKS5 ကို သုံးစွဲရန် စဉ်းစားပါ။</string>
+    <string name="failed_to_fetch_stations">ဆာဗာမှ %s ဌာနများကို ရယူရန် မအောင်မြင်ပါ</string>
+    <string name="settings_color_classic">ခရင်မ်ရောင်</string>
 
     <!-- Equalizer presets -->
     <string name="equalizer_preset_custom">စိတ်ကြိုက်</string>
     <string name="equalizer_preset_flat">ပုံမှန်</string>
-    <string name="equalizer_preset_bass_boost">အသံနိမ့် မြှင့်တင်ရေး</string>
-    <string name="equalizer_preset_treble_boost">အသံမြင့် မြှင့်တင်ရေး</string>
     <string name="equalizer_preset_rock">Rock</string>
     <string name="equalizer_preset_pop">Pop</string>
     <string name="equalizer_preset_classical">ဂန္ထဝင်</string>
@@ -673,38 +315,24 @@
 
     <!-- I2P status messages -->
     <string name="i2p_status_checking">I2P ရရှိနိုင်မှုကို စစ်ဆေးနေသည်…</string>
-    <string name="i2p_status_available">I2P proxy %1$s:%2$d တွင် ရရှိနိုင်သည်</string>
+    <string name="i2p_status_available">I2P ပရောက်စီ %1$s:%2$d တွင် ရရှိနိုင်သည်</string>
     <string name="i2p_status_unavailable">I2P မလုပ်ဆောင်နေပါ</string>
 
     <!-- Settings - Network & API -->
-    <string name="settings_network_api">ကွန်ရက်နှင့် API</string>
-    <string name="settings_disable_radiobrowser_api">RadioBrowser API ပိတ်ရန်</string>
-    <string name="settings_disable_radiobrowser_api_description">RadioBrowser မှ clearnet စတေးရှင်းများ ရယူခြင်း ရပ်တန့်ရန်</string>
-    <string name="settings_disable_radio_registry_api">Radio Registry API ပိတ်ရန်</string>
-    <string name="settings_disable_radio_registry_api_description">Radio Registry မှ Tor/I2P စတေးရှင်းများ ရယူခြင်း ရပ်တန့်ရန်</string>
-    <string name="settings_disable_cover_art">Cover Art ပိတ်ရန်</string>
-    <string name="settings_disable_cover_art_description">ပြင်ပဆာဗာများမှ စတေးရှင်းပုံများ တင်ခြင်း တားဆီးရန်</string>
-    <string name="settings_network_api_info">အက်ပ်သည် ဤအရာများနှင့်သာ ချိတ်ဆက်သည်: clearnet စတေးရှင်းများအတွက် RadioBrowser API၊ Tor/I2P စတေးရှင်းများအတွက် Radio Registry API၊ cover art အတွက် ပြင်ပဆာဗာများနှင့် ဖွင့်သည့်အခါ ရေဒီယိုစတရိမ်များ။</string>
-    <string name="settings_offline_mode_note">API နှစ်ခုလုံး ပိတ်ထားသည်: Browse တက်ဘ်တွင် ဒေသတွင်း စာကြည့်တိုက်သာ ပြသသည်။ သိမ်းဆည်းထားသော စတေးရှင်းများကို ဖွင့်နိုင်ပြီး ဖိုင်များမှ တင်သွင်းနိုင်ပါသည်။</string>
 
     <!-- Integrations (Android Auto) -->
-    <string name="settings_integrations">ပေါင်းစပ်မှုများ</string>
-    <string name="settings_android_auto">Android Auto ပံ့ပိုးမှု</string>
-    <string name="settings_android_auto_description">သင်၏ စတေးရှင်းများကို Google ၏ Android Auto အက်ပ်သို့ ထုတ်ဖော်ပြသကာ ကားခေါင်းယူနစ်မှ ဖွင့်နိုင်စေသည်။ ပုံသေအားဖြင့် ပိတ်ထားသည်။</string>
-    <string name="settings_android_auto_info">ဖွင့်ထားသည့်အခါ၊ proxy မပါသော စတေးရှင်းများသာ Android Auto တွင် ပြသသည်။ Proxy ပါသော စတေးရှင်းများ (Tor၊ I2P စသည်) ကို ကိုယ်ရေးကာကွယ်မှုအတွက် Android Auto မှ ပုံသေအားဖြင့် ဖျောက်ထားသည်။</string>
-    <string name="settings_android_auto_blocked_force_proxy">Force-proxy ဆက်တင် (Force Tor၊ I2P မှလွဲ၍ Force Tor သို့မဟုတ် Force စိတ်ကြိုက် proxy) ဖွင့်ထားသောကြောင့် Android Auto ပိတ်ထားသည်။ Android Auto မှ ဖွင့်ခြင်းသည် အဆိုပါ proxy များကို မဖြတ်သော သီးခြား audio pipeline ကို အသုံးပြုသောကြောင့် ၎င်းကို ဖွင့်ခြင်းသည် ၎င်းတို့ကို ကျော်သွားမည်။ Android Auto ဖွင့်ရန် force-proxy ကို ပိတ်ပါ။</string>
+    <string name="settings_android_auto_description">သင့်ဌာနများကို ကားထဲတွင် ဖွင့်ပါ</string>
     <string name="android_auto_warning_title">Android Auto ဖွင့်မည်လား?</string>
-    <string name="android_auto_warning_message">၎င်းကို မဖွင့်မီ၊ ဤသည်မှာ ပြောင်းလဲသွားမည့်အရာများ:\n\n• သင်၏ clearnet စတေးရှင်းများသည် Android Auto တွင် ပြသလာမည်။\n\n• Google ၏ Android Auto လုပ်ငန်းစဉ်သည် သင်ဖွင့်နေစဉ် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်မည်။\n\n• Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများသည် ပုံသေအားဖြင့် ဖျောက်ထားသည်။ Android Auto ဖွင့်ပြီးနောက် သူတို့လည်း ပြသရန် ရွေးချယ်နိုင်သည်: မရွေးချယ်မီ ဆက်တင်များမှ ကိုယ်ရေးကာကွယ်မှုဆိုင်ရာ အပြန်အလှန် သတိပေးလိမ့်မည်။\n\n• Force Tor သို့မဟုတ် Force စိတ်ကြိုက် proxy ကို ဖွင့်လျှင်၊ ၎င်းကို ပြန်ပိတ်သည်အထိ Android Auto ကို အလိုအလျောက် ပိတ်သွားမည်။\n\n• Android Auto ကို အချိန်မရွေး ဆက်တင်များမှ ပြန်ပိတ်နိုင်သည်။</string>
+    <string name="android_auto_warning_message">• Google ၏ Android Auto အက်ပ်က သင်ဖွင့်သော ဌာန၊ သီချင်းနှင့် ပုံကို မြင်နိုင်သည်။\n\n• Tor၊ I2P နှင့် ပရောက်စီ ဌာနများကို သင်မဖွင့်မချင်း ဖျောက်ထားသည်။\n\n• “ချိတ်ဆက်မှု” ကို “%1$s” ဟု သတ်မှတ်ထားစဉ်သာ ရနိုင်သည်။</string>
     <string name="android_auto_warning_enable">Android Auto ဖွင့်မည်</string>
     <string name="android_auto_warning_cancel">ပယ်ဖျက်မည်</string>
     <string name="auto_node_favorites">အကြိုက်ဆုံးများ</string>
-    <string name="auto_node_all_stations">စတေးရှင်းအားလုံး</string>
+    <string name="auto_node_all_stations">ဌာနအားလုံး</string>
 
     <!-- AA: per-station proxy opt-in -->
-    <string name="settings_aa_allow_proxy_stations">Android Auto တွင် proxy စတေးရှင်းများ ပြရန်</string>
-    <string name="settings_aa_allow_proxy_stations_description">ပုံသေအားဖြင့် ပိတ်ထားသည်။ ဖွင့်သောအခါ၊ သင်၏ Tor / I2P / စိတ်ကြိုက်-proxy စတေးရှင်းများသည်လည်း Android Auto တွင် ပြသပြီး သူတို့၏ proxy မှ ဖွင့်မည်။ အသံကိုယ်တိုင်သည် သီးသန့်ဖြစ်သော်လည်း၊ စတေးရှင်းအမည်နှင့် metadata သည် Google ၏ Android Auto လုပ်ငန်းစဉ်တွင် မြင်နိုင်သည်။</string>
-    <string name="aa_allow_proxy_warning_title">Android Auto တွင် proxy စတေးရှင်းများ ပြမည်လား?</string>
-    <string name="aa_allow_proxy_warning_message">ဤစတေးရှင်းများအတွက် အသံသည် သင်၏ ဖုန်းရှိ ကွန်ဖီဂါရေးရှင်းလုပ်ထားသော Tor / I2P / စိတ်ကြိုက် proxy မှ ဆက်လက်သွားမည်: ဖွင့်ခြင်းကိုယ်တိုင် proxy ဖြင့် ဆက်ရှိနေသည်။\n\nသို့သော် Google ၏ Android Auto လုပ်ငန်းစဉ်သည် စတေးရှင်းအမည်၊ လက်ရှိသီချင်းနှင့် artwork ကို မြင်သည်။ ထို့ကြောင့် *သင်ကြားနေရသည့်အရာ* ကို Google သို့ မပို့သော်လည်း၊ *သင်သည် တိကျသော စတေးရှင်းတစ်ခုကို နားထောင်နေသည် ဆိုသည့်အချက်* ကို Google မြင်နိုင်မည်။ ကိုယ်ရေးကာကွယ်မှုသည် မလွဲသာဖြစ်ပါက၊ Android Auto ကို မသုံးပါနှင့်။ </string>
+    <string name="settings_aa_allow_proxy_stations_description">၎င်းတို့ကို Tor၊ I2P သို့မဟုတ် သင့်ပရောက်စီမှတစ်ဆင့် ဆက်ဖွင့်သည်။ Google က ဌာနနှင့် သီချင်းကို မြင်နိုင်သည်။</string>
+    <string name="aa_allow_proxy_warning_title">Android Auto တွင် ပရောက်စီ ဌာနများ ပြမည်လား?</string>
+    <string name="aa_allow_proxy_warning_message">အသံသည် Tor၊ I2P သို့မဟုတ် သင့်ပရောက်စီမှတစ်ဆင့် ဆက်သွားသည်။ သို့သော် Google ၏ Android Auto အက်ပ်က ဌာန၊ သီချင်းနှင့် ပုံကို မြင်နိုင်သည်။</string>
     <string name="aa_allow_proxy_warning_enable">ပြမည်</string>
     <string name="aa_allow_proxy_warning_cancel">ဖျောက်ထားမည်</string>
 
@@ -712,53 +340,20 @@
     <string name="aa_notification_channel_name">Android Auto</string>
     <string name="aa_notification_channel_description">Android Auto တပ်ဆင်ခြင်းအကြောင်း တစ်ကြိမ်တည်း အကြောင်းကြားချက်များ။ အက်ပ်သည် ဤချန်နယ်ကို ဆက်လက်ဖွင့်ခြင်းအတွက် အသုံးမပြုပါ။</string>
     <string name="aa_first_connect_title">Android Auto ယခု ချိတ်ဆက်ပြီးပါပြီ</string>
-    <string name="aa_first_connect_text">သင်၏ clearnet စတေးရှင်းများကို ကားတွင် ပြနေသည်။ Tor၊ I2P နှင့် စိတ်ကြိုက်-proxy စတေးရှင်းများကိုလည်း ပြသင့်မပြသင့် ရွေးချယ်ရန် တို့ပါ။</string>
+    <string name="aa_first_connect_text">သင့်ဝဘ်ဌာနများကို ကားတွင် ပြနေသည်။ Tor၊ I2P နှင့် စိတ်ကြိုက် ပရောက်စီ ဌာနများကိုလည်း ပြသင့်မပြသင့် ရွေးချယ်ရန် တို့ပါ။</string>
 
-    <!-- Browse - Offline Mode -->
-    <string name="browse_offline_mode_title">အော့ဖ်လိုင်းမုဒ်</string>
-    <string name="browse_offline_mode_message">ပြင်ပ API များကို ဆက်တင်များတွင် ပိတ်ထားသည်။ သိမ်းဆည်းထားသော စတေးရှင်းများကို ကြည့်ရန် Library သို့သွားပါ သို့မဟုတ် အွန်လိုင်းစတေးရှင်းများ ကြည့်ရန် ဆက်တင်များတွင် API များကို ဖွင့်ပါ။</string>
-    <string name="browse_radiobrowser_disabled">RadioBrowser API ပိတ်ထားသည်</string>
-    <string name="browse_radioregistry_disabled">ကိုယ်ရေးလုံခြုံရေး စတေးရှင်း API ပိတ်ထားသည်</string>
-    <string name="browse_disabled_title">Browse ပိတ်ထားသည်</string>
-    <string name="browse_disabled_message">RadioBrowser နှင့် Radio Registry API နှစ်ခုလုံးကို ဆက်တင်များတွင် ပိတ်ထားသည်။ အွန်လိုင်းစတေးရှင်းများ ကြည့်ရန် အနည်းဆုံး API တစ်ခု ဖွင့်ပါ။</string>
-    <string name="browse_disabled_tip_title">သင့်သိမ်းဆည်းထားသော စတေးရှင်းများ ဆက်အလုပ်လုပ်သည်</string>
-    <string name="browse_disabled_tip_message">သိမ်းဆည်းထားသော စတေးရှင်းများ ဖွင့်ရန် Library တက်ဘ်သို့သွားပါ သို့မဟုတ် ဖိုင်မှ တင်သွင်းပါ။</string>
-    <string name="browse_privacy_only_title">ကိုယ်ရေးလုံခြုံရေး ရေဒီယို</string>
-    <string name="browse_privacy_only_message">RadioBrowser API ပိတ်ထားသည်။ Tor နှင့် I2P စတေးရှင်းများသာ ပြသနေသည်။</string>
-    <string name="station_already_in_library">စတေးရှင်းသည် သင့် library တွင် ရှိပြီးသားဖြစ်သည်</string>
     <string name="button_close">ပိတ်ရန်</string>
-    <string name="button_got_it">ရပါပြီ</string>
-    <string name="cd_drag_handle">အစီအစဉ်ပြန်စီရန် ဆွဲပါ</string>
-    <string name="cd_sleep_timer_countdown">အိပ်စက် အချိန်တိုင်း လုပ်ဆောင်နေသည်။ ပယ်ဖျက်ရန် တို့ပါ။</string>
-    <string name="custom_order_hint_message">ဤနေရာတွင် သင်စီစဉ်ထားသည့် အစီအစဉ်အတိုင်း ရေဒီယိုလိုင်းများ ဖွင့်ပေးပြီး အကြောင်းကြားချက်၊ လော့ခ်ချထားသည့် မျက်နှာပြင်နှင့် Android Auto မှ ၎င်းတို့ကို ကျော်နိုင်သည်။ ရွှေ့ရန် ရေဒီယိုလိုင်းတစ်ခုကို နှိပ်ထားပါ — သို့မဟုတ် ဆွဲကိုင်ကို ဆွဲပါ။ သင့်အစီအစဉ်ကို အလိုအလျောက် သိမ်းဆည်းပါသည်။</string>
-    <string name="custom_order_hint_title">စိတ်ကြိုက် တန်းစီ</string>
     <string name="error_import_image_failed">ပုံကို တင်သွင်း၍မရပါ</string>
-    <string name="genre_action_delete">ဖျက်ရန်</string>
-    <string name="genre_action_rename">အမည်ပြောင်းရန်</string>
-    <string name="genre_delete_confirm_message">\"%1$s\" ကို အသုံးပြုသည့် ရေဒီယိုလိုင်း %2$d ခုကို အခြားသို့ ရွှေ့မလား။ အမျိုးအစားကို စာရင်းမှ ဖယ်ရှားပါမည်။</string>
-    <string name="genre_delete_confirm_title">အမျိုးအစားကို ဖျက်မလား။</string>
-    <string name="genre_deleted_toast">အမျိုးအစား \"%1$s\" ကို ဖျက်ပြီးပါပြီ</string>
     <string name="genre_rename_title">အမျိုးအစား အမည်ပြောင်းရန်</string>
-    <string name="genre_renamed_toast">အမျိုးအစား အမည်ပြောင်းပြီးပါပြီ</string>
-    <string name="genres_delete_selected_message">အမျိုးအစား %1$d ခုမှ ရေဒီယိုလိုင်းအားလုံးကို အခြားသို့ ရွှေ့မလား။ အမျိုးအစားများကို စာရင်းမှ ဖယ်ရှားပါမည်။</string>
     <string name="genres_delete_selected_title">အမျိုးအစားများကို ဖျက်မလား။</string>
-    <string name="genres_deleted_toast">အမျိုးအစား %1$d ခုကို ဖျက်ပြီးပါပြီ</string>
     <string name="manage_genres">အမျိုးအစားများ စီမံရန်</string>
-    <string name="manage_genres_empty">စီမံရန် စိတ်ကြိုက် အမျိုးအစားများ မရှိသေးပါ။ ရေဒီယိုလိုင်းတစ်ခုတွင် သတ်မှတ်သည့်အခါ အမျိုးအစားများ ထည့်သွင်းပါသည်။</string>
-    <string name="manage_genres_selected_count">%1$d ခု ရွေးထားသည်</string>
-    <string name="menu_move_down">အောက်သို့ ရွှေ့ရန်</string>
-    <string name="menu_move_up">အပေါ်သို့ ရွှေ့ရန်</string>
+    <string name="manage_genres_empty">စီမံရန် စိတ်ကြိုက် အမျိုးအစားများ မရှိသေးပါ။ ဌာနတစ်ခုတွင် သတ်မှတ်သည့်အခါ အမျိုးအစားများ ထည့်သွင်းပါသည်။</string>
     <string name="notification_action_next">နောက်တစ်ခု</string>
     <string name="notification_action_previous">ယခင်</string>
     <string name="settings_auto_reconnect">အလိုအလျောက် ပြန်ချိတ်ဆက်ခြင်း</string>
-    <string name="settings_auto_reconnect_description">ပြတ်တောက်သွားသည့် ထုတ်လွှင့်မှုကို ဆက်လက်ကြိုးစားပြီး ချိတ်ဆက်မှု ပြန်ရလာသည့်အခါ ပြန်စပါ</string>
-    <string name="settings_auto_reconnect_off">ပိတ်ထားသည်</string>
-    <string name="settings_auto_reconnect_on">%1$d မိနစ်</string>
-    <string name="settings_reconnect_duration">ဆက်လက်ကြိုးစားရန် ကြာချိန် (မိနစ်)</string>
-    <string name="settings_reconnect_interval">ပြန်ကြိုးစားမည့် ကြားကာလ (စက္ကန့်)</string>
+    <string name="settings_auto_reconnect_description">ထုတ်လွှင့်မှု ပြတ်လျှင် ပြန်ချိတ်ဆက်ရန်</string>
     <string name="settings_sleep_timer_hours_label">နာရီ</string>
     <string name="settings_sleep_timer_minutes_label">မိနစ်</string>
     <string name="settings_sleep_timer_remaining">%1$s ကျန်သည်</string>
-    <string name="sleep_timer_cancelled">အိပ်စက် အချိန်တိုင်းကို ပယ်ဖျက်ပြီးပါပြီ</string>
-    <string name="sort_custom">စိတ်ကြိုက် တန်းစီ</string>
+    <string name="sleep_timer_cancelled">အိပ်ချိန်တိုင်မာကို ပယ်ဖျက်ပြီးပါပြီ</string>
 </resources>

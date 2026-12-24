@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">به deutsia radio خوش آمدید</string>
+    <string name="intro_welcome_text">رادیوی اینترنتی از سراسر جهان، با پشتیبانی اختیاری از Tor و I2P. بدون تبلیغ، بدون ردیاب، بدون حساب.</string>
+    <string name="intro_start">روش کار</string>
+    <string name="intro_browse">بر اساس نام، ژانر یا کشور جست‌وجو کنید. برای ذخیرهٔ ایستگاه روی + ضربه بزنید.</string>
+    <string name="intro_library">ایستگاه‌های ذخیره‌شدهٔ شما. برای پخش، روی یکی ضربه بزنید.</string>
+    <string name="intro_player">پخش‌کننده</string>
+    <string name="intro_player_detail">برای ضبط، تنظیم زمان‌سنج خواب یا تغییر صدا روی نوار پایین ضربه بزنید.</string>
+    <string name="intro_extras">راه‌اندازی اختیاری</string>
+    <string name="intro_extras_text">می‌توانید از این بگذرید. همه‌اش در تنظیمات هست.</string>
+    <string name="intro_hidden">فقط برای ایستگاه‌های ‎.onion و ‎.i2p، یا برای گذراندن همه چیز از Tor</string>
+    <string name="intro_look">حالت تیره، Material You و زبان</string>
+    <string name="intro_skip">رد شدن</string>
+    <string name="intro_done">شروع</string>
+    <string name="intro_again">نمایش معرفی</string>
+    <string name="set_connection_detail">%1$s. ‏Tor، I2P و پروکسی</string>
+</resources>

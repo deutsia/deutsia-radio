@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="fin_detail">Déverrouiller par biométrie à la place du mot de passe</string>
+    <string name="fin_text">Déverrouillez la bibliothèque chiffrée par biométrie sur cet appareil. Votre mot de passe fonctionne toujours.</string>
+    <string name="fin_everyone">Toute empreinte ou tout visage enregistré sur cet appareil peut la déverrouiller. En enregistrer un nouveau désactive cette option.</string>
+    <string name="fin_force_lead">Moins sûr qu’un mot de passe.</string>
+    <string name="fin_force">La biométrie peut être utilisée sans votre consentement.</string>
+    <string name="fin_button">Activer</string>
+    <string name="fin_confirm">Confirmez par biométrie</string>
+    <string name="fin_on">Le déverrouillage biométrique est activé</string>
+    <string name="fin_not_on">Impossible d’activer le déverrouillage biométrique. Votre mot de passe fonctionne toujours.</string>
+    <string name="fin_too_many">Trop d’essais. Déverrouillez votre appareil avec son code ou son mot de passe, puis réessayez.</string>
+    <string name="fin_not_off">Impossible de désactiver le déverrouillage biométrique. Réessayez.</string>
+    <string name="fin_changed">La biométrie de cet appareil a changé. Saisissez votre mot de passe.</string>
+    <string name="fin_password_first">L’application a été mise à jour. Saisissez une fois votre mot de passe pour utiliser de nouveau la biométrie.</string>
+    <string name="fin_failed">Échec du déverrouillage biométrique. Saisissez votre mot de passe.</string>
+    <string name="fin_locked_out">Trop d’essais. Saisissez votre mot de passe.</string>
+    <string name="fin_change_ends">Changer le mot de passe désactive le déverrouillage biométrique. Vous pourrez le réactiver ensuite.</string>
+    <string name="fin_offer_title">Le déverrouillage biométrique est désactivé</string>
+    <string name="fin_offer">Votre bibliothèque a une nouvelle clé. Réactiver le déverrouillage biométrique ?</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="intro_welcome">Te damos la bienvenida a deutsia radio</string>
+    <string name="intro_welcome_text">Radio por internet de todo el mundo, con soporte opcional para Tor e I2P. Sin anuncios, sin rastreadores, sin cuenta.</string>
+    <string name="intro_start">Cómo funciona</string>
+    <string name="intro_browse">Busca por nombre, género o país. Toca + para guardar una emisora.</string>
+    <string name="intro_library">Tus emisoras guardadas. Toca una para reproducirla.</string>
+    <string name="intro_player">Reproductor</string>
+    <string name="intro_player_detail">Toca la barra de abajo para grabar, poner un temporizador o cambiar el sonido.</string>
+    <string name="intro_extras">Configuración opcional</string>
+    <string name="intro_extras_text">Puedes omitir esto. Todo está en Ajustes.</string>
+    <string name="intro_hidden">Solo para emisoras .onion e .i2p, o para que todo pase por Tor</string>
+    <string name="intro_look">Modo oscuro, Material You e idioma</string>
+    <string name="intro_skip">Omitir</string>
+    <string name="intro_done">Empezar</string>
+    <string name="intro_again">Mostrar introducción</string>
+    <string name="set_connection_detail">%1$s. Tor, I2P y proxy</string>
+</resources>

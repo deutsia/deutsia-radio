@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How the app connects, and its proxy. Never "safe", "secure" or "anonymous". -->
+<resources>
+    <string name="conn_title">Connessione</string>
+    <string name="conn_own_detail">Le stazioni web si connettono normalmente. Le stazioni Tor e I2P usano la propria rete.</string>
+    <string name="conn_tor_detail">Stream, ricerche e loghi. La riproduzione si ferma se Tor si disconnette.</string>
+    <string name="conn_tor_i2p">Tor, ma le stazioni I2P usano I2P</string>
+    <string name="conn_tor_i2p_detail">Le stazioni I2P usano I2P, tutto il resto usa Tor</string>
+    <string name="conn_proxy_except_detail">Le stazioni Tor e I2P mantengono la propria rete</string>
+    <string name="conn_stops">Cambiare questa impostazione ferma la riproduzione e la registrazione.</string>
+    <string name="conn_tor_stops_all">In esecuzione. Se fermi Tor, si ferma ogni riproduzione.</string>
+    <string name="conn_tor_stops_except">In esecuzione. Se fermi Tor, si ferma tutto tranne le stazioni I2P.</string>
+    <string name="conn_i2p_answers">Connesso su %1$s</string>
+    <string name="conn_i2p_what">Le stazioni I2P richiedono un’app I2P in esecuzione con il proxy HTTP su %1$s, come InviZible Pro o i2pd.</string>
+    <string name="conn_i2p_check">Controlla di nuovo</string>
+    <string name="conn_my_proxy">Proxy personalizzato</string>
+    <string name="conn_data">Utilizzo dati</string>
+    <string name="conn_data_detail">Questa sessione %1$s, totale %2$s</string>
+    <string name="conn_proxy_missing">Non configurato</string>
+    <string name="conn_not_tested">non ancora provato</string>
+    <string name="conn_worked">ha funzionato alle %1$s</string>
+    <string name="conn_failed">non riuscito alle %1$s</string>
+    <string name="conn_host">Host</string>
+    <string name="conn_socks4_lead">I proxy solo SOCKS4 non sono supportati.</string>
+    <string name="conn_socks4">SOCKS4 lascia trapelare le richieste DNS, quindi l’app usa sempre SOCKS5.</string>
+    <string name="conn_https">La connessione al proxy stesso non è cifrata.</string>
+    <string name="conn_sign_in">Autenticazione</string>
+    <string name="conn_give_up">Timeout (secondi)</string>
+    <string name="conn_timeout_invalid">Inserisci da 1 a 3600 secondi</string>
+    <string name="conn_test">Prova</string>
+    <string name="conn_test_detail">Si connette a %1$s tramite il proxy</string>
+    <string name="conn_testing">Prova in corso</string>
+    <string name="conn_test_not_now">Non disponibile con «%1$s»: il proxy vedrebbe il tuo indirizzo IP</string>
+    <string name="conn_test_works">Il proxy funziona</string>
+    <string name="conn_test_login">Autenticazione non riuscita</string>
+    <string name="conn_test_refused">Errore del proxy: %1$s</string>
+    <string name="conn_test_silent">Impossibile connettersi. Controlla indirizzo, tipo e accesso.</string>
+    <string name="conn_test_slow">Tempo scaduto dopo %1$s s</string>
+    <string name="conn_saving">Salvare non attiva il proxy. Attivalo in «Connessione».</string>
+    <string name="conn_saving_used">Questo proxy è in uso. Salvare ferma la riproduzione e la registrazione.</string>
+    <string name="conn_clear">Cancella impostazioni del proxy</string>
+    <string name="conn_clear_title">Cancellare le impostazioni del proxy?</string>
+    <string name="conn_clear_detail">Rimuove l’indirizzo e l’accesso.</string>
+    <string name="conn_proxy_blocks">«%1$s» è attivo. Non viene riprodotto nulla finché non si configura un proxy.</string>
+    <string name="conn_closes_auto">Non disponibile finché Tor o un proxy è imposto a tutte le stazioni, perché Android Auto non può rispettarlo. Imposta Connessione su «%1$s» per usarlo.</string>
+    <plurals name="conn_i2p_lost">
+        <item quantity="one">La tua stazione .i2p non può suonare così</item>
+        <item quantity="many">Le tue %1$s di stazioni .i2p non possono suonare così</item>
+        <item quantity="other">Le tue %1$s stazioni .i2p non possono suonare così</item>
+    </plurals>
+</resources>
