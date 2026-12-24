@@ -64,7 +64,7 @@ class RecordingEngine(context: Context) {
     private fun resolve(session: RecordingSession, source: RecordingSource): RecordingSource? {
         val station = source.station
         val resolved = StreamResolver.resolveBlocking(
-            context, station.url, station.type, station.proxy, source.hlsHint, source.codecHint
+            context, station.url, station.type, station.proxy, source.hlsHint, source.codecHint, track = { session.track(it) }
         ) { !session.isInterrupted }
         if (resolved == null || !resolved.wasResolved) return null
         return source.copy(

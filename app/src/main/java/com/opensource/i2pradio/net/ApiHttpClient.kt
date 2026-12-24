@@ -9,7 +9,10 @@ import java.util.concurrent.TimeUnit
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** Clients for the station directories. Same routes, DNS rules and proxy logins as streams. */
+/**
+ * Clients for the station directories. Same routes, DNS rules and proxy logins as streams. Each is
+ * good for the rule it was made under, see [RuleGuard].
+ */
 object ApiHttpClient {
 
     /**
@@ -22,10 +25,11 @@ object ApiHttpClient {
         directTimeoutSeconds: Long,
         proxiedTimeoutSeconds: Long
     ): OkHttpClient.Builder? {
+        val rule = RuleGuard.ruleNow(context)
         val route = StreamRouteInputs.decideApi(context, url)
         if (route is StreamRoute.Blocked) return null
         val timeout = if (route is StreamRoute.Proxied) proxiedTimeoutSeconds else directTimeoutSeconds
-        return StreamHttpClient.apply(OkHttpClient.Builder(), route)
+        return RuleGuard.builder(context, rule, route)
             .connectTimeout(timeout, TimeUnit.SECONDS)
             .readTimeout(timeout, TimeUnit.SECONDS)
     }

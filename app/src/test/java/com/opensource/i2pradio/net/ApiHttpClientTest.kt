@@ -10,12 +10,16 @@ import okhttp3.Credentials
 import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
+import kotlin.concurrent.thread
 
 /** Requests to the station directories log in to the forced proxy the way it is configured. */
 class ApiHttpClientTest {
@@ -91,5 +95,37 @@ class ApiHttpClientTest {
         every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
         every { PreferencesHelper.getCustomProxyHost(any()) } returns ""
         assertNull(ApiHttpClient.builder(context, "https://api.example/", 5, 5))
+    }
+
+    /** The client was made under the old rule, and waited. */
+    @Test
+    fun `a client refuses once the rule has changed`() {
+        every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
+        val client = ApiHttpClient.builder(context, "http://api.example/", 5, 5)!!.build()
+        val request = Request.Builder().url("http://api.example/").build()
+        proxy.enqueue(MockResponse())
+        client.newCall(request).execute().close()
+        for (change in listOf<() -> Unit>(
+            { every { PreferencesHelper.getCustomProxyPort(any()) } returns proxy.port + 1 },
+            { every { PreferencesHelper.isForceTorAll(any()) } returns true }
+        )) {
+            change()
+            assertThrows(IOException::class.java) { client.newCall(request).execute() }
+        }
+        assertEquals(1, proxy.requestCount)
+    }
+
+    @Test
+    fun `a request that is under way ends when the rule changes`() {
+        every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
+        proxy.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+        val call = ApiHttpClient.builder(context, "http://api.example/", 30, 30)!!.build()
+            .newCall(Request.Builder().url("http://api.example/").build())
+        thread {
+            proxy.takeRequest()
+            RuleGuard.rulesChanged()
+        }
+        assertThrows(IOException::class.java) { call.execute() }
+        assertTrue(call.isCanceled())
     }
 }

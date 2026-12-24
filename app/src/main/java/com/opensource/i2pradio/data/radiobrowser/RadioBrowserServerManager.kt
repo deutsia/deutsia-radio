@@ -171,7 +171,7 @@ object RadioBrowserServerManager {
         } else {
             // Normal flow - no force proxy mode
             // Try DNS lookup first
-            servers = discoverServersViaDns()
+            servers = discoverServersViaDns(context)
 
             // If DNS fails, try the API endpoint
             if (servers.isEmpty()) {
@@ -201,17 +201,21 @@ object RadioBrowserServerManager {
      * Discover servers via DNS lookup of all.api.radio-browser.info.
      * This is the recommended approach from radio-browser.info.
      */
-    private suspend fun discoverServersViaDns(): List<String> = withContext(Dispatchers.IO) {
+    private suspend fun discoverServersViaDns(context: Context): List<String> = withContext(Dispatchers.IO) {
         val servers = mutableListOf<String>()
+        // Asked before each name: these can take long, and a rule can come into force meanwhile.
+        fun isRefused() = PreferencesHelper.getForceFlags(context).any
 
         try {
             Log.d(TAG, "Performing DNS lookup for $DNS_LOOKUP_HOST")
 
+            if (isRefused()) return@withContext emptyList()
             // Get all IP addresses for the DNS lookup host
             val addresses = InetAddress.getAllByName(DNS_LOOKUP_HOST)
             Log.d(TAG, "DNS lookup returned ${addresses.size} addresses")
 
             for (address in addresses) {
+                if (isRefused()) return@withContext emptyList()
                 try {
                     val ip = address.hostAddress ?: continue
 

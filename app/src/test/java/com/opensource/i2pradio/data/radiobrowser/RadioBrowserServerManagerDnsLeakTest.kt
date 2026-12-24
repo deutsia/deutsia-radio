@@ -8,6 +8,7 @@ import io.mockk.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import okhttp3.Dns
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -15,6 +16,7 @@ import org.junit.After
 import org.junit.Assert.*
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 import java.net.InetAddress
 import java.net.Proxy
 
@@ -251,6 +253,37 @@ class RadioBrowserServerManagerDnsLeakTest {
         assertTrue(client.search(WebSearch()) is RadioBrowserResult.Error)
         // It never got as far as looking for a server
         coVerify(exactly = 0) { RadioBrowserServerManager.getApiBaseUrl(any()) }
+    }
+
+    @Test
+    fun `a rule that comes while a server is looked for also counts for the search`() = runTest {
+        every { PreferencesHelper.isRadioBrowserApiDisabled(any()) } returns false
+        mockkObject(RadioBrowserServerManager)
+        // Finding a server takes a while, and then the user has switched Force Tor on.
+        coEvery { RadioBrowserServerManager.getApiBaseUrl(any()) } answers {
+            every { PreferencesHelper.isForceTorAll(any()) } returns true
+            "https://server.invalid/json"
+        }
+        val sent = mutableListOf<String>()
+        RadioBrowserClient.testInterceptor = Interceptor { sent += it.request().url.toString(); throw IOException() }
+        try {
+            assertTrue(RadioBrowserClient(mockContext).search(WebSearch(name = "secret")) is RadioBrowserResult.Error)
+        } finally {
+            RadioBrowserClient.testInterceptor = null
+        }
+        assertEquals(emptyList<String>(), sent)
+    }
+
+    @Test
+    fun `a rule that comes during the DNS lookups ends them`() = runTest {
+        mockkStatic(InetAddress::class)
+        every { InetAddress.getAllByName(any()) } answers {
+            every { PreferencesHelper.isForceTorAll(any()) } returns true
+            arrayOf(InetAddress.getByAddress(byteArrayOf(127, 0, 0, 1)))
+        }
+        RadioBrowserServerManager.getCurrentServer(mockContext)
+        verify(exactly = 1) { InetAddress.getAllByName(any()) }
+        verify(exactly = 0) { InetAddress.getByName(any()) }
     }
 
     // ========================================================================

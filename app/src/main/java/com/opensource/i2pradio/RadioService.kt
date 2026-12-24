@@ -182,6 +182,8 @@ class RadioService : Service() {
     // unwanted: play, stop, pause, losing audio focus for good, shutdown.
     private val playRequests = RequestGuard()
     private var playJob: Job? = null
+    /** Asks for the playlist of a station. Over Tor it may wait for a minute. */
+    @Volatile private var playlistCall: okhttp3.Call? = null
     private var lastStartId = 0
     // Nothing was started since the service was created or last stopped.
     private var isStopped = true
@@ -193,6 +195,8 @@ class RadioService : Service() {
         playRequests.cancel()
         playJob?.cancel()
         playJob = null
+        playlistCall?.cancel()
+        playlistCall = null
     }
 
     private lateinit var audioManager: AudioManager
@@ -1185,7 +1189,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val requestId = playRequests.begin()
         playJob = serviceScope.launch(Dispatchers.IO) {
             val resolution = StreamResolver.resolveBlocking(
-                this@RadioService, streamUrl, proxyType, stationProxy, hlsHint, codecHint
+                this@RadioService, streamUrl, proxyType, stationProxy, hlsHint, codecHint,
+                track = {
+                    if (isActive) playlistCall = it
+                    // Also if it was cancelled just now.
+                    if (!isActive) it.cancel()
+                }
             ) { isActive }
             // Not wanted any more: no need to contact the Tor port either.
             if (!isActive) return@launch

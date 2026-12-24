@@ -3,10 +3,10 @@ package com.opensource.i2pradio.util
 import android.content.Context
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.net.ProxySettings
-import com.opensource.i2pradio.net.StreamHttpClient
+import com.opensource.i2pradio.net.RuleGuard
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
-import okhttp3.OkHttpClient
+import okhttp3.Call
 import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeUnit
 
@@ -38,6 +38,8 @@ object StreamResolver {
      *
      * Runs on the caller's thread - callers must ensure they're off the
      * main thread when invoking.
+     *
+     * @param track gets every request before it is sent, so that the caller can cancel it
      */
     fun resolveBlocking(
         context: Context,
@@ -46,6 +48,7 @@ object StreamResolver {
         stationProxy: ProxySettings,
         hlsHint: Boolean = false,
         codecHint: String = "",
+        track: (Call) -> Unit = {},
         stillWanted: () -> Boolean = { true }
     ): ResolvedStream? {
         // Fast path: if Radio Browser's catalog hints are authoritative for
@@ -61,21 +64,25 @@ object StreamResolver {
             return ResolvedStream(streamUrl, hlsDetected = hlsHint)
         }
         return try {
+            val rule = RuleGuard.ruleNow(context)
             val route = StreamRouteInputs.decide(context, proxyType, stationProxy, streamUrl)
             if (route is StreamRoute.Blocked) {
                 android.util.Log.w(TAG, "Resolver skipping: ${route.reason} - deferring to playStream")
                 return ResolvedStream(streamUrl, hlsDetected = false, wasResolved = false)
             }
 
-            // Short timeouts on purpose: a slow pointer host shouldn't stall
-            // playback start for tens of seconds. ExoPlayer's own timeouts
-            // still govern the actual audio fetch downstream.
-            val builder = OkHttpClient.Builder()
-                .connectTimeout(6, TimeUnit.SECONDS)
-                .readTimeout(6, TimeUnit.SECONDS)
+            // Short on a direct route: a slow pointer host shouldn't stall playback start
+            // for tens of seconds. Tor and I2P may need as long as the player gives them.
+            val timeout = timeoutSeconds(route)
+            val client = RuleGuard.builder(context, rule, route)
+                .addInterceptor { chain ->
+                    track(chain.call())
+                    chain.proceed(chain.request())
+                }
+                .connectTimeout(timeout, TimeUnit.SECONDS)
+                .readTimeout(timeout, TimeUnit.SECONDS)
                 .retryOnConnectionFailure(true)
-
-            val client = StreamHttpClient.apply(builder, route).build()
+                .build()
             when (val result = PlaylistResolver.resolve(streamUrl, client) { next ->
                 // Fails this resolution, which is never cached.
                 if (!stillWanted()) throw CancellationException("play request superseded")
@@ -96,4 +103,7 @@ object StreamResolver {
             null
         }
     }
+
+    /** A proxy of one's own can lead to Tor as well. */
+    internal fun timeoutSeconds(route: StreamRoute): Long = if (route is StreamRoute.Proxied) 60 else 6
 }

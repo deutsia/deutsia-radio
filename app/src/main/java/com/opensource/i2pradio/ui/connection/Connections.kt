@@ -5,11 +5,11 @@ import android.content.Intent
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.RuleGuard
 import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
-import com.opensource.i2pradio.util.SecureImageLoader
 
 /** What the user decides about how the app connects. The only code that changes the rule or its proxy. */
 object Connections {
@@ -51,7 +51,8 @@ object Connections {
     private fun endOldConnections(app: Context) {
         // Playback, and the recording of the station that plays.
         app.startService(Intent(app, RadioService::class.java).setAction(RadioService.ACTION_STOP))
-        SecureImageLoader.rulesChanged()
+        // Logos, the directories and playlists that are looked up.
+        RuleGuard.rulesChanged()
         AndroidAutoComponentManager.applyStoredPreference(app)
         // Scheduled recordings that run change over.
         RecordingScheduler.refresh(app)

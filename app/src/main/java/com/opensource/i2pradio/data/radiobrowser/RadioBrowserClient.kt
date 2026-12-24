@@ -86,15 +86,17 @@ class RadioBrowserClient(private val context: Context) {
         var last: Exception? = null
         repeat(retries + 1) { attempt ->
             ensureActive() // a newer load replaced this one while it waited
-            // Chosen anew every time: a rule can come into force between two attempts.
-            val client = buildHttpClient()
+            // Finding a server can take long, and a rule can come into force meanwhile. So the client
+            // is made afterwards, but if there is no way at all, nobody is asked for a server either.
+            val server = if (buildHttpClient() == null) null else getApiBaseUrl()
+            val client = if (server == null) null else buildHttpClient()
             if (client == null) {
                 Log.w(TAG, "$what blocked: proxy required but not available")
                 return@withContext RadioBrowserResult.Error(context.getString(R.string.error_directory_blocked), RequestBlockedException())
             }
             try {
                 val request = Request.Builder()
-                    .url(getApiBaseUrl() + endpoint)
+                    .url(server + endpoint)
                     .header("User-Agent", USER_AGENT)
                     .header("Accept", "application/json")
                     .build()
