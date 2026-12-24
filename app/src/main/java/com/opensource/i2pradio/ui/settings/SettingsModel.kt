@@ -43,7 +43,8 @@ class SettingsModel : ViewModel() {
 
     /** @param from where Back leads, if not to the page above */
     fun open(page: SettingsPage?, from: SettingsPage? = null) {
-        if (page != null && page != this.page?.above) scrolls.remove(page)
+        // Not of the one that is shown: its screen would keep the old state, and a link could not scroll it.
+        if (page != null && page != this.page && page != this.page?.above) scrolls.remove(page)
         cameFrom = from
         this.page = page
     }
