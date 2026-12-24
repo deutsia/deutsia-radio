@@ -79,6 +79,7 @@ object PreferencesHelper {
     // Authentication settings
     private const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
     private const val KEY_HIDE_NAMES = "hide_names_on_lock_screen"
+    private const val KEY_KEEP_HISTORY = "keep_history"
     private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
     private const val KEY_REQUIRE_AUTH_ON_LAUNCH = "require_auth_on_launch"
 
@@ -804,6 +805,13 @@ object PreferencesHelper {
 
     fun setHidesNamesOnLockScreen(context: Context, hides: Boolean) =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_HIDE_NAMES, hides).apply()
+
+    /** Whether the app remembers what was played and looked at. See [com.opensource.i2pradio.data.PlayHistory], which also deletes it. */
+    fun keepsHistory(context: Context): Boolean =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getBoolean(KEY_KEEP_HISTORY, true)
+
+    fun setKeepsHistory(context: Context, keeps: Boolean) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putBoolean(KEY_KEEP_HISTORY, keeps).apply()
 
     /**
      * Enable or disable biometric authentication

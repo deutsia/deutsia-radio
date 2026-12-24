@@ -95,10 +95,8 @@ class RadioRepository(private val context: Context) {
         }
     }
 
-    suspend fun updateLastPlayedAt(stationId: Long) {
-        withContext(Dispatchers.IO) {
-            radioDao.updateLastPlayedAt(stationId, System.currentTimeMillis())
-        }
+    suspend fun updateLastPlayedAt(stationId: Long) = PlayHistory.write(context) {
+        radioDao.updateLastPlayedAt(stationId, System.currentTimeMillis())
     }
 
     /** The bundled stations, once. Whoever calls it while they are being written waits for them. */

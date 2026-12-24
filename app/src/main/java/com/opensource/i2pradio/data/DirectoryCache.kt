@@ -2,6 +2,7 @@ package com.opensource.i2pradio.data
 
 import android.content.Context
 import android.util.Log
+import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.LibraryLock
 import java.io.File
 import java.io.IOException
@@ -9,7 +10,8 @@ import java.security.MessageDigest
 
 /**
  * The last answers of the directories, for when they do not answer. Only lists, never the words of
- * a search. [allowed] is false while the library is encrypted: then nothing of what was looked at stays.
+ * a search. [allowed] is false while the library is encrypted, or if the user wants nothing to be
+ * remembered: then nothing of what was looked at stays.
  */
 class DirectoryCache(private val folder: File, private val allowed: () -> Boolean, private val now: () -> Long = System::currentTimeMillis) {
     class Kept(val body: String, val at: Long)
@@ -56,6 +58,6 @@ class DirectoryCache(private val folder: File, private val allowed: () -> Boolea
         private val lock = Any()
 
         fun of(context: Context) =
-            DirectoryCache(File(context.cacheDir, "directories"), { !LibraryLock.isEncrypted(context) })
+            DirectoryCache(File(context.cacheDir, "directories"), { !LibraryLock.isEncrypted(context) && PreferencesHelper.keepsHistory(context) })
     }
 }

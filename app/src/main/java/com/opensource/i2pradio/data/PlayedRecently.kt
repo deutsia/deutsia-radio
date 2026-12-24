@@ -4,12 +4,10 @@ import android.content.Context
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** The last 75 stations that were played from Browse. Only in the library of this phone, and encrypted with it. */
-class PlayedRecently(context: Context) {
+class PlayedRecently(private val context: Context) {
     private val library = OpenLibrary(context)
 
     suspend fun all(): List<Played> = withContext(Dispatchers.IO) {
@@ -17,10 +15,10 @@ class PlayedRecently(context: Context) {
         library.dao.getBrowseHistory().distinctBy { it.radioBrowserUuid }.map { it.played() }
     }
 
-    suspend fun add(station: RadioStation) = withContext(Dispatchers.IO) {
+    suspend fun add(station: RadioStation) {
         val uuid = station.radioBrowserUuid
-        if (uuid == null || !station.tellsItsNetwork()) return@withContext
-        writing.withLock {
+        if (uuid == null || !station.tellsItsNetwork()) return
+        PlayHistory.write(context) {
             val dao = library.dao
             val now = System.currentTimeMillis()
             if (dao.countBrowseHistoryByUuid(uuid) > 0) dao.updateBrowseHistoryTimestamp(uuid, now)
@@ -36,12 +34,7 @@ class PlayedRecently(context: Context) {
         }
     }
 
-    suspend fun clear() = withContext(Dispatchers.IO) { writing.withLock { library.dao.clearBrowseHistory() } }
-
-    private companion object {
-        /** Two taps are two writers. */
-        val writing = Mutex()
-    }
+    suspend fun clear() = PlayHistory.delete { library.dao.clearBrowseHistory() }
 }
 
 class Played(val station: RadioStation, val at: Long)

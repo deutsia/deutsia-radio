@@ -86,6 +86,9 @@ interface RadioDao {
     @Query("UPDATE radio_stations SET lastPlayedAt = :timestamp WHERE id = :id")
     suspend fun updateLastPlayedAt(id: Long, timestamp: Long)
 
+    @Query("UPDATE radio_stations SET lastPlayedAt = 0 WHERE lastPlayedAt != 0")
+    suspend fun forgetLastPlayed()
+
     // ==================== RadioBrowser Integration ====================
 
     // Get station by RadioBrowser UUID (for deduplication)
@@ -162,6 +165,13 @@ interface RadioDao {
     // Clear all browse history
     @Query("DELETE FROM browse_history")
     suspend fun clearBrowseHistory()
+
+    /** What tells which stations were played, and when. */
+    @Transaction
+    suspend fun forgetPlayed() {
+        clearBrowseHistory()
+        forgetLastPlayed()
+    }
 }
 
 /** The stations whose address is neither in the library nor earlier in the list. */
