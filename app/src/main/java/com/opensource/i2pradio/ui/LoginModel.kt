@@ -12,6 +12,7 @@ import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.ui.shell.LockQuestion
 import com.opensource.i2pradio.ui.shell.NewPassword
+import com.opensource.i2pradio.ui.shell.TypedCode
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.Refusal
@@ -36,11 +37,21 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
     /** The question over the lock, with what was typed in it. */
     var question by mutableStateOf<LockQuestion?>(null)
     val chosen = NewPassword()
+    val code = TypedCode()
+
+    /** Why the recovery code did not help, if that is not the fault of the code. */
+    var failure by mutableStateOf<Int?>(null)
 
     /** The app is left. */
     fun forget() {
         password = ""
+        closeQuestion()
+    }
+
+    fun closeQuestion() {
         chosen.clear()
+        code.clear()
+        failure = null
         // This one has no field. What becomes of it is decided when the screen comes back.
         if (question != LockQuestion.ENCRYPT_AGAIN) question = null
     }
@@ -54,6 +65,19 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
 
     fun unlock(password: CharArray) = run(password) { LibraryLock.unlock(app, password) }
     fun startNew(password: CharArray?) = run(password) { LibraryLock.startNew(app, password) }
+    fun recover() {
+        failure = null
+        val typed = code.text
+        val password = chosen.take()
+        run(password) {
+            LibraryLock.recover(app, typed, password) { restart(app) }
+            null
+        }
+    }
+
+    /** Begins the app anew. Another one for the tests, which would end with it. */
+    var restart: (Context) -> Unit = ::restartApp
+
     fun keepPlain(unlocked: LibraryLock.Unlocked) = run(null) { LibraryLock.keepPlain(app, unlocked) }
     fun encryptAgain(unlocked: LibraryLock.Unlocked) = run(null) {
         LibraryLock.encryptAgain(app, unlocked) { restartApp(app) }

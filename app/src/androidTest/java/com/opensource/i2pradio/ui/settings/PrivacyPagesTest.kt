@@ -23,10 +23,12 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.then
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.unit.DpSize
@@ -120,6 +122,37 @@ class PrivacyPagesTest {
         assertFalse(LibraryLock.hasPassword(context))
     }
 
+    /** With 200% text on a small phone the groups go to new lines, but none is broken. */
+    @Test
+    fun theWholeCodeIsShownOnceInEverySizeAndLanguage() {
+        show(SettingsPage.ENCRYPT)
+        rule.waitUntil { privacy.copies != null }
+        fun has(id: Int) = rule.onNodeWithText(text(id), substring = true).performScrollTo().assertIsDisplayed()
+        has(R.string.prv_no_reset)
+        rule.onNodeWithTag("code").performScrollTo().performClick()
+        // Then the page no longer says that nothing helps
+        has(R.string.rcv_only_way)
+        rule.onNode(hasText(text(R.string.prv_no_reset), substring = true)).assertDoesNotExist()
+        val seen = mutableSetOf<String>()
+        for ((shape, text, words) in listOf(
+            Triple(DpSize(360.dp, 800.dp), 1f, "en"), Triple(DpSize(320.dp, 480.dp), 2f, "ar"), Triple(DpSize(320.dp, 480.dp), 2f, "my"), Triple(DpSize(1280.dp, 800.dp), 1f, "de")
+        )) {
+            size = shape
+            scale = text
+            language = words
+            for (field in listOf("NEW", "AGAIN")) rule.onNodeWithTag(field).performScrollTo().performTextReplacement("invented")
+            rule.onNodeWithTag("answer").performScrollTo().performClick()
+            val code = rule.onNodeWithTag("the code").assertIsDisplayed()
+            assertTrue(seen.add(code.fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()))
+            assertTrue("$shape $words", code.getUnclippedBoundsInRoot().run { left >= 0.dp && right <= shape.width })
+            rule.onNodeWithTag("confirm").performScrollTo().assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+            rule.runOnIdle { privacy.hideCode() }
+            rule.onNodeWithTag("the code").assertDoesNotExist()
+            rule.runOnIdle { assertTrue(privacy.isCodeLost) }
+        }
+        assertFalse("Nothing has happened yet", LibraryLock.hasPassword(context))
+    }
+
     @Test
     fun exportFirstComesBackToTheEncryption() {
         show(SettingsPage.ENCRYPT)
@@ -138,7 +171,7 @@ class PrivacyPagesTest {
     fun aPageThatHasNothingToDoIsNotRestored() {
         for ((name, page) in mapOf(
             "CHANGE_PASSWORD" to SettingsPage.PRIVACY, "DECRYPT" to SettingsPage.PRIVACY, "SET_PASSWORD" to SettingsPage.SET_PASSWORD,
-            "ENCRYPT" to SettingsPage.ENCRYPT, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
+            "ENCRYPT" to SettingsPage.ENCRYPT, "RECOVERY" to SettingsPage.PRIVACY, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
         )) assertEquals(name, page, SettingsModel().apply { restore(name, context) }.page)
     }
 

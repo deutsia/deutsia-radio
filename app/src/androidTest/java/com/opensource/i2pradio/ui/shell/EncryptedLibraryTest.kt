@@ -67,6 +67,7 @@ import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.recording.ScheduleRepository
+import com.opensource.i2pradio.ui.LoginModel
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.settings.PasswordField
@@ -82,6 +83,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import org.hamcrest.CoreMatchers.startsWith
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -864,6 +866,159 @@ class EncryptedLibraryTest {
             PreferencesHelper.setAppLockEnabled(context, before[0])
             PreferencesHelper.setRequireAuthOnLaunch(context, before[1])
         }
+    }
+
+    private fun shownCode(): String {
+        wait("The code") { shown(hasTestTag("the code")) }
+        val read = rule.onNodeWithTag("the code").fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
+        assertEquals("One by one", 26, read.split(' ').size)
+        assertTrue("It can be photographed", isSecret())
+        return read.replace(" ", "")
+    }
+
+    private fun dialogSays(text: Int, vararg args: String) = wait(context.getString(text)) {
+        runCatching { onView(withText(startsWith(context.getString(text, *args).substringBefore('(')))).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess
+    }
+
+    /** Offered with the encryption, used at the login, and made anew in the settings. */
+    @Test
+    fun theRecoveryCodeFromTheOfferToTheForgottenPassword() {
+        own.setEncrypted(PASSWORD, false)
+        open(MainActivity.TAB_SETTINGS)
+        openPrivacy()
+        assertFalse("Not without encryption", shown(hasText(context.getString(R.string.rcv_title))))
+        line(R.string.prv_encrypt).performClick()
+        isOn(R.string.prv_encrypt)
+        line(R.string.rcv_make).assertIsOff().performClick()
+        says(R.string.enc_text_code)
+        // The password is tried before anybody writes down a code
+        type(PasswordField.CURRENT, NEXT)
+        answer()
+        fails(PasswordField.CURRENT, R.string.lock_wrong)
+        type(PasswordField.CURRENT, PASSWORD)
+        answer()
+        val first = shownCode()
+        back()
+        says(R.string.rcv_lost)
+        has(PasswordField.CURRENT, PASSWORD)
+        assertFalse(LibraryLock.isEncrypted(context))
+
+        // Whoever opens the app next must not find a code either
+        answer()
+        assertFalse(first == shownCode())
+        val left = onScreen { it }
+        test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        wait("The end") { stageOf(left) == Stage.STOPPED }
+        open()
+        isOn(R.string.prv_encrypt)
+        says(R.string.rcv_lost)
+        assertFalse(shown(hasTestTag("the code")))
+        has(PasswordField.CURRENT, "")
+
+        type(PasswordField.CURRENT, PASSWORD)
+        assertFalse("It was read", shown(hasText(context.getString(R.string.rcv_lost))))
+        answer()
+        val code = shownCode()
+        withoutRestart { rule.onNodeWithTag("confirm").performScrollTo().performClick() }
+        assertTrue(LibraryLock.isEncrypted(context))
+
+        // It is said at the next login, but only until the user knows it
+        open(MainActivity.TAB_SETTINGS)
+        logIn()
+        dialogSays(R.string.rcv_told_made, "")
+        press(android.R.string.ok)
+        wait("The end of the news") { LibraryLock.news(context) == null }
+        openPrivacy()
+        wait("The day") { shown(hasText(context.getString(R.string.rcv_made, "").trim(), substring = true)) }
+        leave()
+
+        open()
+        login()
+        rule.onNodeWithTag("recovery").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        wait("The question") { shown(hasTestTag("CODE")) }
+        fun set(tag: String, text: String) = rule.onNodeWithTag(tag).performScrollTo().performTextReplacement(text)
+        fun yes() = rule.onNodeWithTag("yes").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        fun error() = rule.onNodeWithTag("CODE").fetchSemanticsNode().config.getOrNull(SemanticsProperties.Error)
+        yes()
+        wait("The missing code") { error() == context.getString(R.string.rcv_length, "0") }
+        set("CODE", "abcu")
+        yes()
+        wait("The stranger") { error() == context.getString(R.string.rcv_stranger, "U") }
+        set("CODE", first)
+        set("NEW", NEXT)
+        set("AGAIN", NEXT)
+        yes()
+        wait("The wrong code") { error() == context.getString(R.string.rcv_wrong) }
+        assertTrue(RadioDatabase.isLocked(context))
+
+        // The question is gone with everything in it when the app is left
+        val login = login()
+        test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+        wait("The end") { stageOf(login) == Stage.STOPPED }
+        open()
+        login()
+        assertFalse(shown(hasTestTag("CODE")))
+        rule.onNodeWithTag("recovery").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        wait("The question") { shown(hasTestTag("CODE")) }
+        assertEquals("", rule.onNodeWithTag("CODE").fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+
+        val hasRestarted = CountDownLatch(1)
+        val screen = login()
+        test.runOnMainSync {
+            ViewModelProvider(screen as AuthenticationActivity)[LoginModel::class.java].restart = { _ -> hasRestarted.countDown() }
+        }
+        set("CODE", code.lowercase().chunked(4).joinToString("-"))
+        set("NEW", NEXT)
+        set("AGAIN", NEXT)
+        yes()
+        assertTrue("The app never began anew", hasRestarted.await(60, TimeUnit.SECONDS))
+        test.runOnMainSync { Stage.entries.flatMap(ActivityLifecycleMonitorRegistry.getInstance()::getActivitiesInStage).forEach(Activity::finish) }
+        wait("The end") { stageOf(screen) == Stage.DESTROYED }
+        Thread.sleep(3_000)
+        own.restart()
+
+        open(MainActivity.TAB_LIBRARY)
+        login()
+        assertFalse("It worked once", shown(hasTestTag("recovery")))
+        logIn(NEXT)
+        dialogSays(R.string.rcv_told_used, "")
+        press(R.string.rcv_replace)
+        isOn(R.string.rcv_title)
+        assertFalse(shown(hasTestTag("remove")))
+        type(PasswordField.CURRENT, NEXT)
+        answer()
+        shownCode()
+        rule.onNodeWithTag("confirm").performScrollTo().performClick()
+        isOn(R.string.set_privacy)
+        assertTrue(LibraryLock.recoveryMade(context) != null)
+        line(R.string.rcv_title).performClick()
+        isOn(R.string.rcv_title)
+        type(PasswordField.CURRENT, NEXT)
+        rule.onNodeWithTag("remove").performScrollTo().performSemanticsAction(SemanticsActions.OnClick)
+        isOn(R.string.set_privacy)
+        assertTrue(LibraryLock.recoveryMade(context) == null)
+        own.opensWith(NEXT, true, NAMES)
+    }
+
+    /** What had a code gets a new one with the next password, unless the user says no. */
+    @Test
+    fun aNewPasswordOffersANewCode() {
+        LibraryLock.newCode(context, PASSWORD.toCharArray()).let { LibraryLock.confirmCode(context, it) }
+        LibraryLock.forgetNews(context, LibraryLock.news(context)!!)
+        open(MainActivity.TAB_SETTINGS)
+        logIn()
+        openPrivacy()
+        line(R.string.settings_change_password).performClick()
+        isOn(R.string.settings_change_password)
+        line(R.string.rcv_replace).assertIsOn()
+        type(PasswordField.CURRENT, PASSWORD)
+        type(PasswordField.NEW, NEXT)
+        type(PasswordField.AGAIN, NEXT)
+        answer()
+        val code = shownCode()
+        withoutRestart { rule.onNodeWithTag("confirm").performScrollTo().performClick() }
+        LibraryLock.recover(context, code, PASSWORD.toCharArray()) {}
+        own.opensWith(PASSWORD, true, NAMES)
     }
 
     /** The password is there, but the storage is full. The page says exactly that, and goes on from there. */

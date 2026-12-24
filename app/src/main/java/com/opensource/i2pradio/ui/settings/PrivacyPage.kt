@@ -90,7 +90,13 @@ private fun Lock(model: SettingsModel, context: Context) {
         radioString(R.string.prv_encrypt), lock.encrypted, { model.open(if (it) SettingsPage.ENCRYPT else SettingsPage.DECRYPT) },
         detail = radioString(R.string.prv_restarts)
     )
-    // The place for the recovery code (package 5) is here, while the library is encrypted.
+    if (lock.encrypted) {
+        val made = stored(LibraryLock::recoveryMade)
+        ListLine(
+            radioString(R.string.rcv_title), detail = if (made == null) radioString(R.string.rcv_none) else radioString(R.string.rcv_made, dateOf(made)),
+            onClick = { model.open(SettingsPage.RECOVERY) }
+        )
+    }
     if (lock.encrypted) Outside(Modifier.padding(vertical = 8.dp))
 }
 

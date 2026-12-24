@@ -17,6 +17,7 @@ enum class SettingsPage(
     val isSecret: Boolean = false
 ) {
     PRIVACY, SET_PASSWORD(PRIVACY, true, true), CHANGE_PASSWORD(PRIVACY, true, true), ENCRYPT(PRIVACY, true, true), DECRYPT(PRIVACY, true, true),
+    RECOVERY(PRIVACY, true, true),
     PLAYBACK, ANDROID_AUTO(PLAYBACK), RECORDINGS, APPEARANCE, STATIONS, EXPORT(STATIONS, hidesDock = true), ABOUT, LICENCES(ABOUT)
 }
 
@@ -69,6 +70,6 @@ internal fun SettingsPage.isOf(context: Context) = when (this) {
     SettingsPage.SET_PASSWORD -> !LibraryLock.hasPassword(context)
     SettingsPage.CHANGE_PASSWORD -> LibraryLock.hasPassword(context)
     SettingsPage.ENCRYPT -> !LibraryLock.isEncrypted(context)
-    SettingsPage.DECRYPT -> LibraryLock.isEncrypted(context)
+    SettingsPage.DECRYPT, SettingsPage.RECOVERY -> LibraryLock.isEncrypted(context)
     else -> true
 }

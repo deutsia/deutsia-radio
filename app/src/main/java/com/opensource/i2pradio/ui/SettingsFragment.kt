@@ -120,6 +120,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), Place {
         when (section) {
             MainActivity.SETTINGS_SECTION_ANDROID_AUTO -> pages.open(SettingsPage.ANDROID_AUTO)
             MainActivity.SETTINGS_SECTION_PRIVACY -> openPrivacy(PrivacyPart.CONTACTS)
+            MainActivity.SETTINGS_SECTION_RECOVERY -> pages.open(SettingsPage.RECOVERY)
             MainActivity.SETTINGS_SECTION_HISTORY -> openPrivacy(PrivacyPart.HISTORY)
         }
     }

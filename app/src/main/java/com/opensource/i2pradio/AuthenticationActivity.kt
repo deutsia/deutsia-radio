@@ -29,6 +29,7 @@ import com.opensource.i2pradio.ui.shell.LockQuestion
 import com.opensource.i2pradio.ui.shell.LockScreen
 import com.opensource.i2pradio.ui.shell.LockUi
 import com.opensource.i2pradio.ui.shell.NewLibrarySheet
+import com.opensource.i2pradio.ui.shell.RecoverySheet
 import com.opensource.i2pradio.ui.shell.RemoveLockSheet
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -85,7 +86,8 @@ class AuthenticationActivity : AppCompatActivity() {
                         ui = ui.copy(error = null)
                     },
                     onUnlock = { if (ui.asksPassword) unlock() else openAgain() }, onFingerprint = ::askForFinger,
-                    onNewLibrary = { model.question = LockQuestion.NEW_LIBRARY }, onRemoveLock = { model.question = LockQuestion.REMOVE_LOCK }
+                    onNewLibrary = { model.question = LockQuestion.NEW_LIBRARY }, onRemoveLock = { model.question = LockQuestion.REMOVE_LOCK },
+                    onRecovery = { model.question = LockQuestion.RECOVERY }
                 )
                 Question()
             }
@@ -121,7 +123,7 @@ class AuthenticationActivity : AppCompatActivity() {
             text = if (isEncrypted) R.string.lock_encrypted else R.string.auth_enter_password,
             // Only the password opens the key of an encrypted library. A finger that can do it too (package 6 of the encryption plan) is asked for here.
             fingerprint = !isEncrypted && PreferencesHelper.isBiometricEnabled(this) && BiometricAuthManager.isBiometricAvailable(this),
-            busy = model.busy.value == true
+            busy = model.busy.value == true, offersRecovery = LibraryLock.offersRecovery(this)
         )
         if (ui.fingerprint) askForFinger()
     }
@@ -131,7 +133,8 @@ class AuthenticationActivity : AppCompatActivity() {
             title = R.string.library_trouble_title, text = trouble.text, asksPassword = false, action = R.string.sheet_try_again,
             busy = model.busy.value == true, checking = R.string.auth_please_wait,
             // The other reasons can go away by themselves
-            offersNewLibrary = trouble != LibraryTrouble.OTHER, offersNoLock = LibraryLock.canRemoveLock(this)
+            offersNewLibrary = trouble != LibraryTrouble.OTHER, offersNoLock = LibraryLock.canRemoveLock(this),
+            offersRecovery = LibraryLock.offersRecovery(this)
         )
     }
 
@@ -195,6 +198,10 @@ class AuthenticationActivity : AppCompatActivity() {
             }
             is LoginModel.Answer.Refused -> {
                 model.taken()
+                if (model.question == LockQuestion.RECOVERY) {
+                    if (answer.why == Refusal.WRONG_CODE) model.code.refuse(answer.why.text) else model.failure = answer.why.text
+                    return
+                }
                 // What was typed stays, because it is often only one letter.
                 refuse(if (answer.why == Refusal.WRONG_PASSWORD) R.string.lock_wrong else answer.why.text)
                 when (answer.why) {
@@ -207,6 +214,7 @@ class AuthenticationActivity : AppCompatActivity() {
             }
             is LoginModel.Answer.Trouble -> {
                 model.taken()
+                if (model.question == LockQuestion.RECOVERY) model.closeQuestion()
                 showTrouble(answer.trouble)
             }
         }
@@ -243,6 +251,7 @@ class AuthenticationActivity : AppCompatActivity() {
             closeQuestion()
             confirmWithPhone(R.string.lock_remove_title, phoneUnlocked, ::removeLock)
         }
+        LockQuestion.RECOVERY -> RecoverySheet(model.code, model.chosen, ui.busy, model.failure, ::closeQuestion, model::recover)
         LockQuestion.NEW_LIBRARY -> {
             val needsPassword = LibraryLock.needsPasswordForNew(this)
             val hasLock = !needsPassword && PreferencesHelper.isAppLockEnabled(this) && LibraryLock.hasPassword(this)
@@ -254,10 +263,7 @@ class AuthenticationActivity : AppCompatActivity() {
         }
     }
 
-    private fun closeQuestion() {
-        model.question = null
-        model.chosen.clear()
-    }
+    private fun closeQuestion() = model.closeQuestion()
 
     /** The answer is only taken now, so that the question comes again on a screen that is made anew. */
     private fun decide(what: (LibraryLock.Unlocked) -> Unit) {

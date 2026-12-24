@@ -54,10 +54,11 @@ class LockScreenTest {
     private var fingers = 0
     private var news = 0
     private var removed = 0
+    private var recovered = 0
 
     private fun show(size: DpSize = DpSize(360.dp, 800.dp), scale: Float = 1f) = rule.setContent {
         DeviceConfigurationOverride(DeviceConfigurationOverride.ForcedSize(size) then DeviceConfigurationOverride.FontScale(scale)) {
-            RadioTheme(Look()) { LockScreen(ui, password, { password = it }, { unlocked++ }, { fingers++ }, { news++ }, { removed++ }) }
+            RadioTheme(Look()) { LockScreen(ui, password, { password = it }, { unlocked++ }, { fingers++ }, { news++ }, { removed++ }, { recovered++ }) }
         }
     }
 
@@ -121,6 +122,72 @@ class LockScreenTest {
             language = next
             val bounds = rule.onNode(dial).getUnclippedBoundsInRoot()
             assertTrue("$next: $bounds", bounds.bottom <= 728.dp && bounds.height >= 140.dp)
+        }
+    }
+
+    /** Forgotten, or lost by the phone: the name of the way out fits to what is wrong. */
+    @Test
+    fun theRecoveryCodeIsOnlyOfferedIfThereIsOne() {
+        show()
+        rule.onNodeWithTag("recovery").assertDoesNotExist()
+        ui = ui.copy(offersRecovery = true, error = text(R.string.lock_wrong))
+        // Without scrolling
+        rule.onNodeWithText(text(R.string.rcv_forgot)).assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        ui = ui.copy(offersNewLibrary = true)
+        rule.onNodeWithText(text(R.string.rcv_use)).performScrollTo().performClick()
+        ui = LockUi(R.string.library_trouble_title, R.string.library_trouble_lock_lost, asksPassword = false, offersRecovery = true)
+        rule.onNodeWithText(text(R.string.rcv_use)).performScrollTo().performClick()
+        rule.runOnIdle { assertEquals(3, recovered) }
+        ui = ui.copy(busy = true)
+        rule.onNodeWithTag("recovery").assertIsNotEnabled()
+    }
+
+    /** With 200% text on what a keyboard leaves of a small phone, also in Arabic. */
+    @Test
+    fun theSheetForTheCodeSaysEveryMistakeAtItsField() {
+        val code = TypedCode()
+        val password = NewPassword()
+        var busy by mutableStateOf(false)
+        var failure by mutableStateOf<Int?>(null)
+        var language by mutableStateOf("en")
+        var done = 0
+        rule.setContent {
+            DeviceConfigurationOverride(
+                DeviceConfigurationOverride.FontScale(2f) then DeviceConfigurationOverride.Locales(LocaleList(language))
+            ) { RadioTheme(Look()) { RecoverySheet(code, password, busy, failure, {}, { done++ }) } }
+        }
+        fun error(tag: String) = rule.onNodeWithTag(tag).fetchSemanticsNode().config.getOrNull(SemanticsProperties.Error)
+        fun yes() = rule.onNodeWithTag("yes").performScrollTo().performClick()
+        yes()
+        assertEquals(context.getString(R.string.rcv_length, "0"), error("CODE"))
+        assertEquals(text(R.string.auth_error_password_too_short_encrypted), error("NEW"))
+        rule.onNodeWithTag("CODE").assertIsFocused().performTextInput("o123 4567-89ab cdef ghjk mnpq r")
+        assertEquals("0123456789ABCDEFGHJKMNPQR", code.text)
+        yes()
+        assertEquals(context.getString(R.string.rcv_length, "25"), error("CODE"))
+        rule.onNodeWithTag("CODE").performTextInput("s")
+        assertEquals(null, error("CODE"))
+        rule.onNodeWithTag("CODE").assert(SemanticsMatcher("in groups") { "0123 4567" in it.config[SemanticsProperties.EditableText].text })
+        rule.onNodeWithTag("NEW").performScrollTo().performTextInput("invented")
+        rule.onNodeWithTag("AGAIN").performScrollTo().performTextInput("inventet")
+        yes()
+        rule.onNodeWithTag("AGAIN").assertIsFocused()
+        assertEquals(text(R.string.auth_error_passwords_dont_match), error("AGAIN"))
+        rule.runOnIdle { password.again = "invented" }
+        yes()
+        rule.runOnIdle { assertEquals(1, done) }
+        busy = true
+        rule.onNodeWithTag("yes").performScrollTo().assertIsNotEnabled()
+        rule.onNodeWithTag("CODE").performTextInput("7")
+        assertEquals("Nothing changes meanwhile", 26, code.text.length)
+        busy = false
+        failure = R.string.library_trouble_key_store
+        rule.onNodeWithText(text(R.string.library_trouble_key_store)).performScrollTo().assertIsDisplayed()
+        rule.runOnIdle { code.refuse(R.string.rcv_wrong) }
+        rule.onNodeWithTag("CODE").assertIsFocused()
+        for (next in listOf("ar", "de", "my")) {
+            language = next
+            for (tag in listOf("CODE", "NEW", "AGAIN", "yes", "no")) rule.onNodeWithTag(tag).performScrollTo().assertIsDisplayed()
         }
     }
 

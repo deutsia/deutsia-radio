@@ -80,7 +80,9 @@ data class LockUi(
     @StringRes val checking: Int = R.string.lock_checking,
     /** The ways out when no password helps any more. */
     val offersNewLibrary: Boolean = false,
-    val offersNoLock: Boolean = false
+    val offersNoLock: Boolean = false,
+    /** There is a recovery code that opens the library. */
+    val offersRecovery: Boolean = false
 )
 
 /**
@@ -90,7 +92,7 @@ data class LockUi(
 @Composable
 fun LockScreen(
     ui: LockUi, password: String, onPassword: (String) -> Unit, onUnlock: () -> Unit, onFingerprint: () -> Unit,
-    onNewLibrary: () -> Unit = {}, onRemoveLock: () -> Unit = {}
+    onNewLibrary: () -> Unit = {}, onRemoveLock: () -> Unit = {}, onRecovery: () -> Unit = {}
 ) {
     val c = RadioTheme.colors
     var shows by remember { mutableStateOf(false) }
@@ -106,7 +108,7 @@ fun LockScreen(
         )
         val fit = fit(words, maxWidth - (12.dp + pad) * 2, if (narrow) 168.dp else 192.dp)
         // What is left over the radio, so that the whole radio is on a screen of 360 x 800.
-        val header = (maxHeight - if (fit.stacked) 650.dp else 460.dp).coerceIn(56.dp, 268.dp)
+        val header = (maxHeight - (if (fit.stacked) 650.dp else 460.dp) - if (ui.offersRecovery) 64.dp else 0.dp).coerceIn(56.dp, 268.dp)
         val aerial = minOf(header, 118.dp)
         val motion = rememberAerialMotion(ProxyType.NONE, AerialState.UP)
         val screen = maxWidth
@@ -139,8 +141,11 @@ fun LockScreen(
                         Modifier.focusRequester(focus).testTag("password"), onUnlock, 66.dp
                     ) else if (ui.error != null) RadioText(ui.error, Modifier.padding(top = 12.dp), RadioType.meta, onRadio.badText)
                     Controls(ui, words, fit, { shows = !shows }, onUnlock, onFingerprint, Modifier.padding(top = 20.dp))
-                    // The ways out stand here. The recovery code (package 5 of the encryption plan) becomes one of them.
+                    // The ways out. The one that loses nothing comes first.
                     val wayOut = Modifier.padding(top = 12.dp).fillMaxWidth()
+                    if (ui.offersRecovery) SecondaryButton(
+                        radioString(if (ui.asksPassword && !ui.offersNewLibrary) R.string.rcv_forgot else R.string.rcv_use), onRecovery, wayOut.testTag("recovery"), enabled = !ui.busy
+                    )
                     if (ui.offersNoLock) SecondaryButton(radioString(R.string.lock_remove), onRemoveLock, wayOut, enabled = !ui.busy)
                     if (ui.offersNewLibrary) SecondaryButton(radioString(R.string.library_new), onNewLibrary, wayOut, enabled = !ui.busy)
                 }

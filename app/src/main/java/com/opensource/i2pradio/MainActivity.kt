@@ -435,6 +435,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun openLibrary() = showTab(Tab.LIBRARY)
     override fun openConnections() = openSettings(SETTINGS_SECTION_TOR)
     override fun openPrivacy() = openSettings(SETTINGS_SECTION_PRIVACY)
+    fun openRecovery() = openSettings(SETTINGS_SECTION_RECOVERY)
     override fun openHistory() = openSettings(SETTINGS_SECTION_HISTORY)
 
     override fun find(words: String) {
@@ -1138,6 +1139,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         viewModel.staysUnlocked = isChangingConfigurations && isAuthenticated
         if (isChangingConfigurations) return
 
+        privacy.hideCode()
         // Reset authentication state when app goes to background
         isAuthenticated = false
 
@@ -1227,6 +1229,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_PROXY = "proxy"
         /** On the page about privacy: what the app may contact. */
         const val SETTINGS_SECTION_PRIVACY = "privacy"
+        const val SETTINGS_SECTION_RECOVERY = "recovery"
         /** There too: what it remembers. */
         const val SETTINGS_SECTION_HISTORY = "history"
 

@@ -1,15 +1,16 @@
 package com.opensource.i2pradio.ui
 
 import androidx.appcompat.app.AlertDialog
-import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.Leftovers
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.LibraryNotice
 import com.opensource.i2pradio.utils.OpenCopies
+import com.opensource.i2pradio.utils.RecoveryNews
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,10 +19,12 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.text.DateFormat
 import java.text.NumberFormat
+import java.util.Date
 
 /** What the user has to know or decide about the library once it is open. */
-internal class LibraryNotices(private val activity: AppCompatActivity) {
+internal class LibraryNotices(private val activity: MainActivity) {
     private var shown: AlertDialog? = null
 
     private var search: Job? = null
@@ -35,16 +38,39 @@ internal class LibraryNotices(private val activity: AppCompatActivity) {
             LibraryNotice.GONE -> tell(R.string.library_gone)
             LibraryNotice.GONE_WITH_COPY -> tell(R.string.library_gone_copy)
             LibraryNotice.NEW -> tell(R.string.library_new_done)
-            null -> askAboutLeftovers()
+            null -> tellOfCode()
         }
     }
 
-    private fun tell(text: Int, next: () -> Unit = ::askAboutLeftovers) {
+    private fun tell(text: Int, next: () -> Unit = ::tellOfCode) {
         shown = MaterialAlertDialogBuilder(activity)
             .setMessage(text)
             .setPositiveButton(android.R.string.ok, null)
             .setOnDismissListener { next() }
             .show()
+    }
+
+    /** Somebody else could have made or used the recovery code, so the next login says it, once. */
+    private fun tellOfCode() {
+        val app = activity.applicationContext
+        val news = LibraryLock.news(app) ?: return askAboutLeftovers()
+        fun known() {
+            appScope.launch(Dispatchers.IO) { LibraryLock.forgetNews(app, news) }
+        }
+        val locale = activity.resources.configuration.locales[0]
+        val at = DateFormat.getDateTimeInstance(DateFormat.LONG, DateFormat.SHORT, locale).format(Date(news.at))
+        val text = activity.getString(
+            when (news.what) {
+                RecoveryNews.What.MADE -> R.string.rcv_told_made
+                RecoveryNews.What.REPLACED -> R.string.rcv_told_replaced
+                RecoveryNews.What.USED -> R.string.rcv_told_used
+            }, at
+        )
+        val choices = if (news.what == RecoveryNews.What.USED) listOf(
+            Choice(R.string.rcv_replace) { it.dismiss(); known(); activity.openRecovery() },
+            Choice(R.string.library_found_later) { it.dismiss(); known(); askAboutLeftovers() }
+        ) else listOf(Choice(android.R.string.ok) { it.dismiss(); known(); askAboutLeftovers() })
+        shown = showChoices(activity, R.string.rcv_title, text, choices, isCancelable = false)
     }
 
     private fun askAboutLeftovers() {

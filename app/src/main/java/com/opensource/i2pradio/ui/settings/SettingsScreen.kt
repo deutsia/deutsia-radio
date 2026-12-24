@@ -100,6 +100,7 @@ internal fun SettingsPages(
     SettingsPage.CHANGE_PASSWORD -> ChangePasswordPage(model, privacy)
     SettingsPage.ENCRYPT -> EncryptPage(model, privacy)
     SettingsPage.DECRYPT -> DecryptPage(model, privacy)
+    SettingsPage.RECOVERY -> RecoveryPage(model, privacy)
     SettingsPage.PLAYBACK -> PlaybackPage(model, shell, route, sleepEndsAt)
     SettingsPage.ANDROID_AUTO -> AndroidAutoPage(model, route)
     SettingsPage.RECORDINGS -> RecordingsPage(model, schedules, shell, folder)
@@ -111,10 +112,12 @@ internal fun SettingsPages(
 }
 
 @Composable
-internal fun SettingsFrame(title: Int, model: SettingsModel, page: SettingsPage, content: @Composable ColumnScope.() -> Unit) = Column(
+internal fun SettingsFrame(
+    title: Int, model: SettingsModel, page: SettingsPage, onBack: () -> Unit = { model.goBack() }, content: @Composable ColumnScope.() -> Unit
+) = Column(
     Modifier.fillMaxSize().background(RadioTheme.colors.page), horizontalAlignment = Alignment.CenterHorizontally
 ) {
-    SettingsTitle(title, Modifier.widthIn(max = 600.dp)) { model.goBack() }
+    SettingsTitle(title, Modifier.widthIn(max = 600.dp), onBack)
     Column(
         Modifier.weight(1f).widthIn(max = 600.dp).verticalScroll(model.scrollOf(page)).padding(start = 18.dp, end = 18.dp, bottom = 24.dp),
         content = content

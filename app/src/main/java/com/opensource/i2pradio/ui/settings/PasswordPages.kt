@@ -57,10 +57,12 @@ internal fun SetPasswordPage(model: SettingsModel, privacy: PrivacyModel) {
 internal fun ChangePasswordPage(model: SettingsModel, privacy: PrivacyModel) {
     val encrypted = stored(LibraryLock::isEncrypted)
     val change = { privacy.changePassword(model.leaves(SettingsPage.CHANGE_PASSWORD)) }
+    if (privacy.code != null) return CodePage(model, privacy, SettingsPage.CHANGE_PASSWORD)
     Page(R.string.settings_change_password, model, SettingsPage.CHANGE_PASSWORD) {
+        LostCode(privacy)
         if (encrypted) RadioText(radioString(R.string.chg_text), Modifier.padding(horizontal = 6.dp))
         Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_dialog_current_password) + NEW_ONE, change)
-        // The recovery code (package 5 of the encryption plan) goes with the old password. That has to be said here then.
+        if (encrypted) CodeSwitch(privacy, stored(LibraryLock::recoveryMade) != null)
         Answer(privacy, if (encrypted) R.string.chg_button else R.string.settings_change_password, change)
     }
 }
@@ -70,7 +72,9 @@ internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
     // The first password can be stored while this page is still open. Its fields stay until everything is done.
     val hasPassword = stored(LibraryLock::hasPassword) && !privacy.isFirst
     val encrypt = { privacy.encrypt(model.leaves(SettingsPage.ENCRYPT)) }
+    if (privacy.code != null) return CodePage(model, privacy, SettingsPage.ENCRYPT)
     Page(R.string.prv_encrypt, model, SettingsPage.ENCRYPT) {
+        LostCode(privacy)
         val copies = privacy.copies ?: return@Page
         // What the encryption will not cover is decided first.
         if (copies.isNotEmpty()) {
@@ -79,7 +83,7 @@ internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
             SecondaryButton(radioString(R.string.library_open_copy_keep), privacy::keepCopies, Modifier.fillMaxWidth())
             return@Page
         }
-        RadioText(radioString(R.string.enc_text), Modifier.padding(horizontal = 6.dp))
+        RadioText(radioString(if (privacy.makesCode) R.string.enc_text_code else R.string.enc_text), Modifier.padding(horizontal = 6.dp))
         if (hasPassword) {
             RadioText(radioString(R.string.enc_same), Modifier.padding(horizontal = 6.dp))
             Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_password_hint), encrypt.takeIf { !privacy.isTooShort })
@@ -88,8 +92,9 @@ internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
             )
         }
         if (!hasPassword || privacy.isTooShort) Fields(privacy, NEW_ONE, encrypt)
-        // The recovery code (package 5) is offered here, and changes this warning.
-        Note(radioString(R.string.enc_warning), lead = radioString(R.string.prv_no_reset), warning = true)
+        CodeSwitch(privacy, false)
+        if (privacy.makesCode) Note(radioString(R.string.enc_warning_code), lead = radioString(R.string.rcv_only_way), warning = true)
+        else Note(radioString(R.string.enc_warning), lead = radioString(R.string.prv_no_reset), warning = true)
         Answer(privacy, R.string.enc_button, encrypt)
         SecondaryButton(
             radioString(R.string.enc_export), { model.open(SettingsPage.EXPORT, from = SettingsPage.ENCRYPT) }, Modifier.fillMaxWidth(), enabled = privacy.work == null
@@ -114,10 +119,12 @@ internal fun DecryptPage(model: SettingsModel, privacy: PrivacyModel) {
 private val NEW_ONE = mapOf(PasswordField.NEW to R.string.auth_dialog_new_password, PasswordField.AGAIN to R.string.auth_dialog_confirm_password)
 
 /** Back to the page about privacy, if [page] was not left meanwhile. */
-private fun SettingsModel.leaves(page: SettingsPage): () -> Unit = { if (this.page == page) open(SettingsPage.PRIVACY) }
+internal fun SettingsModel.leaves(page: SettingsPage): () -> Unit = { if (this.page == page) open(SettingsPage.PRIVACY) }
 
 @Composable
-private fun Page(title: Int, model: SettingsModel, page: SettingsPage, content: @Composable ColumnScope.() -> Unit) = SettingsFrame(title, model, page) {
+internal fun Page(
+    title: Int, model: SettingsModel, page: SettingsPage, onBack: () -> Unit = { model.goBack() }, content: @Composable ColumnScope.() -> Unit
+) = SettingsFrame(title, model, page, onBack) {
     val context = LocalContext.current
     // It can have happened in the background.
     LaunchedEffect(Unit) { if (!page.isOf(context)) model.open(page.above) }
@@ -126,7 +133,7 @@ private fun Page(title: Int, model: SettingsModel, page: SettingsPage, content: 
 
 /** @param onDone null if other fields follow */
 @Composable
-private fun Fields(privacy: PrivacyModel, labels: Map<PasswordField, Int>, onDone: (() -> Unit)?) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+internal fun Fields(privacy: PrivacyModel, labels: Map<PasswordField, Int>, onDone: (() -> Unit)?) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
     val focus = remember { labels.keys.associateWith { FocusRequester() } }
     LaunchedEffect(privacy.tries) {
         if (privacy.tries == 0) return@LaunchedEffect
@@ -146,7 +153,7 @@ private fun Fields(privacy: PrivacyModel, labels: Map<PasswordField, Int>, onDon
 
 /** What has no field stands above the button that did it. */
 @Composable
-private fun Answer(privacy: PrivacyModel, button: Int, onClick: () -> Unit) {
+internal fun Answer(privacy: PrivacyModel, button: Int, onClick: () -> Unit) {
     val focus = LocalFocusManager.current
     privacy.failure?.let { Note(radioString(it), Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Assertive }, warning = true) }
     PrimaryButton(radioString(if (privacy.work == null) button else R.string.auth_please_wait), {
