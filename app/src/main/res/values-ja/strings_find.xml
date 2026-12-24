@@ -55,6 +55,7 @@
     <string name="find_failed">ディレクトリを利用できません</string>
     <string name="find_failed_detail">ライブラリは引き続き使えます。</string>
     <string name="find_kept">キャッシュ: %1$s</string>
+    <string name="find_copy">Radio Browser は利用できません。コピーの作成: %1$s</string>
     <string name="find_no_internet">オフラインです</string>
     <string name="find_no_internet_detail">接続を確認してください。保存した放送局はライブラリにあります。</string>
     <string name="find_open_library">ライブラリを開く</string>

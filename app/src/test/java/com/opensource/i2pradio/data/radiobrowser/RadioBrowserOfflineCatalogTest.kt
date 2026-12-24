@@ -60,22 +60,37 @@ class RadioBrowserOfflineCatalogTest {
         assertTrue(fields.all { it.size == 8 })
     }
 
+    /** So they are in the dumps today. */
     @Test
-    fun `byUuid finds a station`() {
-        val file = catalogFile()
-        val station = RadioBrowserOfflineCatalog.byUuid(file, "u3")
-        assertEquals("Deutsch Pop", station?.name)
-        assertEquals("http://c.example/stream", station?.getStreamUrl())
-        assertNull(RadioBrowserOfflineCatalog.byUuid(file, "missing"))
+    fun `short and several language codes are understood`() {
+        val file = tempFolder.newFile("short.tsv")
+        file.writeText(listOf("de,en", "en", "", "es").mapIndexed { i, code -> "u$i\tS$i\thttp://s$i.example/s\t\tDE\t$code\t\t\n" }.joinToString(""))
+        fun found(language: String) = RadioBrowserOfflineCatalog.search(file, language = language).map { it.name }
+        assertEquals(listOf("S0"), found("german"))
+        assertEquals(listOf("S0", "S1"), found("english"))
+        assertEquals(mapOf("English" to 2, "German" to 1, "Spanish" to 1), RadioBrowserOfflineCatalog.languages(file).associate { it.name to it.stationCount })
     }
 
     @Test
-    fun `search filters by name and sorts then pages`() {
+    fun `random stations are those that fit`() {
+        val file = catalogFile()
+        assertEquals(setOf("Jazz FM", "Rock Radio", "Deutsch Pop"), RadioBrowserOfflineCatalog.search(file, random = true).map { it.name }.toSet())
+        assertEquals(listOf("Rock Radio"), RadioBrowserOfflineCatalog.search(file, tag = "rock", random = true).map { it.name })
+    }
+
+    @Test
+    fun `the name of a dump tells when it was made`() {
+        assertEquals(1_798_109_241_000L, RadioBrowserOfflineCatalog.timeOf("radiobrowser_stations_20261224_104721.json.gz"))
+        assertNull(RadioBrowserOfflineCatalog.timeOf("latest.json.gz"))
+    }
+
+    @Test
+    fun `search filters by name and pages in catalog order`() {
         val file = catalogFile()
         assertEquals(listOf("Rock Radio"), RadioBrowserOfflineCatalog.search(file, name = "rock").map { it.name })
         assertEquals(listOf("Jazz FM"), RadioBrowserOfflineCatalog.search(file, tag = "jazz").map { it.name })
         assertEquals(
-            listOf("Rock Radio"),
+            listOf("Deutsch Pop"),
             RadioBrowserOfflineCatalog.search(file, name = "o", limit = 1, offset = 1).map { it.name }
         )
     }

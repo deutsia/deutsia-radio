@@ -55,7 +55,7 @@ class AppDirectories(private val context: Context) : Directories {
     private val cache = DirectoryCache.of(context)
 
     override suspend fun web(ask: WebSearch, keep: Boolean) = browser.search(ask).answer().also {
-        if (keep && it is Answer.Got) withContext(Dispatchers.IO) { cache.put(ask.toString(), it.value.body) }
+        if (keep && it is Answer.Got && it.value.copyAt == null) withContext(Dispatchers.IO) { cache.put(ask.toString(), it.value.body) }
     }
 
     override suspend fun keptWeb(ask: WebSearch) = kept(ask.toString(), WebPage::of)

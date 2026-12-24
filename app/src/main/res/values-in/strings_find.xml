@@ -54,6 +54,7 @@
     <string name="find_failed">Direktori tidak tersedia</string>
     <string name="find_failed_detail">Koleksi Anda tetap berfungsi.</string>
     <string name="find_kept">Disimpan di cache %1$s</string>
+    <string name="find_copy">Radio Browser tidak tersedia. Salinan dibuat %1$s</string>
     <string name="find_no_internet">Anda sedang offline</string>
     <string name="find_no_internet_detail">Periksa koneksi Anda. Stasiun yang Anda simpan ada di Koleksi.</string>
     <string name="find_open_library">Buka Koleksi</string>

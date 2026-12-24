@@ -56,6 +56,7 @@
     <string name="find_failed">निर्देशिका उपलब्ध नहीं है</string>
     <string name="find_failed_detail">आपकी लाइब्रेरी अब भी काम करती है।</string>
     <string name="find_kept">कैश किया गया: %1$s</string>
+    <string name="find_copy">Radio Browser उपलब्ध नहीं है। कॉपी बनाई गई: %1$s</string>
     <string name="find_no_internet">आप ऑफ़लाइन हैं</string>
     <string name="find_no_internet_detail">अपना कनेक्शन जाँचें। आपके सहेजे गए स्टेशन लाइब्रेरी में हैं।</string>
     <string name="find_open_library">लाइब्रेरी खोलें</string>

@@ -57,6 +57,7 @@
     <string name="find_failed">Directorio no disponible</string>
     <string name="find_failed_detail">Tu biblioteca sigue funcionando.</string>
     <string name="find_kept">En caché %1$s</string>
+    <string name="find_copy">Radio Browser no está disponible. Copia creada %1$s</string>
     <string name="find_no_internet">No tienes conexión</string>
     <string name="find_no_internet_detail">Comprueba tu conexión. Tus emisoras guardadas están en la biblioteca.</string>
     <string name="find_open_library">Abrir la biblioteca</string>

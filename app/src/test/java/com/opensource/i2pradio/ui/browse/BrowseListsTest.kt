@@ -474,4 +474,18 @@ class BrowseListsTest {
         assertEquals(1, ask.hiddenAsked)
         assertEquals(1, ask.countriesAsked)
     }
+
+    @Test
+    fun stationsFromTheCopyOfTheDirectorySaySoUntilItAnswersAgain() = runTest(UnconfinedTestDispatcher()) {
+        val lists = BrowseLists(this, ask)
+        ask.onWeb = { Answer.Got(WebPage(listOf(web("copied")), 1, "", copyAt = 5)) }
+        lists.start()
+        assertEquals(listOf("copied"), lists.web.stations.map { it.station.name })
+        assertEquals(5L, lists.web.copyAt)
+        assertNull(lists.web.trouble)
+        ask.onWeb = { page(web("live")) }
+        lists.refresh()
+        assertEquals(listOf("live"), lists.web.stations.map { it.station.name })
+        assertNull(lists.web.copyAt)
+    }
 }

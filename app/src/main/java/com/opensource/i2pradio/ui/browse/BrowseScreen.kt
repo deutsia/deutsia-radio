@@ -366,9 +366,11 @@ private fun LazyListScope.webSection(
 @Composable
 private fun state(shelf: Shelf) = if (shelf.waits) radioString(R.string.find_searching) else kept(shelf)
 
-/** "Saved on this phone 2 hours ago", if they are not from now. */
+/** "Cached 2 hours ago", or that they are from the copy of a directory that is down. */
 @Composable
-private fun kept(shelf: Shelf): String? = shelf.keptAt?.let { radioString(R.string.find_kept, ago(it, wallClock(60_000), appLocale())) }
+private fun kept(shelf: Shelf): String? = (shelf.copyAt ?: shelf.keptAt)?.let {
+    radioString(if (shelf.copyAt != null) R.string.find_copy else R.string.find_kept, ago(it, wallClock(60_000), appLocale()))
+}
 
 @Composable
 private fun Search(model: BrowseViewModel) {

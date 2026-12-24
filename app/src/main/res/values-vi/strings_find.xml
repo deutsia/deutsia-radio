@@ -55,6 +55,7 @@
     <string name="find_failed">Danh bạ không hoạt động</string>
     <string name="find_failed_detail">Thư viện của bạn vẫn hoạt động.</string>
     <string name="find_kept">Đã lưu vào bộ nhớ đệm %1$s</string>
+    <string name="find_copy">Radio Browser không khả dụng. Bản sao được tạo %1$s</string>
     <string name="find_no_internet">Bạn đang ngoại tuyến</string>
     <string name="find_no_internet_detail">Hãy kiểm tra kết nối. Các đài đã lưu nằm trong Thư viện.</string>
     <string name="find_open_library">Mở Thư viện</string>

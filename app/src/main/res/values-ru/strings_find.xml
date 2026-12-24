@@ -58,6 +58,7 @@
     <string name="find_failed">Каталог недоступен</string>
     <string name="find_failed_detail">Библиотека по-прежнему работает.</string>
     <string name="find_kept">Сохранено в кеше %1$s</string>
+    <string name="find_copy">Radio Browser недоступен. Копия создана %1$s</string>
     <string name="find_no_internet">Нет подключения</string>
     <string name="find_no_internet_detail">Проверьте подключение. Сохранённые станции находятся в библиотеке.</string>
     <string name="find_open_library">Открыть библиотеку</string>

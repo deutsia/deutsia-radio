@@ -57,6 +57,7 @@
     <string name="find_failed">Annuaire indisponible</string>
     <string name="find_failed_detail">Votre bibliothèque fonctionne toujours.</string>
     <string name="find_kept">En cache %1$s</string>
+    <string name="find_copy">Radio Browser est indisponible. Copie créée %1$s</string>
     <string name="find_no_internet">Vous êtes hors ligne</string>
     <string name="find_no_internet_detail">Vérifiez votre connexion. Vos stations enregistrées sont dans la bibliothèque.</string>
     <string name="find_open_library">Ouvrir la bibliothèque</string>

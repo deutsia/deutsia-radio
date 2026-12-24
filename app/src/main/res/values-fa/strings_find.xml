@@ -56,6 +56,7 @@
     <string name="find_failed">فهرست برخط در دسترس نیست</string>
     <string name="find_failed_detail">کتابخانهٔ شما همچنان کار می‌کند.</string>
     <string name="find_kept">نسخهٔ ذخیره‌شده: %1$s</string>
+    <string name="find_copy">Radio Browser در دسترس نیست. زمان تهیهٔ نسخه: %1$s</string>
     <string name="find_no_internet">شما برون‌خط هستید</string>
     <string name="find_no_internet_detail">اتصال خود را بررسی کنید. ایستگاه‌های ذخیره‌شدهٔ شما در «کتابخانه» هستند.</string>
     <string name="find_open_library">باز کردن کتابخانه</string>

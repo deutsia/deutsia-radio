@@ -56,6 +56,7 @@
     <string name="find_failed">Verzeichnis nicht verfügbar</string>
     <string name="find_failed_detail">Deine Bibliothek funktioniert weiterhin.</string>
     <string name="find_kept">Zwischengespeichert %1$s</string>
+    <string name="find_copy">Radio Browser ist nicht erreichbar. Kopie, erstellt %1$s</string>
     <string name="find_no_internet">Du bist offline</string>
     <string name="find_no_internet_detail">Prüfe deine Verbindung. Deine gespeicherten Sender sind in der Bibliothek.</string>
     <string name="find_open_library">Bibliothek öffnen</string>

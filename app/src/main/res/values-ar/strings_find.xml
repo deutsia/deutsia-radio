@@ -60,6 +60,7 @@
     <string name="find_failed">الدليل غير متاح</string>
     <string name="find_failed_detail">ما زالت مكتبتك تعمل.</string>
     <string name="find_kept">نسخة محفوظة %1$s</string>
+    <string name="find_copy">خدمة Radio Browser غير متاحة. نسخة أُنشئت %1$s</string>
     <string name="find_no_internet">أنت غير متصل</string>
     <string name="find_no_internet_detail">تحقق من اتصالك. محطاتك المحفوظة في «المكتبة».</string>
     <string name="find_open_library">فتح المكتبة</string>

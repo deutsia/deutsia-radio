@@ -88,8 +88,8 @@ All notable changes to deutsia radio will be documented in this file.
 - **Tor status from other apps**: A status message from another app can no longer send Tor traffic to a different server. The app only uses a Tor port on this device, after checking that it answers
 - **InviZible**: It is found on Android 11 and later. The app uses a Tor proxy that already runs, and opens InviZible only after you tap Start Tor
 - **Crash on Android 12+**: The app no longer crashes when it is started in the background with Tor auto-start on
-- **SomaFM stations**: They play and record again. SomaFM refused the name the app gave itself, so streams now identify as Deutsia/1.0 #494
-- **Radio Browser outages**: When the station directory is down or sends an error page, Browse says in your language that stations could not be loaded, instead of "No Stations Found" or a technical message
+- **SomaFM stations**: They play and record again. SomaFM refused the name the app gave itself, so streams now identify as Deutsia/1.0. Found and fixed by @PoisonedHive #494 #499
+- **Radio Browser outages**: When the station directory is down or sends an error page, Browse says in your language that stations could not be loaded, instead of "No Stations Found" or a technical message. Before that, the app now tries a copy of the whole station list (about 7 MB, at most once a day, the same way as your searches) and says that it is a copy. The copy is the work of @PoisonedHive #499
 - **Browse search field**: It stays visible and usable while results load. A slow answer to an earlier Tor or I2P list no longer replaces the results of a newer search
 - **Custom proxy login for searches**: Searches use the login type you set, so Digest works, also with a proxy that offers Basic as well, and SOCKS5 logins work too. If your proxy only accepts Basic, choose Basic: searches used to send it whatever was set. The proxy test in Settings uses the same code
 - **Last choice wins**: A station whose playlist answers slowly no longer starts after you pressed stop or pause, or chose another station. The previous station falls silent as soon as you choose a new one

@@ -55,6 +55,7 @@
     <string name="find_failed">လမ်းညွှန်ကို မရနိုင်ပါ</string>
     <string name="find_failed_detail">သင့်စာကြည့်တိုက် အလုပ်လုပ်ဆဲဖြစ်သည်။</string>
     <string name="find_kept">ယာယီသိမ်းထားသည်- %1$s</string>
+    <string name="find_copy">Radio Browser ကို အသုံးပြု၍မရပါ။ မိတ္တူပြုလုပ်ချိန်- %1$s</string>
     <string name="find_no_internet">သင် အော့ဖ်လိုင်း ဖြစ်နေသည်</string>
     <string name="find_no_internet_detail">သင့်ချိတ်ဆက်မှုကို စစ်ဆေးပါ။ သင်သိမ်းထားသော ဌာနများသည် “စာကြည့်တိုက်” ထဲတွင် ရှိသည်။</string>
     <string name="find_open_library">စာကြည့်တိုက် ဖွင့်ရန်</string>

@@ -32,7 +32,9 @@ data class Shelf(
     val ended: Boolean = false,
     val trouble: Trouble? = null,
     /** When these stations came, if they are from an earlier time because the directory does not answer. */
-    val keptAt: Long? = null
+    val keptAt: Long? = null,
+    /** When the copy of the whole directory was made that these stations are from, because the directory is down. */
+    val copyAt: Long? = null
 ) {
     val waits get() = loading && stations.isEmpty()
 }
@@ -239,6 +241,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
         val stations = LinkedHashMap<String, Found>()
         known.associateByTo(stations) { it.key }
         var trouble: Trouble? = null
+        var copyAt = web.copyAt.takeIf { known.isNotEmpty() }
         while (todo.isNotEmpty() && stations.size < known.size + ENOUGH) {
             // What has the words in its name comes first. The others only if that is not enough.
             val round = if (todo.first().name != null) todo.take(1) else todo
@@ -246,6 +249,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
             val rest = mutableListOf<WebSearch>()
             for ((question, answer) in round.zip(answers)) {
                 if (answer is Answer.Got) {
+                    copyAt = answer.value.copyAt ?: copyAt
                     answer.value.stations.forEach { station ->
                         // A genre is asked for by a part of its name, which others may have too.
                         if (choice.genre?.let { hasGenre(station.tags, it) } != false) {
@@ -259,7 +263,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
                 }
             }
             todo = rest + todo.drop(round.size)
-            if (stations.size > known.size) web = Shelf(stations.values.toList(), loading = todo.isNotEmpty() && stations.size < known.size + ENOUGH)
+            if (stations.size > known.size) web = Shelf(stations.values.toList(), loading = todo.isNotEmpty() && stations.size < known.size + ENOUGH, copyAt = copyAt)
         }
         if (stations.isEmpty() && trouble != null && web.stations.isNotEmpty() && web.keptAt == null) {
             // They answer the same questions, and are only a little older.
@@ -271,7 +275,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
         } else {
             // A question without an answer is only asked again when the others are used up.
             val missing = if (todo.isEmpty() && failed.isNotEmpty()) trouble ?: web.trouble ?: Trouble.NO_ANSWER else null
-            web = Shelf(stations.values.toList(), ended = todo.isEmpty() && failed.isEmpty(), trouble = missing)
+            web = Shelf(stations.values.toList(), ended = todo.isEmpty() && failed.isEmpty(), trouble = missing, copyAt = copyAt)
         }
     }
 

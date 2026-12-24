@@ -42,6 +42,7 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserClient
+import com.opensource.i2pradio.data.radiobrowser.RadioBrowserOfflineCatalog
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserServerManager
 import com.opensource.i2pradio.data.radiobrowser.RadioBrowserStation
 import com.opensource.i2pradio.data.radioregistry.RadioRegistryClient
@@ -148,6 +149,8 @@ class BrowseTest : RealAppTest() {
         }
         PreferencesHelper.setPinnedPlaces(context, setOf("DE", "US"))
         File(context.cacheDir, "directories").deleteRecursively()
+        RadioBrowserOfflineCatalog.reset()
+        RadioBrowserOfflineCatalog.cacheFile(context).delete()
         SecureImageLoader.clearRemoteImageCache(context)
     }
 

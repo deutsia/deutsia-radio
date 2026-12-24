@@ -57,6 +57,7 @@
     <string name="find_failed">Diretório indisponível</string>
     <string name="find_failed_detail">Sua biblioteca ainda funciona.</string>
     <string name="find_kept">Em cache %1$s</string>
+    <string name="find_copy">O Radio Browser está indisponível. Cópia criada %1$s</string>
     <string name="find_no_internet">Você está offline</string>
     <string name="find_no_internet_detail">Verifique sua conexão. Suas estações salvas estão em Biblioteca.</string>
     <string name="find_open_library">Abrir a biblioteca</string>

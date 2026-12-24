@@ -51,6 +51,7 @@ The App connects to [RadioBrowser](https://www.radio-browser.info/) to browse an
 - Your search queries are sent to RadioBrowser servers
 - RadioBrowser can see your IP address, unless you connect through Tor or a proxy
 - RadioBrowser's privacy practices are governed by their own policies
+- If the directory is down, the App loads a copy of the whole station list from another server of the same project (backups.radio-browser.info), at most once a day and the same way as your searches. That server sees that you load it, but not what you search for: this happens on your phone
 
 ### Radio Registry
 

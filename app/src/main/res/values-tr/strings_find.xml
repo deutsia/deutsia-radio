@@ -56,6 +56,7 @@
     <string name="find_failed">Dizin kullanılamıyor</string>
     <string name="find_failed_detail">Kitaplığınız çalışmaya devam ediyor.</string>
     <string name="find_kept">Önbelleğe alındı: %1$s</string>
+    <string name="find_copy">Radio Browser kullanılamıyor. Kopyanın oluşturulması: %1$s</string>
     <string name="find_no_internet">Çevrimdışısınız</string>
     <string name="find_no_internet_detail">Bağlantınızı kontrol edin. Kayıtlı istasyonlarınız Kitaplık bölümünde.</string>
     <string name="find_open_library">Kitaplığı aç</string>

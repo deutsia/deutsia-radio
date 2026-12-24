@@ -55,6 +55,7 @@
     <string name="find_failed">目录不可用</string>
     <string name="find_failed_detail">您的资料库仍可使用。</string>
     <string name="find_kept">缓存时间：%1$s</string>
+    <string name="find_copy">Radio Browser 不可用。副本创建时间：%1$s</string>
     <string name="find_no_internet">您处于离线状态</string>
     <string name="find_no_internet_detail">请检查网络连接。已保存的电台在资料库中。</string>
     <string name="find_open_library">打开资料库</string>

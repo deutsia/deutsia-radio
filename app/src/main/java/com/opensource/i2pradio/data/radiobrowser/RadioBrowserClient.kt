@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.R
@@ -19,8 +20,10 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
+import java.io.File
 import java.io.IOException
 import java.net.URLEncoder
+import java.util.Locale
 
 /**
  * Client for the RadioBrowser API (radio-browser.info)
@@ -129,6 +132,28 @@ class RadioBrowserClient(private val context: Context) {
             context.getString(R.string.error_radio_browser_unavailable)
         }
 
+    /**
+     * If the directory is down, [read] answers from the copy of all stations that its project keeps
+     * on another server. The copy takes the same route, and is not asked for if that is blocked.
+     */
+    private suspend fun <T> RadioBrowserResult<T>.orFromCopy(read: (File) -> T): RadioBrowserResult<T> {
+        val why = (this as? RadioBrowserResult.Error)?.exception ?: return this
+        if (why is RequestBlockedException || why is HttpStatusException && why.code < 500 || isApiDisabled()) return this
+        return withContext(Dispatchers.IO) {
+            try {
+                val client = buildHttpClient() ?: return@withContext this@orFromCopy
+                val online = context.getSystemService(ConnectivityManager::class.java)?.activeNetwork != null
+                if (!RadioBrowserOfflineCatalog.ensureAvailable(context, client.takeIf { online })) return@withContext this@orFromCopy
+                RadioBrowserResult.Success(read(RadioBrowserOfflineCatalog.cacheFile(context)))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "The copy cannot be read: ${e.javaClass.simpleName}")
+                this@orFromCopy
+            }
+        }
+    }
+
     /** One page of stations. */
     suspend fun search(ask: WebSearch): RadioBrowserResult<WebPage> {
         if (isApiDisabled()) return RadioBrowserResult.Success(WebPage(emptyList(), 0, "[]"))
@@ -145,21 +170,29 @@ class RadioBrowserClient(private val context: Context) {
             add("countrycode", ask.countryCode)
             add("language", ask.language)
         }
-        return request(endpoint, parse = WebPage::of)
+        return request(endpoint, parse = WebPage::of).orFromCopy { copy ->
+            // It knows no cities, and not how popular a station is.
+            val stations = if (!ask.city.isNullOrBlank()) emptyList() else RadioBrowserOfflineCatalog.search(
+                copy, ask.name, ask.tag, ask.country, ask.countryCode, ask.language, ask.limit, ask.offset, ask.order == WebOrder.RANDOM
+            )
+            WebPage(stations, stations.size, "", RadioBrowserOfflineCatalog.madeAt(context))
+        }
     }
 
     /** All countries that have stations. */
     suspend fun getCountries(): RadioBrowserResult<List<CountryInfo>> = lines("/countries") {
         CountryInfo(it.optString("name"), it.optString("iso_3166_1"), it.optInt("stationcount"))
-    }
+    }.orFromCopy(RadioBrowserOfflineCatalog::countries)
 
     /** The most frequent tags. */
     suspend fun getTags(limit: Int = 100): RadioBrowserResult<List<TagInfo>> =
         lines("/tags", limit) { TagInfo(it.optString("name"), it.optInt("stationcount")) }
+            .orFromCopy { RadioBrowserOfflineCatalog.tags(it, limit) }
 
     /** The most frequent languages. */
     suspend fun getLanguages(limit: Int = 100): RadioBrowserResult<List<LanguageInfo>> =
         lines("/languages", limit) { LanguageInfo(it.optString("name"), it.optString("iso_639"), it.optInt("stationcount")) }
+            .orFromCopy { copy -> RadioBrowserOfflineCatalog.languages(copy, limit).map { it.copy(name = it.name.lowercase(Locale.ROOT)) } }
 
     private suspend fun <T> lines(endpoint: String, limit: Int? = null, read: (JSONObject) -> T): RadioBrowserResult<List<T>> {
         if (isApiDisabled()) return RadioBrowserResult.Success(emptyList())
@@ -193,8 +226,11 @@ data class WebSearch(
     val offset: Int = 0
 )
 
-/** [received] also counts the entries that cannot be used, so that it tells whether there are more pages. */
-class WebPage(val stations: List<RadioBrowserStation>, val received: Int, val body: String) {
+/**
+ * [received] also counts the entries that cannot be used, so that it tells whether there are more pages.
+ * [copyAt] is when the copy was made that this is from, if the directory itself did not answer.
+ */
+class WebPage(val stations: List<RadioBrowserStation>, val received: Int, val body: String, val copyAt: Long? = null) {
     companion object {
         /**
          * Skips a bad entry.

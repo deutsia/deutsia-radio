@@ -57,6 +57,7 @@
     <string name="find_failed">Elenco online non disponibile</string>
     <string name="find_failed_detail">La tua libreria funziona ancora.</string>
     <string name="find_kept">Nella cache %1$s</string>
+    <string name="find_copy">Radio Browser non è disponibile. Copia creata %1$s</string>
     <string name="find_no_internet">Sei offline</string>
     <string name="find_no_internet_detail">Controlla la connessione. Le stazioni salvate sono nella libreria.</string>
     <string name="find_open_library">Apri la libreria</string>

@@ -63,6 +63,7 @@
     <string name="find_failed_detail">Your library still works.</string>
     <!-- When, such as "2 hours ago" -->
     <string name="find_kept">Cached %1$s</string>
+    <string name="find_copy">Radio Browser is down. Copy from %1$s</string>
     <string name="find_no_internet">You are offline</string>
     <string name="find_no_internet_detail">Check your connection. Your saved stations are in Library.</string>
     <string name="find_open_library">Open Library</string>

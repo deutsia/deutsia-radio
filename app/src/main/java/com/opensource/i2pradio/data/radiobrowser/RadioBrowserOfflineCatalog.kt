@@ -2,8 +2,13 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import android.content.Context
 import android.util.Log
+import androidx.annotation.VisibleForTesting
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
@@ -13,7 +18,9 @@ import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.io.Reader
 import java.io.Writer
+import java.text.SimpleDateFormat
 import java.util.Locale
+import java.util.TimeZone
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
@@ -26,24 +33,28 @@ import java.util.zip.GZIPInputStream
  * stations are unaffected, but browsing/search die because they need the
  * directory. The project's nightly database dumps are served from a separate
  * host that stays up, so we download the newest dump, reduce it to a compact
- * TSV file in app-private storage, and answer browse/search queries locally.
+ * TSV file in the cache of the app, and answer browse/search queries locally.
  *
  * The catalog is only downloaded after an API request has already failed.
  * It is refreshed at most once per day; a stale copy keeps working if the
  * backup host is unreachable. Download and queries use the caller's OkHttp
- * client so Tor/custom-proxy settings are honoured.
+ * client so Tor/custom-proxy settings are honoured. Searches are answered on the
+ * phone, so the backup host never learns their words.
  */
 object RadioBrowserOfflineCatalog {
 
     private const val TAG = "RadioBrowserOffline"
 
     private const val BACKUP_HOST = "https://backups.radio-browser.info/"
+
+    @VisibleForTesting
+    internal var host = BACKUP_HOST
     private const val DUMP_REGEX = "radiobrowser_stations_[0-9]{8}_[0-9]{6}\\.json\\.gz"
     private const val CACHE_FILE = "radio_browser_catalog.tsv"
     private const val VERSION_FILE = "radio_browser_catalog.version"
 
     private const val CACHE_MAX_AGE_MS = 24L * 60L * 60L * 1000L
-    private const val FAILURE_BACKOFF_MS = 10L * 60L * 1000L
+    private const val FAILURE_BACKOFF_MS = 2L * 60L * 1000L
     private const val DOWNLOAD_CONNECT_TIMEOUT_SECONDS = 20L
     private const val DOWNLOAD_READ_TIMEOUT_SECONDS = 120L
     private const val MAX_DOWNLOAD_BYTES = 32L * 1024L * 1024L
@@ -66,27 +77,41 @@ object RadioBrowserOfflineCatalog {
 
     private val refreshMutex = Mutex()
 
+    // A download goes on when the list that asked for it is replaced by another one. A change of
+    // the route still ends it, because that cancels the requests themselves.
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     @Volatile
     private var lastFailureAt = 0L
 
-    fun cacheFile(context: Context): File = File(context.filesDir, CACHE_FILE)
+    fun cacheFile(context: Context): File = File(context.cacheDir, CACHE_FILE)
 
-    fun isCached(context: Context): Boolean = cacheFile(context).let {
-        it.isFile && it.length() > 0L
+    /** When the project made the copy that is on the phone. */
+    fun madeAt(context: Context): Long =
+        File(context.cacheDir, VERSION_FILE).takeIf { it.isFile }?.let { timeOf(it.readText()) } ?: cacheFile(context).lastModified()
+
+    internal fun timeOf(dumpName: String): Long? = Regex("[0-9]{8}_[0-9]{6}").find(dumpName)?.let {
+        SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(it.value)?.time
+    }
+
+    @VisibleForTesting
+    internal fun reset() {
+        host = BACKUP_HOST
+        lastFailureAt = 0L
     }
 
     /**
      * Ensure a usable catalog exists. Returns true when [cacheFile] can be
      * queried. Never throws: on failure it falls back to an existing (possibly
-     * stale) catalog.
+     * stale) catalog. Without a [client] nothing is downloaded.
      */
-    suspend fun ensureAvailable(context: Context, client: OkHttpClient): Boolean =
+    suspend fun ensureAvailable(context: Context, client: OkHttpClient?): Boolean = scope.async {
         refreshMutex.withLock {
             val cache = cacheFile(context)
             if (isFresh(cache)) return@withLock true
 
             val hadCache = cache.isFile && cache.length() > 0L
-            if (System.currentTimeMillis() - lastFailureAt < FAILURE_BACKOFF_MS) {
+            if (client == null || System.currentTimeMillis() - lastFailureAt < FAILURE_BACKOFF_MS) {
                 return@withLock hadCache
             }
 
@@ -99,6 +124,7 @@ object RadioBrowserOfflineCatalog {
                 hadCache
             }
         }
+    }.await()
 
     private fun isFresh(cache: File): Boolean =
         cache.isFile && cache.length() > 0L &&
@@ -113,7 +139,7 @@ object RadioBrowserOfflineCatalog {
         val dumpName = latestDumpName(fetchIndex(downloadClient))
             ?: throw IllegalStateException("backup host listed no station dump")
 
-        val versionFile = File(context.filesDir, VERSION_FILE)
+        val versionFile = File(context.cacheDir, VERSION_FILE)
         val currentVersion = if (versionFile.isFile) versionFile.readText().trim() else ""
 
         // Same dump we already have: just extend its freshness window.
@@ -122,11 +148,11 @@ object RadioBrowserOfflineCatalog {
             return
         }
 
-        val gzFile = File(context.filesDir, "$CACHE_FILE.gz.tmp")
-        val tsvFile = File(context.filesDir, "$CACHE_FILE.tmp")
+        val gzFile = File(context.cacheDir, "$CACHE_FILE.gz.tmp")
+        val tsvFile = File(context.cacheDir, "$CACHE_FILE.tmp")
         var parsedCount = 0
         try {
-            download(downloadClient, BACKUP_HOST + dumpName, gzFile)
+            download(downloadClient, host + dumpName, gzFile)
             gzFile.inputStream().use { raw ->
                 GZIPInputStream(raw).use { gzip ->
                     InputStreamReader(gzip, Charsets.UTF_8).use { json ->
@@ -155,7 +181,7 @@ object RadioBrowserOfflineCatalog {
 
     private fun fetchIndex(client: OkHttpClient): String {
         val request = Request.Builder()
-            .url(BACKUP_HOST)
+            .url(host)
             .header("User-Agent", USER_AGENT)
             .get()
             .build()
@@ -277,7 +303,8 @@ object RadioBrowserOfflineCatalog {
         countrycode: String? = null,
         language: String? = null,
         limit: Int = 50,
-        offset: Int = 0
+        offset: Int = 0,
+        random: Boolean = false
     ): List<RadioBrowserStation> {
         if (limit <= 0) return emptyList()
 
@@ -287,14 +314,14 @@ object RadioBrowserOfflineCatalog {
         val countryCodeQuery = countrycode?.trim()?.takeIf { it.isNotEmpty() }
         val languageQuery = language?.trim()?.lowercase(Locale.ROOT)?.takeIf { it.isNotEmpty() }
 
-        // No filters: avoid materialising and sorting the whole catalog.
-        if (nameQuery == null && tagQuery == null && countryQuery == null &&
+        // No filters: avoid looking at more rows than needed.
+        if (!random && nameQuery == null && tagQuery == null && countryQuery == null &&
             countryCodeQuery == null && languageQuery == null
         ) {
             return list(file, limit, offset)
         }
 
-        val matches = ArrayList<RadioBrowserStation>()
+        val matches = ArrayList<Array<String>>()
         forEachRow(file) { row ->
             if (nameQuery != null && !row[COL_NAME].lowercase(Locale.ROOT).contains(nameQuery)) {
                 return@forEachRow true
@@ -318,14 +345,15 @@ object RadioBrowserOfflineCatalog {
             if (languageQuery != null && !matchesLanguage(row[COL_LANGUAGE_CODE], languageQuery)) {
                 return@forEachRow true
             }
-            matches.add(toStation(row))
-            true
+            matches.add(row)
+            random || matches.size < offset + limit
         }
 
-        return matches
-            .sortedBy { it.name.lowercase(Locale.ROOT) }
+        // Not by name: many call themselves "!!!" or "#1" to stand at the top.
+        return (if (random) matches.shuffled() else matches)
             .drop(offset)
             .take(limit)
+            .map(::toStation)
     }
 
     internal fun list(file: File, limit: Int = 50, offset: Int = 0): List<RadioBrowserStation> {
@@ -337,19 +365,6 @@ object RadioBrowserOfflineCatalog {
             result.size < limit
         }
         return result
-    }
-
-    internal fun byUuid(file: File, uuid: String): RadioBrowserStation? {
-        var found: RadioBrowserStation? = null
-        forEachRow(file) { row ->
-            if (row[COL_UUID].equals(uuid, ignoreCase = true)) {
-                found = toStation(row)
-                false
-            } else {
-                true
-            }
-        }
-        return found
     }
 
     internal fun countries(file: File): List<CountryInfo> {
@@ -383,11 +398,7 @@ object RadioBrowserOfflineCatalog {
         if (limit <= 0) return emptyList()
         val counts = HashMap<String, Int>()
         forEachRow(file) { row ->
-            val code = row[COL_LANGUAGE_CODE].trim()
-            if (code.isNotEmpty()) {
-                val name = languageName(code)
-                counts[name] = (counts[name] ?: 0) + 1
-            }
+            codesOf(row[COL_LANGUAGE_CODE]).map(::languageName).distinct().forEach { counts[it] = (counts[it] ?: 0) + 1 }
             true
         }
         return counts.entries
@@ -399,7 +410,7 @@ object RadioBrowserOfflineCatalog {
 
     /**
      * Scan the TSV, invoking [action] for each row. Returning false stops the
-     * scan early (used by list()/byUuid()).
+     * scan early (used by list()).
      */
     private inline fun forEachRow(file: File, action: (Array<String>) -> Boolean) {
         if (!file.isFile || file.length() == 0L) return
@@ -429,7 +440,7 @@ object RadioBrowserOfflineCatalog {
             country = countryName(row[COL_COUNTRY_CODE]),
             countrycode = row[COL_COUNTRY_CODE],
             state = "",
-            language = languageName(row[COL_LANGUAGE_CODE]),
+            language = codesOf(row[COL_LANGUAGE_CODE]).joinToString(",", transform = ::languageName),
             languagecodes = row[COL_LANGUAGE_CODE],
             votes = 0,
             lastchangetime = "",
@@ -447,12 +458,15 @@ object RadioBrowserOfflineCatalog {
         )
     }
 
-    private fun matchesLanguage(code: String, query: String): Boolean {
-        if (code.isBlank()) return false
+    /** A station can have several: "de,en". */
+    private fun codesOf(field: String) = field.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+
+    private fun matchesLanguage(codes: String, query: String) = codesOf(codes).any { matchesOneLanguage(it, query) }
+
+    private fun matchesOneLanguage(code: String, query: String): Boolean {
         if (code.equals(query, ignoreCase = true)) return true
         val displayName = languageName(code).lowercase(Locale.ROOT)
-        return displayName == query || displayName.contains(query) ||
-            code.lowercase(Locale.ROOT).contains(query)
+        return displayName.contains(query)
     }
 
 
