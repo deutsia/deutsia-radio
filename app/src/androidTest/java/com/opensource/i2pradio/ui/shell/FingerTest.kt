@@ -279,6 +279,7 @@ class FingerTest {
     /** Whoever knows the lock of the phone can add a finger there. It must not open the library, and neither may the old one. */
     @Test
     fun aNewFingerOnThePhoneEndsIt() {
+        sensor.mustTellNewFingers()
         turnedOn()
         sensor.enrol(2)
         for (i in 1..2) {
@@ -329,6 +330,7 @@ class FingerTest {
         staysOut()
         finishAll()
 
+        if (!sensor.tellsNewFingers) return
         // The same finger again is another one for the Keystore
         sensor.enrol(2)
         assertTrue(LibraryLock.fingerKey(context) is FingerKey.Gone)
@@ -354,6 +356,7 @@ class FingerTest {
 
     @Test
     fun withoutALockOnThePhoneThePasswordIsLeft() {
+        sensor.mustSetLock()
         turnedOn()
         sensor.unlockPhone()
         try {

@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.utils
 
+import android.app.KeyguardManager
 import android.os.Build
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.platform.app.InstrumentationRegistry
@@ -17,7 +18,23 @@ internal class Sensor {
     private val port = InstrumentationRegistry.getArguments().getString("console")?.toInt()
     private val token = InstrumentationRegistry.getArguments().getString("token")
 
-    fun isNeeded() = assumeTrue("Needs the console of an emulator", port != null && token != null)
+    /** Before Android 8.1 no command can set the lock of the phone. Set the PIN 1357 in its settings before the tests then. */
+    private val setsLock = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1
+
+    fun isNeeded() {
+        assumeTrue("Needs the console of an emulator", port != null && token != null)
+        assumeTrue("Needs the PIN $PIN", setsLock || test.targetContext.getSystemService(KeyguardManager::class.java).isDeviceSecure)
+    }
+
+    /**
+     * Android ends a key when the sensor has another id than before. The sensor of the image for API 24 keeps its id whatever
+     * finger is added, which no phone may do. So what a new finger ends can't be seen there.
+     */
+    val tellsNewFingers = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+    fun mustTellNewFingers() = assumeTrue("The sensor of this image does not tell when a finger was added", tellsNewFingers)
+
+    fun mustSetLock() = assumeTrue("No command sets the lock of the phone here", setsLock)
 
     private fun shell(command: String): String = test.uiAutomation.executeShellCommand(command).use {
         java.io.FileInputStream(it.fileDescriptor).bufferedReader().readText()
@@ -43,7 +60,7 @@ internal class Sensor {
     fun lockPhone() {
         shell("svc power stayon true")
         shell("input keyevent KEYCODE_WAKEUP")
-        shell("locksettings set-pin $PIN")
+        if (setsLock) shell("locksettings set-pin $PIN")
     }
 
     /**
@@ -51,6 +68,8 @@ internal class Sensor {
      * alone, the sensor of the emulator forgets them and the settings of the phone sometimes don't, and then nobody can remove them.
      */
     fun unlockPhone() {
+        // Otherwise the PIN stays, and nobody could open the phone for the next test
+        if (!setsLock) return
         shell("locksettings clear --old $PIN")
         shell("svc power stayon false")
     }
@@ -70,7 +89,12 @@ internal class Sensor {
     }
 
     private fun settings(): List<AccessibilityNodeInfo> = nodes().filter { it.packageName?.toString() == "com.android.settings" }
-    private fun List<AccessibilityNodeInfo>.button(vararg words: String) = firstOrNull { it.isClickable && it.text?.toString()?.lowercase() in words }
+
+    /** What reacts to a touch on the first text that [isIt], for example the line around it. */
+    private fun List<AccessibilityNodeInfo>.behind(isIt: (String) -> Boolean): AccessibilityNodeInfo? =
+        firstOrNull { it.text?.toString()?.let(isIt) == true }?.let { generateSequence(it) { node -> node.parent }.firstOrNull { node -> node.isClickable } }
+
+    private fun List<AccessibilityNodeInfo>.button(vararg words: String) = behind { it.lowercase() in words }
 
     /** @return whether the settings ask for the lock of the phone. Nothing is typed before their field has the focus. */
     private fun answers(shown: List<AccessibilityNodeInfo>): Boolean {
@@ -84,8 +108,8 @@ internal class Sensor {
     }
 
     /** Through the settings of the phone, as the user does it. [step] is done with what they show, until it says that it is over. */
-    private fun inSettings(action: String, step: (List<AccessibilityNodeInfo>) -> Boolean) {
-        shell("am start -W -a $action -f 0x10008000")
+    private fun inSettings(page: String, step: (List<AccessibilityNodeInfo>) -> Boolean) {
+        shell("am start -W $page -f 0x10008000")
         val end = System.currentTimeMillis() + 90_000
         while (System.currentTimeMillis() < end) {
             Thread.sleep(500)
@@ -102,7 +126,7 @@ internal class Sensor {
         for (attempt in 1..4) {
             var touches = 0
             var isDone = false
-            inSettings("android.settings.FINGERPRINT_ENROLL") { shown ->
+            inSettings(if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) "-n com.android.settings/.Settings\$FingerprintEnrollSuggestionActivity" else "-a android.settings.FINGERPRINT_ENROLL") { shown ->
                 val done = shown.button("done")
                 val next = shown.button("more", "i agree", "agree", "next", "start", "continue")
                 if (done == null && next == null) {
@@ -119,11 +143,23 @@ internal class Sensor {
 
     /** Takes the first [count] fingers away from the phone, or all of them. */
     fun forget(count: Int = Int.MAX_VALUE) {
+        remove(count)
+        // Android 7 listens to nobody for three seconds afterwards
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) Thread.sleep(4_000)
+    }
+
+    private fun remove(count: Int) {
         var left = count
         val isOld = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
-        inSettings(if (isOld) "android.settings.SECURITY_SETTINGS" else "android.settings.FINGERPRINT_SETTINGS") { shown ->
+        inSettings(when {
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.P -> "-n com.android.settings/.Settings\$FingerprintSuggestionActivity"
+            isOld -> "-a android.settings.SECURITY_SETTINGS"
+            else -> "-a android.settings.FINGERPRINT_SETTINGS"
+        }) { shown ->
             val sure = shown.button("delete", "yes, remove")
             val delete = shown.firstOrNull { it.viewIdResourceName?.endsWith("delete_button") == true }
+            // Before Android 9 the button is behind the line of the finger
+            val hasFinger = delete != null || shown.any { it.text?.startsWith("Finger ") == true }
             val isList = shown.any { it.text?.toString()?.lowercase() == "add fingerprint" }
             when {
                 sure != null -> {
@@ -131,10 +167,10 @@ internal class Sensor {
                     left--
                     Thread.sleep(1_000)
                 }
-                isList && (delete == null || left == 0) -> return@inSettings true
+                isList && (!hasFinger || left == 0) -> return@inSettings true
                 delete != null -> delete.performAction(AccessibilityNodeInfo.ACTION_CLICK)
-                isOld -> shown.firstOrNull { it.text?.toString() in listOf("Fingerprint", "Pixel Imprint") }
-                    ?.let { generateSequence(it) { node -> node.parent }.firstOrNull { node -> node.isClickable }?.performAction(AccessibilityNodeInfo.ACTION_CLICK) }
+                isList -> shown.behind { it.startsWith("Finger ") }?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
+                isOld -> shown.behind { it == "Fingerprint" || it == "Pixel Imprint" }?.performAction(AccessibilityNodeInfo.ACTION_CLICK)
             }
             false
         }
