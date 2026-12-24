@@ -86,6 +86,18 @@ internal class OwnLibrary(val context: Context) {
         try { work() } finally { whole.forEach { (name, entries) -> write(name, entries) } }
     }
 
+    /**
+     * A new process finds settings of an old version that can't be read, and no lock. The last screen of the test before can stop
+     * late, and the app looks at the lock then. If that is between two libraries, it makes a lock.
+     */
+    fun startWithUnreadableSettings() {
+        write(OldSettings.DATABASE, mapOf("a damaged file" to "has no keysets"))
+        LibraryLock.forgetEverything()
+        lock.deleteRecursively()
+        raw(MARKS).edit().remove("lock_file_made").commit()
+        restart()
+    }
+
     private fun marks() = raw(MARKS).all.filterKeys { it in MARK_NAMES }
 
     private fun setMarks(marks: Map<String, *>) {

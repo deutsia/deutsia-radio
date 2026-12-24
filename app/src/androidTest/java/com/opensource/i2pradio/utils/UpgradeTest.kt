@@ -454,8 +454,7 @@ class UpgradeTest {
     fun unreadableSettingsOfAPlainLibraryCanBeForgotten() {
         fun settings() = context.getSharedPreferences(OldSettings.DATABASE, 0)
         own.makeOld(10, ALL)
-        settings().edit().clear().putString("a damaged file", "has no keysets").commit()
-        own.restart()
+        own.startWithUnreadableSettings()
         val old = settings().all
         assertTrue(LibraryLock.canForgetOld(context))
         LibraryLock.setPassword(context, OLD.toCharArray(), forgetsOld = true)
@@ -476,8 +475,7 @@ class UpgradeTest {
             own.clear()
             own.makeOld(10, ALL)
             if (isEncrypted) own.encryptOld(OLD) else PreferencesHelper.setAppLockEnabled(context, true)
-            context.getSharedPreferences(OldSettings.DATABASE, 0).edit().clear().putString("a damaged file", "has no keysets").commit()
-            own.restart()
+            own.startWithUnreadableSettings()
             assertEquals(LibraryTrouble.KEY_STORE, LibraryLock.trouble)
             assertFalse(LibraryLock.canForgetOld(context))
             assertThrows(RefusedException::class.java) { LibraryLock.setPassword(context, NEW.toCharArray(), forgetsOld = true) }
