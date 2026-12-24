@@ -103,6 +103,7 @@ import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
 import com.opensource.i2pradio.ui.schedule.ScheduleSheets
 import com.opensource.i2pradio.ui.schedule.dayAt
+import com.opensource.i2pradio.ui.settings.PrivacyModel
 import com.opensource.i2pradio.ui.settings.SettingsModel
 import com.opensource.i2pradio.ui.settings.SettingsShell
 import com.opensource.i2pradio.ui.shell.Dock
@@ -155,6 +156,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private val imports: ImportModel by viewModels()
     override val schedules: ScheduleModel by viewModels()
     private val settings: SettingsModel by viewModels()
+    private val privacy: PrivacyModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
     private var radioService by mutableStateOf<RadioService?>(null)
@@ -592,7 +594,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val place = if (!editing) place() else null
         back.isEnabled = host.asks || playerOpen || editing || tab != Tab.LIBRARY || place?.canGoBack == true
         dock.visibility = if (place?.hidesDock == true) View.GONE else View.VISIBLE
-        showsPassword = place?.isSecret == true
+        val shows = place?.isSecret == true
+        // It was covered by another place or page. Whoever comes back to it must not find a password.
+        if (showsPassword && !shows && !isChangingConfigurations) privacy.forget()
+        showsPassword = shows
         keepPictures()
         foldStrip()
     }

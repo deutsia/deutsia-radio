@@ -46,6 +46,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performImeAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.action.ViewActions.click
@@ -739,6 +740,21 @@ class EncryptedLibraryTest {
         isOn(R.string.settings_change_password)
         PasswordField.entries.forEach { has(it, "") }
         assertTrue("It can be photographed", isSecret())
+        // Other places and pages lie over it, and it is still open below them.
+        val search: (MainActivity) -> Unit = { it.find("jazz") }
+        val connections: (MainActivity) -> Unit = { it.openConnections() }
+        for ((leave, comeBack) in listOf(
+            search to { rule.onNode(hasText(context.getString(R.string.tab_settings)) and isSelectable()).performClick(); Unit }, connections to { back() }
+        )) {
+            PasswordField.entries.forEach { type(it, PASSWORD) }
+            has(PasswordField.CURRENT, PASSWORD)
+            onScreen { leave(it as MainActivity) }
+            wait("Pictures again") { !isSecret() }
+            comeBack()
+            isOn(R.string.settings_change_password)
+            wait("No pictures") { isSecret() }
+            PasswordField.entries.forEach { has(it, "") }
+        }
         back()
         isOn(R.string.set_privacy)
         wait("Pictures again") { !isSecret() }
@@ -863,11 +879,24 @@ class EncryptedLibraryTest {
         isOn(R.string.prv_encrypt)
         type(PasswordField.NEW, PASSWORD)
         type(PasswordField.AGAIN, PASSWORD)
-        LibraryLock.afterStep = { if (it == "copied") throw IOException("full") }
+        val isSeen = CountDownLatch(1)
+        LibraryLock.afterStep = {
+            if (it == "locked") isSeen.await(30, TimeUnit.SECONDS)
+            if (it == "copied") throw IOException("full")
+        }
         try {
             answer()
+            // The app has the password now, and the page still waits for the encryption.
+            wait("The lock") { LibraryLock.hasPassword(context) && PreferencesHelper.isAppLockEnabled(context) }
+            rule.waitForIdle()
+            assertFalse(shown(hasTestTag(PasswordField.CURRENT.name)))
+            rule.onNodeWithTag(PasswordField.AGAIN.name).performScrollTo().performImeAction()
+            has(PasswordField.NEW, PASSWORD)
+            has(PasswordField.AGAIN, PASSWORD)
+            isSeen.countDown()
             wait("What went wrong") { shown(hasText(context.getString(R.string.enc_only_locked), substring = true)) }
         } finally {
+            isSeen.countDown()
             LibraryLock.afterStep = {}
         }
         assertTrue(LibraryLock.hasPassword(context))

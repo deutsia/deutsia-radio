@@ -67,8 +67,8 @@ internal fun ChangePasswordPage(model: SettingsModel, privacy: PrivacyModel) {
 
 @Composable
 internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
-    // The first password can be stored while this page is still open.
-    val hasPassword = stored(LibraryLock::hasPassword)
+    // The first password can be stored while this page is still open. Its fields stay until everything is done.
+    val hasPassword = stored(LibraryLock::hasPassword) && !privacy.isFirst
     val encrypt = { privacy.encrypt(model.leaves(SettingsPage.ENCRYPT)) }
     Page(R.string.prv_encrypt, model, SettingsPage.ENCRYPT) {
         val copies = privacy.copies ?: return@Page

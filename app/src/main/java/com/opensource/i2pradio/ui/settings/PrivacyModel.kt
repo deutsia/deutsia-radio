@@ -54,6 +54,10 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     var work by mutableStateOf<Work?>(null)
         private set
 
+    /** The first password is being set and used at once. Until that is done, the page still shows the fields for it. */
+    var isFirst by mutableStateOf(false)
+        private set
+
     /** The password of the app is right for a lock, but too short for an encrypted library. */
     var isTooShort by mutableStateOf(false)
         private set
@@ -132,6 +136,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     // ===== Passwords =====
 
     fun setPassword(forgetsOld: Boolean = false, onDone: () -> Unit) {
+        if (work != null) return
         asksToForget = false
         if (!isNewPassword(MIN_LENGTH)) return
         run(Work.CHECKING, listOf(PasswordField.NEW), R.string.auth_error_password_not_saved, {
@@ -152,6 +157,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     }
 
     fun changePassword(onDone: () -> Unit) {
+        if (work != null) return
         val isEncrypted = LibraryLock.isEncrypted(app)
         val isNew = isNewPassword(if (isEncrypted) LibraryLock.MIN_LENGTH_ENCRYPTED else MIN_LENGTH)
         if (!hasCurrent() || !isNew) return
@@ -163,16 +169,17 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
 
     /** With the password of the app, and a longer one if that is too short, or with the first one. */
     fun encrypt(onDone: () -> Unit) {
+        if (work != null) return
         val min = LibraryLock.MIN_LENGTH_ENCRYPTED
         if (!LibraryLock.hasPassword(app)) {
             if (!isNewPassword(min)) return
+            isFirst = true
             return run(Work.CHECKING, listOf(PasswordField.NEW), Refusal.FAILED.text, onDone) { (password) ->
                 lock(password)
+                LibraryLock.afterStep("locked")
                 try {
                     LibraryLock.setEncrypted(app, password, true, onProven = { converts(Work.ENCRYPTING) }) { restart(app) }
                 } catch (e: Exception) {
-                    // The page goes on with the password that the app has now.
-                    withMain { typed[PasswordField.CURRENT] = text(PasswordField.NEW); typed -= PasswordField.NEW; typed -= PasswordField.AGAIN }
                     Log.e("PrivacyModel", "Not encrypted", e)
                     throw OnlyLocked()
                 }
@@ -195,7 +202,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     }
 
     fun decrypt(onDone: () -> Unit) {
-        if (hasCurrent()) run(Work.CHECKING, listOf(PasswordField.CURRENT), Refusal.FAILED.text, onDone) { (password) ->
+        if (work == null && hasCurrent()) run(Work.CHECKING, listOf(PasswordField.CURRENT), Refusal.FAILED.text, onDone) { (password) ->
             LibraryLock.setEncrypted(app, password, false, onProven = { converts(Work.DECRYPTING) }) { restart(app) }
         }
     }
@@ -224,9 +231,8 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     /** The password was set, but the library is as it was. */
     private class OnlyLocked : Exception()
 
-    private fun converts(what: Work) = withMain { work = what }
-    private fun withMain(what: () -> Unit) {
-        appScope.launch(Dispatchers.Main) { what() }
+    private fun converts(what: Work) {
+        appScope.launch(Dispatchers.Main) { work = what }
     }
 
     /**
@@ -257,11 +263,18 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
                 }
             }
             work = null
+            isFirst = false
             when {
                 isDone -> onDone()
                 page == SettingsPage.SET_PASSWORD && why == Refusal.KEY_STORE && !isGone && text(PasswordField.NEW).isNotEmpty() && LibraryLock.canForgetOld(app) ->
                     asksToForget = true
-                else -> why?.let { refuse(it, failed) } ?: fail(R.string.enc_only_locked)
+                else -> why?.let { refuse(it, failed) } ?: run {
+                    // The page goes on with the password that the app has now.
+                    typed[PasswordField.CURRENT] = text(PasswordField.NEW)
+                    typed -= PasswordField.NEW
+                    typed -= PasswordField.AGAIN
+                    fail(R.string.enc_only_locked)
+                }
             }
         }
     }
