@@ -65,11 +65,9 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
     }
 
     fun unlock(password: CharArray) = run(password) { LibraryLock.unlock(app, password) }
-    /** The finger was recognized just now. */
-    fun unlock(cipher: Cipher) {
-        val since = LibraryLock.moment
-        run(null) { LibraryLock.unlock(app, cipher, since) }
-    }
+
+    /** @param since [LibraryLock.moment] when the finger was asked for */
+    fun unlock(cipher: Cipher, since: Int) = run(null) { LibraryLock.unlock(app, cipher, since) }
     fun startNew(password: CharArray?) = run(password) { LibraryLock.startNew(app, password) }
     fun recover() {
         failure = null

@@ -6,6 +6,8 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import com.opensource.i2pradio.R
 import javax.crypto.Cipher
 
@@ -49,8 +51,19 @@ object BiometricAuthManager {
         }
         val question = BiometricPrompt.PromptInfo.Builder().setTitle(activity.getString(title)).setSubtitle(activity.getString(text))
             .setNegativeButtonText(activity.getString(button)).setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG).build()
-        BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), answer).authenticate(question, BiometricPrompt.CryptoObject(cipher))
+        BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), answer).run {
+            authenticate(question, BiometricPrompt.CryptoObject(cipher))
+            endsWith(activity)
+        }
     }
+
+    /** Before Android 9 the sensor waits on after the app was left, and a finger would open it for whoever comes next. */
+    private fun BiometricPrompt.endsWith(activity: FragmentActivity) = activity.lifecycle.addObserver(object : DefaultLifecycleObserver {
+        override fun onStop(owner: LifecycleOwner) {
+            owner.lifecycle.removeObserver(this)
+            if (!activity.isChangingConfigurations) cancelAuthentication()
+        }
+    })
 
     /**
      * Show biometric authentication prompt
@@ -95,5 +108,6 @@ object BiometricAuthManager {
             .build()
 
         biometricPrompt.authenticate(promptInfo)
+        biometricPrompt.endsWith(activity)
     }
 }

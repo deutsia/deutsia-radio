@@ -232,6 +232,7 @@ class AuthenticationActivity : AppCompatActivity() {
             val key = withContext(Dispatchers.Default) { LibraryLock.fingerKey(applicationContext) }
             // Nothing can be asked over another app
             withResumed {
+                val since = LibraryLock.moment
                 when {
                     key is FingerKey.Gone -> ui = ui.copy(text = R.string.fin_changed, asksFinger = false, fingerprint = false)
                     // Without the bar there was no sensor from the start. If it can't be used only now, the question says why.
@@ -239,7 +240,7 @@ class AuthenticationActivity : AppCompatActivity() {
                     key is FingerKey.Ready -> BiometricAuthManager.askForKey(
                         this@AuthenticationActivity, R.string.auth_biometric_title, R.string.prv_finger, R.string.auth_biometric_negative, key.cipher,
                         // The question stays "up" for this screen, so that no keyboard comes before the library is open
-                        onSuccess = model::unlock,
+                        onSuccess = { model.unlock(it, since) },
                         onRefused = { tooMany -> refuse(if (tooMany) R.string.fin_locked_out else R.string.fin_failed) },
                         onClosed = { ui = ui.copy(asksFinger = false) }
                     )
@@ -252,12 +253,14 @@ class AuthenticationActivity : AppCompatActivity() {
     private fun askForFinger() {
         if (LibraryLock.isEncrypted(this)) return askForKey()
         ui = ui.copy(asksFinger = true, error = null)
+        val since = LibraryLock.moment
         BiometricAuthManager.showBiometricPrompt(
             activity = this,
             title = getString(R.string.auth_biometric_title),
             subtitle = getString(R.string.auth_biometric_subtitle),
             negativeButtonText = getString(R.string.auth_biometric_negative),
-            onSuccess = ::unlocked,
+            // An answer to a question of before the app was left counts for nothing
+            onSuccess = { if (since == LibraryLock.moment) unlocked() else showLogin() },
             onError = { ui = ui.copy(asksFinger = false, error = it) },
             onClosed = { ui = ui.copy(asksFinger = false) },
             // The question itself says that the finger was not recognized.

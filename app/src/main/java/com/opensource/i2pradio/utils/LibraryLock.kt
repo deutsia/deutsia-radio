@@ -945,7 +945,7 @@ internal object LibraryLock {
     /** For the question of the login. Not on the main thread. Null if there is nothing to ask. */
     fun fingerKey(context: Context): FingerKey? = fingerSlot(context.applicationContext)?.let { fingers.look(it) }
 
-    /** What [unlock] needs to know if the app was left since the finger was recognized. */
+    /** What [unlock] needs to know if the app was left since the finger was asked for. */
     val moment: Int get() = generation.get()
 
     /**
