@@ -19,6 +19,7 @@ import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import android.view.KeyEvent
 import androidx.media3.common.MediaItem
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaBrowser
@@ -528,11 +529,20 @@ class CarTest {
         play(DIRECT)
         wait("The sound") { plays() }
         // The shell has the number of a part of Android, like Bluetooth. The key goes to the session that plays.
+        // On Android 11 its command has no name, which ends the media library. No button is without one.
         fun key(name: String) = test.uiAutomation.executeShellCommand("cmd media_session dispatch $name").close()
-        key("pause")
-        wait("The pause") { !plays() }
-        key("play")
-        wait("The sound again") { plays() }
+        if (Build.VERSION.SDK_INT != 30) {
+            key("pause")
+            wait("The pause") { !plays() }
+            key("play")
+            wait("The sound again") { plays() }
+        }
+        // The way of a headset with a wire.
+        fun button(code: Int) = test.uiAutomation.executeShellCommand("input keyevent $code").close()
+        button(KeyEvent.KEYCODE_MEDIA_PAUSE)
+        wait("The pause by a button") { !plays() }
+        button(KeyEvent.KEYCODE_MEDIA_PLAY)
+        wait("The sound by a button") { plays() }
         // The buttons of the notification.
         val notification = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
             .first { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.actions?.isNotEmpty() == true }

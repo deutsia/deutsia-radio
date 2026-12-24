@@ -285,7 +285,7 @@ class RouteUiStateTest {
         for (tor in listOf(TorState.STOPPED, TorState.INVIZIBLE_NOT_INSTALLED)) {
             val state = state(AppRule.NONE, torUp = false, tor = tor)
             assertEquals(Say(R.string.conn_i2p_answers, at), state.torLine(TorFacts(), at).detail)
-            assertEquals(SheetAction.START_TOR, state.torLine(TorFacts(), at).action)
+            assertEquals("It runs", null, state.torLine(TorFacts(), at).action)
             assertNotEquals(R.string.conn_i2p_answers, state.torLine(TorFacts()).detail?.id)
         }
         // These rules block without the one that the app follows.

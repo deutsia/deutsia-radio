@@ -185,7 +185,7 @@ fun RouteUiState.sheet(facts: TorFacts = TorFacts()): RouteSheet {
 fun RouteUiState.torLine(facts: TorFacts, answersAt: String? = null): SheetLine {
     val title = facts.invizible?.let { Say(R.string.sheet_tor_by, it) } ?: Say(R.string.way_tor)
     if (answersAt != null && !needsTor && (tor == TorState.STOPPED || tor == TorState.INVIZIBLE_NOT_INSTALLED)) {
-        return SheetLine(title, Say(R.string.conn_i2p_answers, answersAt), SheetAction.START_TOR)
+        return SheetLine(title, Say(R.string.conn_i2p_answers, answersAt), null)
     }
     return when (tor) {
         TorState.CONNECTED -> SheetLine(
