@@ -41,4 +41,9 @@
     <string name="library_open_copy_delete">删除副本</string>
     <string name="library_open_copy_keep">保留副本</string>
     <string name="encrypt_schedules_note">预定录制必须在没有密码的情况下开始。因此每个预定电台的名称、地址和代理设置（包括登录信息）以及录制时间也会保存在资料库之外，并用本设备的密钥加密。</string>
+    <string name="proxy_passwords_replace_title">不再使用旧密码？</string>
+    <string name="proxy_passwords_replace_message">应用无法读取已保存的代理密码。如果还没有重启手机，请先试试。如果没有帮助，应用必须重新开始保存密码，才能存下你的新密码。旧密码会保留，但应用不再使用它们。之后你需要重新输入所有其他代理的密码，包括单个电台的密码。</string>
+    <string name="proxy_passwords_replace">保存新密码</string>
+    <string name="lock_forget_old_title">仍要设置密码吗？</string>
+    <string name="lock_forget_old_message">应用无法读取旧应用锁的设置。如果还没有重启手机，请先试试。你的电台没有加密，会保持原样。如果继续，旧设置将不再有效，应用会使用你的新密码。</string>
 </resources>

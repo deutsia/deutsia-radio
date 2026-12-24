@@ -43,4 +43,9 @@
     <string name="library_open_copy_delete">Apagar a cópia</string>
     <string name="library_open_copy_keep">Manter a cópia</string>
     <string name="encrypt_schedules_note">As gravações agendadas precisam começar sem a sua senha. Por isso o nome, o endereço e as configurações de proxy (com login) de cada estação agendada, bem como os horários de gravação, também são guardados fora da biblioteca, criptografados com uma chave deste dispositivo.</string>
+    <string name="proxy_passwords_replace_title">Deixar as senhas antigas para trás?</string>
+    <string name="proxy_passwords_replace_message">O app não consegue ler as senhas de proxy salvas. Se você ainda não reiniciou o telefone, tente isso primeiro. Se não ajudar, sua nova senha só pode ser salva se o app começar do zero. As senhas antigas são mantidas, mas o app não as usará mais. Você terá que digitar de novo as senhas de todos os outros proxies, também as de estações específicas.</string>
+    <string name="proxy_passwords_replace">Salvar a nova senha</string>
+    <string name="lock_forget_old_title">Definir uma senha mesmo assim?</string>
+    <string name="lock_forget_old_message">O app não consegue ler as configurações de um bloqueio antigo. Se você ainda não reiniciou o telefone, tente isso primeiro. Suas estações não estão criptografadas e ficam como estão. Se você continuar, as configurações antigas deixam de valer e o app recebe sua nova senha.</string>
 </resources>

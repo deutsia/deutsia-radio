@@ -383,7 +383,7 @@ class SettingsFragment : Fragment(), Place {
     private fun showSetPasswordDialog(): AlertDialog = askForPasswords(
         R.string.auth_dialog_title, "", R.string.auth_dialog_set, newPasswordHints, onCancel = { appLockSwitch?.isChecked = false }
     ) { dialog, fields, typed ->
-        if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(Question(dialog, fields[0]), typed) else typed.wipe()
+        if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(Question(dialog, fields[0]), fields, typed) else typed.wipe()
     }
 
     /** An open question. It stays there, with all that was typed, until the password in [field] was accepted. */
@@ -427,13 +427,17 @@ class SettingsFragment : Fragment(), Place {
         else -> refusal.text
     }
 
-    private fun setPassword(question: Question, typed: List<CharArray>) {
+    /** @param forgetsOld see [LibraryLock.setPassword] */
+    private fun setPassword(question: Question, fields: List<TextInputLayout>, typed: List<CharArray>, forgetsOld: Boolean = false) {
         val app = requireContext().applicationContext
         val texts = resources
         val progress = showProgress(R.string.auth_please_wait)
         appScope.launch(Dispatchers.Main) {
-            val refusal = withContext(Dispatchers.Default) { refusalOf(typed) { LibraryLock.setPassword(app, typed[0]) } }
+            val refusal = withContext(Dispatchers.Default) { refusalOf(typed) { LibraryLock.setPassword(app, typed[0], forgetsOld) } }
             progress.close()
+            if (refusal == Refusal.KEY_STORE && isAdded && question.dialog.isShowing && LibraryLock.canForgetOld(app)) {
+                return@launch askToForgetOld(question, fields)
+            }
             if (refusal != null) return@launch question.refuse(textOf(refusal))
             // Only now: nobody could open a lock without a password.
             PreferencesHelper.setAppLockEnabled(app, true)
@@ -444,6 +448,19 @@ class SettingsFragment : Fragment(), Place {
             }
             showToast(app, texts.getString(R.string.auth_password_set))
         }
+    }
+
+    /** Otherwise a phone that has lost the key of the old lock could never have a new one. */
+    private fun askToForgetOld(question: Question, fields: List<TextInputLayout>) {
+        showChoices(requireContext(), R.string.lock_forget_old_title, getString(R.string.lock_forget_old_message), listOf(
+            Choice(R.string.auth_dialog_set) {
+                it.dismiss()
+                // Empty if the app was left meanwhile
+                val typed = fields.map { field -> passwordOf(field.editText) }
+                if (isNewPassword(fields, typed, forEncrypted = false)) setPassword(question, fields, typed, forgetsOld = true) else typed.wipe()
+            },
+            Choice(android.R.string.cancel) { it.cancel() }
+        )).setOnCancelListener { question.refuse(Refusal.KEY_STORE.text) }
     }
 
     /**

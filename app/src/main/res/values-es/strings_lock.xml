@@ -43,4 +43,9 @@
     <string name="library_open_copy_delete">Borrar la copia</string>
     <string name="library_open_copy_keep">Conservar la copia</string>
     <string name="encrypt_schedules_note">Las grabaciones programadas deben empezar sin tu contraseña. Por eso el nombre, la dirección y la configuración del proxy (con los datos de acceso) de cada emisora programada, así como los horarios de grabación, también se guardan fuera de la biblioteca, cifrados con una clave de este dispositivo.</string>
+    <string name="proxy_passwords_replace_title">¿Dejar atrás las contraseñas antiguas?</string>
+    <string name="proxy_passwords_replace_message">La aplicación no puede leer las contraseñas de proxy guardadas. Si aún no has reiniciado el teléfono, prueba eso primero. Si no ayuda, tu nueva contraseña solo se puede guardar si la aplicación empieza de nuevo. Las contraseñas antiguas se conservan, pero la aplicación ya no las usará. Tendrás que volver a introducir las contraseñas de todos los demás proxies, también las de emisoras concretas.</string>
+    <string name="proxy_passwords_replace">Guardar la nueva contraseña</string>
+    <string name="lock_forget_old_title">¿Establecer una contraseña de todos modos?</string>
+    <string name="lock_forget_old_message">La aplicación no puede leer los ajustes de un bloqueo anterior. Si aún no has reiniciado el teléfono, prueba eso primero. Tus emisoras no están cifradas y se quedan como están. Si continúas, los ajustes antiguos dejan de contar y la aplicación recibe tu nueva contraseña.</string>
 </resources>

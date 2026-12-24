@@ -16,6 +16,10 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import coil.ImageLoader
 import coil.request.ImageRequest
@@ -33,6 +37,7 @@ import com.opensource.i2pradio.ui.FakeSocks
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
+import com.opensource.i2pradio.ui.ownPasswordFile
 import com.opensource.i2pradio.ui.withoutReadableProxyPassword
 import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
@@ -44,6 +49,8 @@ import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -92,6 +99,35 @@ class ConnectionTest : RealAppTest() {
         save()
         wait("The empty password") { PreferencesHelper.getCustomProxyPassword(context).isEmpty() }
         assertEquals(8118, PreferencesHelper.getCustomProxyPort(context))
+    }
+
+    private fun answer(text: Int) = wait("The question") { runCatching { onView(withText(text)).inRoot(isDialog()).perform(click()) }.isSuccess }
+
+    /** The phone has lost the key of the old passwords. Without a way out no proxy could ever have a password again. */
+    @Test
+    fun aNewPasswordCanReplaceOnesThatNobodyCanRead() {
+        fun saveNew() {
+            openProxy()
+            see(R.string.proxy_password_unreadable)
+            type("password", "new")
+            rule.onNode(hasTestTag("save")).performSemanticsAction(SemanticsActions.OnClick)
+        }
+        PreferencesHelper.setCustomProxy(context, mine)
+        withoutReadableProxyPassword(context) {
+            saveNew()
+            answer(android.R.string.cancel)
+            gone(R.string.conn_host)
+            assertNull(ownPasswordFile(context))
+            assertNull(PreferencesHelper.getCustomProxyPasswordOrNull(context))
+
+            saveNew()
+            // Turned or left, it still waits for the answer
+            screen.recreate()
+            answer(R.string.proxy_passwords_replace)
+            wait("The new password") { PreferencesHelper.getCustomProxy(context) == mine.copy(password = "new") }
+            assertNotNull(ownPasswordFile(context))
+        }
+        assertEquals("secret", PreferencesHelper.getCustomProxyPassword(context))
     }
 
     private fun line(rule: AppRule) = hasText(text(rule.title)) and isSelectable()

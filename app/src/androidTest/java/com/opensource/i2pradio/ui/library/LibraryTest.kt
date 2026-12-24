@@ -27,6 +27,10 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.ViewModelProvider
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withText
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -43,6 +47,7 @@ import com.opensource.i2pradio.ui.state.AppRule
 import com.opensource.i2pradio.ui.state.Phase
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.utils.withoutRoomForSettings
+import com.opensource.i2pradio.ui.withoutReadableProxyPassword
 import com.opensource.i2pradio.utils.withoutStoredPasswords
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -372,6 +377,25 @@ class LibraryTest : RealAppTest() {
         }
         val saved = mine().single { it.name == "Behind a proxy" }
         assertEquals(listOf("CUSTOM", "127.0.0.1", 9, ""), saved.run { listOf(proxyType, proxyHost, proxyPort, proxyPassword) })
+    }
+
+    /** The station is saved at once, and its password when the user has given up the old ones. */
+    @Test
+    fun aPasswordComesAfterTheOldOnesAreLeftBehind() = withoutReadableProxyPassword(context) {
+        screen.onActivity { it.addStation() }
+        see(R.string.edit_add_title)
+        val editor = editor()
+        main {
+            editor.change(StationForm(name = "Behind a proxy", address = "http://radio.invalid/b", genre = GENRE, chosen = ProxyType.CUSTOM, host = "127.0.0.1", port = "9", password = "secret"))
+        }
+        rule.waitForIdle()
+        save()
+        fun saved() = mine().single { it.name == "Behind a proxy" }
+        wait("The station") { mine().any { it.name == "Behind a proxy" } }
+        assertEquals("", saved().proxyPassword)
+        wait("The question") { runCatching { onView(withText(R.string.proxy_passwords_replace)).inRoot(isDialog()).perform(click()) }.isSuccess }
+        wait("The password") { saved().proxyPassword.isNotEmpty() }
+        assertEquals("secret", RadioStationPasswordHelper.getPasswordOrNull(context, saved()))
     }
 
     private fun editor() = screenValue { ViewModelProvider(it)[EditorModel::class.java] }

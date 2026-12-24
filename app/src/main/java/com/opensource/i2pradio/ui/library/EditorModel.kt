@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.res.Resources
 import android.net.Uri
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -16,6 +15,7 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.shell.Tab
@@ -149,6 +149,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         appScope.launch {
             // As it is now: it may have been liked or moved since the page was opened.
             val now = if (written.isNew) null else repository.getStationById(written.id) ?: return@launch withContext(Dispatchers.Main) { onGone() }
+            var isPasswordMissing = false
             val station = written.applyTo(now, torOfApp).let {
                 if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
                 else if (written.password == null) it
@@ -156,14 +157,30 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
                     RadioStationPasswordHelper.withNewPassword(app, it, written.password)
                 } catch (e: OldSettings.UnreadableException) {
                     Log.e("EditorModel", "The password can't be saved", e)
-                    withContext(Dispatchers.Main) { Toast.makeText(app, R.string.auth_error_password_not_saved, Toast.LENGTH_LONG).show() }
+                    isPasswordMissing = true
                     // The rest is saved. The old password is not for another proxy.
                     if (it.proxyHost == now?.proxyHost && it.proxyPort == now.proxyPort) it else it.copy(proxyPassword = "")
                 }
             }
             val saved = if (now == null) station.copy(id = repository.insertStation(station)) else station.also { repository.updateStation(it) }
             withContext(Dispatchers.Main) { onSaved(saved) }
+            if (isPasswordMissing) PasswordQuestion.notSaved(app) { addPassword(repository, saved, written.password.orEmpty(), onSaved) }
         }
+    }
+
+    /** The station was saved without it. Not if it has another proxy meanwhile, because the password is not for that one. */
+    private suspend fun addPassword(repository: RadioRepository, saved: RadioStation, password: String, onSaved: (RadioStation) -> Unit): Boolean {
+        fun RadioStation.proxy() = listOf(proxyType, proxyHost, proxyPort, proxyUsername)
+        val now = repository.getStationById(saved.id)?.takeIf { it.proxy() == saved.proxy() } ?: return true
+        val station = try {
+            withContext(Dispatchers.IO) { RadioStationPasswordHelper.withNewPassword(app, now, password) }
+        } catch (e: OldSettings.UnreadableException) {
+            Log.e("EditorModel", "The password can't be saved", e)
+            return false
+        }
+        repository.updateStation(station)
+        withContext(Dispatchers.Main) { onSaved(station) }
+        return true
     }
 
     /**

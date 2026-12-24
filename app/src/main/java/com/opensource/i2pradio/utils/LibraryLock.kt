@@ -56,7 +56,9 @@ internal object LibraryLock {
         val hasPassword: Boolean,
         /** The settings of the old version count. */
         val isUpgrade: Boolean = false,
-        val trouble: LibraryTrouble? = null
+        val trouble: LibraryTrouble? = null,
+        /** They can't be read, and the plain library was opened without them. */
+        val isOldUnreadable: Boolean = false
     ) {
         constructor(keys: KeyFile) : this(keys, keys.now.isEncrypted, keys.now.password != null)
     }
@@ -181,7 +183,7 @@ internal object LibraryLock {
             android.util.Log.e("LibraryLock", "The old settings can't be read", e)
             // A plain library without a second file beside it is the valid one, whatever they say
             val isOpen = keys == null && isPlainAndAlone(app) && !PreferencesHelper.isAppLockEnabled(app)
-            return if (isOpen) State(null, isEncrypted = false, hasPassword = false) else blocked(app, LibraryTrouble.KEY_STORE, keys)
+            return if (isOpen) State(null, isEncrypted = false, hasPassword = false, isOldUnreadable = true) else blocked(app, LibraryTrouble.KEY_STORE, keys)
         }
         val kind = LibraryFile.kindOf(library)
         if (kind == Kind.ENCRYPTED && old.salt == null) return blocked(app, LibraryTrouble.MISMATCH, keys)
@@ -580,11 +582,26 @@ internal object LibraryLock {
 
     // Whoever calls these wipes the passwords afterwards. Nothing here keeps them.
 
-    /** The first password. The library stays plain. @throws RefusedException */
-    fun setPassword(context: Context, password: CharArray) {
+    /**
+     * What an old version has stored about its lock can't be read, and nothing depends on it: the library is plain, and the app
+     * opens without a password. Only the user may decide that it does not count any more, see [setPassword].
+     */
+    fun canForgetOld(context: Context): Boolean = ready(context).isOldUnreadable && isPlainAndAlone(context)
+
+    /**
+     * The first password. The library stays plain.
+     * @param forgetsOld the user has agreed that what [canForgetOld] says does not count any more. It stays on the disk.
+     * @throws RefusedException
+     */
+    fun setPassword(context: Context, password: CharArray, forgetsOld: Boolean = false) {
         val app = context.applicationContext
         // What kept it from being written may be over
         if (ready(app).keys == null) start(app)
+        for (pause in listOf(100L, 500L, 1500L)) if (canForgetOld(app)) {
+            Thread.sleep(pause)
+            start(app)
+        }
+        if (forgetsOld) RadioDatabase.withFile { if (canForgetOld(app)) state = begin(app) }
         val keys = ready(app).keys ?: throw RefusedException(if (LegacyLock.exists(app)) Refusal.KEY_STORE else Refusal.FAILED)
         check(keys.now.password == null) { "There is a password already" }
         val opened = slots(app).create(password, newSecret())

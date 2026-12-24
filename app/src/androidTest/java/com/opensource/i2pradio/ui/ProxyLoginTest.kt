@@ -2,6 +2,8 @@ package com.opensource.i2pradio.ui
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.utils.OldSettings
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import com.opensource.i2pradio.utils.forget
@@ -14,6 +16,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.security.KeyStore
 
 private fun forgetProxyPassword() = forget(PasswordEncryptionUtil, "cachedPrefs" to null, "customProxyPassword" to null)
 
@@ -26,8 +29,22 @@ internal fun withoutReadableProxyPassword(context: Context, block: () -> Unit) {
         forgetProxyPassword()
     }
     write(mapOf("a damaged file" to "has no keysets"))
-    try { block() } finally { write(entries) }
+    try {
+        block()
+    } finally {
+        ownPasswordFile(context)?.let {
+            context.deleteSharedPreferences(it)
+            KeyStore.getInstance("AndroidKeyStore").run { load(null); deleteEntry(it) }
+        }
+        context.getSharedPreferences("DeutsiaRadioPrefs", 0).edit().remove(OWN_FILE).commit()
+        write(entries)
+    }
 }
+
+private const val OWN_FILE = "proxy_passwords_file"
+
+/** The file that has replaced one that can't be read. */
+internal fun ownPasswordFile(context: Context): String? = context.getSharedPreferences("DeutsiaRadioPrefs", 0).getString(OWN_FILE, null)
 
 /** The password of the proxy is kept in memory, so a change must not leave the old one there. And it is never lost. */
 class ProxyLoginTest {
@@ -61,6 +78,49 @@ class ProxyLoginTest {
             assertEquals("", PreferencesHelper.getCustomProxyPassword(context))
         }
         assertEquals("secret", PreferencesHelper.getCustomProxyPasswordOrNull(context))
+    }
+
+    /** Only the user can decide it, and what was there is not deleted. */
+    @Test
+    fun oneThatCanNeverBeReadCanBeLeftBehind() {
+        val station = RadioStation(name = "Behind a proxy", streamUrl = "http://a.example", proxyPassword = PasswordEncryptionUtil.encryptPassword(context, "of a station"))
+        assertEquals("of a station", RadioStationPasswordHelper.getPasswordOrNull(context, station))
+        assertEquals(PasswordEncryptionUtil.Look.READABLE, PasswordEncryptionUtil.lookAgain(context))
+        unreadable {
+            val old = context.getSharedPreferences(OldSettings.PROXY, 0).all
+            assertFalse(PreferencesHelper.setCustomProxyPassword(context, "new"))
+            assertEquals(PasswordEncryptionUtil.Look.UNREADABLE, PasswordEncryptionUtil.lookAgain(context))
+            assertNull("Nothing is replaced without a question", ownPasswordFile(context))
+            assertFalse("It can come back", RadioStationPasswordHelper.isPasswordLost(context, station))
+
+            assertTrue(PasswordEncryptionUtil.replaceUnreadable(context))
+            assertTrue(PreferencesHelper.setCustomProxyPassword(context, "new"))
+            val encrypted = PasswordEncryptionUtil.encryptPassword(context, "new too")
+            repeat(2) {
+                assertEquals("new", PreferencesHelper.getCustomProxyPasswordOrNull(context))
+                assertEquals("new too", PasswordEncryptionUtil.decryptPassword(context, encrypted))
+                // Not what is stored of it, which would go to the proxy
+                assertNull(RadioStationPasswordHelper.getPasswordOrNull(context, station))
+                assertTrue(RadioStationPasswordHelper.isPasswordLost(context, station))
+                assertEquals("typed", RadioStationPasswordHelper.getPasswordOrNull(context, station.copy(proxyPassword = "typed")))
+                restart()
+            }
+            assertEquals("The old one is kept", old, context.getSharedPreferences(OldSettings.PROXY, 0).all)
+            val own = ownPasswordFile(context)
+            assertTrue(PasswordEncryptionUtil.replaceUnreadable(context))
+            assertEquals("One that can be read is never replaced", own, ownPasswordFile(context))
+        }
+        assertEquals("of a station", RadioStationPasswordHelper.getPasswordOrNull(context, station))
+    }
+
+    /** With full storage the old ones go on counting. */
+    @Test
+    fun oneThatCannotBeReplacedStays() = unreadable {
+        withoutRoomForSettings(context) { assertFalse(PasswordEncryptionUtil.replaceUnreadable(context)) }
+        assertNull(ownPasswordFile(context))
+        restart()
+        assertNull(PreferencesHelper.getCustomProxyPasswordOrNull(context))
+        assertTrue(PasswordEncryptionUtil.replaceUnreadable(context))
     }
 
     /** Older versions kept it as plain text. That is the only one until the other is on the disk. */

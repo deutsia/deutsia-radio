@@ -30,7 +30,7 @@ internal object OldSettings {
     private val FILES = listOf(DATABASE, PASSWORD, PROXY, "scheduled_recordings", "scheduled_recordings_log")
 
     /** The file is damaged or its key can't be used, maybe only for now. */
-    class UnreadableException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
+    open class UnreadableException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
     /**
      * Null if there is no such file, or nothing was ever written to it. Never makes one, nor a key. Asks the Keystore, which is slow.

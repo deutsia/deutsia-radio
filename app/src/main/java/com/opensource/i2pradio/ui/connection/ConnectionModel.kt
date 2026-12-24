@@ -9,8 +9,11 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.util.appScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -130,14 +133,22 @@ class ConnectionModel(private val app: Application) : AndroidViewModel(app) {
         return errors.isEmpty()
     }
 
-    /** What [save] did. All else is saved even if the password could not be. */
+    /** What [save] did. All else is saved even if the password could not be, and [PasswordQuestion] tells the user. */
     var passwordSaved = true
         private set
 
     /** False if something has to be corrected first. */
     fun save(): Boolean {
         if (!isValid()) return false
-        passwordSaved = Connections.setProxy(app, form.settings(), keepsPassword = began.password == null && form.password.isNullOrEmpty())
+        val proxy = form.settings()
+        passwordSaved = Connections.setProxy(app, proxy, keepsPassword = began.password == null && form.password.isNullOrEmpty())
+        // Not in this page's scope, which can end now.
+        if (!passwordSaved) appScope.launch(Dispatchers.Main) {
+            PasswordQuestion.notSaved(app) {
+                // If there is another proxy meanwhile, the password is not for that one
+                PreferencesHelper.getCustomProxy(app).copy(password = proxy.password) != proxy || Connections.setProxy(app, proxy)
+            }
+        }
         began = form
         page = ConnectionPage.RULES
         return true

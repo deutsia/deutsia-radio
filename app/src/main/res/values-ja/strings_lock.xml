@@ -41,4 +41,9 @@
     <string name="library_open_copy_delete">コピーを削除</string>
     <string name="library_open_copy_keep">コピーを残す</string>
     <string name="encrypt_schedules_note">予約録音はパスワードなしで開始する必要があります。そのため、予約した各局の名前、アドレス、プロキシ設定（ログイン情報を含む）と録音時刻は、このデバイスの鍵で暗号化してライブラリの外にも保存されます。</string>
+    <string name="proxy_passwords_replace_title">古いパスワードを使わないことにしますか？</string>
+    <string name="proxy_passwords_replace_message">保存されているプロキシのパスワードを読み取れません。まだ端末を再起動していない場合は、先にお試しください。それでも読み取れない場合、新しいパスワードを保存するには、保存先を新しく作り直す必要があります。古いパスワードは残りますが、アプリでは使われなくなります。ほかのすべてのプロキシのパスワードは、放送局ごとのものも含めて、もう一度入力が必要です。</string>
+    <string name="proxy_passwords_replace">新しいパスワードを保存</string>
+    <string name="lock_forget_old_title">それでもパスワードを設定しますか？</string>
+    <string name="lock_forget_old_message">以前のアプリロックの設定を読み取れません。まだ端末を再起動していない場合は、先にお試しください。放送局は暗号化されておらず、そのまま残ります。続けると、古い設定は無効になり、新しいパスワードがアプリに設定されます。</string>
 </resources>

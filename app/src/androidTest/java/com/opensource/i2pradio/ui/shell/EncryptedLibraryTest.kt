@@ -70,6 +70,7 @@ import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.OldSettings
 import com.opensource.i2pradio.utils.OwnLibrary
 import java.io.File
 import java.util.concurrent.CountDownLatch
@@ -595,6 +596,40 @@ class EncryptedLibraryTest {
         } finally {
             PreferencesHelper.setToastMessagesDisabled(context, isQuiet)
         }
+    }
+
+    /** The key of the settings of an old version is lost, and nothing needs them. */
+    @Test
+    fun unreadableSettingsOfAnOldLockCanBeForgotten() {
+        own.end()
+        own.begin()
+        own.makeOld(10, listOf("Anton"))
+        context.getSharedPreferences(OldSettings.DATABASE, 0).edit().clear().putString("a damaged file", "has no keysets").commit()
+        // Something that still ran of the test before may have asked for the lock already, and so made one
+        own.lock.deleteRecursively()
+        context.getSharedPreferences("DeutsiaRadioPrefs", 0).edit().remove("lock_file_made").commit()
+        own.restart()
+        assertTrue(LibraryLock.canForgetOld(context))
+        open(MainActivity.TAB_SETTINGS)
+        isAt(R.string.tab_settings)
+        wait("The switch") { onScreen { it.findViewById<View>(R.id.appLockSwitch) != null } }
+        onScreen { it.findViewById<CompoundButton>(R.id.appLockSwitch).isChecked = true }
+        listOf(R.string.auth_dialog_new_password, R.string.auth_dialog_confirm_password).forEach { field(it).perform(replaceText(NEXT)) }
+        fun press(button: Int) = onView(withId(button)).inRoot(isDialog()).perform(click())
+        fun isAsked() = wait("The question") { runCatching { onView(withText(R.string.lock_forget_old_title)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+        press(android.R.id.button1)
+        isAsked()
+        press(android.R.id.button2)
+        // What was typed is still there
+        field(R.string.auth_dialog_new_password).check(has(NEXT, R.string.library_trouble_key_store))
+        assertFalse(LibraryLock.hasPassword(context))
+        press(android.R.id.button1)
+        isAsked()
+        press(android.R.id.button1)
+        wait("The password") { LibraryLock.hasPassword(context) }
+        wait("The lock") { PreferencesHelper.isAppLockEnabled(context) }
+        assertEquals(listOf("Anton"), own.names())
+        PreferencesHelper.setAppLockEnabled(context, false)
     }
 
     /** The current one is asked for first, and tried only with the new one. */

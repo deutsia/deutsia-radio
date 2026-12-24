@@ -73,6 +73,7 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.LibraryNotices
+import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
@@ -819,6 +820,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // The pane stays while the list beside it changes. The first one is for what changed while nobody looked.
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { merge(library.view, RadioDatabase.changes).collect { host.libraryChanged() } }
+        }
+        // Not over the login: whoever is not in has nothing to answer.
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) { if (isAuthenticated) PasswordQuestion.askIn(this@MainActivity) }
         }
         // Saving can outlive the screen that began it.
         lifecycleScope.launch {

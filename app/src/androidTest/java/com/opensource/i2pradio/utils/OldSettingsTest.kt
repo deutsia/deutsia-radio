@@ -63,6 +63,23 @@ class OldSettingsTest {
         assertNull(open(OTHER))
     }
 
+    /** For passwords that are typed again after the shared key was lost. */
+    @Test
+    fun aFileWithAKeyOfItsOwnNeedsNoOther() {
+        openOrCreate(FILE).edit().putString("salt", "abc").commit()
+        val before = onDisk(FILE).readText()
+        keys.deleteEntry(ALIAS)
+        try {
+            OldSettings.openOrCreate(context, OTHER, OTHER, others = emptyList()).edit().putString("password", SECRET).commit()
+            assertEquals(SECRET, OldSettings.open(context, OTHER, OTHER)!!.getString("password", null))
+            assertFalse(onDisk(OTHER).readText().contains(SECRET))
+            assertFalse("The lost key was replaced", keys.containsAlias(ALIAS))
+            assertEquals(before, onDisk(FILE).readText())
+        } finally {
+            keys.deleteEntry(OTHER)
+        }
+    }
+
     @Test
     fun anotherFileUsesTheSameKey() {
         openOrCreate(FILE).edit().putString("salt", "abc").commit()

@@ -32,6 +32,14 @@ object RadioStationPasswordHelper {
         null
     }
 
+    /** The user has left the key behind that could read it. Unlike one that can't be read for now, it never comes back. */
+    fun isPasswordLost(context: Context, station: RadioStation): Boolean = try {
+        PasswordEncryptionUtil.isEncrypted(context, station.proxyPassword)
+        false
+    } catch (e: OldSettings.UnreadableException) {
+        e is PasswordEncryptionUtil.LostPasswordException
+    }
+
     /**
      * Create a copy of RadioStation with encrypted password
      * If password is already encrypted, returns station as-is

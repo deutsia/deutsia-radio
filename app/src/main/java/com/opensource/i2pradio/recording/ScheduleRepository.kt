@@ -150,7 +150,10 @@ class ScheduleRepository internal constructor(
                 return@withLock false
             }
             val snapshots = planned.map { (schedule, station) ->
-                RadioStationPasswordHelper.getPasswordOrNull(context, station)?.let { ScheduleSnapshot.of(schedule, station, it) }
+                val password = RadioStationPasswordHelper.getPasswordOrNull(context, station)
+                    // The proxy refuses it then, as when it is played. The other schedules must not wait for that for ever.
+                    ?: "".takeIf { RadioStationPasswordHelper.isPasswordLost(context, station) }
+                password?.let { ScheduleSnapshot.of(schedule, station, it) }
             }
             // Without the login of its proxy a station could not be recorded. The next change tries again.
             val isSaved = null !in snapshots && store().replaceAll(snapshots.filterNotNull())

@@ -449,6 +449,43 @@ class UpgradeTest {
         assertEquals(ALL, own.names())
     }
 
+    /** The phone has lost the key for good. */
+    @Test
+    fun unreadableSettingsOfAPlainLibraryCanBeForgotten() {
+        fun settings() = context.getSharedPreferences(OldSettings.DATABASE, 0)
+        own.makeOld(10, ALL)
+        settings().edit().clear().putString("a damaged file", "has no keysets").commit()
+        own.restart()
+        val old = settings().all
+        assertTrue(LibraryLock.canForgetOld(context))
+        LibraryLock.setPassword(context, OLD.toCharArray(), forgetsOld = true)
+        assertFalse(LibraryLock.canForgetOld(context))
+        assertEquals("They are kept", old, settings().all)
+        own.restart()
+        own.opensWith(OLD, false, ALL)
+        own.setEncrypted(OLD, true)
+        own.restart()
+        own.opensWith(OLD, true, ALL)
+    }
+
+    /** Then they are needed, and nobody may forget them. */
+    @Test
+    fun unreadableSettingsThatALibraryNeedsAreNotForgotten() {
+        for (isEncrypted in listOf(true, false)) {
+            LibraryLock.forgetEverything()
+            own.clear()
+            own.makeOld(10, ALL)
+            if (isEncrypted) own.encryptOld(OLD) else PreferencesHelper.setAppLockEnabled(context, true)
+            context.getSharedPreferences(OldSettings.DATABASE, 0).edit().clear().putString("a damaged file", "has no keysets").commit()
+            own.restart()
+            assertEquals(LibraryTrouble.KEY_STORE, LibraryLock.trouble)
+            assertFalse(LibraryLock.canForgetOld(context))
+            assertThrows(RefusedException::class.java) { LibraryLock.setPassword(context, NEW.toCharArray(), forgetsOld = true) }
+            assertFalse(own.keyFile.exists())
+            PreferencesHelper.setAppLockEnabled(context, false)
+        }
+    }
+
     /** The app ended between the two keysets. Nothing else was in the file yet. */
     @Test
     fun settingsWithOnlyOneKeysetAreNone() {

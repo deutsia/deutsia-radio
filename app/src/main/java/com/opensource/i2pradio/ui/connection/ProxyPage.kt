@@ -155,11 +155,8 @@ internal fun ProxyPage(model: ConnectionModel, rule: AppRule, hasProxy: Boolean)
             Modifier.padding(start = 6.dp, end = 6.dp, bottom = 6.dp), RadioType.meta, muted
         )
         val saved = radioString(R.string.toast_custom_proxy_saved)
-        val notSaved = radioString(R.string.auth_error_password_not_saved)
         PrimaryButton(radioString(R.string.button_save), {
-            if (model.save()) appScope.launch {
-                if (model.passwordSaved) showToast(app, saved) else showToast(app, notSaved, isFailure = true)
-            }
+            if (model.save() && model.passwordSaved) appScope.launch { showToast(app, saved) }
         }, Modifier.fillMaxWidth().testTag("save"))
         SecondaryButton(radioString(R.string.conn_clear), { asksToClear = true }, Modifier.fillMaxWidth())
     }

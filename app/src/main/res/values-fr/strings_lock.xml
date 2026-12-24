@@ -43,4 +43,9 @@
     <string name="library_open_copy_delete">Supprimer la copie</string>
     <string name="library_open_copy_keep">Garder la copie</string>
     <string name="encrypt_schedules_note">Les enregistrements programmés doivent démarrer sans ton mot de passe. Le nom, l\'adresse et les paramètres de proxy (avec les identifiants) de chaque station programmée ainsi que les horaires d\'enregistrement sont donc aussi stockés hors de la bibliothèque, chiffrés avec une clé de cet appareil.</string>
+    <string name="proxy_passwords_replace_title">Abandonner les anciens mots de passe ?</string>
+    <string name="proxy_passwords_replace_message">L\'application ne peut pas lire les mots de passe de proxy enregistrés. Si tu n\'as pas encore redémarré le téléphone, essaie d\'abord cela. Si cela n\'aide pas, ton nouveau mot de passe ne peut être enregistré que si l\'application repart de zéro. Les anciens mots de passe sont gardés, mais l\'application ne les utilisera plus. Tu devras saisir à nouveau les mots de passe de tous les autres proxys, y compris ceux de certaines stations.</string>
+    <string name="proxy_passwords_replace">Enregistrer le nouveau mot de passe</string>
+    <string name="lock_forget_old_title">Définir quand même un mot de passe ?</string>
+    <string name="lock_forget_old_message">L\'application ne peut pas lire les réglages d\'un ancien verrouillage. Si tu n\'as pas encore redémarré le téléphone, essaie d\'abord cela. Tes stations ne sont pas chiffrées et restent telles quelles. Si tu continues, les anciens réglages ne comptent plus et l\'application reçoit ton nouveau mot de passe.</string>
 </resources>
