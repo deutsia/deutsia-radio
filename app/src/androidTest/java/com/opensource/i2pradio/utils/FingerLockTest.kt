@@ -290,23 +290,90 @@ class FingerLockTest {
         own.opensWith(NEW, true, ALL)
     }
 
-    /** It says nothing about the lock of the password, which the old settings are kept for until that has worked once. */
+    /**
+     * The converted library is in its place, but the disk was full when the key file should say so. The new key is only in what was
+     * announced, and turning off the finger, which needs no password, must not lose that.
+     */
     @Test
-    fun aFingerDoesNotFenceTheOldSettings() {
+    fun turningItOffDoesNotLoseAChangeThatIsNotSettled() {
+        for (encrypts in listOf(true, false)) for (isFullStill in listOf(false, true)) {
+            val name = "encrypts: $encrypts, still full: $isFullStill"
+            own.setEncrypted(OLD, true)
+            turnOn()
+            LibraryLock.afterStep = { if (it == "announced") assertTrue(own.lock.setWritable(false)) }
+            refused(Refusal.FAILED) { if (encrypts) own.changePassword(OLD, NEW) else own.setEncrypted(OLD, false) }
+            LibraryLock.afterStep = {}
+            assertEquals(name, encrypts, LibraryFile.kindOf(own.file) == LibraryFile.Kind.ENCRYPTED)
+            if (!isFullStill) own.lock.setWritable(true)
+            assertTrue("The switch is still on", LibraryLock.hasFinger.value)
+            val whole = own.keyFile.readBytes()
+            val aliases = fake.aliases()
+            repeat(2) { refused(Refusal.FAILED) { LibraryLock.removeFinger(context) } }
+            assertArrayEquals(name, whole, own.keyFile.readBytes())
+            assertEquals("Nothing was half done", aliases, fake.aliases())
+            own.lock.setWritable(true)
+
+            own.opensWith(if (encrypts) NEW else OLD, encrypts, ALL)
+            assertNull(name, stored())
+            assertFalse(LibraryLock.hasFinger.value)
+            assertEquals(name, emptyList<String>(), fake.aliases())
+            if (encrypts) {
+                own.changePassword(NEW, OLD)
+                own.setEncrypted(OLD, false)
+            }
+        }
+    }
+
+    private fun oldLock() = KeyFile.parse(own.keyFile.readBytes()).old
+
+    /** As 1.8.1 has left it, after the first login and with a finger in the same process. */
+    private fun upgradeAndTurnOn() {
         own.end()
         own.begin()
         LibraryLock.fingers = fake
         own.makeOld(10, ALL)
         own.encryptOld(OLD)
         own.oldSettings(true, OLD)
-        fun old() = KeyFile.parse(own.keyFile.readBytes()).old
         own.restart()
         own.logIn(OLD)
         turnOn()
-        opensWithFinger()
-        assertEquals(OldLock.KEPT, old())
+        LibraryLock.lock(context)
+        assertFalse("In this process the password would end nothing", LibraryLock.wantsPasswordFirst(context))
+        logIn()
+        assertEquals("A finger says nothing about the lock of the password", OldLock.KEPT, oldLock())
+        LibraryLock.lock(context)
+        own.close()
+    }
+
+    /** Whoever only uses the finger would keep the weak lock of 1.8.1 for good. */
+    @Test
+    fun afterAnUpgradeThePasswordComesOnceMoreBeforeTheFinger() {
+        upgradeAndTurnOn()
+        repeat(2) {
+            own.restart()
+            assertTrue(LibraryLock.hasFinger.value)
+            assertFalse(LibraryLock.asksFinger(context))
+            assertTrue(LibraryLock.wantsPasswordFirst(context))
+            assertNull(LibraryLock.fingerKey(context))
+        }
         own.opensWith(OLD, true, ALL)
-        assertEquals(OldLock.FENCED, old())
+        assertEquals(OldLock.FENCED, oldLock())
+        assertFalse(LibraryLock.wantsPasswordFirst(context))
+        opensWithFinger()
+        assertFalse(PasswordHashUtil.verifyPassword(OLD, LegacyLock.read(context).passwordHash!!))
+    }
+
+    /** The finger must not wait for ever for settings that can't be made useless. */
+    @Test
+    fun oldSettingsThatCannotBeWrittenDoNotKeepTheFingerOut() {
+        upgradeAndTurnOn()
+        own.withoutOldSettings {
+            own.opensWith(OLD, true, ALL)
+            assertEquals(OldLock.RETIRED, oldLock())
+            opensWithFinger()
+        }
+        own.opensWith(OLD, true, ALL)
+        assertEquals(OldLock.FENCED, oldLock())
         opensWithFinger()
     }
 

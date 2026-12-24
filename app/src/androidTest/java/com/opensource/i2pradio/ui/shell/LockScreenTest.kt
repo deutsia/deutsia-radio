@@ -118,10 +118,18 @@ class LockScreenTest {
             ) { RadioTheme(Look()) { LockScreen(ui, "invented", {}, {}, {}) } }
         }
         val dial = SemanticsMatcher("the dial") { it.config.getOrNull(SemanticsProperties.ContentDescription) != null && it.config.getOrNull(SemanticsProperties.Role) == Role.Button }
-        for (next in "en ar de es fa fr hi it ja ko my pt ru tr uk vi zh".split(' ')) {
-            language = next
-            val bounds = rule.onNode(dial).getUnclippedBoundsInRoot()
-            assertTrue("$next: $bounds", bounds.bottom <= 728.dp && bounds.height >= 140.dp)
+        fun fits(what: String) {
+            for (next in "en ar de es fa fr hi it ja ko my pt ru tr uk vi zh".split(' ')) {
+                language = next
+                val bounds = rule.onNode(dial).getUnclippedBoundsInRoot()
+                assertTrue("$what, $next: $bounds", bounds.bottom <= 728.dp && bounds.height >= 140.dp)
+            }
+        }
+        fits("with every bar")
+        // Why there is no question for the finger takes more lines, but then there is no bar for it either
+        for (why in listOf(R.string.fin_changed, R.string.fin_password_first)) {
+            ui = ui.copy(text = why, fingerprint = false)
+            fits(context.resources.getResourceEntryName(why))
         }
     }
 

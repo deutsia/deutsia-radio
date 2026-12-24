@@ -253,7 +253,8 @@ internal object LibraryLock {
     fun forgetLeftover(context: Context, file: String) = RadioDatabase.withFile {
         val keys = ready(context).keys ?: return@withFile
         // If this can't be written, the key of a file that is gone stays. That does not matter.
-        if (keys.now.leftover?.file == file) keys.following(now = keys.now.copy(leftover = null)).let { if (store(context, it)) state = State(it) }
+        // While a change is announced, writing would forget it.
+        if (keys.now.leftover?.file == file && keys.next == null) keys.following(now = keys.now.copy(leftover = null)).let { if (store(context, it)) state = State(it) }
     }
 
     @Volatile
@@ -402,7 +403,8 @@ internal object LibraryLock {
             val keys = state?.keys
             val isOurs = keys?.now?.password?.key?.contentEquals(opened.slot.key) == true
             if (keys != null && isOurs && (keys.old == OldLock.KEPT || keys.old == OldLock.RETIRED) && keys.next == null) {
-                val fenced = fenced(app, keys, keys.now.isEncrypted)
+                // The new lock works, so nothing needs them any more, even if they can't be written. A finger waits for this.
+                val fenced = retired(app, keys, keys.now.isEncrypted)
                 if (fenced !== keys && store(app, fenced)) state = State(fenced)
             }
         }
@@ -932,8 +934,13 @@ internal object LibraryLock {
     private fun hadFinger(app: Context, now: LockState) =
         if (now.isEncrypted) now.finger != null || now.offersFinger else PreferencesHelper.isAppLockEnabled(app) && PreferencesHelper.isBiometricEnabled(app)
 
-    /** What a finger opens now. Null as well if only the password can tell what the library is. */
-    private fun fingerSlot(app: Context): FingerSlot? {
+    /** The old settings still open the library, and only a login with the password in a later process than the upgrade ends that. See [tidy]. */
+    private fun isPasswordDue(state: State) = state.keys?.old == OldLock.KEPT && !isJustUpgraded
+
+    /** What a finger opens now. Null as well if only the password can tell what the library is, or if that has to come first. */
+    private fun fingerSlot(app: Context): FingerSlot? = usableSlot(app)?.takeUnless { isPasswordDue(ready(app)) }
+
+    private fun usableSlot(app: Context): FingerSlot? {
         val state = ready(app)
         if (state.trouble != null || state.isUpgrade || state.keys?.next != null) return null
         val head = try { LibraryFile.headOf(libraryOf(app)) } catch (e: IOException) { null }
@@ -941,6 +948,9 @@ internal object LibraryLock {
     }
 
     fun asksFinger(context: Context): Boolean = fingerSlot(context.applicationContext) != null
+
+    /** Whether the password has to be entered once before a finger opens the library, so that nobody misses the question. */
+    fun wantsPasswordFirst(context: Context): Boolean = context.applicationContext.let { usableSlot(it) != null && isPasswordDue(ready(it)) }
 
     /** For the question of the login. Not on the main thread. Null if there is nothing to ask. */
     fun fingerKey(context: Context): FingerKey? = fingerSlot(context.applicationContext)?.let { fingers.look(it) }
@@ -1028,11 +1038,13 @@ internal object LibraryLock {
         }
     }
 
-    /** No finger opens the library any more. First the slot goes, then its key. @throws RefusedException if neither could go */
+    /** No finger opens the library any more. First the slot goes, then its key. @throws RefusedException if neither could go, or a change is not settled */
     fun removeFinger(context: Context): Unit = RadioDatabase.withFile {
         val app = context.applicationContext
         val keys = ready(app).keys ?: return@withFile
         val slot = keys.now.finger ?: return@withFile
+        // The new key of a change that is not settled is only in there. The next start completes it, which ends the finger too.
+        if (trouble != null || keys.next != null) throw RefusedException(Refusal.FAILED)
         val without = keys.following(now = keys.now.copy(finger = null, offersFinger = false))
         try {
             change(app, without)

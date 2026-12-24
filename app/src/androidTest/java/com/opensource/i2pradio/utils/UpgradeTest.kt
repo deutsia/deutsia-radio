@@ -576,6 +576,25 @@ class UpgradeTest {
         assertEquals(1, own.files().size)
     }
 
+    /** The library was replaced, but the key file could not say so. Its new key is only in what was announced. */
+    @Test
+    fun deletingACopyDoesNotLoseAChangeThatIsNotSettled() {
+        own.makeOld(10, listOf("X"))
+        own.encryptOld(OLD, to = leftover("encrypted"))
+        oldEncrypted()
+        own.restart()
+        own.logIn(OLD)
+        LibraryLock.afterStep = { if (it == "announced") assertTrue(own.lock.setWritable(false)) }
+        try {
+            assertThrows(RefusedException::class.java) { own.changePassword(OLD, NEW) }
+        } finally {
+            LibraryLock.afterStep = {}
+            own.lock.setWritable(true)
+        }
+        Leftovers.delete(context, leftover("encrypted"))
+        own.opensWith(NEW, true, ALL)
+    }
+
     @Test
     fun aCopyWithNothingNewGoesByItself() {
         own.makeOld(10, ALL)

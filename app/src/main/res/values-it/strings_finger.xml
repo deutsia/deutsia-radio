@@ -11,10 +11,11 @@
     <string name="fin_not_on">Non è stato possibile attivarlo. La tua password funziona come prima.</string>
     <string name="fin_too_many">Troppi tentativi. Blocca questo telefono, sbloccalo senza dito né volto e riprova.</string>
     <string name="fin_not_off">Non è stato possibile disattivarlo. Riprova.</string>
-    <string name="fin_changed">Le impronte o i volti su questo telefono sono cambiati, quindi solo la tua password apre le tue stazioni.</string>
+    <string name="fin_changed">Le impronte o i volti su questo telefono sono cambiati, quindi non aprono più le tue stazioni. Inserisci la tua password.</string>
+    <string name="fin_password_first">L\'app è stata aggiornata. Inserisci una volta la tua password, poi un\'impronta o un volto aprirà le tue stazioni.</string>
     <string name="fin_failed">Non ha funzionato. Inserisci la tua password.</string>
     <string name="fin_locked_out">Troppi tentativi. Inserisci la tua password.</string>
     <string name="fin_change_ends">La nuova password disattiva anche lo sblocco con impronta o volto. Dopo puoi riattivarlo.</string>
     <string name="fin_offer_title">Impronta o volto disattivato</string>
-    <string name="fin_offer">Le tue stazioni hanno una nuova chiave e solo la tua password la apre. Vuoi riattivare l\'impronta o il volto?</string>
+    <string name="fin_offer">Le tue stazioni hanno una nuova chiave e l\'impronta o il volto non la apre. Vuoi riattivare questa opzione?</string>
 </resources>

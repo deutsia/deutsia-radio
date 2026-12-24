@@ -124,7 +124,11 @@ class AuthenticationActivity : AppCompatActivity() {
         // Without encryption it is only a setting. With it, the finger needs a key of its own, which the user has made with the password.
         val asksFinger = if (isEncrypted) LibraryLock.asksFinger(this) else PreferencesHelper.isBiometricEnabled(this)
         ui = LockUi(
-            text = if (isEncrypted) R.string.lock_encrypted else R.string.auth_enter_password,
+            text = when {
+                !isEncrypted -> R.string.auth_enter_password
+                LibraryLock.wantsPasswordFirst(this) -> R.string.fin_password_first
+                else -> R.string.lock_encrypted
+            },
             fingerprint = asksFinger && BiometricAuthManager.isBiometricAvailable(this),
             busy = model.busy.value == true, offersRecovery = LibraryLock.offersRecovery(this)
         )

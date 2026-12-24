@@ -11,10 +11,11 @@
     <string name="fin_not_on">Không bật được. Mật khẩu của bạn vẫn dùng như trước.</string>
     <string name="fin_too_many">Thử quá nhiều lần. Hãy khóa điện thoại này, mở khóa không dùng ngón tay hay khuôn mặt rồi thử lại.</string>
     <string name="fin_not_off">Không tắt được. Hãy thử lại.</string>
-    <string name="fin_changed">Vân tay hoặc khuôn mặt trên điện thoại này đã thay đổi, nên chỉ mật khẩu của bạn mở được các đài.</string>
+    <string name="fin_changed">Vân tay hoặc khuôn mặt trên điện thoại này đã thay đổi nên không còn mở được các đài của bạn. Hãy nhập mật khẩu.</string>
+    <string name="fin_password_first">Ứng dụng đã được cập nhật. Hãy nhập mật khẩu một lần, sau đó vân tay hoặc khuôn mặt sẽ mở các đài của bạn.</string>
     <string name="fin_failed">Không được. Hãy nhập mật khẩu của bạn.</string>
     <string name="fin_locked_out">Thử quá nhiều lần. Hãy nhập mật khẩu của bạn.</string>
     <string name="fin_change_ends">Mật khẩu mới cũng tắt việc mở khóa bằng vân tay hoặc khuôn mặt. Sau đó bạn có thể bật lại.</string>
     <string name="fin_offer_title">Vân tay hoặc khuôn mặt đang tắt</string>
-    <string name="fin_offer">Các đài của bạn có khóa mới và chỉ mật khẩu của bạn mở được khóa đó. Bạn có muốn bật lại vân tay hoặc khuôn mặt không?</string>
+    <string name="fin_offer">Các đài của bạn có khóa mới và vân tay hoặc khuôn mặt không mở được khóa đó. Bạn có muốn bật lại không?</string>
 </resources>

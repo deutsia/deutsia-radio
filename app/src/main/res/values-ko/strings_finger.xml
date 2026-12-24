@@ -11,10 +11,11 @@
     <string name="fin_not_on">켤 수 없었습니다. 비밀번호는 전과 같이 쓸 수 있습니다.</string>
     <string name="fin_too_many">시도가 너무 많았습니다. 휴대전화를 잠그고 손가락이나 얼굴 없이 잠금을 푼 뒤 다시 시도하세요.</string>
     <string name="fin_not_off">끌 수 없었습니다. 다시 시도하세요.</string>
-    <string name="fin_changed">이 휴대전화의 지문이나 얼굴이 바뀌어 비밀번호로만 방송국을 열 수 있습니다.</string>
+    <string name="fin_changed">이 휴대전화의 지문이나 얼굴이 바뀌어 더 이상 방송국을 열 수 없습니다. 비밀번호를 입력하세요.</string>
+    <string name="fin_password_first">앱이 업데이트되었습니다. 비밀번호를 한 번 입력하면 그 뒤에는 지문이나 얼굴로 방송국을 열 수 있습니다.</string>
     <string name="fin_failed">되지 않았습니다. 비밀번호를 입력하세요.</string>
     <string name="fin_locked_out">시도가 너무 많았습니다. 비밀번호를 입력하세요.</string>
     <string name="fin_change_ends">새 비밀번호를 정하면 지문이나 얼굴로 잠금 해제하는 기능도 꺼집니다. 그 뒤에 다시 켤 수 있습니다.</string>
     <string name="fin_offer_title">지문 또는 얼굴이 꺼져 있습니다</string>
-    <string name="fin_offer">방송국의 키가 새로 바뀌어 비밀번호로만 열 수 있습니다. 지문이나 얼굴을 다시 켤까요?</string>
+    <string name="fin_offer">방송국의 키가 새로 바뀌어 지문이나 얼굴로는 열 수 없습니다. 이 기능을 다시 켤까요?</string>
 </resources>

@@ -11,10 +11,11 @@
     <string name="fin_not_on">Não foi possível ativar. Sua senha funciona como antes.</string>
     <string name="fin_too_many">Tentativas demais. Bloqueie este telefone, desbloqueie sem o dedo ou o rosto e tente de novo.</string>
     <string name="fin_not_off">Não foi possível desativar. Tente de novo.</string>
-    <string name="fin_changed">As impressões digitais ou os rostos deste telefone mudaram, por isso só sua senha abre suas estações.</string>
+    <string name="fin_changed">As impressões digitais ou os rostos deste telefone mudaram, por isso não abrem mais suas estações. Digite sua senha.</string>
+    <string name="fin_password_first">O app foi atualizado. Digite sua senha uma vez e depois uma impressão digital ou um rosto abrirá suas estações.</string>
     <string name="fin_failed">Não funcionou. Digite sua senha.</string>
     <string name="fin_locked_out">Tentativas demais. Digite sua senha.</string>
     <string name="fin_change_ends">A senha nova também desativa o desbloqueio com impressão digital ou rosto. Você pode ativá-lo de novo depois.</string>
     <string name="fin_offer_title">Impressão digital ou rosto desativado</string>
-    <string name="fin_offer">Suas estações têm uma chave nova, e só sua senha a abre. Quer ativar de novo a impressão digital ou o rosto?</string>
+    <string name="fin_offer">Suas estações têm uma chave nova, e a impressão digital ou o rosto não a abre. Quer ativar isso de novo?</string>
 </resources>

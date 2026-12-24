@@ -11,10 +11,11 @@
     <string name="fin_not_on">No se ha podido activar. Tu contraseña funciona como antes.</string>
     <string name="fin_too_many">Demasiados intentos. Bloquea este teléfono, desbloquéalo sin tu dedo ni tu rostro e inténtalo de nuevo.</string>
     <string name="fin_not_off">No se ha podido desactivar. Inténtalo de nuevo.</string>
-    <string name="fin_changed">Las huellas o los rostros de este teléfono han cambiado, así que solo tu contraseña abre tus emisoras.</string>
+    <string name="fin_changed">Las huellas o los rostros de este teléfono han cambiado, así que ya no abren tus emisoras. Introduce tu contraseña.</string>
+    <string name="fin_password_first">La aplicación se ha actualizado. Introduce tu contraseña una vez y después una huella o un rostro abrirá tus emisoras.</string>
     <string name="fin_failed">No ha funcionado. Introduce tu contraseña.</string>
     <string name="fin_locked_out">Demasiados intentos. Introduce tu contraseña.</string>
     <string name="fin_change_ends">La contraseña nueva también desactiva el desbloqueo con huella o rostro. Puedes volver a activarlo después.</string>
     <string name="fin_offer_title">La huella o el rostro está desactivado</string>
-    <string name="fin_offer">Tus emisoras tienen una clave nueva y solo tu contraseña la abre. ¿Quieres volver a activar la huella o el rostro?</string>
+    <string name="fin_offer">Tus emisoras tienen una clave nueva y la huella o el rostro no la abre. ¿Quieres volver a activarlo?</string>
 </resources>

@@ -11,10 +11,11 @@
     <string name="fin_not_on">تعذّر التفعيل. تعمل كلمة مرورك كما كانت.</string>
     <string name="fin_too_many">محاولات كثيرة جدًا. اقفل هذا الهاتف، ثم افتحه دون إصبعك أو وجهك، وحاول مرة أخرى.</string>
     <string name="fin_not_off">تعذّر الإيقاف. حاول مرة أخرى.</string>
-    <string name="fin_changed">تغيّرت البصمات أو الوجوه على هذا الهاتف، لذلك لا يفتح محطاتك سوى كلمة مرورك.</string>
+    <string name="fin_changed">تغيّرت البصمات أو الوجوه على هذا الهاتف، لذلك لم تعد تفتح محطاتك. أدخل كلمة مرورك.</string>
+    <string name="fin_password_first">جرى تحديث التطبيق. أدخل كلمة مرورك مرة واحدة، وبعدها تفتح بصمة الإصبع أو الوجه محطاتك.</string>
     <string name="fin_failed">لم ينجح ذلك. أدخل كلمة مرورك.</string>
     <string name="fin_locked_out">محاولات كثيرة جدًا. أدخل كلمة مرورك.</string>
     <string name="fin_change_ends">توقف كلمة المرور الجديدة أيضًا الفتح ببصمة الإصبع أو الوجه. يمكنك تفعيله مجددًا بعد ذلك.</string>
     <string name="fin_offer_title">بصمة الإصبع أو الوجه متوقفة</string>
-    <string name="fin_offer">لمحطاتك مفتاح جديد لا تفتحه سوى كلمة مرورك. هل تريد تفعيل بصمة الإصبع أو الوجه مجددًا؟</string>
+    <string name="fin_offer">لمحطاتك مفتاح جديد لا تفتحه بصمة الإصبع أو الوجه. هل تريد تفعيل ذلك مجددًا؟</string>
 </resources>

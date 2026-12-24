@@ -11,10 +11,11 @@
     <string name="fin_not_on">无法开启。你的密码仍和以前一样有效。</string>
     <string name="fin_too_many">尝试次数过多。请锁定这部手机，不用手指或面容将其解锁，然后重试。</string>
     <string name="fin_not_off">无法关闭。请重试。</string>
-    <string name="fin_changed">这部手机上的指纹或面容已更改，因此只有你的密码能打开电台。</string>
+    <string name="fin_changed">这部手机上的指纹或面容已更改，因此不再能打开你的电台。请输入密码。</string>
+    <string name="fin_password_first">应用已更新。请输入一次密码，之后指纹或面容就能打开你的电台。</string>
     <string name="fin_failed">未能成功。请输入你的密码。</string>
     <string name="fin_locked_out">尝试次数过多。请输入你的密码。</string>
     <string name="fin_change_ends">新密码也会关闭指纹或面容解锁。之后你可以重新开启。</string>
     <string name="fin_offer_title">指纹或面容已关闭</string>
-    <string name="fin_offer">你的电台有了新的密钥，只有你的密码能打开它。要重新开启指纹或面容吗？</string>
+    <string name="fin_offer">你的电台有了新的密钥，指纹或面容无法打开它。要重新开启此功能吗？</string>
 </resources>

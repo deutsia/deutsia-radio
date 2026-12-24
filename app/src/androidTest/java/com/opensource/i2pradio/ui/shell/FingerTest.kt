@@ -423,6 +423,31 @@ class FingerTest {
 
     private fun error() = rule.onAllNodes(hasTestTag("password")).fetchSemanticsNodes(false).singleOrNull()?.config?.getOrNull(SemanticsProperties.Error)
 
+    /** The finger can be turned on right after an update from 1.8.1. Only the password ends the old lock, so it comes first once more. */
+    @Test
+    fun afterAnUpdateThePasswordComesOnceMore() {
+        own.end()
+        own.begin()
+        own.makeOld(10, NAMES)
+        own.encryptOld(PASSWORD)
+        own.oldSettings(true, PASSWORD)
+        own.restart()
+        turnedOn()
+        own.restart()
+        open()
+        says(R.string.fin_password_first)
+        staysOut()
+        isNotAsked()
+        assertFalse(hasBar())
+        typePassword()
+        isIn()
+        home()
+        open()
+        isAsked()
+        sensor.touch(1)
+        isIn()
+    }
+
     /** It goes with the old key, and the app offers it again, once. */
     @Test
     fun aNewPasswordEndsItAndOffersItAgain() {

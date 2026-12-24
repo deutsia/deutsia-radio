@@ -11,10 +11,11 @@
     <string name="fin_not_on">L\'activation a échoué. Ton mot de passe fonctionne comme avant.</string>
     <string name="fin_too_many">Trop d\'essais. Verrouille ce téléphone, déverrouille-le sans ton doigt ni ton visage, puis réessaie.</string>
     <string name="fin_not_off">La désactivation a échoué. Réessaie.</string>
-    <string name="fin_changed">Les empreintes ou les visages de ce téléphone ont changé. Seul ton mot de passe ouvre donc tes stations.</string>
+    <string name="fin_changed">Les empreintes ou les visages de ce téléphone ont changé et n\'ouvrent donc plus tes stations. Saisis ton mot de passe.</string>
+    <string name="fin_password_first">L\'application a été mise à jour. Saisis une fois ton mot de passe, ensuite une empreinte ou un visage ouvrira tes stations.</string>
     <string name="fin_failed">Cela n\'a pas marché. Saisis ton mot de passe.</string>
     <string name="fin_locked_out">Trop d\'essais. Saisis ton mot de passe.</string>
     <string name="fin_change_ends">Le nouveau mot de passe désactive aussi le déverrouillage par empreinte ou visage. Tu pourras le réactiver ensuite.</string>
     <string name="fin_offer_title">Empreinte ou visage désactivé</string>
-    <string name="fin_offer">Tes stations ont une nouvelle clé, et seul ton mot de passe l\'ouvre. Veux-tu réactiver l\'empreinte ou le visage ?</string>
+    <string name="fin_offer">Tes stations ont une nouvelle clé, et l\'empreinte ou le visage ne l\'ouvre pas. Veux-tu réactiver cette option ?</string>
 </resources>
