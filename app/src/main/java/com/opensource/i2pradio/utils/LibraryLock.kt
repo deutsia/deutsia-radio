@@ -131,9 +131,14 @@ internal object LibraryLock {
         return found
     }
 
-    /** The file beside the library says what [keys] says, unless it could belong to something else than them. */
+    /**
+     * The file beside the library says what [keys] says, unless it could belong to something else than them: a library that was put
+     * back over a new one brings its own. As long as the lock has no head, only a login tells whose library it is, see [rememberHead].
+     */
     private fun recoveryFollows(app: Context, keys: KeyFile) {
-        if (LibraryFile.kindOf(libraryOf(app)) == if (keys.now.isEncrypted) Kind.ENCRYPTED else Kind.PLAIN) recoveryFileOf(app).follow(keys.now)
+        val head = LibraryFile.headOf(libraryOf(app))
+        val isOurs = if (keys.now.isEncrypted) keys.now.head != null && keys.now.head.contentEquals(head) else LibraryFile.kindOf(head) == Kind.PLAIN
+        if (isOurs) recoveryFileOf(app).follow(keys.now)
     }
 
     /** The lists of the directories and the last station lie beside the library as plain text. They tell what was looked at and heard. */
@@ -716,7 +721,9 @@ internal object LibraryLock {
             val converted = writeCopy(library, from, opened.secret.takeIf { encrypt })
             val recovery = code?.takeIf { encrypt }?.let { Recovery.close(it, opened.secret) }
             val next = LockState(
-                encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover, recovery, news ?: recovery?.let { newsOf(keys, it) }
+                encrypt, LibraryFile.headOf(converted).takeIf { encrypt }, opened.slot, leftover, recovery, 
+                // What the user has not been told yet is still true
+                news ?: recovery?.let { newsOf(keys, it) } ?: keys.now.news.takeIf { encrypt }
             )
             if (!store(app, retired(app, keys, encrypt).following(next = next))) throw IOException("The key file can't be written")
         } catch (e: Exception) {
@@ -804,13 +811,13 @@ internal object LibraryLock {
         changeRecovery(app, keys.following(now = keys.now.copy(recovery = code.slot, news = newsOf(keys, code.slot))))
     }
 
-    /** @throws RefusedException [LibraryException] */
+    /** What the user was not told about the code is still told: whoever has made it could have copied the files. @throws RefusedException [LibraryException] */
     fun removeCode(context: Context, password: CharArray) = synchronized(unlocking) {
         val app = context.applicationContext
         verify(app, password)
         RadioDatabase.withFile {
             val keys = state!!.keys!!
-            changeRecovery(app, keys.following(now = keys.now.copy(recovery = null, news = null)))
+            changeRecovery(app, keys.following(now = keys.now.copy(recovery = null)))
         }
     }
 
@@ -838,7 +845,11 @@ internal object LibraryLock {
         val state = ready(app)
         val head = try { LibraryFile.headOf(libraryOf(app)) } catch (e: IOException) { null }
         if (LibraryFile.kindOf(head) != Kind.ENCRYPTED || state.keys?.next != null) return null
-        if (state.trouble == null && !state.isUpgrade) return state.keys?.now?.takeIf { head.contentEquals(it.head) }?.recovery
+        if (state.trouble == null && !state.isUpgrade) {
+            val now = state.keys?.now ?: return null
+            // Without a head the lock has never opened a library. This one can have been put back, with its own file.
+            return if (now.isEncrypted && now.head == null) recoveryFileOf(app).read(head) else now.takeIf { head.contentEquals(it.head) }?.recovery
+        }
         // Nothing else that is wrong has to do with the lock, and what a newer version has written stays
         val isLockLost = state.isUpgrade || state.trouble in setOf(LibraryTrouble.LOCK_LOST, LibraryTrouble.MISMATCH, LibraryTrouble.KEY_STORE)
         return if (isLockLost) recoveryFileOf(app).read(head) else null

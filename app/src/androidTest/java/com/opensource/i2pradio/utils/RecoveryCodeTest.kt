@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.utils
 
 import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.PreferencesHelper
@@ -237,13 +238,39 @@ class RecoveryCodeTest {
         LibraryLock.removeCode(context, OLD.toCharArray())
         assertFalse(LibraryLock.offersRecovery(context))
         assertFalse(copy.exists())
-        assertNull(news())
 
         val late = LibraryLock.newCode(context, OLD.toCharArray())
         own.changePassword(OLD, NEW)
         assertEquals(Refusal.FAILED, assertThrows(RefusedException::class.java) { LibraryLock.confirmCode(context, late) }.why)
         assertFalse(LibraryLock.offersRecovery(context))
         own.opensWith(NEW, true, ALL)
+    }
+
+    /** Somebody who knows the password could make a code, copy the files and take the code away again. */
+    @Test
+    fun aCodeThatIsGoneAgainIsStillTold() {
+        encrypt(null)
+        make()
+        val made = LibraryLock.news(context)!!
+        LibraryLock.removeCode(context, OLD.toCharArray())
+        own.opensWith(OLD, true, ALL)
+        assertEquals(RecoveryNews.What.MADE to made.at, LibraryLock.news(context)!!.run { what to at })
+        LibraryLock.forgetNews(context, made)
+        own.restart()
+        assertNull("Told once", news())
+
+        make()
+        LibraryLock.forgetNews(context, LibraryLock.news(context)!!)
+        LibraryLock.removeCode(context, OLD.toCharArray())
+        assertNull("The user knew of it", news())
+
+        make()
+        make()
+        own.changePassword(OLD, NEW)
+        own.opensWith(NEW, true, ALL)
+        assertEquals("Also after a new password", RecoveryNews.What.REPLACED, news())
+        own.setEncrypted(NEW, false)
+        assertNull(news())
     }
 
     /** The app dies after any step of anything that has to do with the code. */
@@ -352,6 +379,55 @@ class RecoveryCodeTest {
             assertNull(recover(code))
             own.opensWith(NEW, true, ALL)
         }
+    }
+
+    /** As the app leaves its lock if it ends before the new library was opened, or if that could not be stored. */
+    private fun forgetHead() {
+        val store = KeyFileStore(own.lock)
+        val keys = (store.read() as KeyFileStore.Found.Valid).keys
+        LibraryLock.forgetEverything()
+        assertTrue(store.write(keys.following(now = keys.now.copy(head = null))))
+    }
+
+    @Test
+    fun aLockThatHasNotOpenedAnythingLeavesTheCodeOfARestoredLibrary() {
+        encrypt(null)
+        val code = make()
+        own.close()
+        val files = own.files().associate { it.name to it.readBytes() }
+        own.restart()
+        assertTrue(LibraryLock.publish(context, LibraryLock.startNew(context, OTHER.toCharArray())))
+        own.close()
+        forgetHead()
+        own.clear()
+        files.forEach { (name, bytes) -> File(own.file.parentFile, name).writeBytes(bytes) }
+        LibraryLock.start(context)
+        assertNull(LibraryLock.trouble)
+        assertTrue(copy.exists())
+        assertTrue(LibraryLock.offersRecovery(context))
+        // The lock is that of the library that is gone
+        assertThrows(LibraryException::class.java) { LibraryLock.unlock(context, OTHER.toCharArray()) }
+        assertTrue(copy.exists())
+        assertEquals(Refusal.WRONG_CODE, recover(Recovery.newCode()))
+        assertNull(recover(code))
+        own.opensWith(NEW, true, ALL)
+        assertFalse(copy.exists())
+    }
+
+    /** Until the login nobody can tell whose library it is. Then the file beside it follows again. */
+    @Test
+    fun theCopyWaitsForTheLoginIfTheLockHasNoHead() {
+        encrypt(null)
+        val code = make()
+        val good = copy.readBytes()
+        forgetHead()
+        copy.writeText("half")
+        LibraryLock.start(context)
+        assertEquals("half", copy.readText())
+        assertFalse(LibraryLock.offersRecovery(context))
+        own.opensWith(OLD, true, ALL)
+        assertArrayEquals(good, copy.readBytes())
+        assertTrue(opens(code))
     }
 
     @Test
