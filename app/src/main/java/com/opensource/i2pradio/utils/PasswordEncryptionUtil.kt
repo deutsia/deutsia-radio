@@ -48,8 +48,8 @@ object PasswordEncryptionUtil {
     class PasswordDecryptionException(message: String, cause: Throwable? = null) :
         Exception(message, cause)
 
-    /** Encrypted with a key that nobody can read any more, see [replaceUnreadable]. */
-    internal class LostPasswordException(cause: Throwable) : OldSettings.UnreadableException("The key of this password was left behind", cause)
+    /** Encrypted with a key that is gone: see [replaceUnreadable], or only the library was restored. */
+    internal class LostPasswordException(cause: Throwable) : OldSettings.UnreadableException("The key of this password is gone", cause)
 
     // The login of the proxy that is in use is in memory anyway, in its HTTP client.
     @Volatile private var customProxyPassword: String? = null
@@ -384,8 +384,8 @@ object PasswordEncryptionUtil {
             decryptPassword(context, password)
             true
         } catch (e: PasswordDecryptionException) {
-            // It would be sent to the proxy as if somebody had typed it
-            if (ownFile(context) != null && looksEncrypted(password)) throw LostPasswordException(e)
+            // Its key was left behind, or the library was restored without the settings. It would be sent to the proxy as if somebody had typed it.
+            if (looksEncrypted(password)) throw LostPasswordException(e)
             // Decryption failed - not encrypted or corrupted
             false
         } catch (e: OldSettings.UnreadableException) {

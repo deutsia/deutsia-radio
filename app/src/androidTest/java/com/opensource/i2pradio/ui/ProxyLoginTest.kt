@@ -113,6 +113,26 @@ class ProxyLoginTest {
         assertEquals("of a station", RadioStationPasswordHelper.getPasswordOrNull(context, station))
     }
 
+    /** As after a tool has restored only the library: there is no key, and then one that is new. */
+    @Test
+    fun oneOfAnotherPhoneIsNeverSent() {
+        val station = RadioStation(name = "Behind a proxy", streamUrl = "http://a.example", proxyPassword = PasswordEncryptionUtil.encryptPassword(context, "of a station"))
+        withoutStoredPasswords(context) {
+            fun isLost() {
+                assertNull(RadioStationPasswordHelper.getPasswordOrNull(context, station))
+                assertEquals("", RadioStationPasswordHelper.getDecryptedPassword(context, station))
+                assertTrue(RadioStationPasswordHelper.isPasswordLost(context, station))
+                assertEquals("typed", RadioStationPasswordHelper.getPasswordOrNull(context, station.copy(proxyPassword = "typed")))
+            }
+            isLost()
+            val new = RadioStationPasswordHelper.withNewPassword(context, station, "new")
+            assertNull("It needs no file of its own", ownPasswordFile(context))
+            assertEquals("new", RadioStationPasswordHelper.getPasswordOrNull(context, new))
+            isLost()
+        }
+        assertEquals("of a station", RadioStationPasswordHelper.getPasswordOrNull(context, station))
+    }
+
     /** With full storage the old ones go on counting. */
     @Test
     fun oneThatCannotBeReplacedStays() = unreadable {

@@ -32,7 +32,7 @@ object RadioStationPasswordHelper {
         null
     }
 
-    /** The user has left the key behind that could read it. Unlike one that can't be read for now, it never comes back. */
+    /** The key that could read it is gone. Unlike one that can't be read for now, it does not come back. */
     fun isPasswordLost(context: Context, station: RadioStation): Boolean = try {
         PasswordEncryptionUtil.isEncrypted(context, station.proxyPassword)
         false
