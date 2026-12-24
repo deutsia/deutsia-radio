@@ -259,6 +259,7 @@ internal class ScheduledRun(
         is StreamRoute.Blocked -> when (route.reason) {
             BlockReason.TOR_NOT_CONNECTED -> ProxyType.TOR
             BlockReason.GLOBAL_PROXY_NOT_CONFIGURED, BlockReason.STATION_PROXY_INVALID -> ProxyType.CUSTOM
+            BlockReason.I2P_NEEDED -> ProxyType.I2P
             BlockReason.MALFORMED_URL -> ProxyType.NONE
         }
     }

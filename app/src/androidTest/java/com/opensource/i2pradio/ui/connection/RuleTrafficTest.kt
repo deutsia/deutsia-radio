@@ -41,7 +41,7 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class RuleTrafficTest : RealAppTest() {
-    private enum class To { TOR, I2P, MINE, THEIRS, DIRECT }
+    private enum class To { TOR, I2P, MINE, THEIRS, DIRECT, NOWHERE }
     private class Visit(val station: RadioStation, val stream: To, val logo: To)
 
     private val port get() = server.url.substringAfterLast(':').toInt()
@@ -64,7 +64,8 @@ class RuleTrafficTest : RealAppTest() {
                 Visit(web, To.DIRECT, To.DIRECT), Visit(address, To.DIRECT, To.DIRECT), Visit(onion, To.TOR, To.TOR), Visit(i2p, To.I2P, To.TOR),
                 Visit(own, To.THEIRS, To.DIRECT)
             )
-            AppRule.TOR -> listOf(web, address, onion, i2p, own).map { Visit(it, To.TOR, To.TOR) }
+            // Tor cannot open the address of an I2P station, and does not even hear of it.
+            AppRule.TOR -> listOf(web, address, onion, i2p, own).map { Visit(it, if (it == i2p) To.NOWHERE else To.TOR, To.TOR) }
             AppRule.TOR_AND_I2P -> listOf(web, address, onion, i2p, own).map { Visit(it, if (it == i2p) To.I2P else To.TOR, To.TOR) }
             AppRule.PROXY -> listOf(web, address, onion, i2p, own).map { Visit(it, To.MINE, To.MINE) }
             AppRule.PROXY_TOR_AND_I2P -> listOf(
@@ -91,7 +92,7 @@ class RuleTrafficTest : RealAppTest() {
             }
             fun host(url: String?) = url!!.substringAfter("://").substringBefore('/')
             fun expect(what: String, to: To, host: String) {
-                if (to == To.DIRECT) {
+                if (to == To.DIRECT || to == To.NOWHERE) {
                     Thread.sleep(2_500)
                     assertEquals("$rule, $what", emptyMap<To, Int>(), asked(host))
                 } else {

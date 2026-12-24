@@ -230,7 +230,8 @@ data class RouteUiState(
                 running ?: Say(R.string.route_nothing_sent), StripAction.SET_UP_PROXY
             )
         }
-        if (doing == Doing.REFUSED) return when (now?.refusal) {
+        // One that needs I2P sends nothing, and everything else still goes by the rule.
+        if (doing == Doing.REFUSED && now?.refusal != BlockReason.I2P_NEEDED) return when (now?.refusal) {
             // Nothing answered at Tor's port, whatever TorManager still believes.
             BlockReason.TOR_NOT_CONNECTED ->
                 if (directory == Way.TOR) torMissing(

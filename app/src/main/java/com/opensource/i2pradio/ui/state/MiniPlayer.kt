@@ -30,6 +30,7 @@ val PlaybackError.text
         PlaybackError.TOR_NOT_CONNECTED -> R.string.error_tor_not_connected
         PlaybackError.I2P_NOT_CONNECTED -> R.string.error_i2p_not_connected
         PlaybackError.PROXY_NOT_CONFIGURED -> R.string.error_custom_proxy_not_configured
+        PlaybackError.NEEDS_I2P -> R.string.player_needs_i2p
         PlaybackError.STATION_PROXY_INVALID -> R.string.error_station_proxy_invalid
         PlaybackError.GAVE_UP -> R.string.error_stream_max_retries
         PlaybackError.FAILED -> R.string.error_stream_failed
@@ -60,6 +61,7 @@ fun miniPlayer(playback: PlaybackUiState, route: RouteUiState): MiniPlayer? {
             if (!playback.phase.active && route.strip().action == StripAction.START_TOR) MiniButton.START_TOR else button
         )
         BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> MiniPlayer(Say(R.string.mini_proxy_required), name, null, button)
+        BlockReason.I2P_NEEDED -> MiniPlayer(Say(R.string.player_needs_i2p), name, null, button)
         else -> MiniPlayer(Say(R.string.route_station_invalid), name, null, button)
     }
     val song = (playback.title ?: playback.song)?.let(::plain)

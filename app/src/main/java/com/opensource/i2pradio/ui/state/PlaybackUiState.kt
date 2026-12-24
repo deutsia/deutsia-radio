@@ -38,6 +38,7 @@ enum class PlaybackError(val type: String, val blocks: Boolean = false) {
     I2P_NOT_CONNECTED(RadioService.ERROR_TYPE_I2P_NOT_CONNECTED),
     PROXY_NOT_CONFIGURED(RadioService.ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED, blocks = true),
     STATION_PROXY_INVALID(RadioService.ERROR_TYPE_STATION_PROXY_INVALID, blocks = true),
+    NEEDS_I2P(RadioService.ERROR_TYPE_NEEDS_I2P, blocks = true),
     GAVE_UP(RadioService.ERROR_TYPE_MAX_RETRIES),
     FAILED(RadioService.ERROR_TYPE_STREAM_FAILED),
     UNSUPPORTED_CODEC(RadioService.ERROR_TYPE_UNSUPPORTED_CODEC),
@@ -229,6 +230,8 @@ data class PlaybackUiState(
         val route = if (way == null) decide(it) else null
         val refusal = if (phase != Phase.BLOCKED && phase != Phase.RECONNECTING) null else when {
             route is StreamRoute.Blocked -> route.reason
+            // The playlist of an ordinary station can lead to I2P.
+            error == PlaybackError.NEEDS_I2P && route?.way == Way.TOR -> BlockReason.I2P_NEEDED
             error == PlaybackError.TOR_NOT_CONNECTED && route?.way == Way.TOR && torSince <= failedAt ->
                 BlockReason.TOR_NOT_CONNECTED
             else -> null

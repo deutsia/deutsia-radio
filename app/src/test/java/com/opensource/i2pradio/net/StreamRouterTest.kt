@@ -176,12 +176,20 @@ class StreamRouterTest {
     @Test
     fun `force tor all sends everything to tor or nowhere`() {
         val force = ForceFlags(torAll = true)
-        for (type in ProxyType.values()) for (url in listOf(clearnet, onion, i2p)) {
+        for (type in ProxyType.values()) for (url in listOf(clearnet, onion)) {
             assertRoute(
                 decide(url, type, station, force, torUp), ProxyType.TOR, "127.0.0.1:9150", SettingsSource.TOR_MANAGER
             )
             assertBlocked(decide(url, type, station, force, torDown), BlockReason.TOR_NOT_CONNECTED)
             assertBlocked(decide(url, type, station, force, torBadPort), BlockReason.TOR_NOT_CONNECTED)
+        }
+    }
+
+    /** Tor cannot open them, and whoever runs its end would see the name. */
+    @Test
+    fun `force tor all sends no i2p name anywhere`() {
+        for (type in ProxyType.values()) for (url in listOf(i2p, "HTTP://ABC.I2P./x")) for (tor in listOf(torUp, torDown, torBadPort)) {
+            assertBlocked(decide(url, type, station, ForceFlags(torAll = true), tor), BlockReason.I2P_NEEDED)
         }
     }
 

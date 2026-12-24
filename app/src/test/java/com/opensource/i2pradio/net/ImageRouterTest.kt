@@ -53,7 +53,7 @@ class ImageRouterTest {
     fun `force tor blocks every logo while tor is down`() {
         for (url in listOf(logo, onionLogo, i2pLogo)) for (hidden in listOf(true, false)) {
             assertEquals(
-                StreamRoute.Blocked(BlockReason.TOR_NOT_CONNECTED),
+                StreamRoute.Blocked(if (url == i2pLogo) BlockReason.I2P_NEEDED else BlockReason.TOR_NOT_CONNECTED),
                 decide(url, hidden, force = ForceFlags(torAll = true))
             )
         }

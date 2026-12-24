@@ -61,6 +61,8 @@ enum class BlockReason {
     TOR_NOT_CONNECTED,
     GLOBAL_PROXY_NOT_CONFIGURED,
     STATION_PROXY_INVALID,
+    /** An .i2p address while everything goes through Tor, which cannot open it and would only pass its name on. */
+    I2P_NEEDED,
     MALFORMED_URL
 }
 
@@ -108,7 +110,7 @@ object StreamRouter {
         val isTor = stationType == ProxyType.TOR || isOnionHost(host)
 
         return when {
-            force.torAll -> connectedTor(tor)
+            force.torAll -> if (isI2PHost(host)) StreamRoute.Blocked(BlockReason.I2P_NEEDED) else connectedTor(tor)
             force.torExceptI2P -> if (isI2P) i2p(stationType, stationProxy) else connectedTor(tor)
             force.customProxy -> globalCustom(globalCustomProxy)
             force.customProxyExceptTorI2P -> when {

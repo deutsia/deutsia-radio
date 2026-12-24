@@ -135,11 +135,25 @@ class PlayerUiTest {
     fun torIsNotOfferedToAnI2PStation() {
         for (tor in TorState.entries) {
             val ui = ui(PlaybackUiState(garlic, Phase.BLOCKED, error = PlaybackError.TOR_NOT_CONNECTED), AppRule.TOR, tor)
-            if (tor == TorState.CONNECTED) continue
+            if (tor == TorState.CONNECTED) continue // That error is over then. It is the next one that says why.
             assertEquals("$tor", R.string.player_needs_i2p, ui.title.id)
             assertEquals("$tor", R.string.way_needs_i2p, ui.route.title.id)
             assertEquals("$tor", StripAction.TRY_AGAIN, ui.fix)
         }
+    }
+
+    @Test
+    fun whatNeedsI2PSaysSoAlsoWhileTorRuns() {
+        for (tor in TorState.entries) {
+            val ui = ui(PlaybackUiState(garlic, Phase.BLOCKED, error = PlaybackError.NEEDS_I2P), AppRule.TOR, tor)
+            assertEquals("$tor", R.string.player_needs_i2p, ui.title.id)
+            assertEquals("$tor", R.string.way_needs_i2p, ui.route.title.id)
+            assertFalse("$tor", ui.showsStrip)
+        }
+        // An ordinary station whose playlist leads to I2P.
+        val led = ui(PlaybackUiState(open, Phase.BLOCKED, error = PlaybackError.NEEDS_I2P), AppRule.TOR, TorState.CONNECTED)
+        assertEquals(R.string.player_needs_i2p, led.title.id)
+        assertEquals(StripAction.TRY_AGAIN, led.fix)
     }
 
     @Test

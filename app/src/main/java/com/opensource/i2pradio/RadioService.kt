@@ -435,6 +435,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ERROR_TYPE_I2P_NOT_CONNECTED = "i2p_not_connected"
         const val ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED = "custom_proxy_not_configured"
         const val ERROR_TYPE_STATION_PROXY_INVALID = "station_proxy_invalid"
+        const val ERROR_TYPE_NEEDS_I2P = "needs_i2p"
         const val ERROR_TYPE_MAX_RETRIES = "max_retries"
         const val ERROR_TYPE_STREAM_FAILED = "stream_failed"
         const val ERROR_TYPE_UNSUPPORTED_CODEC = "unsupported_codec"
@@ -1623,6 +1624,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 BlockReason.TOR_NOT_CONNECTED -> ERROR_TYPE_TOR_NOT_CONNECTED
                 BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> ERROR_TYPE_CUSTOM_PROXY_NOT_CONFIGURED
                 BlockReason.STATION_PROXY_INVALID -> ERROR_TYPE_STATION_PROXY_INVALID
+                BlockReason.I2P_NEEDED -> ERROR_TYPE_NEEDS_I2P
                 BlockReason.MALFORMED_URL -> ERROR_TYPE_STREAM_FAILED
             }
         )

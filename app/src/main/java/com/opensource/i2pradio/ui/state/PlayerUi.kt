@@ -227,6 +227,10 @@ private fun refused(
         BlockReason.GLOBAL_PROXY_NOT_CONFIGURED -> blocked.copy(
             title = Say(R.string.sheet_proxy_missing), detail = Say(R.string.player_rule_waits, Say(route.rule.title))
         )
+        BlockReason.I2P_NEEDED -> blocked.copy(
+            route = route.needsI2P(Say(R.string.player_tor_cannot)), showsStrip = false, live = Say(R.string.player_stopped),
+            title = Say(R.string.player_needs_i2p), detail = Say(R.string.player_needs_i2p_detail, Say(route.rule.title))
+        )
         else -> blocked.copy(
             title = Say(R.string.route_station_invalid), fix = if (station.id > 0) StripAction.EDIT_STATION else StripAction.TRY_AGAIN
         )

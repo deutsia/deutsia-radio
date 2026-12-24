@@ -81,7 +81,7 @@ class RouteUiStateTest {
             val what = "$rule, Tor up: $torUp, ${station.proxyType} ${station.streamUrl}"
             assertEquals(what, route is StreamRoute.Direct, shown == DIRECT)
             when {
-                shown == NEEDS_I2P -> assertTrue(what, route.way == TOR || route.way == BLOCKED)
+                shown == NEEDS_I2P -> assertEquals(what, StreamRoute.Blocked(BlockReason.I2P_NEEDED), route)
                 route is StreamRoute.Blocked -> assertTrue(what, !torUp && shown == TOR || shown == BLOCKED)
                 else -> assertEquals(what, route.way, shown)
             }
@@ -260,9 +260,36 @@ class RouteUiStateTest {
         assertEquals(BLOCKED, missing.wayOf(onion, current = true))
         assertEquals(R.string.route_searches_direct, missing.strip(browsing = true).detail?.id)
         // Only a Tor that starts looks different.
-        for (rule in AppRule.entries) for (tor in TorState.entries) for (why in BlockReason.entries) {
+        for (rule in AppRule.entries) for (tor in TorState.entries) for (why in BlockReason.entries - BlockReason.I2P_NEEDED) {
             val look = state(rule, tor == TorState.CONNECTED, now.copy(refusal = why), tor).strip().look
             assertTrue("$rule $tor $why", look == StripLook.BLOCKED || look == StripLook.CONNECTING && tor == TorState.STARTING)
+        }
+    }
+
+    /** Nothing of it was sent, and everything else still goes through Tor. */
+    @Test
+    fun aStationThatNeedsI2PDoesNotBlockTheApp() {
+        val now = RouteNow("S", BLOCKED, Doing.REFUSED, BlockReason.I2P_NEEDED)
+        val strip = state(AppRule.TOR, torUp = true, now).strip()
+        assertEquals(StripLook.PROTECTED, strip.look)
+        assertEquals(R.string.route_all_tor, strip.title.id)
+        // Without Tor that is what the strip says, also then.
+        assertEquals(R.string.route_tor_required, state(AppRule.TOR, torUp = false, now).strip().title.id)
+    }
+
+    @Test
+    fun aTorThatTheAppDoesNotFollowIsNamed() {
+        val at = "127.0.0.1:9050"
+        for (tor in listOf(TorState.STOPPED, TorState.INVIZIBLE_NOT_INSTALLED)) {
+            val state = state(AppRule.NONE, torUp = false, tor = tor)
+            assertEquals(Say(R.string.conn_i2p_answers, at), state.torLine(TorFacts(), at).detail)
+            assertEquals(SheetAction.START_TOR, state.torLine(TorFacts(), at).action)
+            assertNotEquals(R.string.conn_i2p_answers, state.torLine(TorFacts()).detail?.id)
+        }
+        // What the app follows says more.
+        for (tor in listOf(TorState.STARTING, TorState.CONNECTED, TorState.ERROR)) {
+            val state = state(AppRule.NONE, torUp = tor == TorState.CONNECTED, tor = tor)
+            assertEquals(state.torLine(TorFacts()), state.torLine(TorFacts(), at))
         }
     }
 
