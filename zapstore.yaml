@@ -1,7 +1,13 @@
+repository: https://github.com/deutsia/deutsia-radio
+match: '^deutsia-radio-v[0-9.]+\.apk$'
+website: https://app.deutsia.com
+license: Apache-2.0
+summary: The private radio player for Android. Web, Tor and I2P stations in one app.
 images:
-  - assets/browse.png
-  - assets/add-station.png
-  - assets/record.png
-  - assets/lock.png
-  - assets/tor.png
-  - assets/library.png
+  - ./assets/browse.png
+  - ./assets/add-station.png
+  - ./assets/record.png
+  - ./assets/lock.png
+  - ./assets/tor.png
+  - ./assets/library.png
+metadata_sources: [fastlane, github]
