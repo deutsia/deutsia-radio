@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -170,14 +171,18 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                         val raw = entry.title?.trim().orEmpty()
                         if (raw.isBlank() || raw == currentIcyTitle) continue
                         currentIcyTitle = raw
-                        val (artist, title) = SongTitle.split(raw)
-                        updateMediaMetadata(artist, title)
+                        showSong()
                     }
                 }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying && currentIcyTitle == null) updateMediaMetadata(null, null)
+                if (isPlaying) showSong()
+            }
+
+            private fun showSong() {
+                val (artist, title) = currentIcyTitle?.let(SongTitle::split) ?: (null to null)
+                updateMediaMetadata(artist, title)
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) = endWay()
@@ -186,8 +191,10 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             /** "Through Tor" is only true while it plays. The words come back with the sound. */
             private fun endWay() {
                 val state = exoPlayer.playbackState
-                if (exoPlayer.playWhenReady && state != Player.STATE_IDLE && state != Player.STATE_ENDED) return
-                currentIcyTitle = null
+                val isOver = state == Player.STATE_IDLE || state == Player.STATE_ENDED
+                if (exoPlayer.playWhenReady && !isOver) return
+                // After a pause that keeps the connection the station does not say its song again.
+                if (isOver) currentIcyTitle = null
                 restoreOriginal(playing = null)
             }
 
@@ -553,7 +560,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private fun stationToMediaItem(station: RadioStation): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(station.name)
-            .setArtist(station.genre.ifBlank { null })
+            .setSecondLine(station.genre.ifBlank { null })
             .setAlbumTitle(station.name)
             .setIsBrowsable(false)
             .setIsPlayable(true)
@@ -569,6 +576,9 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     // -----------------------------------------------------------------------
     // ICY → MediaMetadata plumbing
     // -----------------------------------------------------------------------
+
+    /** Whoever reads the title from the session's description gets the subtitle under it, and never the artist. */
+    private fun MediaMetadata.Builder.setSecondLine(text: String?) = setArtist(text).setSubtitle(text)
 
     /**
      * Show the song and how the station comes in, in the words of the notification: the song, and
@@ -594,7 +604,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         )
         val updated = base.buildUpon()
             .setTitle(song ?: station)
-            .setArtist(
+            .setSecondLine(
                 when {
                     song == null -> way
                     artist.isNullOrBlank() -> texts.getString(R.string.media_two, station, way)
@@ -602,6 +612,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 }
             )
             .build()
+        if (updated == base) return
         val newItem = current.buildUpon()
             .setMediaMetadata(updated)
             .build()
@@ -846,6 +857,11 @@ private class LiveAwarePlayer(
     private val isLive: () -> Boolean
 ) : androidx.media3.common.ForwardingPlayer(inner) {
     override fun getPlayerError(): PlaybackException? = inner.playerError?.let(explained)
+
+    /** Without a length there is none. The car would show how long it was heard, of 0:00, also after the pause. */
+    override fun getCurrentPosition(): Long = if (hasNoTime()) PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN else inner.currentPosition
+    override fun getBufferedPosition(): Long = if (hasNoTime()) 0 else inner.bufferedPosition
+    private fun hasNoTime() = inner.duration == C.TIME_UNSET
 
     override fun pause() {
         if (isLive()) {

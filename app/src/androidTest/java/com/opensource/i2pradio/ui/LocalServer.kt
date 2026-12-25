@@ -83,6 +83,28 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, port: Int
             repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
         }
 
+        /** [seconds] of silence as an MP3 file whose length is known. */
+        fun file(seconds: Int) = ByteArrayOutputStream().let { out ->
+            repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
+            bytes("audio/mpeg", out.toByteArray())
+        }
+
+        /** Silent MP3 without an end that says once what plays, as "Artist - Song". */
+        fun radioWithSong(song: String) = LocalServer {
+            val every = 8 * SILENT_MP3.size
+            val words = "StreamTitle='$song';".toByteArray()
+            val block = byteArrayOf(((words.size + 15) / 16).toByte()) + words.copyOf((words.size + 15) / 16 * 16)
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nicy-metaint: $every\r\nConnection: close\r\n\r\n".toByteArray())
+            var said = false
+            while (true) {
+                repeat(8) { _ -> out.write(SILENT_MP3) }
+                out.write(if (said) ByteArray(1) else block)
+                said = true
+                Thread.sleep(150)
+            }
+        }
+
         /** Silent MP3 without an end that begins with an ID3 tag: a title and a picture of one colour. */
         fun radioWithPicture(color: Int, width: Int = 300, height: Int = 300) = LocalServer {
             val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
