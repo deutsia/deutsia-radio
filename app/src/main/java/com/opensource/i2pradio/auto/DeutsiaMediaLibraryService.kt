@@ -251,10 +251,26 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return itemEnded()
                 if (retry != null) isErrorOver = true
                 // Another app took the sound during a new try, which would go on and end with an error.
-                else if (lostAt != 0L) exoPlayer.stop()
+                // Or it took it from a live station, or the cable was pulled: play goes on live, not with old sound.
+                else if (lostAt != 0L || isLiveNow()) exoPlayer.stop()
                 giveUp()
                 hasPlayed = false
             }
+
+            /** A call is over. As on the phone, a live station goes on live and not with what came before the call. */
+            override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+                if (reason != Player.PLAYBACK_SUPPRESSION_REASON_NONE || !exoPlayer.playWhenReady || retry != null) return
+                if (exoPlayer.playbackState != Player.STATE_READY || !isLiveNow()) return
+                // As a wait, so that the notification stays.
+                retry = scope.launch {
+                    retry = null
+                    exoPlayer.seekToDefaultPosition()
+                    exoPlayer.prepare()
+                }
+                exoPlayer.stop()
+            }
+
+            private fun isLiveNow() = exoPlayer.isCurrentMediaItemLive || isLiveStream && exoPlayer.duration == C.TIME_UNSET
 
             override fun onEvents(player: Player, events: Player.Events) = sessionPlayer.tellOfLoss()
 

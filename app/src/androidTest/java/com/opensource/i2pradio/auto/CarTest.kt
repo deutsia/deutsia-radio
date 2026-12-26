@@ -707,7 +707,31 @@ class CarTest {
         }
     }
 
-    /** The station says it only once, and after such a pause it is not asked again. */
+    /** Asked for in #453. */
+    @Suppress("DEPRECATION")
+    @Test
+    fun afterACallItGoesOnLive() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val audio = context.getSystemService(AudioManager::class.java)
+        val call = AudioManager.OnAudioFocusChangeListener { }
+        audio.requestAudioFocus(call, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        try {
+            wait("The silence") { !plays() }
+            Thread.sleep(2_000)
+            assertFalse(plays())
+            assertEquals("Nothing is asked during the call", 1, streams().size)
+        } finally {
+            audio.abandonAudioFocus(call)
+        }
+        wait("The sound again") { plays() && streams().size == 2 }
+        Thread.sleep(2_000)
+        assertTrue(plays())
+        assertEquals("One new connection", 2, streams().size)
+    }
+
+    /** The station says it only once for every connection. */
     @Suppress("DEPRECATION")
     @Test
     fun theSongIsBackWhenAnotherAppHadTheSound() {
@@ -724,7 +748,7 @@ class CarTest {
             audio.abandonAudioFocus(other)
             main { browser!!.play() }
             wait("The song again") { plays() && title() == "The Road to Hell" }
-            assertEquals("The same connection", 1, station.visits.get())
+            assertEquals("Live again", 2, station.visits.get())
         }
     }
 
