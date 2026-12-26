@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">Zähler zurücksetzen</string>
-    <string name="reset_bandwidth_message">Wieder ab null zählen?</string>
+    <string name="reset_bandwidth_message">Zähler auf null zurücksetzen?</string>
 
     
 

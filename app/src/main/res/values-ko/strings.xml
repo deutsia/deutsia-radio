@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">카운터 재설정</string>
-    <string name="reset_bandwidth_message">0부터 다시 집계하시겠습니까?</string>
+    <string name="reset_bandwidth_message">카운터를 0으로 재설정하시겠습니까?</string>
 
     
 

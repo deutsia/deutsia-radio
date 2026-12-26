@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">カウンターをリセット</string>
-    <string name="reset_bandwidth_message">ゼロから数え直しますか？</string>
+    <string name="reset_bandwidth_message">カウンターをゼロにリセットしますか？</string>
 
     
 

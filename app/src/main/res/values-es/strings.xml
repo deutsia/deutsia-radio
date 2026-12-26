@@ -275,7 +275,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">Poner el contador a cero</string>
-    <string name="reset_bandwidth_message">¿Volver a contar desde cero?</string>
+    <string name="reset_bandwidth_message">¿Poner el contador a cero?</string>
 
     
 

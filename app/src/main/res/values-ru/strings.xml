@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">Сбросить счётчик</string>
-    <string name="reset_bandwidth_message">Начать отсчёт с нуля?</string>
+    <string name="reset_bandwidth_message">Сбросить счётчик до нуля?</string>
 
     
 

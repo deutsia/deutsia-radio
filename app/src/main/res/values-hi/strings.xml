@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">काउंटर रीसेट करें</string>
-    <string name="reset_bandwidth_message">फिर से शून्य से गिनती शुरू करें?</string>
+    <string name="reset_bandwidth_message">काउंटर को शून्य पर रीसेट करें?</string>
 
     
 

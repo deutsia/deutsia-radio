@@ -274,7 +274,7 @@
 
     
     <string name="dialog_reset_session_bandwidth">Đặt lại bộ đếm</string>
-    <string name="reset_bandwidth_message">Đếm lại từ 0?</string>
+    <string name="reset_bandwidth_message">Đặt lại bộ đếm về 0?</string>
 
     
 
