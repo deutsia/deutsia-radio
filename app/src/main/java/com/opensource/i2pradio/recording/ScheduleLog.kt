@@ -47,7 +47,12 @@ data class ScheduleRun(
     val reason: RunReason? = null,
     val recordedMillis: Long = 0,
     val files: List<String> = emptyList()
-)
+) {
+    /** The user stopped it, but it was cut off with the app before. Null if there is nothing left to stop. */
+    internal fun stoppedAfterCutOff(now: Long): ScheduleRun? = if (state != RunState.RUNNING || window.endMillis <= now) null else copy(
+        state = if (recordedMillis > 0) RunState.PARTLY else RunState.MISSED, reason = RunReason.STOPPED
+    )
+}
 
 /**
  * What is known about a schedule, apart from what the user planned.

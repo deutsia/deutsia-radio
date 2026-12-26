@@ -49,6 +49,8 @@ class ScheduledRecordingService : Service() {
     private val active = mutableMapOf<Long, Active>()
     /** Those that ended since [check] began to look what is due. */
     private val justEnded = mutableSetOf<Long>()
+    /** Stopped by the user while nothing recorded them, and not yet noted by [check]. */
+    private val stopped = mutableSetOf<Long>()
     private val checks = Channel<Unit>(Channel.CONFLATED)
     private val engine by lazy { RecordingEngine(this) }
     private val locks by lazy { ReconnectLocks(this, "deutsia:schedule") }
@@ -73,8 +75,13 @@ class ScheduledRecordingService : Service() {
         }
         if (intent?.action == ACTION_STOP) {
             val id = intent.getLongExtra(EXTRA_ID, 0)
-            // Without a recording the notification is a leftover from before the app was killed.
-            active[id]?.run?.end(RunReason.STOPPED) ?: ScheduleNotifications.manager(this).cancel(ScheduleNotifications.runningId(id))
+            val run = active[id]?.run
+            if (run != null) run.end(RunReason.STOPPED) else {
+                // The notification is a leftover from before the app was killed.
+                ScheduleNotifications.manager(this).cancel(ScheduleNotifications.runningId(id))
+                // Its time may not be over, and then it would begin again.
+                stopped += id
+            }
         }
         checks.trySend(Unit)
         return START_STICKY
@@ -103,6 +110,8 @@ class ScheduledRecordingService : Service() {
     /** Compare what runs with what should. */
     private suspend fun check() {
         val startId = lastStartId
+        val noted = stopped.toSet()
+        if (noted.isNotEmpty()) withContext(Dispatchers.IO) { noteStopped(noted) }
         val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
             ?.associateBy { it.scheduleId }
         // If it can't be read just now, what runs goes on.
@@ -112,8 +121,9 @@ class ScheduledRecordingService : Service() {
             // meanwhile must not begin again. Each end leads to another check.
             justEnded.clear()
             val due = withContext(Dispatchers.IO) { RecordingScheduler.due(this@ScheduledRecordingService) }.orEmpty()
-            due.filter { it.snapshot.scheduleId !in active && it.snapshot.scheduleId !in justEnded }.forEach(::begin)
+            due.filter { it.snapshot.scheduleId !in active && it.snapshot.scheduleId !in justEnded && it.snapshot.scheduleId !in stopped }.forEach(::begin)
         }
+        stopped -= noted
         if (active.isEmpty()) {
             locks.release()
             // Not if it was started again since: that start is checked next.
@@ -127,6 +137,12 @@ class ScheduledRecordingService : Service() {
         // The names may have to be hidden now.
         publish()
         showForeground()
+    }
+
+    private fun noteStopped(ids: Set<Long>) {
+        val log = ScheduleLog.get(this)
+        for (id in ids) log.updateRun(id) { it?.stoppedAfterCutOff(System.currentTimeMillis()) }
+        RecordingScheduler.update(this)
     }
 
     /** The schedule or its station may have been edited. */

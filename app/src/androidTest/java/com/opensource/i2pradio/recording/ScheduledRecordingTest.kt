@@ -373,6 +373,21 @@ class ScheduledRecordingTest {
         waitFor { !isShown() }
     }
 
+    /** The service is new then, and what it was recording is due again. */
+    @Test
+    fun stopAfterTheAppWasKilledDoesNotBeginAgain() = runBlocking {
+        val id = save(schedule(from = -1, to = 60))
+        item(id) { it.phase == RunPhase.RECORDING }
+        context.stopService(Intent(context, ScheduledRecordingService::class.java))
+        waitFor { ScheduledRecordingService.running.value.isEmpty() }
+        assertEquals(RunState.RUNNING, ScheduleLog.get(context).all()[id]!!.run!!.state)
+        context.startForegroundService(ScheduledRecordingService.stopIntent(context, id))
+        assertEquals(RunReason.STOPPED, item(id) { it.state == ScheduleState.FINISHED }.lastRun!!.reason)
+        Thread.sleep(2000)
+        assertTrue(ScheduledRecordingService.running.value.isEmpty())
+        assertEquals(1, connections.get())
+    }
+
     @Test
     fun deletingEndsTheRecording() = runBlocking {
         val id = save(schedule(from = -1, to = 60))
