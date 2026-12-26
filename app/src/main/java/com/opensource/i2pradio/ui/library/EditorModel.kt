@@ -199,7 +199,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         if (errors.isNotEmpty()) return
         val written = form.copy(genre = form.genre.trim().ifEmpty { null }?.let(resources::genreToWrite).orEmpty())
         val repository = RadioRepository(app)
-        val isCoverUntouched = form.cover == began?.cover
+        val isCoverUntouched = form.cover == form.wasCover
         val picture = copying
         copying = null
         // This one was chosen later.

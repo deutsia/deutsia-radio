@@ -254,6 +254,29 @@ class EditorModelTest {
     }
 
     @Test
+    fun `nor does one that Android ended and restored`() {
+        model.open(resources, station)
+        now = station.copy(coverArtUri = "file:copy")
+        val back = endedAndBack()
+        back.change(back.form!!.copy(name = "New"))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        back.save(resources, {}, { saved += it })
+        wait("The name") { saved.size == 1 }
+        assertEquals("New" to "file:copy", now.name to now.coverArtUri)
+    }
+
+    @Test
+    fun `a cover that was changed before the app was ended is saved`() {
+        model.open(resources, station)
+        model.change(model.form!!.copy(cover = "https://one.example/new.png"))
+        val back = endedAndBack()
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        back.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        assertEquals("https://one.example/new.png", now.coverArtUri)
+    }
+
+    @Test
     fun `the picture that was chosen last wins`() {
         val files = mutableListOf("file:second", "file:first")
         every { Uri.fromFile(any()) } answers { val name = files.removeAt(0); mockk { every { this@mockk.toString() } returns name } }
