@@ -67,14 +67,11 @@ object RecordingFormat {
             else -> null
         }
 
-    /** A web page, e.g. the login page of a hotel network. */
+    /** Something to read, e.g. an error message or the login page of a hotel network. */
     fun isText(contentType: String): Boolean {
         val type = contentType.substringBefore(';').trim().lowercase()
         return type.startsWith("text/") || type == "application/json" || type == "application/xhtml+xml"
     }
-
-    fun isWebPage(contentType: String): Boolean =
-        contentType.substringBefore(';').trim().lowercase() in setOf("text/html", "application/xhtml+xml")
 
     fun mimeType(format: String): String = when (format) {
         "ogg" -> "audio/ogg"

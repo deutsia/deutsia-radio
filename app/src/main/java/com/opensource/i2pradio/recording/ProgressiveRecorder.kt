@@ -61,8 +61,8 @@ class ProgressiveRecorder(
 
     private fun begin(contentType: String, body: ResponseBody) {
         val before = lastContentType
-        // The type alone proves nothing: some stations call their audio text, also HTML.
-        if (RecordingFormat.isWebPage(contentType) && isWritten(body) ||
+        // The type alone proves nothing: some stations call their audio text, or even HTML.
+        if (RecordingFormat.isText(contentType) && isWritten(body) ||
             before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)
         ) {
             throw NoStreamException("A web page instead of the stream")

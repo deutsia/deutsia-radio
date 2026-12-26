@@ -1144,6 +1144,19 @@ class StreamRecorderTest {
     }
 
     @Test
+    fun `a message that is sent as text is not recorded, but audio is`() {
+        for (type in listOf("text/plain", "application/json")) {
+            repeat(3) { server.enqueue(file("Stream offline", type)) }
+            assertEquals(type, RecordingError(R.string.recording_error_connection_failed), record(source("/stream.php")).error)
+            assertTrue(type, store.files.isEmpty())
+        }
+        val sound = "\u00FF\u00FB" + audio('a')
+        server.enqueue(MockResponse().setHeader("Content-Type", "text/plain").setBody(Buffer().writeString(sound, Charsets.ISO_8859_1)))
+        assertNull(record(source("/stream.php")).error)
+        assertEquals(sound, store.kept()["rec.mp3"])
+    }
+
+    @Test
     fun `a web page as the first answer is not recorded`() {
         server.enqueue(file("<html>login</html>", "text/html; charset=utf-8"))
         server.enqueue(file(audio('a')))
