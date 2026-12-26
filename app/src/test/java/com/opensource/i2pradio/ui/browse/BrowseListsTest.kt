@@ -211,6 +211,24 @@ class BrowseListsTest {
     }
 
     @Test
+    fun `a retry that was missed is made up for when the web is chosen again`() = test {
+        ask.onWeb = { Answer.Refused }
+        it.start()
+        assertEquals(Trouble.BLOCKED, it.web.trouble)
+        it.only(Networks.TOR)
+        ask.onWeb = { page(web("a")) }
+        val before = ask.asked.size
+        it.routeChanged()
+        assertEquals("Not while it is not chosen", before, ask.asked.size)
+        it.only(Networks.ALL)
+        assertNull(it.web.trouble)
+        assertEquals(listOf("a"), it.web.names)
+        it.only(Networks.TOR)
+        it.only(Networks.ALL)
+        assertEquals("Only once", before + 1, ask.asked.size)
+    }
+
+    @Test
     fun `nothing loads twice when nothing was refused`() = test {
         ask.countries = Answer.Got(listOf(CountryInfo("Germany", "DE", 5)))
         it.start()
