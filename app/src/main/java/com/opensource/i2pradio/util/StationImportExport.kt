@@ -339,7 +339,7 @@ object StationImportExport {
         val header = parseCsvLine(lines[0], separator)
         var nameIdx = header.indexOfFirst { it.lowercase() in listOf("name", "title", "station") }
         var urlIdx = header.indexOfFirst { it.lowercase() in listOf("url", "streamurl", "stream_url", "stream") }
-        val proxyTypeIdx = header.indexOfFirst { it.lowercase() in listOf("proxytype", "proxy_type", "proxy") }
+        val proxyTypeIdx = header.indexOfFirst { it.lowercase() in PROXY_TYPE_NAMES }
         val proxyHostIdx = header.indexOfFirst { it.lowercase() in listOf("proxyhost", "proxy_host") }
         val proxyPortIdx = header.indexOfFirst { it.lowercase() in listOf("proxyport", "proxy_port") }
         val genreIdx = header.indexOfFirst { it.lowercase() in listOf("genre", "category") }
@@ -427,6 +427,9 @@ object StationImportExport {
         if (firstAddress != -1 && stations.isEmpty()) return ImportResult(emptyList(), listOf(noColumns), FileFormat.CSV)
         return ImportResult(stations, errors, FileFormat.CSV)
     }
+
+    private val PROXY_TYPE_NAMES = listOf("proxytype", "proxy_type", "proxy")
+    private val NO_PROXY = setOf("", "NONE", "NULL", "FALSE", "DIRECT")
 
     private fun proxyTypeNamed(field: String) = ProxyType.entries.firstOrNull { it.name.equals(field.trim(), ignoreCase = true) }
 
@@ -572,12 +575,15 @@ object StationImportExport {
                         continue
                     }
 
-                    val proxyTypeStr = obj.optString("proxyType", "NONE").uppercase()
+                    val proxyKey = obj.keys().asSequence().filter { it.lowercase() in PROXY_TYPE_NAMES }
+                        .minByOrNull { PROXY_TYPE_NAMES.indexOf(it.lowercase()) }
+                    val proxyTypeStr = proxyKey?.let { obj.optString(it) }.orEmpty().trim().uppercase()
                     // Auto-detect proxy type from URL if not explicitly set
-                    val proxyType = if (proxyTypeStr == "NONE") {
-                        detectProxyTypeFromUrl(url)
-                    } else {
-                        ProxyType.fromString(proxyTypeStr)
+                    val proxyType = if (proxyTypeStr in NO_PROXY) detectProxyTypeFromUrl(url) else proxyTypeNamed(proxyTypeStr)
+                    if (proxyType == null) {
+                        // It is meant for a proxy, so it may not become direct.
+                        errors.add("Entry $i: Invalid URL")
+                        continue
                     }
                     val useProxy = proxyType != ProxyType.NONE
 

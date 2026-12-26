@@ -395,6 +395,20 @@ class StationImportExportTest {
     }
 
     @Test
+    fun `json keeps the proxy type under each of its names or refuses the station`() {
+        fun file(fields: String) = """[{"name":"A","url":"http://a.example/stream"$fields}]"""
+        for (key in listOf("proxyType", "proxytype", "proxy_type", "proxy")) {
+            assertEquals(key, listOf("http://a.example/stream" to "TOR"), ways(file(""","$key":"tor""""), "a.json"))
+        }
+        for (none in listOf("", ""","proxy":null""", ""","proxy":false""", ""","proxyType":"NONE"""")) {
+            assertEquals(none, listOf("http://a.example/stream" to "NONE"), ways(file(none), "a.json"))
+        }
+        val other = read(file(""","proxy":"127.0.0.1:9050"""").byteInputStream(), "a.json")
+        assertEquals(0, other.stations.size)
+        assertEquals(1, other.errors.size)
+    }
+
+    @Test
     fun `json is written station by station`() {
         val out = ByteArrayOutputStream()
         val written = mutableListOf<Int>()

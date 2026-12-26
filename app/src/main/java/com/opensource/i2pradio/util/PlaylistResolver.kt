@@ -97,7 +97,7 @@ object PlaylistResolver {
         mayFetch: (String) -> Boolean
     ): Result {
         cacheLookup(originalUrl)?.let { cached ->
-            Log.d(TAG, "Resolver cache hit for $originalUrl -> ${cached.resolvedUrl}")
+            Log.d(TAG, "Resolver cache hit")
             return Result.Resolved(cached.resolvedUrl, cached.hlsDetected)
         }
         val result = resolveInternal(originalUrl, httpClient, mayFetch, depth = 0)
@@ -264,7 +264,7 @@ object PlaylistResolver {
                 // / stream directives, it's HLS no matter what the URL
                 // extension or Content-Type said.
                 if (looksLikeHls(body)) {
-                    Log.d(TAG, "HLS body signature on $url - treating as HLS")
+                    Log.d(TAG, "HLS body signature - treating as HLS")
                     return Result.Resolved(url, hlsDetected = true)
                 }
 
