@@ -591,9 +591,12 @@ class CarTest {
             wait("The sound") { plays() }
         }
         wait("The loss") { main { browser!!.playbackState == Player.STATE_BUFFERING } && !plays() }
-        // Now nobody answers, and the next try comes after some seconds.
-        Thread.sleep(2_500)
+        // Nobody answers the first try, which takes some seconds itself.
+        wait("The first try") { main { browser!!.isLoading } }
     }
+
+    /** Until the next try. */
+    private fun waitForNextWait() = wait("The next wait") { !main { browser!!.isLoading } }
 
     @Test
     fun theNotificationStaysWhileItWaits() {
@@ -606,10 +609,21 @@ class CarTest {
         }
     }
 
-    @Suppress("DEPRECATION")
     @Test
     fun whileItWaitsAnotherAppCanTakeTheSound() {
         lose()
+        waitForNextWait()
+        anotherAppTakesTheSound()
+    }
+
+    @Test
+    fun whileItTriesAgainAnotherAppCanTakeTheSound() {
+        lose()
+        anotherAppTakesTheSound()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun anotherAppTakesTheSound() {
         val audio = context.getSystemService(AudioManager::class.java)
         var lostIt = false
         val other = AudioManager.OnAudioFocusChangeListener { if (it < 0) lostIt = true }
@@ -628,6 +642,7 @@ class CarTest {
     @Test
     fun stopEndsTheWait() {
         lose()
+        waitForNextWait()
         main { browser!!.stop() }
         wait("The end") { !main { browser!!.playWhenReady } }
         Thread.sleep(12_000)

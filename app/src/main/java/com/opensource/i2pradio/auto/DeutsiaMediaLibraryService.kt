@@ -250,6 +250,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 if (playWhenReady) return
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return itemEnded()
                 if (retry != null) isErrorOver = true
+                // Another app took the sound during a new try, which would go on and end with an error.
+                else if (lostAt != 0L) exoPlayer.stop()
                 giveUp()
                 hasPlayed = false
             }
