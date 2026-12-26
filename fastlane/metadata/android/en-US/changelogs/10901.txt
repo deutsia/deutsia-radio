@@ -1,0 +1,3 @@
+v1.9.1
+- Bug fixes and UI improvements
+- Android Auto now shows the artist, reconnects automatically, plays more stations and goes on live after a call
