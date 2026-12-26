@@ -5,6 +5,7 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.StreamResolver
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
@@ -18,6 +19,7 @@ import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,6 +31,7 @@ import org.junit.Test
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.net.Proxy
+import java.util.concurrent.TimeUnit
 
 class AndroidAutoProxyHttpTest {
 
@@ -140,6 +143,28 @@ class AndroidAutoProxyHttpTest {
         playlist({ "http://radio.example/x.mp3" }, name = "live") { server, stream ->
             assertEquals(server.url("/live").toString(), stream())
             assertEquals(0, server.requestCount)
+        }
+
+    private fun slowly(body: MockResponse.() -> Unit, look: (() -> String) -> Unit) {
+        mockkObject(StreamResolver)
+        every { StreamResolver.timeoutSeconds(any()) } returns 1
+        playlist({ "http://radio.example/x.mp3" }) { server, stream ->
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest) =
+                    MockResponse().setHeader("Content-Type", "audio/x-scpls").setBody("[playlist]\nFile1=http://radio.example/x.mp3\n").apply(body)
+            }
+            look(stream)
+        }
+    }
+
+    @Test
+    fun `a playlist may take longer than one wait, as on the phone`() =
+        slowly({ throttleBody(12, 500, TimeUnit.MILLISECONDS) }) { assertEquals("http://radio.example/x.mp3", it()) }
+
+    @Test
+    fun `a playlist that says nothing is given up`() =
+        slowly({ setSocketPolicy(SocketPolicy.NO_RESPONSE) }) { stream ->
+            assertEquals("The playlist cannot be read", assertThrows(IOException::class.java) { stream() }.message)
         }
 
     @Test

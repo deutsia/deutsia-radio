@@ -31,6 +31,7 @@ import java.util.concurrent.TimeUnit
  * setting is on, so in practice only the per-station settings matter here.
  */
 internal object AndroidAutoProxyHttp {
+    private const val READ_LIMIT_SECONDS = 120L
 
     /** The address and the proxy of a station. Reads the password of the proxy, so not on the main thread. */
     fun settingsOf(context: Context, station: RadioStation): StationRoute {
@@ -90,8 +91,15 @@ internal object AndroidAutoProxyHttp {
         // The phone may have read it hours ago, and it may name another server by now.
         PlaylistResolver.forget(station.url)
         fun hasThisRoute(url: String) = StreamRouteInputs.decide(context, station.type, station.proxy, url) == route
-        // The client of a stream waits forever for the next byte.
-        val reader = client.newBuilder().callTimeout(StreamResolver.timeoutSeconds(route), TimeUnit.SECONDS).build()
+        // The client of a stream waits forever for the next byte. The limits are those of the phone: what a playlist
+        // names may be a stream that only shows itself after many seconds.
+        val timeout = StreamResolver.timeoutSeconds(route)
+        val reader = client.newBuilder()
+            .connectTimeout(timeout, TimeUnit.SECONDS)
+            .readTimeout(timeout, TimeUnit.SECONDS)
+            // Unlike the phone, nobody can cancel it here.
+            .callTimeout(READ_LIMIT_SECONDS, TimeUnit.SECONDS)
+            .build()
         val found = (PlaylistResolver.resolve(station.url, reader, ::hasThisRoute) as? PlaylistResolver.Result.Resolved)?.url
             ?: throw IOException("The playlist cannot be read")
         if (!hasThisRoute(found)) throw IOException("Stream blocked: the playlist leads to another route")
