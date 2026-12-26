@@ -173,6 +173,61 @@ class StationImportExportTest {
         assertEquals(1, mixed.errors.size)
     }
 
+    /** Only the address and the type of each station that was read. */
+    private fun ways(file: String, name: String) = read(file.byteInputStream(), name).stations.map { it.streamUrl to it.proxyType }
+
+    @Test
+    fun `a text or m3u keeps the proxy type beside an address`() {
+        val address = "http://radio.example/stream"
+        for (type in listOf("TOR", "I2P", "CUSTOM")) {
+            for (line in listOf("$address $type", "$address,$type", "$address;$type", "$address\t$type", "$address|A|$type", "$address [$type]", "$address,A,$type,Jazz")) {
+                for (name in listOf("stations.txt", "stations.m3u")) assertEquals("$name $line", listOf(address to type), ways("$line\n", name))
+            }
+            for (line in listOf("A,$address,$type", "A;$address;$type", "A\t$address\t$type", "A | $address | $type", "$type $address", "A - $type - $address", "proxy=$type url=$address")) {
+                if (line.startsWith("proxy")) assertEquals(line, emptyList<Any>(), ways("$line\n", "stations.txt"))
+                else assertEquals(line, listOf(address to type), ways("$line\n", "stations.txt"))
+            }
+        }
+        val tor = read("$address TOR\n".byteInputStream(), "stations.txt").stations.single()
+        assertEquals(listOf(true, "127.0.0.1", 9050), listOf(tor.useProxy, tor.proxyHost, tor.proxyPort))
+        assertEquals(listOf("http://radio.example:8000/;stream.mp3" to "TOR"), ways("http://radio.example:8000/;stream.mp3,TOR\n", "stations.txt"))
+        assertEquals(listOf(address to "NONE"), ways("Radio X,$address,NONE\n", "stations.txt"))
+        assertEquals(listOf("http://abc.onion/stream" to "TOR"), ways("http://abc.onion/stream works over I2P too\n", "stations.txt"))
+    }
+
+    @Test
+    fun `a text or m3u that may mean a proxy never gives a direct station`() {
+        val address = "http://radio.example/stream"
+        for (name in listOf("stations.txt", "stations.m3u")) {
+            for (line in listOf("$address over Tor", "$address,over Tor", "$address,TOR only", "$address TOR 127.0.0.1", "$address TOR,I2P", "$address via proxy")) {
+                val result = read("$line\nhttp://b.example/stream\n".byteInputStream(), name)
+                assertEquals("$name $line", listOf("http://b.example/stream"), result.stations.map { it.streamUrl })
+                assertEquals("$name $line", listOf("Entry 1: Invalid URL"), result.errors)
+            }
+        }
+        for (text in listOf(
+            "Radio over Tor $address", "Radio X (over Tor)\n$address", "Two over Tor\n$address http://b.example/stream", "Tor stations:\n\nA\n$address\n\nB\nhttp://b.example/stream",
+            "# only with I2P\n$address", "$address\nTOR", "name: A\nurl: $address\nproxy: TOR"
+        )) assertEquals(text, emptyList<Any>(), ways("$text\n", "stations.txt"))
+        assertEquals(listOf("TOR", "TOR"), ways("TOR\n$address\n$address\n", "stations.txt").map { it.second })
+    }
+
+    @Test
+    fun `ordinary text is read as before`() {
+        val text = "My history of radios, custom made\nTry this: http://a.example/stream\nTorben's radio\nhttp://b.example/stream\n" +
+            "Direct;http://c.example/stream;Jazz\nHidden http://abc.onion/stream and http://abc.i2p/stream\nhttp://tor.example/radio\nhttp://d.example:8000/;stream.mp3\n"
+        val stations = import(text, "stations.txt")
+        assertEquals(
+            listOf(
+                "http://a.example/stream" to "NONE", "http://b.example/stream" to "NONE", "http://c.example/stream;Jazz" to "NONE",
+                "http://abc.onion/stream" to "TOR", "http://abc.i2p/stream" to "I2P", "http://tor.example/radio" to "NONE",
+                "http://d.example:8000/;stream.mp3" to "NONE"
+            ), stations.map { it.streamUrl to it.proxyType }
+        )
+        assertEquals(listOf("Try this", "Torben's radio"), stations.take(2).map { it.name })
+        assertEquals(listOf("http://a.example/my show.mp3" to "NONE"), ways("http://a.example/my show.mp3\n", "a.m3u"))
+    }
+
     @Test
     fun `a list of local music has no error for every line`() {
         assertEquals(emptyList<String>(), read("Music/1.mp3\nMusic/2.mp3\n".byteInputStream(), "music.m3u").errors)

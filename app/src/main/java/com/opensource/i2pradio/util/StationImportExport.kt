@@ -433,6 +433,50 @@ object StationImportExport {
     /** The line was cut at the wrong places, and the proxy type is still in this field. */
     private fun hidesProxyType(field: String) = field.split(',', ';', '\t').drop(1).any { proxyTypeNamed(it) != null }
 
+    /** The way to a station that a word in a text names. [type] is null if the text does not say it clearly. */
+    private class NamedWay(val type: ProxyType?)
+
+    private val ADDRESS_IN_TEXT = Regex("""(https?://[^\s<>"{}|\\^`\[\]]+)""", RegexOption.IGNORE_CASE)
+    private val FIELD_END = Regex("""[,;|\t\n=:()\[\]{}"'<>]|\s[-\u2013\u2014]\s""")
+
+    /** Small letters make "custom" an ordinary word. */
+    private val WAY_WORD = Regex("""(?<![\p{L}\p{N}])((?i:tor|i2p|proxy)|CUSTOM)(?![\p{L}\p{N}])""")
+
+    /** What [line] says beside its addresses. Null if it names no proxy type. */
+    private fun namedWay(line: String): NamedWay? {
+        // Without spaces, the fields after an address look like a part of it.
+        val rest = ADDRESS_IN_TEXT.replace(line) { address ->
+            "\n" + address.value.split(',', ';', '(').drop(1).filter { part -> part.none { it in "./=&?%" } }.joinToString("\n")
+        }
+        val types = rest.split(FIELD_END).mapNotNull { proxyTypeNamed(it.trim(' ', '#', '*', '\u2022', '-', '.')) }.toSet()
+        val proxies = types - ProxyType.NONE
+        val words = WAY_WORD.findAll(rest).map { it.value.lowercase() }.toSet()
+        return when {
+            proxies.isNotEmpty() -> NamedWay(proxies.singleOrNull())
+            types.isNotEmpty() && (words - "proxy").isEmpty() -> NamedWay(ProxyType.NONE)
+            words.isNotEmpty() -> NamedWay(null)
+            else -> null
+        }
+    }
+
+    /** [address] as found in [line], without the fields after it, if one of those is a proxy type. */
+    private fun withoutFields(address: String, line: String): String {
+        val separator = listOf(',', ';').firstOrNull { separator ->
+            line.split(separator).any { proxyTypeNamed(it.trim(' ', '"')) != null }
+        } ?: return address
+        return address.substringBefore(separator)
+    }
+
+    /** Null if the station may be meant for a proxy, but it is not clear for which. */
+    private fun proxyTypeFor(url: String, named: NamedWay?): ProxyType? {
+        val detected = detectProxyTypeFromUrl(url)
+        return when {
+            named == null || named.type == ProxyType.NONE -> detected
+            detected != ProxyType.NONE && named.type != ProxyType.CUSTOM -> detected
+            else -> named.type
+        }
+    }
+
     /**
      * Import stations from JSON content
      */
@@ -623,23 +667,20 @@ object StationImportExport {
                 trimmed.isNotEmpty() && !trimmed.startsWith("#") -> {
                     // This is a URL line
                     entry++
-                    val url = trimmed
+                    val named = namedWay(trimmed)
+                    val url = if (named?.type == null) trimmed else
+                        ADDRESS_IN_TEXT.matchAt(trimmed, 0)?.let { withoutFields(it.value, trimmed) } ?: trimmed
+                    val proxyType = if (currentProxyType == ProxyType.NONE) proxyTypeFor(url, named) else currentProxyType
                     val name = currentName?.takeIf { it.isNotBlank() } ?: nameFromAddress(url)
 
-                    if (isWebAddress(url)) {
-                        // Auto-detect proxy type from URL if not explicitly set
-                        val detectedProxyType = if (currentProxyType == ProxyType.NONE) {
-                            detectProxyTypeFromUrl(url)
-                        } else {
-                            currentProxyType
-                        }
-                        val useProxy = detectedProxyType != ProxyType.NONE
+                    if (isWebAddress(url) && proxyType != null) {
+                        val useProxy = proxyType != ProxyType.NONE
                         val station = RadioStation(
                             name = name,
                             streamUrl = url,
-                            proxyType = detectedProxyType.name,
-                            proxyHost = if (useProxy) (currentProxyHost.takeIf { it.isNotEmpty() } ?: detectedProxyType.getDefaultHost()) else "",
-                            proxyPort = if (useProxy) (currentProxyPort.takeIf { it > 0 } ?: detectedProxyType.getDefaultPort()) else 0,
+                            proxyType = proxyType.name,
+                            proxyHost = if (useProxy) (currentProxyHost.takeIf { it.isNotEmpty() } ?: proxyType.getDefaultHost()) else "",
+                            proxyPort = if (useProxy) (currentProxyPort.takeIf { it > 0 } ?: proxyType.getDefaultPort()) else 0,
                             useProxy = useProxy,
                             genre = currentGenre,
                             coverArtUri = materializeImportedCoverArt(context, currentCoverArt),
@@ -943,14 +984,29 @@ object StationImportExport {
         val stations = mutableListOf<RadioStation>()
         val lines = content.lines()
 
-        // Regex to find HTTP/HTTPS URLs
-        val urlRegex = Regex("""(https?://[^\s<>"{}|\\^`\[\]]+)""", RegexOption.IGNORE_CASE)
-
         var currentName: String? = null
         var currentCoverArt: String? = null
+        // What a line without an address says about those after it: a heading about all, a name about one.
+        var wayAbove: NamedWay? = null
+        var isHeading = false
+        var entry = 0
+        var directOfLastLine = emptyList<RadioStation>()
 
         for ((lineNum, line) in lines.withIndex()) {
             val trimmed = line.trim()
+            val directAbove = directOfLastLine
+            directOfLastLine = emptyList()
+            val urls = ADDRESS_IN_TEXT.findAll(trimmed).map { it.value }.toList()
+            val named = namedWay(trimmed)
+            if (urls.isEmpty() && named != null) {
+                wayAbove = named
+                isHeading = named.type != null || trimmed.startsWith("#") || trimmed.endsWith(":")
+                // Alone in the line after an address, it can also belong to that one.
+                if (named.type != null && named.type != ProxyType.NONE && !trimmed.endsWith(":")) {
+                    stations.removeAll { station -> directAbove.any { it === station } }
+                    directAbove.forEach { _ -> errors.add("Entry $entry: Invalid URL") }
+                }
+            }
             if (trimmed.isEmpty() || trimmed.startsWith("#") && !trimmed.contains("http")) continue
 
             // Try to extract cover art from this line
@@ -959,10 +1015,9 @@ object StationImportExport {
                 currentCoverArt = coverArt
             }
 
-            // Find all URLs in this line
-            val urls = urlRegex.findAll(trimmed).map { it.value }.toList()
-
-            for (url in urls) {
+            val way = named ?: wayAbove
+            for (address in urls) {
+                val url = if (named?.type == null) address else withoutFields(address, trimmed)
                 // Skip image URLs as they're cover art
                 if (url.matches(Regex(""".*\.(?:jpg|jpeg|png|gif|webp)$""", RegexOption.IGNORE_CASE))) {
                     if (currentCoverArt == null) currentCoverArt = url
@@ -979,6 +1034,16 @@ object StationImportExport {
                     if (url.matches(Regex(""".*\.(?:jpg|jpeg|png|gif|webp)""", RegexOption.IGNORE_CASE))) {
                         if (currentCoverArt == null) currentCoverArt = url
                     }
+                    continue
+                }
+
+                entry++
+                if (!isHeading) wayAbove = null
+                val proxyType = proxyTypeFor(url, way)
+                if (proxyType == null) {
+                    errors.add("Entry $entry: Invalid URL")
+                    currentName = null
+                    currentCoverArt = null
                     continue
                 }
 
@@ -1004,8 +1069,6 @@ object StationImportExport {
                        ?.replaceFirstChar { it.uppercase() }
                        ?: "Radio Station"
 
-                // Auto-detect proxy type
-                val proxyType = detectProxyTypeFromUrl(url)
                 val useProxy = proxyType != ProxyType.NONE
 
                 val station = RadioStation(
@@ -1021,6 +1084,7 @@ object StationImportExport {
                 )
 
                 stations.add(station)
+                if (!useProxy) directOfLastLine = directOfLastLine + station
                 currentName = null
                 currentCoverArt = null
             }
