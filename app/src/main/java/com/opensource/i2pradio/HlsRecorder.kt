@@ -39,6 +39,8 @@ class HlsRecorder(
         val mediaSequence: Long,
         val hasEndList: Boolean,
         val initSegmentUri: String? = null,
+        /** The method, if the segments cannot be read without a key. */
+        val encryption: String? = null,
     )
 
     override val goesOnInSameFile = true
@@ -48,6 +50,7 @@ class HlsRecorder(
     private var newestSegment = -1L
     private var format: String? = null
     private var writtenInitSegment: String? = null
+    private var variantUrl: String? = null
 
     override fun read() {
         while (!session.isInterrupted) {
@@ -61,29 +64,48 @@ class HlsRecorder(
     }
 
     private fun fetchMediaPlaylist(): Pair<String, ParsedPlaylist> {
-        val first = fetchPlaylist(source.url)
-        if (!first.isMaster) return source.url to first
+        // Some stations give out a new session, with new names, for each look at the master playlist.
+        variantUrl?.let {
+            variantUrl = null
+            try {
+                return fetchPlaylist(it).also { _ -> variantUrl = it }
+            } catch (e: HttpStatusException) {
+                // The session has ended.
+                if (!e.isRefusal) throw e
+            }
+        }
+        val (masterUrl, first) = fetchPlaylist(source.url)
+        if (!first.isMaster) return masterUrl to first
         val variant = first.variants.maxByOrNull { it.bandwidth }
             ?: throw PlaylistException("Master playlist has no variants")
-        val url = resolveUrl(source.url, variant.uri)
-        return url to fetchPlaylist(url)
+        val url = resolveUrl(masterUrl, variant.uri)
+        return fetchPlaylist(url).also { variantUrl = url }
     }
 
-    private fun fetchPlaylist(url: String): ParsedPlaylist {
+    private fun fetchPlaylist(url: String): Pair<String, ParsedPlaylist> {
         // Anything else, e.g. an error page, would be read as a list of segments.
-        return parsePlaylist(connection.fetchPlaylist(source, url, startsWith = "#EXTM3U"))
+        val playlist = connection.fetchPlaylist(source, url, startsWith = "#EXTM3U")
+        return playlist.url to parsePlaylist(playlist.text)
     }
 
     /** Returns how many segments were added. */
     private fun appendNewSegments(playlistUrl: String, playlist: ParsedPlaylist): Int {
         if (playlist.segments.isEmpty()) return 0
+        // Not an IOException: trying again would not help.
+        playlist.encryption?.let { throw UnsupportedOperationException("Encrypted stream ($it)") }
+        // Of a live station only what is new, not the hours that can be rewound.
+        if (format == null && !playlist.hasEndList) {
+            playlist.segments.dropLast(FIRST_SEGMENTS).forEachIndexed { index, uri ->
+                knownSegments.add("${playlist.mediaSequence + index}:$uri")
+                newestSegment = playlist.mediaSequence + index
+            }
+        }
         if (playlist.mediaSequence < lastMediaSequence && hasStartedAgain(playlist)) {
             knownSegments.clear()
             newestSegment = -1
             lastMediaSequence = 0
         }
-        val isOlder = playlist.mediaSequence < lastMediaSequence
-        if (!isOlder) lastMediaSequence = playlist.mediaSequence
+        lastMediaSequence = maxOf(lastMediaSequence, playlist.mediaSequence)
         begin(playlist)
         playlist.initSegmentUri?.let { appendInitSegment(resolveUrl(playlistUrl, it)) }
 
@@ -94,8 +116,9 @@ class HlsRecorder(
             val number = playlist.mediaSequence + index
             val key = "$number:$uri"
             if (key in knownSegments) return@forEachIndexed
-            // From before the recording began.
-            if (isOlder && number <= newestSegment) return@forEachIndexed
+            // From before the recording began, or the same under the name of a new session.
+            // Without a sequence all playlists begin at 0, and only the names tell.
+            if (number <= newestSegment && lastMediaSequence > 0) return@forEachIndexed
             try {
                 output.write(fetchSegment(resolveUrl(playlistUrl, uri)))
                 retry.received()
@@ -161,6 +184,8 @@ class HlsRecorder(
         private const val TAG = "HlsRecorder"
         private const val MAX_KNOWN_SEGMENTS = 1000
         private const val DEFAULT_EXTENSION = "ts"
+        // Where players begin too.
+        private const val FIRST_SEGMENTS = 3
 
         fun parsePlaylist(text: String): ParsedPlaylist {
             val lines = text.lines()
@@ -172,6 +197,7 @@ class HlsRecorder(
             var hasEndList = false
             var pendingBandwidth: Long? = null
             var initSegmentUri: String? = null
+            var encryption: String? = null
 
             for (raw in lines) {
                 val line = raw.trim()
@@ -190,6 +216,9 @@ class HlsRecorder(
                     }
                     line.startsWith("#EXT-X-ENDLIST") -> {
                         hasEndList = true
+                    }
+                    line.startsWith("#EXT-X-KEY:") -> {
+                        encryption = Regex("METHOD=([^,]+)").find(line)?.groupValues?.get(1)?.takeUnless { it == "NONE" }
                     }
                     line.startsWith("#EXT-X-MAP:") -> {
                         // fMP4/CMAF init segment - extract URI from #EXT-X-MAP:URI="..."
@@ -218,6 +247,7 @@ class HlsRecorder(
                 mediaSequence = mediaSequence,
                 hasEndList = hasEndList,
                 initSegmentUri = initSegmentUri,
+                encryption = encryption,
             )
         }
 

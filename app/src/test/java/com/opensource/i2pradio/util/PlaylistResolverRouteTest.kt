@@ -51,6 +51,19 @@ class PlaylistResolverRouteTest {
         assertEquals(emptyList<String>(), lookups.filter { it.endsWith(".onion") })
     }
 
+    @Test
+    fun `an m3u with names is a playlist and not hls`() {
+        val text = "#EXTM3U\n#EXTINF:-1,Some Radio\nhttp://abcdef.onion/stream\n"
+        for (type in listOf("audio/x-mpegurl", "audio/mpegurl", "text/plain")) {
+            server.enqueue(MockResponse().setHeader("Content-Type", type).setBody(text))
+            val result = PlaylistResolver.resolve(server.url("/$type/a.m3u").toString(), client) { false }
+            assertEquals(PlaylistResolver.Result.Resolved("http://abcdef.onion/stream"), result)
+        }
+        server.enqueue(MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\na.ts\n"))
+        val hls = server.url("/b.m3u").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(hls, hlsDetected = true), PlaylistResolver.resolve(hls, client) { false })
+    }
+
     /** The release version keeps its warnings, and they end up in bug reports. */
     @Test
     fun `no address goes to the log, whatever fails`() {

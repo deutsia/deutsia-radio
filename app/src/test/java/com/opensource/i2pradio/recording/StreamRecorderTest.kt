@@ -31,6 +31,7 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 class StreamRecorderTest {
@@ -761,6 +762,90 @@ class StreamRecorderTest {
         assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
         // s8 was lost with the outage: the manifest had moved on by then.
         assertEquals(mapOf("rec.m4a" to "INIT" + audio('a') + audio('c')), store.kept())
+    }
+
+    /** New names with each look at the master playlist, as Wowza does it. */
+    @Test
+    fun `hls with a new session for each master playlist is recorded once`() {
+        val looks = AtomicInteger()
+        server.dispatcher = object : Dispatcher() {
+            private var polls = 0
+            override fun dispatch(request: RecordedRequest): MockResponse = synchronized(this) {
+                val path = request.path!!
+                when {
+                    path == "/live.m3u8" ->
+                        MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlist_w${looks.incrementAndGet()}.m3u8\n")
+                    path.startsWith("/list_w") -> {
+                        val session = path.substringAfter("_").substringBefore(".")
+                        when (polls++) {
+                            0 -> playlist(7, listOf("${session}_7.ts", "${session}_8.ts"), target = 0.1)
+                            // The session has ended, and the next one has other names for the same.
+                            1 -> MockResponse().setResponseCode(404)
+                            else -> playlist(7, listOf("${session}_7.ts", "${session}_8.ts", "${session}_9.ts"), end = polls > 4, target = 0.1)
+                        }
+                    }
+                    else -> file(audio(path[path.length - 4]))
+                }
+            }
+        }
+        assertNull(record(source("/live.m3u8", kind = StreamKind.HLS)).error)
+        assertEquals(mapOf("rec.ts" to "789".map { audio(it) }.joinToString("")), store.kept())
+        assertEquals(2, looks.get())
+    }
+
+    @Test
+    fun `hls that can be rewound begins with what is new`() {
+        hls(
+            "/live.m3u8" to listOf(playlist(0, names('a'..'h'), target = 0.1), playlist(1, names('b'..'i'), end = true)),
+            *segments('a'..'i')
+        )
+        assertEquals(mapOf("rec.ts" to ('f'..'i').joinToString("") { audio(it) }), store.kept())
+    }
+
+    @Test
+    fun `encrypted hls is reported and leaves no file`() {
+        val locked = playlist(0, names('a'..'a'))
+        locked.setBody(locked.getBody()!!.readUtf8().replace("#EXTINF", "#EXT-X-KEY:METHOD=AES-128,URI=\"k\"\n#EXTINF"))
+        val result = hls("/live.m3u8" to listOf(locked), *segments('a'..'a'))
+        assertEquals(RecordingError(R.string.recording_error_generic, "Encrypted stream (AES-128)"), result.error)
+        assertEquals(1, server.requestCount)
+        assertTrue(store.files.isEmpty())
+    }
+
+    @Test
+    fun `names in a playlist belong to where a redirect led`() {
+        fun moved(to: String) = MockResponse().setResponseCode(302).setHeader("Location", to)
+        val master = MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlist.m3u8\n")
+        hls(
+            "/live.m3u8" to listOf(moved("/one/master.m3u8")), "/one/master.m3u8" to listOf(master),
+            "/one/list.m3u8" to listOf(moved("/two/list.m3u8")), "/two/list.m3u8" to listOf(playlist(0, names('a'..'a'), end = true)),
+            "/two/a.ts" to listOf(file(audio('a')))
+        )
+        assertEquals(mapOf("rec.ts" to audio('a')), store.kept())
+        serve(
+            "/a.mpd" to listOf(moved("/cdn/a.mpd")),
+            "/cdn/a.mpd" to listOf(mpd("static", """<SegmentTemplate initialization="i" media="s${'$'}Number%03d${'$'}" startNumber="7"><SegmentTimeline><S t="0" d="10"/></SegmentTimeline></SegmentTemplate>""")),
+            "/cdn/i" to listOf(file("INIT")), "/cdn/s007" to listOf(file(audio('b')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals("INIT" + audio('b'), store.kept()["rec.m4a"])
+    }
+
+    @Test
+    fun `dash that can be rewound begins with what is new`() {
+        fun timeline(type: String) = mpd(type, """<SegmentTemplate initialization="i" media="s${'$'}Time${'$'}"><SegmentTimeline><S t="0" d="10" r="6"/></SegmentTimeline></SegmentTemplate>""")
+        serve("/a.mpd" to listOf(timeline("dynamic"), timeline("static")), "/i" to listOf(file("INIT")),
+            *(0..6).map { "/s${it * 10}" to listOf(file(audio('0' + it))) }.toTypedArray())
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals(mapOf("rec.m4a" to "INIT" + ('4'..'6').joinToString("") { audio(it) }), store.kept())
+    }
+
+    @Test
+    fun `a web page as the first answer is not recorded`() {
+        server.enqueue(file("<html>login</html>", "text/html; charset=utf-8"))
+        server.enqueue(file(audio('a')))
+        assertNull(record(source("/a.mp3")).error)
+        assertEquals(mapOf("rec.mp3" to audio('a')), store.kept())
     }
 
     /** SOCKS5 without a login. Connects to the mock server, whatever name is asked for. */

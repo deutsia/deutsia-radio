@@ -60,7 +60,10 @@ class ProgressiveRecorder(
 
     private fun begin(contentType: String) {
         val before = lastContentType
-        if (before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)) {
+        // Plain text alone proves nothing: some stations call their audio that.
+        if (RecordingFormat.isWebPage(contentType) ||
+            before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)
+        ) {
             throw NoStreamException("A web page instead of the stream")
         }
         lastContentType = contentType

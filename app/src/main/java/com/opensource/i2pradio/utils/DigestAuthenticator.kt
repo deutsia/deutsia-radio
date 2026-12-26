@@ -49,7 +49,9 @@ object DigestAuthenticator {
         val params = parseDigestChallenge(challenge)
         val realm = params["realm"] ?: return null
         val nonce = params["nonce"] ?: return null
-        val qop = params["qop"]
+        // A list of what the proxy takes. auth-int would also need a hash of the body.
+        val offered = params["qop"]?.split(',')?.map { it.trim() }
+        val qop = "auth".takeIf { offered.orEmpty().any { name -> name.equals(it, ignoreCase = true) } } ?: offered?.firstOrNull()
         val opaque = params["opaque"]
         val algorithm = params["algorithm"] ?: "MD5"
 
@@ -96,9 +98,12 @@ object DigestAuthenticator {
         )
 
         // Return the request with the authorization header
-        return response.request.newBuilder()
-            .header("Proxy-Authorization", authHeader)
+        val headers = response.request.headers.newBuilder()
+            .removeAll("Proxy-Authorization")
+            // header() throws for a name like "müller".
+            .addUnsafeNonAscii("Proxy-Authorization", authHeader)
             .build()
+        return response.request.newBuilder().headers(headers).build()
     }
 
     /**
@@ -124,10 +129,10 @@ object DigestAuthenticator {
         val digestParams = challenge.substring(challenge.indexOf(' ') + 1)
 
         // Parse key="value" pairs
-        val regex = """(\w+)="?([^",]+)"?""".toRegex()
+        val regex = """(\w+)\s*=\s*(?:"((?:[^"\\]|\\.)*)"|([^\s",]+))""".toRegex()
         regex.findAll(digestParams).forEach { match ->
             val key = match.groupValues[1]
-            val value = match.groupValues[2]
+            val value = match.groupValues[2].ifEmpty { match.groupValues[3] }
             params[key] = value
         }
 

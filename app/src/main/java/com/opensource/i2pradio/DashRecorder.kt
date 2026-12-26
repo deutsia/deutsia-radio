@@ -70,15 +70,18 @@ class DashRecorder(
     override val goesOnInSameFile = true
 
     private var initSegmentWritten = false
+    private var manifestUrl = source.url
     private var nextNumber = -1L
-    private var nextTime = 0L
+    private var nextTime: Long? = null
 
     // How far the station's newest segments are behind what the clock says.
     private var lag: Long? = null
 
     override fun read() {
         while (!session.isInterrupted) {
-            val mpd = parseMpd(connection.fetchPlaylist(source, source.url), source.url)
+            val manifest = connection.fetchPlaylist(source, source.url)
+            manifestUrl = manifest.url
+            val mpd = parseMpd(manifest.text, manifest.url)
             if (mpd.representation == null || mpd.segmentTemplate == null) {
                 throw PlaylistException("MPD has no usable audio representation or segment template")
             }
@@ -108,6 +111,8 @@ class DashRecorder(
 
     private fun appendFromTimeline(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
         val media = template.mediaTemplate ?: return 0
+        // Of a live station only what is new, not the hours that can be rewound.
+        if (nextTime == null) nextTime = if (mpd.isDynamic) newestTimes(template).firstOrNull() ?: 0L else 0L
         var added = 0
         var refusal: HttpStatusException? = null
         var time = 0L
@@ -116,7 +121,7 @@ class DashRecorder(
             time = entry.time ?: time
             for (r in 0..entry.repeatCount) {
                 if (session.isInterrupted) return added
-                if (time >= nextTime) {
+                if (time >= (nextTime ?: 0L)) {
                     try {
                         append(mpd, media, number, time)
                         added++
@@ -137,6 +142,21 @@ class DashRecorder(
         return added
     }
 
+    /** When the last few segments of the list begin. */
+    private fun newestTimes(template: SegmentTemplateInfo): List<Long> {
+        val newest = ArrayDeque<Long>()
+        var time = 0L
+        for (entry in template.timelineEntries) {
+            time = entry.time ?: time
+            for (r in 0..entry.repeatCount) {
+                newest.addLast(time)
+                if (newest.size > FIRST_SEGMENTS) newest.removeFirst()
+                time += entry.duration
+            }
+        }
+        return newest
+    }
+
     /** Without a list of segments, the number says which one is next. */
     private fun appendByNumber(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
         val media = template.mediaTemplate ?: return 0
@@ -146,7 +166,7 @@ class DashRecorder(
         var number = nextNumber
         while (added < SEGMENTS_PER_MANIFEST && !session.isInterrupted) {
             try {
-                if (append(mpd, media, number, nextTime) == 0) break
+                if (append(mpd, media, number, 0) == 0) break
                 // By the clock after the answer: the station may have got it only while it
                 // was asked. A lag that is too small asks for ever for what is not there yet.
                 val behind = (firstNumber(mpd, template) - number).coerceAtLeast(0)
@@ -177,12 +197,16 @@ class DashRecorder(
     /** Returns the size of the segment. */
     private fun append(mpd: ParsedMpd, template: String, number: Long, time: Long): Int {
         val representation = mpd.representation!!
-        val path = template
-            .replace("\$RepresentationID\$", representation.id)
-            .replace("\$Bandwidth\$", representation.bandwidth.toString())
-            .replace("\$Number\$", number.toString())
-            .replace("\$Time\$", time.toString())
-        val url = resolveUrl(source.url, mpd.baseUrl ?: "", path)
+        val path = PLACEHOLDER.replace(template) { match ->
+            val (name, width) = match.destructured
+            when (name) {
+                "RepresentationID" -> representation.id
+                "Bandwidth" -> representation.bandwidth.toString()
+                "Number" -> number.toString()
+                else -> time.toString()
+            }.padStart(width.toIntOrNull() ?: 0, '0')
+        }
+        val url = resolveUrl(manifestUrl, mpd.baseUrl ?: "", path)
         val data = connection.fetchSegment(source, url)
         output.write(data)
         retry.received()
@@ -195,6 +219,9 @@ class DashRecorder(
         private const val EXTENSION = "m4a"
         private const val MAX_REPEAT_PER_ENTRY = 10_000
         private const val SEGMENTS_PER_MANIFEST = 5
+        private const val FIRST_SEGMENTS = 3
+        // The width is that of printf: $Number%05d$.
+        private val PLACEHOLDER = Regex("""\$(RepresentationID|Bandwidth|Number|Time)(?:%0?(\d+)d)?\$""")
 
         fun resolveUrl(mpdUrl: String, baseUrl: String, path: String): String {
             if (path.startsWith("http://", ignoreCase = true) ||

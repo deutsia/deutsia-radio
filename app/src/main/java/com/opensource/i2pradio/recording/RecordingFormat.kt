@@ -73,6 +73,9 @@ object RecordingFormat {
         return type.startsWith("text/") || type == "application/json" || type == "application/xhtml+xml"
     }
 
+    fun isWebPage(contentType: String): Boolean =
+        contentType.substringBefore(';').trim().lowercase() in setOf("text/html", "application/xhtml+xml")
+
     fun mimeType(format: String): String = when (format) {
         "ogg" -> "audio/ogg"
         "opus" -> "audio/opus"

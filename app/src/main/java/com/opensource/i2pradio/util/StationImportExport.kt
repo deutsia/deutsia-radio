@@ -2,9 +2,12 @@ package com.opensource.i2pradio.util
 
 import android.content.Context
 import android.net.Uri
+import android.provider.OpenableColumns
 import android.util.Base64
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.net.StreamRouter
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
@@ -208,14 +211,15 @@ object StationImportExport {
         // Try to detect format from content
         val content = try {
             context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8)).readText()
+                // Excel puts a mark before the text.
+                BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8)).readText().removePrefix("\uFEFF")
             } ?: return ImportResult(emptyList(), listOf("Could not open file"), null)
         } catch (e: Exception) {
             return ImportResult(emptyList(), listOf("Error reading file: ${e.message}"), null)
         }
 
         // Detect format
-        val format = detectFormat(content, uri.toString())
+        val format = detectFormat(content, fileName(context, uri) ?: uri.toString())
 
         return when (format) {
             FileFormat.CSV -> importFromCsv(context, content, errors)
@@ -233,6 +237,18 @@ object StationImportExport {
             }
         }
     }
+
+    /** What the file is called. The address that the picker gives often has only a number. */
+    private fun fileName(context: Context, uri: Uri): String? = try {
+        context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use {
+            if (it.moveToFirst()) it.getString(0) else null
+        }
+    } catch (e: Exception) {
+        null
+    }
+
+    private fun isWebAddress(url: String) =
+        url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
 
     /**
      * Detect file format from content
@@ -533,7 +549,7 @@ object StationImportExport {
                     val url = trimmed
                     val name = currentName ?: url.substringAfterLast("/").substringBefore(".")
 
-                    if (url.startsWith("http://") || url.startsWith("https://")) {
+                    if (isWebAddress(url)) {
                         // Auto-detect proxy type from URL if not explicitly set
                         val detectedProxyType = if (currentProxyType == ProxyType.NONE) {
                             detectProxyTypeFromUrl(url)
@@ -647,7 +663,7 @@ object StationImportExport {
 
         // Build stations from parsed data
         for ((num, url) in files) {
-            if (!url.startsWith("http://") && !url.startsWith("https://")) continue
+            if (!isWebAddress(url)) continue
 
             val title = titles[num] ?: url.substringAfterLast("/").substringBefore(".")
             // Auto-detect proxy type from URL if not explicitly set
@@ -802,9 +818,10 @@ object StationImportExport {
      */
     private fun detectProxyTypeFromUrl(url: String): ProxyType {
         return when {
-            url.contains(".i2p", ignoreCase = true) -> ProxyType.I2P
-            url.contains(".onion", ignoreCase = true) -> ProxyType.TOR
-            else -> ProxyType.NONE
+            !StreamRouter.isHiddenServiceUrl(url) -> ProxyType.NONE
+            // By the host, and only if that cannot be read by the whole address.
+            url.toHttpUrlOrNull()?.host?.trimEnd('.')?.endsWith(".onion") ?: url.contains(".onion", ignoreCase = true) -> ProxyType.TOR
+            else -> ProxyType.I2P
         }
     }
 

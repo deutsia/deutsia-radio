@@ -286,7 +286,7 @@ object PlaylistResolver {
         // Any audio/* that isn't a playlist container or HLS manifest.
         if (ct.startsWith("audio/") &&
             !ct.contains("mpegurl") &&
-            !ct.contains("x-scpls")) {
+            !ct.contains("scpls")) {
             return true
         }
         return ct == "application/ogg"
@@ -342,11 +342,9 @@ object PlaylistResolver {
 
     private fun formatFromContentType(contentType: String): PointerFormat? {
         return when {
-            contentType.contains("audio/x-scpls") ||
+            contentType.contains("scpls") ||
                 contentType.contains("application/pls+xml") -> PointerFormat.PLS
-            contentType.contains("audio/x-mpegurl") ||
-                contentType.contains("application/x-mpegurl") ||
-                contentType.contains("application/vnd.apple.mpegurl") -> PointerFormat.M3U
+            contentType.contains("mpegurl") -> PointerFormat.M3U
             contentType.contains("video/x-ms-asf") ||
                 contentType.contains("video/x-ms-wax") ||
                 contentType.contains("video/x-ms-wvx") -> PointerFormat.ASX
@@ -356,11 +354,10 @@ object PlaylistResolver {
     }
 
     private fun looksLikeHls(body: String): Boolean {
-        // A real HLS playlist has #EXTM3U AND at least one segment / stream
-        // directive. A plain .m3u pointer is just a list of URLs.
+        // Every real HLS playlist has one of these. #EXTINF alone is no proof:
+        // a plain .m3u names its stations with it.
         if (!body.trimStart().startsWith("#EXTM3U")) return false
         return body.contains("#EXT-X-STREAM-INF") ||
-            body.contains("#EXTINF") ||
             body.contains("#EXT-X-TARGETDURATION") ||
             body.contains("#EXT-X-MEDIA-SEQUENCE")
     }

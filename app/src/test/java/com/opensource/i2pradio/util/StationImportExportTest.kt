@@ -95,6 +95,13 @@ class StationImportExportTest {
     }
 
     @Test
+    fun `a mark at the start, big letters and a name like onion change nothing`() {
+        assertEquals(listOf("A"), import("\uFEFFname,url\nA,http://radio.example/a\n").map { it.name })
+        val list = import("#EXTM3U\n#EXTINF:-1,B\nHTTP://www.onionradio.example/live.i2p.mp3\n#EXTINF:-1,C\nhttp://abc.onion/c\n#EXTINF:-1,D\nhttp://abc.i2p/d\n")
+        assertEquals(listOf("NONE", "TOR", "I2P"), list.map { it.proxyType })
+    }
+
+    @Test
     fun `nonsense in a file gives the defaults`() {
         val back = import(
             "name,url,proxyType,proxyHost,proxyPort,customProxyProtocol,proxyAuthType,proxyConnectionTimeout\n" +
