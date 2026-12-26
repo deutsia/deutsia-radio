@@ -29,6 +29,9 @@ object StationImportExport {
     // prevent runaway export file sizes.
     private const val MAX_INLINE_IMAGE_BYTES = 2 * 1024 * 1024
 
+    // All covers of one file together. It must stay far below the limit for an import.
+    private const val MAX_INLINE_COVERS_CHARS = 32 * 1024 * 1024
+
     // The picker offers every file, also a recording of some hundred MB.
     private const val MAX_IMPORT_BYTES = 64 * 1024 * 1024
 
@@ -59,6 +62,7 @@ object StationImportExport {
      * Export stations to CSV format
      */
     fun exportToCsv(context: Context, stations: List<RadioStation>, outputStream: OutputStream) {
+        val covers = CoverExport()
         outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             // Header row
             writer.write("name,url,proxyType,proxyHost,proxyPort,genre,coverArtUri,isLiked,${CustomProxyDetails.NAMES.joinToString(",")}\n")
@@ -73,7 +77,7 @@ object StationImportExport {
                     escapeCsvField(station.proxyHost),
                     station.proxyPort.toString(),
                     escapeCsvField(station.genre),
-                    escapeCsvField(encodeCoverArtForExport(context, station.coverArtUri) ?: ""),
+                    escapeCsvField(covers.encode(context, station.coverArtUri) ?: ""),
                     if (station.isLiked) "true" else "false"
                 ) + CustomProxyDetails.NAMES.map { proxyDetails[it].orEmpty() }).joinToString(",")
                 writer.write("$line\n")
@@ -85,6 +89,7 @@ object StationImportExport {
      * Export stations to JSON format
      */
     fun exportToJson(context: Context, stations: List<RadioStation>, outputStream: OutputStream) {
+        val covers = CoverExport()
         // One by one: all covers together may not fit into memory.
         JsonWriter(outputStream.bufferedWriter(Charsets.UTF_8)).use { writer ->
             writer.setIndent("  ")
@@ -93,7 +98,7 @@ object StationImportExport {
             writer.name("app").value("deutsia radio")
             writer.name("stations").beginArray()
             for (station in stations) {
-                val exportedCover = encodeCoverArtForExport(context, station.coverArtUri)
+                val exportedCover = covers.encode(context, station.coverArtUri)
                 writer.beginObject()
                 writer.name("name").value(station.name)
                 writer.name("streamUrl").value(station.streamUrl)
@@ -115,6 +120,7 @@ object StationImportExport {
      * Export stations to M3U format
      */
     fun exportToM3u(context: Context, stations: List<RadioStation>, outputStream: OutputStream) {
+        val covers = CoverExport()
         outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write("#EXTM3U\n")
             writer.write("# deutsia radio Station Export\n\n")
@@ -143,7 +149,7 @@ object StationImportExport {
                         writer.write("#I2PRADIO:$name=$value\n")
                     }
                 }
-                val exportedCover = encodeCoverArtForExport(context, station.coverArtUri)
+                val exportedCover = covers.encode(context, station.coverArtUri)
                 if (!exportedCover.isNullOrEmpty()) {
                     writer.write("#I2PRADIO:coverArt=$exportedCover\n")
                 }
@@ -160,6 +166,7 @@ object StationImportExport {
      * Export stations to PLS format
      */
     fun exportToPls(context: Context, stations: List<RadioStation>, outputStream: OutputStream) {
+        val covers = CoverExport()
         outputStream.bufferedWriter(Charsets.UTF_8).use { writer ->
             writer.write("[playlist]\n")
             writer.write("NumberOfEntries=${stations.size}\n\n")
@@ -189,7 +196,7 @@ object StationImportExport {
                         writer.write("; I2PRADIO:$name=$value\n")
                     }
                 }
-                val exportedCover = encodeCoverArtForExport(context, station.coverArtUri)
+                val exportedCover = covers.encode(context, station.coverArtUri)
                 if (!exportedCover.isNullOrEmpty()) {
                     writer.write("; I2PRADIO:coverArt=$exportedCover\n")
                 }
@@ -238,13 +245,16 @@ object StationImportExport {
             result
         }.firstOrNull()
 
-        // Try to extract stations from plain text with URLs. That knows no proxies, so a table
-        // which has them must not get there: its stations would be played directly.
-        if (byContent == null && (failed == null || !content.contains("proxy", ignoreCase = true))) {
-            val textResult = importFromPlainText(context, content, mutableListOf())
-            if (textResult.stations.isNotEmpty()) return textResult
+        if (failed != null) {
+            // Only a bare list of addresses is safe to read in another way. Anything else in the
+            // file may name a proxy, and its stations would be played directly.
+            val lines = content.lines().map { it.trim() }.filter { it.isNotEmpty() }
+            return if (lines.isNotEmpty() && lines.all { BARE_ADDRESS.matches(it) }) importFromM3u(context, content, mutableListOf()) else failed
         }
-        return failed ?: ImportResult(emptyList(), listOf("Unknown file format"), null)
+
+        // Try to extract stations from plain text with URLs
+        val textResult = importFromPlainText(context, content, mutableListOf())
+        return if (textResult.stations.isNotEmpty()) textResult else ImportResult(emptyList(), listOf("Unknown file format"), null)
     }
 
     /** Null if there is more. */
@@ -268,6 +278,9 @@ object StationImportExport {
     } catch (e: Exception) {
         null
     }
+
+    /** SHOUTcast addresses can end with a semicolon. */
+    private val BARE_ADDRESS = Regex("""https?://[^\s,;|]+(/;)?""", RegexOption.IGNORE_CASE)
 
     private fun isWebAddress(url: String) =
         url.startsWith("http://", ignoreCase = true) || url.startsWith("https://", ignoreCase = true)
@@ -320,12 +333,13 @@ object StationImportExport {
 
         // Parse header to get column indices
         // Excel writes semicolons in many languages. An address can have one too.
-        val beforeAddress = lines[0].substringBefore("http")
+        val beforeAddress = lines[0].substringBefore("http").trim('"')
+            .ifBlank { lines[0] }
         val separator = if (';' in beforeAddress && ',' !in beforeAddress) ';' else ','
         val header = parseCsvLine(lines[0], separator)
         var nameIdx = header.indexOfFirst { it.lowercase() in listOf("name", "title", "station") }
         var urlIdx = header.indexOfFirst { it.lowercase() in listOf("url", "streamurl", "stream_url", "stream") }
-        var proxyTypeIdx = header.indexOfFirst { it.lowercase() in listOf("proxytype", "proxy_type", "proxy") }
+        val proxyTypeIdx = header.indexOfFirst { it.lowercase() in listOf("proxytype", "proxy_type", "proxy") }
         val proxyHostIdx = header.indexOfFirst { it.lowercase() in listOf("proxyhost", "proxy_host") }
         val proxyPortIdx = header.indexOfFirst { it.lowercase() in listOf("proxyport", "proxy_port") }
         val genreIdx = header.indexOfFirst { it.lowercase() in listOf("genre", "category") }
@@ -341,11 +355,11 @@ object StationImportExport {
         if (firstAddress != -1) {
             urlIdx = firstAddress
             nameIdx = if (firstAddress == 0) 1 else 0
-            proxyTypeIdx = header.indexOfFirst { field -> ProxyType.entries.any { it.name.equals(field.trim(), ignoreCase = true) } }
         }
 
+        val noColumns = "CSV must have 'name' and 'url' columns"
         if (nameIdx == -1 || urlIdx == -1) {
-            errors.add("CSV must have 'name' and 'url' columns")
+            errors.add(noColumns)
             return ImportResult(emptyList(), errors, FileFormat.CSV)
         }
 
@@ -366,7 +380,19 @@ object StationImportExport {
                     continue
                 }
 
-                val proxyTypeStr = fields.getOrNull(proxyTypeIdx)?.trim()?.uppercase() ?: "NONE"
+                // No column is known to have the proxy type, but one of the others may name it.
+                val others = if (proxyTypeIdx != -1) emptyList() else
+                    fields.filterIndexed { index, field -> index !in listOf(nameIdx, urlIdx, genreIdx) && field.isNotBlank() }
+                val namedTypes = others.mapNotNull(::proxyTypeNamed)
+                if (firstAddress != -1 && (!isWebAddress(url) || url.any { it.isWhitespace() } ||
+                        others.isNotEmpty() && namedTypes.isEmpty() || hidesProxyType(name) || hidesProxyType(url))) {
+                    // Not sure what is what. A station meant for a proxy must not become a direct one.
+                    errors.add("Row $i: $noColumns")
+                    continue
+                }
+
+                val proxyTypeStr = fields.getOrNull(proxyTypeIdx)?.trim()?.uppercase()
+                    ?: (namedTypes.firstOrNull { it != ProxyType.NONE } ?: ProxyType.NONE).name
                 // Auto-detect proxy type from URL if not explicitly set to something other than NONE
                 val proxyType = if (proxyTypeStr == "NONE") {
                     detectProxyTypeFromUrl(url)
@@ -398,8 +424,14 @@ object StationImportExport {
             }
         }
 
+        if (firstAddress != -1 && stations.isEmpty()) return ImportResult(emptyList(), listOf(noColumns), FileFormat.CSV)
         return ImportResult(stations, errors, FileFormat.CSV)
     }
+
+    private fun proxyTypeNamed(field: String) = ProxyType.entries.firstOrNull { it.name.equals(field.trim(), ignoreCase = true) }
+
+    /** The line was cut at the wrong places, and the proxy type is still in this field. */
+    private fun hidesProxyType(field: String) = field.split(',', ';', '\t').drop(1).any { proxyTypeNamed(it) != null }
 
     /**
      * Import stations from JSON content
@@ -631,7 +663,8 @@ object StationImportExport {
             }
         }
 
-        return ImportResult(stations, errors, FileFormat.M3U)
+        // A list of local music has an error for every line. That there is no station says enough.
+        return ImportResult(stations, if (stations.isEmpty()) emptyList() else errors, FileFormat.M3U)
     }
 
     /**
@@ -734,7 +767,8 @@ object StationImportExport {
             stations.add((proxyDetails[num] ?: CustomProxyDetails()).applyTo(station))
         }
 
-        return ImportResult(stations, errors, FileFormat.PLS)
+        // A list of local music has an error for every line. That there is no station says enough.
+        return ImportResult(stations, if (stations.isEmpty()) emptyList() else errors, FileFormat.PLS)
     }
 
     // ==================== HELPER FUNCTIONS ====================
@@ -796,29 +830,36 @@ object StationImportExport {
             !uri.startsWith("https://", ignoreCase = true)
     }
 
-    /**
-     * Encode a cover art URI for export. Network URLs are returned unchanged; local URIs
-     * are read and re-emitted as base64 data URIs. If the local file can't be read or is
-     * larger than [MAX_INLINE_IMAGE_BYTES], the original URI is returned as a best-effort
-     * fallback.
-     */
-    private fun encodeCoverArtForExport(context: Context, coverArt: String?): String? {
-        if (coverArt.isNullOrEmpty() || !isLocalCoverArt(coverArt)) return coverArt
-        return try {
-            val uri = Uri.parse(coverArt)
-            val bytes = context.contentResolver.openInputStream(uri)?.use { readAtMost(it, MAX_INLINE_IMAGE_BYTES) }
-                ?: return coverArt
-            val mime = context.contentResolver.getType(uri)?.takeIf { it.startsWith("image/") }
-                ?: guessImageMime(bytes)
-            val payload = Base64.encodeToString(bytes, Base64.NO_WRAP)
-            "data:$mime;base64,$payload"
-        } catch (_: Exception) {
-            coverArt
+    /** The covers of one file. */
+    private class CoverExport {
+        private var charsLeft = MAX_INLINE_COVERS_CHARS
+
+        /**
+         * Encode a cover art URI for export. Network URLs are returned unchanged; local URIs
+         * are read and re-emitted as base64 data URIs. If the local file can't be read, is
+         * larger than [MAX_INLINE_IMAGE_BYTES] or no longer fits into the file, the original
+         * URI is returned as a best-effort fallback.
+         */
+        fun encode(context: Context, coverArt: String?): String? {
+            if (coverArt.isNullOrEmpty() || !isLocalCoverArt(coverArt)) return coverArt
+            return try {
+                val uri = Uri.parse(coverArt)
+                val bytes = context.contentResolver.openInputStream(uri)?.use { readAtMost(it, MAX_INLINE_IMAGE_BYTES) }
+                    ?: return coverArt
+                val mime = context.contentResolver.getType(uri)?.takeIf { it.startsWith("image/") }
+                    ?: guessImageMime(bytes)
+                val payload = Base64.encodeToString(bytes, Base64.NO_WRAP)
+                if (payload.length > charsLeft) return coverArt
+                charsLeft -= payload.length
+                "data:$mime;base64,$payload"
+            } catch (_: Exception) {
+                coverArt
+            }
         }
     }
 
     /**
-     * If the given cover art is a data URI produced by [encodeCoverArtForExport], decode
+     * If the given cover art is a data URI produced by [CoverExport], decode
      * it to a file in app-private storage and return the resulting file:// URI. Otherwise
      * return the input unchanged.
      */

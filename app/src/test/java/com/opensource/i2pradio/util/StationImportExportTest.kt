@@ -144,17 +144,84 @@ class StationImportExportTest {
             "name;url;proxyType\nA;http://radio.example/stream;TOR\n",
             "A,http://radio.example/stream,TOR\n", "A;http://radio.example/stream;TOR\n"
         )) assertEquals(file, listOf("TOR"), import(file, "stations.csv").map { it.proxyType })
-        val unknown = read("Sender,Adresse,Proxy\nA,http://radio.example/stream,TOR\n".byteInputStream(), "stations.csv")
-        assertEquals(emptyList<RadioStation>(), unknown.stations)
-        assertEquals(listOf("CSV must have 'name' and 'url' columns"), unknown.errors)
+        assertEquals(listOf("Radio X" to "TOR"), import("http://radio.example/stream;Radio X;TOR\n", "stations.csv").map { it.name to it.proxyType })
+        assertEquals(listOf("NONE", "TOR"), import("A,http://radio.example/a,\nB,http://radio.example/b,TOR\n", "stations.csv").map { it.proxyType })
+        assertEquals(listOf("NONE", "TOR"), import("Tor,http://radio.example/a,NONE\nB,http://radio.example/b,TOR\n", "stations.csv").map { it.proxyType })
+        assertEquals(listOf("TOR"), import("name;url;Weg\nA;http://radio.example/stream;TOR\n", "stations.csv").map { it.proxyType })
+        for (file in listOf(
+            "Sender,Adresse,Proxy\nA,http://radio.example/stream,TOR\n",
+            "Sender;Adresse;Weg\nA;http://radio.example/stream;TOR\n",
+            "Sender,Adresse,Weg\nA,http://radio.example/stream,TOR\n",
+            "My stations\nA,http://radio.example/stream,TOR\n",
+            "A\thttp://radio.example/stream\tTOR\n",
+            "http://radio.example/stream\tA\tTOR\n",
+            "http://radio.example/stream|A|TOR\n",
+            "http://radio.example/stream TOR\n",
+            "http://radio.example/stream;Radio X, the best;TOR\n",
+            "http://radio.example/stream;Pop,Rock;TOR\n",
+            "A,http://radio.example/stream;TOR\n",
+            "A,http://radio.example/stream,over Tor\n"
+        )) for (name in listOf("stations.csv", "stations.pls", "stations.json", "stations.m3u")) {
+            val result = read(file.byteInputStream(), name)
+            // An .m3u has an address in every line that starts like one.
+            if (name.endsWith("m3u") && file.startsWith("http")) continue
+            assertEquals("$name $file", emptyList<RadioStation>(), result.stations)
+            if (name.endsWith("csv")) assertEquals(file, listOf("CSV must have 'name' and 'url' columns"), result.errors)
+        }
+        val mixed = read("A,http://radio.example/a\nB,http://radio.example/b,over Tor\n".byteInputStream(), "stations.csv")
+        assertEquals(listOf("A"), mixed.stations.map { it.name })
+        assertEquals(1, mixed.errors.size)
+    }
+
+    @Test
+    fun `a list of local music has no error for every line`() {
+        assertEquals(emptyList<String>(), read("Music/1.mp3\nMusic/2.mp3\n".byteInputStream(), "music.m3u").errors)
+        assertEquals(emptyList<String>(), read("[playlist]\nFile1=Music/1.mp3\n".byteInputStream(), "music.pls").errors)
+    }
+
+    @Test
+    fun `an export with many covers can be imported again`() {
+        mockkStatic(Uri::class, Base64::class)
+        try {
+            every { Uri.parse(any()) } returns mockk()
+            val cover = "a".repeat(2_700_000)
+            every { Base64.encodeToString(any(), any()) } returns cover
+            every { context.contentResolver.getType(any()) } returns "image/png"
+            every { context.contentResolver.openInputStream(any()) } answers { byteArrayOf(1).inputStream() }
+            for (format in FileFormat.entries) {
+                var size = 0L
+                var last = ""
+                val out = object : java.io.OutputStream() {
+                    override fun write(b: Int) { size++ }
+                    override fun write(b: ByteArray, off: Int, len: Int) {
+                        size += len
+                        last = (last + String(b, off, len)).takeLast(1000)
+                    }
+                }
+                val list = List(30) { direct.copy(coverArtUri = "file:///cover") }
+                when (format) {
+                    FileFormat.CSV -> StationImportExport.exportToCsv(context, list, out)
+                    FileFormat.JSON -> StationImportExport.exportToJson(context, list, out)
+                    FileFormat.M3U -> StationImportExport.exportToM3u(context, list, out)
+                    FileFormat.PLS -> StationImportExport.exportToPls(context, list, out)
+                }
+                assertTrue("$format $size", size in 25_000_000..34_000_000)
+                assertTrue("$format", last.contains("file:///cover"))
+            }
+        } finally {
+            unmockkStatic(Uri::class, Base64::class)
+        }
     }
 
     @Test
     fun `a file with the wrong ending is read by its content`() {
         assertEquals(listOf("A"), import("#EXTM3U\n#EXTINF:-1,A\nhttp://radio.example/a\n", "a.csv").map { it.name })
         assertEquals(listOf("A"), import("[playlist]\nFile1=http://radio.example/a\nTitle1=A\n", "a.m3u").map { it.name })
-        assertEquals(listOf("http://radio.example/a"), import("Try this: http://radio.example/a\n", "a.m3u").map { it.streamUrl })
         assertEquals(listOf("http://a.example/1", "http://b.example/2"), import("http://a.example/1\nhttp://b.example/2\n", "a.m3u").map { it.streamUrl })
+        for (name in listOf("a.csv", "a.pls", "a.json")) assertEquals(
+            name, listOf("http://a.example/1", "http://b.example:8000/;"),
+            import("http://a.example/1\n\nhttp://b.example:8000/;\n", name).map { it.streamUrl }
+        )
     }
 
     @Test
