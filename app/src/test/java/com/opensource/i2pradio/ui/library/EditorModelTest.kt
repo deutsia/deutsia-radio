@@ -90,9 +90,13 @@ class EditorModelTest {
         }
     }
 
+    /** A picture is being read. One that is given up before that is never opened. */
+    private val opened = CountDownLatch(1)
+
     /** A picture whose source waits for [ready]. */
     private fun slowPicture(ready: CountDownLatch, read: CountDownLatch = CountDownLatch(1)): Uri = mockk<Uri>().also { uri ->
         every { content.openInputStream(uri) } answers {
+            opened.countDown()
             object : InputStream() {
                 override fun read(): Int {
                     ready.await()
@@ -158,6 +162,7 @@ class EditorModelTest {
         val read = CountDownLatch(1)
         model.open(resources, station)
         model.useImage(slowPicture(ready, read))
+        wait("The reading") { opened.count == 0L }
         model.open(resources, other)
         ready.countDown()
         read.await()
@@ -188,6 +193,7 @@ class EditorModelTest {
         val read = CountDownLatch(1)
         model.open(resources, station)
         model.useImage(slowPicture(ready, read))
+        wait("The reading") { opened.count == 0L }
         model.change(model.form!!.copy(cover = ""))
         ready.countDown()
         read.await()
