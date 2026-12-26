@@ -24,6 +24,7 @@ import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.SessionToken
@@ -578,6 +579,73 @@ class CarTest {
             wait("The error") { main { browser!!.playerError } != null }
             main { browser!!.seekToNextMediaItem() }
             wait("The next one") { plays() && main { browser!!.mediaMetadata.title.toString() } == SECOND }
+        }
+    }
+
+    /** Its station is gone in the middle of the sound, and it waits for the next try. */
+    private fun lose() {
+        LocalServer.shortRadio(seconds = 4).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+        }
+        wait("The loss") { main { browser!!.playbackState == Player.STATE_BUFFERING } && !plays() }
+        // Now nobody answers, and the next try comes after some seconds.
+        Thread.sleep(2_500)
+    }
+
+    @Test
+    fun theNotificationStaysWhileItWaits() {
+        lose()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        repeat(30) {
+            assertTrue(manager.activeNotifications.any { it.notification.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID })
+            assertEquals(Player.STATE_BUFFERING, main { browser!!.playbackState })
+            Thread.sleep(200)
+        }
+    }
+
+    @Suppress("DEPRECATION")
+    @Test
+    fun whileItWaitsAnotherAppCanTakeTheSound() {
+        lose()
+        val audio = context.getSystemService(AudioManager::class.java)
+        var lostIt = false
+        val other = AudioManager.OnAudioFocusChangeListener { if (it < 0) lostIt = true }
+        audio.requestAudioFocus(other, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        try {
+            wait("The pause") { !main { browser!!.playWhenReady } }
+            Thread.sleep(12_000)
+            assertFalse(lostIt)
+            assertFalse(main { browser!!.playWhenReady })
+            assertNull(main { browser!!.playerError })
+        } finally {
+            audio.abandonAudioFocus(other)
+        }
+    }
+
+    @Test
+    fun stopEndsTheWait() {
+        lose()
+        main { browser!!.stop() }
+        wait("The end") { !main { browser!!.playWhenReady } }
+        Thread.sleep(12_000)
+        assertFalse(main { browser!!.playWhenReady || browser!!.playbackState == Player.STATE_BUFFERING })
+    }
+
+    @Test
+    fun deletingADeadStationStartsNoOther() {
+        LocalServer.status(404).use { gone ->
+            edit(DIRECT) { it.copy(streamUrl = "${gone.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The error") { main { browser!!.playerError } != null }
+            runBlocking { library.deleteStation(library.getStationById(ids[DIRECT]!!)!!) }
+            wait("The end") { "station:${ids[DIRECT]}" !in queue() }
+            Thread.sleep(3_000)
+            assertFalse(plays())
+            assertEquals(emptyList<String>(), streams())
         }
     }
 

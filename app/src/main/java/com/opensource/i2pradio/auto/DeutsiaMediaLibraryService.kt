@@ -7,11 +7,15 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
 import android.os.SystemClock
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.media.AudioAttributesCompat
+import androidx.media.AudioFocusRequestCompat
+import androidx.media.AudioManagerCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -79,6 +83,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Callable
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -151,6 +156,29 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     /** Waits to connect again to the station that was lost. */
     private var retry: Job? = null
     private var lostAt = 0L
+    /** The user has paused, or the station of the error is gone. The player itself keeps the error until it loads again. */
+    private var isErrorOver = false
+    /** Another app has the sound for a moment while [waitFocus] is held. */
+    private var isInterrupted = false
+    private var holdsWaitFocus = false
+    /** For a wait in which the player had to be stopped, because it gives the sound away then. */
+    private val waitFocus by lazy {
+        AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributesCompat.Builder()
+                    .setUsage(AudioAttributesCompat.USAGE_MEDIA)
+                    .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS -> if (holdsWaitFocus) player?.pause()
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> isInterrupted = true
+                    AudioManager.AUDIOFOCUS_GAIN -> isInterrupted = false
+                }
+            }
+            .build()
+    }
     // Since it was chosen or play was pressed. One that never came has an error, not a loss.
     private var hasPlayed = false
 
@@ -180,6 +208,9 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             // Or Android gets a report of everything that is played.
             .setUsePlatformDiagnostics(false)
             .build()
+        val sessionPlayer = LiveAwarePlayer(
+            exoPlayer, ::explained, isLost = { retry != null }, isErrorOver = { isErrorOver }, endWait = ::endWait
+        ) { isLiveStream }
         exoPlayer.addListener(object : Player.Listener {
             override fun onMetadata(metadata: Metadata) {
                 for (i in 0 until metadata.length()) {
@@ -201,6 +232,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             }
 
             override fun onPlayerErrorChanged(error: PlaybackException?) {
+                isErrorOver = false
                 if (error == null) return
                 val isLoss = error.errorCode in 2000..2999 || error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
                 val missesProxy = exoPlayer.currentMediaItem?.mediaId?.let(sources::missesProxy) == true
@@ -217,9 +249,12 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 endWay()
                 if (playWhenReady) return
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return itemEnded()
+                if (retry != null) isErrorOver = true
                 giveUp()
                 hasPlayed = false
             }
+
+            override fun onEvents(player: Player, events: Player.Events) = sessionPlayer.tellOfLoss()
 
             /** "Through Tor" is only true while it plays. The words come back with the sound. */
             private fun endWay() {
@@ -261,7 +296,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val sessionPlayer = LiveAwarePlayer(exoPlayer, ::explained, isLost = { retry != null }) { isLiveStream }
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
             // Nobody can guess it, see onStartCommand.
             .setId(sessionId)
@@ -284,6 +318,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     /** Connects to the same station again after a moment, for as long as the phone would do it. */
     private fun reconnect() {
         val player = player ?: return
+        endWait()
         val now = SystemClock.elapsedRealtime()
         val isFirst = lostAt == 0L
         if (isFirst) lostAt = now
@@ -297,18 +332,34 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         // First, so that the car hears of a wait and not of an end.
         retry = scope.launch {
             delay(wait)
+            // To ask for the sound now would cut off a call or the navigation.
+            while (isInterrupted || player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) delay(FIRST_RETRY_MS)
             retry = null
+            endWait()
             player.seekToDefaultPosition()
             player.prepare()
         }
+        // After an error the player keeps the sound, and hears itself who else wants it.
+        if (player.playerError != null) return
         player.stop()
         player.play()
+        isInterrupted = false
+        holdsWaitFocus = AudioManagerCompat.requestAudioFocus(getSystemService(AudioManager::class.java), waitFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!holdsWaitFocus) player.pause()
     }
 
     private fun giveUp() {
+        endWait()
+        lostAt = 0L
+    }
+
+    private fun endWait() {
         retry?.cancel()
         retry = null
-        lostAt = 0L
+        isInterrupted = false
+        if (!holdsWaitFocus) return
+        holdsWaitFocus = false
+        AudioManagerCompat.abandonAudioFocusRequest(getSystemService(AudioManager::class.java), waitFocus)
     }
 
     /** The notification that stands there has the names, or not, until it is made anew. */
@@ -374,6 +425,11 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             val canWait = now != null && !AndroidAutoProxyHttp.needsProxy(now.first)
             when {
                 isCurrent && now != null -> {
+                    // One that has failed, maybe hours ago, does not start by itself.
+                    if (player.playerError != null && retry == null) {
+                        player.pause()
+                        isErrorOver = true
+                    }
                     if (!player.playWhenReady) player.stop()
                     if (canWait) {
                         // Before the old one goes, or the next station would play for a moment.
@@ -386,7 +442,10 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 else -> {
                     if (isCurrent) {
                         giveUp()
+                        // Or the next station would start.
+                        player.pause()
                         player.stop()
+                        isErrorOver = true
                     }
                     player.removeMediaItem(index)
                 }
@@ -478,6 +537,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private fun close() {
         if (running === this) running = null
         scope.cancel()
+        giveUp()
         CarPictures.guests.clear()
         session?.run {
             player.release()
@@ -1004,24 +1064,54 @@ private class CarNotification(private val service: MediaLibraryService) : MediaN
     }
 }
 
-private class LiveAwarePlayer(
+internal class LiveAwarePlayer(
     private val inner: ExoPlayer,
     private val explained: (PlaybackException) -> PlaybackException,
     private val isLost: () -> Boolean,
+    private val isErrorOver: () -> Boolean,
+    private val endWait: () -> Unit,
     private val isLive: () -> Boolean
 ) : androidx.media3.common.ForwardingPlayer(inner) {
-    override fun getPlayerError(): PlaybackException? = inner.playerError?.takeUnless { isLost() }?.let(explained)
+    private val listeners = CopyOnWriteArraySet<Player.Listener>()
+    private var toldOfLoss = false
+
+    override fun addListener(listener: Player.Listener) {
+        super.addListener(listener)
+        listeners += listener
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        super.removeListener(listener)
+        listeners -= listener
+    }
+
+    /**
+     * The session believes what the events say, and for the inner player a wait is an end: the
+     * notification would go, and with it the foreground. To be called after every event.
+     */
+    fun tellOfLoss() {
+        val lost = isLost()
+        if (!lost && !toldOfLoss) return
+        toldOfLoss = lost
+        val state = if (lost) STATE_BUFFERING else inner.playbackState
+        for (listener in listeners) listener.onPlaybackStateChanged(state)
+    }
+
+    override fun getPlayerError(): PlaybackException? = inner.playerError?.takeUnless { isLost() || isErrorOver() }?.let(explained)
 
     /** Without a length there is none. The car would show how long it was heard, of 0:00, also after the pause. */
     override fun getCurrentPosition(): Long = if (hasNoTime()) PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN else inner.currentPosition
     override fun getBufferedPosition(): Long = if (hasNoTime()) 0 else inner.bufferedPosition
-    private fun hasNoTime() = inner.duration == C.TIME_UNSET
+    override fun getDuration(): Long = if (hasNoTime()) C.TIME_UNSET else inner.duration
+    override fun getContentDuration(): Long = if (hasNoTime()) C.TIME_UNSET else inner.contentDuration
+    // A station that hung up once has the length of what came until then.
+    private fun hasNoTime() = inner.duration == C.TIME_UNSET || inner.isCurrentMediaItemLive
 
     /** A paused live station is stopped. Told as idle, the car closes the player, and its play button is gone. */
     override fun getPlaybackState(): Int {
         val state = inner.playbackState
         if (isLost()) return STATE_BUFFERING
-        val isPaused = state == STATE_IDLE && !inner.playWhenReady && inner.mediaItemCount > 0 && inner.playerError == null
+        val isPaused = state == STATE_IDLE && !inner.playWhenReady && inner.mediaItemCount > 0 && playerError == null
         return if (isPaused) STATE_READY else state
     }
 
@@ -1030,13 +1120,24 @@ private class LiveAwarePlayer(
         if (isLive() || inner.isCurrentMediaItemLive) inner.stop()
     }
 
+    /** The inner player is stopped already while it waits, so nobody would hear of it. */
+    override fun stop() {
+        if (isLost()) inner.pause()
+        inner.stop()
+    }
+
+    override fun prepare() {
+        endWait()
+        inner.prepare()
+    }
+
     override fun play() {
         if (inner.playbackState == STATE_IDLE &&
             inner.mediaItemCount > 0
         ) {
             // From where it was heard to it would connect twice.
-            if (hasNoTime() || inner.isCurrentMediaItemLive) inner.seekToDefaultPosition()
-            inner.prepare()
+            if (hasNoTime()) inner.seekToDefaultPosition()
+            prepare()
         }
         inner.play()
     }
