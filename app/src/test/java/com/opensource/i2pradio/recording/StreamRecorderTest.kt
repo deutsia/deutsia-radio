@@ -962,6 +962,16 @@ class StreamRecorderTest {
     }
 
     @Test
+    fun `a huge width in a dash manifest does not use up the memory`() {
+        serve(
+            "/a.mpd" to listOf(mpd("static", """<SegmentTemplate initialization="i" media="s${'$'}Number%0999999999d${'$'}" startNumber="7"><SegmentTimeline><S t="0" d="10"/></SegmentTimeline></SegmentTemplate>""")),
+            "/i" to listOf(file("INIT")), "/s" + "7".padStart(20, '0') to listOf(file(audio('a')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals("INIT" + audio('a'), store.kept()["rec.m4a"])
+    }
+
+    @Test
     fun `dash that can be rewound begins with what is new`() {
         fun timeline(type: String) = mpd(type, """<SegmentTemplate initialization="i" media="s${'$'}Time${'$'}"><SegmentTimeline><S t="0" d="10" r="6"/></SegmentTimeline></SegmentTemplate>""")
         serve("/a.mpd" to listOf(timeline("dynamic"), timeline("static")), "/i" to listOf(file("INIT")),

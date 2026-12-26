@@ -277,7 +277,7 @@ class DashRecorder(
                 "Bandwidth" -> representation.bandwidth.toString()
                 "Number" -> number.toString()
                 else -> time.toString()
-            }.padStart(width.toIntOrNull() ?: 0, '0')
+            }.padStart((width.toIntOrNull() ?: 0).coerceAtMost(MAX_WIDTH), '0')
         }
         val url = resolveUrl(manifestUrl, mpd.baseUrl ?: "", path)
         val data = connection.fetchSegment(source, url)
@@ -298,6 +298,8 @@ class DashRecorder(
         private const val MAX_REFUSED = 3
         /** Some stations work out their start anew each time, with small differences. */
         private const val MIN_NEW_START_MS = 10_000L
+        /** No number is longer. A manifest that asks for a huge width would use up the memory. */
+        private const val MAX_WIDTH = 20
         // The width is that of printf: $Number%05d$.
         private val PLACEHOLDER = Regex("""\$(RepresentationID|Bandwidth|Number|Time)(?:%0?(\d+)d)?\$""")
         private val DATE = Regex("""([^.Z+]+T[\d:]+)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)?""")
