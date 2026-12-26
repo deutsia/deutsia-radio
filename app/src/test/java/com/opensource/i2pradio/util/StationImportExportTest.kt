@@ -213,6 +213,56 @@ class StationImportExportTest {
     }
 
     @Test
+    fun `a proxy named after an address in a text belongs to that one`() {
+        val none = "NONE"
+        fun block(name: String, proxy: String) = "Name: $name\nURL: http://$name.example/stream\nGenre: Pop\nProxy: $proxy\n"
+        val blocks = listOf(block("a", "TOR"), block("b", none), block("c", "TOR"), block("d", none))
+        val apart = read(blocks.joinToString("\n").byteInputStream(), "stations.txt")
+        assertEquals(listOf("http://b.example/stream" to none, "http://d.example/stream" to none), apart.stations.map { it.streamUrl to it.proxyType })
+        assertEquals(listOf("Entry 1: Invalid URL", "Entry 3: Invalid URL"), apart.errors)
+        // Without empty lines it is not sure whose proxy it is, so b and d are refused too.
+        assertEquals(emptyList<Any>(), ways(blocks.joinToString(""), "stations.txt"))
+        assertEquals(
+            listOf("http://abc.onion/stream" to "TOR", "http://b.example/stream" to none),
+            ways("URL: http://abc.onion/stream\nProxy: TOR\n\n" + block("b", none), "stations.txt")
+        )
+        // The type first
+        assertEquals(
+            listOf("http://a.example/stream" to "TOR", "http://b.example/stream" to none, "http://c.example/stream" to "I2P"),
+            ways("Proxy: TOR\nURL: http://a.example/stream\n\nProxy: NONE\nURL: http://b.example/stream\n\nProxy: I2P\nURL: http://c.example/stream\n", "stations.txt")
+        )
+    }
+
+    @Test
+    fun `a remark under an address in a text refuses that one and the next`() {
+        for (remark in listOf("via Tor", "(over I2P only)", "via Tor\n", "TOR", "TOR\n")) {
+            val result = read("http://first.example/stream\n\nhttp://a.example/stream\n$remark\nhttp://b.example/stream\n".byteInputStream(), "stations.txt")
+            assertEquals(remark, listOf("http://first.example/stream"), result.stations.map { it.streamUrl })
+            assertEquals(remark, listOf("Entry 2: Invalid URL", "Entry 3: Invalid URL"), result.errors)
+        }
+        // Headings
+        for (heading in listOf("Tor:", "TOR:", "# TOR")) {
+            val rest = ways("http://a.example/stream\n\n$heading\nhttp://b.example/stream\n", "stations.txt").toMap()
+            assertEquals(heading, "NONE", rest["http://a.example/stream"])
+            assertEquals(heading, "TOR", rest["http://b.example/stream"])
+        }
+    }
+
+    @Test
+    fun `a named field that sticks to an address is not a part of it`() {
+        val address = "http://radio.example/stream"
+        for (name in listOf("stations.txt", "stations.m3u")) {
+            for (field in listOf(";proxy=TOR", ",type=tor", ";proxytype=TOR", ",Jazz,proxy=tor", "(TOR)", "(proxy=TOR)", "; proxy=TOR")) {
+                assertEquals("$name $field", listOf(address to "TOR"), ways("$address$field\n", name))
+            }
+            assertEquals(name, listOf(address to "NONE"), ways("$address;proxy=NONE\n", name))
+            for (field in listOf(";proxy=10.0.0.1:8080", ",proxy=yes")) assertEquals("$name $field", emptyList<Any>(), ways("$address$field\n", name))
+            for (whole in listOf("$address;type=mp3", "$address(1)", "$address?type=a,b")) assertEquals(name, listOf(whole to "NONE"), ways("$whole\n", name))
+        }
+        for (name in listOf("stations.csv", "stations.txt")) assertEquals(name, emptyList<Any>(), ways("A,$address;proxy=TOR\n", name).filter { it.second == "NONE" })
+    }
+
+    @Test
     fun `pls and json keep the proxy type beside an address, and names their mark in any letters`() {
         val address = "http://radio.example/stream"
         fun files(line: String) = listOf("[playlist]\nFile1=$line\nTitle1=A\n" to "a.pls", "[\"$line\"]" to "a.json")

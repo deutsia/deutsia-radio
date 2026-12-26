@@ -431,7 +431,7 @@ object StationImportExport {
     private fun proxyTypeNamed(field: String) = ProxyType.entries.firstOrNull { it.name.equals(field.trim(), ignoreCase = true) }
 
     /** The line was cut at the wrong places, and the proxy type is still in this field. */
-    private fun hidesProxyType(field: String) = field.split(',', ';', '\t').drop(1).any { proxyTypeNamed(it) != null }
+    private fun hidesProxyType(field: String) = field.split(',', ';', '\t').drop(1).any { proxyTypeInField(it) != null }
 
     /** The way to a station that a word in a text names. [type] is null if the text does not say it clearly. */
     private class NamedWay(val type: ProxyType?)
@@ -442,11 +442,25 @@ object StationImportExport {
     /** Small letters make "custom" an ordinary word. */
     private val WAY_WORD = Regex("""(?<![\p{L}\p{N}])((?i:tor|i2p|proxy)|CUSTOM)(?![\p{L}\p{N}])""")
 
+    private val NAMED_FIELD = Regex("""\s*(proxy(?:[_ ]?type)?|type)\s*[=:](.*)""", RegexOption.IGNORE_CASE)
+
+    /** The proxy type in a part of a line, such as "TOR" or "proxy=TOR". */
+    private fun proxyTypeInField(part: String): ProxyType? =
+        proxyTypeNamed((NAMED_FIELD.matchEntire(part)?.groupValues?.get(2) ?: part).trim(' ', '"', ')'))
+
+    /** A field that sticks to an address, as the words that [namedWay] looks for. Null if it is a part of the address. */
+    private fun fieldAfterAddress(part: String): String? {
+        proxyTypeInField(part)?.let { return it.name }
+        // A proxy that it does not know.
+        if (NAMED_FIELD.matchEntire(part)?.groupValues?.get(1)?.startsWith("proxy", ignoreCase = true) == true) return "proxy"
+        return part.takeIf { it.none { char -> char in "./=&?%" } }
+    }
+
     /** What [line] says beside its addresses. Null if it names no proxy type. */
     private fun namedWay(line: String): NamedWay? {
         // Without spaces, the fields after an address look like a part of it.
         val rest = ADDRESS_IN_TEXT.replace(line) { address ->
-            "\n" + address.value.split(',', ';', '(').drop(1).filter { part -> part.none { it in "./=&?%" } }.joinToString("\n")
+            "\n" + address.value.split(',', ';', '(').drop(1).mapNotNull(::fieldAfterAddress).joinToString("\n")
         }
         val types = rest.split(FIELD_END).mapNotNull { proxyTypeNamed(it.trim(' ', '#', '*', '\u2022', '-', '.')) }.toSet()
         val proxies = types - ProxyType.NONE
@@ -462,8 +476,8 @@ object StationImportExport {
     /** [address] as found in [line], without the fields after it, if one of those is a proxy type. */
     private fun withoutFields(address: String, line: String): String {
         val separator = listOf(',', ';').firstOrNull { separator ->
-            line.split(separator).any { proxyTypeNamed(it.trim(' ', '"')) != null }
-        } ?: return address
+            line.split(separator).any { proxyTypeInField(it) != null }
+        } ?: '('.takeIf { address.split(it).drop(1).any { part -> proxyTypeInField(part.substringBefore(')')) != null } } ?: return address
         return address.substringBefore(separator)
     }
 
@@ -994,23 +1008,38 @@ object StationImportExport {
         // What a line without an address says about those after it: a heading about all, a name about one.
         var wayAbove: NamedWay? = null
         var isHeading = false
+        var endsWithBlock = false
         var entry = 0
-        var directOfLastLine = emptyList<RadioStation>()
+        // The stations since the last empty line or heading for which nothing named a proxy, by their entry.
+        val unnamed = mutableMapOf<Int, RadioStation>()
 
         for ((lineNum, line) in lines.withIndex()) {
             val trimmed = line.trim()
-            val directAbove = directOfLastLine
-            directOfLastLine = emptyList()
             val urls = ADDRESS_IN_TEXT.findAll(trimmed).map { it.value }.toList()
             val named = namedWay(trimmed)
             if (urls.isEmpty() && named != null) {
                 wayAbove = named
+                endsWithBlock = false
                 isHeading = named.type != null || trimmed.startsWith("#") || trimmed.endsWith(":")
-                // Alone in the line after an address, it can also belong to that one.
-                if (named.type != null && named.type != ProxyType.NONE && !trimmed.endsWith(":")) {
-                    stations.removeAll { station -> directAbove.any { it === station } }
-                    directAbove.forEach { _ -> errors.add("Entry $entry: Invalid URL") }
+                val isRemark = !trimmed.endsWith(":") && (named.type != null || !trimmed.startsWith("#"))
+                // After an address, it can also belong to that one.
+                if (isRemark && named.type != ProxyType.NONE && unnamed.isNotEmpty()) {
+                    for ((number, station) in unnamed) if (!station.useProxy) {
+                        stations.removeAll { it === station }
+                        errors.add("Entry $number: Invalid URL")
+                    }
+                    // Then it says nothing sure about the next ones, until something else does.
+                    if (!trimmed.startsWith("#")) {
+                        wayAbove = NamedWay(null)
+                        endsWithBlock = NAMED_FIELD.matches(trimmed)
+                    }
                 }
+                if (isRemark || trimmed.endsWith(":")) unnamed.clear()
+            }
+            if (trimmed.isEmpty()) {
+                unnamed.clear()
+                if (endsWithBlock) wayAbove = null
+                endsWithBlock = false
             }
             if (trimmed.isEmpty() || trimmed.startsWith("#") && !trimmed.contains("http")) continue
 
@@ -1089,7 +1118,7 @@ object StationImportExport {
                 )
 
                 stations.add(station)
-                if (!useProxy) directOfLastLine = directOfLastLine + station
+                if (way == null || way.type == ProxyType.NONE) unnamed[entry] = station
                 currentName = null
                 currentCoverArt = null
             }
