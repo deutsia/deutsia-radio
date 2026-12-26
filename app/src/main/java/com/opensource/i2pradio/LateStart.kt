@@ -1,8 +1,10 @@
 package com.opensource.i2pradio
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Build
 
 /**
  * A start that has to wait, for Tor or for a playlist. Nothing holds the audio until then, so Android does not
@@ -11,7 +13,7 @@ import android.media.AudioManager
 class LateStart internal constructor(private val musicPlays: () -> Boolean, private val headphones: () -> Set<Int>) {
     constructor(context: Context) : this(context.getSystemService(AudioManager::class.java))
     private constructor(audio: AudioManager) : this(
-        { audio.isMusicActive },
+        { audio.isMusicActive && audio.playsMedia() },
         { audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).mapTo(HashSet()) { it.type }.apply { retainAll(HEADPHONES) } }
     )
 
@@ -25,6 +27,11 @@ class LateStart internal constructor(private val musicPlays: () -> Boolean, priv
     fun headphonesGone() = !headphones().containsAll(headphonesBefore)
 
     private companion object {
+        /** For Android a spoken direction and the sound of a game are music too, but they are soon over. */
+        fun AudioManager.playsMedia() = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || activePlaybackConfigurations.any {
+            it.audioAttributes.usage == AudioAttributes.USAGE_MEDIA || it.audioAttributes.usage == AudioAttributes.USAGE_UNKNOWN
+        }
+
         /** Everything outside the phone: a car and a speaker count as well. Many adapters are only a USB device. */
         val HEADPHONES = setOf(
             AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_LINE_ANALOG,
