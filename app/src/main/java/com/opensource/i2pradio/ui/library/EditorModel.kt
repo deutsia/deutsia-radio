@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.res.Resources
 import android.net.Uri
 import android.util.Log
+import android.widget.Toast
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -15,13 +16,17 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.shell.Tab
+import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.OldSettings
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -63,6 +68,17 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     /** Where the user came from, and goes back to. */
     var fromPlayer = false
 
+    /** The password was changed on this page. Only that is saved with the screen, not the password. */
+    var isPasswordTyped = false
+        private set
+
+    /** It was typed before the app was ended, and has to be typed again. */
+    var isPasswordLost by mutableStateOf(false)
+        private set
+
+    /** The picture that is being copied for this page. */
+    private var copying: Deferred<String?>? = null
+
     private val torOfApp get() = PreferencesHelper.isEmbeddedTorEnabled(app)
 
     /** [station] is null for a new one. */
@@ -81,13 +97,22 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         errors = emptyMap()
         tries = 0
         asksToDiscard = false
+        isPasswordTyped = false
+        isPasswordLost = false
+        dropPicture()
     }
 
     /** After the app was ended behind another one, such as the one that shows pictures. */
-    fun restore(saved: List<String>?, fromPlayer: Boolean) {
+    fun restore(saved: List<String>?, fromPlayer: Boolean, isPasswordTyped: Boolean) {
         if (form != null || saved == null) return
         begin(StationForm.restored(saved) ?: return)
         this.fromPlayer = fromPlayer
+        if (isPasswordTyped) {
+            this.isPasswordTyped = true
+            isPasswordLost = true
+            // Not null: the stored one may be for another proxy.
+            form = form?.copy(password = "")
+        }
         libraryOpened()
     }
 
@@ -103,6 +128,11 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun change(form: StationForm) {
+        if (form.password != this.form?.password) {
+            isPasswordTyped = true
+            isPasswordLost = false
+        }
+        if (form.cover != this.form?.cover) dropPicture()
         this.form = form
         // An error goes when it is corrected. New ones wait for the next try.
         if (errors.isNotEmpty()) errors = form.errors(torOfApp).let { now -> errors.filter { (field, text) -> now[field] == text } }
@@ -130,6 +160,12 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         began = null
         errors = emptyMap()
         asksToDiscard = false
+        dropPicture()
+    }
+
+    private fun dropPicture() {
+        copying?.cancel()
+        copying = null
     }
 
     /**
@@ -144,6 +180,8 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         if (errors.isNotEmpty()) return
         val written = form.copy(genre = form.genre.trim().ifEmpty { null }?.let(resources::genreToWrite).orEmpty())
         val repository = RadioRepository(app)
+        val picture = copying
+        copying = null
         close()
         // Not in this page's scope, which can end now.
         appScope.launch {
@@ -164,8 +202,18 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
             }
             val saved = if (now == null) station.copy(id = repository.insertStation(station)) else station.also { repository.updateStation(it) }
             withContext(Dispatchers.Main) { onSaved(saved) }
+            if (picture != null) appScope.launch { addPicture(repository, saved, picture, onSaved) }
             if (isPasswordMissing) PasswordQuestion.notSaved(app) { addPassword(repository, saved, written.password.orEmpty(), onSaved) }
         }
+    }
+
+    /** The station was saved while it was still copied. Not if it has another one meanwhile. */
+    private suspend fun addPicture(repository: RadioRepository, saved: RadioStation, picture: Deferred<String?>, onSaved: (RadioStation) -> Unit) {
+        val copy = picture.await()
+            ?: return showToast(app, LocaleHelper.applyLanguage(app).getString(R.string.error_import_image_failed), Toast.LENGTH_LONG, isFailure = true)
+        val station = repository.getStationById(saved.id)?.takeIf { it.coverArtUri == saved.coverArtUri }?.copy(coverArtUri = copy) ?: return
+        repository.updateStation(station)
+        withContext(Dispatchers.Main) { onSaved(station) }
     }
 
     /** The station was saved without it. Not if it has another proxy meanwhile, because the password is not for that one. */
@@ -188,30 +236,38 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
      * uses any more are left where they are, as they always were.
      */
     fun useImage(uri: Uri) {
+        dropPicture()
+        // Not in this page's scope: the station can be saved before the picture is there.
+        val picture = appScope.async(Dispatchers.IO) { copyOf(uri) }
+        copying = picture
         viewModelScope.launch {
-            val copy = withContext(Dispatchers.IO) {
-                try {
-                    val bytes = app.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@withContext null
-                    val type = when (app.contentResolver.getType(uri)?.lowercase()) {
-                        "image/png" -> "png"
-                        "image/jpeg", "image/jpg" -> "jpg"
-                        "image/gif" -> "gif"
-                        "image/webp" -> "webp"
-                        else -> "img"
-                    }
-                    val file = File(File(app.filesDir, "imported_covers").apply { mkdirs() }, "${UUID.randomUUID()}.$type")
-                    file.writeBytes(bytes)
-                    Uri.fromFile(file).toString()
-                } catch (e: Exception) {
-                    Log.w("EditorModel", "Picture not read", e)
-                    null
-                }
-            }
+            val copy = picture.await()
+            // The page was closed, saved or changed.
+            if (copying !== picture) return@launch
+            copying = null
             if (copy == null) errors = errors + (FormField.COVER to R.string.error_import_image_failed)
             else {
                 errors = errors - FormField.COVER
                 form = form?.copy(cover = copy)
             }
         }
+    }
+
+    private fun copyOf(uri: Uri): String? = try {
+        app.contentResolver.openInputStream(uri)?.use { it.readBytes() }?.let { bytes ->
+            val type = when (app.contentResolver.getType(uri)?.lowercase()) {
+                "image/png" -> "png"
+                "image/jpeg", "image/jpg" -> "jpg"
+                "image/gif" -> "gif"
+                "image/webp" -> "webp"
+                else -> "img"
+            }
+            val file = File(File(app.filesDir, "imported_covers").apply { mkdirs() }, "${UUID.randomUUID()}.$type")
+            file.writeBytes(bytes)
+            Uri.fromFile(file).toString()
+        }
+    } catch (e: Exception) {
+        Log.w("EditorModel", "Picture not read", e)
+        null
     }
 }

@@ -548,11 +548,13 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     private fun saveEditor() {
-        val isNew = editor.form?.isNew == true
+        var isNew = editor.form?.isNew == true
         editor.save(resources, ::stationIsGone) {
             if (!isNew) viewModel.onStationEdited(it)
             // A filter or its place in the list can hide it.
             else lifecycleScope.launch { showToast(applicationContext, getString(R.string.station_saved, it.name)) }
+            // Its picture or its password can follow.
+            isNew = false
             host.libraryChanged()
         }
         if (editor.form == null) editorClosed()
@@ -838,7 +840,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
         routeSheetAsks = state?.getBoolean(STATE_ROUTE_SHEET_ASKS) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
-        editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
+        editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true, state?.getBoolean(STATE_EDITOR_PASSWORD) == true)
         schedules.restore(state?.getStringArrayList(STATE_SCHEDULE), state?.getBoolean(STATE_SCHEDULE_PLAYER) == true)
         settings.restore(state?.getString(STATE_SETTINGS), this)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
@@ -987,6 +989,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         outState.putString(STATE_SHEET, host.sheet?.name)
         outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
+        outState.putBoolean(STATE_EDITOR_PASSWORD, editor.isPasswordTyped)
         outState.putStringArrayList(STATE_SCHEDULE, schedules.form?.saved())
         outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
         outState.putString(STATE_SETTINGS, settings.page?.name)
@@ -1266,6 +1269,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val STATE_SHEET = "shell_sheet"
         private const val STATE_EDITOR = "editor"
         private const val STATE_EDITOR_PLAYER = "editor_player"
+        private const val STATE_EDITOR_PASSWORD = "editor_password"
         private const val STATE_SCHEDULE = "schedule"
         private const val STATE_SCHEDULE_PLAYER = "schedule_player"
         private const val STATE_SETTINGS = "settings_page"
