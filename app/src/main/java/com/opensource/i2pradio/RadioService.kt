@@ -1007,7 +1007,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val url = intent.getStringExtra(PlayIntentFactory.STREAM_URL)
         if (id <= 0L || url == null) return
         val former = intent.getLongExtra(PlayIntentFactory.FORMER_ID, 0L)
-        fun isIt(ownId: Long, ownUrl: String) = ownUrl == url && (ownId <= 0L || ownId == former)
+        val formerUrl = intent.getStringExtra(PlayIntentFactory.FORMER_URL)
+        fun isIt(ownId: Long, ownUrl: String) = ownUrl == url && (ownId <= 0L || ownId == former) || ownUrl == formerUrl && ownId <= 0L
         recording?.takeIf { isIt(it.source.stationId, it.source.station.url) }?.savedAs(id)
         if (currentStreamUrl != null && isIt(currentStationId, currentStationUrl)) {
             currentStationId = id

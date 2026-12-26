@@ -237,20 +237,21 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      * The user edited a library station. Without this, resuming it from the mini
      * player or Now Playing would still use its old address and proxy, and a
      * stream that is already running would keep the old route under the new label.
+     * [formerUrl]: its address before that.
      */
-    fun onStationEdited(station: RadioStation) {
+    fun onStationEdited(station: RadioStation, formerUrl: String? = null) {
         if (station.id == 0L) return
         val app = getApplication<Application>()
         // Always: the service may be recording a station that is not the current one.
         try {
-            app.startService(PlayIntentFactory.stationEdited(app, station))
+            app.startService(PlayIntentFactory.stationEdited(app, station, formerUrl))
         } catch (e: IllegalStateException) {
             // The app was left just now. [libraryChanged] finds the current station when it is back.
             return
         }
         val current = _currentStation.value ?: return
         // It can play without an id although it is in the library.
-        if (current.id != station.id && (current.id > 0L || current.streamUrl != station.streamUrl)) return
+        if (current.id != station.id && (current.id > 0L || current.streamUrl != station.streamUrl && current.streamUrl != formerUrl)) return
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(app, station)
     }

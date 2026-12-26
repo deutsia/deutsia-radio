@@ -549,12 +549,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     private fun saveEditor() {
         var isNew = editor.form?.isNew == true
+        var formerUrl = editor.form?.wasAddress
         editor.save(resources, ::stationIsGone) {
-            if (!isNew) viewModel.onStationEdited(it)
+            if (!isNew) viewModel.onStationEdited(it, formerUrl)
             // A filter or its place in the list can hide it.
             else lifecycleScope.launch { showToast(applicationContext, getString(R.string.station_saved, it.name)) }
             // Its picture or its password can follow.
             isNew = false
+            formerUrl = null
             host.libraryChanged()
         }
         if (editor.form == null) editorClosed()

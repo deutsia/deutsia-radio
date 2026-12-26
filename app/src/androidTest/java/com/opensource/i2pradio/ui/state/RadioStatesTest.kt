@@ -229,6 +229,21 @@ class RadioStatesTest {
         assertEquals(visits, server.visits.get())
     }
 
+    @Test
+    fun aStationWithoutAnIdFollowsAnEditThatMovesItToAnotherAddress() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val moved = station.copy(
+            streamUrl = "${server.url}/other.wav", proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1
+        )
+        send(PlayIntentFactory.stationEdited(context, moved, formerUrl = station.streamUrl))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED && it.station?.id == moved.id }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
     /** An import tells nobody but the library. */
     @Test
     fun aStationWithoutAnIdFollowsTheLibrary() = runBlocking(Dispatchers.Default) {
