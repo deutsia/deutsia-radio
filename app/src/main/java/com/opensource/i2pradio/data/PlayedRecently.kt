@@ -20,17 +20,15 @@ class PlayedRecently(private val context: Context) {
         if (uuid == null || !station.tellsItsNetwork()) return
         PlayHistory.write(context) {
             val dao = library.dao
-            val now = System.currentTimeMillis()
-            if (dao.countBrowseHistoryByUuid(uuid) > 0) dao.updateBrowseHistoryTimestamp(uuid, now)
-            else {
-                dao.insertBrowseHistory(
-                    BrowseHistory(
-                        radioBrowserUuid = uuid, visitedAt = now, stationName = station.name, streamUrl = station.streamUrl,
-                        coverArtUri = station.coverArtUri, country = station.country, genre = station.genre
-                    )
+            // The directory can have another address or name for it by now, so its entry is replaced.
+            val known = dao.getBrowseHistory().firstOrNull { it.radioBrowserUuid == uuid }
+            dao.insertBrowseHistory(
+                BrowseHistory(
+                    id = known?.id ?: 0, radioBrowserUuid = uuid, visitedAt = System.currentTimeMillis(), stationName = station.name,
+                    streamUrl = station.streamUrl, coverArtUri = station.coverArtUri, country = station.country, genre = station.genre
                 )
-                dao.deleteOldBrowseHistory()
-            }
+            )
+            if (known == null) dao.deleteOldBrowseHistory()
         }
     }
 
