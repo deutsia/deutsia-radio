@@ -169,6 +169,7 @@ class RadioService : Service() {
     private var proxyWarningShown = false
     // When a stream was given up without any network, which may then bring it back.
     private var gaveUpOfflineAtMs = 0L
+    private var gaveUp: LateStart? = null
 
     // The chosen station has already played, so a silent connection means it was lost.
     private var hasPlayed = false
@@ -1886,7 +1887,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         gaveUpOfflineAtMs = 0L
         if (!PreferencesHelper.isAutoReconnectEnabled(this) || currentStreamUrl == null) return
         // Pause, stop and a call end the cycle, so this won't resume a silenced stream.
-        val revive = ReconnectPolicy.revives(offlineForMs, audioManager.isMusicActive)
+        val revive = ReconnectPolicy.revives(offlineForMs, otherAudio = gaveUp?.otherMusicBegan() == true)
         if (!isReconnecting && !revive) {
             // The player may be waiting for data on a connection of the old network.
             watchForStall()
@@ -2031,7 +2032,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (now - reconnectCycleStartMs > budgetMs) {
             android.util.Log.e("RadioService", "Reconnect window exhausted (${budgetMs}ms), giving up")
             giveUpReconnecting()
-            if (defaultNetwork == null) gaveUpOfflineAtMs = now
+            if (defaultNetwork == null) {
+                gaveUpOfflineAtMs = now
+                gaveUp = LateStart(this)
+            }
             return
         }
 
