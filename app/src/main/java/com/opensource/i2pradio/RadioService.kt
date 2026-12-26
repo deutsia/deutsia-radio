@@ -90,6 +90,7 @@ import com.opensource.i2pradio.recording.isHlsStream
 import com.opensource.i2pradio.recording.streamKind
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.state.RecordingEnd
 import com.opensource.i2pradio.ui.state.ServiceReading
@@ -495,6 +496,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     likeAfterLogin = null
                     like(id, wanted)
                 }
+                followLibrary()
                 lookUpLike()
             }
         }
@@ -690,10 +692,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun startTor() {
         if (currentStreamUrl == null) return
+        correctSleepTimer()
         waitingForTor = currentStationUrl
         torStart = LateStart(this)
         torWasStarting = false
-        PreferencesHelper.setEmbeddedTorEnabled(this, true)
+        Connections.chooseTor(this, on = true)
         // The stream found nobody at the port, which TorManager may not have noticed yet.
         if (TorManager.isConnected()) TorManager.stop()
         // InviZible's own screen cannot come up from here. The app opens it if Tor does not start.
@@ -1018,6 +1021,26 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // Paused or failed. The next press on play sends the new settings.
             isRecording -> dropPlayback()
             else -> stopPlaybackAndSelf()
+        }
+    }
+
+    /** An import can change what plays or is recorded, and no screen tells about that. */
+    private suspend fun followLibrary() {
+        val playing = requestedStation?.takeIf { currentStreamUrl != null }
+        val recorded = recording?.source
+        if (playing == null && recorded == null) return
+        val edits = fromLibrary { library ->
+            listOfNotNull(
+                playing?.let { library.findStation(it.id, it.streamUrl, it.radioBrowserUuid) },
+                recorded?.let { source ->
+                    val uuid = playing?.takeIf { it.streamUrl == source.station.url }?.radioBrowserUuid
+                    library.findStation(source.stationId, source.station.url, uuid)
+                }
+            ).distinct().map { PlayIntentFactory.stationEdited(this, it) }
+        }
+        edits?.forEach {
+            learnId(it)
+            onStationEdited(it)
         }
     }
 

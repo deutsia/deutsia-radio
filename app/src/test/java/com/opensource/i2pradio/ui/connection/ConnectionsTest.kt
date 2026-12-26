@@ -60,11 +60,12 @@ class ConnectionsTest {
     @After
     fun tearDown() = unmockkAll()
 
-    private fun leave(before: Boolean, now: TorState): Boolean {
+    private fun leave(before: Boolean, now: TorState, meanwhile: () -> Unit = {}): Boolean {
         torOn = before
         state = TorState.STOPPED
         Connections.choose(context, AppRule.TOR)
         assertEquals(true, torOn)
+        meanwhile()
         state = now
         Connections.choose(context, AppRule.NONE)
         return torOn
@@ -72,7 +73,27 @@ class ConnectionsTest {
 
     @Test
     fun `what the rule turned on goes with it`() {
-        for (now in TorState.values()) assertEquals("$now", now == TorState.CONNECTED, leave(before = false, now = now))
+        for (now in TorState.values()) {
+            assertEquals("$now", now == TorState.CONNECTED || now == TorState.STARTING, leave(before = false, now = now))
+        }
+    }
+
+    @Test
+    fun `what the user starts under the rule stays`() {
+        for (now in TorState.values()) {
+            assertEquals("$now", true, leave(before = false, now = now) { Connections.chooseTor(context, on = true) })
+            assertEquals("Stopped first, $now", true, leave(before = false, now = now) {
+                Connections.chooseTor(context, on = false)
+                Connections.chooseTor(context, on = true)
+            })
+        }
+    }
+
+    @Test
+    fun `what the user stops under the rule stays off`() {
+        for (now in TorState.values()) {
+            assertEquals("$now", false, leave(before = false, now = now) { Connections.chooseTor(context, on = false) })
+        }
     }
 
     @Test

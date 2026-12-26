@@ -18,6 +18,7 @@ import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.parts.text
 import com.opensource.i2pradio.ui.shell.torFacts
 import com.opensource.i2pradio.ui.state.AppRule
@@ -192,7 +193,7 @@ class TorService : Service() {
         if (needsTor && TorManager.isConnected()) {
             startService(Intent(this, RadioService::class.java).setAction(RadioService.ACTION_STOP))
         }
-        PreferencesHelper.setEmbeddedTorEnabled(this, false)
+        Connections.chooseTor(this, on = false)
         stopTor()
     }
 

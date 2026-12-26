@@ -81,6 +81,7 @@ import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseFragment
 import com.opensource.i2pradio.ui.browse.BrowseShell
 import com.opensource.i2pradio.ui.browse.BrowseViewModel
+import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.library.EditorModel
 import com.opensource.i2pradio.ui.library.EditorPage
@@ -1035,7 +1036,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     private fun startTor() {
-        PreferencesHelper.setEmbeddedTorEnabled(this, true)
+        Connections.chooseTor(this, on = true)
         // A stream found nobody at the port, which TorManager has not noticed yet.
         if (TorManager.isConnected()) TorManager.stop()
         // The user just touched it, so InviZible may show itself.
@@ -1050,7 +1051,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         System.currentTimeMillis() - TorManager.startingSince < TorManager.START_LIMIT
 
     private fun stopTor() {
-        PreferencesHelper.setEmbeddedTorEnabled(this, false)
+        Connections.chooseTor(this, on = false)
         TorService.stop(this)
     }
 

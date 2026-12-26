@@ -37,10 +37,17 @@ object Connections {
             TorManager.initialize(app)
         } else if (notes(app).getBoolean(KEY_TOR_BY_RULE, false)) {
             // The rule had turned it on. Without Tor, every start of the app would go on asking for it.
-            if (TorManager.state != TorManager.TorState.CONNECTED) PreferencesHelper.setEmbeddedTorEnabled(app, false)
+            if (TorManager.state !in setOf(TorManager.TorState.CONNECTED, TorManager.TorState.STARTING)) PreferencesHelper.setEmbeddedTorEnabled(app, false)
             notes(app).edit().remove(KEY_TOR_BY_RULE).apply()
         }
         endOldConnections(app)
+    }
+
+    /** The user starts or stops Tor himself. From then on it is his choice, and no rule takes it back. */
+    fun chooseTor(context: Context, on: Boolean) {
+        val app = context.applicationContext
+        notes(app).edit().remove(KEY_TOR_BY_RULE).apply()
+        PreferencesHelper.setEmbeddedTorEnabled(app, on)
     }
 
     private fun notes(app: Context) = app.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)

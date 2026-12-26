@@ -90,6 +90,13 @@ class RadioRepository(private val context: Context) {
         }
     }
 
+    /** The station that plays, as the library has it: by its address if it came from a directory and has no id. */
+    suspend fun findStation(id: Long, streamUrl: String, uuid: String?): RadioStation? = withContext(Dispatchers.IO) {
+        if (id > 0L) radioDao.getStationById(id)
+        else uuid?.let { radioDao.getStationByRadioBrowserUuid(it) }?.takeIf { it.streamUrl == streamUrl }
+            ?: radioDao.getStationByStreamUrl(streamUrl)
+    }
+
     suspend fun setLiked(stationId: Long, liked: Boolean) {
         withContext(Dispatchers.IO) {
             radioDao.setLiked(stationId, liked)

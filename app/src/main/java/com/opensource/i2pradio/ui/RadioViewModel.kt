@@ -211,9 +211,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private suspend fun fromLibrary(stationId: Long): RadioStation? = withContext(Dispatchers.IO) {
+    private suspend fun fromLibrary(stationId: Long, streamUrl: String = "", uuid: String? = null): RadioStation? = withContext(Dispatchers.IO) {
         try {
-            RadioRepository(getApplication()).getStationById(stationId)
+            RadioRepository(getApplication()).findStation(stationId, streamUrl, uuid)
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
@@ -224,10 +224,10 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The current station may have changed there, by an import or while this screen was closed. */
     fun libraryChanged() {
-        val id = _currentStation.value?.id?.takeIf { it > 0L } ?: return
+        val current = _currentStation.value ?: return
         viewModelScope.launch {
-            val saved = fromLibrary(id) ?: return@launch
-            val shown = _currentStation.value?.takeIf { it.id == id } ?: return@launch
+            val saved = fromLibrary(current.id, current.streamUrl, current.radioBrowserUuid) ?: return@launch
+            val shown = _currentStation.value?.takeIf { it.id == current.id && (it.id > 0L || it.streamUrl == current.streamUrl) } ?: return@launch
             // Playing and sorting change these two, and nobody shows them here.
             if (shown.copy(lastPlayedAt = saved.lastPlayedAt, displayOrder = saved.displayOrder) != saved) onStationEdited(saved)
         }
