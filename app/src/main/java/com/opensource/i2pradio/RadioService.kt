@@ -286,20 +286,35 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var becomingNoisyReceiverRegistered = false
 
     /** Android may not send the broadcast above while nothing sounds, as between two tries to connect. */
-    private val outputsCallback by lazy { object : AudioDeviceCallback() {
-        private var outputs = LateStart(this@RadioService)
-
+    private val outputsCallback = object : AudioDeviceCallback() {
         // Comes at once with those that are there.
         override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
-            outputs = LateStart(this@RadioService)
+            if (!outputCheckWaits) noteOutputs()
         }
 
         override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) {
-            val gone = outputs.headphonesGone()
-            outputs = LateStart(this@RadioService)
-            if (gone && player?.isPlaying != true && (isTryingToPlay() || gaveUpOfflineAtMs != 0L)) pausePlayback()
+            if (outputCheckWaits) return
+            val gone = outputs?.headphonesGone() == true
+            if (!gone || player?.isPlaying == true || !isTryingToPlay() && gaveUpOfflineAtMs == 0L) return noteOutputs()
+            // From one Bluetooth device to another, the old one goes before the new one comes.
+            outputCheckWaits = true
+            handler.postDelayed(outputCheck, OUTPUT_CHANGE_MS)
         }
-    } }
+    }
+    private var outputs: LateStart? = null
+    private var outputCheckWaits = false
+    private val outputCheck = Runnable {
+        val gone = outputs?.headphonesGone() == true
+        noteOutputs()
+        if (gone && (isTryingToPlay() || gaveUpOfflineAtMs != 0L)) pausePlayback()
+    }
+
+    /** Also when the user presses play, who then wants the sound where it is now. */
+    private fun noteOutputs() {
+        handler.removeCallbacks(outputCheck)
+        outputCheckWaits = false
+        outputs = LateStart(this)
+    }
 
     private var mediaSession: MediaSessionCompat? = null
     private var currentCoverArtUri: String? = null
@@ -418,6 +433,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ACTION_SWITCH_RECORDING_STREAM = "com.opensource.i2pradio.SWITCH_RECORDING_STREAM"
         // Only so that a lost end does not keep the phone awake for ever.
         private const val MAX_RECORDING_MILLIS = 24 * 60 * 60_000L
+        private const val OUTPUT_CHANGE_MS = 1_500L
         const val ACTION_STATION_EDITED = "com.opensource.i2pradio.STATION_EDITED"
         const val ACTION_STATION_SAVED = "com.opensource.i2pradio.STATION_SAVED"
         const val ACTION_SET_SLEEP_TIMER = "com.opensource.i2pradio.SET_SLEEP_TIMER"
@@ -862,6 +878,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     lastStartId = startId
     when (intent?.action) {
         ACTION_PLAY -> {
+            noteOutputs()
             startPlaying(intent)
         }
         ACTION_PAUSE -> {
@@ -2167,6 +2184,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     /** Play was pressed, or an interruption ended: then it is not [byUser]. */
     private fun resumePlayback(byUser: Boolean = true) {
+        if (byUser) noteOutputs()
         if (currentStreamUrl == null) {
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
@@ -2651,6 +2669,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             becomingNoisyReceiverRegistered = false
         }
         audioManager.unregisterAudioDeviceCallback(outputsCallback)
+        handler.removeCallbacks(outputCheck)
         unregisterNetworkCallback()
         stopRecording()
         recordingLocks.release()
