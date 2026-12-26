@@ -343,10 +343,25 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private suspend fun libraryChanged() {
         // Also after a login: until then the car had empty lists.
         for (node in listOf(NODE_FAVORITES, NODE_ALL)) session?.notifyChildrenChanged(node, Int.MAX_VALUE, null)
-        val ids = player?.run { (0 until mediaItemCount).map { getMediaItemAt(it).mediaId } }.orEmpty()
+        // What plays comes first.
+        val ids = player?.run { listOfNotNull(currentMediaItem?.mediaId) + (0 until mediaItemCount).map { getMediaItemAt(it).mediaId } }.orEmpty()
         if (ids.isEmpty()) return
         val changed = withContext(Dispatchers.IO) {
-            ids.distinct().filterNot(sources::isAsPrepared).associateWith { id -> loadStation(id)?.let { it to playable(it) } }
+            ids.distinct().mapNotNull { id ->
+                try {
+                    if (sources.isAsPrepared(id)) null else id to findStation(id)?.let { it to playable(it) }
+                } catch (e: IllegalStateException) {
+                    // Locked in between. It stays in the queue, but connects no more until this is asked again after the next login.
+                    sources.doubt(id)
+                    null
+                }
+            }
+        }
+        player?.run {
+            if (currentMediaItem?.mediaId?.let(sources::isDoubted) != true) return@run
+            // It may have been moved to Tor.
+            pause()
+            stop()
         }
         for ((id, now) in changed) {
             val player = player ?: return
@@ -627,10 +642,18 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      * The station of a media id, if it may be shown and played now. Asked again for every play
      * request, because the car can still have an item from before a consent was taken back.
      */
-    private fun loadStation(mediaId: String): RadioStation? {
+    private fun loadStation(mediaId: String): RadioStation? = try {
+        findStation(mediaId)
+    } catch (e: IllegalStateException) {
+        android.util.Log.w("DeutsiaMediaLibrary", "The library is not open: ${e.message}")
+        null
+    }
+
+    /** @throws IllegalStateException while the library is locked or can't be opened */
+    private fun findStation(mediaId: String): RadioStation? {
         if (!mediaId.startsWith(STATION_PREFIX)) return null
         val id = mediaId.removePrefix(STATION_PREFIX).toLongOrNull() ?: return null
-        val dao = libraryOrNull() ?: return null
+        val dao = RadioDatabase.getDatabase(this).radioDao()
         return kotlinx.coroutines.runBlocking { dao.getStationById(id) }?.takeIf { AndroidAutoProxyHttp.isAllowed(this, it) }
     }
 
@@ -796,11 +819,15 @@ private class StationSources(private val context: Context) : MediaSource.Factory
     private class Prepared(val station: RadioStation, val settings: StationRoute, val route: StreamRoute, val client: OkHttpClient) {
         /** Nobody was at the address of the proxy at the last try. */
         @Volatile var missesProxy = false
+        /** The library changed and was locked before this station was looked up. */
+        @Volatile var isDoubted = false
     }
 
     private val prepared = ConcurrentHashMap<String, Prepared>()
 
     fun isProxied(mediaId: String) = prepared[mediaId]?.station?.let(AndroidAutoProxyHttp::needsProxy) == true
+    fun isDoubted(mediaId: String) = prepared[mediaId]?.isDoubted == true
+    fun doubt(mediaId: String) { prepared[mediaId]?.isDoubted = true }
     fun missesProxy(mediaId: String) = prepared[mediaId]?.missesProxy == true
 
     /** Null if nothing was let through. */
@@ -836,12 +863,10 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         return AndroidAutoProxyHttp.settingsOf(context, now).connectsLike(was.settings)
     }
 
-    /** False also if that cannot be found out: this is asked after a change. Not on the main thread. */
-    fun isAsPrepared(mediaId: String): Boolean = try {
-        prepared[mediaId]?.let(::isInLibrary) == true
-    } catch (e: IllegalStateException) {
-        prepared.remove(mediaId)
-        false
+    /** This is asked after a change. Not on the main thread. Throws like [isInLibrary]. */
+    fun isAsPrepared(mediaId: String): Boolean {
+        val was = prepared[mediaId] ?: return false
+        return isInLibrary(was).also { if (it) was.isDoubted = false }
     }
 
     /** On the thread that loads. Asks anew before every connection, because the queue can be hours old. */
@@ -850,8 +875,8 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         val isSame = try {
             isInLibrary(was)
         } catch (e: IllegalStateException) {
-            // Nobody can edit a closed library, and libraryChanged() saw what came before.
-            true
+            // Nobody can edit a closed library, and libraryChanged() saw what came before, or doubts it.
+            !was.isDoubted
         }
         if (!isSame) return StreamHttpClient.blocked().newCall(request)
         val now = if (AndroidAutoProxyHttp.routeOf(context, was.settings) == was.route) was else prepare(mediaId, was.station, was.settings)
