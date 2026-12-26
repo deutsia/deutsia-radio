@@ -55,12 +55,16 @@ object RecordingScheduler {
 
     /** Notifications that were there before the user hid the names, or encrypted the library, must not keep them. */
     private suspend fun hideNames(context: Context) = merge(PreferencesHelper.changes(context), _changes)
-        .map { LockScreenNames.areHidden(context) }.distinctUntilChanged().filter { it }
+        // Only then, because this looks at the lock of the library, which makes one if there is none.
+        .map { mayShowNames(context) && LockScreenNames.areHidden(context) }.distinctUntilChanged().filter { it }
         .collect {
             ScheduleNotifications.removeNamedResults(context)
             // The service shows its own again.
             _changes.update { it + 1 }
         }
+
+    private fun mayShowNames(context: Context) =
+        ScheduledRecordingService.running.value.isNotEmpty() || ScheduleNotifications.hasNamedResults(context)
 
     /**
      * Start what is due, set the alarm for what comes next, and tell the user about what was
