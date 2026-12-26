@@ -10,6 +10,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
 import com.opensource.i2pradio.audio.EqualizerManager
@@ -282,6 +284,22 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 }
     private var becomingNoisyReceiverRegistered = false
 
+    /** Android may not send the broadcast above while nothing sounds, as between two tries to connect. */
+    private val outputsCallback by lazy { object : AudioDeviceCallback() {
+        private var outputs = LateStart(this@RadioService)
+
+        // Comes at once with those that are there.
+        override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) {
+            outputs = LateStart(this@RadioService)
+        }
+
+        override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) {
+            val gone = outputs.headphonesGone()
+            outputs = LateStart(this@RadioService)
+            if (gone && player?.isPlaying != true && (isTryingToPlay() || gaveUpOfflineAtMs != 0L)) pausePlayback()
+        }
+    } }
+
     private var mediaSession: MediaSessionCompat? = null
     private var currentCoverArtUri: String? = null
 
@@ -508,6 +526,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val becomingNoisyFilter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
         registerReceiver(becomingNoisyReceiver, becomingNoisyFilter)
         becomingNoisyReceiverRegistered = true
+        audioManager.registerAudioDeviceCallback(outputsCallback, handler)
 
         registerNetworkCallback()
     }
@@ -2626,6 +2645,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             unregisterReceiver(becomingNoisyReceiver)
             becomingNoisyReceiverRegistered = false
         }
+        audioManager.unregisterAudioDeviceCallback(outputsCallback)
         unregisterNetworkCallback()
         stopRecording()
         recordingLocks.release()
