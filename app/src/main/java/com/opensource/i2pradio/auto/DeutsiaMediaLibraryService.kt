@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.auto
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -10,6 +11,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -439,8 +441,34 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         session
 
     /** Every app can send the intent of a media button here. Those of the notification and of the system name the session. */
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
-        super.onStartCommand(intent?.takeIf { it.data?.pathSegments?.contains(sessionId) == true }, flags, startId)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val known = intent?.takeIf { it.data?.pathSegments?.contains(sessionId) == true }
+        if (intent != null && known == null && !isInForeground()) answerStart(startId)
+        return super.onStartCommand(known, flags, startId)
+    }
+
+    @Suppress("DEPRECATION") // Android still tells an app about its own services.
+    private fun isInForeground() = getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE)
+        .any { it.foreground && it.service.className == javaClass.name && it.service.packageName == packageName }
+
+    /** Android ends the app if a service that was started like this never comes to the foreground, as by the button of an old notification. */
+    private fun answerStart(startId: Int) {
+        val texts = LocaleHelper.applyLanguage(this)
+        val shortly = NotificationCompat.Builder(this, AA_NOTIFICATION_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_media_radio)
+            .setContentTitle(texts.getString(R.string.app_name))
+            .setSilent(true)
+            .build()
+        try {
+            startForeground(NOTIFICATION_ID_START, shortly)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } catch (e: IllegalStateException) {
+            // Android 12 and later: it was started in the usual way, from the background. Nothing is expected then.
+            android.util.Log.w("DeutsiaMediaLibrary", "Not started for the foreground", e)
+        }
+        // A paused station stays.
+        if (player?.mediaItemCount == 0) stopSelf(startId)
+    }
 
     override fun onDestroy() {
         close()
@@ -809,6 +837,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         private const val AA_NOTIFICATION_CHANNEL_ID = "deutsia_android_auto"
         private const val NOTIFICATION_ID_FIRST_CONNECT = 4101
         private const val FIRST_CONNECT_REQUEST_CODE = 4102
+        // 4102 is the neutral one of CarNotification.
+        private const val NOTIFICATION_ID_START = 4103
         private const val FIRST_RETRY_MS = 1_000L
 
     }

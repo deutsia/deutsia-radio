@@ -22,6 +22,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaBrowser
@@ -589,6 +590,19 @@ class CarTest {
             wait("The sound") { plays() }
             assertEquals(listOf("/$DIRECT.wav"), streams())
         }
+    }
+
+    /** Its session is gone with the process. Android ends the app if such a start is not answered. */
+    @Test
+    fun theButtonOfAnOldNotificationEndsNothing() {
+        val old = Intent(Intent.ACTION_MEDIA_BUTTON, Uri.parse("androidx.media3.session.MediaSessionService/old"))
+            .setComponent(component).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+        ContextCompat.startForegroundService(context, old)
+        // The end would come after five to thirty seconds.
+        Thread.sleep(35_000)
+        connect()
+        assertFalse(plays())
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
     }
 
     @Test
