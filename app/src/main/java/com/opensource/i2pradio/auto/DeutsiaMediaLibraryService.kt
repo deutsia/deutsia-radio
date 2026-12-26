@@ -366,6 +366,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         retry = null
         endWait()
         player.prepare()
+        // Another call has the sound. It would load all the same, and play would go on with that later.
+        if (!player.playWhenReady) player.stop()
     }
 
     private fun giveUp() {
