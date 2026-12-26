@@ -338,6 +338,41 @@ class ScheduledRecordingTest {
         notifications.cancel(result()!!.tag, result()!!.id)
     }
 
+    /** Those that were posted before stay on the lock screen until somebody swipes them away. */
+    @Test
+    fun hidingNamesTakesAwayResultsThatHaveOne() {
+        val before = PreferencesHelper.hidesNamesOnLockScreen(context)
+        fun result(id: Long) = notifications.activeNotifications.find { it.tag != null && it.id == ScheduleNotifications.runningId(id) }
+        try {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+            RecordingScheduler.refresh(context)
+            Thread.sleep(500)
+            val run = ScheduleRun(RecordingWindow(0, 1), RunState.PARTLY, RunReason.BLOCKED, 5)
+            ScheduleNotifications.showResult(context, 7, name, run, hidesName = false)
+            ScheduleNotifications.showResult(context, 8, name, run, hidesName = true)
+            waitFor { result(7) != null && result(8) != null }
+            PreferencesHelper.setHidesNamesOnLockScreen(context, true)
+            waitFor { result(7) == null }
+            assertNotNull(result(8))
+        } finally {
+            PreferencesHelper.setHidesNamesOnLockScreen(context, before)
+            listOf(7L, 8L).mapNotNull(::result).forEach { notifications.cancel(it.tag, it.id) }
+        }
+    }
+
+    /** As after a kill, when nothing records any more. */
+    @Test
+    fun stopTakesAwayALeftoverNotification() {
+        val id = 999_999L
+        ScheduleNotifications.createChannels(context)
+        notifications.notify(ScheduleNotifications.runningId(id), ScheduleNotifications.running(context, id, name, RunPhase.RECORDING, 0))
+        fun isShown() = notifications.activeNotifications.any { it.tag == null && it.id == ScheduleNotifications.runningId(id) }
+        waitFor { isShown() }
+        // What the button does. The service then has 5 seconds to come to the foreground.
+        context.startForegroundService(ScheduledRecordingService.stopIntent(context, id))
+        waitFor { !isShown() }
+    }
+
     @Test
     fun deletingEndsTheRecording() = runBlocking {
         val id = save(schedule(from = -1, to = 60))

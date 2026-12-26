@@ -45,20 +45,24 @@ class ScheduledRunTest {
         var torStarts = 0
         var isProxyThere = true
         val progress = mutableListOf<Long>()
+        /** What the station's playlist leads to, unless null, and the way that needs. */
+        var streamUrl: String? = null
+        var streamRoute: StreamRoute = StreamRoute.Direct
+        private fun resolved(source: RecordingSource) = streamUrl?.let { source.copy(url = it) } ?: source
 
         override fun now() = scope.currentTime
         override fun elapsed() = scope.currentTime
-        override suspend fun decideRoute(source: RecordingSource) = route
+        override suspend fun decideRoute(source: RecordingSource) = if (source.url == streamUrl) streamRoute else route
 
-        override suspend fun record(session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult {
+        override suspend fun record(session: RecordingSession, onRoute: (RecordingSource, StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult {
             sessions += session
             session.takeSource()
-            onRoute(route)
+            resolved(session.source).let { onRoute(it, decideRoute(it)) }
             var heard = false
             while (session.isActive) {
                 if (session.isInterrupted) {
                     session.takeSource()
-                    onRoute(route)
+                    resolved(session.source).let { onRoute(it, decideRoute(it)) }
                     reconnects++
                 }
                 failure?.let { return RecordingResult(files(heard), it) }
@@ -176,6 +180,25 @@ class ScheduledRunTest {
             run.end(null)
             result.await()
         }
+    }
+
+    /** The address of the station is an ordinary one, but the entry in its playlist is a .onion. */
+    @Test
+    fun aPlaylistMayLeadToAnotherNetwork() = runTest {
+        val tools = FakeTools(this).apply {
+            streamUrl = "http://abc.onion/"
+            streamRoute = tor
+        }
+        val run = run(tools)
+        val result = async { run.run() }
+        advanceTimeBy(10 * minute)
+        assertEquals(0, tools.reconnects)
+        assertEquals(ProxyType.TOR, run.network)
+        // Another way for the stream still cuts it
+        tools.streamRoute = tor.copy(proxy = tor.proxy.copy(port = 9150))
+        advanceTimeBy(7000)
+        assertEquals(1, tools.reconnects)
+        result.await()
     }
 
     private fun proxied(host: String, source: SettingsSource, port: Int = 8080) =

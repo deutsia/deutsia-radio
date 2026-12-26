@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.core.app.NotificationCompat
@@ -26,6 +27,7 @@ internal object ScheduleNotifications {
     private const val RESULT_CHANNEL = "ScheduledRecordingResultChannel"
     private const val OPEN_LIST = 1
     private const val RESULT_TAG = "scheduled_recording_result"
+    private const val EXTRA_HAS_NAME = "has_name"
 
     /** For the moment in which the service doesn't know yet what to record. */
     const val STARTING_ID = 1000
@@ -86,9 +88,15 @@ internal object ScheduleNotifications {
             builder(texts, RESULT_CHANNEL, title, text, toList = true)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setAutoCancel(true)
+                .addExtras(Bundle().apply { putBoolean(EXTRA_HAS_NAME, !hidesName) })
                 .build()
         )
     }
+
+    /** The user wants no names on the locked phone any more. The list of recordings still has the results. */
+    fun removeNamedResults(context: Context) = manager(context).activeNotifications
+        .filter { it.tag == RESULT_TAG && it.notification.extras.getBoolean(EXTRA_HAS_NAME) }
+        .forEach { manager(context).cancel(it.tag, it.id) }
 
     /** These stay as they are when the phone is locked later, so the name is never in them then. */
     private fun hidesNames(context: Context) = LockScreenNames.areHidden(context)

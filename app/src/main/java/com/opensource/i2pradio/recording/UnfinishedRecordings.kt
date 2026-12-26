@@ -62,8 +62,10 @@ object UnfinishedRecordings {
             }
         }
         for (uri in files) {
-            // Already visible to the user, so only a useless one needs something done.
-            finish(uri) { if (!isWorthKeeping(context, uri)) delete(context, uri) }
+            finish(uri) {
+                if (!isWorthKeeping(context, uri)) delete(context, uri)
+                else if (uri.scheme == "file") uri.path?.let { RecordingStorage.tellMusicApps(context, File(it)) }
+            }
             // Also if that failed: the user may have deleted the file or taken back the folder.
             closed(context, uri)
         }

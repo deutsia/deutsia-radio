@@ -8,14 +8,21 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import com.opensource.i2pradio.data.RadioDatabase
+import com.opensource.i2pradio.playback.LockScreenNames
+import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Sees to it that scheduled recordings start. There is a single alarm, for the next thing
@@ -37,11 +44,23 @@ object RecordingScheduler {
     /** Counts up when schedules, their stations, their results or the permissions may have changed. */
     val changes: StateFlow<Int> = _changes.asStateFlow()
 
+    private val hidesNames = AtomicBoolean()
+
     /** Work everything out again, for example when a screen returns from the settings of the phone. */
     fun refresh(context: Context) {
         val app = context.applicationContext
         appScope.launch(Dispatchers.IO) { update(app) }
+        if (hidesNames.compareAndSet(false, true)) appScope.launch(Dispatchers.IO) { hideNames(app) }
     }
+
+    /** Notifications that were there before the user hid the names, or encrypted the library, must not keep them. */
+    private suspend fun hideNames(context: Context) = merge(PreferencesHelper.changes(context), _changes)
+        .map { LockScreenNames.areHidden(context) }.distinctUntilChanged().filter { it }
+        .collect {
+            ScheduleNotifications.removeNamedResults(context)
+            // The service shows its own again.
+            _changes.update { it + 1 }
+        }
 
     /**
      * Start what is due, set the alarm for what comes next, and tell the user about what was
@@ -75,7 +94,11 @@ object RecordingScheduler {
                 wakeAt = now + RETRY_START_MILLIS
             }
             setAlarm(app, wakeAt)
-            plan.lost.forEach { (snapshot, run) -> ScheduleNotifications.showResult(app, snapshot.scheduleId, snapshot.stationName, run) }
+            plan.lost.forEach { (snapshot, run) ->
+                // It was cut off with the app, which could not remove this.
+                ScheduleNotifications.manager(app).cancel(ScheduleNotifications.runningId(snapshot.scheduleId))
+                ScheduleNotifications.showResult(app, snapshot.scheduleId, snapshot.stationName, run)
+            }
         }
         _changes.update { it + 1 }
     }

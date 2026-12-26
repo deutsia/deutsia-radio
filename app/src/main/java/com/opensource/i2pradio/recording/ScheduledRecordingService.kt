@@ -71,7 +71,11 @@ class ScheduledRecordingService : Service() {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        if (intent?.action == ACTION_STOP) active[intent.getLongExtra(EXTRA_ID, 0)]?.run?.end(RunReason.STOPPED)
+        if (intent?.action == ACTION_STOP) {
+            val id = intent.getLongExtra(EXTRA_ID, 0)
+            // Without a recording the notification is a leftover from before the app was killed.
+            active[id]?.run?.end(RunReason.STOPPED) ?: ScheduleNotifications.manager(this).cancel(ScheduleNotifications.runningId(id))
+        }
         checks.trySend(Unit)
         return START_STICKY
     }
@@ -120,6 +124,8 @@ class ScheduledRecordingService : Service() {
         val now = System.currentTimeMillis()
         val end = active.values.maxOf { it.run.window.endMillis }
         locks.hold((end - now).coerceAtLeast(0) + CLOSING_MILLIS)
+        // The names may have to be hidden now.
+        publish()
         showForeground()
     }
 
@@ -230,14 +236,14 @@ class ScheduledRecordingService : Service() {
         }
 
         override suspend fun record(
-            session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit
+            session: RecordingSession, onRoute: (RecordingSource, StreamRoute) -> Unit, onAudio: () -> Unit
         ): RecordingResult = suspendCancellableCoroutine { waiting ->
             waiting.invokeOnCancellation { session.stop() }
             engine.start(
                 session,
                 // Not as set for the radio: a schedule tries until its end.
                 retrySettings = { RetrySettings(true, Long.MAX_VALUE, MAX_RETRY_MILLIS) },
-                decide = { source -> decide(source).also(onRoute) },
+                decide = { source -> decide(source).also { onRoute(source, it) } },
                 onData = onAudio
             ) { if (waiting.isActive) waiting.resume(it) }
         }
