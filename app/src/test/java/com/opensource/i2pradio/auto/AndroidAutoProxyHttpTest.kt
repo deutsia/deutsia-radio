@@ -9,7 +9,11 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.Protocol
 import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -143,6 +147,25 @@ class AndroidAutoProxyHttpTest {
         for (hidden in listOf("http://abc.onion/x.mp3", "http://abc.i2p/x.mp3")) playlist({ hidden }) { server, stream ->
             assertEquals("Stream blocked: the playlist leads to another route", assertThrows(IOException::class.java) { stream() }.message)
             assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test
+    fun `the playlist of a hidden service leads to an ordinary address through its proxy`() {
+        every { PreferencesHelper.isAndroidAutoProxyStationsAllowed(any()) } returns true
+        for ((host, type, port) in listOf(Triple("abc.onion", Proxy.Type.SOCKS, 9050), Triple("abc.i2p", Proxy.Type.HTTP, 4444))) {
+            // What is stored was not chosen for this network.
+            val station = RadioStation(name = "s", streamUrl = "http://$host/a.pls", proxyType = ProxyType.NONE.name, proxyHost = "10.0.0.1", proxyPort = 1)
+            val settings = AndroidAutoProxyHttp.settingsOf(context, station)
+            val route = AndroidAutoProxyHttp.routeOf(context, settings)
+            val client = AndroidAutoProxyHttp.buildClient(context, station, route)
+            assertProxy(client.proxy, type, port)
+            // Nobody is at the proxy here.
+            val answered = client.newBuilder().addInterceptor {
+                Response.Builder().request(it.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                    .body("[playlist]\nFile1=http://radio.example/x.mp3\n".toResponseBody("audio/x-scpls".toMediaType())).build()
+            }.build()
+            assertEquals("http://radio.example/x.mp3", AndroidAutoProxyHttp.streamOf(context, settings, route, answered).toString())
         }
     }
 

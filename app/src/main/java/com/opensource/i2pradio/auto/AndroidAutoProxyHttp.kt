@@ -33,19 +33,23 @@ import java.util.concurrent.TimeUnit
 internal object AndroidAutoProxyHttp {
 
     /** The address and the proxy of a station. Reads the password of the proxy, so not on the main thread. */
-    fun settingsOf(context: Context, station: RadioStation) = StationRoute(
-        station.streamUrl,
-        station.getProxyTypeEnum(),
-        ProxySettings(
-            host = station.proxyHost,
-            port = station.proxyPort,
-            protocol = station.customProxyProtocol,
-            username = station.proxyUsername,
-            password = RadioStationPasswordHelper.getDecryptedPassword(context, station),
-            authType = station.proxyAuthType,
-            connectionTimeoutSeconds = station.getEffectiveConnectionTimeout()
+    fun settingsOf(context: Context, station: RadioStation): StationRoute {
+        // As on the phone, see PlayIntentFactory.routeFrom.
+        val (type, proxy) = StreamRouter.pinToNetwork(
+            station.getProxyTypeEnum(),
+            ProxySettings(
+                host = station.proxyHost,
+                port = station.proxyPort,
+                protocol = station.customProxyProtocol,
+                username = station.proxyUsername,
+                password = RadioStationPasswordHelper.getDecryptedPassword(context, station),
+                authType = station.proxyAuthType,
+                connectionTimeoutSeconds = station.getEffectiveConnectionTimeout()
+            ),
+            station.streamUrl
         )
-    )
+        return StationRoute(station.streamUrl, type, proxy)
+    }
 
     /** How [station] is reached now. That changes with Tor. */
     fun routeOf(context: Context, station: StationRoute): StreamRoute =
