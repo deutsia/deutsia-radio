@@ -42,6 +42,7 @@ import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.audio.EqualizerManager
+import com.opensource.i2pradio.auto.AndroidAutoProxyHttp
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
@@ -273,7 +274,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
 
     private suspend fun save(station: RadioStation) {
         val all = repository.getAllStationsSync()
-        if (all.any { it.streamUrl == station.streamUrl }) return
+        if (all.any { it.isSavedCopyOf(station) }) return
         repository.insertStation(
             station.copy(
                 id = station.id.coerceAtLeast(0), source = StationSource.USER.name, addedTimestamp = System.currentTimeMillis(), isLiked = false,
@@ -283,9 +284,13 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         )
     }
 
-    /** The station of the library with the address of this one, which came from a directory. */
+    /** A deleted station can have a copy with another proxy. Taking that one would move what plays, perhaps out of Tor. */
+    private fun RadioStation.isSavedCopyOf(station: RadioStation) = streamUrl == station.streamUrl && (station.id <= 0 ||
+        AndroidAutoProxyHttp.settingsOf(activity, this).connectsLike(AndroidAutoProxyHttp.settingsOf(activity, station)))
+
+    /** The station of the library with the address of this one, which came from a directory or was deleted. */
     private suspend fun saved(station: RadioStation): RadioStation? =
-        repository.getAllStationsSync().filter { it.streamUrl == station.streamUrl }
+        repository.getAllStationsSync().filter { it.isSavedCopyOf(station) }
             .let { same -> same.firstOrNull { it.radioBrowserUuid == station.radioBrowserUuid } ?: same.firstOrNull() }
 
     private suspend fun <T> unlessLocked(read: suspend () -> T): T? = try {
