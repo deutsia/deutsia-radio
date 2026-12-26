@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">ထပ်စစ်ဆေးရန်</string>
     <string name="conn_my_proxy">စိတ်ကြိုက် ပရောက်စီ</string>
     <string name="conn_data">ဒေတာသုံးစွဲမှု</string>
-    <string name="conn_data_detail">ဤတစ်ကြိမ် %1$s၊ စုစုပေါင်း %2$s</string>
+    <string name="conn_data_detail">နောက်ဆုံး ပြန်စပြီးကတည်းက %1$s၊ စုစုပေါင်း %2$s</string>
     <string name="conn_proxy_missing">မသတ်မှတ်ရသေးပါ</string>
     <string name="conn_not_tested">မစမ်းသပ်ရသေးပါ</string>
     <string name="conn_worked">%1$s တွင် အလုပ်လုပ်ခဲ့သည်</string>

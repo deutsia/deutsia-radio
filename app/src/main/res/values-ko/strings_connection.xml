@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">다시 확인</string>
     <string name="conn_my_proxy">사용자 지정 프록시</string>
     <string name="conn_data">데이터 사용량</string>
-    <string name="conn_data_detail">이번 세션 %1$s, 전체 %2$s</string>
+    <string name="conn_data_detail">마지막 재설정 이후 %1$s, 전체 %2$s</string>
     <string name="conn_proxy_missing">설정되지 않음</string>
     <string name="conn_not_tested">아직 테스트 안 함</string>
     <string name="conn_worked">%1$s에 작동함</string>

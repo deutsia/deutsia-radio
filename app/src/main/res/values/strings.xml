@@ -311,8 +311,8 @@
     <!-- Proxy Configuration Dialog -->
 
     <!-- Reset Bandwidth Dialog -->
-    <string name="dialog_reset_session_bandwidth">Reset this session</string>
-    <string name="reset_bandwidth_message">Count the data of this session from zero again?</string>
+    <string name="dialog_reset_session_bandwidth">Reset counter</string>
+    <string name="reset_bandwidth_message">Start counting from zero again?</string>
 
     <!-- Stream Error Messages (Toasts) -->
     <string name="error_stream_failed">Stream failed to connect</string>

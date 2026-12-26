@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">بررسی دوباره</string>
     <string name="conn_my_proxy">پروکسی سفارشی</string>
     <string name="conn_data">مصرف داده</string>
-    <string name="conn_data_detail">این نشست %1$s، مجموع %2$s</string>
+    <string name="conn_data_detail">از آخرین بازنشانی %1$s، مجموع %2$s</string>
     <string name="conn_proxy_missing">پیکربندی نشده</string>
     <string name="conn_not_tested">هنوز آزمایش نشده</string>
     <string name="conn_worked">ساعت %1$s کار کرد</string>

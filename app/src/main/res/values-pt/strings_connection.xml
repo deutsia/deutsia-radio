@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">Verificar de novo</string>
     <string name="conn_my_proxy">Proxy personalizado</string>
     <string name="conn_data">Uso de dados</string>
-    <string name="conn_data_detail">Esta sessão %1$s, total %2$s</string>
+    <string name="conn_data_detail">Desde a última vez que foi zerado %1$s, total %2$s</string>
     <string name="conn_proxy_missing">Não configurado</string>
     <string name="conn_not_tested">ainda não testado</string>
     <string name="conn_worked">funcionou às %1$s</string>

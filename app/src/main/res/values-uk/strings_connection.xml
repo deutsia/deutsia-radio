@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">Перевірити знову</string>
     <string name="conn_my_proxy">Власний проксі</string>
     <string name="conn_data">Використання трафіку</string>
-    <string name="conn_data_detail">За сеанс %1$s, усього %2$s</string>
+    <string name="conn_data_detail">Від останнього скидання %1$s, усього %2$s</string>
     <string name="conn_proxy_missing">Не налаштовано</string>
     <string name="conn_not_tested">ще не перевірено</string>
     <string name="conn_worked">спрацював о %1$s</string>

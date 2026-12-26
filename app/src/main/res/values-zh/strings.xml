@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">重置会话带宽</string>
-    <string name="reset_bandwidth_message">将会话带宽计数器重置为零？</string>
+    <string name="dialog_reset_session_bandwidth">重置计数器</string>
+    <string name="reset_bandwidth_message">从零重新开始计数？</string>
 
     
 
