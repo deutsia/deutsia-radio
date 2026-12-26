@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">सत्र बैंडविड्थ रीसेट करें</string>
-    <string name="reset_bandwidth_message">सत्र बैंडविड्थ काउंटर को शून्य पर रीसेट करें?</string>
+    <string name="dialog_reset_session_bandwidth">काउंटर रीसेट करें</string>
+    <string name="reset_bandwidth_message">काउंटर को शून्य पर रीसेट करें?</string>
 
     
 

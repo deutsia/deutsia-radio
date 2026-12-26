@@ -62,9 +62,12 @@ class RecordingConnection(
         return response
     }
 
+    /** @param url where it really came from, after any redirect. The names in it belong to that. */
+    class Playlist(val url: String, val text: String)
+
     /** @param startsWith what every playlist of this kind begins with */
     @Throws(IOException::class)
-    fun fetchPlaylist(source: RecordingSource, url: String, startsWith: String = ""): String =
+    fun fetchPlaylist(source: RecordingSource, url: String, startsWith: String = ""): Playlist =
         open(source, url).use { response ->
             val body = response.body ?: throw EOFException()
             // Looked at first: an endless stream may take minutes to reach the limit.
@@ -75,7 +78,7 @@ class RecordingConnection(
                 throw PlaylistException("Not a playlist")
             }
             requireSize(body, MAX_PLAYLIST_BYTES)
-            body.string()
+            Playlist(response.request.url.toString(), body.string())
         }
 
     @Throws(IOException::class)

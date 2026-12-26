@@ -11,7 +11,7 @@ import com.opensource.i2pradio.recording.StreamReader
 import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Locale
-import java.util.TimeZone
+import kotlin.math.abs
 
 /**
  * Records a DASH (Dynamic Adaptive Streaming over HTTP) audio stream by
@@ -49,38 +49,65 @@ class DashRecorder(
         val timescale: Long,
         val duration: Long,
         val timelineEntries: List<TimelineEntry>,
+        /** The media time at which the period begins. */
+        val presentationTimeOffset: Long = 0,
     )
 
     data class TimelineEntry(
         val time: Long?,
         val duration: Long,
+        /** Negative: until the next entry, the end of the period or, if it is live, until now. */
         val repeatCount: Int,
+    )
+
+    /** So many segments of the same length, one after the other. */
+    private class Run(
+        val time: Long, val duration: Long, val number: Long, val count: Long, val end: Long,
+        /** Only the clock says how many there are. */
+        val endsNow: Boolean
     )
 
     data class ParsedMpd(
         val isDynamic: Boolean,
         val minUpdatePeriodSec: Double,
         val mediaPresentationDurationSec: Double,
-        val availabilityStartTimeMs: Long,
+        /** Null if it is missing or can't be read. 0 is a usual start. */
+        val availabilityStartTimeMs: Long?,
         val baseUrl: String?,
         val representation: Representation?,
         val segmentTemplate: SegmentTemplateInfo?,
+        val periodStartSec: Double = 0.0,
+        /** How far a live station can be rewound. Null if it does not say. */
+        val timeShiftBufferSec: Double? = null,
     )
 
     override val goesOnInSameFile = true
 
     private var initSegmentWritten = false
+    private var manifestUrl = source.url
     private var nextNumber = -1L
-    private var nextTime = 0L
+    private var nextTime: Long? = null
 
     // How far the station's newest segments are behind what the clock says.
     private var lag: Long? = null
+    private var stationStartMs: Long? = null
 
     override fun read() {
         while (!session.isInterrupted) {
-            val mpd = parseMpd(connection.fetchPlaylist(source, source.url), source.url)
+            val manifest = connection.fetchPlaylist(source, source.url)
+            manifestUrl = manifest.url
+            val mpd = parseMpd(manifest.text, manifest.url)
             if (mpd.representation == null || mpd.segmentTemplate == null) {
                 throw PlaylistException("MPD has no usable audio representation or segment template")
+            }
+            if (mpd.isDynamic) {
+                if (hasStartedAgain(mpd, mpd.segmentTemplate)) {
+                    initSegmentWritten = false
+                    nextNumber = -1
+                    nextTime = null
+                    lag = null
+                }
+                stationStartMs = mpd.availabilityStartTimeMs ?: stationStartMs
             }
             if (!initSegmentWritten) {
                 output.begin(EXTENSION, segmented = true)
@@ -108,33 +135,99 @@ class DashRecorder(
 
     private fun appendFromTimeline(mpd: ParsedMpd, template: SegmentTemplateInfo): Int {
         val media = template.mediaTemplate ?: return 0
+        // Of a live station only what is new, not the hours that can be rewound.
+        val runs = runsOf(mpd, template)
+        if (nextTime == null) nextTime = if (mpd.isDynamic) newestTimes(runs).firstOrNull() ?: 0L else 0L
         var added = 0
         var refusal: HttpStatusException? = null
-        var time = 0L
-        var number = template.startNumber
-        for (entry in template.timelineEntries) {
-            time = entry.time ?: time
-            for (r in 0..entry.repeatCount) {
+        runs@ for (run in runs) {
+            // Not one by one: an open entry can begin years ago.
+            val missing = (nextTime ?: 0L) - run.time
+            var index = if (missing > 0) (missing - 1) / run.duration + 1 else 0L
+            // After an outage it also names what is long gone.
+            if (run.endsNow) mpd.timeShiftBufferSec?.let {
+                index = maxOf(index, run.count - (it * template.timescale / run.duration).toLong() - MAX_BEHIND_CLOCK)
+            }
+            var refusedInARow = 0
+            while (index < run.count) {
                 if (session.isInterrupted) return added
-                if (time >= nextTime) {
-                    try {
-                        append(mpd, media, number, time)
-                        added++
-                    } catch (e: HttpStatusException) {
-                        // Gone for good. After any other failure it is asked for again.
-                        if (!e.isRefusal) throw e
-                        android.util.Log.w(TAG, "Segment left out: ${e.message}")
-                        refusal = e
-                        retry.refused()
+                val time = run.time + index * run.duration
+                try {
+                    append(mpd, media, run.number + index, time)
+                    added++
+                    refusedInARow = 0
+                } catch (e: HttpStatusException) {
+                    // Gone for good. After any other failure it is asked for again.
+                    if (!e.isRefusal) throw e
+                    // Only the clock says that it is there, and the station can be a little behind.
+                    if (run.endsNow && run.count - index <= MAX_BEHIND_CLOCK) break@runs
+                    android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                    refusal = e
+                    retry.refused()
+                    if (run.endsNow && mpd.timeShiftBufferSec == null && ++refusedInARow == MAX_REFUSED) {
+                        index = run.count - MAX_BEHIND_CLOCK - 1
                     }
-                    nextTime = time + entry.duration
                 }
-                time += entry.duration
-                number++
+                index++
+                nextTime = minOf(run.time + index * run.duration, run.end)
             }
         }
         refusal?.let { if (retry.isRefusedForGood) throw it }
         return added
+    }
+
+    private fun runsOf(mpd: ParsedMpd, template: SegmentTemplateInfo): List<Run> {
+        val runs = mutableListOf<Run>()
+        var time = 0L
+        var number = template.startNumber
+        template.timelineEntries.forEachIndexed { index, entry ->
+            time = entry.time ?: time
+            val next = template.timelineEntries.getOrNull(index + 1)?.time
+            val count = if (entry.repeatCount >= 0) entry.repeatCount + 1L else {
+                val end = next ?: endOf(mpd, template)
+                // The last one before the next entry or the end may be cut short. A live one must be complete.
+                val isCut = next != null || !mpd.isDynamic
+                ((end - time + if (isCut) entry.duration - 1 else 0L) / entry.duration).coerceAtLeast(1L)
+            }
+            val isOpen = entry.repeatCount < 0
+            // The next entry cuts the last one of an open run short.
+            val runEnd = (time + count * entry.duration).let { if (isOpen && next != null) minOf(it, next) else it }
+            runs += Run(time, entry.duration, number, count, runEnd, endsNow = isOpen && next == null && mpd.isDynamic)
+            time = runEnd
+            number += count
+        }
+        return runs
+    }
+
+    /** The media time of the end of the period or, if it is live, of now. 0 if that is not known. */
+    private fun endOf(mpd: ParsedMpd, template: SegmentTemplateInfo): Long {
+        val seconds = when {
+            !mpd.isDynamic -> mpd.mediaPresentationDurationSec
+            mpd.availabilityStartTimeMs != null -> (System.currentTimeMillis() - mpd.availabilityStartTimeMs) / 1000.0
+            else -> 0.0
+        } - mpd.periodStartSec
+        return if (seconds > 0) template.presentationTimeOffset + (seconds * template.timescale).toLong() else 0L
+    }
+
+    /** When the last few segments of the list begin. */
+    private fun newestTimes(runs: List<Run>): List<Long> = runs.flatMap { run ->
+        ((run.count - FIRST_SEGMENTS).coerceAtLeast(0) until run.count).map { run.time + it * run.duration }
+    }.takeLast(FIRST_SEGMENTS)
+
+    /**
+     * Whether times or numbers have begun again, far before what comes next. If only a
+     * little is missing, it is an older copy of the manifest, or the station is behind.
+     */
+    private fun hasStartedAgain(mpd: ParsedMpd, template: SegmentTemplateInfo): Boolean {
+        val before = stationStartMs
+        val start = mpd.availabilityStartTimeMs
+        val isNewStart = before != null && start != null && abs(start - before) > MIN_NEW_START_MS
+        if (template.timelineEntries.isEmpty()) return isNewStart && nextNumber > firstNumber(mpd, template) + FIRST_SEGMENTS
+        val next = nextTime ?: return false
+        val runs = runsOf(mpd, template)
+        val end = runs.last().end
+        val length = maxOf(end - runs.first().time, FIRST_SEGMENTS * runs.last().duration)
+        return end < next && (isNewStart || next - end > length)
     }
 
     /** Without a list of segments, the number says which one is next. */
@@ -146,7 +239,7 @@ class DashRecorder(
         var number = nextNumber
         while (added < SEGMENTS_PER_MANIFEST && !session.isInterrupted) {
             try {
-                if (append(mpd, media, number, nextTime) == 0) break
+                if (append(mpd, media, number, 0) == 0) break
                 // By the clock after the answer: the station may have got it only while it
                 // was asked. A lag that is too small asks for ever for what is not there yet.
                 val behind = (firstNumber(mpd, template) - number).coerceAtLeast(0)
@@ -168,7 +261,7 @@ class DashRecorder(
     /** Where to start: for a live stream a few segments behind the newest. */
     private fun firstNumber(mpd: ParsedMpd, template: SegmentTemplateInfo): Long {
         if (!mpd.isDynamic || template.duration <= 0) return template.startNumber
-        val elapsedSec = (System.currentTimeMillis() - mpd.availabilityStartTimeMs) / 1000.0
+        val elapsedSec = (System.currentTimeMillis() - (mpd.availabilityStartTimeMs ?: 0L)) / 1000.0
         val segmentSec = template.duration.toDouble() / template.timescale.toDouble()
         val newest = (elapsedSec / segmentSec).toLong() + template.startNumber
         return (newest - 3).coerceAtLeast(template.startNumber)
@@ -177,12 +270,16 @@ class DashRecorder(
     /** Returns the size of the segment. */
     private fun append(mpd: ParsedMpd, template: String, number: Long, time: Long): Int {
         val representation = mpd.representation!!
-        val path = template
-            .replace("\$RepresentationID\$", representation.id)
-            .replace("\$Bandwidth\$", representation.bandwidth.toString())
-            .replace("\$Number\$", number.toString())
-            .replace("\$Time\$", time.toString())
-        val url = resolveUrl(source.url, mpd.baseUrl ?: "", path)
+        val path = PLACEHOLDER.replace(template) { match ->
+            val (name, width) = match.destructured
+            when (name) {
+                "RepresentationID" -> representation.id
+                "Bandwidth" -> representation.bandwidth.toString()
+                "Number" -> number.toString()
+                else -> time.toString()
+            }.padStart((width.toIntOrNull() ?: 0).coerceAtMost(MAX_WIDTH), '0')
+        }
+        val url = resolveUrl(manifestUrl, mpd.baseUrl ?: "", path)
         val data = connection.fetchSegment(source, url)
         output.write(data)
         retry.received()
@@ -195,6 +292,17 @@ class DashRecorder(
         private const val EXTENSION = "m4a"
         private const val MAX_REPEAT_PER_ENTRY = 10_000
         private const val SEGMENTS_PER_MANIFEST = 5
+        private const val FIRST_SEGMENTS = 3
+        private const val MAX_BEHIND_CLOCK = 10
+        /** So many in a row, and the station does not have the older ones any more. */
+        private const val MAX_REFUSED = 3
+        /** Some stations work out their start anew each time, with small differences. */
+        private const val MIN_NEW_START_MS = 10_000L
+        /** No number is longer. A manifest that asks for a huge width would use up the memory. */
+        private const val MAX_WIDTH = 20
+        // The width is that of printf: $Number%05d$.
+        private val PLACEHOLDER = Regex("""\$(RepresentationID|Bandwidth|Number|Time)(?:%0?(\d+)d)?\$""")
+        private val DATE = Regex("""([^.Z+]+T[\d:]+)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)?""")
 
         fun resolveUrl(mpdUrl: String, baseUrl: String, path: String): String {
             if (path.startsWith("http://", ignoreCase = true) ||
@@ -234,7 +342,7 @@ class DashRecorder(
 
             // Parse availabilityStartTime for live segment number calculation
             val availabilityStartTimeMs = Regex("""availabilityStartTime="([^"]+)"""", RegexOption.IGNORE_CASE)
-                .find(xml)?.let { parseIso8601ToMs(it.groupValues[1]) } ?: 0L
+                .find(xml)?.let { parseIso8601ToMs(it.groupValues[1]) }
 
             // Extract BaseURL at MPD level
             val mpdBaseUrl = Regex("""<BaseURL>([^<]+)</BaseURL>""", RegexOption.IGNORE_CASE)
@@ -285,6 +393,10 @@ class DashRecorder(
                 baseUrl = mpdBaseUrl,
                 representation = bestRep,
                 segmentTemplate = bestTemplate,
+                periodStartSec = Regex("""<Period\b[^>]*\bstart="PT([^"]+)"""", RegexOption.IGNORE_CASE)
+                    .find(xml)?.let { secondsOf(it.groupValues[1]) } ?: 0.0,
+                timeShiftBufferSec = Regex("""timeShiftBufferDepth="PT([^"]+)"""", RegexOption.IGNORE_CASE)
+                    .find(xml)?.let { secondsOf(it.groupValues[1]) },
             )
         }
 
@@ -343,7 +455,7 @@ class DashRecorder(
                 for (sMatch in sPattern.findAll(timelineMatch.groupValues[1])) {
                     val sAttrs = sMatch.groupValues[1]
                     val t = extractAttr(sAttrs, "t")?.toLongOrNull()
-                    val d = extractAttr(sAttrs, "d")?.toLongOrNull() ?: continue
+                    val d = extractAttr(sAttrs, "d")?.toLongOrNull()?.takeIf { it > 0 } ?: continue
                     val r = (extractAttr(sAttrs, "r")?.toIntOrNull() ?: 0)
                         .coerceIn(-1, MAX_REPEAT_PER_ENTRY)
                     timelineEntries.add(TimelineEntry(t, d, r))
@@ -357,6 +469,7 @@ class DashRecorder(
                 timescale = timescale,
                 duration = duration,
                 timelineEntries = timelineEntries,
+                presentationTimeOffset = extractAttr(tagAttrs, "presentationTimeOffset")?.toLongOrNull() ?: 0L,
             )
         }
 
@@ -365,7 +478,9 @@ class DashRecorder(
             return pattern.find(xml)?.groupValues?.get(1)
         }
 
-        private fun parseDuration(ptStr: String): Double {
+        private fun parseDuration(ptStr: String): Double = secondsOf(ptStr).let { if (it > 0) it else 2.0 }
+
+        private fun secondsOf(ptStr: String): Double {
             // Parse ISO 8601 duration fragments like "4S", "2.5S", "1M30S", "1H2M3S"
             var total = 0.0
             val hours = Regex("""(\d+(?:\.\d+)?)H""").find(ptStr)
@@ -374,30 +489,21 @@ class DashRecorder(
             if (hours != null) total += hours.groupValues[1].toDouble() * 3600
             if (minutes != null) total += minutes.groupValues[1].toDouble() * 60
             if (seconds != null) total += seconds.groupValues[1].toDouble()
-            return if (total > 0) total else 2.0
+            return total
         }
 
         /**
-         * Parse ISO 8601 datetime to milliseconds since epoch.
-         * Handles formats like "1970-01-01T00:00:00Z" and "2024-01-01T00:00:00.000Z".
+         * Parse ISO 8601 datetime to milliseconds since epoch, or null.
+         * Handles formats like "1970-01-01T00:00:00Z", "2024-01-01T00:00:00.000Z" and "2024-01-01T01:00:00+01:00".
          */
-        private fun parseIso8601ToMs(dateStr: String): Long {
-            return try {
-                // Try with milliseconds first
-                val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US)
-                sdf.timeZone = TimeZone.getTimeZone("UTC")
-                sdf.parse(dateStr)?.time ?: 0L
-            } catch (e: Exception) {
-                try {
-                    // Try without milliseconds
-                    val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
-                    sdf.timeZone = TimeZone.getTimeZone("UTC")
-                    sdf.parse(dateStr)?.time ?: 0L
-                } catch (e2: Exception) {
-                    android.util.Log.w(TAG, "Failed to parse availabilityStartTime: $dateStr")
-                    0L
-                }
-            }
+        private fun parseIso8601ToMs(dateStr: String): Long? = try {
+            val (date, fraction, zone) = DATE.matchEntire(dateStr.trim())!!.destructured
+            // Without a zone it is UTC.
+            SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(date + zone.ifEmpty { "Z" })!!.time +
+                fraction.take(3).padEnd(3, '0').toLong()
+        } catch (e: Exception) {
+            android.util.Log.w(TAG, "Failed to parse availabilityStartTime: $dateStr")
+            null
         }
     }
 }

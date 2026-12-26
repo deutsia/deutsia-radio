@@ -70,6 +70,34 @@ class UnfinishedRecordingsTest {
         assertEquals("still being recorded", true, isPending(running))
     }
 
+    /** Before Android 10. The test needs the permission for the storage. */
+    @Test
+    fun aFileInTheMusicFolderIsListedAndToldToMusicAppsWhenItIsFinished() {
+        assumeTrue(Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)
+        InstrumentationRegistry.getInstrumentation().uiAutomation
+            .grantRuntimePermission(context.packageName, android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        val name = "Unfinished_${System.nanoTime()}_20261224_103311"
+        val recording = RecordingStorage(context).create(name, "mp3", segmented = false)
+        recording.stream.use { it.write(ByteArray(5000)) }
+        fun listed() = SavedRecordings.list(context).find { it.fileName == "$name.mp3" }
+        @Suppress("DEPRECATION")
+        fun isKnown() = resolver.query(
+            MediaStore.Files.getContentUri("external"), arrayOf(MediaStore.MediaColumns._ID), "${MediaStore.MediaColumns.DATA} LIKE ?", arrayOf("%$name.mp3"), null
+        )!!.use { it.count > 0 }
+        fun waitFor(what: () -> Boolean) {
+            val end = System.nanoTime() + 10_000_000_000
+            while (!what()) {
+                assertTrue("Waited too long", System.nanoTime() < end)
+                Thread.sleep(50)
+            }
+        }
+        assertNull("still being recorded", listed())
+        recording.keep()
+        waitFor { isKnown() }
+        assertTrue(SavedRecordings.delete(context, listed()!!))
+        waitFor { !isKnown() }
+    }
+
     @Test
     fun notedFilesAreKeptUnlessEmptyAndThenForgotten() {
         val folder = File(context.cacheDir, "unfinished_test").apply { mkdirs() }

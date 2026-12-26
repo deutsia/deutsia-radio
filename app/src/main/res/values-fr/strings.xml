@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Remettre la session à zéro</string>
-    <string name="reset_bandwidth_message">Compter de nouveau à partir de zéro les données de cette session ?</string>
+    <string name="dialog_reset_session_bandwidth">Remettre le compteur à zéro</string>
+    <string name="reset_bandwidth_message">Remettre le compteur à zéro ?</string>
 
     
 

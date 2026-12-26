@@ -5,7 +5,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
-import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import okhttp3.Response
 import org.junit.After
@@ -178,6 +177,15 @@ class DigestAuthenticatorTest {
 
         assertFalse("Should not contain qop", authHeader.contains("qop="))
         assertFalse("Should not contain nc", authHeader.contains("nc="))
+    }
+
+    @Test
+    fun `test empty qop counts as none`() {
+        for (qop in listOf("", " , ")) {
+            val response = createMockResponse("""Digest realm="x", nonce="n", qop="$qop"""")
+            val header = DigestAuthenticator.authenticate(response, "user", "pass")!!.header("Proxy-Authorization")!!
+            assertFalse(header, header.contains("qop=") || header.contains("nc="))
+        }
     }
 
     // ========================================================================
@@ -399,18 +407,11 @@ class DigestAuthenticatorTest {
     @Test
     fun `test supports WWW-Authenticate header for non-proxy auth`() {
         val mockResponse = mockk<Response>()
-        val mockRequest = mockk<Request>()
-        val mockBuilder = mockk<Request.Builder>()
 
         every { mockResponse.headers("Proxy-Authenticate") } returns emptyList()
         every { mockResponse.headers("WWW-Authenticate") } returns
             listOf("""Digest realm="test", nonce="abc123"""")
-        every { mockResponse.request } returns mockRequest
-        every { mockRequest.method } returns "GET"
-        every { mockRequest.url } returns "http://example.com/test".toHttpUrl()
-        every { mockRequest.newBuilder() } returns mockBuilder
-        every { mockBuilder.header(any(), any()) } returns mockBuilder
-        every { mockBuilder.build() } returns mockk()
+        every { mockResponse.request } returns Request.Builder().url("http://example.com/test").build()
 
         val result = DigestAuthenticator.authenticate(mockResponse, "user", "pass")
 
@@ -423,23 +424,10 @@ class DigestAuthenticatorTest {
 
     private fun createMockResponse(challenge: String, path: String = "/test"): Response {
         val mockResponse = mockk<Response>()
-        val mockRequest = mockk<Request>()
-        val mockBuilder = mockk<Request.Builder>()
-        val resultRequest = mockk<Request>()
 
         every { mockResponse.headers("Proxy-Authenticate") } returns listOf(challenge)
         every { mockResponse.headers("WWW-Authenticate") } returns emptyList()
-        every { mockResponse.request } returns mockRequest
-        every { mockRequest.method } returns "GET"
-        every { mockRequest.url } returns "http://example.com$path".toHttpUrl()
-        every { mockRequest.newBuilder() } returns mockBuilder
-        every { mockBuilder.header(any(), any()) } answers {
-            val headerName = firstArg<String>()
-            val headerValue = secondArg<String>()
-            every { resultRequest.header(headerName) } returns headerValue
-            mockBuilder
-        }
-        every { mockBuilder.build() } returns resultRequest
+        every { mockResponse.request } returns Request.Builder().url("http://example.com$path").build()
 
         return mockResponse
     }

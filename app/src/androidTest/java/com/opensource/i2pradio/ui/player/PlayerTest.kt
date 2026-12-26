@@ -167,6 +167,27 @@ class PlayerTest : RealAppTest() {
     }
 
     @Test
+    fun aDeletedStationIsSavedAgainWithItsOwnProxy() {
+        torRuns()
+        val direct = save(far)
+        val station = save(hidden)
+        play(station)
+        open()
+        runBlocking { library.deleteStation(station) }
+        val visits = server.visits.get()
+        rule.onNode(hasContentDescription(text(R.string.player_liked))).performClick()
+        wait("Saved again") { runBlocking { library.getStationById(station.id) } != null }
+        // A new connection would come a moment later.
+        Thread.sleep(1_500)
+        assertEquals(ProxyType.TOR, runBlocking { library.getStationById(station.id) }!!.getProxyTypeEnum())
+        assertEquals(ProxyType.NONE, runBlocking { library.getStationById(direct.id) }!!.getProxyTypeEnum())
+        assertEquals(station.id, states.playback.value.station?.id)
+        assertEquals(Phase.PLAYING, states.playback.value.phase)
+        assertEquals(Way.TOR, states.playback.value.way)
+        assertEquals(visits, server.visits.get())
+    }
+
+    @Test
     fun aStationOfADirectoryIsSavedWithoutAnotherConnection() {
         val uuid = "test ${System.nanoTime()}"
         // The library has it already, with an address that the user has changed.

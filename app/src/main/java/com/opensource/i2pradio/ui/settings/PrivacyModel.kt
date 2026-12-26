@@ -283,6 +283,14 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         turnOnLock(app)
     }
 
+    /** With the password that is there already. Whoever has forgotten it would be locked out. */
+    fun lockAgain(onDone: () -> Unit) {
+        if (work == null && hasCurrent()) run(Work.CHECKING, listOf(PasswordField.CURRENT), Refusal.FAILED.text, onDone) { (password) ->
+            LibraryLock.verify(app, password)
+            turnOnLock(app)
+        }
+    }
+
     fun changePassword(onDone: () -> Unit) {
         if (work != null) return
         val isEncrypted = LibraryLock.isEncrypted(app)

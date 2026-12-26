@@ -81,6 +81,7 @@ import com.opensource.i2pradio.ui.SettingsFragment
 import com.opensource.i2pradio.ui.browse.BrowseFragment
 import com.opensource.i2pradio.ui.browse.BrowseShell
 import com.opensource.i2pradio.ui.browse.BrowseViewModel
+import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.library.EditorModel
 import com.opensource.i2pradio.ui.library.EditorPage
@@ -406,7 +407,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun chosen() = browse.endSurprise()
     override fun openRoute() = showRouteSheet()
     override fun find() = showTab(Tab.BROWSE)
-    override fun pickRecordingFolder() = recordingFolder.launch(null)
+    /** Not with a launcher, see [pickExportFile]. */
+    override fun pickRecordingFolder() = pick(ActivityResultContracts.OpenDocumentTree().createIntent(this, null), REQUEST_CODE_FOLDER)
 
     @Composable
     fun recordingFolderName() = host.recordingFolder()
@@ -418,8 +420,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         schedules.resumed()
     }
 
-    private val recordingFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri == null) return@registerForActivityResult
+    private fun useRecordingFolder(uri: Uri) {
         contentResolver.takePersistableUriPermission(
             uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         )
@@ -547,11 +548,15 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     private fun saveEditor() {
-        val isNew = editor.form?.isNew == true
+        var isNew = editor.form?.isNew == true
+        var formerUrl = editor.form?.wasAddress
         editor.save(resources, ::stationIsGone) {
-            if (!isNew) viewModel.onStationEdited(it)
+            if (!isNew) viewModel.onStationEdited(it, formerUrl)
             // A filter or its place in the list can hide it.
             else lifecycleScope.launch { showToast(applicationContext, getString(R.string.station_saved, it.name)) }
+            // Its picture or its password can follow.
+            isNew = false
+            formerUrl = null
             host.libraryChanged()
         }
         if (editor.form == null) editorClosed()
@@ -567,8 +572,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
      */
     override fun pickExportFile(format: FileFormat) {
         exportFormat = format
-        @Suppress("DEPRECATION")
-        startActivityForResult(
+        pick(
             ActivityResultContracts.CreateDocument("*/*").createIntent(this, "i2pradio_stations.${format.extension}"),
             REQUEST_CODE_EXPORT
         )
@@ -760,7 +764,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
         // Handle launch-time deep links (e.g. tap on the Android Auto
         // first-connect notification posted by DeutsiaMediaLibraryService).
-        if (savedInstanceState == null) handleDeepLinkIntent(intent)
+        // From the list of recent apps the same intent comes again.
+        val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isOld) handleDeepLinkIntent(intent)
+        else if (intent.hasExtra(EXTRA_SCROLL_TO_TAB)) {
+            // Or the settings would open its page later. One that still waits for the login comes without this number, and stays.
+            intent.removeExtra(EXTRA_SCROLL_TO_TAB)
+            intent.removeExtra(EXTRA_SETTINGS_SECTION)
+        }
 
         Intent(this, RadioService::class.java).also { intent ->
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -831,7 +842,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         routeSheetOpen = state?.getBoolean(STATE_ROUTE_SHEET) == true
         routeSheetAsks = state?.getBoolean(STATE_ROUTE_SHEET_ASKS) == true
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
-        editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true)
+        editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true, state?.getBoolean(STATE_EDITOR_PASSWORD) == true)
         schedules.restore(state?.getStringArrayList(STATE_SCHEDULE), state?.getBoolean(STATE_SCHEDULE_PLAYER) == true)
         settings.restore(state?.getString(STATE_SETTINGS), this)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
@@ -980,6 +991,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         outState.putString(STATE_SHEET, host.sheet?.name)
         outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
+        outState.putBoolean(STATE_EDITOR_PASSWORD, editor.isPasswordTyped)
         outState.putStringArrayList(STATE_SCHEDULE, schedules.form?.saved())
         outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
         outState.putString(STATE_SETTINGS, settings.page?.name)
@@ -1030,7 +1042,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     private fun startTor() {
-        PreferencesHelper.setEmbeddedTorEnabled(this, true)
+        Connections.chooseTor(this, on = true)
         // A stream found nobody at the port, which TorManager has not noticed yet.
         if (TorManager.isConnected()) TorManager.stop()
         // The user just touched it, so InviZible may show itself.
@@ -1045,7 +1057,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         System.currentTimeMillis() - TorManager.startingSince < TorManager.START_LIMIT
 
     private fun stopTor() {
-        PreferencesHelper.setEmbeddedTorEnabled(this, false)
+        Connections.chooseTor(this, on = false)
         TorService.stop(this)
     }
 
@@ -1184,6 +1196,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         when (requestCode) {
             REQUEST_CODE_IMPORT -> imports.read(picked, resources)
             REQUEST_CODE_COVER -> editor.useImage(picked)
+            REQUEST_CODE_FOLDER -> useRecordingFolder(picked)
         }
     }
 
@@ -1204,6 +1217,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val REQUEST_CODE_EXPORT = 1002
         private const val REQUEST_CODE_IMPORT = 1003
         private const val REQUEST_CODE_COVER = 1004
+        private const val REQUEST_CODE_FOLDER = 1005
 
         /** Many file managers know no type for playlists, so everything can be chosen. */
         private val IMPORT_TYPES = arrayOf(
@@ -1257,6 +1271,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val STATE_SHEET = "shell_sheet"
         private const val STATE_EDITOR = "editor"
         private const val STATE_EDITOR_PLAYER = "editor_player"
+        private const val STATE_EDITOR_PASSWORD = "editor_password"
         private const val STATE_SCHEDULE = "schedule"
         private const val STATE_SCHEDULE_PLAYER = "schedule_player"
         private const val STATE_SETTINGS = "settings_page"

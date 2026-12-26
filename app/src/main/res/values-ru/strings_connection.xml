@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">Проверить снова</string>
     <string name="conn_my_proxy">Свой прокси</string>
     <string name="conn_data">Использование трафика</string>
-    <string name="conn_data_detail">За сеанс %1$s, всего %2$s</string>
+    <string name="conn_data_detail">С последнего сброса %1$s, всего %2$s</string>
     <string name="conn_proxy_missing">Не настроен</string>
     <string name="conn_not_tested">ещё не проверен</string>
     <string name="conn_worked">сработал в %1$s</string>

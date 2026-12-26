@@ -7,7 +7,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
-import androidx.lifecycle.asFlow
 import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioDatabase
@@ -20,6 +19,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -112,10 +112,16 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         reading?.cancel()
         // Not later: the app can be left, which locks the library, before the reading begins.
         val all = repository.getAllStations()
+        val database = RadioDatabase.openOrNull()
         reading = viewModelScope.launch {
             // At the very first start the bundled stations are still being written, and the list is not empty but on its way.
             repository.initializePresetStations(app)
-            all.asFlow().collect { stations.value = it }
+            all.catch {
+                // Leaving the app closes an encrypted library, also in the middle of reading. The next login reads it again,
+                // and can already have opened another one.
+                if (database != null && RadioDatabase.isOpen(database)) throw it
+                if (RadioDatabase.openOrNull() != null) opened()
+            }.collect { stations.value = it }
         }
     }
 

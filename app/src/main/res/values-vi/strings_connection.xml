@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">Kiểm tra lại</string>
     <string name="conn_my_proxy">Proxy tùy chỉnh</string>
     <string name="conn_data">Mức sử dụng dữ liệu</string>
-    <string name="conn_data_detail">Phiên này %1$s, tổng %2$s</string>
+    <string name="conn_data_detail">Từ lần đặt lại gần nhất %1$s, tổng %2$s</string>
     <string name="conn_proxy_missing">Chưa định cấu hình</string>
     <string name="conn_not_tested">chưa kiểm tra</string>
     <string name="conn_worked">hoạt động lúc %1$s</string>

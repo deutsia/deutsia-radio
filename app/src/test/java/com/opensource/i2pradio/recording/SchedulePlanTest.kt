@@ -33,6 +33,22 @@ class SchedulePlanTest {
     )
 
     @Test
+    fun whatIsStoppedAfterTheAppWasKilledDoesNotBeginAgain() {
+        val now = at(100, 20.5)
+        val cutOff = ScheduleHistory(window(100), at(99, 0.0), ScheduleRun(window(100), recordedMillis = 5))
+        assertEquals(1, plan(now, cutOff).due.size)
+        val stopped = cutOff.run!!.stoppedAfterCutOff(now)!!
+        assertEquals(RunState.PARTLY to RunReason.STOPPED, stopped.state to stopped.reason)
+        val after = plan(now, cutOff.copy(run = stopped))
+        assertTrue(after.due.isEmpty())
+        // The next one is not affected.
+        assertEquals(at(101, 20.0), after.wakeAt)
+        assertNull(stopped.stoppedAfterCutOff(now))
+        assertNull(cutOff.run!!.stoppedAfterCutOff(at(100, 21.0)))
+        assertEquals(RunState.MISSED, cutOff.run!!.copy(recordedMillis = 0).stoppedAfterCutOff(now)!!.state)
+    }
+
+    @Test
     fun wakesAtTheNextStart() {
         val plan = plan(at(100, 12.0))
         assertTrue(plan.due.isEmpty())

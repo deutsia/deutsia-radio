@@ -19,8 +19,8 @@ android {
         applicationId = "com.opensource.i2pradio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10900
-        versionName = "1.9.0"
+        versionCode = 10901
+        versionName = "1.9.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -65,6 +65,16 @@ android {
 
     buildFeatures {
         compose = true
+    }
+
+    // Only the app's own languages. With the others of the libraries, Android picks a language
+    // the app does not have, and never looks at the next one in the user's list.
+    androidResources {
+        localeFilters += listOf(
+            "en", "ar", "de", "es", "fa", "fr", "hi", "in", "it", "ja", "ko", "my", "pt", "ru", "tr", "uk", "vi", "zh",
+            // Regional texts of the libraries. Not zh-rTW and zh-rHK, the app has no traditional Chinese.
+            "es-rUS", "b+es+419", "fr-rCA", "pt-rBR", "pt-rPT", "zh-rCN"
+        )
     }
 
     testOptions {

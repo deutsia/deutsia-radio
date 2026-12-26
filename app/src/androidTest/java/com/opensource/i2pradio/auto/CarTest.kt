@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -17,10 +18,13 @@ import android.os.Parcel
 import android.os.Process
 import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
+import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
+import androidx.media3.common.Player
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaBrowser
 import androidx.media3.session.SessionToken
@@ -461,8 +465,7 @@ class CarTest {
     }
 
     /** Android Auto itself still speaks the older language of the two. */
-    @Test
-    fun theOlderBrowserFindsAndPlaysAStation() {
+    private fun connectOlder(): MediaBrowserCompat {
         var connected = false
         val old = main {
             MediaBrowserCompat(context, component, object : MediaBrowserCompat.ConnectionCallback() {
@@ -470,6 +473,12 @@ class CarTest {
             }, null).apply { connect() }
         }
         wait("The older browser") { connected }
+        return old
+    }
+
+    @Test
+    fun theOlderBrowserFindsAndPlaysAStation() {
+        val old = connectOlder()
         try {
             var found: List<MediaBrowserCompat.MediaItem>? = null
             main {
@@ -488,6 +497,352 @@ class CarTest {
             main { controls.transportControls.stop() }
         } finally {
             main { old.disconnect() }
+        }
+    }
+
+    @Test
+    fun theOlderBrowserHasTheArtistInTheSecondLineAndNoTime() {
+        LocalServer.radioWithSong("Chris Rea - The Road to Hell").use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            val old = connectOlder()
+            try {
+                val controls = main { MediaControllerCompat(context, old.sessionToken) }
+                fun title() = main { controls.metadata?.description?.title?.toString() }
+                fun second() = main { controls.metadata?.description?.subtitle?.toString() }
+                main { controls.transportControls.playFromMediaId("station:${ids[DIRECT]}", null) }
+                wait("The song") { title() == "The Road to Hell" }
+                wait("The sound") { main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING }
+                assertEquals(context.getString(R.string.media_three, "Chris Rea", DIRECT, context.getString(R.string.way_direct)), second())
+                Thread.sleep(4_000)
+                assertEquals(PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, main { controls.playbackState.position })
+                assertFalse(main { controls.metadata.containsKey(MediaMetadataCompat.METADATA_KEY_DURATION) })
+                main { controls.transportControls.pause() }
+                wait("The end of the song") { title() == DIRECT }
+                assertEquals(GENRE, second())
+                assertEquals(PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, main { controls.playbackState.position })
+                // Anything else, and the car closes the player.
+                assertEquals(PlaybackStateCompat.STATE_PAUSED, main { controls.playbackState.state })
+                main { controls.transportControls.play() }
+                wait("The song again") { title() == "The Road to Hell" }
+                assertEquals("A new connection", 2, station.visits.get())
+            } finally {
+                main { old.disconnect() }
+            }
+        }
+    }
+
+    @Test
+    fun aFileWithALengthKeepsItsTime() {
+        LocalServer.file(seconds = 60).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/show.mp3") }
+            val old = connectOlder()
+            try {
+                val controls = main { MediaControllerCompat(context, old.sessionToken) }
+                fun position() = main { controls.playbackState.position }
+                main { controls.transportControls.playFromMediaId("station:${ids[DIRECT]}", null) }
+                wait("The sound") { main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING }
+                wait("The length") { main { controls.metadata.getLong(MediaMetadataCompat.METADATA_KEY_DURATION) } in 55_000..65_000 }
+                wait("The position") { position() in 2_000..30_000 }
+                main { controls.transportControls.pause() }
+                wait("The pause") { main { controls.playbackState.state } != PlaybackStateCompat.STATE_PLAYING }
+                assertTrue("The position after the pause: ${position()}", position() in 1_000..30_000)
+            } finally {
+                main { old.disconnect() }
+            }
+        }
+    }
+
+    /** It must be the same one again, although another would be next in the list. */
+    @Test
+    fun aStationThatHangsUpIsAskedAgain() {
+        LocalServer.shortRadio(seconds = 3).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            wait("The same station again", 30) { station.visits.get() >= 3 && plays() }
+            assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+            // The end of the wait is a pause, and nothing comes back by itself.
+            main { browser!!.pause() }
+            val visits = station.visits.get()
+            Thread.sleep(8_000)
+            assertEquals(visits, station.visits.get())
+        }
+    }
+
+    @Test
+    fun afterADeadStationTheNextOnePlays() {
+        LocalServer.status(404).use { gone ->
+            edit(DIRECT) { it.copy(streamUrl = "${gone.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The error") { main { browser!!.playerError } != null }
+            main { browser!!.seekToNextMediaItem() }
+            wait("The next one") { plays() && main { browser!!.mediaMetadata.title.toString() } == SECOND }
+        }
+    }
+
+    /** Its station is gone in the middle of the sound, and it waits for the next try. */
+    private fun lose() {
+        LocalServer.shortRadio(seconds = 4).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+        }
+        wait("The loss") { main { browser!!.playbackState == Player.STATE_BUFFERING } && !plays() }
+        // Nobody answers the first try, which takes some seconds itself.
+        wait("The first try") { main { browser!!.isLoading } }
+    }
+
+    /** Until the next try. */
+    private fun waitForNextWait() = wait("The next wait") { !main { browser!!.isLoading } }
+
+    @Test
+    fun theNotificationStaysWhileItWaits() {
+        lose()
+        val manager = context.getSystemService(NotificationManager::class.java)
+        repeat(30) {
+            assertTrue(manager.activeNotifications.any { it.notification.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID })
+            assertEquals(Player.STATE_BUFFERING, main { browser!!.playbackState })
+            Thread.sleep(200)
+        }
+    }
+
+    /** Android Auto reads the state from the older session, which is told of every step at once. */
+    @Test
+    fun aNewTryIsNoErrorAndNoEnd() {
+        lose()
+        waitForNextWait()
+        val old = connectOlder()
+        val states = LinkedBlockingQueue<Int>()
+        val callback = object : MediaControllerCompat.Callback() {
+            override fun onPlaybackStateChanged(state: PlaybackStateCompat?) { state?.let { states += it.state } }
+        }
+        val controls = main { MediaControllerCompat(context, old.sessionToken).also { it.registerCallback(callback, Handler(Looper.getMainLooper())) } }
+        try {
+            repeat(2) {
+                wait("The next try") { main { browser!!.isLoading } }
+                waitForNextWait()
+            }
+            assertTrue("Nothing was told", states.isNotEmpty())
+            assertEquals(setOf(PlaybackStateCompat.STATE_BUFFERING), states.toSet())
+        } finally {
+            main {
+                controls.unregisterCallback(callback)
+                old.disconnect()
+            }
+        }
+    }
+
+    @Test
+    fun whileItWaitsAnotherAppCanTakeTheSound() {
+        lose()
+        waitForNextWait()
+        anotherAppTakesTheSound()
+    }
+
+    @Test
+    fun whileItTriesAgainAnotherAppCanTakeTheSound() {
+        lose()
+        anotherAppTakesTheSound()
+    }
+
+    @Suppress("DEPRECATION")
+    private fun anotherAppTakesTheSound() {
+        val audio = context.getSystemService(AudioManager::class.java)
+        var lostIt = false
+        val other = AudioManager.OnAudioFocusChangeListener { if (it < 0) lostIt = true }
+        audio.requestAudioFocus(other, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        try {
+            wait("The pause") { !main { browser!!.playWhenReady } }
+            Thread.sleep(12_000)
+            assertFalse(lostIt)
+            assertFalse(main { browser!!.playWhenReady })
+            assertNull(main { browser!!.playerError })
+        } finally {
+            audio.abandonAudioFocus(other)
+        }
+    }
+
+    @Test
+    fun stopEndsTheWait() {
+        lose()
+        waitForNextWait()
+        main { browser!!.stop() }
+        wait("The end") { !main { browser!!.playWhenReady } }
+        Thread.sleep(12_000)
+        assertFalse(main { browser!!.playWhenReady || browser!!.playbackState == Player.STATE_BUFFERING })
+    }
+
+    @Test
+    fun deletingADeadStationStartsNoOther() {
+        LocalServer.status(404).use { gone ->
+            edit(DIRECT) { it.copy(streamUrl = "${gone.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The error") { main { browser!!.playerError } != null }
+            runBlocking { library.deleteStation(library.getStationById(ids[DIRECT]!!)!!) }
+            wait("The end") { "station:${ids[DIRECT]}" !in queue() }
+            Thread.sleep(3_000)
+            assertFalse(plays())
+            assertEquals(emptyList<String>(), streams())
+        }
+    }
+
+    @Test
+    fun aPlaylistPlaysToo() {
+        LocalServer.bytes("audio/x-scpls", "[playlist]\nFile1=${server.url}/$DIRECT.wav\n".toByteArray()).use { list ->
+            edit(DIRECT) { it.copy(streamUrl = "${list.url}/live.pls") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            assertEquals(listOf("/$DIRECT.wav"), streams())
+        }
+    }
+
+    /** Three parts of a live stream that goes on, under the address [list]. */
+    private fun hlsRadio(list: String): LocalServer {
+        val part = ByteArrayOutputStream().also { out ->
+            repeat(2 * 44_100 / 1152) { out.write(ByteArray(417).also { byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0).copyInto(it) }) }
+        }.toByteArray()
+        val start = System.currentTimeMillis()
+        return LocalServer(page = { path ->
+            if (path != list) part else {
+                val first = (System.currentTimeMillis() - start) / 2_000
+                (first..first + 5).joinToString("", "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:$first\n") { "#EXTINF:2,\n/part$it.mp3\n" }.toByteArray()
+            }
+        }) { }
+    }
+
+    /** The phone plays them all. */
+    @Test
+    fun hlsPlaysUnderAnyAddress() {
+        connect()
+        for (list in listOf("/live.pls", "/live.m3u", "/live", "/pointer.pls")) hlsRadio(if (list == "/pointer.pls") "/live.m3u8" else list).use { station ->
+            LocalServer.bytes("audio/x-scpls", "[playlist]\nFile1=${station.url}/live.m3u8\n".toByteArray()).use { pointer ->
+                edit(DIRECT) { it.copy(streamUrl = if (list == "/pointer.pls") pointer.url + list else station.url + list) }
+                play(DIRECT)
+                wait("The sound of $list") { plays() }
+                assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+                assertEquals("Only once in the queue", queue().distinct(), queue())
+                Thread.sleep(6_000)
+                assertTrue(list, plays())
+                main { browser!!.pause() }
+            }
+        }
+    }
+
+    /** It is loaded while the file before it still plays. */
+    @Test
+    fun hlsAfterAFileIsFoundBeforeItPlays() {
+        LocalServer.file(seconds = 15).use { file ->
+            hlsRadio("/live").use { station ->
+                edit(DIRECT) { it.copy(streamUrl = "${file.url}/show.mp3") }
+                edit(SECOND) { it.copy(streamUrl = "${station.url}/live") }
+                connect()
+                play(DIRECT)
+                wait("The next one ahead", 12) { "/live" in station.paths }
+                assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+                wait("The sound of the next one", 30) { plays() && main { browser!!.currentMediaItem!!.mediaId } == "station:${ids[SECOND]}" }
+                assertEquals("Only once in the queue", queue().distinct(), queue())
+                // Other tests may have left stations before them.
+                assertEquals(listOf(DIRECT, SECOND).map { "station:${ids[it]}" }, queue().takeLast(2))
+                Thread.sleep(6_000)
+                assertTrue(plays())
+            }
+        }
+    }
+
+    /** A playlist is asked for about every two seconds here, and once more at the start. */
+    @Test
+    fun hlsWithTheEndingOfAPlaylistIsNotLoadedTwice() {
+        hlsRadio("/live.m3u").use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live.m3u", hlsHint = true) }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            val before = station.paths.count { it == "/live.m3u" }
+            Thread.sleep(10_000)
+            val asked = station.paths.count { it == "/live.m3u" } - before
+            assertTrue("Asked $asked times", asked in 2..7)
+        }
+    }
+
+    /** Its session is gone with the process. Android ends the app if such a start is not answered. */
+    @Test
+    fun theButtonOfAnOldNotificationEndsNothing() {
+        val old = Intent(Intent.ACTION_MEDIA_BUTTON, Uri.parse("androidx.media3.session.MediaSessionService/old"))
+            .setComponent(component).putExtra(Intent.EXTRA_KEY_EVENT, KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PLAY))
+        ContextCompat.startForegroundService(context, old)
+        // The end would come after five to thirty seconds.
+        Thread.sleep(35_000)
+        connect()
+        assertFalse(plays())
+        assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+    }
+
+    @Test
+    fun aWishForNoStationLeavesWhatPlays() {
+        val old = connectOlder()
+        try {
+            val controls = main { MediaControllerCompat(context, old.sessionToken) }
+            fun plays() = main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING
+            main { controls.transportControls.playFromMediaId("station:${ids[DIRECT]}", null) }
+            wait("The sound") { plays() }
+            main { controls.transportControls.playFromMediaId("station:999999", null) }
+            main { controls.transportControls.playFromSearch("some music", null) }
+            Thread.sleep(3_000)
+            assertTrue(plays())
+            assertEquals(DIRECT, main { controls.metadata.description.title.toString() })
+            assertEquals("The same connection", 1, streams().size)
+        } finally {
+            main { old.disconnect() }
+        }
+    }
+
+    /** Asked for in #453. */
+    @Suppress("DEPRECATION")
+    @Test
+    fun afterACallItGoesOnLive() {
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        val audio = context.getSystemService(AudioManager::class.java)
+        val call = AudioManager.OnAudioFocusChangeListener { }
+        audio.requestAudioFocus(call, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+        try {
+            wait("The silence") { !plays() }
+            Thread.sleep(2_000)
+            assertFalse(plays())
+            assertEquals("Nothing is asked during the call", 1, streams().size)
+        } finally {
+            audio.abandonAudioFocus(call)
+        }
+        wait("The sound again") { plays() && streams().size == 2 }
+        Thread.sleep(2_000)
+        assertTrue(plays())
+        assertEquals("One new connection", 2, streams().size)
+    }
+
+    /** The station says it only once for every connection. */
+    @Suppress("DEPRECATION")
+    @Test
+    fun theSongIsBackWhenAnotherAppHadTheSound() {
+        LocalServer.radioWithSong("Chris Rea - The Road to Hell").use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            fun title() = main { browser!!.mediaMetadata.title?.toString() }
+            play(DIRECT)
+            wait("The song") { plays() && title() == "The Road to Hell" }
+            val audio = context.getSystemService(AudioManager::class.java)
+            val other = AudioManager.OnAudioFocusChangeListener { }
+            audio.requestAudioFocus(other, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+            wait("The pause") { !main { browser!!.playWhenReady } && title() == DIRECT }
+            audio.abandonAudioFocus(other)
+            main { browser!!.play() }
+            wait("The song again") { plays() && title() == "The Road to Hell" }
+            assertEquals("Live again", 2, station.visits.get())
         }
     }
 

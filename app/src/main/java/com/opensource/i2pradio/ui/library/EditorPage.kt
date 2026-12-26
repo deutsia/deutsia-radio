@@ -257,9 +257,11 @@ private fun ColumnScope.Proxy(
         )
         var seen by remember { mutableStateOf(false) }
         RadioField(
-            radioString(R.string.hint_password_optional), form.password.orEmpty(), { model.change(form.copy(password = it)) },
+            radioString(R.string.hint_password_optional), form.password.orEmpty(), { model.change(form.copy(password = it)) }, Modifier.testTag("password"),
+            if (model.isPasswordLost) radioString(R.string.auth_enter_password) else null,
             keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
+            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(),
+            field = Modifier.focusRequester(focus.getValue(FormField.PASSWORD)), leftToRight = true
         )
         if (!form.password.isNullOrEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
         if (asksForLoginWay(form.protocol, form.user, form.password.orEmpty()))
@@ -269,6 +271,7 @@ private fun ColumnScope.Proxy(
             keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
         )
         if (form.protocol == ProxyProtocol.SOCKS4) Socks4Note()
+        if (form.protocol == ProxyProtocol.HTTPS) RadioText(radioString(R.string.conn_https), Modifier.padding(horizontal = 2.dp), RadioType.meta, c.ink2)
     }
     val words = listOfNotNull(
         if (form.chosen == null && form.way != ProxyType.NONE) radioString(R.string.edit_picked, foreign(ending), form.way.word()) else null,

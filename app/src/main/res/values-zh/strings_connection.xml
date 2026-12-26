@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">再次检查</string>
     <string name="conn_my_proxy">自定义代理</string>
     <string name="conn_data">流量使用情况</string>
-    <string name="conn_data_detail">本次 %1$s，总计 %2$s</string>
+    <string name="conn_data_detail">自上次重置 %1$s，总计 %2$s</string>
     <string name="conn_proxy_missing">未配置</string>
     <string name="conn_not_tested">尚未测试</string>
     <string name="conn_worked">%1$s 测试成功</string>

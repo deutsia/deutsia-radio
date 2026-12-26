@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">Yeniden denetle</string>
     <string name="conn_my_proxy">Özel proxy</string>
     <string name="conn_data">Veri kullanımı</string>
-    <string name="conn_data_detail">Bu oturum %1$s, toplam %2$s</string>
+    <string name="conn_data_detail">Son sıfırlamadan beri %1$s, toplam %2$s</string>
     <string name="conn_proxy_missing">Ayarlanmadı</string>
     <string name="conn_not_tested">henüz denenmedi</string>
     <string name="conn_worked">saat %1$s: çalıştı</string>

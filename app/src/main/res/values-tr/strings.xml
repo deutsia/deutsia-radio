@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Bu oturumun verisini sıfırla</string>
-    <string name="reset_bandwidth_message">Bu oturumda kullanılan veri sayacı sıfırlansın mı?</string>
+    <string name="dialog_reset_session_bandwidth">Sayacı sıfırla</string>
+    <string name="reset_bandwidth_message">Sayaç sıfırlansın mı?</string>
 
     
 

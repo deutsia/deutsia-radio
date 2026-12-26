@@ -1,11 +1,11 @@
 package com.opensource.i2pradio.data
 
 import android.content.Context
-import androidx.lifecycle.LiveData
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.FirstLogos
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -15,7 +15,7 @@ class RadioRepository(private val context: Context) {
     private val radioDao get() = library.dao
 
     /** Every station, again after every change. [LibraryView] puts them in order. */
-    fun getAllStations(): LiveData<List<RadioStation>> = radioDao.getAllStations()
+    fun getAllStations(): Flow<List<RadioStation>> = radioDao.getAllStations()
 
     /** The stations of all these genres get another one, or none of them does. */
     suspend fun renameGenres(genres: Collection<String>, to: String) = withContext(Dispatchers.IO) {
@@ -90,9 +90,16 @@ class RadioRepository(private val context: Context) {
         }
     }
 
-    suspend fun toggleLike(stationId: Long) {
+    /** The station that plays, as the library has it: by its address if it came from a directory and has no id. */
+    suspend fun findStation(id: Long, streamUrl: String, uuid: String?): RadioStation? = withContext(Dispatchers.IO) {
+        if (id > 0L) radioDao.getStationById(id)
+        else uuid?.let { radioDao.getStationByRadioBrowserUuid(it) }?.takeIf { it.streamUrl == streamUrl }
+            ?: radioDao.getStationByStreamUrl(streamUrl)
+    }
+
+    suspend fun setLiked(stationId: Long, liked: Boolean) {
         withContext(Dispatchers.IO) {
-            radioDao.toggleLike(stationId)
+            radioDao.setLiked(stationId, liked)
         }
     }
 

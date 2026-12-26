@@ -688,6 +688,31 @@ class EncryptedLibraryTest {
         PreferencesHelper.setAppLockEnabled(context, false)
     }
 
+    /** The lock was off, and its password can be forgotten since. */
+    @Test
+    fun theLockIsOnlyTurnedOnAgainWithItsPassword() {
+        own.setEncrypted(PASSWORD, false)
+        val before = PreferencesHelper.isAppLockEnabled(context)
+        PreferencesHelper.setAppLockEnabled(context, false)
+        try {
+            open(MainActivity.TAB_SETTINGS)
+            openPrivacy()
+            line(R.string.settings_app_lock).assertIsOff().performClick()
+            isOn(R.string.settings_app_lock)
+            type(PasswordField.CURRENT, "nicht dieses")
+            answer()
+            fails(PasswordField.CURRENT, R.string.lock_wrong)
+            assertFalse(PreferencesHelper.isAppLockEnabled(context))
+            type(PasswordField.CURRENT, PASSWORD)
+            answer()
+            wait("The lock") { PreferencesHelper.isAppLockEnabled(context) }
+            isOn(R.string.set_privacy)
+            line(R.string.settings_app_lock).assertIsOn()
+        } finally {
+            PreferencesHelper.setAppLockEnabled(context, before)
+        }
+    }
+
     /** The current one is asked for first, and tried only with the new one. */
     @Test
     fun aWrongShortPasswordIsAskedForAgain() {

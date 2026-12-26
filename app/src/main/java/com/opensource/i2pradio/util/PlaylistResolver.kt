@@ -32,10 +32,14 @@ object PlaylistResolver {
 
     private const val MAX_PLAYLIST_BYTES = 256 * 1024L
 
+    /** Enough to tell a playlist from a stream. */
+    private const val START_BYTES = 512L
+
     // In-memory cache of successful resolutions. Avoids the extra HTTP
     // round-trip on repeat plays / station switches during the same session.
     // Cache lives for the process lifetime with a per-entry TTL so pointer
-    // files that rotate their target URL aren't pinned forever. Failures are
+    // files that rotate their target URL aren't pinned forever. An old entry
+    // only stands in when the pointer can't be read. Failures are
     // NEVER cached - a transient network blip shouldn't pin a dead station.
     //
     // Safety: we only store public URLs (the pointer input and the stream it
@@ -93,14 +97,16 @@ object PlaylistResolver {
         mayFetch: (String) -> Boolean
     ): Result {
         cacheLookup(originalUrl)?.let { cached ->
-            Log.d(TAG, "Resolver cache hit for $originalUrl -> ${cached.resolvedUrl}")
+            Log.d(TAG, "Resolver cache hit")
             return Result.Resolved(cached.resolvedUrl, cached.hlsDetected)
         }
         val result = resolveInternal(originalUrl, httpClient, mayFetch, depth = 0)
         if (result is Result.Resolved) {
             cachePut(originalUrl, result.url, result.hlsDetected)
+            return result
         }
-        return result
+        // The server of the playlist may be down while the stream is not.
+        return cache[originalUrl]?.let { Result.Resolved(it.resolvedUrl, it.hlsDetected) } ?: result
     }
 
     /**
@@ -150,14 +156,16 @@ object PlaylistResolver {
         }
     }
 
-    private fun cacheLookup(url: String): CacheEntry? {
-        val entry = cache[url] ?: return null
-        if (System.currentTimeMillis() > entry.expiresAt) {
-            cache.remove(url, entry)
-            return null
-        }
-        return entry
+    /**
+     * Where the playlist led to is not answering. The playlist may name another server by now, so
+     * it is read again. The known address is only used if that fails.
+     */
+    fun forget(url: String) {
+        cache.computeIfPresent(url) { _, entry -> entry.copy(expiresAt = 0) }
     }
+
+    private fun cacheLookup(url: String): CacheEntry? =
+        cache[url]?.takeIf { System.currentTimeMillis() <= it.expiresAt }
 
     private fun cachePut(url: String, resolvedUrl: String, hlsDetected: Boolean) {
         // Bound the cache to avoid unbounded growth across a long-running
@@ -232,9 +240,18 @@ object PlaylistResolver {
 
                 // Direct audio content-type (audio/mpeg, audio/aac, audio/ogg,
                 // etc. - NOT the m3u/scpls playlist variants). No need to read
-                // the body at all; it's the actual audio stream.
-                if (isDirectAudioContentType(contentType)) {
+                // the body at all; it's the actual audio stream. Only if the
+                // ending names a playlist, the server may have the type wrong.
+                if (isDirectAudioContentType(contentType) &&
+                    (extHint == PointerFormat.NONE || !isText(response.peekBody(START_BYTES).bytes()))) {
                     return Result.Resolved(url)
+                }
+
+                // Nothing names a playlist: it may be a live stream, which would
+                // take many seconds to fill the whole limit.
+                if (extHint == PointerFormat.NONE && formatFromContentType(contentType) == null) {
+                    val start = response.peekBody(START_BYTES).bytes().toString(Charsets.UTF_8)
+                    if (start.isNotEmpty() && !start.trimStart().startsWith("#EXTM3U")) return Result.Resolved(url)
                 }
 
                 body = readBoundedBody(response)
@@ -247,7 +264,7 @@ object PlaylistResolver {
                 // / stream directives, it's HLS no matter what the URL
                 // extension or Content-Type said.
                 if (looksLikeHls(body)) {
-                    Log.d(TAG, "HLS body signature on $url - treating as HLS")
+                    Log.d(TAG, "HLS body signature - treating as HLS")
                     return Result.Resolved(url, hlsDetected = true)
                 }
 
@@ -286,7 +303,7 @@ object PlaylistResolver {
         // Any audio/* that isn't a playlist container or HLS manifest.
         if (ct.startsWith("audio/") &&
             !ct.contains("mpegurl") &&
-            !ct.contains("x-scpls")) {
+            !ct.contains("scpls")) {
             return true
         }
         return ct == "application/ogg"
@@ -342,11 +359,9 @@ object PlaylistResolver {
 
     private fun formatFromContentType(contentType: String): PointerFormat? {
         return when {
-            contentType.contains("audio/x-scpls") ||
+            contentType.contains("scpls") ||
                 contentType.contains("application/pls+xml") -> PointerFormat.PLS
-            contentType.contains("audio/x-mpegurl") ||
-                contentType.contains("application/x-mpegurl") ||
-                contentType.contains("application/vnd.apple.mpegurl") -> PointerFormat.M3U
+            contentType.contains("mpegurl") -> PointerFormat.M3U
             contentType.contains("video/x-ms-asf") ||
                 contentType.contains("video/x-ms-wax") ||
                 contentType.contains("video/x-ms-wvx") -> PointerFormat.ASX
@@ -355,12 +370,15 @@ object PlaylistResolver {
         }
     }
 
+    /** Sound has bytes that no text has. */
+    private fun isText(start: ByteArray): Boolean =
+        start.isNotEmpty() && start.none { it in 0..8 || it in 14..31 }
+
     private fun looksLikeHls(body: String): Boolean {
-        // A real HLS playlist has #EXTM3U AND at least one segment / stream
-        // directive. A plain .m3u pointer is just a list of URLs.
+        // Every real HLS playlist has one of these. #EXTINF alone is no proof:
+        // a plain .m3u names its stations with it.
         if (!body.trimStart().startsWith("#EXTM3U")) return false
         return body.contains("#EXT-X-STREAM-INF") ||
-            body.contains("#EXTINF") ||
             body.contains("#EXT-X-TARGETDURATION") ||
             body.contains("#EXT-X-MEDIA-SEQUENCE")
     }

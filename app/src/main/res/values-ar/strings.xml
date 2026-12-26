@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">إعادة تعيين عرض النطاق للجلسة</string>
-    <string name="reset_bandwidth_message">إعادة تعيين عداد عرض النطاق للجلسة إلى الصفر؟</string>
+    <string name="dialog_reset_session_bandwidth">إعادة تعيين العداد</string>
+    <string name="reset_bandwidth_message">هل تريد إعادة تعيين العداد إلى الصفر؟</string>
 
     
 

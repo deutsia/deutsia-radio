@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -132,6 +133,7 @@ class RecordingStorage(private val context: Context) : RecordingStore {
             override val stream = raw
             override fun keep(): String {
                 UnfinishedRecordings.closed(context, Uri.fromFile(file))
+                tellMusicApps(context, file)
                 return file.absolutePath
             }
             override fun discard() {
@@ -151,6 +153,10 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         /** Before Android 10. */
         @Suppress("DEPRECATION")
         internal fun usualFolder() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), "deutsia radio")
+
+        /** Before Android 10 they only learn by this that [file] is there now, or gone. */
+        internal fun tellMusicApps(context: Context, file: File) =
+            MediaScannerConnection.scanFile(context.applicationContext, arrayOf(file.absolutePath), null, null)
 
         /**
          * Before Android 10 the shared Music folder needs a permission that only a

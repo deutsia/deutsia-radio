@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">फिर से जाँचें</string>
     <string name="conn_my_proxy">कस्टम प्रॉक्सी</string>
     <string name="conn_data">डेटा खर्च</string>
-    <string name="conn_data_detail">इस सत्र में %1$s, कुल %2$s</string>
+    <string name="conn_data_detail">पिछले रीसेट के बाद से %1$s, कुल %2$s</string>
     <string name="conn_proxy_missing">कॉन्फ़िगर नहीं है</string>
     <string name="conn_not_tested">अभी जाँचा नहीं गया</string>
     <string name="conn_worked">%1$s बजे काम किया</string>

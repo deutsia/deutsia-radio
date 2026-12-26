@@ -106,6 +106,9 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     private var webFor: List<WebSearch>? = null
     private var hiddenAsked = false
 
+    /** [web] was to be asked for again while it was not chosen. */
+    private var webMissedRetry = false
+
     /** What is still to be asked for [web], and what got no answer. */
     private var todo = emptyList<WebSearch>()
     private var failed = emptyList<WebSearch>()
@@ -144,7 +147,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     private fun update(wait: Long = 0) {
         if (!started) return
         if (on.web && choice.networks.web) {
-            if (webFor != choice.questions()) loadWeb(wait)
+            if (webFor != choice.questions()) loadWeb(wait) else if (webMissedRetry) retryWeb()
         } else if (web.loading) endWeb()
         if (on.hidden && choice.networks.hidden && !hiddenAsked) loadHidden()
         if (on.web && countries == null && countriesJob?.isActive != true) loadCountries()
@@ -153,6 +156,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     private fun endWeb() {
         webJob?.cancel()
         webFor = null
+        webMissedRetry = false
         web = Shelf()
     }
 
@@ -169,7 +173,10 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     }
 
     fun retryWeb() {
-        if (web.trouble == null || web.loading) return
+        if (!on.web || web.trouble == null || web.loading) return
+        // The words of a search for Tor and I2P only are nothing for the web directory.
+        webMissedRetry = !choice.networks.web
+        if (webMissedRetry) return
         if (web.stations.isEmpty() || web.keptAt != null) return loadWeb(keep = web.keptAt != null)
         todo = failed + todo
         failed = emptyList()
@@ -216,6 +223,7 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     }
 
     private fun loadWeb(wait: Long = 0, keep: Boolean = false) {
+        webMissedRetry = false
         webJob?.cancel()
         val questions = choice.questions()
         webFor = questions

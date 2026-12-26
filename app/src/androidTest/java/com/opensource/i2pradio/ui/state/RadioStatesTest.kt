@@ -198,6 +198,135 @@ class RadioStatesTest {
         log.cancel()
     }
 
+    /** From a directory it plays without an id. Saved and then moved to Tor, it may not play on directly. */
+    @Test
+    fun aStationThatWasSavedWhileItPlaysFollowsItsNewWay() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        send(PlayIntentFactory.stationSaved(context, station))
+        assertEquals(Phase.PLAYING, states.playback.wait("The id") { it.station?.id == station.id }.phase)
+        assertEquals("It plays on as before", visits, server.visits.get())
+        val moved = station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)
+        send(PlayIntentFactory.stationEdited(context, moved))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    /** The service may not have heard that it was saved, for example because the library had it all along. */
+    @Test
+    fun aStationWithoutAnIdFollowsAnEditOfItsAddress() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val moved = station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)
+        send(PlayIntentFactory.stationEdited(context, moved))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    @Test
+    fun aStationWithoutAnIdFollowsAnEditThatMovesItToAnotherAddress() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val moved = station.copy(
+            streamUrl = "${server.url}/other.wav", proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1
+        )
+        send(PlayIntentFactory.stationEdited(context, moved, formerUrl = station.streamUrl))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED && it.station?.id == moved.id }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    /** An import tells nobody but the library. */
+    @Test
+    fun aStationWithoutAnIdFollowsTheLibrary() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val library = RadioRepository(context)
+        val id = library.insertStation(
+            station.copy(id = 0, proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)
+        )
+        try {
+            states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+            delay(2_000)
+            assertEquals(visits, server.visits.get())
+        } finally {
+            library.deleteStationsByIds(listOf(id))
+        }
+    }
+
+    @Test
+    fun aRecordingOfAnotherStationFollowsTheLibrary() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        val library = RadioRepository(context)
+        LocalServer.radio().use { other ->
+            val id = library.insertStation(station.copy(id = 0, name = "Recording test", streamUrl = "${other.url}/live.wav"))
+            val recorded = library.getStationById(id)!!
+            try {
+                send(PlayIntentFactory.play(context, recorded))
+                states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+                val before = states.playback.value.lastRecording?.id
+                send(
+                    Intent(context, RadioService::class.java).setAction(RadioService.ACTION_START_RECORDING)
+                        .putExtra(PlayIntentFactory.STATION_NAME, recorded.name)
+                )
+                states.playback.wait("Recording") { it.recording?.phase == RecordingPhase.RECORDING }
+                send(PlayIntentFactory.play(context, station))
+                states.playback.wait("The other station") { it.phase == Phase.PLAYING && it.station?.id == station.id }
+                val visits = other.visits.get()
+                library.updateStation(recorded.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1))
+                val waiting = states.playback.wait("Waiting for Tor") { it.recording?.phase == RecordingPhase.WAITING }
+                assertEquals(Phase.PLAYING, waiting.phase)
+                delay(2_000)
+                assertEquals(visits, other.visits.get())
+                send(Intent(context, RadioService::class.java).setAction(RadioService.ACTION_STOP_RECORDING))
+                delete(states.playback.wait("Saved") { it.lastRecording != null && it.lastRecording?.id != before }.lastRecording!!)
+            } finally {
+                library.deleteStationsByIds(listOf(id))
+            }
+        }
+    }
+
+    @Test
+    fun aStationThatWasDeletedAndSavedAgainFollowsItsNewWay() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val again = station.copy(id = 4713)
+        PreferencesHelper.saveCurrentStation(context, again)
+        send(PlayIntentFactory.stationSaved(context, again, former = station.id))
+        assertEquals(Phase.PLAYING, states.playback.wait("The new id") { it.station?.id == again.id }.phase)
+        send(PlayIntentFactory.stationEdited(context, again.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    @Test
+    fun aPlaylistIsAskedAgainWhenItsServerIsGone(): Unit = runBlocking(Dispatchers.Default) {
+        PreferencesHelper.setAutoReconnectEnabled(context, true)
+        val old = LocalServer.shortRadio(seconds = 3)
+        val named = java.util.concurrent.atomic.AtomicReference("${old.url}/live.mp3")
+        LocalServer.radio { if (it.endsWith(".m3u")) named.get().toByteArray() else null }.use { list ->
+            send(PlayIntentFactory.play(context, station.copy(streamUrl = "${list.url}/list.m3u")))
+            states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+            named.set("${list.url}/new.wav")
+            old.close()
+            withTimeout(60_000) { while ("/new.wav" !in list.paths) delay(200) }
+            states.playback.wait("Playing again") { it.phase == Phase.PLAYING }
+        }
+    }
+
     @Test
     fun theStationThatPlaysCountsAndNotTheStoredOne() = runBlocking(Dispatchers.Default) {
         val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }

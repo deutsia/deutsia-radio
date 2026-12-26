@@ -25,6 +25,10 @@ object PlayIntentFactory {
     const val CODEC_HINT = "codec_hint"
     /** Only for the colour of the drawn plate, which goes by it. */
     const val RADIO_BROWSER_UUID = "radio_browser_uuid"
+    /** The id that the station had before it was deleted and saved again. */
+    const val FORMER_ID = "former_station_id"
+    /** The address that the station had before it was edited. */
+    const val FORMER_URL = "former_stream_url"
     private const val PROXY_TYPE = "proxy_type"
     private const val PROXY_HOST = "proxy_host"
     private const val PROXY_PORT = "proxy_port"
@@ -41,9 +45,13 @@ object PlayIntentFactory {
     fun switchRecording(context: Context, station: RadioStation): Intent =
         build(context, RadioService.ACTION_SWITCH_RECORDING_STREAM, station)
 
-    /** Tell the service that [station] in the library has new settings. */
-    fun stationEdited(context: Context, station: RadioStation): Intent =
-        build(context, RadioService.ACTION_STATION_EDITED, station)
+    /** Tell the service that [station] in the library has new settings, and maybe another address than its [formerUrl]. */
+    fun stationEdited(context: Context, station: RadioStation, formerUrl: String? = null): Intent =
+        build(context, RadioService.ACTION_STATION_EDITED, station).putExtra(FORMER_URL, formerUrl)
+
+    /** Tell the service that [station], which it may know without an id or by its [former] one, is in the library now. */
+    fun stationSaved(context: Context, station: RadioStation, former: Long = 0): Intent =
+        build(context, RadioService.ACTION_STATION_SAVED, station).putExtra(FORMER_ID, former)
 
     private fun build(context: Context, action: String, station: RadioStation): Intent {
         val password = RadioStationPasswordHelper.getDecryptedPassword(context, station)

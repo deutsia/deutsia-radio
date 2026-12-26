@@ -226,10 +226,19 @@ class EqualizerManager(private val context: Context) {
         // Store the level for this fixed band
         fixedBandLevels[band.toInt()] = level
         saveFixedBandLevels()
+        val hadPreset = PreferencesHelper.getEqualizerPreset(context) != -1
+        PreferencesHelper.setEqualizerPreset(context, -1)
 
         // Apply to equalizer if active
         equalizer?.let { eq ->
             try {
+                // Only the bands with a slider are saved. The others are flat from the next
+                // audio session on, so what the preset gave them must go now.
+                if (hadPreset) {
+                    for (native in 0 until numberOfBands) {
+                        if (native !in fixedToNativeBandMap) eq.setBandLevel(native.toShort(), 0)
+                    }
+                }
                 val nativeBand = fixedToNativeBandMap[band.toInt()]
                 eq.setBandLevel(nativeBand.toShort(), level)
             } catch (e: Exception) {
@@ -322,6 +331,7 @@ class EqualizerManager(private val context: Context) {
             fixedBandLevels[i] = 0
         }
         saveFixedBandLevels()
+        PreferencesHelper.setEqualizerPreset(context, -1)
 
         // Reset bass boost and virtualizer strength
         PreferencesHelper.setBassBoostStrength(context, 0)
@@ -366,11 +376,22 @@ class EqualizerManager(private val context: Context) {
     }
 
     /**
-     * Restore fixed band levels from preferences and apply them to the native bands of [eq].
+     * Restore the saved preset or band levels and apply them to the native bands of [eq].
      * Takes the effect as a parameter because [equalizer] is only assigned once setup is complete.
      */
     private fun restoreFixedBandLevels(eq: Equalizer) {
-        if (!loadSavedBandLevels()) return
+        val saved = loadSavedBandLevels()
+        if (saved && restorePreset(eq)) return
+
+        // A new effect need not be flat: Android's own starts with more bass and treble
+        for (band in 0 until numberOfBands) {
+            try {
+                eq.setBandLevel(band.toShort(), 0)
+            } catch (e: Exception) {
+                Log.w(TAG, "Failed to flatten band $band", e)
+            }
+        }
+        if (!saved) return
 
         var restored = 0
         fixedBandLevels.forEachIndexed { band, level ->
@@ -382,6 +403,24 @@ class EqualizerManager(private val context: Context) {
             }
         }
         Log.d(TAG, "Restored $restored of $FIXED_BAND_COUNT band levels: ${fixedBandLevels.contentToString()}")
+    }
+
+    /**
+     * Apply the saved preset to [eq], if it still gives the saved levels. Older versions kept the
+     * preset when a band was moved, and then the levels are what the user wants.
+     */
+    private fun restorePreset(eq: Equalizer): Boolean {
+        val preset = PreferencesHelper.getEqualizerPreset(context)
+        if (preset !in presetNames.indices) return false
+        return try {
+            eq.usePreset(preset.toShort())
+            fixedBandLevels.indices.all { band ->
+                eq.getBandLevel(fixedToNativeBandMap[band].toShort()) == fixedBandLevels[band]
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Failed to restore preset $preset", e)
+            false
+        }
     }
 
     /**
@@ -420,11 +459,8 @@ class EqualizerManager(private val context: Context) {
      * Get current bass boost strength (0-1000)
      */
     fun getBassBoostStrength(): Short {
-        return try {
-            bassBoost?.roundedStrength ?: PreferencesHelper.getBassBoostStrength(context)
-        } catch (e: Exception) {
-            PreferencesHelper.getBassBoostStrength(context)
-        }
+        // Not from the effect: it keeps its old strength when it is turned off
+        return PreferencesHelper.getBassBoostStrength(context)
     }
 
     /**
@@ -456,11 +492,8 @@ class EqualizerManager(private val context: Context) {
      * Get current virtualizer strength (0-1000)
      */
     fun getVirtualizerStrength(): Short {
-        return try {
-            virtualizer?.roundedStrength ?: PreferencesHelper.getVirtualizerStrength(context)
-        } catch (e: Exception) {
-            PreferencesHelper.getVirtualizerStrength(context)
-        }
+        // Not from the effect: it keeps its old strength when it is turned off
+        return PreferencesHelper.getVirtualizerStrength(context)
     }
 
     /**

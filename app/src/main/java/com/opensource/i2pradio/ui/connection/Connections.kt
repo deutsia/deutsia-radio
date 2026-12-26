@@ -14,6 +14,8 @@ import com.opensource.i2pradio.util.FirstLogos
 
 /** What the user decides about how the app connects. The only code that changes the rule or its proxy. */
 object Connections {
+    private const val PREFERENCES = "connections"
+    private const val KEY_TOR_BY_RULE = "tor_by_rule"
 
     /**
      * The proxy stays stored, whatever [rule] is chosen, and Tor goes on when a rule does not need
@@ -29,12 +31,26 @@ object Connections {
         // Only the leftovers of an old version are gone. Everything connects as before.
         if (AppRule.of(before) == rule) return
         if (rule.needsTor) {
+            if (!PreferencesHelper.isEmbeddedTorEnabled(app)) notes(app).edit().putBoolean(KEY_TOR_BY_RULE, true).apply()
             // A look at the port of this phone. InviZible opens after a touch on Start.
             PreferencesHelper.setEmbeddedTorEnabled(app, true)
             TorManager.initialize(app)
+        } else if (notes(app).getBoolean(KEY_TOR_BY_RULE, false)) {
+            // The rule had turned it on. Without Tor, every start of the app would go on asking for it.
+            if (TorManager.state !in setOf(TorManager.TorState.CONNECTED, TorManager.TorState.STARTING)) PreferencesHelper.setEmbeddedTorEnabled(app, false)
+            notes(app).edit().remove(KEY_TOR_BY_RULE).apply()
         }
         endOldConnections(app)
     }
+
+    /** The user starts or stops Tor himself. From then on it is his choice, and no rule takes it back. */
+    fun chooseTor(context: Context, on: Boolean) {
+        val app = context.applicationContext
+        notes(app).edit().remove(KEY_TOR_BY_RULE).apply()
+        PreferencesHelper.setEmbeddedTorEnabled(app, on)
+    }
+
+    private fun notes(app: Context) = app.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
 
     /**
      * Does not choose a rule. An empty host clears the proxy, and a rule that uses it then blocks.

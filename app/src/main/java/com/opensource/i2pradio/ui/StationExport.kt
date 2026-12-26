@@ -30,7 +30,7 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
                 return@launch
             }
 
-            val output = app.contentResolver.openOutputStream(uri) ?: throw IOException("No access to the file")
+            val output = openEmpty(app, uri) ?: throw IOException("No access to the file")
             output.use {
                 when (format) {
                     FileFormat.CSV -> StationImportExport.exportToCsv(app, stations, it)
@@ -40,7 +40,8 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
                 }
             }
             showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            if (e !is Exception && e !is OutOfMemoryError) throw e
             // A library that was closed meanwhile also throws a CancellationException. Nobody may
             // believe then that there is a backup.
             currentCoroutineContext().ensureActive()
@@ -48,6 +49,14 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
             showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG, isFailure = true)
         }
     }
+}
+
+/** With "w" alone, the end of a longer file that is replaced can stay in it. */
+private fun openEmpty(app: Context, uri: Uri) = try {
+    app.contentResolver.openOutputStream(uri, "wt")
+} catch (e: Exception) {
+    // Not every app that keeps files knows this mode.
+    app.contentResolver.openOutputStream(uri, "w")
 }
 
 /** Also after a screen is gone, so not with its context. What went wrong is told even if the user wants no short messages. */

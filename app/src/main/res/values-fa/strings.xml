@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">بازنشانی پهنای باند جلسه</string>
-    <string name="reset_bandwidth_message">شمارنده پهنای باند جلسه به صفر بازنشانی شود؟</string>
+    <string name="dialog_reset_session_bandwidth">بازنشانی شمارنده</string>
+    <string name="reset_bandwidth_message">شمارنده به صفر بازنشانی شود؟</string>
 
     
 

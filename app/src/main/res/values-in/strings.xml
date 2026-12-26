@@ -229,8 +229,8 @@
     <string name="schedule_reason_app_stopped">Aplikasi dihentikan saat merekam.</string>
     <string name="schedule_reason_stream_ended">Stasiun mengakhiri stream.</string>
     <string name="schedule_sync_failed">Perubahan disimpan, tetapi alarm tidak dapat diperbarui. Rekaman mungkin tidak berjalan seperti yang ditampilkan.</string>
-    <string name="dialog_reset_session_bandwidth">Reset sesi ini</string>
-    <string name="reset_bandwidth_message">Hitung ulang data sesi ini dari nol?</string>
+    <string name="dialog_reset_session_bandwidth">Reset penghitung</string>
+    <string name="reset_bandwidth_message">Reset penghitung ke nol?</string>
     <string name="error_stream_failed">Stream gagal terhubung</string>
     <string name="error_stream_max_retries">Koneksi gagal setelah beberapa kali percobaan</string>
     <string name="error_tor_not_connected">Tor tidak terhubung</string>

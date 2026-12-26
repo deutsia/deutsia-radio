@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Сброс трафика сессии</string>
-    <string name="reset_bandwidth_message">Сбросить счётчик трафика сессии до нуля?</string>
+    <string name="dialog_reset_session_bandwidth">Сбросить счётчик</string>
+    <string name="reset_bandwidth_message">Сбросить счётчик до нуля?</string>
 
     
 

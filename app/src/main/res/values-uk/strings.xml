@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Скидання трафіку сесії</string>
-    <string name="reset_bandwidth_message">Скинути лічильник трафіку сесії до нуля?</string>
+    <string name="dialog_reset_session_bandwidth">Скинути лічильник</string>
+    <string name="reset_bandwidth_message">Скинути лічильник до нуля?</string>
 
     
 

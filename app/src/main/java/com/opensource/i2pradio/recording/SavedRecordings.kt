@@ -47,14 +47,28 @@ object SavedRecordings {
         val usual = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) inMediaStore(context) else inMusicFolder(context)
         val chosen = PreferencesHelper.getRecordingDirectoryUri(context)?.let { inFolder(context, Uri.parse(it)) }.orEmpty()
         val busy = UnfinishedRecordings.running(context)
-        return (usual + chosen).filter { it.uri.toString() !in busy }.sortedByDescending { it.startMillis }
+        return joined(usual, chosen, busy).sortedByDescending { it.startMillis }
+    }
+
+    /**
+     * The folder that was chosen can be a usual one, and then has the same files under other
+     * addresses. [busy] has only one of them for a file that is still written.
+     */
+    internal fun joined(usual: List<KeptRecording>, chosen: List<KeptRecording>, busy: Set<String>): List<KeptRecording> {
+        val (running, finished) = chosen.partition { it.uri.toString() in busy }
+        val runningNames = running.map { it.fileName }.toSet()
+        val kept = usual.filter { it.fileName !in runningNames }
+        val known = kept.map { it.fileName to it.bytes }.toSet()
+        return kept + finished.filter { (it.fileName to it.bytes) !in known }
     }
 
     /** Whether it is gone afterwards. */
     fun delete(context: Context, recording: KeptRecording): Boolean = quietly(false) {
         if (DocumentsContract.isDocumentUri(context, recording.uri)) DocumentsContract.deleteDocument(context.contentResolver, recording.uri)
         // Also deletes the file of a FileProvider.
-        else context.contentResolver.delete(recording.uri, null, null) > 0
+        else (context.contentResolver.delete(recording.uri, null, null) > 0).also {
+            if (it && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) RecordingStorage.tellMusicApps(context, File(RecordingStorage.usualFolder(), recording.fileName))
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -85,7 +99,9 @@ object SavedRecordings {
 
     private fun inMusicFolder(context: Context): List<KeptRecording> = quietly(emptyList()) {
         // Without the permission there is no list, and nothing could have been recorded there.
-        RecordingStorage.usualFolder().listFiles().orEmpty().filter { it.isFile && it.length() > 0 }.map {
+        // Noted under this address and not under the one for other apps.
+        val busy = UnfinishedRecordings.running(context)
+        RecordingStorage.usualFolder().listFiles().orEmpty().filter { it.isFile && it.length() > 0 && Uri.fromFile(it).toString() !in busy }.map {
             KeptRecording(shareable(context, it), it.name, typeOf(it.name), it.length(), it.lastModified())
         }
     }

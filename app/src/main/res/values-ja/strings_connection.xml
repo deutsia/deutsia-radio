@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">もう一度確認</string>
     <string name="conn_my_proxy">カスタムプロキシ</string>
     <string name="conn_data">データ使用量</string>
-    <string name="conn_data_detail">今回 %1$s、合計 %2$s</string>
+    <string name="conn_data_detail">前回のリセット以降 %1$s、合計 %2$s</string>
     <string name="conn_proxy_missing">未設定</string>
     <string name="conn_not_tested">未テスト</string>
     <string name="conn_worked">%1$s に成功</string>

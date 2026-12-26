@@ -8,6 +8,7 @@ import okhttp3.Credentials
 import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import java.io.IOException
 import java.net.Authenticator
 import java.net.InetAddress
@@ -121,8 +122,7 @@ object StreamHttpClient {
             }
             builder.proxyAuthenticator { _, response ->
                 when {
-                    // The login was already tried and refused.
-                    response.request.header("Proxy-Authorization") != null -> null
+                    wasRefused(response) -> null
                     ProxyAuthType.fromString(settings.authType) == ProxyAuthType.DIGEST ->
                         DigestAuthenticator.authenticate(response, settings.username, settings.password)
                     else -> response.request.newBuilder()
@@ -131,6 +131,17 @@ object StreamHttpClient {
                 }
             }
         }
+    }
+
+    /**
+     * Whether the login was already tried for this very request. After a redirect OkHttp still sends
+     * the one of the address before, and a Digest login is only good for one address.
+     */
+    private fun wasRefused(response: Response): Boolean {
+        if (response.request.header("Proxy-Authorization") == null) return false
+        if (response.request.method == "CONNECT") return true
+        val before = response.priorResponse ?: return true
+        return before.code == 407 && before.request.url == response.request.url
     }
 
     /**

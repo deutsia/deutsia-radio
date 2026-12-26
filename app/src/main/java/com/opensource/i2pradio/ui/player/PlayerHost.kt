@@ -42,6 +42,7 @@ import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.audio.EqualizerManager
+import com.opensource.i2pradio.auto.AndroidAutoProxyHttp
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
@@ -174,7 +175,9 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             if (route.tor == TorState.STARTING) viewModel.torWasStarting = true
             when (torWish(wanted, viewModel.torWasStarting, playback, route)) {
                 TorWish.WAITS -> Unit
-                TorWish.PLAYS -> playback.station?.let(::play)
+                TorWish.PLAYS ->
+                    if (viewModel.torStart?.run { otherMusicBegan() || headphonesGone() } == true) viewModel.waitForTor(null)
+                    else playback.station?.let(::play)
                 TorWish.ENDS -> viewModel.waitForTor(null)
             }
         }
@@ -217,6 +220,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     /** It can be read now, has other stations, or shows them in another way. */
     fun libraryChanged() {
         changes++
+        viewModel.libraryChanged()
     }
 
     private fun turned() {
@@ -239,44 +243,54 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     /** Taking the heart away never takes the station away. */
     fun like(station: RadioStation) {
         activity.lifecycleScope.launch {
+            var isNew = false
             val done = withContext(Dispatchers.IO) {
                 unlessLocked {
-                    if (station.id > 0) repository.run {
-                        toggleLike(station.id)
-                        getStationById(station.id)
-                    } else {
+                    // The opposite of what the user saw, whatever is stored.
+                    if (station.id > 0) repository.setLiked(station.id, !station.isLiked)
+                    // One that was deleted while it plays is saved again.
+                    station.id.takeIf { it > 0 }?.let { repository.getStationById(it) } ?: run {
+                        isNew = true
                         save(station)
                         saved(station)
                     }
                 }
             } ?: return@launch
-            if (station.id > 0) {
+            if (!isNew) {
                 LocalBroadcastManager.getInstance(activity).sendBroadcast(
                     Intent(MainActivity.BROADCAST_LIKE_STATE_CHANGED).putExtra(MainActivity.EXTRA_IS_LIKED, done.isLiked)
                         .putExtra(MainActivity.EXTRA_STATION_ID, done.id)
                         .putExtra(MainActivity.EXTRA_RADIO_BROWSER_UUID, done.radioBrowserUuid)
                 )
                 say(if (done.isLiked) R.string.station_added_to_favorites else R.string.station_removed_from_favorites, done.name)
-            } else say(R.string.station_saved, done.name)
+            } else {
+                // Not only when the player is open: a later edit has to reach what plays.
+                viewModel.onStationSaved(done, former = station.id)
+                say(R.string.station_saved, done.name)
+            }
             changes++
         }
     }
 
     private suspend fun save(station: RadioStation) {
         val all = repository.getAllStationsSync()
-        if (all.any { it.streamUrl == station.streamUrl }) return
+        if (all.any { it.isSavedCopyOf(station) }) return
         repository.insertStation(
             station.copy(
-                id = 0, source = StationSource.USER.name, addedTimestamp = System.currentTimeMillis(), isLiked = false,
+                id = station.id.coerceAtLeast(0), source = StationSource.USER.name, addedTimestamp = System.currentTimeMillis(), isLiked = false,
                 // The library has it with another address, perhaps one that the user has corrected. Both stay.
                 radioBrowserUuid = station.radioBrowserUuid.takeIf { uuid -> all.none { it.radioBrowserUuid == uuid } }
             )
         )
     }
 
-    /** The station of the library with the address of this one, which came from a directory. */
+    /** A deleted station can have a copy with another proxy. Taking that one would move what plays, perhaps out of Tor. */
+    private fun RadioStation.isSavedCopyOf(station: RadioStation) = streamUrl == station.streamUrl && (station.id <= 0 ||
+        AndroidAutoProxyHttp.settingsOf(activity, this).connectsLike(AndroidAutoProxyHttp.settingsOf(activity, station)))
+
+    /** The station of the library with the address of this one, which came from a directory or was deleted. */
     private suspend fun saved(station: RadioStation): RadioStation? =
-        repository.getAllStationsSync().filter { it.streamUrl == station.streamUrl }
+        repository.getAllStationsSync().filter { it.isSavedCopyOf(station) }
             .let { same -> same.firstOrNull { it.radioBrowserUuid == station.radioBrowserUuid } ?: same.firstOrNull() }
 
     private suspend fun <T> unlessLocked(read: suspend () -> T): T? = try {

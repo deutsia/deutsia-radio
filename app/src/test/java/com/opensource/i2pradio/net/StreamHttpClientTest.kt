@@ -3,8 +3,10 @@ package com.opensource.i2pradio.net
 import com.opensource.i2pradio.data.ProxyType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -100,6 +102,31 @@ class StreamHttpClientTest {
                 assertNull(origin.takeRequest().getHeader("Proxy-Authorization"))
             }
         }
+    }
+
+    /** The proxy takes a login only for the address it was made for. */
+    @Test
+    fun `digest login is made anew after a redirect, and refused only once`() {
+        target.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                // The path that the proxy sees is a whole address, and request.path does not have it.
+                val path = "/" + request.requestLine.substringBeforeLast(' ').substringAfterLast('/')
+                val login = request.getHeader("Proxy-Authorization").orEmpty()
+                return when {
+                    path == "/never" || "uri=\"$path\"" !in login -> MockResponse().setResponseCode(407)
+                        .setHeader("Proxy-Authenticate", "Digest realm=\"a, b\", nonce=\"n\", qop=\"auth-int,auth\"")
+                    "realm=\"a, b\"" !in login || "qop=auth," !in "$login," -> MockResponse().setResponseCode(500)
+                    path == "/one" -> MockResponse().setResponseCode(302).setHeader("Location", "http://other.example/two")
+                    else -> MockResponse()
+                }
+            }
+        }
+        val client = client(custom(target.port, "HTTP", "müller", "secret", "DIGEST"))
+        fun code(path: String) = client.newCall(Request.Builder().url("http://radio.example$path").build()).execute().use { it.code }
+        assertEquals(200, code("/one"))
+        val before = target.requestCount
+        assertEquals(407, code("/never"))
+        assertEquals(2, target.requestCount - before)
     }
 
     @Test

@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Zähler dieser Sitzung zurücksetzen</string>
-    <string name="reset_bandwidth_message">Den Datenverbrauch dieser Sitzung wieder ab null zählen?</string>
+    <string name="dialog_reset_session_bandwidth">Zähler zurücksetzen</string>
+    <string name="reset_bandwidth_message">Zähler auf null zurücksetzen?</string>
 
     
 

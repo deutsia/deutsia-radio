@@ -10,7 +10,7 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 
 /** The fields that can be wrong, from the top of the page to its end. */
-enum class FormField { COVER, NAME, ADDRESS, HOST, PORT }
+enum class FormField { COVER, NAME, ADDRESS, HOST, PORT, PASSWORD }
 
 /** What the page for a station holds. It knows neither the screen nor the library. */
 data class StationForm(
@@ -32,6 +32,7 @@ data class StationForm(
     val timeout: String = "30",
     /** Before anything was changed. */
     val wasAddress: String = address,
+    val wasCover: String = cover,
     val wasHidden: Boolean = true,
     /** The station's own proxy before anything was changed, with the password as it is stored. */
     val wasProxy: ProxySettings? = null
@@ -141,7 +142,7 @@ data class StationForm(
     /** For the saved state of the screen, which is written to the disk: without the password. */
     fun saved(): ArrayList<String> = arrayListOf(
         id.toString(), name, address, genre, cover, chosen?.name.orEmpty(), host, port, protocol.name, user, auth.name, timeout,
-        wasAddress, (wasHidden || wasProxy != null).toString()
+        wasAddress, (wasHidden || wasProxy != null).toString(), wasCover
     )
 
     override fun toString() = "StationForm($id)"
@@ -163,7 +164,7 @@ data class StationForm(
         fun restored(saved: List<String>): StationForm? = runCatching {
             StationForm(
                 saved[0].toLong(), saved[1], saved[2], saved[3], saved[4], saved[5].ifEmpty { null }?.let(ProxyType::valueOf), saved[6], saved[7],
-                ProxyProtocol.valueOf(saved[8]), saved[9], null, ProxyAuthType.valueOf(saved[10]), saved[11], saved[12], saved[13].toBoolean()
+                ProxyProtocol.valueOf(saved[8]), saved[9], null, ProxyAuthType.valueOf(saved[10]), saved[11], saved[12], saved[14], saved[13].toBoolean()
             )
         }.getOrNull()
     }

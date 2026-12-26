@@ -15,12 +15,14 @@ import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 
 class PlaylistResolverRouteTest {
 
@@ -49,6 +51,64 @@ class PlaylistResolverRouteTest {
         assertEquals(PlaylistResolver.Result.Resolved(target), result)
         assertEquals(1, server.requestCount)
         assertEquals(emptyList<String>(), lookups.filter { it.endsWith(".onion") })
+    }
+
+    @Test
+    fun `an m3u with names is a playlist and not hls`() {
+        val text = "#EXTM3U\n#EXTINF:-1,Some Radio\nhttp://abcdef.onion/stream\n"
+        for (type in listOf("audio/x-mpegurl", "audio/mpegurl", "text/plain")) {
+            server.enqueue(MockResponse().setHeader("Content-Type", type).setBody(text))
+            val result = PlaylistResolver.resolve(server.url("/$type/a.m3u").toString(), client) { false }
+            assertEquals(PlaylistResolver.Result.Resolved("http://abcdef.onion/stream"), result)
+        }
+        server.enqueue(MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\na.ts\n"))
+        val hls = server.url("/b.m3u").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(hls, hlsDetected = true), PlaylistResolver.resolve(hls, client) { false })
+    }
+
+    @Test
+    fun `the known address stays until the playlist names another one`() {
+        fun choose() = PlaylistResolver.resolve(server.url("/kept.pls").toString(), client) { false }
+        val old = PlaylistResolver.Result.Resolved("http://old.example/stream")
+        val new = PlaylistResolver.Result.Resolved("http://new.example/stream")
+        server.enqueue(pls(old.url))
+        assertEquals(old, choose())
+        PlaylistResolver.forget(server.url("/kept.pls").toString())
+        repeat(2) {
+            server.enqueue(MockResponse().setResponseCode(503))
+            assertEquals(old, choose())
+        }
+        server.enqueue(pls(new.url))
+        assertEquals(new, choose())
+        // Asked each time until there was an answer, and not again after that.
+        assertEquals(new, choose())
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
+    fun `a playlist is one whatever sound type the server gives it`() {
+        val target = "http://abcdef.onion/stream"
+        for (type in listOf("audio/scpls", "audio/mpeg")) {
+            server.enqueue(pls(target).setHeader("Content-Type", type))
+            assertEquals(type, PlaylistResolver.Result.Resolved(target), PlaylistResolver.resolve(server.url("/$type/c.pls").toString(), client) { false })
+        }
+        val sound = server.url("/sound.pls").toString()
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/mpeg").setBody(Buffer().write(ByteArray(2000) { (it % 256).toByte() })))
+        assertEquals(PlaylistResolver.Result.Resolved(sound), PlaylistResolver.resolve(sound, client) { false })
+    }
+
+    @Test
+    fun `a live stream of an unknown type is not read for long`() {
+        // 1 KB a second: the whole limit would take minutes, and the client gives up after 10 seconds.
+        val quick = client.newBuilder().callTimeout(10, TimeUnit.SECONDS).build()
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/octet-stream")
+            .setBody(Buffer().write(ByteArray(300_000) { -1 })).throttleBody(1024, 1, TimeUnit.SECONDS))
+        val live = server.url("/live-unknown").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(live), PlaylistResolver.resolve(live, quick) { false })
+
+        server.enqueue(MockResponse().setBody("\n#EXTM3U\n#EXTINF:6,${"a".repeat(2000)}\na.ts\n#EXT-X-TARGETDURATION:6\n"))
+        val hls = server.url("/hls-unknown").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(hls, hlsDetected = true), PlaylistResolver.resolve(hls, client) { false })
     }
 
     /** The release version keeps its warnings, and they end up in bug reports. */

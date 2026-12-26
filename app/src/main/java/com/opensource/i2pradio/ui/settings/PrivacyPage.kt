@@ -73,7 +73,7 @@ private fun Lock(model: SettingsModel, privacy: PrivacyModel, context: Context) 
         radioString(R.string.settings_app_lock), lock.asks, {
             when {
                 !it -> PreferencesHelper.setAppLockEnabled(context, false)
-                hasPassword -> turnOnLock(context)
+                hasPassword -> model.open(SettingsPage.TURN_ON_LOCK)
                 else -> model.open(SettingsPage.SET_PASSWORD)
             }
         }, detail = radioString(if (lock.encrypted) R.string.prv_lock_always else R.string.prv_lock_detail), enabled = !lock.encrypted

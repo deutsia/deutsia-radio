@@ -67,7 +67,7 @@ object RecordingFormat {
             else -> null
         }
 
-    /** A web page, e.g. the login page of a hotel network. */
+    /** Something to read, e.g. an error message or the login page of a hotel network. */
     fun isText(contentType: String): Boolean {
         val type = contentType.substringBefore(';').trim().lowercase()
         return type.startsWith("text/") || type == "application/json" || type == "application/xhtml+xml"

@@ -15,7 +15,7 @@
     <string name="conn_i2p_check">تحقق مرة أخرى</string>
     <string name="conn_my_proxy">وكيل مخصص</string>
     <string name="conn_data">استخدام البيانات</string>
-    <string name="conn_data_detail">هذه الجلسة %1$s، الإجمالي %2$s</string>
+    <string name="conn_data_detail">منذ آخر إعادة تعيين %1$s، الإجمالي %2$s</string>
     <string name="conn_proxy_missing">لم يتم الإعداد</string>
     <string name="conn_not_tested">لم يُختبر بعد</string>
     <string name="conn_worked">نجح في %1$s</string>

@@ -56,9 +56,10 @@ internal class ScheduledRun(
         suspend fun answers(route: StreamRoute.Proxied): Boolean
         /**
          * Returns when the files are finished. The callbacks come on any thread.
-         * @param onRoute called before each request, with the way it goes
+         * @param onRoute called before each request, with what is asked for and the way it goes.
+         *   A playlist can lead to an address that needs another way than its own.
          */
-        suspend fun record(session: RecordingSession, onRoute: (StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult
+        suspend fun record(session: RecordingSession, onRoute: (RecordingSource, StreamRoute) -> Unit, onAudio: () -> Unit): RecordingResult
         fun startTor()
         fun onChange()
         /** Called with the first audio and then now and then, for the case that the app is cut off. */
@@ -76,9 +77,10 @@ internal class ScheduledRun(
 
     private var source = source
     private var session: RecordingSession? = null
-    /** The way of the last request of [session]. Null if it has just been told to find it anew. */
+    private data class Request(val source: RecordingSource, val route: StreamRoute)
+    /** The last one of [session]. Null if it has just been told to find its way anew. */
     @Volatile
-    private var openRoute: StreamRoute? = null
+    private var lastRequest: Request? = null
     /** Where the stream belongs now. Null if the station was just changed. */
     var network: ProxyType? = null
         private set(value) {
@@ -133,7 +135,7 @@ internal class ScheduledRun(
 
     private fun reconnect(source: RecordingSource) {
         // First, so that it can't hide the new one.
-        openRoute = null
+        lastRequest = null
         session?.switchTo(source)
         // The old audio says nothing about the new route.
         lostAt = tools.elapsed()
@@ -163,9 +165,9 @@ internal class ScheduledRun(
             if (phase == RunPhase.WAITING_FOR_ROUTE) phase = RunPhase.CONNECTING
             val heardBefore = coverage.lastAudio
             network = networkOf(route)
-            openRoute = null
+            lastRequest = null
             val session = RecordingSession(RecordingSession.newId(), stationName, source).also { session = it }
-            val result = tools.record(session, { openRoute = it }, coverage::audio)
+            val result = tools.record(session, { asked, way -> lastRequest = Request(asked, way) }, coverage::audio)
             this.session = null
             files += result.files.map { it.path }
             if (isEnded) return
@@ -178,7 +180,7 @@ internal class ScheduledRun(
                 // It does not want this app, so it is not asked for hours.
                 error.messageId == R.string.error_station_no_apps -> return end(RunReason.NO_CONNECTION)
                 error.messageId == R.string.recording_error_proxy_blocked -> {
-                    lost(reasonOf(openRoute), RunPhase.WAITING_FOR_ROUTE)
+                    lost(reasonOf(lastRequest?.route), RunPhase.WAITING_FOR_ROUTE)
                     sleep(LOOK_MILLIS)
                 }
                 // Once it has audio, a session gives up for no other reason.
@@ -207,10 +209,11 @@ internal class ScheduledRun(
             if (left <= 0) return end(null)
             withTimeoutOrNull(minOf(left, LOOK_MILLIS)) { timerNews.receive() }
             if (isEnded) return
-            val route = tools.decideRoute(source)
+            val open = lastRequest
+            val route = tools.decideRoute(open?.source ?: source)
             if (isEnded) return
-            val open = openRoute
-            if (session != null && open != null && !mayStayOpen(open, route)) {
+            // Not if it went on to another address or way meanwhile. That one is looked at next time.
+            if (session != null && open != null && open == lastRequest && !mayStayOpen(open.route, route)) {
                 // Force Tor, or another rule, was switched on or off. An open connection would
                 // go on the old way, so it is cut. The same file goes on if the format allows it.
                 reconnect(source)

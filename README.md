@@ -116,10 +116,10 @@ Releases are signed with [Sigstore](https://www.sigstore.dev/). To verify, downl
 # Replace the version number with the release you downloaded
 cd ~/Downloads
 cosign verify-blob \
-  --bundle deutsia-radio-v1.9.0.apk.sigstore \
+  --bundle deutsia-radio-v1.9.1.apk.sigstore \
   --certificate-identity siewargottlichschon@gmail.com \
   --certificate-oidc-issuer https://github.com/login/oauth \
-  deutsia-radio-v1.9.0.apk
+  deutsia-radio-v1.9.1.apk
 ```
 ### Verifying from Zapstore
 

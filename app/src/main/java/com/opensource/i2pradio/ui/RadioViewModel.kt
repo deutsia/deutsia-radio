@@ -13,6 +13,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
+import com.opensource.i2pradio.LateStart
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
@@ -180,8 +181,10 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     fun restoreStation() {
         if (_currentStation.value != null) return
         val app = getApplication<Application>()
-        PreferencesHelper.getCurrentStation(app)?.let(::setCurrentStation)
-            ?: syncCurrentStationById(PreferencesHelper.getCurrentStationId(app))
+        PreferencesHelper.getCurrentStation(app)?.let {
+            setCurrentStation(it)
+            libraryChanged()
+        } ?: syncCurrentStationById(PreferencesHelper.getCurrentStationId(app))
     }
 
     /**
@@ -204,16 +207,29 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         syncJob?.cancel()
         if (_currentStation.value?.id == stationId) return
         syncJob = viewModelScope.launch {
-            val station = withContext(Dispatchers.IO) {
-                try {
-                    RadioRepository(getApplication()).getStationById(stationId)
-                } catch (e: IllegalStateException) {
-                    // An encrypted library is locked until the user has logged in.
-                    if (e is CancellationException) throw e
-                    null
-                }
-            }
-            station?.let(onLoaded)
+            fromLibrary(stationId)?.let(onLoaded)
+        }
+    }
+
+    private suspend fun fromLibrary(stationId: Long, streamUrl: String = "", uuid: String? = null): RadioStation? = withContext(Dispatchers.IO) {
+        try {
+            RadioRepository(getApplication()).findStation(stationId, streamUrl, uuid)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            // An encrypted library is locked until the user has logged in.
+            null
+        }
+    }
+
+    /** The current station may have changed there, by an import or while this screen was closed. */
+    fun libraryChanged() {
+        val current = _currentStation.value ?: return
+        viewModelScope.launch {
+            val saved = fromLibrary(current.id, current.streamUrl, current.radioBrowserUuid) ?: return@launch
+            val shown = _currentStation.value?.takeIf { it.id == current.id && (it.id > 0L || it.streamUrl == current.streamUrl) } ?: return@launch
+            // Playing and sorting change these two, and nobody shows them here.
+            if (shown.copy(lastPlayedAt = saved.lastPlayedAt, displayOrder = saved.displayOrder) != saved) onStationEdited(saved)
         }
     }
 
@@ -221,13 +237,21 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
      * The user edited a library station. Without this, resuming it from the mini
      * player or Now Playing would still use its old address and proxy, and a
      * stream that is already running would keep the old route under the new label.
+     * [formerUrl]: its address before that.
      */
-    fun onStationEdited(station: RadioStation) {
+    fun onStationEdited(station: RadioStation, formerUrl: String? = null) {
         if (station.id == 0L) return
         val app = getApplication<Application>()
         // Always: the service may be recording a station that is not the current one.
-        app.startService(PlayIntentFactory.stationEdited(app, station))
-        if (_currentStation.value?.id != station.id) return
+        try {
+            app.startService(PlayIntentFactory.stationEdited(app, station, formerUrl))
+        } catch (e: IllegalStateException) {
+            // The app was left just now. [libraryChanged] finds the current station when it is back.
+            return
+        }
+        val current = _currentStation.value ?: return
+        // It can play without an id although it is in the library.
+        if (current.id != station.id && (current.id > 0L || current.streamUrl != station.streamUrl && current.streamUrl != formerUrl)) return
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(app, station)
     }
@@ -242,9 +266,20 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         if (current == null || station.id <= 0L && current.streamUrl != station.streamUrl) _currentStation.value = station
     }
 
-    /** The current station came from a directory and is in the library now. It plays on as before. */
-    fun onStationSaved(station: RadioStation) {
-        if (_currentStation.value?.streamUrl != station.streamUrl) return
+    /**
+     * [station] came from a directory and is in the library now. If it is the current one, it plays on as before.
+     * [former]: its id before it was deleted.
+     */
+    fun onStationSaved(station: RadioStation, former: Long = 0) {
+        try {
+            // Or the service would not know that a later edit of it is about what plays.
+            getApplication<Application>().run { startService(PlayIntentFactory.stationSaved(this, station, former)) }
+        } catch (e: IllegalStateException) {
+            // The app was left just now. This comes again when it is back.
+            return
+        }
+        val current = _currentStation.value ?: return
+        if (current.streamUrl != station.streamUrl || current.id > 0L && current.id != former) return
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(getApplication(), station)
     }
@@ -256,8 +291,11 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     var waitingForTor by mutableStateOf<String?>(null)
         private set
     var torWasStarting = false
+    var torStart: LateStart? = null
+        private set
 
     fun waitForTor(streamUrl: String?) {
+        torStart = streamUrl?.let { LateStart(getApplication()) }
         waitingForTor = streamUrl
         torWasStarting = false
     }

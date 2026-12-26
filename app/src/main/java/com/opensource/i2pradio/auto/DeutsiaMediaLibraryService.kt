@@ -1,20 +1,32 @@
 package com.opensource.i2pradio.auto
 
 import android.annotation.SuppressLint
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioManager
 import android.os.Build
+import android.os.SystemClock
+import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.media.AudioAttributesCompat
+import androidx.media.AudioFocusRequestCompat
+import androidx.media.AudioManagerCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Metadata
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Player.STATE_BUFFERING
+import androidx.media3.common.Player.STATE_IDLE
+import androidx.media3.common.Player.STATE_READY
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -41,6 +53,7 @@ import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.StreamUserAgent
 import okhttp3.Call
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import android.os.Bundle
@@ -50,14 +63,17 @@ import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.session.CommandButton
 import androidx.media3.session.DefaultMediaNotificationProvider
 import androidx.media3.session.MediaNotification
+import com.opensource.i2pradio.playback.LiveExtractors
 import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.playback.SongTitle
 import com.opensource.i2pradio.playback.dashSource
 import com.opensource.i2pradio.ui.LocaleHelper
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -67,6 +83,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArraySet
 import java.util.concurrent.Callable
 import java.util.concurrent.Executor
 import java.util.concurrent.Executors
@@ -114,7 +131,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 
     private var player: ExoPlayer? = null
     private var session: MediaLibrarySession? = null
-    private val sources = StationSources(this)
+    private val sources = StationSources(this) { id -> scope.launch { turnedOutHls(id) } }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private val sessionId = UUID.randomUUID().toString()
@@ -135,6 +152,35 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private var currentIcyTitle: String? = null
 
     @Volatile private var isLiveStream: Boolean = false
+
+    /** Waits to connect again to the station that was lost. */
+    private var retry: Job? = null
+    private var lostAt = 0L
+    /** The user has paused, or the station of the error is gone. The player itself keeps the error until it loads again. */
+    private var isErrorOver = false
+    /** Another app has the sound for a moment while [waitFocus] is held. */
+    private var isInterrupted = false
+    private var holdsWaitFocus = false
+    /** For a wait in which the player had to be stopped, because it gives the sound away then. */
+    private val waitFocus by lazy {
+        AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(
+                AudioAttributesCompat.Builder()
+                    .setUsage(AudioAttributesCompat.USAGE_MEDIA)
+                    .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setOnAudioFocusChangeListener { change ->
+                when (change) {
+                    AudioManager.AUDIOFOCUS_LOSS -> if (holdsWaitFocus) player?.pause()
+                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> isInterrupted = true
+                    AudioManager.AUDIOFOCUS_GAIN -> isInterrupted = false
+                }
+            }
+            .build()
+    }
+    // Since it was chosen or play was pressed. One that never came has an error, not a loss.
+    private var hasPlayed = false
 
     private val backgroundExecutor: Executor = Executors.newSingleThreadExecutor { r ->
         Thread(r, "DeutsiaAuto-DB").apply { isDaemon = true }
@@ -162,6 +208,9 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             // Or Android gets a report of everything that is played.
             .setUsePlatformDiagnostics(false)
             .build()
+        val sessionPlayer = LiveAwarePlayer(
+            exoPlayer, ::explained, isLost = { retry != null }, isErrorOver = { isErrorOver }, endWait = ::endWait
+        ) { isLiveStream }
         exoPlayer.addListener(object : Player.Listener {
             override fun onMetadata(metadata: Metadata) {
                 for (i in 0 until metadata.length()) {
@@ -170,24 +219,64 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                         val raw = entry.title?.trim().orEmpty()
                         if (raw.isBlank() || raw == currentIcyTitle) continue
                         currentIcyTitle = raw
-                        val (artist, title) = SongTitle.split(raw)
-                        updateMediaMetadata(artist, title)
+                        showSong()
                     }
                 }
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
-                if (isPlaying && currentIcyTitle == null) updateMediaMetadata(null, null)
+                if (!isPlaying) return
+                hasPlayed = true
+                lostAt = 0L
+                showSong()
+            }
+
+            override fun onPlayerErrorChanged(error: PlaybackException?) {
+                isErrorOver = false
+                if (error == null) return
+                val isLoss = error.errorCode in 2000..2999 || error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW
+                val missesProxy = exoPlayer.currentMediaItem?.mediaId?.let(sources::missesProxy) == true
+                if (isLoss && hasPlayed && exoPlayer.playWhenReady && !missesProxy) reconnect()
+            }
+
+            private fun showSong() {
+                val (artist, title) = currentIcyTitle?.let(SongTitle::split) ?: (null to null)
+                updateMediaMetadata(artist, title)
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) = endWay()
-            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) = endWay()
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                endWay()
+                if (playWhenReady) return
+                if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) return itemEnded()
+                if (retry != null) isErrorOver = true
+                // Another app took the sound during a new try, which would go on and end with an error.
+                // Or it took it from a live station, or the cable was pulled: play goes on live, not with old sound.
+                else if (lostAt != 0L || isLiveNow()) exoPlayer.stop()
+                giveUp()
+                hasPlayed = false
+            }
+
+            /** A call is over. As on the phone, a live station goes on live and not with what came before the call. */
+            override fun onPlaybackSuppressionReasonChanged(reason: Int) {
+                if (reason != Player.PLAYBACK_SUPPRESSION_REASON_NONE || !exoPlayer.playWhenReady || retry != null) return
+                if (exoPlayer.playbackState != Player.STATE_READY || !isLiveNow()) return
+                // As a wait, so that the notification stays.
+                retry = scope.launch { connectAgain(exoPlayer) }
+                exoPlayer.stop()
+            }
+
+            private fun isLiveNow() = exoPlayer.isCurrentMediaItemLive || isLiveStream && exoPlayer.duration == C.TIME_UNSET
+
+            override fun onEvents(player: Player, events: Player.Events) = sessionPlayer.tellOfLoss()
 
             /** "Through Tor" is only true while it plays. The words come back with the sound. */
             private fun endWay() {
                 val state = exoPlayer.playbackState
-                if (exoPlayer.playWhenReady && state != Player.STATE_IDLE && state != Player.STATE_ENDED) return
-                currentIcyTitle = null
+                val isOver = state == Player.STATE_IDLE || state == Player.STATE_ENDED
+                if (exoPlayer.playWhenReady && !isOver) return
+                // After a pause that keeps the connection the station does not say its song again.
+                if (isOver) currentIcyTitle = null
                 restoreOriginal(playing = null)
             }
 
@@ -196,6 +285,11 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 reason: Int
             ) {
                 currentIcyTitle = null
+                val waited = retry != null
+                giveUp()
+                hasPlayed = false
+                // Skipped away from a station that was lost or never came. The player does not load by itself then.
+                if (mediaItem != null && exoPlayer.playWhenReady && (waited || exoPlayer.playerError != null)) exoPlayer.prepare()
                 restoreOriginal(playing = mediaItem?.mediaId)
                 val url = mediaItem?.localConfiguration?.uri?.toString().orEmpty().lowercase()
                 val path = url.substringBefore('?')
@@ -205,6 +299,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         })
         // Wrap around at the ends of the queue when skipping.
         exoPlayer.repeatMode = Player.REPEAT_MODE_ALL
+        // A station that hangs up looks like a file that is over, and the next one would play.
+        exoPlayer.pauseAtEndOfMediaItems = true
         player = exoPlayer
 
         val sessionActivity = PendingIntent.getActivity(
@@ -214,7 +310,6 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val sessionPlayer = LiveAwarePlayer(exoPlayer, ::explained) { isLiveStream }
         session = MediaLibrarySession.Builder(this, sessionPlayer, LibraryCallback())
             // Nobody can guess it, see onStartCommand.
             .setId(sessionId)
@@ -224,6 +319,91 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         scope.launch { PreferencesHelper.changes(this@DeutsiaMediaLibraryService).drop(1).collect { settingsChanged() } }
         scope.launch { RadioDatabase.changes.collect { libraryChanged() } }
         scope.launch { namesChanged() }
+    }
+
+    /**
+     * The player chose from the address alone how to read this station, and now it has answered.
+     * Another item with the same station is read in the right way.
+     */
+    private fun turnedOutHls(mediaId: String) {
+        val player = player ?: return
+        val current = player.currentMediaItemIndex
+        // The next station is loaded before it plays.
+        val index = if (player.currentMediaItem?.mediaId == mediaId) current
+            else (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == mediaId } ?: return
+        val item = player.getMediaItemAt(index)
+        if (!sources.isHls(mediaId) || item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) return
+        val hls = (original?.takeIf { it.mediaId == mediaId } ?: item).buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build()
+        // Before the old one goes, or the next station would play for a moment.
+        player.addMediaItem(index + 1, hls)
+        if (index == current) {
+            original = null
+            player.seekToDefaultPosition(index + 1)
+        }
+        player.removeMediaItem(index)
+    }
+
+    /** The station has hung up, or a file is over. */
+    private fun itemEnded() {
+        val player = player ?: return
+        if (player.duration == C.TIME_UNSET || player.isCurrentMediaItemLive) return reconnect()
+        player.seekToNextMediaItem()
+        player.play()
+    }
+
+    /** Connects to the same station again after a moment, for as long as the phone would do it. */
+    private fun reconnect() {
+        val player = player ?: return
+        endWait()
+        val now = SystemClock.elapsedRealtime()
+        val isFirst = lostAt == 0L
+        if (isFirst) lostAt = now
+        val lasts = PreferencesHelper.getReconnectDurationMinutes(this).coerceAtLeast(1) * 60_000L
+        if (!PreferencesHelper.isAutoReconnectEnabled(this) || now - lostAt > lasts) {
+            // At the end of what came, play would have nothing to go on with.
+            if (player.playerError == null) player.stop()
+            return giveUp()
+        }
+        val wait = if (isFirst) FIRST_RETRY_MS else PreferencesHelper.getReconnectIntervalSeconds(this).coerceAtLeast(1) * 1000L
+        // First, so that the car hears of a wait and not of an end.
+        retry = scope.launch {
+            delay(wait)
+            // To ask for the sound now would cut off a call or the navigation.
+            while (isInterrupted || player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) delay(FIRST_RETRY_MS)
+            connectAgain(player)
+        }
+        // After an error the player keeps the sound, and hears itself who else wants it.
+        if (player.playerError != null) return
+        player.stop()
+        player.play()
+        isInterrupted = false
+        holdsWaitFocus = AudioManagerCompat.requestAudioFocus(getSystemService(AudioManager::class.java), waitFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        if (!holdsWaitFocus) player.pause()
+    }
+
+    /** The end of [retry]. */
+    private fun connectAgain(player: ExoPlayer) {
+        // Still as a part of the wait, or the car hears of the old error or of an end.
+        player.seekToDefaultPosition()
+        retry = null
+        endWait()
+        player.prepare()
+        // Another call has the sound. It would load all the same, and play would go on with that later.
+        if (!player.playWhenReady) player.stop()
+    }
+
+    private fun giveUp() {
+        endWait()
+        lostAt = 0L
+    }
+
+    private fun endWait() {
+        retry?.cancel()
+        retry = null
+        isInterrupted = false
+        if (!holdsWaitFocus) return
+        holdsWaitFocus = false
+        AudioManagerCompat.abandonAudioFocusRequest(getSystemService(AudioManager::class.java), waitFocus)
     }
 
     /** The notification that stands there has the names, or not, until it is made anew. */
@@ -258,10 +438,27 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      * now goes on with that, as on the phone. One that is gone, or not for the car any more, ends.
      */
     private suspend fun libraryChanged() {
-        val ids = player?.run { (0 until mediaItemCount).map { getMediaItemAt(it).mediaId } }.orEmpty()
+        // Also after a login: until then the car had empty lists.
+        for (node in listOf(NODE_FAVORITES, NODE_ALL)) session?.notifyChildrenChanged(node, Int.MAX_VALUE, null)
+        // What plays comes first.
+        val ids = player?.run { listOfNotNull(currentMediaItem?.mediaId) + (0 until mediaItemCount).map { getMediaItemAt(it).mediaId } }.orEmpty()
         if (ids.isEmpty()) return
         val changed = withContext(Dispatchers.IO) {
-            ids.distinct().filterNot(sources::isAsPrepared).associateWith { id -> loadStation(id)?.let { it to playable(it) } }
+            ids.distinct().mapNotNull { id ->
+                try {
+                    if (sources.isAsPrepared(id)) null else id to findStation(id)?.let { it to playable(it) }
+                } catch (e: IllegalStateException) {
+                    // Locked in between. It stays in the queue, but connects no more until this is asked again after the next login.
+                    sources.doubt(id)
+                    null
+                }
+            }
+        }
+        player?.run {
+            if (currentMediaItem?.mediaId?.let(sources::isDoubted) != true) return@run
+            // It may have been moved to Tor.
+            pause()
+            stop()
         }
         for ((id, now) in changed) {
             val player = player ?: return
@@ -272,6 +469,11 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             val canWait = now != null && !AndroidAutoProxyHttp.needsProxy(now.first)
             when {
                 isCurrent && now != null -> {
+                    // One that has failed, maybe hours ago, does not start by itself.
+                    if (player.playerError != null && retry == null) {
+                        player.pause()
+                        isErrorOver = true
+                    }
                     if (!player.playWhenReady) player.stop()
                     if (canWait) {
                         // Before the old one goes, or the next station would play for a moment.
@@ -282,7 +484,13 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 }
                 canWait -> player.replaceMediaItem(index, now!!.second)
                 else -> {
-                    if (isCurrent) player.stop()
+                    if (isCurrent) {
+                        giveUp()
+                        // Or the next station would start.
+                        player.pause()
+                        player.stop()
+                        isErrorOver = true
+                    }
                     player.removeMediaItem(index)
                 }
             }
@@ -297,6 +505,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         val enabled = AndroidAutoComponentManager.isEffectivelyEnabled(this)
         val playsProxied = player.currentMediaItem?.mediaId?.let(sources::isProxied) == true
         if (!enabled || (playsProxied && !allowsAll)) {
+            giveUp()
             player.stop()
             player.clearMediaItems()
         }
@@ -335,8 +544,34 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         session
 
     /** Every app can send the intent of a media button here. Those of the notification and of the system name the session. */
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int =
-        super.onStartCommand(intent?.takeIf { it.data?.pathSegments?.contains(sessionId) == true }, flags, startId)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val known = intent?.takeIf { it.data?.pathSegments?.contains(sessionId) == true }
+        if (intent != null && known == null && !isInForeground()) answerStart(startId)
+        return super.onStartCommand(known, flags, startId)
+    }
+
+    @Suppress("DEPRECATION") // Android still tells an app about its own services.
+    private fun isInForeground() = getSystemService(ActivityManager::class.java).getRunningServices(Int.MAX_VALUE)
+        .any { it.foreground && it.service.className == javaClass.name && it.service.packageName == packageName }
+
+    /** Android ends the app if a service that was started like this never comes to the foreground, as by the button of an old notification. */
+    private fun answerStart(startId: Int) {
+        val texts = LocaleHelper.applyLanguage(this)
+        val shortly = NotificationCompat.Builder(this, AA_NOTIFICATION_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_media_radio)
+            .setContentTitle(texts.getString(R.string.app_name))
+            .setSilent(true)
+            .build()
+        try {
+            startForeground(NOTIFICATION_ID_START, shortly)
+            ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+        } catch (e: IllegalStateException) {
+            // Android 12 and later: it was started in the usual way, from the background. Nothing is expected then.
+            android.util.Log.w("DeutsiaMediaLibrary", "Not started for the foreground", e)
+        }
+        // A paused station stays.
+        if (player?.mediaItemCount == 0) stopSelf(startId)
+    }
 
     override fun onDestroy() {
         close()
@@ -346,6 +581,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private fun close() {
         if (running === this) running = null
         scope.cancel()
+        giveUp()
         CarPictures.guests.clear()
         session?.run {
             player.release()
@@ -462,10 +698,16 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
             val callable = Callable<MediaSession.MediaItemsWithStartPosition> {
                 val chosen = (mediaItems.getOrNull(startIndex) ?: mediaItems.firstOrNull())?.let { loadStation(it.mediaId) }
-                FirstLogos.played(this@DeutsiaMediaLibraryService, chosen?.coverArtUri)
-                val queue = if (chosen == null) emptyList() else queueStations()
-                val index = queue.indexOfFirst { it.id == chosen?.id }
-                val stations = if (index >= 0) queue else listOfNotNull(chosen)
+                if (chosen == null) {
+                    // An empty list ends what plays. A car may ask for this after a spoken wish, or while the library
+                    // is locked. Newer controllers show their own list at once, and crash if it is refused.
+                    if (controller.controllerVersion == MediaSession.ControllerInfo.LEGACY_CONTROLLER_VERSION) throw IllegalArgumentException("No such station")
+                    return@Callable MediaSession.MediaItemsWithStartPosition(emptyList(), 0, startPositionMs)
+                }
+                FirstLogos.played(this@DeutsiaMediaLibraryService, chosen.coverArtUri)
+                val queue = queueStations()
+                val index = queue.indexOfFirst { it.id == chosen.id }
+                val stations = if (index >= 0) queue else listOf(chosen)
                 MediaSession.MediaItemsWithStartPosition(stations.map(::playable), maxOf(index, 0), startPositionMs)
             }
             return Futures.submit(callable, backgroundExecutor)
@@ -532,10 +774,18 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      * The station of a media id, if it may be shown and played now. Asked again for every play
      * request, because the car can still have an item from before a consent was taken back.
      */
-    private fun loadStation(mediaId: String): RadioStation? {
+    private fun loadStation(mediaId: String): RadioStation? = try {
+        findStation(mediaId)
+    } catch (e: IllegalStateException) {
+        android.util.Log.w("DeutsiaMediaLibrary", "The library is not open: ${e.message}")
+        null
+    }
+
+    /** @throws IllegalStateException while the library is locked or can't be opened */
+    private fun findStation(mediaId: String): RadioStation? {
         if (!mediaId.startsWith(STATION_PREFIX)) return null
         val id = mediaId.removePrefix(STATION_PREFIX).toLongOrNull() ?: return null
-        val dao = libraryOrNull() ?: return null
+        val dao = RadioDatabase.getDatabase(this).radioDao()
         return kotlinx.coroutines.runBlocking { dao.getStationById(id) }?.takeIf { AndroidAutoProxyHttp.isAllowed(this, it) }
     }
 
@@ -553,7 +803,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     private fun stationToMediaItem(station: RadioStation): MediaItem {
         val metadata = MediaMetadata.Builder()
             .setTitle(station.name)
-            .setArtist(station.genre.ifBlank { null })
+            .setSecondLine(station.genre.ifBlank { null })
             .setAlbumTitle(station.name)
             .setIsBrowsable(false)
             .setIsPlayable(true)
@@ -562,6 +812,8 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         return MediaItem.Builder()
             .setMediaId("$STATION_PREFIX${station.id}")
             .setUri(station.streamUrl)
+            // Not every address of such a station ends in .m3u8.
+            .setMimeType(MimeTypes.APPLICATION_M3U8.takeIf { station.hlsHint })
             .setMediaMetadata(metadata.build())
             .build()
     }
@@ -569,6 +821,9 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
     // -----------------------------------------------------------------------
     // ICY → MediaMetadata plumbing
     // -----------------------------------------------------------------------
+
+    /** Whoever reads the title from the session's description gets the subtitle under it, and never the artist. */
+    private fun MediaMetadata.Builder.setSecondLine(text: String?) = setArtist(text).setSubtitle(text)
 
     /**
      * Show the song and how the station comes in, in the words of the notification: the song, and
@@ -594,7 +849,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         )
         val updated = base.buildUpon()
             .setTitle(song ?: station)
-            .setArtist(
+            .setSecondLine(
                 when {
                     song == null -> way
                     artist.isNullOrBlank() -> texts.getString(R.string.media_two, station, way)
@@ -602,6 +857,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 }
             )
             .build()
+        if (updated == base) return
         val newItem = current.buildUpon()
             .setMediaMetadata(updated)
             .build()
@@ -685,20 +941,32 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         private const val AA_NOTIFICATION_CHANNEL_ID = "deutsia_android_auto"
         private const val NOTIFICATION_ID_FIRST_CONNECT = 4101
         private const val FIRST_CONNECT_REQUEST_CODE = 4102
+        // 4102 is the neutral one of CarNotification.
+        private const val NOTIFICATION_ID_START = 4103
+        private const val FIRST_RETRY_MS = 1_000L
 
     }
 }
 
 /** Gives every station its own client, with its own route. One without a route plays nothing. */
-private class StationSources(private val context: Context) : MediaSource.Factory {
+private class StationSources(private val context: Context, private val onHls: (mediaId: String) -> Unit) : MediaSource.Factory {
     private class Prepared(val station: RadioStation, val settings: StationRoute, val route: StreamRoute, val client: OkHttpClient) {
         /** Nobody was at the address of the proxy at the last try. */
         @Volatile var missesProxy = false
+        /** The library changed and was locked before this station was looked up. */
+        @Volatile var isDoubted = false
+        /** The address looks like that of a playlist, but it is the stream, which is asked for again and again. */
+        @Volatile var isStreamItself = false
+        /** It has answered with HLS, whatever its address looks like. */
+        @Volatile var isHls = false
     }
 
     private val prepared = ConcurrentHashMap<String, Prepared>()
 
     fun isProxied(mediaId: String) = prepared[mediaId]?.station?.let(AndroidAutoProxyHttp::needsProxy) == true
+    fun isDoubted(mediaId: String) = prepared[mediaId]?.isDoubted == true
+    fun doubt(mediaId: String) { prepared[mediaId]?.isDoubted = true }
+    fun isHls(mediaId: String) = prepared[mediaId]?.isHls == true
     fun missesProxy(mediaId: String) = prepared[mediaId]?.missesProxy == true
 
     /** Null if nothing was let through. */
@@ -734,27 +1002,25 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         return AndroidAutoProxyHttp.settingsOf(context, now).connectsLike(was.settings)
     }
 
-    /** False also if that cannot be found out: this is asked after a change. Not on the main thread. */
-    fun isAsPrepared(mediaId: String): Boolean = try {
-        prepared[mediaId]?.let(::isInLibrary) == true
-    } catch (e: IllegalStateException) {
-        prepared.remove(mediaId)
-        false
+    /** This is asked after a change. Not on the main thread. Throws like [isInLibrary]. */
+    fun isAsPrepared(mediaId: String): Boolean {
+        val was = prepared[mediaId] ?: return false
+        return isInLibrary(was).also { if (it) was.isDoubted = false }
     }
 
     /** On the thread that loads. Asks anew before every connection, because the queue can be hours old. */
-    private fun newCall(mediaId: String, request: Request): Call {
+    private fun newCall(mediaId: String, request: Request, readsHls: Boolean): Call {
         val was = prepared[mediaId] ?: return StreamHttpClient.blocked().newCall(request)
         val isSame = try {
             isInLibrary(was)
         } catch (e: IllegalStateException) {
-            // Nobody can edit a closed library, and libraryChanged() saw what came before.
-            true
+            // Nobody can edit a closed library, and libraryChanged() saw what came before, or doubts it.
+            !was.isDoubted
         }
         if (!isSame) return StreamHttpClient.blocked().newCall(request)
         val now = if (AndroidAutoProxyHttp.routeOf(context, was.settings) == was.route) was else prepare(mediaId, was.station, was.settings)
-        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return now.client.newCall(request)
-        return now.client.newBuilder().apply {
+        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return streamCall(mediaId, now, now.client, request, readsHls)
+        val client = now.client.newBuilder().apply {
             // The first of all, so that it sees every failure as the player does.
             interceptors().add(0) { chain ->
                 try {
@@ -765,7 +1031,41 @@ private class StationSources(private val context: Context) : MediaSource.Factory
                     throw e
                 }
             }
-        }.build().newCall(request)
+        }.build()
+        return streamCall(mediaId, now, client, request, readsHls)
+    }
+
+    /** Over the same route, whether the address is that of the stream or of a playlist. */
+    private fun streamCall(mediaId: String, now: Prepared, client: OkHttpClient, request: Request, readsHls: Boolean): Call {
+        // Ends this try. The next one is made by who hears of it.
+        fun turnsOutHls(): Nothing {
+            now.isHls = true
+            onHls(mediaId)
+            throw IOException("The station sends HLS")
+        }
+        if (!readsHls && now.isHls) turnsOutHls()
+        if (request.url != now.settings.url.toHttpUrlOrNull() || now.isStreamItself) return client.newCall(request)
+        val stream = AndroidAutoProxyHttp.streamOf(context, now.settings, now.route, client)
+        now.isStreamItself = stream.isHls && stream.url == request.url
+        if (readsHls) return client.newCall(request.newBuilder().url(stream.url).build())
+        if (stream.isHls) turnsOutHls()
+        val watched = client.newBuilder().apply {
+            interceptors().add(0) { chain ->
+                val response = chain.proceed(chain.request())
+                val isHls = try {
+                    AndroidAutoProxyHttp.isHls(response)
+                } catch (e: IOException) {
+                    response.close()
+                    throw e
+                }
+                if (isHls) {
+                    response.close()
+                    turnsOutHls()
+                }
+                response
+            }
+        }.build()
+        return watched.newCall(request.newBuilder().url(stream.url).build())
     }
 
     private fun answers(host: String, port: Int) = try {
@@ -776,13 +1076,14 @@ private class StationSources(private val context: Context) : MediaSource.Factory
     }
 
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-        val source = OkHttpDataSource.Factory(Call.Factory { newCall(mediaItem.mediaId, it) })
+        val uri = mediaItem.localConfiguration?.uri
+        val readsHls = uri != null && Util.inferContentTypeForUriAndMimeType(uri, mediaItem.localConfiguration?.mimeType) == C.CONTENT_TYPE_HLS
+        val source = OkHttpDataSource.Factory(Call.Factory { newCall(mediaItem.mediaId, it, readsHls) })
             .setUserAgent(StreamUserAgent.VALUE)
             .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
         // The library's own choice of a source, except for the one that would ask a time server.
-        val uri = mediaItem.localConfiguration?.uri
         if (uri != null && Util.inferContentType(uri) == C.CONTENT_TYPE_DASH) return dashSource(source, mediaItem)
-        return DefaultMediaSourceFactory(source).createMediaSource(mediaItem)
+        return DefaultMediaSourceFactory(source, LiveExtractors()).createMediaSource(mediaItem)
     }
 
     override fun getSupportedTypes(): IntArray = DefaultMediaSourceFactory(context).supportedTypes
@@ -840,26 +1141,80 @@ private class CarNotification(private val service: MediaLibraryService) : MediaN
     }
 }
 
-private class LiveAwarePlayer(
+internal class LiveAwarePlayer(
     private val inner: ExoPlayer,
     private val explained: (PlaybackException) -> PlaybackException,
+    private val isLost: () -> Boolean,
+    private val isErrorOver: () -> Boolean,
+    private val endWait: () -> Unit,
     private val isLive: () -> Boolean
 ) : androidx.media3.common.ForwardingPlayer(inner) {
-    override fun getPlayerError(): PlaybackException? = inner.playerError?.let(explained)
+    private val listeners = CopyOnWriteArraySet<Player.Listener>()
+    private var toldOfLoss = false
+
+    override fun addListener(listener: Player.Listener) {
+        super.addListener(listener)
+        listeners += listener
+    }
+
+    override fun removeListener(listener: Player.Listener) {
+        super.removeListener(listener)
+        listeners -= listener
+    }
+
+    /**
+     * The session believes what the events say, and for the inner player a wait is an end: the
+     * notification would go, and with it the foreground. To be called after every event.
+     */
+    fun tellOfLoss() {
+        val lost = isLost()
+        if (!lost && !toldOfLoss) return
+        toldOfLoss = lost
+        val state = if (lost) STATE_BUFFERING else inner.playbackState
+        for (listener in listeners) listener.onPlaybackStateChanged(state)
+    }
+
+    override fun getPlayerError(): PlaybackException? = inner.playerError?.takeUnless { isLost() || isErrorOver() }?.let(explained)
+
+    /** Without a length there is none. The car would show how long it was heard, of 0:00, also after the pause. */
+    override fun getCurrentPosition(): Long = if (hasNoTime()) PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN else inner.currentPosition
+    override fun getBufferedPosition(): Long = if (hasNoTime()) 0 else inner.bufferedPosition
+    override fun getDuration(): Long = if (hasNoTime()) C.TIME_UNSET else inner.duration
+    override fun getContentDuration(): Long = if (hasNoTime()) C.TIME_UNSET else inner.contentDuration
+    // A station that hung up once has the length of what came until then.
+    private fun hasNoTime() = inner.duration == C.TIME_UNSET || inner.isCurrentMediaItemLive
+
+    /** A paused live station is stopped. Told as idle, the car closes the player, and its play button is gone. */
+    override fun getPlaybackState(): Int {
+        val state = inner.playbackState
+        if (isLost()) return STATE_BUFFERING
+        val isPaused = state == STATE_IDLE && !inner.playWhenReady && inner.mediaItemCount > 0 && playerError == null
+        return if (isPaused) STATE_READY else state
+    }
 
     override fun pause() {
-        if (isLive()) {
-            inner.stop()
-        } else {
-            inner.pause()
-        }
+        inner.pause()
+        if (isLive() || inner.isCurrentMediaItemLive) inner.stop()
+    }
+
+    /** The inner player is stopped already while it waits, so nobody would hear of it. */
+    override fun stop() {
+        if (isLost()) inner.pause()
+        inner.stop()
+    }
+
+    override fun prepare() {
+        endWait()
+        inner.prepare()
     }
 
     override fun play() {
-        if (inner.playbackState == androidx.media3.common.Player.STATE_IDLE &&
+        if (inner.playbackState == STATE_IDLE &&
             inner.mediaItemCount > 0
         ) {
-            inner.prepare()
+            // From where it was heard to it would connect twice.
+            if (hasNoTime()) inner.seekToDefaultPosition()
+            prepare()
         }
         inner.play()
     }

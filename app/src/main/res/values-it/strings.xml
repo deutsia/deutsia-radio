@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">Azzera la sessione</string>
-    <string name="reset_bandwidth_message">Ricominciare da zero a contare i dati di questa sessione?</string>
+    <string name="dialog_reset_session_bandwidth">Azzera il contatore</string>
+    <string name="reset_bandwidth_message">Azzerare il contatore?</string>
 
     
 

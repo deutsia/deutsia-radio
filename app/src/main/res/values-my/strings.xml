@@ -273,8 +273,8 @@
     
 
     
-    <string name="dialog_reset_session_bandwidth">ဤတစ်ကြိမ် သုံးထားသော ဒေတာ ပြန်စရန်</string>
-    <string name="reset_bandwidth_message">ဤတစ်ကြိမ် သုံးထားသော ဒေတာ ရေတွက်မှုကို သုညမှ ပြန်စမလား။</string>
+    <string name="dialog_reset_session_bandwidth">ရေတွက်မှုကို ပြန်စရန်</string>
+    <string name="reset_bandwidth_message">ရေတွက်မှုကို သုညမှ ပြန်စမလား။</string>
 
     
 

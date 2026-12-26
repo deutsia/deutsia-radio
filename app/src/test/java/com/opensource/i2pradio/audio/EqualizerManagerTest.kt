@@ -16,6 +16,7 @@ import io.mockk.verify
 import io.mockk.verifyOrder
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -33,6 +34,9 @@ class EqualizerManagerTest {
 
         mockkObject(PreferencesHelper)
         every { PreferencesHelper.isEqualizerEnabled(any()) } returns true
+        every { PreferencesHelper.getEqualizerPreset(any()) } returns 0
+        every { PreferencesHelper.setEqualizerPreset(any(), any()) } returns Unit
+        every { PreferencesHelper.setEqualizerBands(any(), any()) } returns Unit
         every { PreferencesHelper.getBassBoostStrength(any()) } returns 0
         every { PreferencesHelper.getVirtualizerStrength(any()) } returns 0
 
@@ -101,5 +105,105 @@ class EqualizerManagerTest {
 
         assertFalse(manager.isInitialized())
         verify(exactly = 1) { anyConstructed<Equalizer>().release() }
+    }
+
+    @Test
+    fun `every band starts flat when nothing was saved`() {
+        every { PreferencesHelper.getEqualizerBands(any()) } returns null
+
+        assertTrue(manager.initialize(11))
+
+        for (band in 0 until 5) verify(exactly = 1) { anyConstructed<Equalizer>().setBandLevel(band.toShort(), 0) }
+    }
+
+    /** An effect with the presets Normal and Rock, where Rock gives [rock]. */
+    private fun withPresets(rock: List<Int>) {
+        every { anyConstructed<Equalizer>().numberOfPresets } returns 2
+        every { anyConstructed<Equalizer>().getPresetName(any()) } answers {
+            if (firstArg<Short>().toInt() == 1) "Rock" else "Normal"
+        }
+        every { anyConstructed<Equalizer>().usePreset(any()) } returns Unit
+        every { anyConstructed<Equalizer>().getBandLevel(any()) } answers { rock[firstArg<Short>().toInt()].toShort() }
+    }
+
+    @Test
+    fun `saved preset is chosen again for a new audio session`() {
+        withPresets(listOf(500, 300, -100, 300, 500))
+        every { PreferencesHelper.getEqualizerBands(any()) } returns "500,300,-100,300,500"
+        every { PreferencesHelper.getEqualizerPreset(any()) } returns 1
+
+        assertTrue(manager.initialize(11))
+
+        verify(exactly = 1) { anyConstructed<Equalizer>().usePreset(1) }
+        // Writing a band would turn the preset into a custom curve
+        verify(exactly = 0) { anyConstructed<Equalizer>().setBandLevel(any(), any()) }
+        assertArrayEquals(shortArrayOf(500, 300, -100, 300, 500), manager.getAllBandLevels())
+    }
+
+    @Test
+    fun `own curve wins over an old saved preset`() {
+        withPresets(listOf(500, 300, -100, 300, 500))
+        every { PreferencesHelper.getEqualizerBands(any()) } returns "500,300,700,300,500"
+        every { PreferencesHelper.getEqualizerPreset(any()) } returns 1
+
+        assertTrue(manager.initialize(11))
+
+        verifyOrder {
+            anyConstructed<Equalizer>().usePreset(1)
+            anyConstructed<Equalizer>().setBandLevel(2, 700)
+        }
+        assertArrayEquals(shortArrayOf(500, 300, 700, 300, 500), manager.getAllBandLevels())
+    }
+
+    @Test
+    fun `moving a band or resetting forgets the preset`() {
+        every { PreferencesHelper.setBassBoostStrength(any(), any()) } returns Unit
+        every { PreferencesHelper.setVirtualizerStrength(any(), any()) } returns Unit
+
+        manager.setBandLevel(1, 200)
+        verify(exactly = 1) { PreferencesHelper.setEqualizerPreset(any(), -1) }
+
+        manager.resetToFlat()
+        verify(exactly = 2) { PreferencesHelper.setEqualizerPreset(any(), -1) }
+    }
+
+    @Test
+    fun `with more bands than sliders a moved slider sounds the same in the next session`() {
+        val frequencies = listOf(30, 60, 120, 230, 500, 910, 1800, 3600, 7000, 14000)
+        val levels = ShortArray(10)
+        var preset = -1
+        var bands: String? = "0,0,0,0,0"
+        every { PreferencesHelper.getEqualizerPreset(any()) } answers { preset }
+        every { PreferencesHelper.setEqualizerPreset(any(), any()) } answers { preset = secondArg() }
+        every { PreferencesHelper.getEqualizerBands(any()) } answers { bands }
+        every { PreferencesHelper.setEqualizerBands(any(), any()) } answers { bands = secondArg() }
+        withPresets(List(10) { 0 })
+        every { anyConstructed<Equalizer>().numberOfBands } returns 10
+        every { anyConstructed<Equalizer>().getCenterFreq(any()) } answers { frequencies[firstArg<Short>().toInt()] * 1000 }
+        every { anyConstructed<Equalizer>().usePreset(any()) } answers { levels.fill(400) }
+        every { anyConstructed<Equalizer>().getBandLevel(any()) } answers { levels[firstArg<Short>().toInt()] }
+        every { anyConstructed<Equalizer>().setBandLevel(any(), any()) } answers { levels[firstArg<Short>().toInt()] = secondArg() }
+
+        assertTrue(manager.initialize(11))
+        manager.usePreset(1)
+        manager.setBandLevel(1, 200)
+        val heard = levels.copyOf()
+        levels.fill(700)
+        assertTrue(manager.initialize(22))
+
+        assertArrayEquals(shortArrayOf(0, 400, 0, 200, 0, 400, 0, 400, 0, 400), heard)
+        assertArrayEquals(heard, levels)
+    }
+
+    @Test
+    fun `bass and surround that are off show no strength`() {
+        every { PreferencesHelper.getEqualizerBands(any()) } returns null
+        every { anyConstructed<BassBoost>().roundedStrength } returns 800
+        every { anyConstructed<Virtualizer>().roundedStrength } returns 800
+
+        assertTrue(manager.initialize(11))
+
+        assertEquals(0.toShort(), manager.getBassBoostStrength())
+        assertEquals(0.toShort(), manager.getVirtualizerStrength())
     }
 }
