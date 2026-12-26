@@ -407,11 +407,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun chosen() = browse.endSurprise()
     override fun openRoute() = showRouteSheet()
     override fun find() = showTab(Tab.BROWSE)
-    override fun pickRecordingFolder() = try {
-        recordingFolder.launch(null)
-    } catch (_: ActivityNotFoundException) {
-        Toast.makeText(this, R.string.lib_no_picker, Toast.LENGTH_LONG).show()
-    }
+    /** Not with a launcher, see [pickExportFile]. */
+    override fun pickRecordingFolder() = pick(ActivityResultContracts.OpenDocumentTree().createIntent(this, null), REQUEST_CODE_FOLDER)
 
     @Composable
     fun recordingFolderName() = host.recordingFolder()
@@ -423,8 +420,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         schedules.resumed()
     }
 
-    private val recordingFolder = registerForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
-        if (uri == null) return@registerForActivityResult
+    private fun useRecordingFolder(uri: Uri) {
         contentResolver.takePersistableUriPermission(
             uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
         )
@@ -767,6 +763,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // From the list of recent apps the same intent comes again.
         val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !isOld) handleDeepLinkIntent(intent)
+        else if (intent.hasExtra(EXTRA_SCROLL_TO_TAB)) {
+            // Or the settings would open its page later. One that still waits for the login comes without this number, and stays.
+            intent.removeExtra(EXTRA_SCROLL_TO_TAB)
+            intent.removeExtra(EXTRA_SETTINGS_SECTION)
+        }
 
         Intent(this, RadioService::class.java).also { intent ->
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -1190,6 +1191,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         when (requestCode) {
             REQUEST_CODE_IMPORT -> imports.read(picked, resources)
             REQUEST_CODE_COVER -> editor.useImage(picked)
+            REQUEST_CODE_FOLDER -> useRecordingFolder(picked)
         }
     }
 
@@ -1210,6 +1212,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val REQUEST_CODE_EXPORT = 1002
         private const val REQUEST_CODE_IMPORT = 1003
         private const val REQUEST_CODE_COVER = 1004
+        private const val REQUEST_CODE_FOLDER = 1005
 
         /** Many file managers know no type for playlists, so everything can be chosen. */
         private val IMPORT_TYPES = arrayOf(
