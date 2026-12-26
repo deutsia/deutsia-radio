@@ -467,6 +467,10 @@ object StationImportExport {
         return address.substringBefore(separator)
     }
 
+    /** The address at the start of [line], without what [named] was read from. */
+    private fun addressAtStart(line: String, named: NamedWay?): String =
+        if (named?.type == null) line else ADDRESS_IN_TEXT.matchAt(line, 0)?.let { withoutFields(it.value, line) } ?: line
+
     /** Null if the station may be meant for a proxy, but it is not clear for which. */
     private fun proxyTypeFor(url: String, named: NamedWay?): ProxyType? {
         val detected = detectProxyTypeFromUrl(url)
@@ -505,8 +509,10 @@ object StationImportExport {
 
                     if (element is String) {
                         // Plain URL string - create station from URL
-                        val url = element.trim()
-                        if (!isWebAddress(url)) {
+                        val named = namedWay(element)
+                        val url = addressAtStart(element.trim(), named)
+                        val proxyType = proxyTypeFor(url, named)
+                        if (!isWebAddress(url) || proxyType == null) {
                             errors.add("Entry $i: Invalid URL")
                             continue
                         }
@@ -519,8 +525,6 @@ object StationImportExport {
                             ?.replaceFirstChar { it.uppercase() }
                             ?: "Radio Station $i"
 
-                        // Auto-detect proxy type from URL
-                        val proxyType = detectProxyTypeFromUrl(url)
                         val useProxy = proxyType != ProxyType.NONE
 
                         val station = RadioStation(
@@ -622,21 +626,21 @@ object StationImportExport {
                     }
                     val info = (if (comma >= 0) trimmed.substring(comma + 1) else trimmed.substringAfter(",")).trim()
                     // Remove proxy indicators from name
-                    currentName = info.replace(Regex("\\s*\\[(I2P|Tor|Custom)\\]\\s*$"), "").trim()
+                    currentName = info.replace(Regex("\\s*\\[(I2P|Tor|Custom)\\]\\s*$", RegexOption.IGNORE_CASE), "").trim()
 
                     // Detect proxy type from indicator
                     when {
-                        info.contains("[I2P]") -> {
+                        info.contains("[I2P]", ignoreCase = true) -> {
                             currentProxyType = ProxyType.I2P
                             currentProxyHost = ProxyType.I2P.getDefaultHost()
                             currentProxyPort = ProxyType.I2P.getDefaultPort()
                         }
-                        info.contains("[Tor]") -> {
+                        info.contains("[Tor]", ignoreCase = true) -> {
                             currentProxyType = ProxyType.TOR
                             currentProxyHost = ProxyType.TOR.getDefaultHost()
                             currentProxyPort = ProxyType.TOR.getDefaultPort()
                         }
-                        info.contains("[Custom]") -> {
+                        info.contains("[Custom]", ignoreCase = true) -> {
                             currentProxyType = ProxyType.CUSTOM
                             // Custom proxy requires explicit host/port from metadata
                         }
@@ -668,8 +672,7 @@ object StationImportExport {
                     // This is a URL line
                     entry++
                     val named = namedWay(trimmed)
-                    val url = if (named?.type == null) trimmed else
-                        ADDRESS_IN_TEXT.matchAt(trimmed, 0)?.let { withoutFields(it.value, trimmed) } ?: trimmed
+                    val url = addressAtStart(trimmed, named)
                     val proxyType = if (currentProxyType == ProxyType.NONE) proxyTypeFor(url, named) else currentProxyType
                     val name = currentName?.takeIf { it.isNotBlank() } ?: nameFromAddress(url)
 
@@ -748,17 +751,17 @@ object StationImportExport {
 
                         // Detect and remove proxy indicators
                         when {
-                            title.contains("[I2P]") -> {
+                            title.contains("[I2P]", ignoreCase = true) -> {
                                 proxyTypes[num] = ProxyType.I2P
-                                title = title.replace(Regex("\\s*\\[I2P\\]\\s*"), "")
+                                title = title.replace(Regex("\\s*\\[I2P\\]\\s*", RegexOption.IGNORE_CASE), "")
                             }
-                            title.contains("[Tor]") -> {
+                            title.contains("[Tor]", ignoreCase = true) -> {
                                 proxyTypes[num] = ProxyType.TOR
-                                title = title.replace(Regex("\\s*\\[Tor\\]\\s*"), "")
+                                title = title.replace(Regex("\\s*\\[Tor\\]\\s*", RegexOption.IGNORE_CASE), "")
                             }
-                            title.contains("[Custom]") -> {
+                            title.contains("[Custom]", ignoreCase = true) -> {
                                 proxyTypes[num] = ProxyType.CUSTOM
-                                title = title.replace(Regex("\\s*\\[Custom\\]\\s*"), "")
+                                title = title.replace(Regex("\\s*\\[Custom\\]\\s*", RegexOption.IGNORE_CASE), "")
                             }
                         }
                         titles[num] = title.trim()
@@ -783,15 +786,17 @@ object StationImportExport {
         }
 
         // Build stations from parsed data
-        for ((num, url) in files) {
-            if (!isWebAddress(url)) {
+        for ((num, file) in files) {
+            val named = namedWay(file)
+            val url = addressAtStart(file, named)
+            // Auto-detect proxy type from URL if not explicitly set
+            val detectedProxyType = proxyTypes[num]?.takeIf { it != ProxyType.NONE } ?: proxyTypeFor(url, named)
+            if (!isWebAddress(url) || detectedProxyType == null) {
                 errors.add("Entry $num: Invalid URL")
                 continue
             }
 
             val title = titles[num]?.takeIf { it.isNotBlank() } ?: nameFromAddress(url)
-            // Auto-detect proxy type from URL if not explicitly set
-            val detectedProxyType = proxyTypes[num] ?: detectProxyTypeFromUrl(url)
             val useProxy = detectedProxyType != ProxyType.NONE
 
             val station = RadioStation(

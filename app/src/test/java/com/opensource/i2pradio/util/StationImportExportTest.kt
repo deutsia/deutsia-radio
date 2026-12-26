@@ -213,6 +213,20 @@ class StationImportExportTest {
     }
 
     @Test
+    fun `pls and json keep the proxy type beside an address, and names their mark in any letters`() {
+        val address = "http://radio.example/stream"
+        fun files(line: String) = listOf("[playlist]\nFile1=$line\nTitle1=A\n" to "a.pls", "[\"$line\"]" to "a.json")
+        for ((file, name) in files("$address TOR") + files("$address,TOR")) assertEquals(file, listOf(address to "TOR"), ways(file, name))
+        for ((file, name) in files("$address over Tor")) assertEquals(file, emptyList<Any>(), ways(file, name))
+        for ((file, name) in files(address)) assertEquals(file, listOf(address to "NONE"), ways(file, name))
+        for (mark in listOf("TOR", "tor", "Tor", "i2p", "CUSTOM")) {
+            for (file in listOf("#EXTM3U\n#EXTINF:-1,A [$mark]\n$address\n", "[playlist]\nFile1=$address\nTitle1=A [$mark]\n")) {
+                assertEquals(file, listOf("A" to mark.uppercase()), import(file).map { it.name to it.proxyType })
+            }
+        }
+    }
+
+    @Test
     fun `ordinary text is read as before`() {
         val text = "My history of radios, custom made\nTry this: http://a.example/stream\nTorben's radio\nhttp://b.example/stream\n" +
             "Direct;http://c.example/stream;Jazz\nHidden http://abc.onion/stream and http://abc.i2p/stream\nhttp://tor.example/radio\nhttp://d.example:8000/;stream.mp3\n"
