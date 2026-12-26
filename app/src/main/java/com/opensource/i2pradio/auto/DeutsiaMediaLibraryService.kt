@@ -16,6 +16,8 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Player.STATE_IDLE
+import androidx.media3.common.Player.STATE_READY
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -863,18 +865,24 @@ private class LiveAwarePlayer(
     override fun getBufferedPosition(): Long = if (hasNoTime()) 0 else inner.bufferedPosition
     private fun hasNoTime() = inner.duration == C.TIME_UNSET
 
+    /** A paused live station is stopped. Told as idle, the car closes the player, and its play button is gone. */
+    override fun getPlaybackState(): Int {
+        val state = inner.playbackState
+        val isPaused = state == STATE_IDLE && !inner.playWhenReady && inner.mediaItemCount > 0 && inner.playerError == null
+        return if (isPaused) STATE_READY else state
+    }
+
     override fun pause() {
-        if (isLive()) {
-            inner.stop()
-        } else {
-            inner.pause()
-        }
+        inner.pause()
+        if (isLive()) inner.stop()
     }
 
     override fun play() {
-        if (inner.playbackState == androidx.media3.common.Player.STATE_IDLE &&
+        if (inner.playbackState == STATE_IDLE &&
             inner.mediaItemCount > 0
         ) {
+            // From where it was heard to it would connect twice.
+            if (hasNoTime()) inner.seekToDefaultPosition()
             inner.prepare()
         }
         inner.play()

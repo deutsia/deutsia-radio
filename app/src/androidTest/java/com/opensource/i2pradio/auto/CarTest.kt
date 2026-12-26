@@ -518,6 +518,11 @@ class CarTest {
                 wait("The end of the song") { title() == DIRECT }
                 assertEquals(GENRE, second())
                 assertEquals(PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, main { controls.playbackState.position })
+                // Anything else, and the car closes the player.
+                assertEquals(PlaybackStateCompat.STATE_PAUSED, main { controls.playbackState.state })
+                main { controls.transportControls.play() }
+                wait("The song again") { title() == "The Road to Hell" }
+                assertEquals("A new connection", 2, station.visits.get())
             } finally {
                 main { old.disconnect() }
             }
