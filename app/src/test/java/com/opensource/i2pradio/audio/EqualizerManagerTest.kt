@@ -168,6 +168,34 @@ class EqualizerManagerTest {
     }
 
     @Test
+    fun `with more bands than sliders a moved slider sounds the same in the next session`() {
+        val frequencies = listOf(30, 60, 120, 230, 500, 910, 1800, 3600, 7000, 14000)
+        val levels = ShortArray(10)
+        var preset = -1
+        var bands: String? = "0,0,0,0,0"
+        every { PreferencesHelper.getEqualizerPreset(any()) } answers { preset }
+        every { PreferencesHelper.setEqualizerPreset(any(), any()) } answers { preset = secondArg() }
+        every { PreferencesHelper.getEqualizerBands(any()) } answers { bands }
+        every { PreferencesHelper.setEqualizerBands(any(), any()) } answers { bands = secondArg() }
+        withPresets(List(10) { 0 })
+        every { anyConstructed<Equalizer>().numberOfBands } returns 10
+        every { anyConstructed<Equalizer>().getCenterFreq(any()) } answers { frequencies[firstArg<Short>().toInt()] * 1000 }
+        every { anyConstructed<Equalizer>().usePreset(any()) } answers { levels.fill(400) }
+        every { anyConstructed<Equalizer>().getBandLevel(any()) } answers { levels[firstArg<Short>().toInt()] }
+        every { anyConstructed<Equalizer>().setBandLevel(any(), any()) } answers { levels[firstArg<Short>().toInt()] = secondArg() }
+
+        assertTrue(manager.initialize(11))
+        manager.usePreset(1)
+        manager.setBandLevel(1, 200)
+        val heard = levels.copyOf()
+        levels.fill(700)
+        assertTrue(manager.initialize(22))
+
+        assertArrayEquals(shortArrayOf(0, 400, 0, 200, 0, 400, 0, 400, 0, 400), heard)
+        assertArrayEquals(heard, levels)
+    }
+
+    @Test
     fun `bass and surround that are off show no strength`() {
         every { PreferencesHelper.getEqualizerBands(any()) } returns null
         every { anyConstructed<BassBoost>().roundedStrength } returns 800

@@ -226,11 +226,19 @@ class EqualizerManager(private val context: Context) {
         // Store the level for this fixed band
         fixedBandLevels[band.toInt()] = level
         saveFixedBandLevels()
+        val hadPreset = PreferencesHelper.getEqualizerPreset(context) != -1
         PreferencesHelper.setEqualizerPreset(context, -1)
 
         // Apply to equalizer if active
         equalizer?.let { eq ->
             try {
+                // Only the bands with a slider are saved. The others are flat from the next
+                // audio session on, so what the preset gave them must go now.
+                if (hadPreset) {
+                    for (native in 0 until numberOfBands) {
+                        if (native !in fixedToNativeBandMap) eq.setBandLevel(native.toShort(), 0)
+                    }
+                }
                 val nativeBand = fixedToNativeBandMap[band.toInt()]
                 eq.setBandLevel(nativeBand.toShort(), level)
             } catch (e: Exception) {
