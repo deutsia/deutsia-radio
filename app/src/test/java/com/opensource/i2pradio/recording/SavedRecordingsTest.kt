@@ -14,6 +14,15 @@ class SavedRecordingsTest {
         val usual = listOf(file("A_20261224_103311.mp3", 5000))
         val same = file("A_20261224_103311.mp3", 5000)
         val others = listOf(file("A_20261224_103311.mp3", 6000), file("B_20261224_103311.mp3", 5000))
-        assertEquals(usual + others, SavedRecordings.joined(usual, others + same))
+        assertEquals(usual + others, SavedRecordings.joined(usual, others + same, emptySet()))
+    }
+
+    @Test
+    fun aRunningFileIsNotListedUnderItsOtherAddressEither() {
+        val finished = file("B_20261224_103311.mp3", 5000)
+        // It has grown between the two looks.
+        val usual = listOf(file("A_20261224_103311.mp3", 5000), finished)
+        val running = file("A_20261224_103311.mp3", 6000)
+        assertEquals(listOf(finished), SavedRecordings.joined(usual, listOf(running), setOf(running.uri.toString())))
     }
 }

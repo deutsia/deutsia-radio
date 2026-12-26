@@ -7,7 +7,9 @@ import com.opensource.i2pradio.recording.RecordingOutput
 import com.opensource.i2pradio.recording.RecordingRetry
 import com.opensource.i2pradio.recording.RecordingSession
 import com.opensource.i2pradio.recording.RecordingSource
+import com.opensource.i2pradio.recording.RouteBlockedException
 import com.opensource.i2pradio.recording.StreamReader
+import java.io.IOException
 import java.net.URI
 
 /**
@@ -58,6 +60,8 @@ class HlsRecorder(
     private var isVariantKept = false
     private var newestAt = 0L
     private var hasEnded = false
+    /** Whether the list that has ended still had segments that were refused. */
+    private var isIncomplete = false
 
     override fun read() {
         // After a failure the master playlist may name another one.
@@ -66,14 +70,18 @@ class HlsRecorder(
         while (!session.isInterrupted) {
             val (playlistUrl, playlist) = try {
                 fetchMediaPlaylist()
-            } catch (e: HttpStatusException) {
-                if (hasEnded && e.isRefusal) return
+            } catch (e: IOException) {
+                // The server may go away together with the programme. Asked twice, as it may just be starting again.
+                val isGone = e is HttpStatusException && e.isRefusal || retry.failures > 0
+                if (hasEnded && isGone && e !is RouteBlockedException) return
                 throw e
             }
+            if (!playlist.hasEndList) hasEnded = false
             val newSegments = appendNewSegments(playlistUrl, playlist)
             // An encoder that starts again may leave its old list behind, ended or as it was.
             if (playlist.hasEndList && !isVariantKept) return
             hasEnded = playlist.hasEndList
+            isIncomplete = hasEnded && variantUrl == null
             if (newSegments > 0) newestAt = System.nanoTime()
             val patience = playlist.targetDurationSec.coerceAtLeast(1.0) * 3e9
             if (hasEnded || System.nanoTime() - newestAt > patience) {
@@ -116,11 +124,13 @@ class HlsRecorder(
     /** Returns how many segments were added. */
     private fun appendNewSegments(playlistUrl: String, playlist: ParsedPlaylist): Int {
         if (playlist.segments.isEmpty()) return 0
-        // Not an IOException: trying again would not help.
-        playlist.encryption?.let { throw UnsupportedOperationException("Encrypted stream ($it)") }
         val names = namesOf(playlist)
         var sequence = sequenceOf(playlist, names)
         val startsAgain = hasStartedAgain(sequence, names)
+        // The programme was over, so this is its archive and not a new start.
+        if (hasEnded && playlist.hasEndList && (startsAgain || !isIncomplete)) return 0
+        // Not an IOException: trying again would not help.
+        playlist.encryption?.let { throw UnsupportedOperationException("Encrypted stream ($it)") }
         if (startsAgain) {
             knownSegments.clear()
             newestSegment = -1

@@ -47,13 +47,19 @@ object SavedRecordings {
         val usual = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) inMediaStore(context) else inMusicFolder(context)
         val chosen = PreferencesHelper.getRecordingDirectoryUri(context)?.let { inFolder(context, Uri.parse(it)) }.orEmpty()
         val busy = UnfinishedRecordings.running(context)
-        return joined(usual, chosen).filter { it.uri.toString() !in busy }.sortedByDescending { it.startMillis }
+        return joined(usual, chosen, busy).sortedByDescending { it.startMillis }
     }
 
-    /** The folder that was chosen can be a usual one, and then has the same files under other addresses. */
-    internal fun joined(usual: List<KeptRecording>, chosen: List<KeptRecording>): List<KeptRecording> {
-        val known = usual.map { it.fileName to it.bytes }.toSet()
-        return usual + chosen.filter { (it.fileName to it.bytes) !in known }
+    /**
+     * The folder that was chosen can be a usual one, and then has the same files under other
+     * addresses. [busy] has only one of them for a file that is still written.
+     */
+    internal fun joined(usual: List<KeptRecording>, chosen: List<KeptRecording>, busy: Set<String>): List<KeptRecording> {
+        val (running, finished) = chosen.partition { it.uri.toString() in busy }
+        val runningNames = running.map { it.fileName }.toSet()
+        val kept = usual.filter { it.fileName !in runningNames }
+        val known = kept.map { it.fileName to it.bytes }.toSet()
+        return kept + finished.filter { (it.fileName to it.bytes) !in known }
     }
 
     /** Whether it is gone afterwards. */

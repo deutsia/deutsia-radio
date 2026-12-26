@@ -62,7 +62,7 @@ class ProgressiveRecorder(
     private fun begin(contentType: String, body: ResponseBody) {
         val before = lastContentType
         // The type alone proves nothing: some stations call their audio text, also HTML.
-        if (RecordingFormat.isWebPage(contentType) && isMarkup(body) ||
+        if (RecordingFormat.isWebPage(contentType) && isWritten(body) ||
             before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)
         ) {
             throw NoStreamException("A web page instead of the stream")
@@ -76,13 +76,20 @@ class ProgressiveRecorder(
         )
     }
 
-    /** Whether it begins like a web page, or with nothing. No audio format begins with a <. Takes nothing from [body]. */
-    private fun isMarkup(body: ResponseBody): Boolean {
+    /**
+     * Whether it is a web page, a message like "Stream offline", or nothing. All audio has a control
+     * character or FF near its start, and text has neither. Takes nothing from [body].
+     */
+    private fun isWritten(body: ResponseBody): Boolean {
         val start = body.source().peek()
-        var looked = 0
-        while (looked++ < MAX_BLANKS && start.request(1)) {
+        var isBlank = true
+        repeat(MAX_START) {
+            if (!start.request(1)) return true
             val byte = start.readByte()
-            if (byte !in BLANKS) return byte == '<'.code.toByte()
+            if (byte in BLANKS) return@repeat
+            if (isBlank && byte == '<'.code.toByte()) return true
+            isBlank = false
+            if (byte in 0..31 || byte == 0xFF.toByte()) return false
         }
         return true
     }
@@ -94,7 +101,7 @@ class ProgressiveRecorder(
     private companion object {
         const val PARTIAL_CONTENT = 206
         const val RANGE_NOT_SATISFIABLE = 416
-        const val MAX_BLANKS = 1000
+        const val MAX_START = 1000
         /** White space and the byte order mark of UTF-8. */
         val BLANKS = " \t\r\n\uFEFF".toByteArray().toSet()
     }

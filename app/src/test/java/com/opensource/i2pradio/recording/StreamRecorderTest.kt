@@ -831,6 +831,56 @@ class StreamRecorderTest {
     }
 
     @Test
+    fun `an hls programme that ends is complete, also if the server is shut down with it`() {
+        for (answer in listOf(MockResponse().setResponseCode(503), MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST), file("<html>", "text/html"))) {
+            val result = hls(
+                "/live.m3u8" to listOf(master("list.m3u8"), answer),
+                "/list.m3u8" to listOf(playlist(0, names('a'..'a')), playlist(0, names('a'..'b'), end = true)), *segments('a'..'b')
+            )
+            assertNull(result.error)
+            assertEquals(audio('a') + audio('b'), store.kept()["rec.ts"])
+            store.files.clear()
+        }
+    }
+
+    @Test
+    fun `an hls station that is away for a moment after its end is followed`() {
+        hls(
+            "/live.m3u8" to listOf(master("one.m3u8"), MockResponse().setResponseCode(503), master("two.m3u8")),
+            "/one.m3u8" to listOf(playlist(50, names('a'..'b')), playlist(50, names('a'..'b'), end = true)),
+            "/two.m3u8" to listOf(playlist(0, names('x'..'y')), playlist(0, names('x'..'z'), end = true)),
+            *segments('a'..'b'), *segments('x'..'z')
+        )
+        assertEquals(mapOf("rec.ts" to "abxyz".map { audio(it) }.joinToString("")), store.kept())
+    }
+
+    @Test
+    fun `the archive of an hls programme that has ended is not recorded too`() {
+        // Numbered from 0, or so that it seems to go on.
+        for (sequence in listOf(0, 48)) {
+            val result = hls(
+                "/live.m3u8" to listOf(master("one.m3u8"), master("archive.m3u8")),
+                "/one.m3u8" to listOf(playlist(50, names('a'..'b')), playlist(50, names('a'..'c'), end = true)),
+                "/archive.m3u8" to listOf(playlist(sequence, names('p'..'w'), end = true)), *segments('a'..'c'), *segments('p'..'w')
+            )
+            assertNull(result.error)
+            assertEquals("abc".map { audio(it) }.joinToString(""), store.kept()["rec.ts"])
+            store.files.clear()
+        }
+    }
+
+    @Test
+    fun `hls gets a refused last segment from a new session that has ended too`() {
+        hls(
+            "/live.m3u8" to listOf(master("one.m3u8"), master("two.m3u8")),
+            "/one.m3u8" to listOf(playlist(7, listOf("a.ts?t=1")), playlist(7, listOf("a.ts?t=1", "b.ts?t=1"), end = true)),
+            "/two.m3u8" to listOf(playlist(7, listOf("a.ts?t=2", "b.ts?t=2"), end = true)),
+            "/a.ts?t=1" to listOf(file(audio('a'))), "/b.ts?t=2" to listOf(file(audio('b')))
+        )
+        assertEquals(mapOf("rec.ts" to audio('a') + audio('b')), store.kept())
+    }
+
+    @Test
     fun `hls gets a segment under its new name when the session has ended`() {
         // The list of the old session still answers, only its segments do not.
         hls(
@@ -989,12 +1039,20 @@ class StreamRecorderTest {
     fun `live dash with an open repeat count is recorded until now`() {
         // Years after the start, and two seconds behind the clock.
         val start = System.currentTimeMillis() / 1000 * 1000 - 100_000_000_000
+        recordOpenDash(start, iso(start))
+        recordOpenDash(start, iso(start + 3600_000).replace("Z", ".000000+01:00"))
+        // Many stations count from 1970.
+        recordOpenDash(0, iso(0))
+    }
+
+    private fun recordOpenDash(start: Long, written: String) {
+        val began = System.currentTimeMillis()
         val fetched = CopyOnWriteArrayList<Long>()
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse {
                 if (request.path == "/i") return file("INIT")
                 val time = request.path!!.removePrefix("/s").toLongOrNull()
-                    ?: return timeline("dynamic", """<S t="0" d="1" r="-1"/>""", head = """availabilityStartTime="${iso(start)}"""")
+                    ?: return timeline("dynamic", """<S t="0" d="1" r="-1"/>""", head = """availabilityStartTime="$written"""")
                 if (time > (System.currentTimeMillis() - start) / 1000 - 3) return MockResponse().setResponseCode(404)
                 fetched += time
                 return file(audio('a'))
@@ -1005,13 +1063,57 @@ class StreamRecorderTest {
         waitUntil("four segments") { fetched.size >= 4 }
         session.stop()
         worker.join(5000)
-        assertTrue("$fetched", fetched.first() >= 100_000_000 - 4)
+        assertTrue("$fetched", fetched.first() >= (began - start) / 1000 - 4)
         assertEquals("none left out", List(fetched.size) { fetched[0] + it }, fetched)
     }
 
     @Test
+    fun `a missing dash segment before the next entry does not stop the recording`() {
+        serve(
+            "/a.mpd" to listOf(
+                timeline("dynamic", """<S t="0" d="10" r="2"/>"""), timeline("dynamic", """<S t="0" d="10" r="-1"/><S t="50" d="10" r="1"/>"""),
+                timeline("static", """<S t="50" d="10" r="1"/>""")
+            ),
+            "/i" to listOf(file("INIT")), *listOf(0, 10, 20, 40, 50, 60).map { "/s$it" to listOf(file(audio('0' + it / 10))) }.toTypedArray()
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals(mapOf("rec.m4a" to "INIT" + "012456".map { audio(it) }.joinToString("")), store.kept())
+    }
+
+    @Test
+    fun `after an outage dash does not ask for all that is long gone`() {
+        for (depth in listOf("timeShiftBufferDepth=\"PT20S\"", "")) {
+            val fetched = CopyOnWriteArrayList<Long>()
+            val refused = CopyOnWriteArrayList<Long>()
+            val began = System.currentTimeMillis() / 1000
+            val looks = AtomicInteger()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest): MockResponse {
+                    if (request.path == "/i") return file("INIT")
+                    val time = request.path!!.removePrefix("/s").toLongOrNull() ?: return timeline(
+                        "dynamic", if (looks.getAndIncrement() == 0) """<S t="${began - 900}" d="1"/>""" else """<S t="0" d="1" r="-1"/>""",
+                        head = """availabilityStartTime="${iso(0)}" $depth"""
+                    )
+                    val behind = System.currentTimeMillis() / 1000 - time
+                    if (behind !in 1..20 && time != began - 900) return MockResponse().setResponseCode(404).also { refused += time }
+                    fetched += time
+                    return file(audio('a'))
+                }
+            }
+            val session = RecordingSession(1, "S", source("/a.mpd", kind = StreamKind.DASH))
+            val worker = thread { recorder(session).run() }
+            waitUntil("the newest") { fetched.any { it >= began - 1 } }
+            session.stop()
+            worker.join(5000)
+            assertTrue("$refused", refused.toSet().size <= 13)
+            assertTrue("$fetched", fetched[1] <= began - if (depth.isEmpty()) 8 else 17)
+            assertEquals("none left out", List(fetched.size - 1) { fetched[1] + it }, fetched.drop(1))
+        }
+    }
+
+    @Test
     fun `audio that is sent as a web page is recorded`() {
-        for (start in listOf("ID3", "\u00FF\u00FB")) {
+        for (start in listOf("ID3\u0003", "\u00FF\u00FB")) {
             server.enqueue(MockResponse().setHeader("Content-Type", "text/html; charset=UTF-8").setBody(Buffer().writeString(start + audio('a'), Charsets.ISO_8859_1)))
             assertNull(record(source("/stream.php")).error)
             assertEquals(start + audio('a'), store.kept()["rec.mp3"])
@@ -1020,6 +1122,15 @@ class StreamRecorderTest {
         repeat(3) { server.enqueue(file("\uFEFF\r\n  <!DOCTYPE html>" + audio('x'), "text/html")) }
         assertEquals(RecordingError(R.string.recording_error_connection_failed), record(source("/stream.php")).error)
         assertTrue(store.files.isEmpty())
+    }
+
+    @Test
+    fun `a message that is sent as a web page is not recorded`() {
+        for (message in listOf("Stream offline", "\u00DCberlastet, " + audio('x'))) for (answer in listOf(file(message, "text/html"), live(message, "text/html"))) {
+            repeat(3) { server.enqueue(answer) }
+            assertEquals(RecordingError(R.string.recording_error_connection_failed), record(source("/stream.php")).error)
+            assertTrue(store.files.isEmpty())
+        }
     }
 
     @Test
