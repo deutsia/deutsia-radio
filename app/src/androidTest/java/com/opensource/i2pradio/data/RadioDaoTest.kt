@@ -83,6 +83,17 @@ class RadioDaoTest {
     }
 
     @Test
+    fun aReplaceKeepsTheIdsOfKnownAddresses() = runBlocking {
+        val before = dao.getAllStationsSync().associate { it.streamUrl to it.id }
+        val known = stations("old", 1)
+        dao.importStations(stations("new", 1) + known, replaceExisting = true)
+        val after = dao.getAllStationsSync().associate { it.streamUrl to it.id }
+        assertEquals(2, after.size)
+        assertEquals(before.getValue(known.single().streamUrl), after[known.single().streamUrl])
+        assertTrue(after.getValue(stations("new", 1).single().streamUrl) !in before.values)
+    }
+
+    @Test
     fun anImportAddsUnknownStationsAtTheEnd() = runBlocking {
         assertEquals(1, dao.importStations(stations("old", 3) + stations("new", 1), replaceExisting = false))
         assertEquals(listOf("old 0", "old 1", "old 2", "new 0"), names())

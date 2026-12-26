@@ -215,6 +215,36 @@ class RadioStatesTest {
         assertEquals(visits, server.visits.get())
     }
 
+    /** The service may not have heard that it was saved, for example because the library had it all along. */
+    @Test
+    fun aStationWithoutAnIdFollowsAnEditOfItsAddress() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val moved = station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)
+        send(PlayIntentFactory.stationEdited(context, moved))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    @Test
+    fun aStationThatWasDeletedAndSavedAgainFollowsItsNewWay() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        val again = station.copy(id = 4713)
+        PreferencesHelper.saveCurrentStation(context, again)
+        send(PlayIntentFactory.stationSaved(context, again, former = station.id))
+        assertEquals(Phase.PLAYING, states.playback.wait("The new id") { it.station?.id == again.id }.phase)
+        send(PlayIntentFactory.stationEdited(context, again.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
     @Test
     fun aPlaylistIsAskedAgainWhenItsServerIsGone(): Unit = runBlocking(Dispatchers.Default) {
         PreferencesHelper.setAutoReconnectEnabled(context, true)

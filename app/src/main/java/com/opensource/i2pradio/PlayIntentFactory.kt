@@ -25,6 +25,8 @@ object PlayIntentFactory {
     const val CODEC_HINT = "codec_hint"
     /** Only for the colour of the drawn plate, which goes by it. */
     const val RADIO_BROWSER_UUID = "radio_browser_uuid"
+    /** The id that the station had before it was deleted and saved again. */
+    const val FORMER_ID = "former_station_id"
     private const val PROXY_TYPE = "proxy_type"
     private const val PROXY_HOST = "proxy_host"
     private const val PROXY_PORT = "proxy_port"
@@ -45,9 +47,9 @@ object PlayIntentFactory {
     fun stationEdited(context: Context, station: RadioStation): Intent =
         build(context, RadioService.ACTION_STATION_EDITED, station)
 
-    /** Tell the service that [station], which it may know without an id, is in the library now. */
-    fun stationSaved(context: Context, station: RadioStation): Intent =
-        build(context, RadioService.ACTION_STATION_SAVED, station)
+    /** Tell the service that [station], which it may know without an id or by its [former] one, is in the library now. */
+    fun stationSaved(context: Context, station: RadioStation, former: Long = 0): Intent =
+        build(context, RadioService.ACTION_STATION_SAVED, station).putExtra(FORMER_ID, former)
 
     private fun build(context: Context, action: String, station: RadioStation): Intent {
         val password = RadioStationPasswordHelper.getDecryptedPassword(context, station)

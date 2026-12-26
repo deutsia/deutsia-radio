@@ -90,9 +90,9 @@ class RadioRepository(private val context: Context) {
         }
     }
 
-    suspend fun toggleLike(stationId: Long) {
+    suspend fun setLiked(stationId: Long, liked: Boolean) {
         withContext(Dispatchers.IO) {
-            radioDao.toggleLike(stationId)
+            radioDao.setLiked(stationId, liked)
         }
     }
 

@@ -7,6 +7,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
 import com.opensource.i2pradio.data.RadioRepository
@@ -77,6 +78,16 @@ class NotificationsTest : RealAppTest() {
     }
 
     @Test
+    fun aRenamedStationHasItsNewNameAtOnce() {
+        play(near)
+        wait("The name") { radio().title() == near.name }
+        val visits = server.visits.get()
+        main { context.startService(PlayIntentFactory.stationEdited(context, near.copy(name = "Renamed"))) }
+        wait("The new name") { radio().title() == "Renamed" }
+        assertEquals("It plays on", visits, server.visits.get())
+    }
+
+    @Test
     fun aHeartLikesTheStationInTheLibrary() {
         val library = RadioRepository(context)
         val id = runBlocking { library.insertStation(near.copy(id = 0)) }
@@ -87,6 +98,7 @@ class NotificationsTest : RealAppTest() {
             radio()!!.press(R.string.player_like)
             wait("The full heart") { text(R.string.lib_unlike) in radio().buttons() }
             assertTrue(runBlocking { library.getStationById(id)!!.isLiked })
+            wait("The copy for the next start") { PreferencesHelper.getCurrentStation(context)?.isLiked == true }
         } finally {
             tell(RadioService.ACTION_STOP)
             runBlocking { library.getStationById(id)?.let { library.deleteStation(it) } }

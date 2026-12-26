@@ -59,6 +59,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.i2p.I2PManager
@@ -146,6 +147,8 @@ class RadioService : Service() {
     // rejection, and recording extension. Default values match manually-added
     // stations (no hint available, behaviour identical to previous versions).
     private var currentHlsHint: Boolean = false
+    // Only what the catalog said. currentHlsHint also knows what the playlist led to.
+    private var stationHlsHint: Boolean = false
     private var currentCodecHint: String = ""
     private val handler = Handler(Looper.getMainLooper())
     private var reconnectAttempts = 0
@@ -224,7 +227,7 @@ class RadioService : Service() {
         when (focusChange) {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 endDucking()
-                if (onFocusEvent(FocusEvent.Gained) == FocusAction.RESUME) resumePlayback()
+                if (onFocusEvent(FocusEvent.Gained) == FocusAction.RESUME) resumePlayback(byUser = false)
             }
             AudioManager.AUDIOFOCUS_LOSS -> {
                 // Another media app took over. A recording goes on, it makes no sound.
@@ -300,6 +303,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /** The address of the station that the user started Tor for, from the notification. */
     private var waitingForTor: String? = null
     private var torWasStarting = false
+    private var torStart: LateStart? = null
+    /** The heart was touched while the library was locked: which station, and whether it is liked then. */
+    private var likeAfterLogin: Pair<Long, Boolean>? = null
     private val torListener: (TorManager.TorState) -> Unit = { changed() }
     private val likeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) = lookUpLike()
@@ -365,6 +371,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         /** Null before the first one. */
         @Volatile var encrypted: Boolean? = null
         @Volatile var proxyRefused = false
+        /** Nothing answered there when the playlist was asked for, before there was a player. */
+        var i2pMissing = false
     }
 
     private var requests = Requests()
@@ -478,6 +486,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             PreferencesHelper.changes(this@RadioService).collect {
                 texts = null
                 checkNames()
+            }
+        }
+        serviceScope.launch {
+            // Also after a login.
+            RadioDatabase.changes.collect {
+                likeAfterLogin?.let { (id, wanted) ->
+                    likeAfterLogin = null
+                    like(id, wanted)
+                }
+                lookUpLike()
             }
         }
 
@@ -663,7 +681,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             TorWish.WAITS -> Unit
             TorWish.PLAYS -> {
                 waitingForTor = null
-                handler.post(::resumePlayback)
+                val isUnwanted = torStart?.run { otherMusicBegan() || headphonesGone() } == true
+                if (!isUnwanted) handler.post { resumePlayback(byUser = false) }
             }
             TorWish.ENDS -> waitingForTor = null
         }
@@ -672,6 +691,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun startTor() {
         if (currentStreamUrl == null) return
         waitingForTor = currentStationUrl
+        torStart = LateStart(this)
         torWasStarting = false
         PreferencesHelper.setEmbeddedTorEnabled(this, true)
         // The stream found nobody at the port, which TorManager may not have noticed yet.
@@ -698,15 +718,23 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (id <= 0) return
         serviceScope.launch {
             val done = fromLibrary {
-                if (it.getStationById(id)?.isLiked != wanted) it.toggleLike(id)
+                it.setLiked(id, wanted)
                 it.getStationById(id)
             }
+            if (done == null) {
+                if (RadioDatabase.isLocked(this@RadioService)) likeAfterLogin = id to wanted
+                return@launch lookUpLike()
+            }
+            // The app starts with this copy, and may not be open to change it.
+            PreferencesHelper.getCurrentStation(this@RadioService)?.takeIf { it.id == id }?.let {
+                PreferencesHelper.saveCurrentStation(this@RadioService, it.copy(isLiked = done.isLiked))
+            }
             // Screens that are open show it too. This also comes back here.
-            if (done != null) LocalBroadcastManager.getInstance(this@RadioService).sendBroadcast(
+            LocalBroadcastManager.getInstance(this@RadioService).sendBroadcast(
                 Intent(MainActivity.BROADCAST_LIKE_STATE_CHANGED).putExtra(MainActivity.EXTRA_IS_LIKED, done.isLiked)
                     .putExtra(MainActivity.EXTRA_STATION_ID, done.id)
                     .putExtra(MainActivity.EXTRA_RADIO_BROWSER_UUID, done.radioBrowserUuid)
-            ) else lookUpLike()
+            )
         }
     }
 
@@ -843,11 +871,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         ACTION_SWITCH_RECORDING_STREAM -> {
             switchRecordingTo(intent)
         }
-        ACTION_STATION_EDITED -> {
+        ACTION_STATION_EDITED, ACTION_STATION_SAVED -> {
+            learnId(intent)
             onStationEdited(intent)
-        }
-        ACTION_STATION_SAVED -> {
-            onStationSaved(intent)
         }
         ACTION_SET_SLEEP_TIMER -> {
             val minutes = intent.getIntExtra(EXTRA_SLEEP_TIMER_MINUTES, 0)
@@ -892,6 +918,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         currentProxyAuthType = stationProxy.authType
         currentProxyConnectionTimeout = stationProxy.connectionTimeoutSeconds
         currentHlsHint = hlsHint
+        stationHlsHint = hlsHint
         currentCodecHint = codecHint
         currentStationName = stationName
         currentCoverArtUri = coverArtUri
@@ -951,26 +978,27 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         session.switchTo(source)
     }
 
-    /** A station from a directory is in the library now, and later edits name it by its id there. */
-    private fun onStationSaved(intent: Intent) {
+    /** What plays without an id, because it came from a directory, or with one that is gone, may be in the library now. */
+    private fun learnId(intent: Intent) {
         val id = intent.getLongExtra(EXTRA_STATION_ID, -1L)
         val url = intent.getStringExtra(PlayIntentFactory.STREAM_URL)
         if (id <= 0L || url == null) return
-        recording?.takeIf { it.source.stationId <= 0L && it.source.station.url == url }?.savedAs(id)
-        if (currentStreamUrl != null && currentStationId <= 0L && currentStationUrl == url) {
+        val former = intent.getLongExtra(PlayIntentFactory.FORMER_ID, 0L)
+        fun isIt(ownId: Long, ownUrl: String) = ownUrl == url && (ownId <= 0L || ownId == former)
+        recording?.takeIf { isIt(it.source.stationId, it.source.station.url) }?.savedAs(id)
+        if (currentStreamUrl != null && isIt(currentStationId, currentStationUrl)) {
             currentStationId = id
             requestedStation = requestedStation?.copy(id = id)
             rememberQueue()
             lookUpLike()
             changed()
         }
-        // It may have been there all along, with a proxy that this one did not use.
-        onStationEdited(intent)
     }
 
     /**
-     * A library station was edited. The UI shows its new proxy from now on, so
-     * nothing may stay connected, or reconnect, the way it was before.
+     * A library station was edited, or one that was just saved had been there all along with
+     * another proxy. The UI shows its new proxy from now on, so nothing may stay connected, or
+     * reconnect, the way it was before.
      */
     private fun onStationEdited(intent: Intent) {
         val stationId = intent.getLongExtra(EXTRA_STATION_ID, -1L)
@@ -982,7 +1010,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         if (recorded != null && recorded.stationId == stationId && !recorded.station.connectsLike(edited)) {
             switchRecordingTo(intent)
         }
-        if (currentStreamUrl == null || currentStationId != stationId || currentStation().connectsLike(edited)) return
+        if (currentStreamUrl == null || currentStationId != stationId) return
+        if (currentStation().connectsLike(edited)) return showAs(intent)
 
         when {
             !focusState.resumeOnGain && isTryingToPlay() -> startPlaying(intent)
@@ -990,6 +1019,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             isRecording -> dropPlayback()
             else -> stopPlaybackAndSelf()
         }
+    }
+
+    /** Another name or logo for what plays. */
+    private fun showAs(intent: Intent) {
+        currentStationName = intent.getStringExtra(PlayIntentFactory.STATION_NAME) ?: return
+        currentCoverArtUri = intent.getStringExtra(PlayIntentFactory.COVER_ART_URI)
+        requestedStation = requestedStation?.copy(name = currentStationName, coverArtUri = currentCoverArtUri)
+        changed()
     }
 
     /** [longer]: more time for the timer that runs, instead of a new one. */
@@ -1020,12 +1057,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     /** While nothing plays the phone may sleep deeply, and the handler with it. */
     private fun correctSleepTimer() {
         val timer = sleepTimerRunnable ?: return
-        val left = sleepTimerEndElapsed - SystemClock.elapsedRealtime()
+        val left = sleepTimerLeft()
         // It ended in the silence. What the user starts now is not meant.
         if (left <= 0) return cancelSleepTimer()
         handler.removeCallbacks(timer)
         handler.postDelayed(timer, left)
     }
+
+    private fun sleepTimerLeft() = sleepTimerEndElapsed - SystemClock.elapsedRealtime()
 
     private fun cancelSleepTimer(broadcastChange: Boolean = true) {
         sleepTimerRunnable?.let {
@@ -1235,6 +1274,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         codecHint: String
     ) {
         val requestId = playRequests.begin()
+        val start = LateStart(this)
         playJob = serviceScope.launch(Dispatchers.IO) {
             val resolution = StreamResolver.resolveBlocking(
                 this@RadioService, streamUrl, proxyType, stationProxy, hlsHint, codecHint,
@@ -1260,32 +1300,34 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                     if (isReconnecting) {
                         // Tor or the playlist's server can be back at the next retry.
                         missing?.let(::warnProxyMissing)
+                        requests.i2pMissing = missing == ERROR_TYPE_I2P_NOT_CONNECTED
                         scheduleReconnect()
                     } else {
                         failBeforeStart(missing ?: if (refusesApps(streamUrl)) ERROR_TYPE_NO_THIRD_PARTY_APPS else ERROR_TYPE_PLAYLIST_UNREADABLE)
                     }
                     return@post
                 }
+                // While we hold the focus, Android says itself that other music begins.
+                if (start.headphonesGone() || focusState.focus != FocusState.Focus.HELD && start.otherMusicBegan()) {
+                    return@post silence()
+                }
                 val resolved = resolution.url
-                currentUrlIsResolved = resolution.wasResolved
                 // OR the catalog hlsHint with what the probe actually saw
                 // on the wire. This fixes URLs whose extension lies (.pls
                 // serving an HLS manifest, .m3u serving #EXTM3U, etc.).
                 val effectiveHlsHint = hlsHint || resolution.hlsDetected
                 if (resolved != streamUrl) {
                     android.util.Log.d("RadioService", "Resolved pointer to a different URL")
+                }
+                // A blocked route has asked nobody, and what an earlier playlist said still counts.
+                if (resolution.wasResolved) {
+                    currentUrlIsResolved = true
                     // Update currentStreamUrl so recording picks up the direct
                     // URL (pointers would otherwise confuse the recording
                     // thread, which expects raw audio bytes).
                     currentStreamUrl = resolved
-                }
-                if (resolution.hlsDetected && !hlsHint) {
-                    android.util.Log.d(
-                        "RadioService",
-                        "Probe detected HLS on $resolved - overriding media source"
-                    )
-                    // Persist so reconnect / recording uses HlsMediaSource too.
-                    currentHlsHint = true
+                    // Reconnects and recordings use HlsMediaSource too.
+                    currentHlsHint = effectiveHlsHint
                 }
                 playStream(
                     resolved, stationProxy.host, stationProxy.port, proxyType,
@@ -1829,12 +1871,18 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         reconnectLocks.hold(lockTimeoutMillis())
         // Every other time the playlist is asked again. In between not, because it can be what is not answering.
-        if (currentStreamUrl != currentStationUrl) {
-            currentUrlIsResolved = reconnectAttempts % 2 != 0
-            if (!currentUrlIsResolved) PlaylistResolver.forget(currentStationUrl)
-        }
-        playCurrentStream()
+        // The known address stays until there is another one.
+        if (currentStreamUrl != currentStationUrl && reconnectAttempts % 2 == 0) {
+            PlaylistResolver.forget(currentStationUrl)
+            // It could still come back, or fail, while the playlist is read.
+            releasePlayer()
+            readPlaylist()
+        } else playCurrentStream()
     }
+
+    private fun readPlaylist() = startPlayAfterResolve(
+        currentStationUrl, currentProxyType, currentStationProxy(), stationHlsHint, currentCodecHint
+    )
 
     /** Longer than an attempt can take, or the wait for the next one. Each of them renews it. */
     private fun lockTimeoutMillis(): Long =
@@ -1883,12 +1931,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private fun playCurrentStream() {
         val url = currentStreamUrl ?: return
-        if (!currentUrlIsResolved) {
-            startPlayAfterResolve(
-                currentStationUrl, currentProxyType, currentStationProxy(), currentHlsHint, currentCodecHint
-            )
-            return
-        }
+        if (!currentUrlIsResolved) return readPlaylist()
         playStream(url, currentProxyHost ?: "", currentProxyPort, currentProxyType,
             currentCustomProxyProtocol, currentProxyUsername, currentProxyPassword,
             currentProxyAuthType, currentProxyConnectionTimeout,
@@ -1913,7 +1956,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun giveUpReconnecting() {
         // The last answer of the server says more than that nobody got through.
         val refusal = failure?.takeIf { refusalsInARow > 0 && it.type in HttpFailure.errorTypes }
-        val noI2P = requests.proxyRefused && (playerRoute as? StreamRoute.Proxied)?.type == ProxyType.I2P
+        val noI2P = requests.i2pMissing || requests.proxyRefused && (playerRoute as? StreamRoute.Proxied)?.type == ProxyType.I2P
         failBeforeStart(if (noI2P) ERROR_TYPE_I2P_NOT_CONNECTED else ERROR_TYPE_MAX_RETRIES)
         if (refusal != null) {
             failure = refusal
@@ -2074,14 +2117,19 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         scheduleSessionDeactivation()
     }
 
-    /** Play was pressed, or an interruption ended. */
-    private fun resumePlayback() {
+    /** Play was pressed, or an interruption ended: then it is not [byUser]. */
+    private fun resumePlayback(byUser: Boolean = true) {
         if (currentStreamUrl == null) {
             updatePlaybackState(PlaybackStateCompat.STATE_STOPPED)
             broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
             return
         }
         if (resolutionInFlight) return
+        sleepTimerRunnable?.takeIf { !byUser && sleepTimerLeft() <= 0 }?.let {
+            // It ran out while the phone slept.
+            handler.removeCallbacks(it)
+            return it.run()
+        }
         correctSleepTimer()
         val route = StreamRouteInputs.decide(
             this, currentProxyType, currentStationProxy(), currentStreamUrl.orEmpty()

@@ -75,10 +75,6 @@ interface RadioDao {
     @Query("DELETE FROM radio_stations")
     suspend fun deleteAllStations()
 
-    // Toggle like status
-    @Query("UPDATE radio_stations SET isLiked = NOT isLiked WHERE id = :id")
-    suspend fun toggleLike(id: Long)
-
     @Query("UPDATE radio_stations SET isLiked = :liked WHERE id = :id")
     suspend fun setLiked(id: Long, liked: Boolean)
 
@@ -112,14 +108,16 @@ interface RadioDao {
     /**
      * Add the stations whose address is not in the library yet, or put them in the
      * place of the library. If anything goes wrong the library stays as it was.
+     * An address that was there before keeps its id: the player, a recording and the schedules know the station by it.
      *
      * @return how many were added
      */
     @Transaction
     suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
         require(stations.isNotEmpty()) { "Nothing to import" }
+        val ids = if (replaceExisting) getAllStationsSync().associate { it.streamUrl to it.id } else emptyMap()
         if (replaceExisting) deleteAllStations()
-        val added = stationsToAdd(stations, getAllStreamUrls())
+        val added = stationsToAdd(stations, getAllStreamUrls()).map { it.copy(id = ids[it.streamUrl] ?: it.id) }
         insertStations(added)
         return added.size
     }
