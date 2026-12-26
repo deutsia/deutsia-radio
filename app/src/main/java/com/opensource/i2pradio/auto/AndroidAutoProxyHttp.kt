@@ -12,6 +12,11 @@ import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
+import com.opensource.i2pradio.util.PlaylistResolver
+import com.opensource.i2pradio.util.StreamResolver
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -69,6 +74,24 @@ internal object AndroidAutoProxyHttp {
                 chain.proceed(chain.request())
             }
         return StreamHttpClient.apply(builder, route).build()
+    }
+
+    /**
+     * The address that plays: that of [station], or the one in its playlist. The playlist is read with [client], and
+     * what it names is only let through if it has the same [route]. Not on the main thread.
+     */
+    fun streamOf(context: Context, station: StationRoute, route: StreamRoute, client: OkHttpClient): HttpUrl {
+        // With the hint for HLS it is false only for the endings of a playlist. All others go to the player as before.
+        if (PlaylistResolver.canSkipWithHints(station.url, hlsHint = true, codecHint = "")) return station.url.toHttpUrl()
+        // The phone may have read it hours ago, and it may name another server by now.
+        PlaylistResolver.forget(station.url)
+        fun hasThisRoute(url: String) = StreamRouteInputs.decide(context, station.type, station.proxy, url) == route
+        // The client of a stream waits forever for the next byte.
+        val reader = client.newBuilder().callTimeout(StreamResolver.timeoutSeconds(route), TimeUnit.SECONDS).build()
+        val found = (PlaylistResolver.resolve(station.url, reader, ::hasThisRoute) as? PlaylistResolver.Result.Resolved)?.url
+            ?: throw IOException("The playlist cannot be read")
+        if (!hasThisRoute(found)) throw IOException("Stream blocked: the playlist leads to another route")
+        return found.toHttpUrlOrNull() ?: throw IOException("The playlist names no web address")
     }
 
     /** What must never be shown to the car or played there without the second consent. Also when the type says NONE. */

@@ -47,6 +47,7 @@ import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.FirstLogos
 import com.opensource.i2pradio.util.StreamUserAgent
 import okhttp3.Call
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import android.os.Bundle
@@ -854,8 +855,8 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         }
         if (!isSame) return StreamHttpClient.blocked().newCall(request)
         val now = if (AndroidAutoProxyHttp.routeOf(context, was.settings) == was.route) was else prepare(mediaId, was.station, was.settings)
-        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return now.client.newCall(request)
-        return now.client.newBuilder().apply {
+        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return streamCall(now, now.client, request)
+        val client = now.client.newBuilder().apply {
             // The first of all, so that it sees every failure as the player does.
             interceptors().add(0) { chain ->
                 try {
@@ -866,7 +867,14 @@ private class StationSources(private val context: Context) : MediaSource.Factory
                     throw e
                 }
             }
-        }.build().newCall(request)
+        }.build()
+        return streamCall(now, client, request)
+    }
+
+    /** Over the same route, whether the address is that of the stream or of a playlist. */
+    private fun streamCall(now: Prepared, client: OkHttpClient, request: Request): Call {
+        if (request.url != now.settings.url.toHttpUrlOrNull()) return client.newCall(request)
+        return client.newCall(request.newBuilder().url(AndroidAutoProxyHttp.streamOf(context, now.settings, now.route, client)).build())
     }
 
     private fun answers(host: String, port: Int) = try {

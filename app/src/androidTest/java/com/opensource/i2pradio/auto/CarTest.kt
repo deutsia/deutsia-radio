@@ -581,6 +581,17 @@ class CarTest {
     }
 
     @Test
+    fun aPlaylistPlaysToo() {
+        LocalServer.bytes("audio/x-scpls", "[playlist]\nFile1=${server.url}/$DIRECT.wav\n".toByteArray()).use { list ->
+            edit(DIRECT) { it.copy(streamUrl = "${list.url}/live.pls") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            assertEquals(listOf("/$DIRECT.wav"), streams())
+        }
+    }
+
+    @Test
     fun aWishForNoStationLeavesWhatPlays() {
         val old = connectOlder()
         try {

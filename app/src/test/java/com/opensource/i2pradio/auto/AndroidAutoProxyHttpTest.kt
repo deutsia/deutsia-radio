@@ -10,6 +10,10 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkAll
 import okhttp3.Request
+import okhttp3.mockwebserver.Dispatcher
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import okhttp3.mockwebserver.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,6 +40,7 @@ class AndroidAutoProxyHttpTest {
         every { PreferencesHelper.isForceCustomProxyExceptTorI2P(any()) } returns false
         every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
         every { RadioStationPasswordHelper.getDecryptedPassword(any(), any()) } returns ""
+        every { PreferencesHelper.addBandwidthUsage(any(), any()) } returns Unit
     }
 
     @After fun tearDown() = unmockkAll()
@@ -105,5 +110,47 @@ class AndroidAutoProxyHttpTest {
         assertThrows(IOException::class.java) {
             client.newCall(Request.Builder().url("http://127.0.0.1:1/").build()).execute()
         }.also { assertEquals("Stream blocked: not allowed in Android Auto", it.message) }
+    }
+
+    private fun playlist(target: (MockWebServer) -> String, type: ProxyType = ProxyType.NONE, name: String = "a.pls", look: (MockWebServer, () -> String) -> Unit) =
+        MockWebServer().use { server ->
+            server.start()
+            server.dispatcher = object : Dispatcher() {
+                override fun dispatch(request: RecordedRequest) = MockResponse().setHeader("Content-Type", "audio/x-scpls").setBody("[playlist]\nFile1=${target(server)}\n")
+            }
+            val station = RadioStation(name = "s", streamUrl = server.url("/$name").toString(), proxyType = type.name)
+            val settings = AndroidAutoProxyHttp.settingsOf(context, station)
+            val route = AndroidAutoProxyHttp.routeOf(context, settings)
+            look(server) { AndroidAutoProxyHttp.streamOf(context, settings, route, AndroidAutoProxyHttp.buildClient(context, station, route)).toString() }
+        }
+
+    @Test
+    fun `a playlist leads to its stream, and is read anew every time`() =
+        playlist({ "http://radio.example/${it.requestCount}.mp3" }) { _, stream ->
+            assertEquals("http://radio.example/1.mp3", stream())
+            assertEquals("http://radio.example/2.mp3", stream())
+        }
+
+    @Test
+    fun `an address that is no playlist is not asked`() =
+        playlist({ "http://radio.example/x.mp3" }, name = "live") { server, stream ->
+            assertEquals(server.url("/live").toString(), stream())
+            assertEquals(0, server.requestCount)
+        }
+
+    @Test
+    fun `a playlist never leads to another route`() {
+        for (hidden in listOf("http://abc.onion/x.mp3", "http://abc.i2p/x.mp3")) playlist({ hidden }) { server, stream ->
+            assertEquals("Stream blocked: the playlist leads to another route", assertThrows(IOException::class.java) { stream() }.message)
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test
+    fun `the playlist of a station with a proxy is never read past it`() {
+        for (type in listOf(ProxyType.TOR, ProxyType.I2P, ProxyType.CUSTOM)) playlist({ "http://radio.example/x.mp3" }, type) { server, stream ->
+            assertThrows(type.name, IOException::class.java) { stream() }
+            assertEquals(type.name, 0, server.requestCount)
+        }
     }
 }
