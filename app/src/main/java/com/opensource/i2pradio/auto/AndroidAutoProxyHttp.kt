@@ -11,6 +11,7 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -61,6 +62,7 @@ internal object AndroidAutoProxyHttp {
             .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
             .readTimeout(0, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
+            .addInterceptor(BandwidthTrackingInterceptor(context))
             // A rule or a consent may have changed since the client was made.
             .addInterceptor { chain ->
                 if (!isAllowed(context, station)) throw IOException("Stream blocked: not allowed in Android Auto")

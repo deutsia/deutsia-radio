@@ -198,6 +198,38 @@ class RadioStatesTest {
         log.cancel()
     }
 
+    /** From a directory it plays without an id. Saved and then moved to Tor, it may not play on directly. */
+    @Test
+    fun aStationThatWasSavedWhileItPlaysFollowsItsNewWay() = runBlocking(Dispatchers.Default) {
+        tor(running = false)
+        send(PlayIntentFactory.play(context, station.copy(id = 0)))
+        states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+        val visits = server.visits.get()
+        send(PlayIntentFactory.stationSaved(context, station))
+        assertEquals(Phase.PLAYING, states.playback.wait("The id") { it.station?.id == station.id }.phase)
+        assertEquals("It plays on as before", visits, server.visits.get())
+        val moved = station.copy(proxyType = ProxyType.TOR.name, useProxy = true, proxyHost = "127.0.0.1", proxyPort = 1)
+        send(PlayIntentFactory.stationEdited(context, moved))
+        states.playback.wait("Blocked") { it.phase == Phase.BLOCKED }
+        delay(2_000)
+        assertEquals(visits, server.visits.get())
+    }
+
+    @Test
+    fun aPlaylistIsAskedAgainWhenItsServerIsGone(): Unit = runBlocking(Dispatchers.Default) {
+        PreferencesHelper.setAutoReconnectEnabled(context, true)
+        val old = LocalServer.shortRadio(seconds = 3)
+        val named = java.util.concurrent.atomic.AtomicReference("${old.url}/live.mp3")
+        LocalServer.radio { if (it.endsWith(".m3u")) named.get().toByteArray() else null }.use { list ->
+            send(PlayIntentFactory.play(context, station.copy(streamUrl = "${list.url}/list.m3u")))
+            states.playback.wait("Playing") { it.phase == Phase.PLAYING }
+            named.set("${list.url}/new.wav")
+            old.close()
+            withTimeout(60_000) { while ("/new.wav" !in list.paths) delay(200) }
+            states.playback.wait("Playing again") { it.phase == Phase.PLAYING }
+        }
+    }
+
     @Test
     fun theStationThatPlaysCountsAndNotTheStoredOne() = runBlocking(Dispatchers.Default) {
         val log = launch(Dispatchers.Main.immediate) { states.route.collect {} }

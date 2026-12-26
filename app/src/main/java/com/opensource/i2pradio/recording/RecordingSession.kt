@@ -95,6 +95,9 @@ class RecordingSession(
         interrupt()
     }
 
+    /** The station got [stationId] in the library. The recording goes on as it is. */
+    fun savedAs(stationId: Long) = lock.withLock { source = source.copy(stationId = stationId) }
+
     fun switchTo(source: RecordingSource) = lock.withLock {
         this.source = source
         next = source

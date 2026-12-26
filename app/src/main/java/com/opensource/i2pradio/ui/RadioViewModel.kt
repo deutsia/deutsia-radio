@@ -244,6 +244,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The current station came from a directory and is in the library now. It plays on as before. */
     fun onStationSaved(station: RadioStation) {
+        try {
+            // Or the service would not know that a later edit of it is about what plays.
+            getApplication<Application>().run { startService(PlayIntentFactory.stationSaved(this, station)) }
+        } catch (e: IllegalStateException) {
+            // The app was left just now. This comes again when it is back.
+            return
+        }
         if (_currentStation.value?.streamUrl != station.streamUrl) return
         _currentStation.value = station
         PreferencesHelper.saveCurrentStation(getApplication(), station)

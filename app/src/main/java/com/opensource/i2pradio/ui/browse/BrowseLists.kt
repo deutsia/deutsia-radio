@@ -169,7 +169,8 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
     }
 
     fun retryWeb() {
-        if (web.trouble == null || web.loading) return
+        // The words of a search for Tor and I2P only are nothing for the web directory.
+        if (!on.web || !choice.networks.web || web.trouble == null || web.loading) return
         if (web.stations.isEmpty() || web.keptAt != null) return loadWeb(keep = web.keptAt != null)
         todo = failed + todo
         failed = emptyList()

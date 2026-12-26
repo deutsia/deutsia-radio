@@ -153,7 +153,8 @@ class TorService : Service() {
         val route = RouteUiState(StreamRouteInputs.read(this, withLogin = false), state)
         val line = route.torLine(torFacts(texts))
         val open = PendingIntent.getActivity(
-            this, 0,
+            // Not the number of the player's: Android would take the two for one.
+            this, 2,
             Intent(this, MainActivity::class.java)
                 .putExtra(MainActivity.EXTRA_SCROLL_TO_TAB, MainActivity.TAB_SETTINGS)
                 .putExtra(MainActivity.EXTRA_SETTINGS_SECTION, MainActivity.SETTINGS_SECTION_TOR),

@@ -550,6 +550,55 @@ class CarTest {
         }
     }
 
+    /** It must be the same one again, although another would be next in the list. */
+    @Test
+    fun aStationThatHangsUpIsAskedAgain() {
+        LocalServer.shortRadio(seconds = 3).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            wait("The same station again", 30) { station.visits.get() >= 3 && plays() }
+            assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+            // The end of the wait is a pause, and nothing comes back by itself.
+            main { browser!!.pause() }
+            val visits = station.visits.get()
+            Thread.sleep(8_000)
+            assertEquals(visits, station.visits.get())
+        }
+    }
+
+    @Test
+    fun afterADeadStationTheNextOnePlays() {
+        LocalServer.status(404).use { gone ->
+            edit(DIRECT) { it.copy(streamUrl = "${gone.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The error") { main { browser!!.playerError } != null }
+            main { browser!!.seekToNextMediaItem() }
+            wait("The next one") { plays() && main { browser!!.mediaMetadata.title.toString() } == SECOND }
+        }
+    }
+
+    @Test
+    fun aWishForNoStationLeavesWhatPlays() {
+        val old = connectOlder()
+        try {
+            val controls = main { MediaControllerCompat(context, old.sessionToken) }
+            fun plays() = main { controls.playbackState?.state } == PlaybackStateCompat.STATE_PLAYING
+            main { controls.transportControls.playFromMediaId("station:${ids[DIRECT]}", null) }
+            wait("The sound") { plays() }
+            main { controls.transportControls.playFromMediaId("station:999999", null) }
+            main { controls.transportControls.playFromSearch("some music", null) }
+            Thread.sleep(3_000)
+            assertTrue(plays())
+            assertEquals(DIRECT, main { controls.metadata.description.title.toString() })
+            assertEquals("The same connection", 1, streams().size)
+        } finally {
+            main { old.disconnect() }
+        }
+    }
+
     /** The station says it only once, and after such a pause it is not asked again. */
     @Suppress("DEPRECATION")
     @Test

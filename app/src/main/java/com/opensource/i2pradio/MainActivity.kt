@@ -406,7 +406,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun chosen() = browse.endSurprise()
     override fun openRoute() = showRouteSheet()
     override fun find() = showTab(Tab.BROWSE)
-    override fun pickRecordingFolder() = recordingFolder.launch(null)
+    override fun pickRecordingFolder() = try {
+        recordingFolder.launch(null)
+    } catch (_: ActivityNotFoundException) {
+        Toast.makeText(this, R.string.lib_no_picker, Toast.LENGTH_LONG).show()
+    }
 
     @Composable
     fun recordingFolderName() = host.recordingFolder()
@@ -567,8 +571,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
      */
     override fun pickExportFile(format: FileFormat) {
         exportFormat = format
-        @Suppress("DEPRECATION")
-        startActivityForResult(
+        pick(
             ActivityResultContracts.CreateDocument("*/*").createIntent(this, "i2pradio_stations.${format.extension}"),
             REQUEST_CODE_EXPORT
         )
@@ -760,7 +763,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
         // Handle launch-time deep links (e.g. tap on the Android Auto
         // first-connect notification posted by DeutsiaMediaLibraryService).
-        if (savedInstanceState == null) handleDeepLinkIntent(intent)
+        // From the list of recent apps the same intent comes again.
+        val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !isOld) handleDeepLinkIntent(intent)
 
         Intent(this, RadioService::class.java).also { intent ->
             bindService(intent, serviceConnection, Context.BIND_AUTO_CREATE)

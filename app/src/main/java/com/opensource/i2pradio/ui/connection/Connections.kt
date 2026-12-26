@@ -32,6 +32,9 @@ object Connections {
             // A look at the port of this phone. InviZible opens after a touch on Start.
             PreferencesHelper.setEmbeddedTorEnabled(app, true)
             TorManager.initialize(app)
+        } else if (AppRule.of(before).needsTor && TorManager.state !in setOf(TorManager.TorState.CONNECTED, TorManager.TorState.STARTING)) {
+            // The rule had turned it on. Without Tor, every start of the app would go on asking for it.
+            PreferencesHelper.setEmbeddedTorEnabled(app, false)
         }
         endOldConnections(app)
     }

@@ -150,6 +150,11 @@ object PlaylistResolver {
         }
     }
 
+    /** Where the playlist led to is not answering. The playlist may name another server by now. */
+    fun forget(url: String) {
+        cache.remove(url)
+    }
+
     private fun cacheLookup(url: String): CacheEntry? {
         val entry = cache[url] ?: return null
         if (System.currentTimeMillis() > entry.expiresAt) {

@@ -1,13 +1,13 @@
 package com.opensource.i2pradio.data
 
-import androidx.lifecycle.LiveData
 import androidx.room.*
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RadioDao {
     // In no useful order, see LibraryView
     @Query("SELECT * FROM radio_stations")
-    fun getAllStations(): LiveData<List<RadioStation>>
+    fun getAllStations(): Flow<List<RadioStation>>
 
     // Custom order as a plain list, for the playback queue (skip next/previous)
     @Query("SELECT * FROM radio_stations ORDER BY displayOrder ASC, id ASC")

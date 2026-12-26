@@ -98,6 +98,7 @@ import com.opensource.i2pradio.util.StreamResolver
 import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.SleepTimerUtils
+import com.opensource.i2pradio.util.PlaylistResolver
 import com.opensource.i2pradio.util.StreamUserAgent
 import android.net.ConnectivityManager
 import android.net.Network
@@ -154,6 +155,8 @@ class RadioService : Service() {
     private var reconnectCycleStartMs = 0L
     private val isReconnecting: Boolean get() = reconnectCycleStartMs != 0L
     private val reconnectLocks by lazy { ReconnectLocks(this) }
+    // The player has its own, but a recording goes on when it falls silent.
+    private val recordingLocks by lazy { ReconnectLocks(this, "deutsia:recording") }
     // Attempts in a row that the server refused, see HttpFailure.
     private var refusalsInARow = 0
     // The user was told that the proxy app is missing. Once is enough per cycle.
@@ -343,6 +346,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private var sleepTimerRunnable: Runnable? = null
     private var sleepTimerEndTime: Long = 0L
+    // The same by the clock that also runs in deep sleep and that nobody can set.
+    private var sleepTimerEndElapsed = 0L
 
     private var reconnectRunnable: Runnable? = null
 
@@ -383,7 +388,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         const val ACTION_START_RECORDING = "com.opensource.i2pradio.START_RECORDING"
         const val ACTION_STOP_RECORDING = "com.opensource.i2pradio.STOP_RECORDING"
         const val ACTION_SWITCH_RECORDING_STREAM = "com.opensource.i2pradio.SWITCH_RECORDING_STREAM"
+        // Only so that a lost end does not keep the phone awake for ever.
+        private const val MAX_RECORDING_MILLIS = 24 * 60 * 60_000L
         const val ACTION_STATION_EDITED = "com.opensource.i2pradio.STATION_EDITED"
+        const val ACTION_STATION_SAVED = "com.opensource.i2pradio.STATION_SAVED"
         const val ACTION_SET_SLEEP_TIMER = "com.opensource.i2pradio.SET_SLEEP_TIMER"
         const val ACTION_CANCEL_SLEEP_TIMER = "com.opensource.i2pradio.CANCEL_SLEEP_TIMER"
         const val CHANNEL_ID = "DeutsiaRadioChannel"
@@ -838,6 +846,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         ACTION_STATION_EDITED -> {
             onStationEdited(intent)
         }
+        ACTION_STATION_SAVED -> {
+            onStationSaved(intent)
+        }
         ACTION_SET_SLEEP_TIMER -> {
             val minutes = intent.getIntExtra(EXTRA_SLEEP_TIMER_MINUTES, 0)
             setSleepTimer(minutes, intent.getBooleanExtra(EXTRA_SLEEP_TIMER_LONGER, false))
@@ -867,6 +878,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
         cancelPendingPlay()
+        correctSleepTimer()
         isStopped = false
         currentStationUrl = streamUrl
         currentStreamUrl = streamUrl
@@ -939,6 +951,23 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         session.switchTo(source)
     }
 
+    /** A station from a directory is in the library now, and later edits name it by its id there. */
+    private fun onStationSaved(intent: Intent) {
+        val id = intent.getLongExtra(EXTRA_STATION_ID, -1L)
+        val url = intent.getStringExtra(PlayIntentFactory.STREAM_URL)
+        if (id <= 0L || url == null) return
+        recording?.takeIf { it.source.stationId <= 0L && it.source.station.url == url }?.savedAs(id)
+        if (currentStreamUrl != null && currentStationId <= 0L && currentStationUrl == url) {
+            currentStationId = id
+            requestedStation = requestedStation?.copy(id = id)
+            rememberQueue()
+            lookUpLike()
+            changed()
+        }
+        // It may have been there all along, with a proxy that this one did not use.
+        onStationEdited(intent)
+    }
+
     /**
      * A library station was edited. The UI shows its new proxy from now on, so
      * nothing may stay connected, or reconnect, the way it was before.
@@ -975,6 +1004,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
 
         sleepTimerEndTime = System.currentTimeMillis() + millis
+        sleepTimerEndElapsed = SystemClock.elapsedRealtime() + millis
         sleepTimerRunnable = Runnable {
             android.util.Log.d("RadioService", "Sleep timer triggered, stopping playback")
             sleepTimerRunnable = null
@@ -985,6 +1015,16 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         handler.postDelayed(sleepTimerRunnable!!, millis)
         android.util.Log.d("RadioService", "Sleep timer set for ${millis / 60_000} minutes")
         broadcastSleepTimerState()
+    }
+
+    /** While nothing plays the phone may sleep deeply, and the handler with it. */
+    private fun correctSleepTimer() {
+        val timer = sleepTimerRunnable ?: return
+        val left = sleepTimerEndElapsed - SystemClock.elapsedRealtime()
+        // It ended in the silence. What the user starts now is not meant.
+        if (left <= 0) return cancelSleepTimer()
+        handler.removeCallbacks(timer)
+        handler.postDelayed(timer, left)
     }
 
     private fun cancelSleepTimer(broadcastChange: Boolean = true) {
@@ -1043,6 +1083,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         val session = RecordingSession(id, stationName, source) { handler.post { broadcastRecordingProgress() } }
         recording = session
+        recordingLocks.hold(MAX_RECORDING_MILLIS)
         broadcastRecordingProgress()
         android.util.Log.d("RadioService", "Starting recording ${session.id}")
 
@@ -1057,6 +1098,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun onRecordingEnded(session: RecordingSession, result: RecordingResult) {
         android.util.Log.d("RadioService", "Recording ${session.id} ended with ${result.files.size} file(s)")
         if (recording === session) recording = null
+        if (recording == null) recordingLocks.release()
         lastRecording = RecordingEnd(
             session.id, session.source.stationName, session.recordedMillis(), result.files, result.error
         )
@@ -1452,7 +1494,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                                     }
                                 }
                                 extractStreamInfo()
-                                if (playWhenReady) startPlaybackTimeUpdates()
+                                // Not anew after each short wait for data.
+                                if (playWhenReady && playbackStartTimeMillis == 0L) startPlaybackTimeUpdates()
                                 android.util.Log.d("RadioService", "Stream ready")
                             }
                             // A paused player may go on loading, but stays paused.
@@ -1785,6 +1828,11 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             return
         }
         reconnectLocks.hold(lockTimeoutMillis())
+        // Every other time the playlist is asked again. In between not, because it can be what is not answering.
+        if (currentStreamUrl != currentStationUrl) {
+            currentUrlIsResolved = reconnectAttempts % 2 != 0
+            if (!currentUrlIsResolved) PlaylistResolver.forget(currentStationUrl)
+        }
         playCurrentStream()
     }
 
@@ -2034,6 +2082,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             return
         }
         if (resolutionInFlight) return
+        correctSleepTimer()
         val route = StreamRouteInputs.decide(
             this, currentProxyType, currentStationProxy(), currentStreamUrl.orEmpty()
         )
@@ -2507,6 +2556,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         }
         unregisterNetworkCallback()
         stopRecording()
+        recordingLocks.release()
         cancelSleepTimer()
         equalizerManager?.release()
         equalizerManager = null

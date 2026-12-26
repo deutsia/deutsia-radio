@@ -45,6 +45,10 @@ object PlayIntentFactory {
     fun stationEdited(context: Context, station: RadioStation): Intent =
         build(context, RadioService.ACTION_STATION_EDITED, station)
 
+    /** Tell the service that [station], which it may know without an id, is in the library now. */
+    fun stationSaved(context: Context, station: RadioStation): Intent =
+        build(context, RadioService.ACTION_STATION_SAVED, station)
+
     private fun build(context: Context, action: String, station: RadioStation): Intent {
         val password = RadioStationPasswordHelper.getDecryptedPassword(context, station)
         return Intent(context, RadioService::class.java).setAction(action).apply {
