@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.recording
 
 import okhttp3.Response
+import okhttp3.ResponseBody
 import java.io.EOFException
 
 /** Records an ordinary stream: one response that goes on for as long as the station does. */
@@ -36,7 +37,7 @@ class ProgressiveRecorder(
         val isRest = resumeAt > 0 && response.code == PARTIAL_CONTENT
         if (!isRest) {
             resumeAt = 0
-            begin(response.header("Content-Type").orEmpty())
+            begin(response.header("Content-Type").orEmpty(), body)
         }
         val isFile = body.contentLength() >= 0
         val canResume = isRest || (isFile && response.header("Accept-Ranges").equals("bytes", ignoreCase = true))
@@ -58,10 +59,10 @@ class ProgressiveRecorder(
         }
     }
 
-    private fun begin(contentType: String) {
+    private fun begin(contentType: String, body: ResponseBody) {
         val before = lastContentType
-        // Plain text alone proves nothing: some stations call their audio that.
-        if (RecordingFormat.isWebPage(contentType) ||
+        // The type alone proves nothing: some stations call their audio text, also HTML.
+        if (RecordingFormat.isWebPage(contentType) && isMarkup(body) ||
             before != null && RecordingFormat.isText(contentType) && !RecordingFormat.isText(before)
         ) {
             throw NoStreamException("A web page instead of the stream")
@@ -75,6 +76,17 @@ class ProgressiveRecorder(
         )
     }
 
+    /** Whether it begins like a web page, or with nothing. No audio format begins with a <. Takes nothing from [body]. */
+    private fun isMarkup(body: ResponseBody): Boolean {
+        val start = body.source().peek()
+        var looked = 0
+        while (looked++ < MAX_BLANKS && start.request(1)) {
+            val byte = start.readByte()
+            if (byte !in BLANKS) return byte == '<'.code.toByte()
+        }
+        return true
+    }
+
     /** Sent without a length, but by headers that make no sense for a live stream. */
     private fun isStoredFile(response: Response) =
         response.header("ETag") != null || response.header("Last-Modified") != null
@@ -82,5 +94,8 @@ class ProgressiveRecorder(
     private companion object {
         const val PARTIAL_CONTENT = 206
         const val RANGE_NOT_SATISFIABLE = 416
+        const val MAX_BLANKS = 1000
+        /** White space and the byte order mark of UTF-8. */
+        val BLANKS = " \t\r\n\uFEFF".toByteArray().toSet()
     }
 }

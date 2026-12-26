@@ -179,6 +179,15 @@ class DigestAuthenticatorTest {
         assertFalse("Should not contain nc", authHeader.contains("nc="))
     }
 
+    @Test
+    fun `test empty qop counts as none`() {
+        for (qop in listOf("", " , ")) {
+            val response = createMockResponse("""Digest realm="x", nonce="n", qop="$qop"""")
+            val header = DigestAuthenticator.authenticate(response, "user", "pass")!!.header("Proxy-Authorization")!!
+            assertFalse(header, header.contains("qop=") || header.contains("nc="))
+        }
+    }
+
     // ========================================================================
     // Authorization Header Format Tests
     // ========================================================================

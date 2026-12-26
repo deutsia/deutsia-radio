@@ -790,7 +790,8 @@ class StreamRecorderTest {
         }
         assertNull(record(source("/live.m3u8", kind = StreamKind.HLS)).error)
         assertEquals(mapOf("rec.ts" to "789".map { audio(it) }.joinToString("")), store.kept())
-        assertEquals(2, looks.get())
+        // The third is after the end, which could be that of the session only.
+        assertEquals(3, looks.get())
     }
 
     @Test
@@ -800,6 +801,85 @@ class StreamRecorderTest {
             *segments('a'..'i')
         )
         assertEquals(mapOf("rec.ts" to ('f'..'i').joinToString("") { audio(it) }), store.kept())
+    }
+
+    private fun master(variant: String) = MockResponse().setBody("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\n$variant\n")
+
+    @Test
+    fun `hls follows the master playlist when the old list stands still or has ended`() {
+        for (hasEnded in listOf(false, true)) {
+            val old = names('a'..'e').map { "/one/$it" }
+            hls(
+                "/live.m3u8" to listOf(master("one.m3u8"), master("two.m3u8")),
+                "/one.m3u8" to listOf(playlist(50, old), playlist(50, old, end = hasEnded)),
+                "/two.m3u8" to listOf(playlist(0, names('x'..'y')), playlist(0, names('x'..'z'), end = true)),
+                *('a'..'e').map { "/one/$it.ts" to listOf(file(audio(it))) }.toTypedArray(), *segments('x'..'z')
+            )
+            assertEquals("cdexyz".map { audio(it) }.joinToString(""), store.kept()["rec.ts"])
+            store.files.clear()
+        }
+    }
+
+    @Test
+    fun `an hls programme that ends is complete, also if its address goes with it`() {
+        val result = hls(
+            "/live.m3u8" to listOf(master("list.m3u8"), MockResponse().setResponseCode(404)),
+            "/list.m3u8" to listOf(playlist(0, names('a'..'a')), playlist(0, names('a'..'b'), end = true)), *segments('a'..'b')
+        )
+        assertNull(result.error)
+        assertEquals(mapOf("rec.ts" to audio('a') + audio('b')), store.kept())
+    }
+
+    @Test
+    fun `hls gets a segment under its new name when the session has ended`() {
+        // The list of the old session still answers, only its segments do not.
+        hls(
+            "/live.m3u8" to listOf(master("one.m3u8"), master("two.m3u8")),
+            "/one.m3u8" to listOf(playlist(7, listOf("a.ts?t=1")), playlist(7, listOf("a.ts?t=1", "b.ts?t=1"))),
+            "/two.m3u8" to listOf(playlist(7, listOf("a.ts?t=2", "b.ts?t=2", "c.ts?t=2"), end = true)),
+            "/a.ts?t=1" to listOf(file(audio('a'))), "/b.ts?t=1" to listOf(MockResponse().setResponseCode(403)),
+            "/b.ts?t=2" to listOf(file(audio('b'))), "/c.ts?t=2" to listOf(file(audio('c')))
+        )
+        assertEquals(mapOf("rec.ts" to "abc".map { audio(it) }.joinToString("")), store.kept())
+    }
+
+    @Test
+    fun `a new hls session that is one step behind repeats nothing`() {
+        fun list(session: Int, letters: CharRange) = letters.map { "$session/$it.ts" }
+        val audio = (1..2).flatMap { session -> ('a'..'k').map { "/$session/$it.ts" to listOf(file(audio(it))) } }
+        hls(
+            "/live.m3u8" to listOf(master("one.m3u8"), master("two.m3u8")),
+            "/one.m3u8" to listOf(playlist(5000, list(1, 'b'..'i')), MockResponse().setResponseCode(403)),
+            "/two.m3u8" to listOf(playlist(4999, list(2, 'a'..'h')), playlist(5001, list(2, 'c'..'j')), playlist(5002, list(2, 'd'..'k'), end = true)),
+            *audio.toTypedArray()
+        )
+        assertEquals(mapOf("rec.ts" to ('g'..'k').joinToString("") { audio(it) }), store.kept())
+    }
+
+    @Test
+    fun `an hls station that starts again with an old list is recorded from its last segments`() {
+        hls(
+            "/live.m3u8" to listOf(playlist(500, names('a'..'b'), target = 0.1), playlist(0, names('p'..'w'), target = 0.1), playlist(1, names('q'..'x'), end = true)),
+            *segments('a'..'b'), *segments('p'..'x')
+        )
+        assertEquals(mapOf("rec.ts" to "abuvwx".map { audio(it) }.joinToString("")), store.kept())
+    }
+
+    @Test
+    fun `hls whose sequence number never changes is recorded once and goes on`() {
+        for (sequence in 0..1) {
+            hls(
+                "/live.m3u8" to listOf(
+                    playlist(sequence, names('a'..'f'), target = 0.1), playlist(sequence, names('b'..'g'), target = 0.1),
+                    // An older copy
+                    playlist(sequence, names('a'..'f'), target = 0.1), playlist(sequence, names('d'..'i'), target = 0.1),
+                    // Nothing in common after an outage
+                    playlist(sequence, names('k'..'p'), end = true)
+                ), *segments('a'..'p')
+            )
+            assertEquals((('d'..'i') + ('k'..'p')).joinToString("") { audio(it) }, store.kept()["rec.ts"])
+            store.files.clear()
+        }
     }
 
     @Test
@@ -838,6 +918,108 @@ class StreamRecorderTest {
             *(0..6).map { "/s${it * 10}" to listOf(file(audio('0' + it))) }.toTypedArray())
         assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
         assertEquals(mapOf("rec.m4a" to "INIT" + ('4'..'6').joinToString("") { audio(it) }), store.kept())
+    }
+
+    private fun timeline(type: String, entries: String, attributes: String = "", head: String = "") = MockResponse().setBody(
+        """<MPD type="$type" minimumUpdatePeriod="PT0.5S" $head><Period start="PT0S"><AdaptationSet mimeType="audio/mp4">
+           <SegmentTemplate initialization="i" media="s%sTime%s" $attributes><SegmentTimeline>$entries</SegmentTimeline></SegmentTemplate>
+           <Representation id="r" bandwidth="1"/></AdaptationSet></Period></MPD>""".replace("%s", "$")
+    )
+
+    private fun iso(millis: Long) = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
+        .apply { timeZone = TimeZone.getTimeZone("UTC") }.format(millis)
+
+    @Test
+    fun `a dash station that starts again goes on in a new file`() {
+        serve(
+            "/a.mpd" to listOf(
+                timeline("dynamic", """<S t="500" d="10" r="1"/>"""),
+                // An older copy is no new start.
+                timeline("dynamic", """<S t="490" d="10" r="1"/>"""),
+                timeline("dynamic", """<S t="0" d="10"/>"""), timeline("static", """<S t="0" d="10" r="1"/>""")
+            ),
+            "/i" to listOf(file("INIT")), "/s490" to listOf(file(audio('x'))), "/s500" to listOf(file(audio('a'))), "/s510" to listOf(file(audio('b'))),
+            "/s0" to listOf(file(audio('c'))), "/s10" to listOf(file(audio('d')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals(mapOf("rec.m4a" to "INIT" + audio('a') + audio('b'), "rec_part2.m4a" to "INIT" + audio('c') + audio('d')), store.kept())
+    }
+
+    @Test
+    fun `a dash station whose numbers start again goes on`() {
+        val now = System.currentTimeMillis()
+        val looks = AtomicInteger()
+        val fetched = CopyOnWriteArrayList<Long>()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                val hasRestarted = looks.get() > 1
+                val start = if (hasRestarted) now - 20_000 else now - 1000_000
+                val number = request.path!!.removePrefix("/s").toLongOrNull() ?: return MockResponse().setBody(
+                    """<MPD type="dynamic" availabilityStartTime="${iso(if (looks.getAndIncrement() > 0) now - 20_000 else now - 1000_000)}" minimumUpdatePeriod="PT0.5S">
+                       <AdaptationSet mimeType="audio/mp4"><SegmentTemplate media="s%sNumber%s" startNumber="0" duration="1"/><Representation id="r" bandwidth="1"/>
+                       </AdaptationSet></MPD>""".replace("%s", "$")
+                )
+                if (number > (System.currentTimeMillis() - start) / 1000) return MockResponse().setResponseCode(404)
+                fetched += number
+                return file(audio('a'))
+            }
+        }
+        val session = RecordingSession(1, "S", source("/a.mpd", kind = StreamKind.DASH))
+        val worker = thread { recorder(session).run() }
+        waitUntil("the new start") { fetched.any { it < 100 } }
+        session.stop()
+        worker.join(5000)
+        assertTrue("$fetched", fetched.first() > 900 && fetched.first { it < 100 } >= 15)
+    }
+
+    @Test
+    fun `dash with an open repeat count is recorded until the next entry and the end`() {
+        serve(
+            "/a.mpd" to listOf(
+                timeline("static", """<S t="100" d="10" r="-1"/><S t="125" d="10" r="-1"/>""", """timescale="10" presentationTimeOffset="100"""", """mediaPresentationDuration="PT4S"""")
+            ),
+            "/i" to listOf(file("INIT")), "/s100" to listOf(file(audio('a'))), "/s110" to listOf(file(audio('b'))), "/s120" to listOf(file(audio('c'))),
+            "/s125" to listOf(file(audio('d'))), "/s135" to listOf(file(audio('e')))
+        )
+        assertNull(record(source("/a.mpd", kind = StreamKind.DASH)).error)
+        assertEquals(mapOf("rec.m4a" to "INIT" + "abcde".map { audio(it) }.joinToString("")), store.kept())
+    }
+
+    @Test
+    fun `live dash with an open repeat count is recorded until now`() {
+        // Years after the start, and two seconds behind the clock.
+        val start = System.currentTimeMillis() / 1000 * 1000 - 100_000_000_000
+        val fetched = CopyOnWriteArrayList<Long>()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                if (request.path == "/i") return file("INIT")
+                val time = request.path!!.removePrefix("/s").toLongOrNull()
+                    ?: return timeline("dynamic", """<S t="0" d="1" r="-1"/>""", head = """availabilityStartTime="${iso(start)}"""")
+                if (time > (System.currentTimeMillis() - start) / 1000 - 3) return MockResponse().setResponseCode(404)
+                fetched += time
+                return file(audio('a'))
+            }
+        }
+        val session = RecordingSession(1, "S", source("/a.mpd", kind = StreamKind.DASH))
+        val worker = thread { recorder(session).run() }
+        waitUntil("four segments") { fetched.size >= 4 }
+        session.stop()
+        worker.join(5000)
+        assertTrue("$fetched", fetched.first() >= 100_000_000 - 4)
+        assertEquals("none left out", List(fetched.size) { fetched[0] + it }, fetched)
+    }
+
+    @Test
+    fun `audio that is sent as a web page is recorded`() {
+        for (start in listOf("ID3", "\u00FF\u00FB")) {
+            server.enqueue(MockResponse().setHeader("Content-Type", "text/html; charset=UTF-8").setBody(Buffer().writeString(start + audio('a'), Charsets.ISO_8859_1)))
+            assertNull(record(source("/stream.php")).error)
+            assertEquals(start + audio('a'), store.kept()["rec.mp3"])
+            store.files.clear()
+        }
+        repeat(3) { server.enqueue(file("\uFEFF\r\n  <!DOCTYPE html>" + audio('x'), "text/html")) }
+        assertEquals(RecordingError(R.string.recording_error_connection_failed), record(source("/stream.php")).error)
+        assertTrue(store.files.isEmpty())
     }
 
     @Test

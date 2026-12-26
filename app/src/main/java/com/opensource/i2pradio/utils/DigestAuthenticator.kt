@@ -50,7 +50,7 @@ object DigestAuthenticator {
         val realm = params["realm"] ?: return null
         val nonce = params["nonce"] ?: return null
         // A list of what the proxy takes. auth-int would also need a hash of the body.
-        val offered = params["qop"]?.split(',')?.map { it.trim() }
+        val offered = params["qop"]?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
         val qop = "auth".takeIf { offered.orEmpty().any { name -> name.equals(it, ignoreCase = true) } } ?: offered?.firstOrNull()
         val opaque = params["opaque"]
         val algorithm = params["algorithm"] ?: "MD5"
