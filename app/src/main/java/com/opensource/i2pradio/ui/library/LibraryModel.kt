@@ -112,12 +112,15 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         reading?.cancel()
         // Not later: the app can be left, which locks the library, before the reading begins.
         val all = repository.getAllStations()
+        val database = RadioDatabase.openOrNull()
         reading = viewModelScope.launch {
             // At the very first start the bundled stations are still being written, and the list is not empty but on its way.
             repository.initializePresetStations(app)
             all.catch {
-                // Leaving the app closes an encrypted library, also in the middle of reading. The next login reads it again.
-                if (!RadioDatabase.isLocked(app)) throw it
+                // Leaving the app closes an encrypted library, also in the middle of reading. The next login reads it again,
+                // and can already have opened another one.
+                if (database != null && RadioDatabase.isOpen(database)) throw it
+                if (RadioDatabase.openOrNull() != null) opened()
             }.collect { stations.value = it }
         }
     }
