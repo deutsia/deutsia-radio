@@ -86,6 +86,7 @@ internal fun SettingsPages(
     SettingsPage.DECRYPT -> DecryptPage(model, privacy)
     SettingsPage.RECOVERY -> RecoveryPage(model, privacy)
     SettingsPage.FINGER -> FingerPage(model, privacy)
+    SettingsPage.TURN_ON_LOCK -> TurnOnLockPage(model, privacy)
     SettingsPage.PLAYBACK -> PlaybackPage(model, shell, sleepEndsAt)
     SettingsPage.ANDROID_AUTO -> AndroidAutoPage(model, route)
     SettingsPage.RECORDINGS -> RecordingsPage(model, schedules, shell, folder)

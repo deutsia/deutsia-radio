@@ -54,6 +54,17 @@ internal fun SetPasswordPage(model: SettingsModel, privacy: PrivacyModel) {
     }
 }
 
+/** The app has a password from before, and asks for it from now on. */
+@Composable
+internal fun TurnOnLockPage(model: SettingsModel, privacy: PrivacyModel) {
+    val turnOn = { privacy.lockAgain(model.leaves(SettingsPage.TURN_ON_LOCK)) }
+    Page(R.string.settings_app_lock, model, SettingsPage.TURN_ON_LOCK) {
+        RadioText(radioString(R.string.enc_same), Modifier.padding(horizontal = 6.dp))
+        Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_password_hint), turnOn)
+        Answer(privacy, R.string.pwd_set_button, turnOn)
+    }
+}
+
 @Composable
 internal fun ChangePasswordPage(model: SettingsModel, privacy: PrivacyModel) {
     val encrypted = stored(LibraryLock::isEncrypted)

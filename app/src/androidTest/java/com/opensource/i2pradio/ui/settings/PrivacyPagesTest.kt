@@ -199,7 +199,7 @@ class PrivacyPagesTest {
     fun aPageThatHasNothingToDoIsNotRestored() {
         for ((name, page) in mapOf(
             "CHANGE_PASSWORD" to SettingsPage.PRIVACY, "DECRYPT" to SettingsPage.PRIVACY, "SET_PASSWORD" to SettingsPage.SET_PASSWORD,
-            "ENCRYPT" to SettingsPage.ENCRYPT, "RECOVERY" to SettingsPage.PRIVACY, "FINGER" to SettingsPage.PRIVACY, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
+            "ENCRYPT" to SettingsPage.ENCRYPT, "RECOVERY" to SettingsPage.PRIVACY, "FINGER" to SettingsPage.PRIVACY, "TURN_ON_LOCK" to SettingsPage.PRIVACY, "LICENCES" to SettingsPage.LICENCES, "of an older version" to null
         )) assertEquals(name, page, SettingsModel().apply { restore(name, context) }.page)
     }
 
