@@ -609,6 +609,32 @@ class CarTest {
         }
     }
 
+    /** Android Auto reads the state from the older session, which is told of every step at once. */
+    @Test
+    fun aNewTryIsNoErrorAndNoEnd() {
+        lose()
+        waitForNextWait()
+        val old = connectOlder()
+        val states = LinkedBlockingQueue<Int>()
+        val callback = object : MediaControllerCompat.Callback() {
+            override fun onPlaybackStateChanged(state: PlaybackStateCompat?) { state?.let { states += it.state } }
+        }
+        val controls = main { MediaControllerCompat(context, old.sessionToken).also { it.registerCallback(callback, Handler(Looper.getMainLooper())) } }
+        try {
+            repeat(2) {
+                wait("The next try") { main { browser!!.isLoading } }
+                waitForNextWait()
+            }
+            assertTrue("Nothing was told", states.isNotEmpty())
+            assertEquals(setOf(PlaybackStateCompat.STATE_BUFFERING), states.toSet())
+        } finally {
+            main {
+                controls.unregisterCallback(callback)
+                old.disconnect()
+            }
+        }
+    }
+
     @Test
     fun whileItWaitsAnotherAppCanTakeTheSound() {
         lose()

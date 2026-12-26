@@ -262,11 +262,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
                 if (reason != Player.PLAYBACK_SUPPRESSION_REASON_NONE || !exoPlayer.playWhenReady || retry != null) return
                 if (exoPlayer.playbackState != Player.STATE_READY || !isLiveNow()) return
                 // As a wait, so that the notification stays.
-                retry = scope.launch {
-                    retry = null
-                    exoPlayer.seekToDefaultPosition()
-                    exoPlayer.prepare()
-                }
+                retry = scope.launch { connectAgain(exoPlayer) }
                 exoPlayer.stop()
             }
 
@@ -352,10 +348,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
             delay(wait)
             // To ask for the sound now would cut off a call or the navigation.
             while (isInterrupted || player.playbackSuppressionReason != Player.PLAYBACK_SUPPRESSION_REASON_NONE) delay(FIRST_RETRY_MS)
-            retry = null
-            endWait()
-            player.seekToDefaultPosition()
-            player.prepare()
+            connectAgain(player)
         }
         // After an error the player keeps the sound, and hears itself who else wants it.
         if (player.playerError != null) return
@@ -364,6 +357,15 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         isInterrupted = false
         holdsWaitFocus = AudioManagerCompat.requestAudioFocus(getSystemService(AudioManager::class.java), waitFocus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         if (!holdsWaitFocus) player.pause()
+    }
+
+    /** The end of [retry]. */
+    private fun connectAgain(player: ExoPlayer) {
+        // Still as a part of the wait, or the car hears of the old error or of an end.
+        player.seekToDefaultPosition()
+        retry = null
+        endWait()
+        player.prepare()
     }
 
     private fun giveUp() {
