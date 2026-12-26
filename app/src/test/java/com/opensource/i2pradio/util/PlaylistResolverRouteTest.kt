@@ -15,12 +15,14 @@ import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.net.InetAddress
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
 
 class PlaylistResolverRouteTest {
 
@@ -61,6 +63,32 @@ class PlaylistResolverRouteTest {
         }
         server.enqueue(MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\na.ts\n"))
         val hls = server.url("/b.m3u").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(hls, hlsDetected = true), PlaylistResolver.resolve(hls, client) { false })
+    }
+
+    @Test
+    fun `a playlist is one whatever sound type the server gives it`() {
+        val target = "http://abcdef.onion/stream"
+        for (type in listOf("audio/scpls", "audio/mpeg")) {
+            server.enqueue(pls(target).setHeader("Content-Type", type))
+            assertEquals(type, PlaylistResolver.Result.Resolved(target), PlaylistResolver.resolve(server.url("/$type/c.pls").toString(), client) { false })
+        }
+        val sound = server.url("/sound.pls").toString()
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/mpeg").setBody(Buffer().write(ByteArray(2000) { (it % 256).toByte() })))
+        assertEquals(PlaylistResolver.Result.Resolved(sound), PlaylistResolver.resolve(sound, client) { false })
+    }
+
+    @Test
+    fun `a live stream of an unknown type is not read for long`() {
+        // 1 KB a second: the whole limit would take minutes, and the client gives up after 10 seconds.
+        val quick = client.newBuilder().callTimeout(10, TimeUnit.SECONDS).build()
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/octet-stream")
+            .setBody(Buffer().write(ByteArray(300_000) { -1 })).throttleBody(1024, 1, TimeUnit.SECONDS))
+        val live = server.url("/live-unknown").toString()
+        assertEquals(PlaylistResolver.Result.Resolved(live), PlaylistResolver.resolve(live, quick) { false })
+
+        server.enqueue(MockResponse().setBody("\n#EXTM3U\n#EXTINF:6,${"a".repeat(2000)}\na.ts\n#EXT-X-TARGETDURATION:6\n"))
+        val hls = server.url("/hls-unknown").toString()
         assertEquals(PlaylistResolver.Result.Resolved(hls, hlsDetected = true), PlaylistResolver.resolve(hls, client) { false })
     }
 

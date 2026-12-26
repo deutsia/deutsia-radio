@@ -32,6 +32,9 @@ object PlaylistResolver {
 
     private const val MAX_PLAYLIST_BYTES = 256 * 1024L
 
+    /** Enough to tell a playlist from a stream. */
+    private const val START_BYTES = 512L
+
     // In-memory cache of successful resolutions. Avoids the extra HTTP
     // round-trip on repeat plays / station switches during the same session.
     // Cache lives for the process lifetime with a per-entry TTL so pointer
@@ -237,9 +240,18 @@ object PlaylistResolver {
 
                 // Direct audio content-type (audio/mpeg, audio/aac, audio/ogg,
                 // etc. - NOT the m3u/scpls playlist variants). No need to read
-                // the body at all; it's the actual audio stream.
-                if (isDirectAudioContentType(contentType)) {
+                // the body at all; it's the actual audio stream. Only if the
+                // ending names a playlist, the server may have the type wrong.
+                if (isDirectAudioContentType(contentType) &&
+                    (extHint == PointerFormat.NONE || !isText(response.peekBody(START_BYTES).bytes()))) {
                     return Result.Resolved(url)
+                }
+
+                // Nothing names a playlist: it may be a live stream, which would
+                // take many seconds to fill the whole limit.
+                if (extHint == PointerFormat.NONE && formatFromContentType(contentType) == null) {
+                    val start = response.peekBody(START_BYTES).bytes().toString(Charsets.UTF_8)
+                    if (start.isNotEmpty() && !start.trimStart().startsWith("#EXTM3U")) return Result.Resolved(url)
                 }
 
                 body = readBoundedBody(response)
@@ -357,6 +369,10 @@ object PlaylistResolver {
             else -> null
         }
     }
+
+    /** Sound has bytes that no text has. */
+    private fun isText(start: ByteArray): Boolean =
+        start.isNotEmpty() && start.none { it in 0..8 || it in 14..31 }
 
     private fun looksLikeHls(body: String): Boolean {
         // Every real HLS playlist has one of these. #EXTINF alone is no proof:

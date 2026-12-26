@@ -1,15 +1,22 @@
 package com.opensource.i2pradio.util
 
 import android.content.Context
+import android.database.Cursor
 import android.net.Uri
+import android.util.Base64
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkStatic
+import io.mockk.unmockkStatic
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayOutputStream
+import java.io.InputStream
 
 class StationImportExportTest {
 
@@ -39,11 +46,19 @@ class StationImportExportTest {
         return out.toString("UTF-8")
     }
 
-    private fun import(content: String): List<RadioStation> {
+    private fun read(input: InputStream, name: String? = null): StationImportExport.ImportResult {
         val uri = mockk<Uri>()
         every { uri.toString() } returns "content://documents/1"
-        every { context.contentResolver.openInputStream(uri) } returns content.byteInputStream()
-        val result = StationImportExport.importFromUri(context, uri)
+        val cursor = mockk<Cursor>(relaxed = true)
+        every { cursor.moveToFirst() } returns true
+        every { cursor.getString(0) } returns name
+        every { context.contentResolver.query(uri, any(), null, null, null) } returns cursor
+        every { context.contentResolver.openInputStream(uri) } returns input
+        return StationImportExport.importFromUri(context, uri)
+    }
+
+    private fun import(content: String, name: String? = null): List<RadioStation> {
+        val result = read(content.byteInputStream(), name)
         assertEquals(emptyList<String>(), result.errors)
         return result.stations
     }
@@ -108,5 +123,106 @@ class StationImportExportTest {
                 "A,http://radio.example/a,CUSTOM,proxy.example,8080,GOPHER,NTLM,99999999999\n"
         ).single()
         assertEquals(listOf("HTTP", "NONE", 30), back.run { listOf(customProxyProtocol, proxyAuthType, proxyConnectionTimeout) })
+    }
+
+    @Test
+    fun `a csv without a header or with semicolons is read`() {
+        val expected = listOf("Radio X" to "http://radio.example/a", "Pop, Rock" to "http://radio.example:8000/;")
+        val files = listOf(
+            "Radio X,http://radio.example/a\n\"Pop, Rock\",http://radio.example:8000/;\n",
+            "http://radio.example/a,Radio X\nhttp://radio.example:8000/;,\"Pop, Rock\"\n",
+            "Radio X;http://radio.example/a\nPop, Rock;\"http://radio.example:8000/;\"\n",
+            "name;url\nRadio X;http://radio.example/a\nPop, Rock;\"http://radio.example:8000/;\"\n"
+        )
+        for (file in files) assertEquals(file, expected, import(file, "stations.csv").map { it.name to it.streamUrl })
+        assertEquals(expected, import(files.last()).map { it.name to it.streamUrl })
+    }
+
+    @Test
+    fun `a csv keeps its proxies or is not read`() {
+        for (file in listOf(
+            "name;url;proxyType\nA;http://radio.example/stream;TOR\n",
+            "A,http://radio.example/stream,TOR\n", "A;http://radio.example/stream;TOR\n"
+        )) assertEquals(file, listOf("TOR"), import(file, "stations.csv").map { it.proxyType })
+        val unknown = read("Sender,Adresse,Proxy\nA,http://radio.example/stream,TOR\n".byteInputStream(), "stations.csv")
+        assertEquals(emptyList<RadioStation>(), unknown.stations)
+        assertEquals(listOf("CSV must have 'name' and 'url' columns"), unknown.errors)
+    }
+
+    @Test
+    fun `a file with the wrong ending is read by its content`() {
+        assertEquals(listOf("A"), import("#EXTM3U\n#EXTINF:-1,A\nhttp://radio.example/a\n", "a.csv").map { it.name })
+        assertEquals(listOf("A"), import("[playlist]\nFile1=http://radio.example/a\nTitle1=A\n", "a.m3u").map { it.name })
+        assertEquals(listOf("http://radio.example/a"), import("Try this: http://radio.example/a\n", "a.m3u").map { it.streamUrl })
+        assertEquals(listOf("http://a.example/1", "http://b.example/2"), import("http://a.example/1\nhttp://b.example/2\n", "a.m3u").map { it.streamUrl })
+    }
+
+    @Test
+    fun `skipped addresses are reported`() {
+        for (file in listOf(
+            "#EXTM3U\nHTTP://radio.example/a\nmms://radio.example/b\n",
+            "[playlist]\nFile1=HTTP://radio.example/a\nFile2=mms://radio.example/b\n"
+        )) {
+            val result = read(file.byteInputStream())
+            assertEquals(file, listOf("HTTP://radio.example/a"), result.stations.map { it.streamUrl })
+            assertEquals(file, listOf("Entry 2: Invalid URL"), result.errors)
+        }
+        assertEquals(1, import("[\"HTTP://radio.example/a\"]").size)
+    }
+
+    @Test
+    fun `names of old windows players keep their letters`() {
+        val file = "#EXTM3U\n#EXTINF:-1,Radio Zürich\nhttp://radio.example/a\n"
+        for (charset in listOf(Charsets.UTF_8, charset("windows-1252"))) {
+            assertEquals("$charset", "Radio Zürich", read(file.toByteArray(charset).inputStream()).stations.single().name)
+        }
+    }
+
+    @Test
+    fun `no name is empty or cut`() {
+        val m3u = "#EXTM3U\nhttp://radio.example:8000/\n#EXTINF:-1,\nhttp://radio.example/live.mp3\n" +
+            "#EXTINF:-1 group-title=\"Pop, Rock\",Radio X, the best\nhttp://radio.example/a\n" +
+            "#EXTINF:-1 name=\"A,Radio Y\nhttp://radio.example/b\n"
+        assertEquals(listOf("radio.example", "live", "Radio X, the best", "Radio Y"), import(m3u).map { it.name })
+        val pls = "[playlist]\nFile1=http://radio.example:8000/\nFile2=http://radio.example/\nTitle2=[Tor]\n"
+        assertEquals(listOf("radio.example", "radio.example"), import(pls).map { it.name })
+    }
+
+    @Test
+    fun `a file that is far too large is refused`() {
+        var given = 0L
+        val endless = object : InputStream() {
+            override fun read() = 'a'.code
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                given += len
+                check(given < 100_000_000) { "read on and on" }
+                b.fill('a'.code.toByte(), off, off + len)
+                return len
+            }
+        }
+        assertEquals(listOf("Could not open file"), read(endless).errors)
+        val full = object : InputStream() {
+            override fun read(): Int = throw OutOfMemoryError()
+            override fun read(b: ByteArray, off: Int, len: Int): Int = throw OutOfMemoryError()
+        }
+        assertEquals(listOf("Could not open file"), read(full).errors)
+    }
+
+    @Test
+    fun `json is written station by station`() {
+        val out = ByteArrayOutputStream()
+        val written = mutableListOf<Int>()
+        mockkStatic(Uri::class, Base64::class)
+        try {
+            every { Uri.parse(any()) } returns mockk()
+            every { Base64.encodeToString(any(), any()) } returns "a".repeat(100_000)
+            every { context.contentResolver.getType(any()) } returns "image/png"
+            every { context.contentResolver.openInputStream(any()) } answers { written += out.size(); byteArrayOf(1).inputStream() }
+            StationImportExport.exportToJson(context, List(2) { direct.copy(coverArtUri = "file:///cover") }, out)
+        } finally {
+            unmockkStatic(Uri::class, Base64::class)
+        }
+        assertTrue("$written", written[0] == 0 && written[1] > 50_000)
+        assertEquals(2, JSONObject(out.toString("UTF-8")).getJSONArray("stations").length())
     }
 }

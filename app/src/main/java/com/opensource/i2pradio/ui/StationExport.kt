@@ -40,7 +40,8 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
                 }
             }
             showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
-        } catch (e: Exception) {
+        } catch (e: Throwable) {
+            if (e !is Exception && e !is OutOfMemoryError) throw e
             // A library that was closed meanwhile also throws a CancellationException. Nobody may
             // believe then that there is a backup.
             currentCoroutineContext().ensureActive()
