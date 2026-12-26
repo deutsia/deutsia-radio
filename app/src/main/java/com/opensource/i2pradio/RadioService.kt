@@ -994,7 +994,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             requestedStation = requestedStation?.copy(id = id)
             rememberQueue()
             lookUpLike()
-            changed()
+            // The screens too: nothing else may tell them.
+            broadcastDetails()
         }
     }
 
