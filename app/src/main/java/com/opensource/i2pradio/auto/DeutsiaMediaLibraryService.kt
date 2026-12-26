@@ -131,7 +131,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 
     private var player: ExoPlayer? = null
     private var session: MediaLibrarySession? = null
-    private val sources = StationSources(this)
+    private val sources = StationSources(this) { id -> scope.launch { turnedOutHls(id) } }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private val sessionId = UUID.randomUUID().toString()
@@ -319,6 +319,23 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
         scope.launch { PreferencesHelper.changes(this@DeutsiaMediaLibraryService).drop(1).collect { settingsChanged() } }
         scope.launch { RadioDatabase.changes.collect { libraryChanged() } }
         scope.launch { namesChanged() }
+    }
+
+    /**
+     * The player chose from the address alone how to read this station, and now it has answered.
+     * Another item with the same station is read in the right way.
+     */
+    private fun turnedOutHls(mediaId: String) {
+        val player = player ?: return
+        val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return
+        if (!sources.isHls(mediaId) || item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) return
+        val index = player.currentMediaItemIndex
+        val hls = (original?.takeIf { it.mediaId == mediaId } ?: item).buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build()
+        original = null
+        // Before the old one goes, or the next station would play for a moment.
+        player.addMediaItem(index + 1, hls)
+        player.seekToDefaultPosition(index + 1)
+        player.removeMediaItem(index)
     }
 
     /** The station has hung up, or a file is over. */
@@ -927,7 +944,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 }
 
 /** Gives every station its own client, with its own route. One without a route plays nothing. */
-private class StationSources(private val context: Context) : MediaSource.Factory {
+private class StationSources(private val context: Context, private val onHls: (mediaId: String) -> Unit) : MediaSource.Factory {
     private class Prepared(val station: RadioStation, val settings: StationRoute, val route: StreamRoute, val client: OkHttpClient) {
         /** Nobody was at the address of the proxy at the last try. */
         @Volatile var missesProxy = false
@@ -935,6 +952,8 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         @Volatile var isDoubted = false
         /** The address looks like that of a playlist, but it is the stream, which is asked for again and again. */
         @Volatile var isStreamItself = false
+        /** It has answered with HLS, whatever its address looks like. */
+        @Volatile var isHls = false
     }
 
     private val prepared = ConcurrentHashMap<String, Prepared>()
@@ -942,6 +961,7 @@ private class StationSources(private val context: Context) : MediaSource.Factory
     fun isProxied(mediaId: String) = prepared[mediaId]?.station?.let(AndroidAutoProxyHttp::needsProxy) == true
     fun isDoubted(mediaId: String) = prepared[mediaId]?.isDoubted == true
     fun doubt(mediaId: String) { prepared[mediaId]?.isDoubted = true }
+    fun isHls(mediaId: String) = prepared[mediaId]?.isHls == true
     fun missesProxy(mediaId: String) = prepared[mediaId]?.missesProxy == true
 
     /** Null if nothing was let through. */
@@ -984,7 +1004,7 @@ private class StationSources(private val context: Context) : MediaSource.Factory
     }
 
     /** On the thread that loads. Asks anew before every connection, because the queue can be hours old. */
-    private fun newCall(mediaId: String, request: Request): Call {
+    private fun newCall(mediaId: String, request: Request, readsHls: Boolean): Call {
         val was = prepared[mediaId] ?: return StreamHttpClient.blocked().newCall(request)
         val isSame = try {
             isInLibrary(was)
@@ -994,7 +1014,7 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         }
         if (!isSame) return StreamHttpClient.blocked().newCall(request)
         val now = if (AndroidAutoProxyHttp.routeOf(context, was.settings) == was.route) was else prepare(mediaId, was.station, was.settings)
-        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return streamCall(now, now.client, request)
+        val proxy = (now.route as? StreamRoute.Proxied)?.proxy ?: return streamCall(mediaId, now, now.client, request, readsHls)
         val client = now.client.newBuilder().apply {
             // The first of all, so that it sees every failure as the player does.
             interceptors().add(0) { chain ->
@@ -1007,15 +1027,40 @@ private class StationSources(private val context: Context) : MediaSource.Factory
                 }
             }
         }.build()
-        return streamCall(now, client, request)
+        return streamCall(mediaId, now, client, request, readsHls)
     }
 
     /** Over the same route, whether the address is that of the stream or of a playlist. */
-    private fun streamCall(now: Prepared, client: OkHttpClient, request: Request): Call {
+    private fun streamCall(mediaId: String, now: Prepared, client: OkHttpClient, request: Request, readsHls: Boolean): Call {
+        // Ends this try. The next one is made by who hears of it.
+        fun turnsOutHls(): Nothing {
+            now.isHls = true
+            onHls(mediaId)
+            throw IOException("The station sends HLS")
+        }
+        if (!readsHls && now.isHls) turnsOutHls()
         if (request.url != now.settings.url.toHttpUrlOrNull() || now.isStreamItself) return client.newCall(request)
         val stream = AndroidAutoProxyHttp.streamOf(context, now.settings, now.route, client)
         now.isStreamItself = stream.isHls && stream.url == request.url
-        return client.newCall(request.newBuilder().url(stream.url).build())
+        if (readsHls) return client.newCall(request.newBuilder().url(stream.url).build())
+        if (stream.isHls) turnsOutHls()
+        val watched = client.newBuilder().apply {
+            interceptors().add(0) { chain ->
+                val response = chain.proceed(chain.request())
+                val isHls = try {
+                    AndroidAutoProxyHttp.isHls(response)
+                } catch (e: IOException) {
+                    response.close()
+                    throw e
+                }
+                if (isHls) {
+                    response.close()
+                    turnsOutHls()
+                }
+                response
+            }
+        }.build()
+        return watched.newCall(request.newBuilder().url(stream.url).build())
     }
 
     private fun answers(host: String, port: Int) = try {
@@ -1026,11 +1071,12 @@ private class StationSources(private val context: Context) : MediaSource.Factory
     }
 
     override fun createMediaSource(mediaItem: MediaItem): MediaSource {
-        val source = OkHttpDataSource.Factory(Call.Factory { newCall(mediaItem.mediaId, it) })
+        val uri = mediaItem.localConfiguration?.uri
+        val readsHls = uri != null && Util.inferContentTypeForUriAndMimeType(uri, mediaItem.localConfiguration?.mimeType) == C.CONTENT_TYPE_HLS
+        val source = OkHttpDataSource.Factory(Call.Factory { newCall(mediaItem.mediaId, it, readsHls) })
             .setUserAgent(StreamUserAgent.VALUE)
             .setDefaultRequestProperties(mapOf("Icy-MetaData" to "1"))
         // The library's own choice of a source, except for the one that would ask a time server.
-        val uri = mediaItem.localConfiguration?.uri
         if (uri != null && Util.inferContentType(uri) == C.CONTENT_TYPE_DASH) return dashSource(source, mediaItem)
         return DefaultMediaSourceFactory(source, LiveExtractors()).createMediaSource(mediaItem)
     }

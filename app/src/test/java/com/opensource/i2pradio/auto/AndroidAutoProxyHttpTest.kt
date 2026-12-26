@@ -158,6 +158,36 @@ class AndroidAutoProxyHttpTest {
         }
     }
 
+    @Test
+    fun `a playlist that names HLS says so`() = MockWebServer().use { server ->
+        server.enqueue(MockResponse().setHeader("Content-Type", "audio/x-scpls").setBody("[playlist]\nFile1=http://radio.example/live.m3u8\n"))
+        val station = RadioStation(name = "s", streamUrl = server.url("/a.pls").toString(), proxyType = ProxyType.NONE.name)
+        val settings = AndroidAutoProxyHttp.settingsOf(context, station)
+        val route = AndroidAutoProxyHttp.routeOf(context, settings)
+        val stream = AndroidAutoProxyHttp.streamOf(context, settings, route, AndroidAutoProxyHttp.buildClient(context, station, route))
+        assertEquals("http://radio.example/live.m3u8", stream.url.toString())
+        assertTrue(stream.isHls)
+    }
+
+    @Test
+    fun `HLS is known by its first words, and a stream is not waited for`() {
+        var looked = 0L
+        fun look(answer: MockResponse) = MockWebServer().use { server ->
+            server.enqueue(answer)
+            val station = RadioStation(name = "s", streamUrl = server.url("/live").toString(), proxyType = ProxyType.NONE.name)
+            AndroidAutoProxyHttp.buildClient(context, station).newCall(Request.Builder().url(server.url("/live")).build()).execute().use {
+                AndroidAutoProxyHttp.isHls(it).also { looked = System.nanoTime() } to it.body!!.source().readUtf8(5)
+            }
+        }
+        assertEquals(true to "#EXTM", look(MockResponse().setBody(HLS)))
+        assertEquals(false to "#EXTM", look(MockResponse().setBody("#EXTM3U\n#EXTINF:-1,Radio\nhttp://radio.example/x.mp3\n")))
+        assertEquals(false to "#EXTM", look(MockResponse().setResponseCode(404).setBody(HLS)))
+        // The next bytes come after three seconds.
+        val start = System.nanoTime()
+        assertEquals(false to "sound", look(MockResponse().setBody("sound".repeat(40)).throttleBody(100, 3, TimeUnit.SECONDS)))
+        assertTrue(looked - start < TimeUnit.SECONDS.toNanos(2))
+    }
+
     private fun slowly(body: MockResponse.() -> Unit, look: (() -> String) -> Unit) {
         mockkObject(StreamResolver)
         every { StreamResolver.timeoutSeconds(any()) } returns 1

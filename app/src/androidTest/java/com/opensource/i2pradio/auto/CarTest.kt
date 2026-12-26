@@ -701,6 +701,53 @@ class CarTest {
         }
     }
 
+    /** Three parts of a live stream that goes on, under the address [list]. */
+    private fun hlsRadio(list: String): LocalServer {
+        val part = ByteArrayOutputStream().also { out ->
+            repeat(2 * 44_100 / 1152) { out.write(ByteArray(417).also { byteArrayOf(0xFF.toByte(), 0xFB.toByte(), 0x90.toByte(), 0).copyInto(it) }) }
+        }.toByteArray()
+        val start = System.currentTimeMillis()
+        return LocalServer(page = { path ->
+            if (path != list) part else {
+                val first = (System.currentTimeMillis() - start) / 2_000
+                (first..first + 5).joinToString("", "#EXTM3U\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:$first\n") { "#EXTINF:2,\n/part$it.mp3\n" }.toByteArray()
+            }
+        }) { }
+    }
+
+    /** The phone plays them all. */
+    @Test
+    fun hlsPlaysUnderAnyAddress() {
+        connect()
+        for (list in listOf("/live.pls", "/live.m3u", "/live", "/pointer.pls")) hlsRadio(if (list == "/pointer.pls") "/live.m3u8" else list).use { station ->
+            LocalServer.bytes("audio/x-scpls", "[playlist]\nFile1=${station.url}/live.m3u8\n".toByteArray()).use { pointer ->
+                edit(DIRECT) { it.copy(streamUrl = if (list == "/pointer.pls") pointer.url + list else station.url + list) }
+                play(DIRECT)
+                wait("The sound of $list") { plays() }
+                assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+                assertEquals("Only once in the queue", queue().distinct(), queue())
+                Thread.sleep(6_000)
+                assertTrue(list, plays())
+                main { browser!!.pause() }
+            }
+        }
+    }
+
+    /** A playlist is asked for about every two seconds here, and once more at the start. */
+    @Test
+    fun hlsWithTheEndingOfAPlaylistIsNotLoadedTwice() {
+        hlsRadio("/live.m3u").use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live.m3u", hlsHint = true) }
+            connect()
+            play(DIRECT)
+            wait("The sound") { plays() }
+            val before = station.paths.count { it == "/live.m3u" }
+            Thread.sleep(10_000)
+            val asked = station.paths.count { it == "/live.m3u" } - before
+            assertTrue("Asked $asked times", asked in 2..7)
+        }
+    }
+
     /** Its session is gone with the process. Android ends the app if such a start is not answered. */
     @Test
     fun theButtonOfAnOldNotificationEndsNothing() {

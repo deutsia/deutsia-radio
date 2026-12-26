@@ -10,6 +10,7 @@ import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
+import com.opensource.i2pradio.recording.isHlsStream
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.PlaylistResolver
@@ -18,10 +19,11 @@ import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
+import okhttp3.Response
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-/** What plays. [isHls] if its playlist said so, not for every address of such a stream. */
+/** What plays. [isHls] if its playlist or its ending says so. */
 internal class CarStream(val url: HttpUrl, val isHls: Boolean)
 
 /**
@@ -35,6 +37,8 @@ internal class CarStream(val url: HttpUrl, val isHls: Boolean)
  */
 internal object AndroidAutoProxyHttp {
     private const val READ_LIMIT_SECONDS = 120L
+    private const val START_BYTES = 16L
+    private const val PLAYLIST_BYTES = 64 * 1024L
 
     /** The address and the proxy of a station. Reads the password of the proxy, so not on the main thread. */
     fun settingsOf(context: Context, station: RadioStation): StationRoute {
@@ -90,7 +94,7 @@ internal object AndroidAutoProxyHttp {
      */
     fun streamOf(context: Context, station: StationRoute, route: StreamRoute, client: OkHttpClient): CarStream {
         // With the hint for HLS it is false only for the endings of a playlist. All others go to the player as before.
-        if (PlaylistResolver.canSkipWithHints(station.url, hlsHint = true, codecHint = "")) return CarStream(station.url.toHttpUrl(), isHls = false)
+        if (PlaylistResolver.canSkipWithHints(station.url, hlsHint = true, codecHint = "")) return CarStream(station.url.toHttpUrl(), isHlsStream(station.url))
         // The phone may have read it hours ago, and it may name another server by now.
         PlaylistResolver.forget(station.url)
         fun hasThisRoute(url: String) = StreamRouteInputs.decide(context, station.type, station.proxy, url) == route
@@ -107,7 +111,15 @@ internal object AndroidAutoProxyHttp {
             ?: throw IOException("The playlist cannot be read")
         if (!hasThisRoute(found.url)) throw IOException("Stream blocked: the playlist leads to another route")
         val url = found.url.toHttpUrlOrNull() ?: throw IOException("The playlist names no web address")
-        return CarStream(url, found.hlsDetected)
+        return CarStream(url, found.hlsDetected || isHlsStream(found.url))
+    }
+
+    /** Whether a station with an ordinary address has answered with HLS. Leaves [response] as it is. */
+    fun isHls(response: Response): Boolean {
+        // For a stream this must not wait for more than its first bytes.
+        if (!response.isSuccessful || !response.peekBody(START_BYTES).string().trimStart().startsWith("#EXTM3U")) return false
+        // A plain list of stations can begin like that too.
+        return "#EXT-X-" in response.peekBody(PLAYLIST_BYTES).string()
     }
 
     /** What must never be shown to the car or played there without the second consent. Also when the type says NONE. */
