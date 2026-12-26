@@ -67,6 +67,25 @@ class PlaylistResolverRouteTest {
     }
 
     @Test
+    fun `the known address stays until the playlist names another one`() {
+        fun choose() = PlaylistResolver.resolve(server.url("/kept.pls").toString(), client) { false }
+        val old = PlaylistResolver.Result.Resolved("http://old.example/stream")
+        val new = PlaylistResolver.Result.Resolved("http://new.example/stream")
+        server.enqueue(pls(old.url))
+        assertEquals(old, choose())
+        PlaylistResolver.forget(server.url("/kept.pls").toString())
+        repeat(2) {
+            server.enqueue(MockResponse().setResponseCode(503))
+            assertEquals(old, choose())
+        }
+        server.enqueue(pls(new.url))
+        assertEquals(new, choose())
+        // Asked each time until there was an answer, and not again after that.
+        assertEquals(new, choose())
+        assertEquals(4, server.requestCount)
+    }
+
+    @Test
     fun `a playlist is one whatever sound type the server gives it`() {
         val target = "http://abcdef.onion/stream"
         for (type in listOf("audio/scpls", "audio/mpeg")) {

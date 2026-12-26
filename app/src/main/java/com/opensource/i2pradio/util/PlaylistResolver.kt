@@ -38,7 +38,8 @@ object PlaylistResolver {
     // In-memory cache of successful resolutions. Avoids the extra HTTP
     // round-trip on repeat plays / station switches during the same session.
     // Cache lives for the process lifetime with a per-entry TTL so pointer
-    // files that rotate their target URL aren't pinned forever. Failures are
+    // files that rotate their target URL aren't pinned forever. An old entry
+    // only stands in when the pointer can't be read. Failures are
     // NEVER cached - a transient network blip shouldn't pin a dead station.
     //
     // Safety: we only store public URLs (the pointer input and the stream it
@@ -102,8 +103,10 @@ object PlaylistResolver {
         val result = resolveInternal(originalUrl, httpClient, mayFetch, depth = 0)
         if (result is Result.Resolved) {
             cachePut(originalUrl, result.url, result.hlsDetected)
+            return result
         }
-        return result
+        // The server of the playlist may be down while the stream is not.
+        return cache[originalUrl]?.let { Result.Resolved(it.resolvedUrl, it.hlsDetected) } ?: result
     }
 
     /**
@@ -153,19 +156,16 @@ object PlaylistResolver {
         }
     }
 
-    /** Where the playlist led to is not answering. The playlist may name another server by now. */
+    /**
+     * Where the playlist led to is not answering. The playlist may name another server by now, so
+     * it is read again. The known address is only used if that fails.
+     */
     fun forget(url: String) {
-        cache.remove(url)
+        cache.computeIfPresent(url) { _, entry -> entry.copy(expiresAt = 0) }
     }
 
-    private fun cacheLookup(url: String): CacheEntry? {
-        val entry = cache[url] ?: return null
-        if (System.currentTimeMillis() > entry.expiresAt) {
-            cache.remove(url, entry)
-            return null
-        }
-        return entry
-    }
+    private fun cacheLookup(url: String): CacheEntry? =
+        cache[url]?.takeIf { System.currentTimeMillis() <= it.expiresAt }
 
     private fun cachePut(url: String, resolvedUrl: String, hlsDetected: Boolean) {
         // Bound the cache to avoid unbounded growth across a long-running
