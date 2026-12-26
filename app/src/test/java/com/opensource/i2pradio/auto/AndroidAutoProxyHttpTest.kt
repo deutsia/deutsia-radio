@@ -128,7 +128,7 @@ class AndroidAutoProxyHttpTest {
             val station = RadioStation(name = "s", streamUrl = server.url("/$name").toString(), proxyType = type.name)
             val settings = AndroidAutoProxyHttp.settingsOf(context, station)
             val route = AndroidAutoProxyHttp.routeOf(context, settings)
-            look(server) { AndroidAutoProxyHttp.streamOf(context, settings, route, AndroidAutoProxyHttp.buildClient(context, station, route)).toString() }
+            look(server) { AndroidAutoProxyHttp.streamOf(context, settings, route, AndroidAutoProxyHttp.buildClient(context, station, route)).url.toString() }
         }
 
     @Test
@@ -144,6 +144,19 @@ class AndroidAutoProxyHttpTest {
             assertEquals(server.url("/live").toString(), stream())
             assertEquals(0, server.requestCount)
         }
+
+    @Test
+    fun `a playlist that is the stream itself says so`() {
+        for ((body, isHls) in listOf(HLS to true, "#EXTM3U\n#EXTINF:-1,Radio\nhttp://radio.example/x.mp3\n" to false)) MockWebServer().use { server ->
+            server.enqueue(MockResponse().setHeader("Content-Type", "application/vnd.apple.mpegurl").setBody(body))
+            val station = RadioStation(name = "s", streamUrl = server.url("/a.m3u").toString(), proxyType = ProxyType.NONE.name)
+            val settings = AndroidAutoProxyHttp.settingsOf(context, station)
+            val route = AndroidAutoProxyHttp.routeOf(context, settings)
+            val stream = AndroidAutoProxyHttp.streamOf(context, settings, route, AndroidAutoProxyHttp.buildClient(context, station, route))
+            assertEquals(isHls, stream.isHls)
+            assertEquals(isHls, stream.url == server.url("/a.m3u"))
+        }
+    }
 
     private fun slowly(body: MockResponse.() -> Unit, look: (() -> String) -> Unit) {
         mockkObject(StreamResolver)
@@ -190,7 +203,7 @@ class AndroidAutoProxyHttpTest {
                 Response.Builder().request(it.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
                     .body("[playlist]\nFile1=http://radio.example/x.mp3\n".toResponseBody("audio/x-scpls".toMediaType())).build()
             }.build()
-            assertEquals("http://radio.example/x.mp3", AndroidAutoProxyHttp.streamOf(context, settings, route, answered).toString())
+            assertEquals("http://radio.example/x.mp3", AndroidAutoProxyHttp.streamOf(context, settings, route, answered).url.toString())
         }
     }
 
@@ -200,5 +213,9 @@ class AndroidAutoProxyHttpTest {
             assertThrows(type.name, IOException::class.java) { stream() }
             assertEquals(type.name, 0, server.requestCount)
         }
+    }
+
+    private companion object {
+        const val HLS = "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:7\n#EXTINF:4,\npart7.aac\n"
     }
 }

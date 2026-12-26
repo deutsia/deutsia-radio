@@ -933,6 +933,8 @@ private class StationSources(private val context: Context) : MediaSource.Factory
         @Volatile var missesProxy = false
         /** The library changed and was locked before this station was looked up. */
         @Volatile var isDoubted = false
+        /** The address looks like that of a playlist, but it is the stream, which is asked for again and again. */
+        @Volatile var isStreamItself = false
     }
 
     private val prepared = ConcurrentHashMap<String, Prepared>()
@@ -1010,8 +1012,10 @@ private class StationSources(private val context: Context) : MediaSource.Factory
 
     /** Over the same route, whether the address is that of the stream or of a playlist. */
     private fun streamCall(now: Prepared, client: OkHttpClient, request: Request): Call {
-        if (request.url != now.settings.url.toHttpUrlOrNull()) return client.newCall(request)
-        return client.newCall(request.newBuilder().url(AndroidAutoProxyHttp.streamOf(context, now.settings, now.route, client)).build())
+        if (request.url != now.settings.url.toHttpUrlOrNull() || now.isStreamItself) return client.newCall(request)
+        val stream = AndroidAutoProxyHttp.streamOf(context, now.settings, now.route, client)
+        now.isStreamItself = stream.isHls && stream.url == request.url
+        return client.newCall(request.newBuilder().url(stream.url).build())
     }
 
     private fun answers(host: String, port: Int) = try {

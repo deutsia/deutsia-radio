@@ -21,6 +21,9 @@ import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
+/** What plays. [isHls] if its playlist said so, not for every address of such a stream. */
+internal class CarStream(val url: HttpUrl, val isHls: Boolean)
+
 /**
  * Builds an [OkHttpClient] for streaming a single radio station from the
  * Android Auto media library service.
@@ -85,9 +88,9 @@ internal object AndroidAutoProxyHttp {
      * The address that plays: that of [station], or the one in its playlist. The playlist is read with [client], and
      * what it names is only let through if it has the same [route]. Not on the main thread.
      */
-    fun streamOf(context: Context, station: StationRoute, route: StreamRoute, client: OkHttpClient): HttpUrl {
+    fun streamOf(context: Context, station: StationRoute, route: StreamRoute, client: OkHttpClient): CarStream {
         // With the hint for HLS it is false only for the endings of a playlist. All others go to the player as before.
-        if (PlaylistResolver.canSkipWithHints(station.url, hlsHint = true, codecHint = "")) return station.url.toHttpUrl()
+        if (PlaylistResolver.canSkipWithHints(station.url, hlsHint = true, codecHint = "")) return CarStream(station.url.toHttpUrl(), isHls = false)
         // The phone may have read it hours ago, and it may name another server by now.
         PlaylistResolver.forget(station.url)
         fun hasThisRoute(url: String) = StreamRouteInputs.decide(context, station.type, station.proxy, url) == route
@@ -100,10 +103,11 @@ internal object AndroidAutoProxyHttp {
             // Unlike the phone, nobody can cancel it here.
             .callTimeout(READ_LIMIT_SECONDS, TimeUnit.SECONDS)
             .build()
-        val found = (PlaylistResolver.resolve(station.url, reader, ::hasThisRoute) as? PlaylistResolver.Result.Resolved)?.url
+        val found = PlaylistResolver.resolve(station.url, reader, ::hasThisRoute) as? PlaylistResolver.Result.Resolved
             ?: throw IOException("The playlist cannot be read")
-        if (!hasThisRoute(found)) throw IOException("Stream blocked: the playlist leads to another route")
-        return found.toHttpUrlOrNull() ?: throw IOException("The playlist names no web address")
+        if (!hasThisRoute(found.url)) throw IOException("Stream blocked: the playlist leads to another route")
+        val url = found.url.toHttpUrlOrNull() ?: throw IOException("The playlist names no web address")
+        return CarStream(url, found.hlsDetected)
     }
 
     /** What must never be shown to the car or played there without the second consent. Also when the type says NONE. */
