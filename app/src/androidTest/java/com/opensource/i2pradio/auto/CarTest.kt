@@ -733,6 +733,27 @@ class CarTest {
         }
     }
 
+    /** It is loaded while the file before it still plays. */
+    @Test
+    fun hlsAfterAFileIsFoundBeforeItPlays() {
+        LocalServer.file(seconds = 15).use { file ->
+            hlsRadio("/live").use { station ->
+                edit(DIRECT) { it.copy(streamUrl = "${file.url}/show.mp3") }
+                edit(SECOND) { it.copy(streamUrl = "${station.url}/live") }
+                connect()
+                play(DIRECT)
+                wait("The next one ahead", 12) { "/live" in station.paths }
+                assertEquals("station:${ids[DIRECT]}", main { browser!!.currentMediaItem!!.mediaId })
+                wait("The sound of the next one", 30) { plays() && main { browser!!.currentMediaItem!!.mediaId } == "station:${ids[SECOND]}" }
+                assertEquals("Only once in the queue", queue().distinct(), queue())
+                // Other tests may have left stations before them.
+                assertEquals(listOf(DIRECT, SECOND).map { "station:${ids[it]}" }, queue().takeLast(2))
+                Thread.sleep(6_000)
+                assertTrue(plays())
+            }
+        }
+    }
+
     /** A playlist is asked for about every two seconds here, and once more at the start. */
     @Test
     fun hlsWithTheEndingOfAPlaylistIsNotLoadedTwice() {

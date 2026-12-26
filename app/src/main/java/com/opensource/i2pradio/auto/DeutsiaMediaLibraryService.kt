@@ -327,14 +327,19 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
      */
     private fun turnedOutHls(mediaId: String) {
         val player = player ?: return
-        val item = player.currentMediaItem?.takeIf { it.mediaId == mediaId } ?: return
+        val current = player.currentMediaItemIndex
+        // The next station is loaded before it plays.
+        val index = if (player.currentMediaItem?.mediaId == mediaId) current
+            else (0 until player.mediaItemCount).firstOrNull { player.getMediaItemAt(it).mediaId == mediaId } ?: return
+        val item = player.getMediaItemAt(index)
         if (!sources.isHls(mediaId) || item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) return
-        val index = player.currentMediaItemIndex
         val hls = (original?.takeIf { it.mediaId == mediaId } ?: item).buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build()
-        original = null
         // Before the old one goes, or the next station would play for a moment.
         player.addMediaItem(index + 1, hls)
-        player.seekToDefaultPosition(index + 1)
+        if (index == current) {
+            original = null
+            player.seekToDefaultPosition(index + 1)
+        }
         player.removeMediaItem(index)
     }
 
