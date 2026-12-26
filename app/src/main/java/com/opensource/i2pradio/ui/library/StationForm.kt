@@ -10,7 +10,7 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 
 /** The fields that can be wrong, from the top of the page to its end. */
-enum class FormField { COVER, NAME, ADDRESS, HOST, PORT }
+enum class FormField { COVER, NAME, ADDRESS, HOST, PORT, PASSWORD }
 
 /** What the page for a station holds. It knows neither the screen nor the library. */
 data class StationForm(

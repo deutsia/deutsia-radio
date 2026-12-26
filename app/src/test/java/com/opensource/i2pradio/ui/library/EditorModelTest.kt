@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.ContentResolver
 import android.content.res.Resources
 import android.net.Uri
+import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
@@ -22,6 +23,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -51,6 +53,7 @@ class EditorModelTest {
     /** What the library has. */
     @Volatile
     private var now = station
+    private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val model by lazy { EditorModel(app) }
 
     @Before
@@ -61,7 +64,9 @@ class EditorModelTest {
         mockkObject(PreferencesHelper, RadioDatabase.Companion, RadioStationPasswordHelper)
         every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
         every { RadioDatabase.isLocked(any()) } returns false
+        every { RadioDatabase.changes } returns changes
         every { RadioDatabase.getDatabase(any()) } returns mockk(relaxed = true)
+        every { RadioDatabase.isOpen(any()) } returns true
         every { RadioStationPasswordHelper.getPasswordOrNull(any(), any()) } answers { secondArg<RadioStation>().proxyPassword }
         every { RadioStationPasswordHelper.withNewPassword(any(), any(), any()) } answers { secondArg<RadioStation>().copy(proxyPassword = thirdArg()) }
         mockkConstructor(RadioRepository::class)
@@ -116,6 +121,13 @@ class EditorModelTest {
         assertTrue(back.isPasswordTyped)
         val saved = CopyOnWriteArrayList<RadioStation>()
         back.save(resources, {}, { saved += it })
+        // Not without a word
+        assertEquals(mapOf(FormField.PASSWORD to R.string.auth_enter_password), back.errors)
+        assertEquals("", back.form!!.password)
+        assertEquals(station, now)
+        // The user wants it without one
+        back.save(resources, {}, { saved += it })
+        assertNull(back.form)
         wait("The station") { saved.isNotEmpty() }
         assertEquals("10.0.0.2" to "", now.proxyHost to now.proxyPassword)
     }
@@ -181,5 +193,83 @@ class EditorModelTest {
         read.await()
         Thread.sleep(300)
         assertEquals("", model.form!!.cover)
+    }
+
+    @Test
+    fun `a picture waits until the library is open again`() {
+        val ready = CountDownLatch(1)
+        model.open(resources, station)
+        model.useImage(slowPicture(ready))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        every { RadioDatabase.isLocked(any()) } returns true
+        ready.countDown()
+        wait("The waiting") { changes.subscriptionCount.value == 1 }
+        Thread.sleep(300)
+        assertEquals(station.coverArtUri, now.coverArtUri)
+        every { RadioDatabase.isLocked(any()) } returns false
+        changes.tryEmit(Unit)
+        wait("The picture") { saved.size == 2 }
+        assertEquals("file:copy", now.coverArtUri)
+    }
+
+    @Test
+    fun `a picture is written again if the library was closed meanwhile`() {
+        val ready = CountDownLatch(1)
+        model.open(resources, station)
+        model.useImage(slowPicture(ready))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        val before = now
+        // What was written to the closed one is lost.
+        every { RadioDatabase.isOpen(any()) } answers { now = before; false } andThen true
+        ready.countDown()
+        wait("The picture") { saved.size == 2 }
+        assertEquals("file:copy", now.coverArtUri)
+    }
+
+    @Test
+    fun `a page that was opened before the picture came does not take it away`() {
+        val ready = CountDownLatch(1)
+        model.open(resources, station)
+        model.useImage(slowPicture(ready))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        model.open(resources, now)
+        ready.countDown()
+        wait("The picture") { saved.size == 2 }
+        model.change(model.form!!.copy(name = "New"))
+        model.save(resources, {}, { saved += it })
+        wait("The name") { saved.size == 3 }
+        assertEquals("New" to "file:copy", now.name to now.coverArtUri)
+    }
+
+    @Test
+    fun `the picture that was chosen last wins`() {
+        val files = mutableListOf("file:second", "file:first")
+        every { Uri.fromFile(any()) } answers { val name = files.removeAt(0); mockk { every { this@mockk.toString() } returns name } }
+        val first = CountDownLatch(1)
+        val firstRead = CountDownLatch(1)
+        val second = CountDownLatch(1)
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.open(resources, station)
+        model.useImage(slowPicture(first, firstRead))
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        Thread.sleep(100)
+        model.open(resources, now)
+        model.useImage(slowPicture(second))
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 2 }
+        second.countDown()
+        wait("The picture") { saved.size == 3 }
+        first.countDown()
+        firstRead.await()
+        Thread.sleep(300)
+        assertEquals("file:second", now.coverArtUri)
+        assertEquals(3, saved.size)
     }
 }

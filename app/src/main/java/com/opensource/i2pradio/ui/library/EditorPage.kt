@@ -260,7 +260,8 @@ private fun ColumnScope.Proxy(
             radioString(R.string.hint_password_optional), form.password.orEmpty(), { model.change(form.copy(password = it)) }, Modifier.testTag("password"),
             if (model.isPasswordLost) radioString(R.string.auth_enter_password) else null,
             keyboard = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password, imeAction = ImeAction.Next),
-            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(), leftToRight = true
+            visual = if (seen) VisualTransformation.None else PasswordVisualTransformation(),
+            field = Modifier.focusRequester(focus.getValue(FormField.PASSWORD)), leftToRight = true
         )
         if (!form.password.isNullOrEmpty()) ActionChip(radioString(if (seen) R.string.edit_hide_password else R.string.edit_show_password), { seen = !seen })
         if (asksForLoginWay(form.protocol, form.user, form.password.orEmpty()))
