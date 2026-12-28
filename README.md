@@ -25,7 +25,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 </div>
 
 <div align="center">
-    <img src="assets/browse.png" width="30%"  alt="Easily browse 50,000+ stations"/>
+    <img src="assets/browse.png" width="30%"  alt="Easily browse 70,000+ stations"/>
     <img src="assets/add-station.png" width="30%"  alt="Add any station from any network"/>
     <img src="assets/record.png" width="30%"  alt="Record any station in style"/>
     <br>
@@ -37,10 +37,9 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 ---
 
 ## Features
-- **50,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [directory](https://api.deutsia.com). You can also add any stream by URL
+- **70,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [API](https://api.deutsia.com). You can also add any stream by URL
 - **Tor and I2P** (`.onion` and `.i2p`) next to ordinary web stations, all optional
-- **Everything through Tor or your own proxy**, if you want. If it stops, nothing connects without it
-- **Recording**, right away or on a schedule
+- **Recording**, across any station, scheduled or instant
 - **Sleep timer, equalizer** and automatic reconnect
 - **Material You**, 6 color themes, light, dark and pure black
 - **App lock** with a password or biometrics, and an optional encrypted library
@@ -108,7 +107,7 @@ You can also use [Obtainium](https://github.com/ImranR98/Obtainium) to keep the 
 > B8:C8:7E:01:E7:CE:20:C8:CB:1E:4F:99:66:9F:78:4D:AB:69:62:82:6F:67:B0:29:35:3D:50:3D:0D:AF:2F:34
 > ```
 
-### Verifying the release 
+### Verifying the release
 
 Releases are signed with [Sigstore](https://www.sigstore.dev/). To verify, download both the `.apk` and `.apk.sigstore` files from the same release, then run from the directory containing the downloaded files:
 
@@ -172,28 +171,34 @@ By default, web stations connect directly from your IP address. To change that:
 Not by itself. Under "Automatic", web stations, searches and logos still connect directly, and only Tor stations use Tor. Choose "Everything through Tor" to change that.
 
 **Is there a darknet website to download this app?**
+
 Yes. You can download anonymously via the I2P site:
 `http://deutsiampy3y6z2gceje5llbi4vakzj67wamyjdqlzv2tines25q.b32.i2p/`
 
 There is no Tor mirror for the website. If you need to download over Tor, go to the [GitHub Releases](https://github.com/deutsia/deutsia-radio/releases) or [app website](https://app.deutsia.com) page using Tor Browser.
 
 **Do clearnet stations block Tor?**
+
 Sometimes, but rarely. The vast majority of clearnet stations do not block Tor.
 
 **How do I import my stations from another app?**
+
 Go to Settings > Import and export. Supported formats are CSV, JSON, M3U, and PLS.
 
 **Why is cleartext traffic enabled in the manifest?**
-I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Cleartext traffic must be enabled for these domains to work.
+
+I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Cleartext traffic must be enabled for these domains to work. Additionally, there are some clearnet sites that stream over http.
 
 **Can I use a SOCKS4 proxy?**
 
 No. A proxy that only knows SOCKS4 does not work, because your phone would have to look up the names of the stations itself. Use SOCKS5 or HTTP.
 
 **Do logos load through my proxy?**
+
 Under a Tor or proxy rule, yes, and if the proxy stops they do not load at all. Without a rule, logos load directly, except those of Tor and I2P stations. You can turn logos off under Privacy and lock.
 
 **Can I use a different proxy instead of InviZible Pro?**
+
 Yes. Tor stations work with any app that offers Tor as a SOCKS5 proxy on port 9050. You can also set up a custom proxy (SOCKS5 or HTTP).
 
 ---
@@ -213,13 +218,18 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 83GGx86c6ZePiz8tEcGYtGJYmnjuP8W9cfLx6s98WAu8YkenjLr4zFC4RxcCk3hwFUiv59wS8KRPzNUUUqTrrYXCJAk4nrN
 ```
 
+**Lightning (Bitcoin):**
+```
+deutsia@cake.cash
+```
+
 ---
 
-##  Acknowledgments
+## Acknowledgments
 - [RadioBrowser](https://www.radio-browser.info/) - Station database
 - [InviZible Pro](https://invizible.net) - Tor/DNSCrypt/I2P integration
 - [I2P Project](https://geti2p.net/) - Anonymous networking on Android
-- [PoisonedHive](https://github.com/PoisonedHive) - Offline station list, and finding out why SomaFM stopped working
+- [PoisonedHive](https://github.com/PoisonedHive) - Offline station list backup
 - Built with [Claude Code](https://github.com/anthropics/claude-code)
 - [SQLCipher](https://www.zetetic.net/sqlcipher/) - Database encryption
 - [argon2kt](https://github.com/lambdapioneer/argon2kt) - Argon2 for Android
@@ -231,7 +241,7 @@ Please note that you **cannot** submit clearnet stations here, even if they are 
 
     deutsia radio
 
-    Copyright (c) 2024 deutsia
+    Copyright (c) 2025 deutsia
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
