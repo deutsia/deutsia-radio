@@ -233,7 +233,7 @@ deutsia@cake.cash
 - Built with [Claude Code](https://github.com/anthropics/claude-code)
 - [SQLCipher](https://www.zetetic.net/sqlcipher/) - Database encryption
 - [argon2kt](https://github.com/lambdapioneer/argon2kt) - Argon2 for Android
-- [Tor/I2P Station API](https://api.deutsia.com) - Tor/I2P API, open-sourced [here](https://github.com/deutsia/Radio-Registry-API)
+- [Tor/I2P Station API](https://api.deutsia.com) - Tor/I2P API
 
 ---
 
