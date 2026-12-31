@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Con la contraseña nueva, el código de recuperación que tienes deja de funcionar.</string>
     <string name="rcv_change_none">Después no tendrás código de recuperación.</string>
     <string name="rcv_only_way">Solo el código restablece la contraseña.</string>
-    <string name="enc_warning_code">Si pierdes tanto la contraseña como el código de recuperación, pierdes tus emisoras. Si se pierde la clave del dispositivo, solo el código las abre. Expórtalas antes si quieres una copia de seguridad.</string>
-    <string name="enc_text_code">Cifra tus emisoras, los inicios de sesión de proxy y el historial. Se pide tu contraseña cada vez que abres la aplicación. El código de recuperación también abre tus emisoras y tu historial, en cualquier dispositivo.</string>
+    <string name="enc_warning_code">Si pierdes tanto la contraseña como el código de recuperación, pierdes tus emisoras, sus imágenes y tus grabaciones. Si se pierde la clave del dispositivo, solo el código las abre. Exporta antes tus emisoras si quieres una copia de seguridad.</string>
+    <string name="enc_text_code">Cifra tus emisoras, sus imágenes, tu historial, las grabaciones y los inicios de sesión de proxy. Se pide tu contraseña cada vez que abres la aplicación. El código de recuperación también abre tus emisoras, imágenes, historial y grabaciones, en cualquier dispositivo.</string>
     <string name="rcv_forgot">¿Has olvidado la contraseña?</string>
     <string name="rcv_use">Usar el código de recuperación</string>
     <string name="rcv_use_text">Introduce el código y elige una contraseña nueva. Después el código deja de funcionar y la aplicación se reinicia.</string>

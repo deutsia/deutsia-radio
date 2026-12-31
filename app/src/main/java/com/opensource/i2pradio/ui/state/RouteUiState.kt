@@ -183,6 +183,9 @@ data class RouteUiState(
     /** Changes when a search would go another way, or could go at all again. */
     internal val directoryRoute = inputs.decide(ProxyType.NONE, ProxySettings(), "https://directory.invalid/")
 
+    /** Tor runs and no rule asks for it. Then it is the second way to the Tor and I2P directory. */
+    internal val torBeside = rule == AppRule.NONE && inputs.tor.connected
+
     /** How searches and the lists of the directories travel. */
     val directory = directoryRoute.way
 

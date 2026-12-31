@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Будильник</string>
+    <string name="alarm_channel_description">Показывается, пока звонит будильник</string>
+    <string name="alarm_soon_channel_name">Перед будильником</string>
+    <string name="alarm_soon_channel_description">Показывается во время подключения к станции и для отложенных будильников</string>
+    <string name="alarm_plain_channel_name">Будильник без приложения</string>
+    <string name="alarm_plain_channel_description">Используется, если телефон не даёт приложению запуститься</string>
+    <string name="alarm_at">Будильник на %s</string>
+    <string name="alarm_connecting">Подключение к станции</string>
+    <string name="alarm_snooze">Отложить</string>
+    <string name="alarm_turn_off">Выключить</string>
+    <string name="alarm_snoozed_until">Отложен до %s</string>
+    <string name="alarm_missed">Будильник пропущен</string>
+    <string name="alarm_missed_why">%s. Телефон был выключен или приложение было остановлено.</string>
+    <string name="alarm_unheard">Будильник закончился</string>
+    <string name="alarm_unheard_why">%s. Никто не остановил его в течение 30 минут.</string>
+    <string name="alarm_station_gone">Станция удалена</string>
+    <string name="alarm_station_unknown">Не удалось прочитать станцию</string>
+    <string name="alarm_tor_missing">Tor не запущен</string>
+    <string name="alarm_i2p_missing">I2P не запущен</string>
+    <string name="alarm_proxy_missing">Прокси не отвечает</string>
+    <string name="alarm_not_answering">Станция не отвечает</string>
+    <string name="alarm_list">Будильники</string>
+    <string name="alarm_new">Новый будильник</string>
+    <string name="alarm_none">Нет будильников</string>
+    <string name="alarm_next">Следующий будильник</string>
+    <string name="alarm_rings">Звонит</string>
+    <string name="alarm_in_minutes">через %1$s мин</string>
+    <string name="alarm_in_hours">через %1$s ч %2$s мин</string>
+    <string name="alarm_fallback">Если станция не заиграет, прозвучит сигнал будильника вашего телефона.</string>
+    <string name="alarm_phone_sound">Сигнал будильника телефона</string>
+    <string name="alarm_playing_now">Сейчас играет</string>
+    <string name="alarm_your_sound">Сигнал будильника вашего телефона</string>
+    <string name="alarm_delete">Удалить будильник</string>
+    <string name="alarm_delete_title">Удалить этот будильник?</string>
+    <string name="alarm_why_exact">Разрешите точные будильники, чтобы он звонил вовремя.</string>
+    <string name="alarm_why_background">Работа в фоне ограничена, поэтому будильники могут не прозвонить.</string>
+    <string name="alarm_why_notifications">Без уведомлений остановить будильник можно, только открыв приложение.</string>
+    <string name="alarm_why_full_screen">Экран будильника не может открыться сам, поэтому будильники показывают только уведомление.</string>
+    <string name="alarm_allow_full_screen">Разрешить полноэкранные уведомления</string>
+    <string name="alarm_not_copied">Не удалось сохранить станцию для будильника. Прозвучит сигнал будильника вашего телефона.</string>
+    <string name="alarm_library_note">Будильник звонит без вашего пароля. Пока он включён, тот, у кого в руках ваш разблокированный телефон, может прочитать его время, когда он звонил в последний раз, адрес станции и данные для входа в прокси. Время выключенных будильников тоже можно прочитать.</string>
+</resources>

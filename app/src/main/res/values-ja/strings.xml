@@ -226,6 +226,9 @@
     <string name="imported_stations_with_skipped">%1$d個をインポート、%2$d個の重複をスキップしました</string>
     <string name="no_stations_to_export">エクスポートする放送局がありません</string>
     <string name="exported_stations_success">%1$d局を%2$sにエクスポートしました</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="other">%1$d件の画像を含められませんでした</item>
+    </plurals>
     <string name="export_error_message">エクスポートエラー: %s</string>
 
     
@@ -245,7 +248,7 @@
     <string name="recording_error_proxy_blocked">録音がブロックされました: 必要なプロキシ (Tor/カスタム) が利用できません</string>
     <string name="recording_error_already_running">すでに録音中です</string>
     <string name="recording_error_nothing_recorded">何も録音されませんでした</string>
-    <string name="schedule_encrypted_library_note">予約録音はパスワードなしで実行されるため、放送局（プロキシのログイン情報を含む）と時刻は、端末の鍵で暗号化して、暗号化されたライブラリの外に保存されます。</string>
+    <string name="schedule_encrypted_library_note">予約録音はパスワードなしで始まります。予約されている間は、時刻、放送局のアドレス、プロキシのログイン情報を、ロックが解除されたあなたの端末を手にした人が読み取れます。それが危険な場合は、オフにするか削除してください。いつ録音したか、録音できたかどうかは、次にライブラリを開くまで読み取れます。</string>
     <string name="schedule_channel_name">予約録音</string>
     <string name="schedule_channel_description">実行中の予約録音を表示します</string>
     <string name="schedule_results_channel_name">予約録音の結果</string>

@@ -19,6 +19,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 
 /** Requests to the station directories log in to the forced proxy the way it is configured. */
@@ -126,6 +127,22 @@ class ApiHttpClientTest {
             RuleGuard.rulesChanged()
         }
         assertThrows(IOException::class.java) { call.execute() }
+        assertTrue(call.isCanceled())
+    }
+
+    /** A logo or a list that is large, or comes slowly. */
+    @Test
+    fun `an answer that is still being read ends when the rule changes`() {
+        every { PreferencesHelper.getCustomProxyAuthType(any()) } returns "NONE"
+        proxy.enqueue(MockResponse().setBody("x".repeat(1000)).throttleBody(10, 1, TimeUnit.SECONDS))
+        val call = ApiHttpClient.builder(context, "http://api.example/", 30, 30)!!.build()
+            .newCall(Request.Builder().url("http://api.example/").build())
+        call.execute().use { answer ->
+            val body = answer.body!!.source()
+            assertEquals('x'.code.toByte(), body.readByte())
+            RuleGuard.rulesChanged()
+            assertThrows(IOException::class.java) { body.readUtf8() }
+        }
         assertTrue(call.isCanceled())
     }
 }

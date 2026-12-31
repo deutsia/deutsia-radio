@@ -54,7 +54,9 @@ class SchedulePlanTest {
         assertTrue(plan.due.isEmpty())
         assertTrue(plan.lost.isEmpty())
         assertEquals(at(100, 20.0), plan.wakeAt)
-        assertEquals(ScheduleHistory(window(100), at(100, 12.0)), plan.histories[1])
+        assertEquals("the time would only tell when the app was used", ScheduleHistory(window(100), 0), plan.histories[1])
+        val since = at(100, 20.2)
+        assertEquals("one that counts stays", since, plan(since + 1000, ScheduleHistory(window(100), since)).due.single().history.plannedAt)
     }
 
     @Test

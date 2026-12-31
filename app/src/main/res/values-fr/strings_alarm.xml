@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarme</string>
+    <string name="alarm_channel_description">S’affiche pendant qu’une alarme sonne</string>
+    <string name="alarm_soon_channel_name">Avant une alarme</string>
+    <string name="alarm_soon_channel_description">S’affiche pendant la connexion à la station et pour les alarmes reportées</string>
+    <string name="alarm_plain_channel_name">Alarme sans l’application</string>
+    <string name="alarm_plain_channel_description">Utilisée si le téléphone ne laisse pas l’application démarrer</string>
+    <string name="alarm_at">Alarme à %s</string>
+    <string name="alarm_connecting">Connexion à la station</string>
+    <string name="alarm_snooze">Reporter</string>
+    <string name="alarm_turn_off">Désactiver</string>
+    <string name="alarm_snoozed_until">Reportée à %s</string>
+    <string name="alarm_missed">Alarme manquée</string>
+    <string name="alarm_missed_why">%s. Le téléphone était éteint ou l’application était arrêtée.</string>
+    <string name="alarm_unheard">Alarme terminée</string>
+    <string name="alarm_unheard_why">%s. Personne ne l’a arrêtée pendant 30 minutes.</string>
+    <string name="alarm_station_gone">La station a été supprimée</string>
+    <string name="alarm_station_unknown">La station n’a pas pu être lue</string>
+    <string name="alarm_tor_missing">Tor n’est pas en marche</string>
+    <string name="alarm_i2p_missing">I2P n’est pas en marche</string>
+    <string name="alarm_proxy_missing">Le proxy ne répond pas</string>
+    <string name="alarm_not_answering">La station ne répond pas</string>
+    <string name="alarm_list">Alarmes</string>
+    <string name="alarm_new">Nouvelle alarme</string>
+    <string name="alarm_none">Aucune alarme</string>
+    <string name="alarm_next">Prochaine alarme</string>
+    <string name="alarm_rings">Sonne</string>
+    <string name="alarm_in_minutes">dans %1$s min</string>
+    <string name="alarm_in_hours">dans %1$s h %2$s min</string>
+    <string name="alarm_fallback">Si la station ne démarre pas, la sonnerie d’alarme de votre téléphone la remplace.</string>
+    <string name="alarm_phone_sound">Sonnerie d’alarme du téléphone</string>
+    <string name="alarm_playing_now">En cours de lecture</string>
+    <string name="alarm_your_sound">La sonnerie d’alarme de votre téléphone</string>
+    <string name="alarm_delete">Supprimer l’alarme</string>
+    <string name="alarm_delete_title">Supprimer cette alarme ?</string>
+    <string name="alarm_why_exact">Autorisez les alarmes exactes pour qu’elle sonne à l’heure.</string>
+    <string name="alarm_why_background">L’activité en arrière-plan est restreinte, donc les alarmes risquent de ne pas sonner.</string>
+    <string name="alarm_why_notifications">Sans notifications, vous ne pouvez arrêter une alarme qu’en ouvrant l’application.</string>
+    <string name="alarm_why_full_screen">L’écran d’alarme ne peut pas s’ouvrir de lui-même, donc les alarmes n’affichent qu’une notification.</string>
+    <string name="alarm_allow_full_screen">Autoriser les notifications en plein écran</string>
+    <string name="alarm_not_copied">La station n’a pas pu être enregistrée pour l’alarme. La sonnerie d’alarme de votre téléphone sera utilisée.</string>
+    <string name="alarm_library_note">Une alarme sonne sans votre mot de passe. Tant qu’elle est activée, une personne qui a votre téléphone déverrouillé peut lire son heure, quand elle a sonné pour la dernière fois, l’adresse de la station et les identifiants de proxy. Les heures des alarmes désactivées sont lisibles aussi.</string>
+</resources>

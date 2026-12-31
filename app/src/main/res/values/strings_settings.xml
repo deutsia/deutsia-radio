@@ -53,7 +53,11 @@
     <string name="set_export_csv">For spreadsheets</string>
     <string name="set_export_playlist">For other players</string>
     <string name="set_export_warning_lead">The file is not encrypted.</string>
-    <string name="set_export_warning">Proxy logins and schedules are not included.</string>
+    <string name="set_export_warning">Proxy logins, schedules and alarms are not included.</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d picture could not be included</item>
+        <item quantity="other">%1$d pictures could not be included</item>
+    </plurals>
     <string name="set_export_choose">Choose location</string>
     <string name="sch_tile">Schedule</string>
     <string name="sch_new">Schedule a recording</string>

@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Bibliothek verschlüsseln</string>
     <string name="prv_restarts">Startet die App neu</string>
     <string name="prv_outside_lead">Nicht verschlüsselt:</string>
-    <string name="prv_outside">Einstellungen, Senderbilder, Aufnahmen und die Position des zuletzt gehörten Senders in der Bibliothek.</string>
+    <string name="prv_outside">allgemeine Einstellungen, zum Beispiel ob alles über Tor läuft, Weckzeiten und Dateien, die du exportierst oder woanders speicherst.</string>
     <string name="prv_contact">Onlinedienste</string>
     <string name="prv_directory">Senderverzeichnis</string>
     <string name="prv_directory_detail">Radio Browser. Erhält deine Suchen.</string>
@@ -26,13 +26,17 @@
     <string name="pwd_set_warning">Ein vergessenes Passwort lässt sich nicht zurücksetzen. Exportiere deine Sender vorher, wenn du eine Sicherung willst.</string>
     <string name="pwd_set_button">Sperre einschalten</string>
     <string name="prv_no_reset">Es lässt sich nicht zurücksetzen.</string>
-    <string name="enc_text">Verschlüsselt deine Sender, Proxy-Anmeldungen und deinen Verlauf. Dein Passwort wird bei jedem Öffnen der App verlangt.</string>
+    <string name="enc_text">Verschlüsselt deine Sender, ihre Bilder, deinen Verlauf, Aufnahmen und Proxy-Anmeldungen. Dein Passwort wird bei jedem Öffnen der App verlangt.</string>
     <string name="enc_same">Gib dein aktuelles App-Passwort ein.</string>
-    <string name="enc_warning">Wenn du das Passwort vergisst oder der Geräteschlüssel verloren geht, sind deine Sender verloren. Exportiere sie vorher, wenn du eine Sicherung willst.</string>
+    <string name="enc_warning">Wenn du das Passwort vergisst oder der Geräteschlüssel verloren geht, sind deine Sender, ihre Bilder und deine Aufnahmen verloren. Exportiere deine Sender vorher, wenn du eine Sicherung willst.</string>
     <string name="enc_button">Verschlüsseln und neu starten</string>
     <string name="enc_export">Erst exportieren</string>
     <string name="dec_title">Verschlüsselung ausschalten</string>
     <string name="dec_text">Deine Sender werden unverschlüsselt gespeichert.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s Aufnahme bleibt in der App, ist aber nicht mehr geschützt.</item>
+        <item quantity="other">%1$s Aufnahmen bleiben in der App, sind aber nicht mehr geschützt.</item>
+    </plurals>
     <string name="dec_asks">Die App-Sperre bleibt an.</string>
     <string name="dec_opens">Die App-Sperre ist aus, deshalb öffnet sich die App ohne Passwort.</string>
     <string name="dec_button">Entschlüsseln und neu starten</string>
@@ -46,5 +50,12 @@
     <string name="enc_then">dann Prüfung und Neustart</string>
     <string name="enc_keeps">Die alte Bibliothek wird erst gelöscht, wenn die neue geprüft wurde.</string>
     <string name="enc_only_locked">Das Passwort ist gesetzt und die App-Sperre ist an, aber deine Sender konnten nicht verschlüsselt werden. Vielleicht ist der Speicher voll. Versuche es noch einmal.</string>
+    <string name="enc_unfinished_title">Deine Bibliothek ist noch nicht verschlüsselt</string>
+    <string name="enc_unfinished">Die App wurde beendet, bevor die Verschlüsselung fertig war. Deine Sender sind alle da, aber sie können noch ohne das Passwort gelesen werden.</string>
+    <string name="enc_unfinished_now">Jetzt verschlüsseln</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Beende zuerst die Aufnahme</string>
+    <string name="change_moving">Aufnahmen werden noch verschoben oder gespeichert. Versuche es gleich noch einmal.</string>
+    <string name="enc_limits">Geschützt ist, was auf dem Telefon liegt, nachdem du die App verlassen hast. Nicht geschützt bist du vor jemandem, der dein Passwort kennt, und auch nicht, solange die App offen ist. Bis Android die App beendet, kann in ihrem Arbeitsspeicher noch etwas von dem stehen, was zuletzt offen war. Die Tastatur, Kopfhörer, Android und dein Netzwerk können sich selbst etwas gemerkt haben, auch bevor du dies eingeschaltet hast.</string>
+    <string name="password_short_hint">Wer das Telefon hat, kann viele Passwörter ausprobieren. Ein längeres ist sicherer, zum Beispiel vier oder mehr zufällige Wörter.</string>
 </resources>

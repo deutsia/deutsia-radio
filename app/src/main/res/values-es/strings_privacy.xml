@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Cifrar la biblioteca</string>
     <string name="prv_restarts">Reinicia la aplicación</string>
     <string name="prv_outside_lead">Sin cifrar:</string>
-    <string name="prv_outside">los ajustes, las imágenes de las emisoras, las grabaciones y la posición en la biblioteca de la última emisora reproducida.</string>
+    <string name="prv_outside">los ajustes generales, como si todo pasa por Tor, las horas de las alarmas y los archivos que exportas o guardas en otro lugar.</string>
     <string name="prv_contact">Servicios en línea</string>
     <string name="prv_directory">Directorio de emisoras</string>
     <string name="prv_directory_detail">Radio Browser. Recibe tus búsquedas.</string>
@@ -26,13 +26,18 @@
     <string name="pwd_set_warning">Una contraseña olvidada no se puede restablecer. Exporta antes tus emisoras si quieres una copia de seguridad.</string>
     <string name="pwd_set_button">Activar el bloqueo</string>
     <string name="prv_no_reset">No se puede restablecer.</string>
-    <string name="enc_text">Cifra tus emisoras, los inicios de sesión de proxy y el historial. Se pide tu contraseña cada vez que abres la aplicación.</string>
+    <string name="enc_text">Cifra tus emisoras, sus imágenes, tu historial, las grabaciones y los inicios de sesión de proxy. Se pide tu contraseña cada vez que abres la aplicación.</string>
     <string name="enc_same">Introduce la contraseña actual de la aplicación.</string>
-    <string name="enc_warning">Si olvidas la contraseña o se pierde la clave del dispositivo, pierdes tus emisoras. Expórtalas antes si quieres una copia de seguridad.</string>
+    <string name="enc_warning">Si olvidas la contraseña o se pierde la clave del dispositivo, pierdes tus emisoras, sus imágenes y tus grabaciones. Exporta antes tus emisoras si quieres una copia de seguridad.</string>
     <string name="enc_button">Cifrar y reiniciar</string>
     <string name="enc_export">Exportar antes</string>
     <string name="dec_title">Desactivar el cifrado</string>
     <string name="dec_text">Tus emisoras se guardarán sin cifrar.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s grabación se queda en la aplicación, pero ya no está protegida.</item>
+        <item quantity="many">%1$s de grabaciones se quedan en la aplicación, pero ya no están protegidas.</item>
+        <item quantity="other">%1$s grabaciones se quedan en la aplicación, pero ya no están protegidas.</item>
+    </plurals>
     <string name="dec_asks">El bloqueo de aplicación sigue activado.</string>
     <string name="dec_opens">El bloqueo de aplicación está desactivado, así que la aplicación se abre sin contraseña.</string>
     <string name="dec_button">Descifrar y reiniciar</string>
@@ -46,5 +51,12 @@
     <string name="enc_then">luego comprobar y reiniciar</string>
     <string name="enc_keeps">La biblioteca antigua solo se borra después de comprobar la nueva.</string>
     <string name="enc_only_locked">La contraseña está puesta y el bloqueo está activado, pero no se pudieron cifrar tus emisoras. Quizá el almacenamiento esté lleno. Inténtalo de nuevo.</string>
+    <string name="enc_unfinished_title">Tu biblioteca aún no está cifrada</string>
+    <string name="enc_unfinished">La aplicación se cerró antes de que terminara el cifrado. Tus emisoras están todas ahí, pero todavía se pueden leer sin la contraseña.</string>
+    <string name="enc_unfinished_now">Cifrar ahora</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Detén primero la grabación</string>
+    <string name="change_moving">Todavía se están moviendo o guardando grabaciones. Inténtalo de nuevo en un momento.</string>
+    <string name="enc_limits">El cifrado protege lo que hay en el teléfono después de que sales de la aplicación. No protege frente a alguien que sepa tu contraseña, ni mientras la aplicación está abierta. Hasta que Android cierre la aplicación, su memoria puede conservar algo de lo último que estuvo abierto. El teclado, unos auriculares, Android y tu red pueden haber anotado algo por su cuenta, también antes de que lo activaras.</string>
+    <string name="password_short_hint">Quien tenga el teléfono puede probar muchas contraseñas. Una más larga es más segura, por ejemplo cuatro o más palabras al azar.</string>
 </resources>

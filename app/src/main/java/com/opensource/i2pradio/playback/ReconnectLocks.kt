@@ -10,15 +10,15 @@ import android.os.PowerManager
  * phone could fall asleep, and with it the timer for the next one. Scheduled recordings
  * have no player at all.
  */
-class ReconnectLocks(context: Context, tag: String = TAG) {
+class ReconnectLocks(context: Context) {
     private val wakeLock = (context.getSystemService(Context.POWER_SERVICE) as PowerManager)
-        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, tag)
+        .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG)
         .apply { setReferenceCounted(false) }
 
     // The replacement for this mode only works while the screen is on.
     @Suppress("DEPRECATION")
     private val wifiLock = (context.applicationContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)
-        ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, tag)
+        ?.createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, TAG)
         ?.apply { setReferenceCounted(false) }
 
     /** Hold on from now, or for longer. The wake lock ends by itself if [release] never comes. */
@@ -32,7 +32,8 @@ class ReconnectLocks(context: Context, tag: String = TAG) {
         if (wifiLock?.isHeld == true) wifiLock.release()
     }
 
-    private companion object {
-        const val TAG = "deutsia:reconnect"
+    companion object {
+        /** One for all: Android keeps the names in its statistics, and they must not say what the app did. */
+        const val TAG = "deutsia:radio"
     }
 }

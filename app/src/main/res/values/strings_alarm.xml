@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarm</string>
+    <string name="alarm_channel_description">Shown while an alarm rings</string>
+    <string name="alarm_soon_channel_name">Before an alarm</string>
+    <string name="alarm_soon_channel_description">Shown while the station is being connected, and for snoozed alarms</string>
+    <string name="alarm_plain_channel_name">Alarm without the app</string>
+    <string name="alarm_plain_channel_description">Used if the phone does not let the app start</string>
+    <string name="alarm_at">Alarm at %s</string>
+    <string name="alarm_connecting">Connecting to the station</string>
+    <string name="alarm_snooze">Snooze</string>
+    <string name="alarm_turn_off">Turn off</string>
+    <string name="alarm_snoozed_until">Snoozed until %s</string>
+    <string name="alarm_missed">Alarm missed</string>
+    <string name="alarm_missed_why">%s. The phone was off or the app was stopped.</string>
+    <string name="alarm_unheard">Alarm ended</string>
+    <string name="alarm_unheard_why">%s. Nobody stopped it for 30 minutes.</string>
+    <string name="alarm_station_gone">The station was deleted</string>
+    <string name="alarm_station_unknown">The station could not be read</string>
+    <string name="alarm_tor_missing">Tor is not running</string>
+    <string name="alarm_i2p_missing">I2P is not running</string>
+    <string name="alarm_proxy_missing">The proxy does not answer</string>
+    <string name="alarm_not_answering">The station does not answer</string>
+    <string name="alarm_list">Alarms</string>
+    <string name="alarm_new">New alarm</string>
+    <string name="alarm_none">No alarms</string>
+    <string name="alarm_next">Next alarm</string>
+    <!-- Above the day and time at which this alarm will ring -->
+    <string name="alarm_rings">Rings</string>
+    <string name="alarm_in_minutes">in %1$s min</string>
+    <string name="alarm_in_hours">in %1$s h %2$s min</string>
+    <string name="alarm_fallback">If the station does not play, your phone\'s alarm sound does.</string>
+    <string name="alarm_phone_sound">Phone\'s alarm sound</string>
+    <string name="alarm_playing_now">Playing now</string>
+    <string name="alarm_your_sound">Your phone\'s alarm sound</string>
+    <string name="alarm_delete">Delete alarm</string>
+    <string name="alarm_delete_title">Delete this alarm?</string>
+    <string name="alarm_why_exact">Allow exact alarms so this rings on time.</string>
+    <string name="alarm_why_background">Background activity is restricted, so alarms may not ring.</string>
+    <string name="alarm_why_notifications">Without notifications, you can only stop an alarm by opening the app.</string>
+    <string name="alarm_why_full_screen">The alarm screen cannot open by itself, so alarms only show a notification.</string>
+    <string name="alarm_allow_full_screen">Allow full-screen notifications</string>
+    <string name="alarm_not_copied">The station could not be saved for the alarm. Your phone\'s alarm sound will play.</string>
+    <string name="alarm_library_note">An alarm rings without your password. While it is on, its time, when it last rang, the address of the station and the proxy login can be read by somebody who has your unlocked phone. The times of alarms that are off can be read too.</string>
+</resources>

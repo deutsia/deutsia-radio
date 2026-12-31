@@ -33,8 +33,15 @@ data class ProxySettings(
     /** One of the two is enough: some proxies want a name alone. */
     val hasLogin: Boolean get() = username.isNotEmpty() || password.isNotEmpty()
 
+    /** How long to wait for it. A station can have been saved with more than OkHttp takes, which would end the app. */
+    val connectSeconds: Long get() = if (connectionTimeoutSeconds > 0) minOf(connectionTimeoutSeconds, MAX_TIMEOUT_SECONDS).toLong() else 60L
+
     // The generated version would print the login.
     override fun toString() = "ProxySettings($protocol, login=$hasLogin)"
+
+    companion object {
+        const val MAX_TIMEOUT_SECONDS = 3600
+    }
 }
 
 /** A station's own URL and proxy, as the user or the catalog set them. */

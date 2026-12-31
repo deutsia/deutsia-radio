@@ -3,10 +3,12 @@ package com.opensource.i2pradio.ui.connection
 import android.content.Context
 import android.content.Intent
 import com.opensource.i2pradio.RadioService
+import com.opensource.i2pradio.alarm.AlarmScheduler
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.RuleGuard
 import com.opensource.i2pradio.recording.RecordingScheduler
+import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
@@ -73,7 +75,10 @@ object Connections {
         // Logos, the directories and playlists that are looked up.
         RuleGuard.rulesChanged()
         AndroidAutoComponentManager.applyStoredPreference(app)
-        // Scheduled recordings that run change over.
+        // What one needs to start while the library is locked
+        ScheduleRepository.settingsChanged(app)
+        // Scheduled recordings that run change over, and so does an alarm.
         RecordingScheduler.refresh(app)
+        AlarmScheduler.refresh(app)
     }
 }

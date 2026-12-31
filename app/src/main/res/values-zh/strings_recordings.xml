@@ -10,4 +10,31 @@
     <string name="rec_delete_detail">这会从设备中删除该文件。</string>
     <string name="rec_not_deleted">无法删除录音</string>
     <string name="rec_no_app">此手机上没有可播放该录音的应用</string>
+    <string name="rec_encrypted_note">录音经过加密并留在应用中。如果卸载应用，录音就会丢失。忘记密码也一样。录音的数量、大致大小以及最近的录音是何时录制的，仍然可以看到。</string>
+    <string name="rec_in_app">应用内，已加密</string>
+    <string name="rec_ordinary">未加密</string>
+    <string name="rec_cut_off">中途中断</string>
+    <string name="rec_play">播放</string>
+    <string name="rec_pause">暂停</string>
+    <string name="rec_position">播放位置</string>
+    <string name="rec_no_play">应用无法播放此录音</string>
+    <string name="rec_save_file">另存为普通文件</string>
+    <string name="rec_save_file_warning">该文件不加密。任何拿到手机的人以及其他应用都能找到并播放它，而且文件名会显示电台和时间。</string>
+    <string name="rec_saved_file">已保存到 %1$s</string>
+    <string name="rec_not_saved_file">无法将录音保存为文件。存储空间可能已满。</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">%1$s 个录音未加密（%2$s）。</item>
+    </plurals>
+    <string name="rec_move_text">普通文件以电台和时间命名，其他应用也能播放。要将全部录音加密并移入应用吗？如果忘记密码，这些录音就会丢失。Android 可能在一段时间内仍记得这些名称。</string>
+    <string name="rec_move">移动</string>
+    <string name="rec_leave">保持不变</string>
+    <plurals name="rec_moving">
+        <item quantity="other">正在移动 %1$s 个录音</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">有 %1$s 个录音无法移动，仍在原来的位置。</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">有 %1$s 个录音无法打开。它们属于另一个资料库或已损坏。</item>
+    </plurals>
 </resources>

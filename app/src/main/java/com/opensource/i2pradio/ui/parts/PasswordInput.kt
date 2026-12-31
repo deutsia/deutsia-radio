@@ -7,6 +7,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.InterceptPlatformTextInput
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.PlatformTextInputMethodRequest
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
@@ -19,16 +20,24 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.Recovery
 
 /** The keyboard is asked not to learn from what is typed in here. */
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
-private fun Unlearned(content: @Composable () -> Unit) = InterceptPlatformTextInput({ request, next ->
-    next.startInputMethod(PlatformTextInputMethodRequest { info ->
+internal fun Unlearned(isNeeded: () -> Boolean = { true }, content: @Composable () -> Unit) = InterceptPlatformTextInput({ request, next ->
+    if (!isNeeded()) next.startInputMethod(request) else next.startInputMethod(PlatformTextInputMethodRequest { info ->
         request.createInputConnection(info).also { info.imeOptions = info.imeOptions or EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING }
     })
 }, content)
+
+/** The same for names, addresses and what is searched, while the library is encrypted. */
+@Composable
+internal fun UnlearnedIfEncrypted(content: @Composable () -> Unit) {
+    val context = LocalContext.current
+    Unlearned({ LibraryLock.isEncrypted(context) }, content)
+}
 
 /** A password of the app. [onDone] is null if another field follows. */
 @Composable

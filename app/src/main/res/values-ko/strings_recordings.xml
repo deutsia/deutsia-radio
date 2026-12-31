@@ -10,4 +10,31 @@
     <string name="rec_delete_detail">기기에서 파일이 삭제됩니다.</string>
     <string name="rec_not_deleted">녹음을 삭제할 수 없습니다</string>
     <string name="rec_no_app">이 녹음을 재생할 수 있는 앱이 휴대전화에 없습니다</string>
+    <string name="rec_encrypted_note">녹음은 암호화되어 앱 안에 남습니다. 앱을 제거하면 사라집니다. 비밀번호를 잊어도 마찬가지입니다. 녹음이 몇 개인지, 대략 얼마나 큰지, 최근 녹음이 언제 만들어졌는지는 여전히 볼 수 있습니다.</string>
+    <string name="rec_in_app">앱 안, 암호화됨</string>
+    <string name="rec_ordinary">암호화되지 않음</string>
+    <string name="rec_cut_off">중간에 끊김</string>
+    <string name="rec_play">재생</string>
+    <string name="rec_pause">일시중지</string>
+    <string name="rec_position">재생 위치</string>
+    <string name="rec_no_play">앱에서 이 녹음을 재생할 수 없습니다</string>
+    <string name="rec_save_file">일반 파일로 저장</string>
+    <string name="rec_save_file_warning">이 파일은 암호화되지 않습니다. 휴대전화를 가진 사람이나 다른 앱이 찾아서 재생할 수 있으며, 파일 이름에 방송국과 시간이 나타납니다.</string>
+    <string name="rec_saved_file">%1$s에 저장됨</string>
+    <string name="rec_not_saved_file">녹음을 파일로 저장할 수 없습니다. 저장공간이 가득 찼을 수 있습니다.</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">녹음 %1$s개가 암호화되지 않았습니다(%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">일반 파일은 이름에 방송국과 시간이 들어가며 다른 앱에서 재생할 수 있습니다. 모두 암호화하여 앱으로 옮길까요? 비밀번호를 잊으면 잃게 됩니다. Android가 한동안 이름을 기억할 수 있습니다.</string>
+    <string name="rec_move">옮기기</string>
+    <string name="rec_leave">그대로 두기</string>
+    <plurals name="rec_moving">
+        <item quantity="other">녹음 %1$s개를 옮기는 중</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">녹음 %1$s개를 옮길 수 없습니다. 원래 위치에 그대로 있습니다.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">녹음 %1$s개를 열 수 없습니다. 다른 라이브러리에 속하거나 손상되었습니다.</item>
+    </plurals>
 </resources>

@@ -53,7 +53,7 @@
     <string name="set_export_csv">Pour les tableurs</string>
     <string name="set_export_playlist">Pour d’autres lecteurs</string>
     <string name="set_export_warning_lead">Le fichier n’est pas chiffré.</string>
-    <string name="set_export_warning">Les identifiants de proxy et les programmations ne sont pas inclus.</string>
+    <string name="set_export_warning">Les identifiants de proxy, les programmations et les alarmes ne sont pas inclus.</string>
     <string name="set_export_choose">Choisir l’emplacement</string>
     <string name="sch_tile">Planifier</string>
     <string name="sch_new">Programmer un enregistrement</string>

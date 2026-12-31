@@ -270,14 +270,8 @@ internal class ScheduledRun(
     }
 
     private fun wakeTorFor(route: StreamRoute) {
-        val isMissing = when (route) {
-            is StreamRoute.Blocked -> route.reason == BlockReason.TOR_NOT_CONNECTED
-            // Tor should be there by itself, but the app doesn't see one.
-            is StreamRoute.Proxied -> route.type == ProxyType.TOR && route.source != SettingsSource.TOR_MANAGER
-            StreamRoute.Direct -> false
-        }
         val last = torAskedAt
-        if (!isMissing || (last != null && tools.elapsed() - last < TOR_MILLIS)) return
+        if (!StoredRoute.lacksTor(route) || (last != null && tools.elapsed() - last < TOR_MILLIS)) return
         torAskedAt = tools.elapsed()
         tools.startTor()
     }
@@ -328,8 +322,7 @@ internal class ScheduledRun(
     }
 
     internal companion object {
-        /** The stored way to the station may be an old one. Recognized by being this very object. */
-        val OUT_OF_DATE = StreamRoute.Blocked(BlockReason.STATION_PROXY_INVALID)
+        val OUT_OF_DATE = StoredRoute.OUT_OF_DATE
 
         /** Whether what was opened on the way [open] is still allowed, now that [required] is the way to take. */
         fun mayStayOpen(open: StreamRoute, required: StreamRoute): Boolean = when (open) {

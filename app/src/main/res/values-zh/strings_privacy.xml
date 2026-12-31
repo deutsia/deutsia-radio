@@ -8,7 +8,7 @@
     <string name="prv_encrypt">加密资料库</string>
     <string name="prv_restarts">会重新启动应用</string>
     <string name="prv_outside_lead">未加密：</string>
-    <string name="prv_outside">设置、电台图片、录音，以及上次播放的电台在资料库中的位置。</string>
+    <string name="prv_outside">常规设置（例如是否全部通过 Tor 连接）、闹钟时间，以及您导出或保存到别处的文件。</string>
     <string name="prv_contact">在线服务</string>
     <string name="prv_directory">电台目录</string>
     <string name="prv_directory_detail">Radio Browser。会收到您的搜索内容。</string>
@@ -26,13 +26,16 @@
     <string name="pwd_set_warning">忘记的密码无法重置。如需备份，请先导出电台。</string>
     <string name="pwd_set_button">开启应用锁</string>
     <string name="prv_no_reset">无法重置。</string>
-    <string name="enc_text">加密您的电台、代理登录信息和收听记录。每次打开应用时都需要输入密码。</string>
+    <string name="enc_text">加密您的电台、电台图片、收听记录、录音和代理登录信息。每次打开应用时都需要输入密码。</string>
     <string name="enc_same">请输入当前的应用密码。</string>
-    <string name="enc_warning">如果忘记密码或设备密钥丢失，您的电台就会丢失。如需备份，请先导出。</string>
+    <string name="enc_warning">如果忘记密码或设备密钥丢失，您的电台、电台图片和录音就会丢失。如需备份，请先导出电台。</string>
     <string name="enc_button">加密并重启</string>
     <string name="enc_export">先导出</string>
     <string name="dec_title">关闭加密</string>
     <string name="dec_text">您的电台将以未加密的形式保存。</string>
+    <plurals name="dec_recordings">
+        <item quantity="other">您的 %1$s 个录音会留在应用中，但不再受保护。</item>
+    </plurals>
     <string name="dec_asks">应用锁保持开启。</string>
     <string name="dec_opens">应用锁已关闭，因此打开应用无需密码。</string>
     <string name="dec_button">解密并重启</string>
@@ -46,5 +49,12 @@
     <string name="enc_then">然后验证并重新启动</string>
     <string name="enc_keeps">只有在新资料库通过验证后，才会删除旧资料库。</string>
     <string name="enc_only_locked">密码已设置，应用锁已开启，但无法加密您的电台。存储空间可能已满。请重试。</string>
+    <string name="enc_unfinished_title">您的资料库尚未加密</string>
+    <string name="enc_unfinished">应用在加密完成前已被结束。您的电台都还在，但仍然可以在没有密码的情况下读取。</string>
+    <string name="enc_unfinished_now">立即加密</string>
     <string name="enc_sentences">%1$s。%2$s</string>
+    <string name="change_recording">请先停止录音</string>
+    <string name="change_moving">录音仍在移动或保存。请稍后再试。</string>
+    <string name="enc_limits">加密保护的是您离开应用后留在手机上的内容。它无法防范知道您密码的人，在应用打开期间也不提供保护。在 Android 结束应用之前，其内存中可能仍保留着上次打开的部分内容。键盘、耳机、Android 和您的网络可能自行记录了一些内容，包括在您开启加密之前。</string>
+    <string name="password_short_hint">拿到手机的人可以尝试大量密码。密码越长越安全，例如使用四个或更多随机词语。</string>
 </resources>

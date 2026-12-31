@@ -26,6 +26,9 @@ data class RecordingSource(
     val kind: StreamKind? = null,
     val stationName: String = ""
 ) {
+    /** The part after the ? is often a token that changes each time. */
+    fun isSameWithoutToken(other: RecordingSource) = url.substringBefore('?') == other.url.substringBefore('?')
+
     // The generated version would print the address.
     override fun toString() = "RecordingSource($kind)"
 }

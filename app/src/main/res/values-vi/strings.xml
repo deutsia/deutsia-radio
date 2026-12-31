@@ -226,6 +226,9 @@
     <string name="imported_stations_with_skipped">Đã nhập %1$d, bỏ qua %2$d bản trùng</string>
     <string name="no_stations_to_export">Không có đài để xuất</string>
     <string name="exported_stations_success">Đã xuất %1$d đài sang %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="other">Không thể đưa vào %1$d hình ảnh</item>
+    </plurals>
     <string name="export_error_message">Lỗi xuất: %s</string>
 
     
@@ -245,7 +248,7 @@
     <string name="recording_error_proxy_blocked">Ghi âm bị chặn: proxy bắt buộc (Tor/tùy chỉnh) không khả dụng</string>
     <string name="recording_error_already_running">Đang có một bản ghi âm chạy</string>
     <string name="recording_error_nothing_recorded">Không ghi được gì</string>
-    <string name="schedule_encrypted_library_note">Bản ghi âm đã lên lịch chạy mà không cần mật khẩu của bạn, nên đài (kèm thông tin đăng nhập proxy) và thời gian được lưu bên ngoài thư viện đã mã hóa, mã hóa bằng khóa mã hóa của thiết bị.</string>
+    <string name="schedule_encrypted_library_note">Một lần ghi âm đã lên lịch bắt đầu mà không cần mật khẩu của bạn. Khi lịch còn đặt, người có điện thoại đã mở khóa của bạn có thể đọc được thời gian, địa chỉ của đài và thông tin đăng nhập proxy. Hãy tắt hoặc xóa lịch nếu điều đó nguy hiểm cho bạn. Việc ghi âm có diễn ra hay không và vào lúc nào đọc được cho đến khi bạn mở thư viện lần tới.</string>
     <string name="schedule_channel_name">Ghi âm đã lên lịch</string>
     <string name="schedule_channel_description">Hiển thị các bản ghi âm đã lên lịch khi đang chạy</string>
     <string name="schedule_results_channel_name">Kết quả ghi âm đã lên lịch</string>

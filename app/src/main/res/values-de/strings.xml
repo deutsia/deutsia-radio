@@ -226,6 +226,10 @@
     <string name="imported_stations_with_skipped">%1$d importiert, %2$d doppelte übersprungen</string>
     <string name="no_stations_to_export">Keine Sender zum Exportieren</string>
     <string name="exported_stations_success">%1$d Sender nach %2$s exportiert</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d Bild konnte nicht hinzugefügt werden</item>
+        <item quantity="other">%1$d Bilder konnten nicht hinzugefügt werden</item>
+    </plurals>
     <string name="export_error_message">Exportfehler: %s</string>
 
     
@@ -245,7 +249,7 @@
     <string name="recording_error_proxy_blocked">Aufnahme blockiert: Tor oder der benötigte Proxy ist nicht verfügbar</string>
     <string name="recording_error_already_running">Es läuft bereits eine Aufnahme</string>
     <string name="recording_error_nothing_recorded">Es wurde nichts aufgenommen</string>
-    <string name="schedule_encrypted_library_note">Geplante Aufnahmen laufen ohne dein Passwort. Deshalb werden der Sender (mit seiner Proxy-Anmeldung) und die Zeiten außerhalb der verschlüsselten Bibliothek gespeichert, verschlüsselt mit einem Geräteschlüssel.</string>
+    <string name="schedule_encrypted_library_note">Eine geplante Aufnahme startet ohne dein Passwort. Solange sie geplant ist, kann jemand, der dein entsperrtes Telefon hat, ihre Zeit, die Adresse des Senders und die Proxy-Anmeldung lesen. Schalte sie aus oder lösche sie, wenn das für dich gefährlich ist. Wann und ob aufgenommen wurde, ist lesbar, bis du das nächste Mal deine Bibliothek öffnest.</string>
     <string name="schedule_channel_name">Geplante Aufnahmen</string>
     <string name="schedule_channel_description">Zeigt geplante Aufnahmen, während sie laufen</string>
     <string name="schedule_results_channel_name">Ergebnisse geplanter Aufnahmen</string>

@@ -41,7 +41,7 @@ class RadioRegistryRepository(private val context: Context) {
                 RadioRegistryResult.Success(stations)
             }
             is RadioRegistryResult.Error -> {
-                Log.e(TAG, "Failed to fetch Tor stations: ${result.message}")
+                Log.e(TAG, "Failed to fetch Tor stations: ${result.javaClass.simpleName}")
                 result
             }
             is RadioRegistryResult.Loading -> RadioRegistryResult.Loading
@@ -68,7 +68,7 @@ class RadioRegistryRepository(private val context: Context) {
                 RadioRegistryResult.Success(stations)
             }
             is RadioRegistryResult.Error -> {
-                Log.e(TAG, "Failed to fetch I2P stations: ${result.message}")
+                Log.e(TAG, "Failed to fetch I2P stations: ${result.javaClass.simpleName}")
                 result
             }
             is RadioRegistryResult.Loading -> RadioRegistryResult.Loading
@@ -94,7 +94,7 @@ class RadioRegistryRepository(private val context: Context) {
                 RadioRegistryResult.Success(stations)
             }
             is RadioRegistryResult.Error -> {
-                Log.e(TAG, "Failed to fetch privacy stations: ${result.message}")
+                Log.e(TAG, "Failed to fetch privacy stations: ${result.javaClass.simpleName}")
                 result
             }
             is RadioRegistryResult.Loading -> RadioRegistryResult.Loading
@@ -148,7 +148,6 @@ class RadioRegistryRepository(private val context: Context) {
         genre: String? = null,
         limit: Int = 50
     ): RadioRegistryResult<List<RadioRegistryStation>> {
-        Log.d(TAG, "Searching stations: query='$query', network=$network, genre=$genre")
         return client.searchStations(query, network, genre, limit)
     }
 
@@ -173,7 +172,7 @@ class RadioRegistryRepository(private val context: Context) {
                 RadioRegistryResult.Success(stations)
             }
             is RadioRegistryResult.Error -> {
-                Log.e(TAG, "Failed to download Tor stations: ${result.message}")
+                Log.e(TAG, "Failed to download Tor stations: ${result.javaClass.simpleName}")
                 result
             }
             is RadioRegistryResult.Loading -> RadioRegistryResult.Loading
@@ -194,7 +193,7 @@ class RadioRegistryRepository(private val context: Context) {
                 RadioRegistryResult.Success(stations)
             }
             is RadioRegistryResult.Error -> {
-                Log.e(TAG, "Failed to download I2P stations: ${result.message}")
+                Log.e(TAG, "Failed to download I2P stations: ${result.javaClass.simpleName}")
                 result
             }
             is RadioRegistryResult.Loading -> RadioRegistryResult.Loading

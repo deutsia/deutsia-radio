@@ -9,4 +9,31 @@
     <string name="rec_delete_detail">Tindakan ini menghapus file dari perangkat Anda.</string>
     <string name="rec_not_deleted">Rekaman tidak dapat dihapus</string>
     <string name="rec_no_app">Tidak ada aplikasi di ponsel ini yang dapat memutar rekaman ini</string>
+    <string name="rec_encrypted_note">Rekaman dienkripsi dan tetap berada di aplikasi. Jika Anda mencopot aplikasi, rekaman hilang. Jika Anda lupa sandi, juga hilang. Jumlahnya, perkiraan ukurannya, dan kapan rekaman terakhir dibuat masih dapat dilihat.</string>
+    <string name="rec_in_app">Di aplikasi, terenkripsi</string>
+    <string name="rec_ordinary">Tidak terenkripsi</string>
+    <string name="rec_cut_off">Terpotong</string>
+    <string name="rec_play">Putar</string>
+    <string name="rec_pause">Jeda</string>
+    <string name="rec_position">Posisi</string>
+    <string name="rec_no_play">Aplikasi tidak dapat memutar rekaman ini</string>
+    <string name="rec_save_file">Simpan sebagai file biasa</string>
+    <string name="rec_save_file_warning">File ini tidak terenkripsi. Siapa pun yang memegang ponsel, dan aplikasi lain, dapat menemukan dan memutarnya, dan namanya menyebutkan stasiun dan waktu.</string>
+    <string name="rec_saved_file">Disimpan di %1$s</string>
+    <string name="rec_not_saved_file">Rekaman tidak dapat disimpan sebagai file. Mungkin ruang penyimpanan penuh.</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">%1$s rekaman tidak terenkripsi (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">File biasa dinamai menurut stasiun dan waktu, dan aplikasi lain dapat memutarnya. Pindahkan semuanya ke aplikasi, terenkripsi? Jika Anda lupa sandi, semuanya hilang. Android mungkin masih mengingat namanya untuk sementara waktu.</string>
+    <string name="rec_move">Pindahkan</string>
+    <string name="rec_leave">Biarkan</string>
+    <plurals name="rec_moving">
+        <item quantity="other">Memindahkan %1$s rekaman</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">%1$s rekaman tidak dapat dipindahkan. Rekaman masih ada di tempat semula.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">%1$s rekaman tidak dapat dibuka. Rekaman itu milik koleksi lain atau rusak.</item>
+    </plurals>
 </resources>

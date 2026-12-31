@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.recording
 
 import android.content.Context
+import com.opensource.i2pradio.utils.LibraryLock
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -58,21 +59,27 @@ data class ScheduleRun(
  * What is known about a schedule, apart from what the user planned.
  * @property planned The recording that should come next, or runs. If it is over and there is
  *   no [run] for it, it was missed.
- * @property plannedAt since when that is known
+ * @property plannedAt since when that is known, 0 if it was before the start
  * @property run the last one
  */
 data class ScheduleHistory(
     val planned: RecordingWindow? = null,
     val plannedAt: Long = 0,
     val run: ScheduleRun? = null
-)
+) {
+    /** Nothing that happens from now on depends on [run] any more. */
+    internal fun isOver(now: Long): Boolean = run != null && run.state != RunState.RUNNING && run.window.endMillis <= now && planned != run.window
+}
 
 /**
  * How the schedules went. Not in the library, because recordings run while that is locked.
- * Encrypted with a key of this device: the files are named after stations.
+ * Encrypted with a key of this device: the files are named after stations. With an encrypted library they are not named
+ * here, and what is over moves into it, see [ScheduleRepository].
  * Never throws. Call it off the main thread.
  */
-class ScheduleLog internal constructor(context: Context, file: String) {
+class ScheduleLog internal constructor(
+    context: Context, file: String, private val namesFiles: () -> Boolean = { !LibraryLock.isEncrypted(context) }
+) {
 
     private val file = DeviceKeyFile(context, file, HISTORY)
     private var known: Map<Long, ScheduleHistory>? = null
@@ -87,14 +94,18 @@ class ScheduleLog internal constructor(context: Context, file: String) {
         emptyMap()
     }.also { known = it }
 
-    /** Change all of it at once. */
+    /**
+     * Change all of it at once.
+     * @return false if it is not on the disk. The next change tries again.
+     */
     @Synchronized
-    fun update(change: (Map<Long, ScheduleHistory>) -> Map<Long, ScheduleHistory>) {
+    fun update(change: (Map<Long, ScheduleHistory>) -> Map<Long, ScheduleHistory>): Boolean {
         val before = all()
-        val after = change(before)
-        if (after == before && isSaved) return
+        val after = change(before).let { all -> if (namesFiles()) all else all.mapValues { (_, history) -> history.copy(run = history.run?.copy(files = emptyList())) } }
+        if (after == before && isSaved) return true
         known = after
         isSaved = file.write(JSONArray(after.map { (id, history) -> toJson(id, history) }).toString())
+        return isSaved
     }
 
     /**
@@ -109,13 +120,8 @@ class ScheduleLog internal constructor(context: Context, file: String) {
 
     private fun toJson(id: Long, history: ScheduleHistory) = JSONObject().put("id", id).apply {
         history.planned?.let { put("planned", toJson(it)).put("plannedAt", history.plannedAt) }
-        history.run?.let { run ->
-            put("window", toJson(run.window)).put("state", run.state.name).putOpt("reason", run.reason?.name)
-                .put("recorded", run.recordedMillis).put("files", JSONArray(run.files))
-        }
+        history.run?.let { put(it) }
     }
-
-    private fun toJson(window: RecordingWindow) = JSONArray(listOf(window.startMillis, window.endMillis))
 
     private fun parse(text: String?): Map<Long, ScheduleHistory> {
         val entries = JSONArray(text ?: return emptyMap())
@@ -124,23 +130,33 @@ class ScheduleLog internal constructor(context: Context, file: String) {
                 getLong("id") to ScheduleHistory(
                     planned = optJSONArray("planned")?.let(::window),
                     plannedAt = optLong("plannedAt"),
-                    run = optJSONArray("window")?.let { window ->
-                        ScheduleRun(
-                            window = window(window),
-                            state = RunState.valueOf(getString("state")),
-                            reason = if (has("reason")) RunReason.valueOf(getString("reason")) else null,
-                            recordedMillis = getLong("recorded"),
-                            files = getJSONArray("files").let { files -> List(files.length()) { files.getString(it) } }
-                        )
-                    }
+                    run = if (has("window")) runOf(this) else null
                 )
             }
         }
     }
 
-    private fun window(json: JSONArray) = RecordingWindow(json.getLong(0), json.getLong(1))
-
     companion object {
+        private fun toJson(window: RecordingWindow) = JSONArray(listOf(window.startMillis, window.endMillis))
+
+        private fun JSONObject.put(run: ScheduleRun) =
+            put("window", toJson(run.window)).put("state", run.state.name).putOpt("reason", run.reason?.name)
+                .put("recorded", run.recordedMillis).put("files", JSONArray(run.files))
+
+        internal fun textOf(run: ScheduleRun): String = JSONObject().put(run).toString()
+
+        internal fun runOf(json: JSONObject): ScheduleRun = json.run {
+            ScheduleRun(
+                window = window(getJSONArray("window")),
+                state = RunState.valueOf(getString("state")),
+                reason = if (has("reason")) RunReason.valueOf(getString("reason")) else null,
+                recordedMillis = getLong("recorded"),
+                files = getJSONArray("files").let { files -> List(files.length()) { files.getString(it) } }
+            )
+        }
+
+        private fun window(json: JSONArray) = RecordingWindow(json.getLong(0), json.getLong(1))
+
         private const val FILE = "scheduled_recordings_log"
         private const val HISTORY = "history"
 

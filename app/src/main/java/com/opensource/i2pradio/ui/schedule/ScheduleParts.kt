@@ -73,7 +73,8 @@ internal class ScheduleTold(val text: String, val bad: String? = null)
 @Composable
 internal fun told(item: ScheduleItem): ScheduleTold = when (item.state) {
     ScheduleState.OFF -> ScheduleTold(radioString(R.string.sch_off))
-    ScheduleState.FINISHED -> ScheduleTold(radioString(R.string.sch_finished))
+    // Of one that never began nothing is known, for example because its station was deleted
+    ScheduleState.FINISHED -> if (item.lastRun == null) ScheduleTold("", radioString(R.string.schedule_result_missed)) else ScheduleTold(radioString(R.string.sch_finished))
     ScheduleState.ARMED -> ScheduleTold(item.window?.let { radioString(R.string.sch_next, dateAndTime(it.startMillis)) }.orEmpty())
     ScheduleState.RECORDING -> {
         val until = item.window?.let { foreign(clock(LocalContext.current, it.endMillis)) }.orEmpty()
@@ -219,7 +220,8 @@ private fun Result(run: ScheduleRun) {
         style = RadioType.meta.copy(fontWeight = FontWeight.Medium), color = if (good) c.ink else c.badText
     )
     run.reason?.let { RadioText(radioString(ScheduleNotifications.textOf(it)), style = RadioType.meta, color = c.ink2) }
-    run.files.forEach { RadioText(foreign(it.substringAfterLast('/')), style = RadioType.small, color = c.ink2) }
+    // An encrypted recording has none
+    run.files.filter { it.isNotEmpty() }.forEach { RadioText(foreign(it.substringAfterLast('/')), style = RadioType.small, color = c.ink2) }
 }
 
 /** Past days have no short name that could mean the next one. */
@@ -271,6 +273,7 @@ internal val ScheduleNeed.why
         ScheduleNeed.STORAGE -> R.string.sch_why_storage
         ScheduleNeed.BACKGROUND -> R.string.sch_why_background
         ScheduleNeed.NOTIFICATIONS -> R.string.sch_why_notifications
+        ScheduleNeed.FULL_SCREEN -> R.string.alarm_why_full_screen
     }
 
 internal val ScheduleNeed.toAllow
@@ -279,6 +282,7 @@ internal val ScheduleNeed.toAllow
         ScheduleNeed.STORAGE -> R.string.sch_allow_storage
         ScheduleNeed.BACKGROUND -> R.string.sch_allow_background
         ScheduleNeed.NOTIFICATIONS -> R.string.sch_allow_notifications
+        ScheduleNeed.FULL_SCREEN -> R.string.alarm_allow_full_screen
     }
 
 /** What is asked after a schedule was saved or switched on, or if that did not reach the alarms. */
@@ -291,15 +295,15 @@ fun ScheduleSheets(model: ScheduleModel, shell: ScheduleShell) {
             model.syncAgain()
         }, Modifier.fillMaxWidth())
     }
-    else ScheduleQuestion(model.asks.firstOrNull(), model::asked, shell::allow)
+    else ScheduleQuestion(model.asks.firstOrNull(), model::asked, onAllow = shell::allow)
 }
 
 @Composable
-internal fun ScheduleQuestion(need: ScheduleNeed?, onAsked: () -> Unit, onAllow: (ScheduleNeed) -> Unit) {
+internal fun ScheduleQuestion(need: ScheduleNeed?, onAsked: () -> Unit, why: Int? = need?.why, onAllow: (ScheduleNeed) -> Unit) {
     // Every question gets its own sheet. One that was swiped away stays hidden, and would lie unseen over the app.
     if (need != null) key(need) {
         RadioSheet(radioString(need.toAllow), onAsked) {
-            RadioText(radioString(need.why), Modifier.padding(bottom = 18.dp))
+            RadioText(radioString(why ?: need.why), Modifier.padding(bottom = 18.dp))
             PrimaryButton(radioString(R.string.sch_allow), {
                 onAsked()
                 onAllow(need)

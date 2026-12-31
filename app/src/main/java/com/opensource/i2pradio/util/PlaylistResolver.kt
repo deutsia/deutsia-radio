@@ -6,6 +6,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import org.xmlpull.v1.XmlPullParser
+import java.io.IOException
 import java.io.StringReader
 import java.util.concurrent.ConcurrentHashMap
 
@@ -65,14 +66,16 @@ object PlaylistResolver {
      *   saw HLS content (either via Content-Type or body signature), even
      *   if the URL extension suggested otherwise. Callers should OR this
      *   with any catalog hlsHint when picking the media source.
-     * - [Failed]: URL was a pointer but couldn't be parsed / fetched.
+     * - [Failed]: URL was a pointer but couldn't be parsed / fetched, or an
+     *   ordinary address that was only looked at. [Failed.status] is an error of
+     *   the server, [Failed.isUnreachable] says that there was no answer.
      */
     sealed class Result {
         data class Resolved(
             val url: String,
             val hlsDetected: Boolean = false
         ) : Result()
-        data class Failed(val reason: String) : Result()
+        data class Failed(val reason: String, val status: Int? = null, val isUnreachable: Boolean = false) : Result()
     }
 
     /**
@@ -164,6 +167,8 @@ object PlaylistResolver {
         cache.computeIfPresent(url) { _, entry -> entry.copy(expiresAt = 0) }
     }
 
+    fun forgetAll() = cache.clear()
+
     private fun cacheLookup(url: String): CacheEntry? =
         cache[url]?.takeIf { System.currentTimeMillis() <= it.expiresAt }
 
@@ -223,7 +228,7 @@ object PlaylistResolver {
         try {
             httpClient.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return Result.Failed("HTTP ${response.code}")
+                    return Result.Failed("HTTP ${response.code}", status = response.code)
                 }
                 contentType = response.header("Content-Type").orEmpty().lowercase()
 
@@ -232,8 +237,10 @@ object PlaylistResolver {
                 // than the stream), there's no audio to play. Fail fast with
                 // a clear reason instead of feeding HTML to ExoPlayer's
                 // extractors, which would just error out a few reconnect
-                // attempts later.
-                if (isHtmlContentType(contentType)) {
+                // attempts later. If the ending names a playlist, the server may
+                // have the type wrong here too, as scripts often do.
+                if (isHtmlContentType(contentType) &&
+                    (extHint == PointerFormat.NONE || isHtml(response.peekBody(START_BYTES).string(), extHint))) {
                     Log.w(TAG, "Server returned HTML - not a stream")
                     return Result.Failed("got HTML (status page?) instead of audio")
                 }
@@ -287,7 +294,7 @@ object PlaylistResolver {
             }
         } catch (e: Exception) {
             Log.w(TAG, "Playlist fetch failed: ${e.javaClass.simpleName}")
-            return Result.Failed(e.javaClass.simpleName)
+            return Result.Failed(e.javaClass.simpleName, isUnreachable = e is IOException)
         }
     }
 
@@ -320,6 +327,14 @@ object PlaylistResolver {
         return ct == "text/html" || ct == "application/xhtml+xml"
     }
 
+    /** Of the playlists, ASX and XSPF begin with a bracket too. */
+    private fun isHtml(start: String, format: PointerFormat): Boolean {
+        val text = start.trimStart { it.isWhitespace() || it == '\uFEFF' }
+        return if (format == PointerFormat.ASX || format == PointerFormat.XSPF) HTML_START.containsMatchIn(text) else text.startsWith("<")
+    }
+
+    private val HTML_START = Regex("<(!doctype\\s+)?html", RegexOption.IGNORE_CASE)
+
     // ---------------------------------------------------------------------
     // Format detection
     // ---------------------------------------------------------------------
@@ -339,6 +354,9 @@ object PlaylistResolver {
             else -> PointerFormat.NONE
         }
     }
+
+    /** Whether the address itself says that it is a playlist. All others are only looked at. */
+    fun namesPlaylist(url: String) = extensionHint(url) != PointerFormat.NONE
 
     private fun hasAmbiguousExtension(url: String): Boolean {
         val path = url.substringBefore('?').substringBefore('#').lowercase()

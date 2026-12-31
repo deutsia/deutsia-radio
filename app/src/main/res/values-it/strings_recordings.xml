@@ -10,4 +10,39 @@
     <string name="rec_delete_detail">Questo elimina il file dal tuo dispositivo.</string>
     <string name="rec_not_deleted">Impossibile eliminare la registrazione</string>
     <string name="rec_no_app">Nessuna app su questo telefono può riprodurre questa registrazione</string>
+    <string name="rec_encrypted_note">Le registrazioni sono cifrate e restano nell’app. Se la disinstalli, sono perse. Se dimentichi la password, anche. Restano visibili quante sono, la loro dimensione approssimativa e quando sono state fatte le ultime.</string>
+    <string name="rec_in_app">Nell’app, cifrate</string>
+    <string name="rec_ordinary">Non cifrata</string>
+    <string name="rec_cut_off">Interrotta</string>
+    <string name="rec_play">Riproduci</string>
+    <string name="rec_pause">Pausa</string>
+    <string name="rec_position">Posizione</string>
+    <string name="rec_no_play">L’app non può riprodurre questa registrazione</string>
+    <string name="rec_save_file">Salva come file normale</string>
+    <string name="rec_save_file_warning">Il file non è cifrato. Chiunque abbia il telefono, e altre app, possono trovarlo e riprodurlo, e il suo nome indica stazione e ora.</string>
+    <string name="rec_saved_file">Salvata in %1$s</string>
+    <string name="rec_not_saved_file">Impossibile salvare la registrazione come file. Forse lo spazio di archiviazione è pieno.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s registrazione non è cifrata (%2$s).</item>
+        <item quantity="many">%1$s di registrazioni non sono cifrati (%2$s).</item>
+        <item quantity="other">%1$s registrazioni non sono cifrate (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Un file normale prende il nome da stazione e ora, e altre app possono riprodurlo. Spostare tutto nell’app, cifrato? Se dimentichi la password, è perso. Android potrebbe ricordare i nomi ancora per un po’.</string>
+    <string name="rec_move">Sposta</string>
+    <string name="rec_leave">Lascia</string>
+    <plurals name="rec_moving">
+        <item quantity="one">Spostamento di %1$s registrazione</item>
+        <item quantity="many">Spostamento di %1$s di registrazioni</item>
+        <item quantity="other">Spostamento di %1$s registrazioni</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">Impossibile spostare %1$s registrazione. È ancora dov’era.</item>
+        <item quantity="many">Impossibile spostare %1$s di registrazioni. Sono ancora dov’erano.</item>
+        <item quantity="other">Impossibile spostare %1$s registrazioni. Sono ancora dov’erano.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">Impossibile aprire %1$s registrazione. Appartiene a un’altra libreria o è danneggiata.</item>
+        <item quantity="many">Impossibile aprire %1$s di registrazioni. Appartengono a un’altra libreria o sono danneggiate.</item>
+        <item quantity="other">Impossibile aprire %1$s registrazioni. Appartengono a un’altra libreria o sono danneggiate.</item>
+    </plurals>
 </resources>

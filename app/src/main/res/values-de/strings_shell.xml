@@ -58,7 +58,10 @@
     <string name="mini_open">Player öffnen</string>
     <string name="mini_close">Stoppen und Player schließen</string>
     <string name="mini_minutes">%1$s Min.</string>
-    <string name="mini_timer_said">Das Radio stoppt in %1$s Minuten</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">Das Radio stoppt in %1$s Minute</item>
+        <item quantity="other">Das Radio stoppt in %1$s Minuten</item>
+    </plurals>
     <string name="mini_recording_said">Aufnahme, %1$s</string>
     <string name="timer_ends">Das Radio stoppt um %1$s</string>
     <string name="timer_cancel">Timer abbrechen</string>

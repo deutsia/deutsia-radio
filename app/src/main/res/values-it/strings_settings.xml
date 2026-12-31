@@ -53,7 +53,7 @@
     <string name="set_export_csv">Per i fogli di calcolo</string>
     <string name="set_export_playlist">Per altri lettori</string>
     <string name="set_export_warning_lead">Il file non è cifrato.</string>
-    <string name="set_export_warning">Gli accessi ai proxy e le programmazioni non sono inclusi.</string>
+    <string name="set_export_warning">Gli accessi ai proxy, le programmazioni e le sveglie non sono inclusi.</string>
     <string name="set_export_choose">Scegli posizione</string>
     <string name="sch_tile">Programma</string>
     <string name="sch_new">Programma una registrazione</string>

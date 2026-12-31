@@ -32,6 +32,39 @@ internal class OwnLibrary(val context: Context) {
 
     fun files() = file.parentFile!!.listFiles().orEmpty().filter { it.name.startsWith(RadioDatabase.NAME) }
 
+    /** What an encrypted library takes in: settings, the password of the proxy and pictures. As it is now. */
+    inner class Beside {
+        private val settings = raw(MARKS).all.filterKeys { it in HIDDEN }
+        private val passwords = raw(OldSettings.PROXY).all
+        private val files = (FOLDERS.flatMap { File(context.filesDir, it).listFiles().orEmpty().toList() } + movingOut).filter { it.isFile }.associateWith { it.readBytes() }
+
+        fun comeBack() {
+            clearBeside()
+            raw(MARKS).edit().apply {
+                for ((key, value) in settings) when (value) {
+                    is String -> putString(key, value)
+                    is Boolean -> putBoolean(key, value)
+                    is Int -> putInt(key, value)
+                    is Long -> putLong(key, value)
+                    is Set<*> -> putStringSet(key, value.map { it as String }.toSet())
+                }
+            }.commit()
+            write(OldSettings.PROXY, passwords)
+            files.forEach { (file, bytes) -> file.apply { parentFile!!.mkdirs() }.writeBytes(bytes) }
+        }
+    }
+
+    private var beside: Beside? = null
+    private val movingOut = File(context.noBackupFilesDir, "moving_out")
+
+    fun clearBeside() {
+        raw(MARKS).edit().apply { HIDDEN.forEach { remove(it) } }.commit()
+        forget(PasswordEncryptionUtil, "cachedPrefs" to null, "customProxyPassword" to null)
+        write(OldSettings.PROXY, emptyMap<String, Any>())
+        FOLDERS.forEach { File(context.filesDir, it).deleteRecursively() }
+        movingOut.delete()
+    }
+
     fun begin() {
         // Not a skip: a run that was cut off can have left them. Clear the test app then.
         assertFalse("Something is left of another run", LibraryLock.hasPassword(context) || LibraryLock.isEncrypted(context) || aside.exists())
@@ -41,6 +74,8 @@ internal class OwnLibrary(val context: Context) {
         if (lock.exists()) assertTrue(lock.renameTo(lockAside))
         SETTINGS.forEach { write(it, emptyMap<String, Any>()) }
         setMarks(emptyMap<String, Any>())
+        beside = Beside()
+        clearBeside()
         hadFirstStations = PreferencesHelper.arePresetsInitialized(context)
         PreferencesHelper.setPresetsInitialized(context, true)
         raw(MARKS).edit().remove("open_copies_kept").commit()
@@ -57,12 +92,14 @@ internal class OwnLibrary(val context: Context) {
         aside.delete()
         if (lockAside.exists()) lockAside.renameTo(lock)
         SETTINGS.forEach { write(it, emptyMap<String, Any>()) }
+        beside?.comeBack()
         setMarks(if (lock.exists()) mapOf("lock_file_made" to true) else emptyMap<String, Any>())
         PreferencesHelper.setPresetsInitialized(context, hadFirstStations)
         LibraryLock.start(context)
     }
 
-    fun clear() = files().forEach { it.deleteRecursively() }
+    /** SQLite may delete its own journals meanwhile. */
+    fun clear() = files().forEach { if (it.isDirectory) it.deleteRecursively() else it.delete() }
 
     // ===== Raw settings =====
 
@@ -111,6 +148,7 @@ internal class OwnLibrary(val context: Context) {
         private val keys = lock.walk().filter { it.isFile }.associate { it.relativeTo(lock).path to it.readBytes() }
         private val settings = SETTINGS.associateWith { raw(it).all }
         private val marks = marks()
+        private val beside = Beside()
         private val fingers = (LibraryLock.fingers as? FakeFingers)?.keys?.toMap()
 
         /** As if the app had died then and was started again. */
@@ -123,6 +161,7 @@ internal class OwnLibrary(val context: Context) {
             lock.mkdirs()
             keys.forEach { (name, bytes) -> File(lock, name).apply { parentFile!!.mkdirs() }.writeBytes(bytes) }
             settings.forEach { (name, entries) -> write(name, entries) }
+            beside.comeBack()
             setMarks(marks)
             fingers?.let { (LibraryLock.fingers as FakeFingers).keys.run { clear(); putAll(it) } }
             before()
@@ -289,6 +328,8 @@ internal class OwnLibrary(val context: Context) {
 
     companion object {
         private val SETTINGS = listOf(OldSettings.DATABASE, OldSettings.PASSWORD)
+        private val HIDDEN = HiddenGroup.entries.flatMap { it.keys.toList() }
+        private val FOLDERS = listOf("imported_covers", "sealed")
         private const val MARKS = "DeutsiaRadioPrefs"
         private val MARK_NAMES = listOf("lock_file_made", "old_lock_counts", "app_lock_enabled")
 

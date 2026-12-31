@@ -53,7 +53,7 @@ internal class StartRules(
             KeyFileStore.Found.Missing -> withoutKeys(wasMade)
         }
     } catch (e: IOException) {
-        android.util.Log.e("StartRules", "The library can't be read", e)
+        android.util.Log.e("StartRules", "The library can't be read: ${e.javaClass.simpleName}")
         Start.Blocked(LibraryTrouble.OTHER, null)
     }
 

@@ -65,6 +65,9 @@ class WeekTest {
         val over = item(4, 1, 13, 14, ScheduleState.FINISHED)
         assertEquals(listOf(runs, soon, later, over), inOrder(listOf(over, later, runs, soon)))
         assertNull(nextOf(listOf(item(1, 1, 13, 14, ScheduleState.OFF))))
+        // One of two was just switched off and is still ending
+        val ending = item(5, 1, 11, 20, ScheduleState.RECORDING).copy(window = null)
+        assertEquals(listOf(ending, runs, soon), inOrder(listOf(soon, runs, ending)))
     }
 
     @Test

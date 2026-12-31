@@ -58,7 +58,14 @@
     <string name="mini_open">فتح المشغّل</string>
     <string name="mini_close">إيقاف المشغّل وإغلاقه</string>
     <string name="mini_minutes">%1$s د</string>
-    <string name="mini_timer_said">يتوقف الراديو بعد %1$s دقيقة</string>
+    <plurals name="mini_timer_said">
+        <item quantity="zero">يتوقف الراديو بعد %1$s دقيقة</item>
+        <item quantity="one">يتوقف الراديو بعد دقيقة واحدة</item>
+        <item quantity="two">يتوقف الراديو بعد دقيقتين</item>
+        <item quantity="few">يتوقف الراديو بعد %1$s دقائق</item>
+        <item quantity="many">يتوقف الراديو بعد %1$s دقيقة</item>
+        <item quantity="other">يتوقف الراديو بعد %1$s دقيقة</item>
+    </plurals>
     <string name="mini_recording_said">جارٍ التسجيل، %1$s</string>
     <string name="timer_ends">يتوقف الراديو في %1$s</string>
     <string name="timer_cancel">إلغاء المؤقت</string>

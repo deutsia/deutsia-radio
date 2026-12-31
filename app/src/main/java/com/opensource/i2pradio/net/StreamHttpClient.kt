@@ -8,6 +8,7 @@ import okhttp3.Credentials
 import okhttp3.Dns
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
 import okhttp3.Response
 import java.io.IOException
 import java.net.Authenticator
@@ -75,6 +76,24 @@ object StreamHttpClient {
         }
     }
 
+    /**
+     * OkHttp names a thread after the server while it waits for that, and Android writes the names of all
+     * threads into its report if the app hangs. OkHttp puts back the name from before.
+     */
+    private val NAMELESS = Interceptor { chain ->
+        // A call that is not queued runs on a thread of the app, which has a name of its own
+        Thread.currentThread().run { if (name.startsWith("OkHttp ")) name = "OkHttp" }
+        chain.proceed(chain.request())
+    }
+
+    /** With HTTP/2 a thread has the name of the server as long as the connection is there, and nothing can change that. */
+    @Volatile var hidesServers: () -> Boolean = { false }
+
+    private fun OkHttpClient.Builder.nameless() = apply {
+        interceptors().add(0, NAMELESS)
+        if (hidesServers()) protocols(listOf(Protocol.HTTP_1_1))
+    }
+
     /** @throws IllegalStateException for a blocked route: there is no client for it. */
     fun apply(builder: OkHttpClient.Builder, route: StreamRoute): OkHttpClient.Builder {
         when (route) {
@@ -82,11 +101,11 @@ object StreamHttpClient {
             is StreamRoute.Direct -> builder.dns(CLEARNET_ONLY_DNS).proxySelector(CLEARNET_ONLY_PROXIES)
             is StreamRoute.Proxied -> applyProxy(builder, route)
         }
-        return builder
+        return builder.nameless()
     }
 
     /** A client that fails every request, for callers that must always have one. */
-    fun blocked(): OkHttpClient = OkHttpClient.Builder()
+    fun blocked(): OkHttpClient = OkHttpClient.Builder().nameless()
         .addInterceptor { throw IOException("Stream blocked: no permitted route") }
         .build()
 

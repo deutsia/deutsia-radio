@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarma</string>
+    <string name="alarm_channel_description">Se muestra mientras suena una alarma</string>
+    <string name="alarm_soon_channel_name">Antes de una alarma</string>
+    <string name="alarm_soon_channel_description">Se muestra mientras se conecta con la emisora y con las alarmas pospuestas</string>
+    <string name="alarm_plain_channel_name">Alarma sin la aplicación</string>
+    <string name="alarm_plain_channel_description">Se usa si el teléfono no deja que la aplicación se inicie</string>
+    <string name="alarm_at">Alarma a las %s</string>
+    <string name="alarm_connecting">Conectando con la emisora</string>
+    <string name="alarm_snooze">Posponer</string>
+    <string name="alarm_turn_off">Desactivar</string>
+    <string name="alarm_snoozed_until">Pospuesta hasta las %s</string>
+    <string name="alarm_missed">Alarma perdida</string>
+    <string name="alarm_missed_why">%s. El teléfono estaba apagado o la aplicación estaba detenida.</string>
+    <string name="alarm_unheard">Alarma terminada</string>
+    <string name="alarm_unheard_why">%s. Nadie la detuvo durante 30 minutos.</string>
+    <string name="alarm_station_gone">La emisora fue eliminada</string>
+    <string name="alarm_station_unknown">No se pudo leer la emisora</string>
+    <string name="alarm_tor_missing">Tor no está en marcha</string>
+    <string name="alarm_i2p_missing">I2P no está en marcha</string>
+    <string name="alarm_proxy_missing">El proxy no responde</string>
+    <string name="alarm_not_answering">La emisora no responde</string>
+    <string name="alarm_list">Alarmas</string>
+    <string name="alarm_new">Nueva alarma</string>
+    <string name="alarm_none">No hay alarmas</string>
+    <string name="alarm_next">Próxima alarma</string>
+    <string name="alarm_rings">Suena</string>
+    <string name="alarm_in_minutes">en %1$s min</string>
+    <string name="alarm_in_hours">en %1$s h %2$s min</string>
+    <string name="alarm_fallback">Si la emisora no suena, sonará el tono de alarma de tu teléfono.</string>
+    <string name="alarm_phone_sound">Tono de alarma del teléfono</string>
+    <string name="alarm_playing_now">Sonando ahora</string>
+    <string name="alarm_your_sound">El tono de alarma de tu teléfono</string>
+    <string name="alarm_delete">Eliminar alarma</string>
+    <string name="alarm_delete_title">¿Eliminar esta alarma?</string>
+    <string name="alarm_why_exact">Permite las alarmas exactas para que suene a tiempo.</string>
+    <string name="alarm_why_background">La actividad en segundo plano está restringida, así que es posible que las alarmas no suenen.</string>
+    <string name="alarm_why_notifications">Sin notificaciones, solo puedes detener una alarma abriendo la aplicación.</string>
+    <string name="alarm_why_full_screen">La pantalla de la alarma no puede abrirse por sí sola, así que las alarmas solo muestran una notificación.</string>
+    <string name="alarm_allow_full_screen">Permitir notificaciones a pantalla completa</string>
+    <string name="alarm_not_copied">No se pudo guardar la emisora para la alarma. Sonará el tono de alarma de tu teléfono.</string>
+    <string name="alarm_library_note">Una alarma suena sin tu contraseña. Mientras está activada, alguien que tenga tu teléfono desbloqueado puede leer su hora, cuándo sonó por última vez, la dirección de la emisora y el inicio de sesión de proxy. También se pueden leer las horas de las alarmas desactivadas.</string>
+</resources>

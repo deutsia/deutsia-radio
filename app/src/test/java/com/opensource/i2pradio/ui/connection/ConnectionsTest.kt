@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui.connection
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.opensource.i2pradio.alarm.AlarmScheduler
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.RuleGuard
@@ -31,7 +32,7 @@ class ConnectionsTest {
 
     @Before
     fun setUp() {
-        mockkObject(PreferencesHelper, TorManager, FirstLogos, RuleGuard, AndroidAutoComponentManager, RecordingScheduler)
+        mockkObject(PreferencesHelper, TorManager, FirstLogos, RuleGuard, AndroidAutoComponentManager, RecordingScheduler, AlarmScheduler)
         mockkConstructor(android.content.Intent::class)
         every { anyConstructed<android.content.Intent>().setAction(any()) } returns mockk()
         every { PreferencesHelper.getForceFlags(any()) } answers { flags }
@@ -44,6 +45,7 @@ class ConnectionsTest {
         every { RuleGuard.rulesChanged() } returns mockk(relaxed = true)
         every { AndroidAutoComponentManager.applyStoredPreference(any()) } returns mockk(relaxed = true)
         every { RecordingScheduler.refresh(any()) } returns mockk(relaxed = true)
+        every { AlarmScheduler.refresh(any()) } returns mockk(relaxed = true)
 
         val stored = mutableMapOf<String, Boolean>()
         val editor = mockk<SharedPreferences.Editor>()

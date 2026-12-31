@@ -4,6 +4,7 @@ import android.content.Context
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.FirstLogos
+import com.opensource.i2pradio.util.OwnPictures
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.sync.Mutex
@@ -48,19 +49,22 @@ class RadioRepository(private val context: Context) {
 
     suspend fun insertStation(station: RadioStation): Long {
         return withContext(Dispatchers.IO) {
-            radioDao.insertStation(station)
+            OwnPictures.writePending()
+            radioDao.insertStation(station.withShortTexts())
         }
     }
 
     /** See [RadioDao.importStations]. */
     suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
         return withContext(Dispatchers.IO) {
+            OwnPictures.writePending()
             ScheduleRepository.changingStations(context) { radioDao.importStations(stations, replaceExisting) }
         }
     }
 
     suspend fun updateStation(station: RadioStation) {
         withContext(Dispatchers.IO) {
+            OwnPictures.writePending()
             ScheduleRepository.changingStations(context) { radioDao.updateStation(station) }
         }
     }

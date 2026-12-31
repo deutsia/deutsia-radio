@@ -18,6 +18,7 @@ import com.opensource.i2pradio.util.appScope
 import com.opensource.i2pradio.utils.CipherFile
 import com.opensource.i2pradio.utils.LibraryFile
 import com.opensource.i2pradio.utils.LibraryLock
+import com.opensource.i2pradio.utils.LibraryMove
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.BufferOverflow
@@ -30,7 +31,9 @@ import java.io.IOException
 import java.util.concurrent.locks.ReentrantLock
 import kotlin.concurrent.withLock
 
-@Database(entities = [RadioStation::class, BrowseHistory::class, ScheduledRecording::class], version = 11, exportSchema = true)
+@Database(
+    entities = [RadioStation::class, BrowseHistory::class, ScheduledRecording::class, HiddenValue::class, PicturePart::class], version = 12, exportSchema = true
+)
 abstract class RadioDatabase : RoomDatabase() {
     abstract fun radioDao(): RadioDao
     abstract fun scheduledRecordingDao(): ScheduledRecordingDao
@@ -250,8 +253,16 @@ abstract class RadioDatabase : RoomDatabase() {
             }
         }
 
+        // Migration from version 11 to 12: Add what an encrypted library keeps for the app
+        private val MIGRATION_11_12 = object : Migration(11, 12) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                database.execSQL("CREATE TABLE IF NOT EXISTS hidden_values (name TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(name))")
+                database.execSQL("CREATE TABLE IF NOT EXISTS pictures (id TEXT NOT NULL, part INTEGER NOT NULL, bytes BLOB NOT NULL, PRIMARY KEY(id, part))")
+            }
+        }
+
         /** All of them. A library whose version has none can't be opened. */
-        internal val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
+        internal val MIGRATIONS = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11, MIGRATION_11_12)
 
         /**
          * The library, opened if it is not. Never deletes or replaces one that can't be opened.
@@ -272,11 +283,24 @@ abstract class RadioDatabase : RoomDatabase() {
                 INSTANCE ?: tryToOpen {
                     val key = LibraryLock.keyFor(context)
                     try { open(context.applicationContext, key, mayMake = key == null) } finally { key?.fill(0) }
-                }.also { use(context, it) }
+                }.also {
+                    use(context, it)
+                    if (!LibraryLock.isEncrypted(context)) appScope.launch(Dispatchers.IO) { finishTurningOff(context.applicationContext, it) }
+                }
             }
+
+        /** The app ended after the encryption was turned off, and before the library had given back everything. */
+        private fun finishTurningOff(context: Context, database: RadioDatabase) = try {
+            LibraryMove.finishOut(context, database)
+            LibraryMove.sweepFiles(context, database)
+        } catch (e: Exception) {
+            // The next start tries again
+            android.util.Log.w("RadioDatabase", "The library still has hidden rows: ${e.javaClass.simpleName}")
+        }
 
         private fun use(context: Context, database: RadioDatabase) {
             INSTANCE = database
+            openings++
             scheduleSync = keepSchedulesInStep(context.applicationContext, database)
         }
 
@@ -287,7 +311,7 @@ abstract class RadioDatabase : RoomDatabase() {
             throw e
         } catch (e: Exception) {
             val reason = troubleOf(e)
-            android.util.Log.e("RadioDatabase", "The library can't be opened: $reason", e)
+            android.util.Log.e("RadioDatabase", "The library can't be opened: $reason: ${e.javaClass.simpleName}")
             openingTrouble = reason
             throw LibraryException(reason, e)
         }
@@ -323,6 +347,11 @@ abstract class RadioDatabase : RoomDatabase() {
                     if (!isIntact(library)) throw LibraryException(LibraryTrouble.DAMAGED)
                     damaged.delete()
                 }
+                try {
+                    StationTexts.cutRows(library)
+                } catch (e: SQLiteException) {
+                    android.util.Log.w("RadioDatabase", "Long texts can't be cut: ${e.javaClass.simpleName}")
+                }
             } catch (e: Throwable) {
                 database.close()
                 throw e
@@ -357,7 +386,7 @@ abstract class RadioDatabase : RoomDatabase() {
             try {
                 file.createNewFile()
             } catch (e: IOException) {
-                android.util.Log.w("RadioDatabase", "The damage can't be noted", e)
+                android.util.Log.w("RadioDatabase", "The damage can't be noted: ${e.javaClass.simpleName}")
             }
         }
 
@@ -410,6 +439,11 @@ abstract class RadioDatabase : RoomDatabase() {
             }
 
         internal fun isOpen(database: RadioDatabase): Boolean = synchronized(this) { INSTANCE === database }
+
+        /** Goes up whenever the library was opened anew. What was read before does not follow it any more. */
+        @Volatile
+        internal var openings = 0
+            private set
 
         /** The library if it is open. Doesn't open it. */
         internal fun openOrNull(): RadioDatabase? = INSTANCE
@@ -464,7 +498,7 @@ abstract class RadioDatabase : RoomDatabase() {
                         db.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
                     }
                 } catch (e: Exception) {
-                    android.util.Log.w("RadioDatabase", "Failed to checkpoint WAL", e)
+                    android.util.Log.w("RadioDatabase", "Failed to checkpoint WAL: ${e.javaClass.simpleName}")
                 }
 
                 INSTANCE?.close()

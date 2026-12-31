@@ -58,7 +58,9 @@
     <string name="mini_open">打开播放器</string>
     <string name="mini_close">停止并关闭播放器</string>
     <string name="mini_minutes">%1$s 分钟</string>
-    <string name="mini_timer_said">收音机将在 %1$s 分钟后停止</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">收音机将在 %1$s 分钟后停止</item>
+    </plurals>
     <string name="mini_recording_said">正在录音，%1$s</string>
     <string name="timer_ends">收音机将在 %1$s 停止</string>
     <string name="timer_cancel">取消定时器</string>

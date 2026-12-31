@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Yeni şifreyle birlikte elinizdeki kurtarma kodu çalışmaz olur.</string>
     <string name="rcv_change_none">Sonrasında kurtarma kodunuz olmaz.</string>
     <string name="rcv_only_way">Şifreyi yalnızca kod sıfırlar.</string>
-    <string name="enc_warning_code">Hem şifreyi hem kurtarma kodunu kaybederseniz istasyonlarınız kaybolur. Cihaz anahtarı kaybolursa onları yalnızca kod açar. Yedek istiyorsanız önce dışa aktarın.</string>
-    <string name="enc_text_code">İstasyonlarınızı, proxy giriş bilgilerini ve geçmişi şifreler. Uygulamayı her açtığınızda şifreniz gerekir. Kurtarma kodu da istasyonlarınızı ve geçmişinizi herhangi bir cihazda açar.</string>
+    <string name="enc_warning_code">Hem şifreyi hem kurtarma kodunu kaybederseniz istasyonlarınız, resimleri ve kayıtlarınız kaybolur. Cihaz anahtarı kaybolursa onları yalnızca kod açar. Yedek istiyorsanız önce istasyonlarınızı dışa aktarın.</string>
+    <string name="enc_text_code">İstasyonlarınızı, resimlerini, geçmişinizi, kayıtlarınızı ve proxy giriş bilgilerini şifreler. Uygulamayı her açtığınızda şifreniz gerekir. Kurtarma kodu da istasyonlarınızı, resimleri, geçmişinizi ve kayıtlarınızı herhangi bir cihazda açar.</string>
     <string name="rcv_forgot">Şifrenizi mi unuttunuz?</string>
     <string name="rcv_use">Kurtarma kodunu kullan</string>
     <string name="rcv_use_text">Kodu girin ve yeni bir şifre seçin. Ardından kod çalışmaz olur ve uygulama yeniden başlar.</string>

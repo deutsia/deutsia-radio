@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">كل شيء عبر Tor أو I2P</string>
     <string name="route_all_proxy">كل شيء عبر وكيل مخصص</string>
     <string name="route_all_proxy_except">وكيل مخصص، ما عدا محطات Tor وI2P</string>
-    <string name="route_proxy_unchecked">%1$s، المنفذ %2$s، لم يُفحص</string>
+    <string name="route_proxy_unchecked">%1$s، المنفذ %2$s</string>
     <string name="route_start_tor">تشغيل Tor</string>
     <string name="route_install">تثبيت</string>
     <string name="route_set_up">إعداد</string>

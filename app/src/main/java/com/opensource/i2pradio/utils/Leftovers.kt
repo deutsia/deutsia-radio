@@ -106,7 +106,7 @@ internal object Leftovers {
                     null
                 } else Found(file, isOpen, missing, withSettings, liked)
             } catch (e: Exception) {
-                android.util.Log.w("Leftovers", "${file.name} can't be opened. It is kept.", e)
+                android.util.Log.w("Leftovers", "${file.name} can't be opened. It is kept.: ${e.javaClass.simpleName}")
                 null
             }
         }

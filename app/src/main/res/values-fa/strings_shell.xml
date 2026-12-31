@@ -58,7 +58,10 @@
     <string name="mini_open">باز کردن پخش‌کننده</string>
     <string name="mini_close">توقف و بستن پخش‌کننده</string>
     <string name="mini_minutes">%1$s دقیقه</string>
-    <string name="mini_timer_said">رادیو %1$s دقیقه دیگر متوقف می‌شود</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">رادیو %1$s دقیقه دیگر متوقف می‌شود</item>
+        <item quantity="other">رادیو %1$s دقیقه دیگر متوقف می‌شود</item>
+    </plurals>
     <string name="mini_recording_said">در حال ضبط، %1$s</string>
     <string name="timer_ends">رادیو در %1$s متوقف می‌شود</string>
     <string name="timer_cancel">لغو زمان‌سنج</string>

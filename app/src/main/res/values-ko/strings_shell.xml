@@ -58,7 +58,9 @@
     <string name="mini_open">플레이어 열기</string>
     <string name="mini_close">중지하고 플레이어 닫기</string>
     <string name="mini_minutes">%1$s분</string>
-    <string name="mini_timer_said">라디오가 %1$s분 후에 멈춥니다</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">라디오가 %1$s분 후에 멈춥니다</item>
+    </plurals>
     <string name="mini_recording_said">녹음 중, %1$s</string>
     <string name="timer_ends">라디오가 %1$s에 멈춥니다</string>
     <string name="timer_cancel">타이머 취소</string>

@@ -10,7 +10,7 @@ import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StreamRouter
 
 /** The fields that can be wrong, from the top of the page to its end. */
-enum class FormField { COVER, NAME, ADDRESS, HOST, PORT, PASSWORD }
+enum class FormField { COVER, NAME, ADDRESS, HOST, PORT, PASSWORD, TIMEOUT }
 
 /** What the page for a station holds. It knows neither the screen nor the library. */
 data class StationForm(
@@ -85,6 +85,10 @@ data class StationForm(
         host = way.getDefaultHost(), port = if (way == ProxyType.NONE) "" else way.getDefaultPort().toString()
     )
 
+    /** Whether the station is reached as [other] says, with the same login. */
+    fun connectsLike(other: StationForm): Boolean =
+        address.trim() == other.address.trim() && chosen == other.chosen && typedProxy() == other.typedProxy() && password == other.password
+
     /** What has to be corrected, with the text that says so. [torOfApp] is Tor by InviZible, which needs no address. */
     fun errors(torOfApp: Boolean): Map<FormField, Int> = buildMap {
         if (name.isBlank()) put(FormField.NAME, R.string.edit_name_missing)
@@ -96,7 +100,10 @@ data class StationForm(
             if (host.isBlank()) put(FormField.HOST, R.string.error_proxy_host_required)
             if ((port.trim().toIntOrNull() ?: 0) !in 1..65535) put(FormField.PORT, R.string.error_proxy_port_invalid)
         }
+        if (way == ProxyType.CUSTOM && seconds() !in 1..ProxySettings.MAX_TIMEOUT_SECONDS) put(FormField.TIMEOUT, R.string.conn_timeout_invalid)
     }
+
+    private fun seconds() = if (timeout.isBlank()) 30 else timeout.trim().toIntOrNull() ?: 0
 
     /** Whether host and port are asked for. */
     fun asksForProxy(torOfApp: Boolean) = way != ProxyType.NONE && !(way == ProxyType.TOR && torOfApp)
@@ -155,7 +162,7 @@ data class StationForm(
                 id = station.id, name = station.name, address = station.streamUrl, genre = station.genre.takeIf { it != OTHER }.orEmpty(),
                 cover = station.coverArtUri.orEmpty(), chosen = type, protocol = station.getCustomProxyProtocolEnum(),
                 user = station.proxyUsername, password = password, auth = station.getProxyAuthTypeEnum(),
-                timeout = station.proxyConnectionTimeout.toString(), wasHidden = station.isHiddenService(), wasProxy = station.logoOwner().proxy
+                timeout = station.getEffectiveConnectionTimeout().toString(), wasHidden = station.isHiddenService(), wasProxy = station.logoOwner().proxy
             )
             // Without a type of its own the station may have the address of a proxy that it does not use.
             return if (type == null) form.withUsualProxy() else form.copy(host = station.proxyHost, port = station.proxyPort.toString())

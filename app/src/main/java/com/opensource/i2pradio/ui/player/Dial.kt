@@ -418,6 +418,8 @@ private fun DrawScope.pill(color: Color, width: Float, top: Float, height: Float
 /** The largest size at which [text] fits into the circle on two lines, or null if even 14 sp is too large. */
 private fun fitFix(measurer: TextMeasurer, text: String, style: TextStyle, diameter: Float): TextLayoutResult? {
     val width = (diameter * 0.92f).toInt()
+    // In a very low window the dial has no inside.
+    if (width <= 0) return null
     val runs = scriptRuns(text)
     fun laid(what: String, style: TextStyle) = AnnotatedString(what).withScripts(style, scriptRuns(what))
     for (sp in 19 downTo 14) {

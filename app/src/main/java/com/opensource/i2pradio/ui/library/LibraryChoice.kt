@@ -13,6 +13,10 @@ object LibraryChoice {
 
     fun get(context: Context): LibraryView = PreferencesHelper.getLibraryView(context).copy(query = query)
 
+    fun forget() {
+        query = ""
+    }
+
     fun set(context: Context, view: LibraryView) {
         query = view.query
         if (view.copy(query = "") != PreferencesHelper.getLibraryView(context)) PreferencesHelper.setLibraryView(context, view)

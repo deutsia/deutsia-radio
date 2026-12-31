@@ -20,6 +20,7 @@ import android.os.ResultReceiver
 import android.support.v4.media.MediaBrowserCompat
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaControllerCompat
+import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import android.view.KeyEvent
 import androidx.core.content.ContextCompat
@@ -32,6 +33,7 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.util.concurrent.ListenableFuture
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.net.ProxySettings
@@ -58,6 +60,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * A real media browser at the real service, as Android Auto uses it. Every station has the address
@@ -113,7 +116,10 @@ class CarTest {
     }
 
     private fun rule(rule: AppRule) = PreferencesHelper.setForceFlags(context, rule.flags)
-    private fun forget() = runBlocking { library.getAllStationsSync().filter { it.genre == GENRE }.forEach { library.deleteStation(it) } }
+    private fun forget() = runBlocking { RadioDatabase.getDatabase(context).radioDao().run { deleteAll(getAllStationsSync().filter { it.genre == GENRE }.map { it.id }) } }
+    private fun addMany(count: Int) = runBlocking {
+        library.importStations((1..count).map { RadioStation(name = "Long $it", streamUrl = "${server.url}/long$it.wav", genre = GENRE, proxyType = ProxyType.NONE.name) }, replaceExisting = false)
+    }
 
     private fun <T> main(what: () -> T): T {
         var value: Result<T>? = null
@@ -145,6 +151,9 @@ class CarTest {
         }
     }
 
+    /** Android 7 has no channels. */
+    private fun Notification.isOfThePlayer() = Build.VERSION.SDK_INT < 26 || channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID
+
     private fun plays() = main { browser!!.isPlaying }
     private fun streams() = server.paths.filter { it.endsWith(".wav") }
 
@@ -172,6 +181,64 @@ class CarTest {
         assertEquals(listOf(DIRECT, TOR), names("favorites"))
     }
 
+    @Test
+    fun aLongListHasFolders() {
+        addMany(700)
+        connect()
+        val folders = children("all_stations")
+        assertTrue(folders.size in 3..4 && folders.all { it.mediaMetadata.isBrowsable == true })
+        assertEquals("1 – 300", folders[0].mediaMetadata.title.toString())
+        val all = folders.flatMap { children(it.mediaId) }
+        assertTrue(folders.dropLast(1).all { children(it.mediaId).size == 300 })
+        assertEquals(all.size, all.map { it.mediaId }.distinct().size)
+        assertEquals(700, all.count { it.mediaMetadata.title!!.startsWith("Long ") })
+        assertEquals(folders[1].mediaMetadata.title, main { browser!!.getItem(folders[1].mediaId) }.await().value!!.mediaMetadata.title)
+        // Few favorites stay a list.
+        assertEquals(listOf(DIRECT), names("favorites"))
+    }
+
+    /** An import can change every station that waits, and each change sends the whole queue to everybody. */
+    @Test
+    fun manyChangesInTheLibraryAreOneForTheQueue() {
+        addMany(300)
+        val older = connectOlder()
+        connect()
+        play(SECOND)
+        wait("The sound") { plays() && queue().size >= 302 }
+        val changes = AtomicInteger()
+        val controls = main { MediaControllerCompat(context, older.sessionToken) }
+        val ear = object : MediaControllerCompat.Callback() {
+            override fun onQueueChanged(queue: MutableList<MediaSessionCompat.QueueItem>?) { changes.incrementAndGet() }
+        }
+        main { controls.registerCallback(ear) }
+        val before = queue()
+        runBlocking {
+            // Every second one is gone, the others are somewhere else.
+            RadioDatabase.getDatabase(context).run {
+                openHelper.writableDatabase.execSQL("UPDATE radio_stations SET streamUrl = streamUrl || '?new' WHERE name LIKE 'Long %'")
+                radioDao().deleteAll(library.getAllStationsSync().filter { it.name.startsWith("Long ") && it.name.last().digitToInt() % 2 == 0 }.map { it.id })
+            }
+        }
+        wait("The new queue") { queue().size == before.size - 150 }
+        Thread.sleep(1_000)
+        assertTrue("${changes.get()} changes", changes.get() in 1..5)
+        assertTrue(plays())
+        assertEquals(before.filter { it in queue() }, queue())
+        assertEquals(1, streams().count { SECOND in it })
+        main { controls.unregisterCallback(ear); older.disconnect() }
+    }
+
+    @Test
+    fun theListCanBeAskedForInPages() {
+        connect()
+        val all = children("all_stations").map { it.mediaId }
+        fun page(number: Int, size: Int) = main { browser!!.getChildren("all_stations", number, size, null) }.await().value.orEmpty().map { it.mediaId }
+        assertEquals(all.take(1), page(0, 1))
+        assertEquals(all.drop(1).take(1), page(1, 1))
+        assertEquals(emptyList<String>(), page(1, 1000))
+        assertEquals(all, page(0, Int.MAX_VALUE))
+    }
+
     /** Android drops the service of a component that is switched off without telling it, so its session is still there. */
     @Test
     fun switchedOffAndOnAgainItAnswersAgain() {
@@ -182,6 +249,9 @@ class CarTest {
         AndroidAutoComponentManager.setAndroidAutoEnabled(context, true)
         connect()
         assertEquals(listOf(DIRECT, SECOND), names("all_stations"))
+        // Another app is told that it may not, and not that there is nothing.
+        val art = children("all_stations").first { it.mediaMetadata.title.toString() == DIRECT }.mediaMetadata.artworkUri
+        assertEquals("SecurityException", stranger("browse", picture = art).getString("picture"))
     }
 
     @Test
@@ -197,6 +267,22 @@ class CarTest {
         // Skipping never leads to a station with a proxy.
         val queue = main { (0 until browser!!.mediaItemCount).map { browser!!.getMediaItemAt(it).mediaId } }
         assertFalse(listOf(TOR, I2P, OWN, ONION).any { "station:${ids[it]}" in queue })
+    }
+
+    /** All direct stations are in the queue, also those that can't be played. */
+    @Test
+    fun aStationOfAnUnknownKindLeavesTheOthersAlone() {
+        for (url in listOf("rtsp://127.0.0.1/live", "${server.url}/live.ism/manifest", "ssai://live", "nonsense")) runBlocking {
+            library.insertStation(RadioStation(name = url, streamUrl = url, genre = GENRE, proxyType = ProxyType.NONE.name)).let { ids[url] = it }
+        }
+        connect()
+        play(DIRECT)
+        wait("The sound") { plays() }
+        assertEquals(6, queue().count { id -> ids.values.any { "station:$it" == id } })
+        play("rtsp://127.0.0.1/live")
+        wait("The error") { main { browser!!.playerError } != null }
+        play(DIRECT)
+        wait("The sound again") { plays() }
     }
 
     /** The player library would ask Google's time server, directly, whatever the route of the station is. */
@@ -351,7 +437,7 @@ class CarTest {
     fun hiddenNamesAreNotInTheNotificationEither() {
         val before = PreferencesHelper.hidesNamesOnLockScreen(context)
         fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
-            .firstOrNull { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .firstOrNull { it.isOfThePlayer() && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
         fun title() = posted()?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString()
         fun isPlain() = posted()?.run {
             title() == context.getString(R.string.media_hidden_playing) && getLargeIcon() == null &&
@@ -388,7 +474,7 @@ class CarTest {
     fun hidingTheNamesOfAStationThatPlaysLeavesItsNotification() {
         val before = PreferencesHelper.hidesNamesOnLockScreen(context)
         fun posted() = context.getSystemService(NotificationManager::class.java).activeNotifications.filter { it.packageName == context.packageName }
-            .map { it.notification }.filter { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .map { it.notification }.filter { it.isOfThePlayer() && it.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
         fun titles() = posted().map { it.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() }
         val hidden = context.getString(R.string.media_hidden_playing)
         try {
@@ -603,7 +689,7 @@ class CarTest {
         lose()
         val manager = context.getSystemService(NotificationManager::class.java)
         repeat(30) {
-            assertTrue(manager.activeNotifications.any { it.notification.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID })
+            assertTrue(manager.activeNotifications.any { it.notification.isOfThePlayer() })
             assertEquals(Player.STATE_BUFFERING, main { browser!!.playbackState })
             Thread.sleep(200)
         }
@@ -662,6 +748,22 @@ class CarTest {
             assertNull(main { browser!!.playerError })
         } finally {
             audio.abandonAudioFocus(other)
+        }
+    }
+
+    /** The player itself waits for ever for its next byte. */
+    @Test
+    fun aStationThatHasGoneSilentIsHungUpOnWithTheStop() {
+        val ended = AtomicInteger()
+        LocalServer.mutedRadio(seconds = 3, onEnd = ended::incrementAndGet).use { station ->
+            edit(DIRECT) { it.copy(streamUrl = "${station.url}/live") }
+            connect()
+            play(DIRECT)
+            wait("The silence") { main { browser!!.playbackState == Player.STATE_BUFFERING && browser!!.currentPosition != 0L } && station.visits.get() == 1 }
+            Thread.sleep(5_000)
+            assertEquals(0, ended.get())
+            main { browser!!.stop() }
+            wait("The end of the connection") { ended.get() == 1 }
         }
     }
 
@@ -857,7 +959,8 @@ class CarTest {
         val plain = ResultReceiver.CREATOR.createFromParcel(parcel).also { parcel.recycle() }
         val intent = Intent().setComponent(ComponentName(test.context.packageName, "com.opensource.i2pradio.auto.Stranger"))
             .putExtra("what", what).putExtra("service", component).putExtra("answer", plain).putExtra("picture", picture)
-        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // The one before can still be about to close, and would get it then
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK))
         return answers.poll(20, TimeUnit.SECONDS) ?: throw AssertionError("The other app never answered")
     }
 
@@ -884,9 +987,9 @@ class CarTest {
         play(DIRECT)
         wait("The sound") { plays() }
         // The shell has the number of a part of Android, like Bluetooth. The key goes to the session that plays.
-        // On Android 11 its command has no name, which ends the media library. No button is without one.
+        // On Android 11 its command has no name, which ends the media library. No button is without one. Android 7 has no such command.
         fun key(name: String) = test.uiAutomation.executeShellCommand("cmd media_session dispatch $name").close()
-        if (Build.VERSION.SDK_INT != 30) {
+        if (Build.VERSION.SDK_INT !in listOf(24, 25, 30)) {
             key("pause")
             wait("The pause") { !plays() }
             key("play")
@@ -900,7 +1003,7 @@ class CarTest {
         wait("The sound by a button") { plays() }
         // The buttons of the notification.
         val notification = context.getSystemService(NotificationManager::class.java).activeNotifications.map { it.notification }
-            .first { it.channelId == DefaultMediaNotificationProvider.DEFAULT_CHANNEL_ID && it.actions?.isNotEmpty() == true }
+            .first { it.isOfThePlayer() && it.actions?.isNotEmpty() == true }
         val pause = notification.actions.first { it.title.toString().equals("pause", ignoreCase = true) }
         pause.actionIntent.send()
         wait("The pause from the notification") { !plays() }
@@ -912,13 +1015,15 @@ class CarTest {
         assertEquals(CarGuest.EVERYTHING, of(context.packageName))
         assertEquals(CarGuest.EVERYTHING, of("com.android.systemui"))
         assertEquals("Bluetooth", CarGuest.EVERYTHING, of("com.android.bluetooth", Process.BLUETOOTH_UID))
-        val stranger = test.context.applicationInfo.uid
+        // Android 7 leaves the number out of what the test itself has.
+        val stranger = context.packageManager.getApplicationInfo(test.context.packageName, 0).uid
         assertEquals(CarGuest.NOBODY, of(test.context.packageName))
         // It says that it is somebody else.
         for (name in listOf(CarGuests.ANDROID_AUTO, "com.android.systemui", context.packageName, "android", "android.media.session.MediaController", ""))
             assertEquals(name, CarGuest.NOBODY, of(name, stranger))
-        // Without a name only the oldest versions of Android ask, and never for the list.
-        assertEquals(if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY, of("android.media.session.MediaController", -1))
+        // Without a number only the oldest versions of Android ask, and never for the list.
+        for (name in listOf("android.media.session.MediaController", "android", context.packageName))
+            assertEquals(name, if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY, of(name, -1))
         // The one in an emulator has the name, but not the key of the real one.
         val auto = runCatching { context.packageManager.getApplicationInfo(CarGuests.ANDROID_AUTO, 0).uid }.getOrNull()
         if (auto != null && context.packageManager.checkPermission(android.Manifest.permission.MEDIA_CONTENT_CONTROL, CarGuests.ANDROID_AUTO) != PackageManager.PERMISSION_GRANTED)

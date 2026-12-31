@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.ui.player
 
+import androidx.compose.ui.text.TextLayoutResult
+import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.state.StripLook
@@ -74,9 +76,11 @@ import com.opensource.i2pradio.ui.theme.Scheme
 import com.opensource.i2pradio.ui.trial.TrialPhase
 import com.opensource.i2pradio.ui.trial.TrialPlayer
 import com.opensource.i2pradio.ui.trial.TrialScreen
+import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import kotlin.math.PI
@@ -661,6 +665,40 @@ class DialTest {
             if (rule.onAllNodes(hasScrollAction()).fetchSemanticsNodes().isNotEmpty()) words.performScrollTo()
             words.fetchSemanticsNode().let { assertEquals("title, $at", it.size.height.toFloat(), it.boundsInRoot.height, 1f) }
         }
+    }
+
+    /** Two apps above each other on a phone that lies on its side. */
+    @Test
+    fun aVeryLowWindowHasNoRoomForWordsInTheDial() {
+        val resize = showSized()
+        for (height in listOf(300, 230, 206, 150, 100)) for (phase in listOf(TrialPhase.BLOCKED, TrialPhase.I2P_DOWN, TrialPhase.PLAYING)) {
+            resize(640, height, 1f)
+            rule.runOnIdle { player.show(phase) }
+            rule.waitForIdle()
+        }
+    }
+
+    @Test
+    fun theTimeOfTheAlarmReadsTheSameInRightToLeft() {
+        val at = Calendar.getInstance().apply { set(Calendar.HOUR_OF_DAY, 7); set(Calendar.MINUTE, 0) }.timeInMillis
+        val name = Say(R.string.sheet_name, "Low Tide")
+        val ui = PlayerUi(PlayerLook.OFF, RouteStrip(StripLook.QUIET, RouteSign.TOR, name), way = Way.TOR, title = name, named = true)
+        var time = ""
+        rule.setContent {
+            time = clock(LocalContext.current, at)
+            DeviceConfigurationOverride(DeviceConfigurationOverride.LayoutDirection(LayoutDirection.Rtl)) {
+                RadioTheme(Look()) {
+                    PlayerScreen(PlayerView(ui, listOf(DialStation("Low Tide", Way.TOR)), 0, wakesAt = at), PlayerActions({}, {}, {}, {}, {}, {}, {}))
+                }
+            }
+        }
+        assumeTrue(time, time.endsWith("AM"))
+        val node = rule.onNodeWithText(time, substring = true, useUnmergedTree = true).fetchSemanticsNode()
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.runOnUiThread { node.config[SemanticsActions.GetTextLayoutResult].action!!(layouts) }
+        val text = layouts.single().layoutInput.text.text
+        fun left(char: Char) = layouts.single().getBoundingBox(text.indexOf(char)).left
+        assertTrue(text, left('7') < left('A'))
     }
 
     @Test

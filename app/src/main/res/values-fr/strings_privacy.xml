@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Chiffrer la bibliothèque</string>
     <string name="prv_restarts">Redémarre l\'application</string>
     <string name="prv_outside_lead">Non chiffrés :</string>
-    <string name="prv_outside">les paramètres, les images des stations, les enregistrements et la position dans la bibliothèque de la dernière station écoutée.</string>
+    <string name="prv_outside">les paramètres généraux, par exemple si tout passe par Tor, les heures des alarmes et les fichiers que vous exportez ou enregistrez ailleurs.</string>
     <string name="prv_contact">Services en ligne</string>
     <string name="prv_directory">Annuaire des stations</string>
     <string name="prv_directory_detail">Radio Browser. Reçoit vos recherches.</string>
@@ -26,13 +26,18 @@
     <string name="pwd_set_warning">Un mot de passe oublié ne peut pas être réinitialisé. Exportez d’abord vos stations si vous voulez une sauvegarde.</string>
     <string name="pwd_set_button">Activer le verrouillage</string>
     <string name="prv_no_reset">Aucune réinitialisation possible.</string>
-    <string name="enc_text">Chiffre vos stations, vos identifiants de proxy et votre historique. Votre mot de passe est demandé à chaque ouverture de l’application.</string>
+    <string name="enc_text">Chiffre vos stations, leurs images, votre historique, vos enregistrements et vos identifiants de proxy. Votre mot de passe est demandé à chaque ouverture de l’application.</string>
     <string name="enc_same">Saisissez le mot de passe actuel de l’application.</string>
-    <string name="enc_warning">Si vous oubliez le mot de passe ou si la clé de l’appareil est perdue, vos stations sont perdues. Exportez-les d’abord si vous voulez une sauvegarde.</string>
+    <string name="enc_warning">Si vous oubliez le mot de passe ou si la clé de l’appareil est perdue, vos stations, leurs images et vos enregistrements sont perdus. Exportez d’abord vos stations si vous voulez une sauvegarde.</string>
     <string name="enc_button">Chiffrer et redémarrer</string>
     <string name="enc_export">Exporter d\'abord</string>
     <string name="dec_title">Désactiver le chiffrement</string>
     <string name="dec_text">Vos stations seront enregistrées sans chiffrement.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s enregistrement reste dans l’application, mais n’est plus protégé.</item>
+        <item quantity="many">%1$s d’enregistrements restent dans l’application, mais ne sont plus protégés.</item>
+        <item quantity="other">%1$s enregistrements restent dans l’application, mais ne sont plus protégés.</item>
+    </plurals>
     <string name="dec_asks">Le verrouillage de l’application reste activé.</string>
     <string name="dec_opens">Le verrouillage de l’application est désactivé, donc l’application s’ouvre sans mot de passe.</string>
     <string name="dec_button">Déchiffrer et redémarrer</string>
@@ -46,5 +51,12 @@
     <string name="enc_then">puis vérification et redémarrage</string>
     <string name="enc_keeps">L’ancienne bibliothèque n’est supprimée qu’une fois la nouvelle vérifiée.</string>
     <string name="enc_only_locked">Le mot de passe est défini et le verrouillage est actif, mais vos stations n\'ont pas pu être chiffrées. Le stockage est peut-être plein. Réessayez.</string>
+    <string name="enc_unfinished_title">Votre bibliothèque n’est pas encore chiffrée</string>
+    <string name="enc_unfinished">L’application a été arrêtée avant la fin du chiffrement. Vos stations sont toutes là, mais elles peuvent encore être lues sans le mot de passe.</string>
+    <string name="enc_unfinished_now">Chiffrer maintenant</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Arrêtez d’abord l’enregistrement</string>
+    <string name="change_moving">Des enregistrements sont encore en cours de déplacement ou de sauvegarde. Réessayez dans un instant.</string>
+    <string name="enc_limits">Le chiffrement protège ce qui se trouve sur le téléphone une fois que vous avez quitté l’application. Il ne protège pas contre une personne qui connaît votre mot de passe, ni pendant que l’application est ouverte. Tant qu’Android n’a pas arrêté l’application, sa mémoire peut encore contenir une partie de ce qui était ouvert en dernier. Le clavier, un casque, Android et votre réseau ont pu noter quelque chose eux-mêmes, y compris avant que vous l’activiez.</string>
+    <string name="password_short_hint">Une personne qui a le téléphone peut essayer beaucoup de mots de passe. Un mot de passe plus long est plus sûr, par exemple quatre mots choisis au hasard ou plus.</string>
 </resources>

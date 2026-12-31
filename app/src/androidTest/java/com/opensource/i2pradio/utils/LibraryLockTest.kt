@@ -2,6 +2,10 @@ package com.opensource.i2pradio.utils
 
 import android.content.Context
 import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.alarm.Alarm
+import com.opensource.i2pradio.alarm.AlarmState
+import com.opensource.i2pradio.alarm.AlarmStore
+import com.opensource.i2pradio.alarm.AlarmTags
 import com.opensource.i2pradio.data.LibraryException
 import com.opensource.i2pradio.data.LibraryLockedException
 import com.opensource.i2pradio.data.LibraryTrouble
@@ -9,6 +13,10 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.utils.LibraryFile.Kind
+import java.io.File
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -19,10 +27,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.File
-import java.util.Collections
-import java.util.concurrent.CountDownLatch
-import kotlin.concurrent.thread
 
 /** The lock on a real phone: Argon2, Keystore, SQLCipher and files. The file, its key and the password must fit together whenever the app dies. */
 class LibraryLockTest {
@@ -83,7 +87,11 @@ class LibraryLockTest {
                 if (moment.name == "announced") {
                     isValid = true
                     // Between the rename and the end of the change
-                    moment.comeBack { assertTrue(own.converted.renameTo(own.file)); LibraryFile.deleteJournals(own.file) }
+                    moment.comeBack {
+                        // The alarms look at the lock on their own, and that ends the change too
+                        assertTrue(own.converted.renameTo(own.file) || !own.converted.exists())
+                        LibraryFile.deleteJournals(own.file)
+                    }
                     own.opensWith(after.first, after.second, ALL)
                 }
                 moment.comeBack()
@@ -119,6 +127,41 @@ class LibraryLockTest {
         assertEquals("$steps", "the query has ended", steps.first())
         assertTrue("$steps", "settled" in steps)
         own.opensWith(OLD, true, ALL)
+    }
+
+    /** Room can't end one after that. The file would stay open and locked until the app ends. */
+    @Test
+    fun aTransactionEndsBeforeTheLibraryIsClosed() {
+        for (key in listOf(null, ByteArray(32) { it.toByte() })) {
+            val name = "closed_too_early"
+            context.deleteDatabase(name)
+            val library = RadioDatabase.openOther(context, name, key)
+            library.openHelper.writableDatabase
+            val began = CountDownLatch(1)
+            val writer = thread {
+                // It is stored, but Room asks for the library once more afterwards
+                runCatching {
+                    library.runInTransaction {
+                        began.countDown()
+                        Thread.sleep(700)
+                        LibraryRows.put(library.openHelper.writableDatabase, mapOf("name" to "value"))
+                    }
+                }
+            }
+            began.await()
+            library.close()
+            writer.join()
+            assertTrue("$key", RadioDatabase.awaitRelease(context.getDatabasePath(name)))
+            assertThrows(IllegalStateException::class.java) { library.openHelper.writableDatabase }
+            val again = RadioDatabase.openOther(context, name, key)
+            try {
+                assertEquals(mapOf("name" to "value"), LibraryRows.all(again.openHelper.writableDatabase, "name"))
+                LibraryRows.put(again.openHelper.writableDatabase, mapOf("name" to "not locked"))
+            } finally {
+                again.close()
+                context.deleteDatabase(name)
+            }
+        }
     }
 
     /** Neither the password nor the files of before open the library after a change of the password. */
@@ -197,14 +240,20 @@ class LibraryLockTest {
         own.setEncrypted(OLD, true)
         assertFalse(isTold())
         assertEquals("The app still has it", station, PreferencesHelper.getCurrentStation(context))
+        own.logIn(OLD)
 
         val next = station.copy(id = 8, isLiked = true)
         PreferencesHelper.saveCurrentStation(context, next)
         assertFalse(isTold())
         assertEquals(next, PreferencesHelper.getCurrentStation(context))
+        // It is stored in the background, and leaving the app waits for that
+        HiddenSettings.store(context)
         own.forgetStation()
         own.restart()
         assertNull(PreferencesHelper.getCurrentStation(context))
+        assertEquals("Nobody can tell without the password", 0, PreferencesHelper.getCurrentStationId(context))
+        assertFalse(prefs.contains("current_station_id"))
+        own.logIn(OLD)
         assertEquals(8, PreferencesHelper.getCurrentStationId(context))
         // From a directory, so the library does not know it
         PreferencesHelper.saveCurrentStation(context, station.copy(id = 0))
@@ -223,6 +272,50 @@ class LibraryLockTest {
         own.forgetStation()
         assertEquals(station, PreferencesHelper.getCurrentStation(context))
         assertEquals(0, PreferencesHelper.getCurrentStationId(context))
+    }
+
+    /** The library does not know it, so only what is stored of it can bring it back. */
+    @Test
+    fun aLastStationFromADirectoryIsKeptInTheEncryptedLibrary() {
+        val prefs = context.getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE)
+        fun isTold() = prefs.all.values.any { "secret" in it.toString() }
+        val station = RadioStation(name = "secret", streamUrl = "http://secret.onion/", radioBrowserUuid = "uuid", bitrate = 128, hlsHint = true)
+        fun last() = PreferencesHelper.getCurrentStation(context)
+        own.setPassword(OLD)
+        PreferencesHelper.saveCurrentStation(context, station)
+        own.restart()
+        own.setEncrypted(OLD, true)
+        assertFalse(isTold())
+        // The app starts anew then
+        own.forgetStation()
+        own.restart()
+        assertNull(last())
+        own.logIn(OLD)
+        assertEquals("From before the encryption", station, last())
+
+        val next = station.copy(name = "secret two")
+        PreferencesHelper.saveCurrentStation(context, next)
+        LibraryLock.lock(context)
+        PreferencesHelper.forgetHiddenStation()
+        assertNull(last())
+        assertFalse(isTold())
+        own.logIn(OLD)
+        assertEquals(next, last())
+
+        // One of the library, and none
+        PreferencesHelper.saveCurrentStation(context, station.copy(id = 7))
+        PreferencesHelper.forgetHiddenStation()
+        assertNull(last())
+        assertEquals(7, PreferencesHelper.getCurrentStationId(context))
+        PreferencesHelper.saveCurrentStation(context, null)
+        assertNull(last())
+        assertEquals(0, PreferencesHelper.getCurrentStationId(context))
+
+        PreferencesHelper.saveCurrentStation(context, next)
+        own.setEncrypted(OLD, false)
+        own.forgetStation()
+        own.restart()
+        assertEquals("After the encryption", next, last())
     }
 
     // ===== Locking =====
@@ -535,6 +628,32 @@ class LibraryLockTest {
         assertTrue(RadioDatabase.awaitRelease(own.file))
         assertTrue(System.nanoTime() - began < 2_000_000_000)
         File("${own.file.path}-wal").delete()
+    }
+
+    /** The new library counts from the start, so another station soon has the id of the one that the alarm was for. */
+    @Test
+    fun anAlarmDoesNotGetAStationOfTheNewLibrary() {
+        val alarms = AlarmStore.get(context)
+        val before = alarms.state.value
+        val id = runBlocking { RadioDatabase.getDatabase(context).radioDao().getAllStationsSync().first().id }
+        try {
+            alarms.update { AlarmState(alarms = listOf(Alarm(id = 1, minute = 180, stationId = id, isEnabled = false))) }
+            val moments = own.moments { LibraryLock.discard(); LibraryLock.startNew(context, null); LibraryLock.discard() }
+            assertTrue("$id", AlarmTags.isTag(alarms.state.value.alarms.single().stationId))
+            // The app ends right after the new library was stored
+            alarms.update { it.copy(alarms = it.alarms.map { alarm -> alarm.copy(stationId = id) }) }
+            val kept = own.lock.listFiles()!!.single { it.isDirectory }
+            File(kept, "moving").createNewFile()
+            own.restart()
+            assertTrue(AlarmTags.isTag(alarms.state.value.alarms.single().stationId))
+            // But not if the old one comes back
+            alarms.update { it.copy(alarms = it.alarms.map { alarm -> alarm.copy(stationId = id) }) }
+            moments.single { it.name == "moved" }.comeBack()
+            assertEquals(id, alarms.state.value.alarms.single().stationId)
+            assertEquals(ALL, own.names())
+        } finally {
+            alarms.update { before }
+        }
     }
 
     /** Whoever starts a new library does not get past a lock that still works. */

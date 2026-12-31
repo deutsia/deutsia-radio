@@ -53,7 +53,7 @@
     <string name="set_export_csv">스프레드시트용</string>
     <string name="set_export_playlist">다른 플레이어용</string>
     <string name="set_export_warning_lead">파일은 암호화되지 않습니다.</string>
-    <string name="set_export_warning">프록시 로그인 정보와 예약은 포함되지 않습니다.</string>
+    <string name="set_export_warning">프록시 로그인 정보, 예약, 알람은 포함되지 않습니다.</string>
     <string name="set_export_choose">위치 선택</string>
     <string name="sch_tile">예약</string>
     <string name="sch_new">녹음 예약</string>

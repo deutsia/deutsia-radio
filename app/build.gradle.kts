@@ -19,8 +19,8 @@ android {
         applicationId = "com.opensource.i2pradio"
         minSdk = 24
         targetSdk = 34
-        versionCode = 10901
-        versionName = "1.9.1"
+        versionCode = 10902
+        versionName = "1.9.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -97,6 +97,11 @@ android {
 room {
     // One file per database version, for the migration tests. Commit them, never change an old one.
     schemaDirectory("$projectDir/schemas")
+}
+
+// Writes down in gradle.lockfile what the published app is made of, so that scanners can read it. See CONTRIBUTING.md.
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
 }
 
 dependencies {

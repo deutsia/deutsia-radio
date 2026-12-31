@@ -21,6 +21,7 @@ object UnfinishedRecordings {
     private const val TAG = "UnfinishedRecordings"
     private const val PREFS = "unfinished_recordings"
     private const val KEY_FILES = "files"
+    private const val KEY_EXPORTS = "exports"
 
     /** Media files this process has created. They are none of [finishAll]'s business. */
     private val ownMedia = mutableSetOf<Long>()
@@ -38,9 +39,21 @@ object UnfinishedRecordings {
         save(context, noted(context) + file.toString())
     }
 
+    /** The recording is in the app too, so half of [file] is worth nothing. To be followed by [closed]. */
+    @Synchronized
+    fun exporting(context: Context, file: Uri) {
+        prefs(context).edit().putStringSet(KEY_EXPORTS, exports(context) + file.toString()).commit()
+    }
+
+    private fun exports(context: Context): Set<String> = prefs(context).getStringSet(KEY_EXPORTS, null).orEmpty()
+
     /** The file is finished or deleted. */
     @Synchronized
-    fun closed(context: Context, file: Uri) = save(context, noted(context) - file.toString())
+    fun closed(context: Context, file: Uri) {
+        val exports = exports(context)
+        if (file.toString() in exports) prefs(context).edit().putStringSet(KEY_EXPORTS, exports - file.toString()).commit()
+        save(context, noted(context) - file.toString())
+    }
 
     /** Files outside MediaStore that are still written. */
     @Synchronized
@@ -48,12 +61,15 @@ object UnfinishedRecordings {
 
     /** Call once when the app starts, off the main thread. Recordings may begin meanwhile. */
     fun finishAll(context: Context) {
+        val exports: Set<String>
         val (media, files) = synchronized(this) {
             val media = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pendingMedia(context) else emptyList()
+            exports = exports(context).filterNot { it.startsWith("content:") && ContentUris.parseId(Uri.parse(it)) in ownMedia }.toSet()
             media to (noted(context) - ownFiles).map(Uri::parse)
         }
+        val exportedMedia = exports.filter { it.startsWith("content:") }.map { ContentUris.parseId(Uri.parse(it)) }.toSet()
         for (uri in media) finish(uri) {
-            if (isWorthKeeping(context, uri)) {
+            if (ContentUris.parseId(uri) !in exportedMedia && isWorthKeeping(context, uri)) {
                 context.contentResolver.update(
                     uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null
                 )
@@ -63,20 +79,25 @@ object UnfinishedRecordings {
         }
         for (uri in files) {
             finish(uri) {
-                if (!isWorthKeeping(context, uri)) delete(context, uri)
+                if (uri.toString() in exports || !isWorthKeeping(context, uri)) delete(context, uri)
                 else if (uri.scheme == "file") uri.path?.let { RecordingStorage.tellMusicApps(context, File(it)) }
             }
             // Also if that failed: the user may have deleted the file or taken back the folder.
             closed(context, uri)
         }
+        for (uri in exports.map(Uri::parse)) finish(uri) { if (uri !in files && !isPending(context, uri)) closed(context, uri) }
     }
+
+    /** If it could not be deleted, the next start tries again. */
+    private fun isPending(context: Context, uri: Uri): Boolean = uri.scheme == "content" &&
+        context.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns.IS_PENDING), null, null, null)?.use { it.moveToFirst() && it.getInt(0) == 1 } == true
 
     private inline fun finish(uri: Uri, block: () -> Unit) {
         try {
             block()
         } catch (e: Exception) {
             // No name: it says which station was recorded.
-            Log.w(TAG, "Could not finish a recording in ${uri.authority ?: uri.scheme}: ${e.javaClass.simpleName}")
+            Log.w(TAG, "Could not finish a recording: ${e.javaClass.simpleName}")
         }
     }
 

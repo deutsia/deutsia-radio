@@ -19,8 +19,9 @@ import java.util.concurrent.TimeUnit
  */
 object RuleGuard {
 
-    // Of all these requests, so that one call reaches everything that is on its way.
     private val requests = Dispatcher()
+    // Of all these requests, so that one call reaches everything that is on its way.
+    private val calls = OpenCalls()
     private val connections = ConnectionPool()
 
     /** To be read before the route is chosen: if the rule changes in between, the client refuses. */
@@ -33,7 +34,7 @@ object RuleGuard {
      */
     fun builder(context: Context, rule: AppRule, route: StreamRoute): OkHttpClient.Builder {
         val app = context.applicationContext ?: context
-        val builder = OkHttpClient.Builder().dispatcher(requests).connectionPool(connections)
+        val builder = OkHttpClient.Builder().dispatcher(requests).connectionPool(connections).eventListener(calls)
             // Before everything else, because a request may have waited while its route went away.
             .addInterceptor { chain ->
                 if (!isStillAllowed(app, rule, route)) throw IOException("Blocked: the route changed")
@@ -52,7 +53,7 @@ object RuleGuard {
      * asked for its connection yet is refused by its client.
      */
     fun rulesChanged() {
-        requests.cancelAll()
+        calls.cancelAll()
         // Closing an encrypted connection says goodbye to the server, which Android forbids on the main thread.
         appScope.launch(Dispatchers.IO) { connections.evictAll() }
     }

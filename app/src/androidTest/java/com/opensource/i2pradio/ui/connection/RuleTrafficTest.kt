@@ -3,6 +3,7 @@ package com.opensource.i2pradio.ui.connection
 import android.content.Intent
 import android.provider.MediaStore
 import android.util.Log
+import androidx.core.content.ContextCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.RadioService
@@ -144,7 +145,7 @@ class RuleTrafficTest : RealAppTest() {
 
     private fun start(station: RadioStation) {
         PreferencesHelper.saveCurrentStation(context, station)
-        main { context.startForegroundService(PlayIntentFactory.play(context, station)) }
+        main { ContextCompat.startForegroundService(context, PlayIntentFactory.play(context, station)) }
         wait("The try") { states.playback.value.station?.streamUrl == station.streamUrl }
     }
 

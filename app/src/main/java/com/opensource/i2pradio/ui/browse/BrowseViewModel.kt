@@ -15,15 +15,19 @@ import com.opensource.i2pradio.data.AppDirectories
 import com.opensource.i2pradio.data.Played
 import com.opensource.i2pradio.data.PlayedRecently
 import com.opensource.i2pradio.data.RadioStation
+import com.opensource.i2pradio.data.writeForSure
 import com.opensource.i2pradio.net.SettingsSource
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.HiddenGroup
+import com.opensource.i2pradio.utils.HiddenSettings
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -94,6 +98,8 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
                 val on = Switches(!PreferencesHelper.isRadioBrowserApiDisabled(app), !PreferencesHelper.isRadioRegistryApiDisabled(app))
                 if (on != lists.on) endSurprise()
                 lists.switched(on)
+                // Those of an encrypted library come with the login
+                if (HiddenSettings.read(app, HiddenGroup.PLACES).isKnown) pinned = PreferencesHelper.getPinnedPlaces(app)
                 // What was deleted must not come back from here.
                 if (!PreferencesHelper.keepsHistory(app)) {
                     reading?.cancel()
@@ -117,8 +123,13 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         if (old == new) return
         if (old != null) lists.routeChanged()
         val isTor = new is StreamRoute.Proxied && new.source == SettingsSource.TOR_MANAGER
-        if (isTor && System.currentTimeMillis() - TorManager.connectedSince < 60_000) lists.torAppeared()
+        if (isTor && torIsNew) lists.torAppeared()
     }
+
+    /** Without a rule the searches stay where they are, but the Tor and I2P directory has a second way now. */
+    fun torRunsBeside() = lists.torBeside(torIsNew)
+
+    private val torIsNew get() = System.currentTimeMillis() - TorManager.connectedSince < 60_000
 
     val choice get() = lists.choice
 
@@ -175,6 +186,21 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         return true
     }
 
+    /** What was looked for, found and heard goes. The lists that everybody gets stay. */
+    fun libraryLocked() {
+        endSurprise()
+        reading?.cancel()
+        played = null
+        sheet = null
+        before = null
+        ownOpen = false
+        lists.forget()
+    }
+
+    fun libraryOpened() {
+        if (page == BrowsePage.PLAYED) readPlayed()
+    }
+
     fun pin(code: String) {
         pinned = if (code in pinned) pinned - code else pinned + code
         PreferencesHelper.setPinnedPlaces(app, pinned)
@@ -196,7 +222,14 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun clearPlayed() {
         played = emptyList()
-        appScope.launch { unlessLocked { PlayedRecently(app).clear() } }
+        appScope.launch {
+            try {
+                writeForSure(app) { PlayedRecently(app).clear() }
+            } finally {
+                // They are there again if it has failed
+                withContext(NonCancellable + Dispatchers.Main) { if (page == BrowsePage.PLAYED) readPlayed() }
+            }
+        }
     }
 
     private suspend fun <T> unlessLocked(what: suspend () -> T): T? = try {

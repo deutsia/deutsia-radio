@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">Всё через Tor или I2P</string>
     <string name="route_all_proxy">Всё через свой прокси</string>
     <string name="route_all_proxy_except">Свой прокси, кроме станций Tor и I2P</string>
-    <string name="route_proxy_unchecked">%1$s, порт %2$s, не проверен</string>
+    <string name="route_proxy_unchecked">%1$s, порт %2$s</string>
     <string name="route_start_tor">Запустить Tor</string>
     <string name="route_install">Установить</string>
     <string name="route_set_up">Настроить</string>

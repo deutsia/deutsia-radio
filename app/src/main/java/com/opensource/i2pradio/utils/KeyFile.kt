@@ -237,7 +237,7 @@ internal class KeyFileStore(val folder: File) {
             }
             part.renameTo(to) && syncFolder(folder)
         } catch (e: IOException) {
-            android.util.Log.e("KeyFile", "${to.name} can't be written", e)
+            android.util.Log.e("KeyFile", "${to.name} can't be written: ${e.javaClass.simpleName}")
             false
         } finally {
             part.delete()
@@ -261,6 +261,6 @@ internal fun syncFolder(folder: File): Boolean = try {
     }
     true
 } catch (e: ErrnoException) {
-    android.util.Log.w("KeyFile", "${folder.name} can't be synced", e)
+    android.util.Log.w("KeyFile", "${folder.name} can't be synced: ${e.javaClass.simpleName}")
     false
 }

@@ -111,7 +111,7 @@ internal class Upgrade(
             val opened = try {
                 slots.create(password, secret, before?.now?.password)
             } catch (e: RefusedException) {
-                android.util.Log.e("Upgrade", "The new lock can't be made. The old one stays.", e)
+                android.util.Log.e("Upgrade", "The new lock can't be made. The old one stays.: ${e.javaClass.simpleName}")
                 return Proof(null, PasswordSlots.Opened(null, secret, ByteArray(0)), isEncrypted, notice, isUndecided)
                     .takeIf { it.canDoWithout(old) } ?: throw e
             }

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarm</string>
+    <string name="alarm_channel_description">Bir alarm çalarken gösterilir</string>
+    <string name="alarm_soon_channel_name">Alarmdan önce</string>
+    <string name="alarm_soon_channel_description">İstasyona bağlanılırken ve ertelenen alarmlar için gösterilir</string>
+    <string name="alarm_plain_channel_name">Uygulama olmadan alarm</string>
+    <string name="alarm_plain_channel_description">Telefon uygulamanın başlamasına izin vermezse kullanılır</string>
+    <string name="alarm_at">Alarm: %s</string>
+    <string name="alarm_connecting">İstasyona bağlanılıyor</string>
+    <string name="alarm_snooze">Ertele</string>
+    <string name="alarm_turn_off">Kapat</string>
+    <string name="alarm_snoozed_until">Şu saate ertelendi: %s</string>
+    <string name="alarm_missed">Alarm kaçırıldı</string>
+    <string name="alarm_missed_why">%s. Telefon kapalıydı veya uygulama durdurulmuştu.</string>
+    <string name="alarm_unheard">Alarm sona erdi</string>
+    <string name="alarm_unheard_why">%s. 30 dakika boyunca kimse durdurmadı.</string>
+    <string name="alarm_station_gone">İstasyon silinmiş</string>
+    <string name="alarm_station_unknown">İstasyon okunamadı</string>
+    <string name="alarm_tor_missing">Tor çalışmıyor</string>
+    <string name="alarm_i2p_missing">I2P çalışmıyor</string>
+    <string name="alarm_proxy_missing">Proxy yanıt vermiyor</string>
+    <string name="alarm_not_answering">İstasyon yanıt vermiyor</string>
+    <string name="alarm_list">Alarmlar</string>
+    <string name="alarm_new">Yeni alarm</string>
+    <string name="alarm_none">Alarm yok</string>
+    <string name="alarm_next">Sıradaki alarm</string>
+    <string name="alarm_rings">Çalma zamanı</string>
+    <string name="alarm_in_minutes">%1$s dk sonra</string>
+    <string name="alarm_in_hours">%1$s sa %2$s dk sonra</string>
+    <string name="alarm_fallback">İstasyon çalmazsa telefonunuzun alarm sesi çalar.</string>
+    <string name="alarm_phone_sound">Telefonun alarm sesi</string>
+    <string name="alarm_playing_now">Şu anda çalıyor</string>
+    <string name="alarm_your_sound">Telefonunuzun alarm sesi</string>
+    <string name="alarm_delete">Alarmı sil</string>
+    <string name="alarm_delete_title">Bu alarm silinsin mi?</string>
+    <string name="alarm_why_exact">Zamanında çalması için kesin alarmlara izin verin.</string>
+    <string name="alarm_why_background">Arka plan etkinliği kısıtlı, bu yüzden alarmlar çalmayabilir.</string>
+    <string name="alarm_why_notifications">Bildirimler olmadan bir alarmı yalnızca uygulamayı açarak durdurabilirsiniz.</string>
+    <string name="alarm_why_full_screen">Alarm ekranı kendiliğinden açılamıyor, bu yüzden alarmlar yalnızca bildirim gösterir.</string>
+    <string name="alarm_allow_full_screen">Tam ekran bildirimlere izin ver</string>
+    <string name="alarm_not_copied">İstasyon alarm için kaydedilemedi. Telefonunuzun alarm sesi çalacak.</string>
+    <string name="alarm_library_note">Alarm, şifreniz olmadan çalar. Açık olduğu sürece saati, en son ne zaman çaldığı, istasyonun adresi ve proxy giriş bilgileri, kilidi açık telefonunuzu ele geçiren biri tarafından okunabilir. Kapalı alarmların saatleri de okunabilir.</string>
+</resources>

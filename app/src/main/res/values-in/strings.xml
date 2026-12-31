@@ -190,6 +190,9 @@
     <string name="imported_stations_with_skipped">%1$d diimpor, %2$d duplikat dilewati</string>
     <string name="no_stations_to_export">Tidak ada stasiun untuk diekspor</string>
     <string name="exported_stations_success">%1$d stasiun diekspor ke %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="other">%1$d gambar tidak dapat disertakan</item>
+    </plurals>
     <string name="export_error_message">Error ekspor: %s</string>
     <string name="recording_error_no_stream">Tidak ada stream yang diputar</string>
     <string name="recording_error_cannot_create_directory">Tidak dapat membuat folder</string>
@@ -207,7 +210,7 @@
     <string name="recording_error_proxy_blocked">Perekaman diblokir: proxy yang diperlukan (Tor/kustom) tidak tersedia</string>
     <string name="recording_error_already_running">Perekaman lain sudah berjalan</string>
     <string name="recording_error_nothing_recorded">Tidak ada yang direkam</string>
-    <string name="schedule_encrypted_library_note">Rekaman terjadwal berjalan tanpa sandi Anda, sehingga stasiun (termasuk info login proxy-nya) dan waktunya disimpan di luar koleksi terenkripsi, dienkripsi dengan kunci enkripsi perangkat.</string>
+    <string name="schedule_encrypted_library_note">Rekaman terjadwal dimulai tanpa sandi Anda. Selama rekaman dijadwalkan, waktunya, alamat stasiun, dan info login proxy dapat dibaca oleh orang yang memegang ponsel Anda dalam keadaan tidak terkunci. Nonaktifkan atau hapus jika itu berbahaya bagi Anda. Kapan dan apakah perekaman terjadi dapat dibaca sampai Anda membuka koleksi Anda lagi.</string>
     <string name="schedule_channel_name">Rekaman terjadwal</string>
     <string name="schedule_channel_description">Menampilkan rekaman terjadwal selama berjalan</string>
     <string name="schedule_results_channel_name">Hasil rekaman terjadwal</string>

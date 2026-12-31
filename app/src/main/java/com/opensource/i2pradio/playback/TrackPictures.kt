@@ -53,7 +53,6 @@ class TrackPictures(private val context: Context, scope: CoroutineScope, private
         decode = { bytes -> withContext(Dispatchers.Default) { TrackPictureDecoder.decode(bytes) } },
         show = { bitmap ->
             _current.value = bitmap?.let { TrackPicture(stationUrl, it) }
-            android.util.Log.d("TrackPictures", "Now: ${_current.value}")
             onChanged()
         }
     )

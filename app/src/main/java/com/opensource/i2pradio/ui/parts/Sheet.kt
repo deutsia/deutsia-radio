@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.ui.parts
 
+import android.os.Build
+import android.view.View
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -19,11 +21,15 @@ import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +43,7 @@ import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
+import com.opensource.i2pradio.utils.LibraryLock
 
 /** Slides up over the screen. What does not fit scrolls. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,8 +62,13 @@ fun RadioSheet(
         properties = ModalBottomSheetProperties(shouldDismissOnBackPress = canDismiss, shouldDismissOnClickOutside = canDismiss),
         sheetMaxWidth = 560.dp, shape = RadioShapes.sheet,
         containerColor = c.page, contentColor = c.ink, tonalElevation = 0.dp, scrimColor = Color.Black.copy(alpha = 0.6f),
-        dragHandle = { Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(40.dp, 4.dp).background(c.ink2, RadioShapes.round)) }
+        dragHandle = {
+            // A touch closes the sheet, so it needs a name.
+            val name = stringResource(androidx.compose.material3.R.string.m3c_bottom_sheet_drag_handle_description)
+            Box(Modifier.padding(top = 12.dp, bottom = 16.dp).size(40.dp, 4.dp).background(c.ink2, RadioShapes.round).semantics { contentDescription = name })
+        }
     ) {
+        HideFromAutofill()
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 20.dp)) {
             Row(Modifier.padding(bottom = 12.dp), Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
                 leading?.invoke()
@@ -69,6 +81,17 @@ fun RadioSheet(
                 }
             }
             content()
+        }
+    }
+}
+
+/** A sheet is a window of its own, which the screen below can't answer for. See MainActivity.hideFromPhone. */
+@Composable
+private fun HideFromAutofill() {
+    val view = LocalView.current
+    SideEffect {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && LibraryLock.isEncrypted(view.context)) {
+            view.rootView.importantForAutofill = View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS
         }
     }
 }

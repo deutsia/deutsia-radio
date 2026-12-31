@@ -174,6 +174,18 @@ class ScheduledRecordingTest {
     }
 
     /** Nobody calls sync() here. */
+    /** Android drops updates that come too fast. */
+    @Test
+    fun anUpdateThatAndroidDropsComesAgain() = runBlocking {
+        val id = save(schedule(from = -2, to = 60))
+        waitFor { ScheduledRecordingService.running.value[id]?.phase == RunPhase.RECORDING }
+        val number = ScheduleNotifications.runningId(id)
+        notifications.notify(number, ScheduleNotifications.running(context, id, "Old", RunPhase.CONNECTING, 0))
+        fun title() = notifications.activeNotifications.first { it.tag == null && it.id == number }.notification.extras.getString(Notification.EXTRA_TITLE)
+        waitFor { title() == "Old" }
+        waitFor { title() == name }
+    }
+
     @Test
     fun theCopyFollowsTheStation() = runBlocking {
         val id = save(schedule(from = 60, to = 90))

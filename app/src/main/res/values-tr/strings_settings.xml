@@ -53,7 +53,7 @@
     <string name="set_export_csv">Elektronik tablolar için</string>
     <string name="set_export_playlist">Diğer oynatıcılar için</string>
     <string name="set_export_warning_lead">Dosya şifreli değil.</string>
-    <string name="set_export_warning">Proxy giriş bilgileri ve zamanlamalar dahil değildir.</string>
+    <string name="set_export_warning">Proxy giriş bilgileri, zamanlamalar ve alarmlar dahil değildir.</string>
     <string name="set_export_choose">Konum seç</string>
     <string name="sch_tile">Zamanla</string>
     <string name="sch_new">Kayıt zamanla</string>

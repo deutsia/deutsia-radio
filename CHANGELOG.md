@@ -2,6 +2,12 @@
 
 All notable changes to deutsia radio will be documented in this file.
 
+## [1.9.2]
+
+- Alarm clock: wake up to any station. If it doesn't play, your phone's alarm sound does
+- Encryption now covers much more, including station pictures and new recordings
+- Bug fixes
+
 ## [1.9.1]
 
 - Bug fixes and UI improvements

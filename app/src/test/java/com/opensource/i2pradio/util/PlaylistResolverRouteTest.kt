@@ -18,6 +18,7 @@ import okhttp3.mockwebserver.MockWebServer
 import okio.Buffer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.net.InetAddress
@@ -173,5 +174,27 @@ class PlaylistResolverRouteTest {
         }
         assertEquals(PlaylistResolver.Result.Resolved(target), result)
         assertEquals(2, server.requestCount)
+    }
+
+    @Test
+    fun `a playlist that is sent as html is read, and a page is not`() {
+        val target = "http://abcdef.onion/stream"
+        val lists = mapOf(
+            "pls" to "[playlist]\nFile1=$target\n", "m3u" to "\uFEFF#EXTM3U\n$target\n",
+            "asx" to "<asx version=\"3.0\"><entry><ref href=\"$target\"/></entry></asx>",
+            "xspf" to "<?xml version=\"1.0\"?><playlist><trackList><track><location>$target</location></track></trackList></playlist>"
+        )
+        for ((ending, text) in lists) {
+            server.enqueue(MockResponse().setHeader("Content-Type", "text/html; charset=UTF-8").setBody(text))
+            val list = PlaylistResolver.resolve(server.url("/html.$ending").toString(), client) { false }
+            // There is no XML parser here, but it gets as far as that.
+            if (text.startsWith("<")) assertEquals("no entries in ${ending.uppercase()} playlist", (list as PlaylistResolver.Result.Failed).reason)
+            else assertEquals(ending, PlaylistResolver.Result.Resolved(target), list)
+            for (page in listOf("\n<!DOCTYPE html>\n<html>\nhttp://ads.example/\n</html>", "<HTML>\nhttp://ads.example/\n<ref href=\"$target\"/></HTML>")) {
+                server.enqueue(MockResponse().setHeader("Content-Type", "text/html").setBody(page))
+                val result = PlaylistResolver.resolve(server.url("/page${page.length}.$ending").toString(), client) { false }
+                assertTrue("$ending $result", (result as PlaylistResolver.Result.Failed).reason.startsWith("got HTML"))
+            }
+        }
     }
 }

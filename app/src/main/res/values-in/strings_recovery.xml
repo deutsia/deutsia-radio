@@ -23,8 +23,8 @@
     <string name="rcv_change_ends">Sandi baru membuat kode pemulihan Anda saat ini tidak berlaku lagi.</string>
     <string name="rcv_change_none">Setelah itu Anda tidak memiliki kode pemulihan.</string>
     <string name="rcv_only_way">Hanya kode yang dapat mereset sandi.</string>
-    <string name="enc_warning_code">Jika Anda kehilangan sandi sekaligus kode pemulihan, stasiun Anda hilang. Jika kunci enkripsi perangkat hilang, hanya kode yang dapat membukanya. Ekspor stasiun terlebih dahulu jika ingin memiliki cadangan.</string>
-    <string name="enc_text_code">Mengenkripsi stasiun, info login proxy, dan histori Anda. Sandi Anda diperlukan setiap kali membuka aplikasi. Kode pemulihan juga membuka stasiun dan histori Anda, di perangkat mana pun.</string>
+    <string name="enc_warning_code">Jika Anda kehilangan sandi sekaligus kode pemulihan, stasiun, gambarnya, dan rekaman Anda hilang. Jika kunci enkripsi perangkat hilang, hanya kode yang dapat membukanya. Ekspor stasiun Anda terlebih dahulu jika ingin memiliki cadangan.</string>
+    <string name="enc_text_code">Mengenkripsi stasiun, gambarnya, histori, rekaman, dan info login proxy Anda. Sandi Anda diperlukan setiap kali membuka aplikasi. Kode pemulihan juga membuka stasiun, gambar, histori, dan rekaman Anda, di perangkat mana pun.</string>
     <string name="rcv_forgot">Lupa sandi?</string>
     <string name="rcv_use">Gunakan kode pemulihan</string>
     <string name="rcv_use_text">Masukkan kode dan pilih sandi baru. Setelah itu kode tidak berfungsi lagi, dan aplikasi dimulai ulang.</string>

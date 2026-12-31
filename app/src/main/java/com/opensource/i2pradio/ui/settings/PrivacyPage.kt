@@ -113,6 +113,8 @@ private fun Lock(model: SettingsModel, privacy: PrivacyModel, context: Context) 
 internal fun Outside(modifier: Modifier = Modifier) = Column(modifier, Arrangement.spacedBy(8.dp)) {
     Note(radioString(R.string.prv_outside), lead = radioString(R.string.prv_outside_lead))
     Note(radioString(R.string.encrypt_schedules_note))
+    Note(radioString(R.string.alarm_library_note))
+    Note(radioString(R.string.enc_limits))
 }
 
 @Composable
@@ -149,7 +151,7 @@ private fun keepHistory(context: Context, keeps: Boolean) {
             PlayHistory.setKept(app, keeps)
         } catch (e: Exception) {
             // It stays off, and the next time the library is opened tries again.
-            Log.w("PrivacyPage", "The history is still there", e)
+            Log.w("PrivacyPage", "The history is still there: ${e.javaClass.simpleName}")
             showToast(app, LocaleHelper.applyLanguage(app).getString(R.string.prv_history_failed), Toast.LENGTH_LONG, isFailure = true)
         }
     }

@@ -3,6 +3,7 @@ package com.opensource.i2pradio.recording
 import android.content.Context
 import android.content.SharedPreferences
 import com.opensource.i2pradio.utils.OldSettings
+import java.io.File
 import java.util.UUID
 
 /**
@@ -54,6 +55,22 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
         }
     }
 
+    fun exists(): Boolean = OldSettings.exists(context, file) || ownFile() != null
+
+    /** Also what is in memory. */
+    @Synchronized
+    fun delete() {
+        sweep(context, file)
+        if (!exists()) return
+        prefs = null
+        isBehind = false
+        val own = ownFile()
+        context.deleteSharedPreferences(file)
+        if (own == null) return
+        context.deleteSharedPreferences(own)
+        settings.edit().remove("${file}_file").commit()
+    }
+
     // All in one entry. Listing or clearing entries decrypts each of them, and fails if one is damaged.
     private fun put(text: String): Boolean {
         isBehind = true
@@ -68,7 +85,7 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
     private fun open(): SharedPreferences? =
         ownFile().let { if (it == null) OldSettings.open(context, file) else OldSettings.open(context, it, it) }
 
-    private fun makeOwn(text: String): Boolean {
+    private fun makeOwn(text: String): Boolean = synchronized(making) {
         val before = ownFile()
         val own = "${file}_${UUID.randomUUID().toString().take(8)}"
         var isMade = false
@@ -85,11 +102,27 @@ internal class DeviceKeyFile(private val context: Context, private val file: Str
         }
         // Nobody reads the old one again, and it would keep the others from being made anew.
         if (isMade) context.deleteSharedPreferences(before ?: file)
-        return isMade
+        isMade
     }
 
     // Not the message, it can quote the content.
     fun log(what: String, e: Exception) {
         android.util.Log.e("DeviceKeyFile", "$file $what: ${e.javaClass.simpleName}")
+    }
+
+    companion object {
+        /** Held as long as a new file is there that the settings don't name yet. */
+        private val making = Any()
+
+        /** When the app starts. */
+        fun sweepAll(context: Context) = OldSettings.FOR_STARTS.forEach { sweep(context, it) }
+
+        /** If the app dies in [makeOwn], a file is left that nobody reads. The key of the phone would still open it. */
+        internal fun sweep(context: Context, file: String): Unit = synchronized(making) {
+            val own = context.getSharedPreferences("DeutsiaRadioPrefs", Context.MODE_PRIVATE).getString("${file}_file", null)
+            val there = File(context.dataDir, "shared_prefs").list().orEmpty().map { it.substringBefore(".xml") }.toSet()
+            val name = Regex("${file}_[0-9a-f]{8}")
+            there.filter { it != own && name.matches(it) || it == file && own in there }.forEach(context::deleteSharedPreferences)
+        }
     }
 }

@@ -13,7 +13,7 @@ internal fun nextOf(items: List<ScheduleItem>): ScheduleItem? =
 
 /** The one that runs, then what comes, then what is switched off or over. */
 internal fun inOrder(items: List<ScheduleItem>): List<ScheduleItem> = items.sortedWith(
-    compareBy({ it.state != ScheduleState.RECORDING }, { it.state == ScheduleState.OFF }, { it.state == ScheduleState.FINISHED }, { it.window?.startMillis ?: 0 })
+    compareBy({ it.state != ScheduleState.RECORDING }, { it.state == ScheduleState.OFF }, { it.state == ScheduleState.FINISHED }, { it.window?.startMillis ?: 0L })
 )
 
 /** A part of a day, from 0 to 1. */

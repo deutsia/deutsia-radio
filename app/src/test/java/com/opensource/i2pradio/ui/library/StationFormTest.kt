@@ -139,6 +139,16 @@ class StationFormTest {
     }
 
     @Test
+    fun `the time to wait for a proxy has a limit, as in the settings`() {
+        val form = StationForm.of(proxied, "")
+        for (timeout in listOf("0", "3601", "9999999", "99999999999", "-1", "x"))
+            assertEquals(timeout, mapOf(FormField.TIMEOUT to R.string.conn_timeout_invalid), form.copy(timeout = timeout).errors(false))
+        for (timeout in listOf("", "1", "3600")) assertEquals(timeout, emptyMap<FormField, Int>(), form.copy(timeout = timeout).errors(false))
+        assertEquals("Not asked for", emptyMap<FormField, Int>(), StationForm.of(saved, "").copy(timeout = "0").errors(false))
+        assertEquals("3600", StationForm.of(proxied.copy(proxyConnectionTimeout = 9_999_999), "").timeout)
+    }
+
+    @Test
     fun `a cover is only asked for openly when that shows nothing new`() {
         val form = StationForm.of(saved, "")
         assertFalse(form.hidesCover)

@@ -7,6 +7,7 @@ import android.media.session.MediaController
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
+import androidx.core.app.NotificationCompat
 import com.opensource.i2pradio.PlayIntentFactory
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.RadioService
@@ -20,6 +21,7 @@ import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.FakeSocks
+import com.opensource.i2pradio.utils.OwnLibrary
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -87,6 +89,36 @@ class NotificationsTest : RealAppTest() {
         assertEquals("It plays on", visits, server.visits.get())
     }
 
+    /** As if Android had dropped the last update. It drops them if an app posts too fast. */
+    private fun postOld(id: Int, channel: String) = context.getSystemService(NotificationManager::class.java).notify(
+        id, NotificationCompat.Builder(context, channel).setSmallIcon(R.drawable.ic_media_radio).setContentTitle("Old").build()
+    )
+
+    @Test
+    fun anUpdateThatAndroidDropsComesAgain() {
+        play(near)
+        wait("The name") { radio().title() == near.name }
+        Thread.sleep(2_000)
+        main { context.startService(PlayIntentFactory.stationEdited(context, near.copy(name = "Renamed"))) }
+        wait("The new name") { radio().title() == "Renamed" }
+        postOld(RadioService.NOTIFICATION_ID, RadioService.CHANNEL_ID)
+        wait("The old words") { radio().title() == "Old" }
+        wait("The new name again") { radio().title() == "Renamed" }
+        tell(RadioService.ACTION_STOP)
+        Thread.sleep(2_000)
+        assertNull("None comes after the end", radio())
+    }
+
+    @Test
+    fun theNotificationOfTorComesAgainToo() {
+        PreferencesHelper.setEmbeddedTorEnabled(context, true)
+        torRuns()
+        wait("Tor is on") { torNote().words() == text(R.string.sheet_tor_running, "127.0.0.1:9050") }
+        postOld(TorService.NOTIFICATION_ID, TorService.CHANNEL_ID)
+        wait("The old words") { torNote().title() == "Old" }
+        wait("The state again") { torNote().words() == text(R.string.sheet_tor_running, "127.0.0.1:9050") }
+    }
+
     @Test
     fun aHeartLikesTheStationInTheLibrary() {
         val library = RadioRepository(context)
@@ -143,6 +175,28 @@ class NotificationsTest : RealAppTest() {
         wait("The name again") { radio().title() == near.name && near.name in session().metadata!!.said() }
     }
 
+    /** The history of the notifications and a headset keep what was there before the lock. */
+    @Test
+    fun anEncryptedLibraryHidesNamesOnTheUnlockedPhoneToo() {
+        PreferencesHelper.setHidesNamesOnLockScreen(context, false)
+        val own = OwnLibrary(context)
+        own.begin()
+        try {
+            own.restart()
+            own.add("Any")
+            own.setPassword("nur ein Test")
+            own.setEncrypted("nur ein Test", true)
+            play(near)
+            wait("The neutral words") { radio().title() == text(R.string.media_hidden_playing) }
+            assertEquals(text(R.string.media_hidden_encrypted), radio().words())
+            assertFalse(session().metadata!!.said().toString(), session().metadata!!.said().any { near.name in it })
+            assertTrue(session().metadata!!.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)!!.sameAs(StationPictures.nameless(context)))
+        } finally {
+            tell(RadioService.ACTION_STOP)
+            own.end()
+        }
+    }
+
     @Test
     fun namesStayIfNobodyWantsThemHidden() {
         PreferencesHelper.setHidesNamesOnLockScreen(context, false)
@@ -157,7 +211,12 @@ class NotificationsTest : RealAppTest() {
     fun theTorNotificationSaysTheStateAndStopsTor() {
         PreferencesHelper.setEmbeddedTorEnabled(context, true)
         torRuns()
-        wait("Tor is on") { torNote().words() == text(R.string.sheet_tor_running, "127.0.0.1:9050") }
+        var words: String? = null
+        try {
+            wait("Tor is on") { torNote().words().also { words = it } == text(R.string.sheet_tor_running, "127.0.0.1:9050") }
+        } catch (e: Throwable) {
+            throw AssertionError("The notification says: $words", e)
+        }
         assertEquals(listOf(text(R.string.sheet_stop_tor)), torNote().buttons())
         torNote()!!.press(R.string.sheet_stop_tor)
         wait("The end of Tor") { TorManager.state == TorState.STOPPED && torNote() == null }

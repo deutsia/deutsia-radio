@@ -53,7 +53,7 @@
     <string name="set_export_csv">Cho bảng tính</string>
     <string name="set_export_playlist">Cho trình phát khác</string>
     <string name="set_export_warning_lead">Tệp không được mã hóa.</string>
-    <string name="set_export_warning">Không bao gồm thông tin đăng nhập proxy và lịch ghi âm.</string>
+    <string name="set_export_warning">Không bao gồm thông tin đăng nhập proxy, lịch ghi âm và báo thức.</string>
     <string name="set_export_choose">Chọn vị trí</string>
     <string name="sch_tile">Lên lịch</string>
     <string name="sch_new">Lên lịch ghi âm</string>

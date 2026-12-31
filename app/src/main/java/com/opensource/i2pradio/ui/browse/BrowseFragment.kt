@@ -19,6 +19,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.opensource.i2pradio.MainActivity
+import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.library.LibraryModel
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.shell.Place
@@ -50,8 +51,8 @@ class BrowseFragment : Fragment(), Place {
 
     override fun onResume() {
         super.onResume()
-        // Only the place that is seen is resumed, so nothing is asked for before Browse is opened.
-        model.lists.start()
+        // Only the place that is seen is resumed, so nothing is asked for before Browse is opened. After the login it is resumed again.
+        if (!RadioDatabase.isLocked(requireContext())) model.lists.start()
     }
 
     override fun onPause() {
@@ -66,6 +67,10 @@ class BrowseFragment : Fragment(), Place {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { states.playback.map { it.station?.streamUrl }.distinctUntilChanged().collect { model.hear(it) } }
+                launch { states.route.map { it.torBeside }.distinctUntilChanged().collect {
+                    // Before the login nothing is asked for.
+                    if (it && !RadioDatabase.isLocked(screen)) model.torRunsBeside()
+                } }
                 states.route.map { it.directoryRoute }.distinctUntilChanged().collect { model.follow(it) }
             }
         }

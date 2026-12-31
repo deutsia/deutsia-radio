@@ -10,4 +10,35 @@
     <string name="rec_delete_detail">با این کار فایل از دستگاه شما حذف می‌شود.</string>
     <string name="rec_not_deleted">ضبط حذف نشد</string>
     <string name="rec_no_app">هیچ برنامه‌ای در این گوشی نمی‌تواند این ضبط را پخش کند</string>
+    <string name="rec_encrypted_note">ضبط‌ها رمزگذاری شده‌اند و در برنامه می‌مانند. اگر برنامه را از گوشی حذف کنید، از دست می‌روند. اگر رمز عبور را فراموش کنید هم همین‌طور. تعداد آن‌ها، اندازهٔ تقریبی و زمان ساخته شدن آخرین‌ها همچنان دیده می‌شود.</string>
+    <string name="rec_in_app">در برنامه، رمزگذاری‌شده</string>
+    <string name="rec_ordinary">رمزگذاری نشده</string>
+    <string name="rec_cut_off">ناتمام مانده</string>
+    <string name="rec_play">پخش</string>
+    <string name="rec_pause">مکث</string>
+    <string name="rec_position">جایگاه</string>
+    <string name="rec_no_play">برنامه نمی‌تواند این ضبط را پخش کند</string>
+    <string name="rec_save_file">ذخیره به‌صورت فایل معمولی</string>
+    <string name="rec_save_file_warning">این فایل رمزگذاری نمی‌شود. هر کس گوشی را در دست داشته باشد، و برنامه‌های دیگر، می‌توانند آن را پیدا و پخش کنند و نام آن ایستگاه و زمان را نشان می‌دهد.</string>
+    <string name="rec_saved_file">در %1$s ذخیره شد</string>
+    <string name="rec_not_saved_file">ضبط به‌صورت فایل ذخیره نشد. شاید فضای ذخیره‌سازی پر باشد.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s ضبط رمزگذاری نشده است (%2$s).</item>
+        <item quantity="other">%1$s ضبط رمزگذاری نشده‌اند (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">نام فایل معمولی از ایستگاه و زمان ساخته می‌شود و برنامه‌های دیگر می‌توانند آن را پخش کنند. همه با رمزگذاری به برنامه منتقل شوند؟ اگر رمز عبور را فراموش کنید، از دست می‌روند. ممکن است Android تا مدتی نام‌ها را به یاد داشته باشد.</string>
+    <string name="rec_move">انتقال</string>
+    <string name="rec_leave">بماند</string>
+    <plurals name="rec_moving">
+        <item quantity="one">در حال انتقال %1$s ضبط</item>
+        <item quantity="other">در حال انتقال %1$s ضبط</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">%1$s ضبط منتقل نشد. هنوز همان جایی است که بود.</item>
+        <item quantity="other">%1$s ضبط منتقل نشدند. هنوز همان جایی هستند که بودند.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s ضبط باز نمی‌شود. مال کتابخانهٔ دیگری است یا آسیب دیده است.</item>
+        <item quantity="other">%1$s ضبط باز نمی‌شوند. مال کتابخانهٔ دیگری هستند یا آسیب دیده‌اند.</item>
+    </plurals>
 </resources>

@@ -88,9 +88,10 @@ abstract class RealAppTest {
         if (!::screen.isInitialized) return
         tell(RadioService.ACTION_STOP)
         clean()
+        // First, or the app finds it again, and the next test begins with Tor.
+        tor?.close()
         main { TorManager.stop() }
         screen.close()
-        tor?.close()
         server.close()
         PreferencesHelper.saveCurrentStation(context, before)
         writeSettings(context)

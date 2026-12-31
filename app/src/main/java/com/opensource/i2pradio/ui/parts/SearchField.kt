@@ -39,24 +39,26 @@ fun SearchField(
 ) {
     val c = RadioTheme.colors
     val keyboard = LocalSoftwareKeyboardController.current
-    Row(
-        modifier.clip(RadioShapes.round).background(c.panel).heightIn(min = 52.dp).padding(start = 18.dp, end = if (closeLabel == null) 18.dp else 2.dp),
-        Arrangement.spacedBy(12.dp), Alignment.CenterVertically
-    ) {
-        Glyph(RadioIcons.search, 22.dp, if (words.isEmpty()) c.ink2 else c.ink)
-        BasicTextField(
-            words, onWords,
-            Modifier.weight(1f).focusRequester(focus).testTag("search").semantics { contentDescription = label },
-            textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
-            singleLine = true, cursorBrush = SolidColor(c.ink),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() })
-        ) { field ->
-            Box(Modifier.padding(vertical = 8.dp), Alignment.CenterStart) {
-                if (words.isEmpty()) RadioText(label, Modifier.clearAndSetSemantics {}, RadioType.body, c.ink2, maxLines = 2)
-                field()
+    UnlearnedIfEncrypted {
+        Row(
+            modifier.clip(RadioShapes.round).background(c.panel).heightIn(min = 52.dp).padding(start = 18.dp, end = if (closeLabel == null) 18.dp else 2.dp),
+            Arrangement.spacedBy(12.dp), Alignment.CenterVertically
+        ) {
+            Glyph(RadioIcons.search, 22.dp, if (words.isEmpty()) c.ink2 else c.ink)
+            BasicTextField(
+                words, onWords,
+                Modifier.weight(1f).focusRequester(focus).testTag("search").semantics { contentDescription = label },
+                textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink),
+                singleLine = true, cursorBrush = SolidColor(c.ink),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() })
+            ) { field ->
+                Box(Modifier.padding(vertical = 8.dp), Alignment.CenterStart) {
+                    if (words.isEmpty()) RadioText(label, Modifier.clearAndSetSemantics {}, RadioType.body, c.ink2, maxLines = 2)
+                    field()
+                }
             }
+            if (closeLabel != null) IconAction(RadioIcons.close, closeLabel, onClose, size = 20.dp)
         }
-        if (closeLabel != null) IconAction(RadioIcons.close, closeLabel, onClose, size = 20.dp)
     }
 }

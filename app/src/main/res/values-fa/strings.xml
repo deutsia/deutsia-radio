@@ -226,6 +226,10 @@
     <string name="imported_stations_with_skipped">%1$d وارد شد، %2$d مورد تکراری نادیده گرفته شد</string>
     <string name="no_stations_to_export">هیچ ایستگاهی برای صادر کردن وجود ندارد</string>
     <string name="exported_stations_success">%1$d ایستگاه به %2$s صادر شد</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d تصویر را نشد اضافه کرد</item>
+        <item quantity="other">%1$d تصویر را نشد اضافه کرد</item>
+    </plurals>
     <string name="export_error_message">خطای صادر کردن: %s</string>
 
     
@@ -245,7 +249,7 @@
     <string name="recording_error_proxy_blocked">ضبط مسدود شد: پروکسی موردنیاز (Tor/سفارشی) در دسترس نیست</string>
     <string name="recording_error_already_running">یک ضبط در حال انجام است</string>
     <string name="recording_error_nothing_recorded">چیزی ضبط نشد</string>
-    <string name="schedule_encrypted_library_note">ضبط‌های زمان‌بندی‌شده بدون رمز عبور شما اجرا می‌شوند، پس ایستگاه (همراه با اطلاعات ورود پروکسی آن) و زمان‌ها بیرون از کتابخانهٔ رمزگذاری‌شده ذخیره می‌شوند و با کلید دستگاه رمزگذاری شده‌اند.</string>
+    <string name="schedule_encrypted_library_note">ضبط زمان‌بندی‌شده بدون رمز عبور شما شروع می‌شود. تا وقتی زمان‌بندی آن برقرار است، کسی که گوشی قفل‌بازشدهٔ شما را در دست دارد می‌تواند زمان آن، نشانی ایستگاه و اطلاعات ورود پروکسی را بخواند. اگر این برای شما خطر دارد، آن را خاموش یا حذف کنید. اینکه کی ضبط کرده و آیا ضبط شده، تا دفعهٔ بعد که کتابخانه را باز کنید قابل خواندن است.</string>
     <string name="schedule_channel_name">ضبط‌های زمان‌بندی‌شده</string>
     <string name="schedule_channel_description">ضبط‌های زمان‌بندی‌شده را هنگام اجرا نشان می‌دهد</string>
     <string name="schedule_results_channel_name">نتیجه ضبط‌های زمان‌بندی‌شده</string>

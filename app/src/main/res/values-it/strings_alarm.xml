@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Sveglia</string>
+    <string name="alarm_channel_description">Mostrata mentre suona una sveglia</string>
+    <string name="alarm_soon_channel_name">Prima di una sveglia</string>
+    <string name="alarm_soon_channel_description">Mostrata durante la connessione alla stazione e per le sveglie posticipate</string>
+    <string name="alarm_plain_channel_name">Sveglia senza l’app</string>
+    <string name="alarm_plain_channel_description">Usata se il telefono non lascia avviare l’app</string>
+    <string name="alarm_at">Sveglia alle %s</string>
+    <string name="alarm_connecting">Connessione alla stazione</string>
+    <string name="alarm_snooze">Posticipa</string>
+    <string name="alarm_turn_off">Disattiva</string>
+    <string name="alarm_snoozed_until">Posticipata alle %s</string>
+    <string name="alarm_missed">Sveglia persa</string>
+    <string name="alarm_missed_why">%s. Il telefono era spento o l’app era stata arrestata.</string>
+    <string name="alarm_unheard">Sveglia terminata</string>
+    <string name="alarm_unheard_why">%s. Nessuno l’ha fermata per 30 minuti.</string>
+    <string name="alarm_station_gone">La stazione è stata eliminata</string>
+    <string name="alarm_station_unknown">Impossibile leggere la stazione</string>
+    <string name="alarm_tor_missing">Tor non è in esecuzione</string>
+    <string name="alarm_i2p_missing">I2P non è in esecuzione</string>
+    <string name="alarm_proxy_missing">Il proxy non risponde</string>
+    <string name="alarm_not_answering">La stazione non risponde</string>
+    <string name="alarm_list">Sveglie</string>
+    <string name="alarm_new">Nuova sveglia</string>
+    <string name="alarm_none">Nessuna sveglia</string>
+    <string name="alarm_next">Prossima sveglia</string>
+    <string name="alarm_rings">Suona</string>
+    <string name="alarm_in_minutes">tra %1$s min</string>
+    <string name="alarm_in_hours">tra %1$s h %2$s min</string>
+    <string name="alarm_fallback">Se la stazione non parte, suona la suoneria della sveglia del tuo telefono.</string>
+    <string name="alarm_phone_sound">Suoneria della sveglia del telefono</string>
+    <string name="alarm_playing_now">In riproduzione</string>
+    <string name="alarm_your_sound">La suoneria della sveglia del tuo telefono</string>
+    <string name="alarm_delete">Elimina sveglia</string>
+    <string name="alarm_delete_title">Eliminare questa sveglia?</string>
+    <string name="alarm_why_exact">Consenti le sveglie esatte perché suoni in orario.</string>
+    <string name="alarm_why_background">L’attività in background è limitata, quindi le sveglie potrebbero non suonare.</string>
+    <string name="alarm_why_notifications">Senza notifiche puoi fermare una sveglia solo aprendo l’app.</string>
+    <string name="alarm_why_full_screen">La schermata della sveglia non può aprirsi da sola, quindi le sveglie mostrano solo una notifica.</string>
+    <string name="alarm_allow_full_screen">Consenti notifiche a schermo intero</string>
+    <string name="alarm_not_copied">Impossibile salvare la stazione per la sveglia. Suonerà la suoneria della sveglia del tuo telefono.</string>
+    <string name="alarm_library_note">Una sveglia suona senza la tua password. Finché è attiva, chi ha il tuo telefono sbloccato può leggere il suo orario, quando ha suonato l’ultima volta, l’indirizzo della stazione e l’accesso al proxy. Si possono leggere anche gli orari delle sveglie disattivate.</string>
+</resources>

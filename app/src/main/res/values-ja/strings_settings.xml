@@ -53,7 +53,7 @@
     <string name="set_export_csv">表計算用</string>
     <string name="set_export_playlist">ほかのプレーヤー用</string>
     <string name="set_export_warning_lead">ファイルは暗号化されません。</string>
-    <string name="set_export_warning">プロキシのログイン情報と予約は含まれません。</string>
+    <string name="set_export_warning">プロキシのログイン情報、予約、アラームは含まれません。</string>
     <string name="set_export_choose">保存先を選択</string>
     <string name="sch_tile">予約</string>
     <string name="sch_new">録音を予約</string>

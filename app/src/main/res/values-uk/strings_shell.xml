@@ -58,7 +58,12 @@
     <string name="mini_open">Відкрити програвач</string>
     <string name="mini_close">Зупинити і закрити програвач</string>
     <string name="mini_minutes">%1$s хв</string>
-    <string name="mini_timer_said">Радіо зупиниться через %1$s хв</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">Радіо зупиниться через %1$s хвилину</item>
+        <item quantity="few">Радіо зупиниться через %1$s хвилини</item>
+        <item quantity="many">Радіо зупиниться через %1$s хвилин</item>
+        <item quantity="other">Радіо зупиниться через %1$s хвилини</item>
+    </plurals>
     <string name="mini_recording_said">Запис, %1$s</string>
     <string name="timer_ends">Радіо зупиниться о %1$s</string>
     <string name="timer_cancel">Скасувати таймер</string>

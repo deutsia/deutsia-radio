@@ -150,6 +150,45 @@ class UpgradeTest {
         assertTrue(kept.keys.containsAll(listOf("db_encryption_prefs.xml", "encrypted_auth.xml")))
     }
 
+    /** Passwords can be tried on it quickly, and without the phone. */
+    @Test
+    fun aNewLibraryKeepsTheOldLockOnlyIfItIsNeeded() {
+        val old = listOf("db_encryption_prefs.xml", "encrypted_auth.xml")
+        fun kept() = own.lock.listFiles()!!.single { it.isDirectory }
+        for (logins in 1..2) {
+            own.end()
+            own.begin()
+            oldEncrypted()
+            repeat(logins) {
+                own.restart()
+                own.logIn(OLD)
+            }
+            assertEquals(if (logins == 1) OldLock.KEPT else OldLock.FENCED, keys().old)
+            val settings = old.associateWith { File(context.dataDir, "shared_prefs/$it").readBytes() }
+            assertTrue(LibraryLock.publish(context, LibraryLock.startNew(context, NEW.toCharArray())))
+            runBlocking { LibraryLock.tidying?.join() }
+            assertTrue(kept().name, Regex("kept-[0-9a-f]{16}").matches(kept().name))
+            if (logins == 1) {
+                assertTrue(kept().list()!!.toList().containsAll(old))
+                assertEquals(listOf(kept()), LibraryLock.weakFolders(context))
+                LibraryLock.answerWeak(listOf(kept()), deletes = false)
+                assertEquals("asked once", emptyList<File>(), LibraryLock.weakFolders(context))
+                assertTrue(kept().list()!!.toList().containsAll(old + own.file.name))
+                LibraryLock.answerWeak(listOf(kept()), deletes = true)
+                assertEquals(emptyList<File>(), LibraryLock.keptFolders(context))
+            } else {
+                assertTrue(kept().list()!!.none { it in old })
+                assertEquals(emptyList<File>(), LibraryLock.weakFolders(context))
+                // As versions before this have left it
+                settings.forEach { (name, bytes) -> File(kept(), name).writeBytes(bytes) }
+                own.restart()
+                own.logIn(NEW)
+                assertTrue(kept().list()!!.none { it in old })
+                assertTrue(own.file.name in kept().list()!!)
+            }
+        }
+    }
+
     @Test
     fun noInterruptionOfTheUpgradeLosesAStation() {
         oldEncrypted()

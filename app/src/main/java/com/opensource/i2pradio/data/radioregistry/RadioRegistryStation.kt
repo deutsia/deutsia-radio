@@ -3,6 +3,7 @@ package com.opensource.i2pradio.data.radioregistry
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
+import com.opensource.i2pradio.data.StationTexts
 import org.json.JSONObject
 
 /**
@@ -39,13 +40,14 @@ data class RadioRegistryStation(
          */
         fun fromJson(json: JSONObject): RadioRegistryStation {
             // A null of the server would be read as the word "null".
-            fun text(name: String) = if (json.isNull(name)) null else json.optString(name).takeIf { it.isNotEmpty() }
+            fun text(name: String) = if (json.isNull(name)) null else StationTexts.name(json.optString(name)).takeIf { it.isNotEmpty() }
+            fun address(name: String) = if (json.isNull(name)) null else StationTexts.addressOrNull(json.optString(name))?.takeIf { it.isNotEmpty() }
             return RadioRegistryStation(
-                id = json.optString("id", ""),
-                name = json.optString("name", "").trim(),
-                streamUrl = json.optString("streamUrl", ""),
-                homepage = text("homepage"),
-                faviconUrl = text("faviconUrl"),
+                id = StationTexts.name(json.optString("id", "")),
+                name = StationTexts.name(json.optString("name", "").trim()),
+                streamUrl = address("streamUrl").orEmpty(),
+                homepage = address("homepage"),
+                faviconUrl = address("faviconUrl"),
                 genre = text("genre"),
                 codec = text("codec"),
                 bitrate = json.optInt("bitrate", 0).takeIf { it > 0 },

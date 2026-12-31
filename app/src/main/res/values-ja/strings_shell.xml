@@ -58,7 +58,9 @@
     <string name="mini_open">プレーヤーを開く</string>
     <string name="mini_close">停止してプレーヤーを閉じる</string>
     <string name="mini_minutes">%1$s 分</string>
-    <string name="mini_timer_said">ラジオは %1$s 分後に止まります</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">ラジオは %1$s 分後に止まります</item>
+    </plurals>
     <string name="mini_recording_said">録音中、%1$s</string>
     <string name="timer_ends">ラジオは %1$s に止まります</string>
     <string name="timer_cancel">タイマーを取り消す</string>

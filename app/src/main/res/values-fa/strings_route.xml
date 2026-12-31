@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">همه چیز از راه Tor یا I2P</string>
     <string name="route_all_proxy">همه چیز از راه پروکسی سفارشی</string>
     <string name="route_all_proxy_except">پروکسی سفارشی، به‌جز ایستگاه‌های Tor و I2P</string>
-    <string name="route_proxy_unchecked">%1$s، پورت %2$s، بررسی نشده</string>
+    <string name="route_proxy_unchecked">%1$s، پورت %2$s</string>
     <string name="route_start_tor">شروع Tor</string>
     <string name="route_install">نصب</string>
     <string name="route_set_up">راه‌اندازی</string>

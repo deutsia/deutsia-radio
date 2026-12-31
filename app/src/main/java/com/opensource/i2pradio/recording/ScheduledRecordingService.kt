@@ -11,26 +11,26 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.opensource.i2pradio.data.ProxyType
-import com.opensource.i2pradio.net.SettingsSource
+import com.opensource.i2pradio.I2PRadioApplication
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.utils.HiddenSettings
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.net.InetSocketAddress
-import java.net.Socket
-import kotlin.coroutines.resume
 
 /**
  * Records what [RecordingScheduler] says is due, apart from the radio: it has no player, no
@@ -45,6 +45,7 @@ class ScheduledRecordingService : Service() {
     /** Main thread only. */
     private class Active(val run: ScheduledRun, var snapshot: ScheduleSnapshot)
 
+    private var again: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val active = mutableMapOf<Long, Active>()
     /** Those that ended since [check] began to look what is due. */
@@ -53,7 +54,7 @@ class ScheduledRecordingService : Service() {
     private val stopped = mutableSetOf<Long>()
     private val checks = Channel<Unit>(Channel.CONFLATED)
     private val engine by lazy { RecordingEngine(this) }
-    private val locks by lazy { ReconnectLocks(this, "deutsia:schedule") }
+    private val locks by lazy { ReconnectLocks(this) }
     private var lastStartId = 0
     /** The notification that keeps the service in the foreground. */
     private var foregroundId = 0
@@ -62,6 +63,8 @@ class ScheduledRecordingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        I2PRadioApplication.startUp(this)
+        HiddenSettings.hold(this)
         ScheduleNotifications.createChannels(this)
         scope.launch { for (check in checks) check() }
         scope.launch { RecordingScheduler.changes.collect { checks.trySend(Unit) } }
@@ -110,6 +113,8 @@ class ScheduledRecordingService : Service() {
     /** Compare what runs with what should. */
     private suspend fun check() {
         val startId = lastStartId
+        // Before anything connects
+        withContext(Dispatchers.IO) { LentSettings.lend(this@ScheduledRecordingService) }
         val noted = stopped.toSet()
         if (noted.isNotEmpty()) withContext(Dispatchers.IO) { noteStopped(noted) }
         val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
@@ -187,9 +192,7 @@ class ScheduledRecordingService : Service() {
         scope.launch {
             val log = ScheduleLog.get(this@ScheduledRecordingService)
             withContext(Dispatchers.IO) { log.updateRun(id) { earlier ?: ScheduleRun(window) } }
-            Log.d(TAG, "Recording schedule $id")
             val result = run.run()
-            Log.d(TAG, "Schedule $id ended: ${result.state} ${result.reason}, ${result.recordedMillis} ms, ${result.files.size} file(s)")
             withContext(Dispatchers.IO) { log.updateRun(id) { result } }
             ended(id, entry, result)
         }
@@ -205,7 +208,10 @@ class ScheduledRecordingService : Service() {
         if (foregroundId != notificationId) ScheduleNotifications.manager(this).cancel(notificationId)
         ScheduleNotifications.showResult(this, id, entry.snapshot.stationName, result)
         // Sets the next alarm. The change makes check() look whether anything is left to do.
-        withContext(Dispatchers.IO) { RecordingScheduler.update(this@ScheduledRecordingService) }
+        withContext(Dispatchers.IO) {
+            ScheduleRepository.quietDown(this@ScheduledRecordingService)
+            RecordingScheduler.update(this@ScheduledRecordingService)
+        }
     }
 
     private fun notificationOf(id: Long, entry: Active) = ScheduleNotifications.running(
@@ -215,6 +221,16 @@ class ScheduledRecordingService : Service() {
     /** Tell screens and the notifications how the recordings are doing. */
     private fun publish() {
         _running.value = active.mapValues { RunStatus(it.value.run.phase, it.value.run.network) }
+        post()
+        again?.cancel()
+        // Android drops updates that come too fast, and the last one may be among them
+        again = scope.launch {
+            delay(1_000)
+            post()
+        }
+    }
+
+    private fun post() {
         for ((id, entry) in active) {
             ScheduleNotifications.manager(this).notify(ScheduleNotifications.runningId(id), notificationOf(id, entry))
         }
@@ -229,27 +245,16 @@ class ScheduledRecordingService : Service() {
         /** Blocks. For each request, because the station may be moved to Tor at any time. */
         private fun decide(source: RecordingSource): StreamRoute {
             val route = engine.decideRoute(source)
-            val isAsStored = when (route) {
-                StreamRoute.Direct -> true
-                is StreamRoute.Proxied -> route.type == ProxyType.CUSTOM && route.source == SettingsSource.STATION
-                is StreamRoute.Blocked -> false
-            }
-            if (!isAsStored) return route
             val context = this@ScheduledRecordingService
-            if (!ScheduleCopyMark.get(context).awaitCurrent(COPY_MILLIS)) return ScheduledRun.OUT_OF_DATE
-            // The store may just have learned of a change, and check() has not come to it yet.
-            val stored = ScheduleStore.get(context).get(id)?.station
-            return if (stored == null || stored.connectsLike(source.station)) route else ScheduledRun.OUT_OF_DATE
+            return StoredRoute.check(
+                route,
+                isCurrent = { ScheduleCopyMark.get(context).awaitCurrent(StoredRoute.COPY_MILLIS) },
+                // The store may just have learned of a change, and check() has not come to it yet.
+                isStillStored = { ScheduleStore.get(context).get(id)?.station?.connectsLike(source.station) ?: true }
+            )
         }
 
-        override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) {
-            try {
-                Socket().use { it.connect(InetSocketAddress(route.proxy.host, route.proxy.port), PROXY_TIMEOUT_MILLIS) }
-                true
-            } catch (e: Exception) {
-                false
-            }
-        }
+        override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) { StoredRoute.answers(route) }
 
         override suspend fun record(
             session: RecordingSession, onRoute: (RecordingSource, StreamRoute) -> Unit, onAudio: () -> Unit
@@ -288,6 +293,7 @@ class ScheduledRecordingService : Service() {
         _running.value = emptyMap()
         scope.cancel()
         locks.release()
+        HiddenSettings.release(this)
         super.onDestroy()
     }
 
@@ -298,10 +304,7 @@ class ScheduledRecordingService : Service() {
         /** Time to finish the files after the end. */
         private const val CLOSING_MILLIS = 60_000L
         private const val MAX_RETRY_MILLIS = 30_000L
-        private const val PROXY_TIMEOUT_MILLIS = 3000
         private const val STARTING_MILLIS = 20_000L
-        /** How long a change of the library may take to reach the store. */
-        private const val COPY_MILLIS = 3_000L
 
         private val _running = MutableStateFlow<Map<Long, RunStatus>>(emptyMap())
 
@@ -312,7 +315,7 @@ class ScheduledRecordingService : Service() {
         internal fun start(context: Context): Boolean = try {
             // The phone could fall asleep before the service has a lock of its own.
             (context.getSystemService(POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "deutsia:schedule-start").acquire(STARTING_MILLIS)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, ReconnectLocks.TAG).acquire(STARTING_MILLIS)
             ContextCompat.startForegroundService(context, Intent(context, ScheduledRecordingService::class.java))
             true
         } catch (e: IllegalStateException) {

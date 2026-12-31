@@ -8,7 +8,9 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.mockkObject
 import io.mockk.mockkStatic
+import io.mockk.unmockkObject
 import io.mockk.unmockkStatic
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -213,6 +215,13 @@ class StationImportExportTest {
     }
 
     @Test
+    fun `an entry that is no station is named without words of Java`() {
+        val result = read("[null, 5, [], {\"name\": \"A\", \"url\": \"http://a.example/live\"}]".byteInputStream(), "stations.json")
+        assertEquals(listOf("A"), result.stations.map { it.name })
+        assertEquals(List(3) { "Entry $it: Not a station" }, result.errors)
+    }
+
+    @Test
     fun `a proxy named after an address in a text belongs to that one`() {
         val none = "NONE"
         fun block(name: String, proxy: String) = "Name: $name\nURL: http://$name.example/stream\nGenre: Pop\nProxy: $proxy\n"
@@ -301,8 +310,10 @@ class StationImportExportTest {
     @Test
     fun `an export with many covers can be imported again`() {
         mockkStatic(Uri::class, Base64::class)
+        mockkObject(OwnPictures)
         try {
             every { Uri.parse(any()) } returns mockk()
+            every { OwnPictures.smaller(any(), any()) } returns null
             val cover = "a".repeat(2_700_000)
             every { Base64.encodeToString(any(), any()) } returns cover
             every { context.contentResolver.getType(any()) } returns "image/png"
@@ -317,7 +328,7 @@ class StationImportExportTest {
                         last = (last + String(b, off, len)).takeLast(1000)
                     }
                 }
-                val list = List(30) { direct.copy(coverArtUri = "file:///cover") }
+                val list = List(30) { direct.copy(coverArtUri = "content://cover") }
                 when (format) {
                     FileFormat.CSV -> StationImportExport.exportToCsv(context, list, out)
                     FileFormat.JSON -> StationImportExport.exportToJson(context, list, out)
@@ -325,10 +336,11 @@ class StationImportExportTest {
                     FileFormat.PLS -> StationImportExport.exportToPls(context, list, out)
                 }
                 assertTrue("$format $size", size in 25_000_000..34_000_000)
-                assertTrue("$format", last.contains("file:///cover"))
+                assertTrue("$format", last.contains("content://cover"))
             }
         } finally {
             unmockkStatic(Uri::class, Base64::class)
+            unmockkObject(OwnPictures)
         }
     }
 
@@ -418,11 +430,67 @@ class StationImportExportTest {
             every { Base64.encodeToString(any(), any()) } returns "a".repeat(100_000)
             every { context.contentResolver.getType(any()) } returns "image/png"
             every { context.contentResolver.openInputStream(any()) } answers { written += out.size(); byteArrayOf(1).inputStream() }
-            StationImportExport.exportToJson(context, List(2) { direct.copy(coverArtUri = "file:///cover") }, out)
+            StationImportExport.exportToJson(context, List(2) { direct.copy(coverArtUri = "content://cover") }, out)
         } finally {
             unmockkStatic(Uri::class, Base64::class)
         }
         assertTrue("$written", written[0] == 0 && written[1] > 50_000)
         assertEquals(2, JSONObject(out.toString("UTF-8")).getJSONArray("stations").length())
+    }
+
+    @Test
+    fun `a station with an unknown proxy is refused in every format`() {
+        for (proxy in listOf("SOCKS5", "127.0.0.1:9050", "over Tor", "http://10.0.0.1:8080")) {
+            val files = mapOf(
+                "a.csv" to "name,url,proxy\nA,http://a.example/stream,$proxy\nB,http://b.example/stream,tor\nC,http://c.example/stream,direct\n",
+                "a.m3u" to "#EXTM3U\n#EXTINF:-1,A\n#I2PRADIO:proxyType=$proxy\nhttp://a.example/stream\n#EXTINF:-1,B [Tor]\nhttp://b.example/stream\nhttp://c.example/stream\n",
+                "a.pls" to "[playlist]\nFile1=http://a.example/stream\n; I2PRADIO:proxyType=$proxy\nFile2=http://b.example/stream\nTitle2=B [Tor]\nFile3=http://c.example/stream\n"
+            )
+            for ((name, file) in files) {
+                val result = read(file.byteInputStream(), name)
+                assertEquals("$name $proxy", listOf("http://b.example/stream" to "TOR", "http://c.example/stream" to "NONE"), result.stations.map { it.streamUrl to it.proxyType })
+                assertEquals("$name $proxy", 1, result.errors.size)
+            }
+        }
+    }
+
+    /** Android can't read a row of over 2 MB, and then the library does not open again. */
+    @Test
+    fun `no text of a file is stored at any length`() {
+        val long = "x".repeat(3_000_000)
+        fun station(name: String = "A", url: String = "http://a.example/stream", genre: String = "Jazz", cover: String? = null, host: String = "") = RadioStation(
+            name = name, streamUrl = url, genre = genre, coverArtUri = cover, useProxy = host.isNotEmpty(), proxyType = if (host.isEmpty()) "NONE" else "CUSTOM", proxyHost = host
+        )
+        for (format in FileFormat.entries) {
+            val name = "a.${format.extension}"
+            val cut = import(export(format, station(name = long), station(genre = long), station(cover = "http://a.example/$long")), name)
+            assertEquals("$format", 3, cut.size)
+            assertTrue("$format", cut.all { it.name.length + it.genre.length + it.coverArtUri.orEmpty().length < 1000 })
+            val refused = read(export(format, station(url = "http://a.example/$long"), station(host = long), station(name = "good")).byteInputStream(), name)
+            assertEquals("$format", listOf("good"), refused.stations.map { it.name })
+            assertEquals("$format", 2, refused.errors.size)
+            assertTrue("$format", refused.errors.all { it.length < 1000 })
+        }
+        val text = read("My radio:\nhttp://a.example/stream/$long\nhttp://b.example/stream\nand more\n".byteInputStream())
+        assertEquals(listOf("http://b.example/stream"), text.stations.map { it.streamUrl })
+        assertTrue(read("no json $long".byteInputStream(), "a.json").errors.all { it.length < 1000 })
+    }
+
+    @Test
+    fun `a line break in a field does not cost the station`() {
+        val stations = arrayOf(direct.copy(name = "Two\nlines"), direct.copy(genre = "Jazz\r\nand \"more\""), direct.copy(name = "Old\rMac"), direct)
+        for (format in FileFormat.entries) {
+            val back = import(export(format, *stations))
+            assertEquals("$format", listOf("Two lines", "Direct", "Old Mac", "Direct"), back.map { it.name })
+            assertEquals("$format", listOf("Jazz", "Jazz and \"more\"", "Jazz", "Jazz"), back.map { it.genre })
+            assertEquals("$format", List(4) { direct.streamUrl }, back.map { it.streamUrl })
+        }
+    }
+
+    @Test
+    fun `a quote that is never closed costs one row`() {
+        val result = read("name,url\n\"A,http://a.example/stream\nB,http://b.example/stream\n12\" Mix,http://c.example/stream\n\"D\",http://d.example/stream\n".byteInputStream(), "a.csv")
+        assertEquals(listOf("B", "D"), result.stations.map { it.name })
+        assertEquals(2, result.errors.size)
     }
 }

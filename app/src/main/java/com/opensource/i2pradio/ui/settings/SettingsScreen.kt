@@ -76,9 +76,11 @@ internal fun <T> stored(read: (Context) -> T): T {
 internal fun SettingsPages(
     model: SettingsModel, privacy: PrivacyModel, schedules: ScheduleModel, shell: SettingsShell, route: RouteUiState, stations: List<RadioStation>?, sleepEndsAt: Long?,
     /** Where recordings are saved, null for the usual place. */
-    folder: String?, onConnections: () -> Unit
+    folder: String?,
+    /** When the next alarm rings. */
+    nextAlarm: Long?, hasAlarms: Boolean, onAlarms: () -> Unit, onConnections: () -> Unit
 ) = when (model.page) {
-    null -> SettingsIndex(model, schedules, route, stations, onConnections)
+    null -> SettingsIndex(model, schedules, route, stations, nextAlarm, hasAlarms, onAlarms, onConnections)
     SettingsPage.PRIVACY -> PrivacyPage(model, privacy, shell)
     SettingsPage.SET_PASSWORD -> SetPasswordPage(model, privacy)
     SettingsPage.CHANGE_PASSWORD -> ChangePasswordPage(model, privacy)
@@ -130,7 +132,9 @@ internal fun lockOf(context: Context): LockTold {
 }
 
 @Composable
-private fun SettingsIndex(model: SettingsModel, schedules: ScheduleModel, route: RouteUiState, stations: List<RadioStation>?, onConnections: () -> Unit) {
+private fun SettingsIndex(
+    model: SettingsModel, schedules: ScheduleModel, route: RouteUiState, stations: List<RadioStation>?, nextAlarm: Long?, hasAlarms: Boolean, onAlarms: () -> Unit, onConnections: () -> Unit
+) {
     val context = LocalContext.current
     val comma = radioString(R.string.list_separator)
     val lock = stored(::lockOf)
@@ -161,6 +165,10 @@ private fun SettingsIndex(model: SettingsModel, schedules: ScheduleModel, route:
                 RadioIcons.sound, SettingsPage.PLAYBACK
             )
             Line(R.string.set_recordings, scheduled(items.orEmpty()), RadioIcons.record, SettingsPage.RECORDINGS)
+            ListLine(
+                radioString(R.string.alarm_list), detail = nextAlarm?.let { dayAndTime(it) } ?: radioString(if (hasAlarms) R.string.sch_off else R.string.alarm_none), icon = RadioIcons.alarm,
+                onClick = onAlarms
+            )
             Line(
                 R.string.set_auto_title,
                 if (route.rule != AppRule.NONE) radioString(R.string.set_auto_blocked)

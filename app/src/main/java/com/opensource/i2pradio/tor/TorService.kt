@@ -27,8 +27,10 @@ import com.opensource.i2pradio.ui.state.needsTor
 import com.opensource.i2pradio.ui.state.torLine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
@@ -71,7 +73,7 @@ class TorService : Service() {
                 // Android 8+ refuses background services, and 12+ also foreground ones,
                 // when the process was not started by the user (Android Auto, a receiver).
                 // Tor's state stays as it is: TorManager finds a running proxy by itself.
-                Log.w(TAG, "Not allowed to start the Tor service from the background", e)
+                Log.w(TAG, "Not allowed to start the Tor service from the background: ${e.javaClass.simpleName}")
             }
         }
 
@@ -89,6 +91,7 @@ class TorService : Service() {
     private val binder = TorBinder()
     private var isShown = false
     private var isStopping = false
+    private var again: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     inner class TorBinder : Binder() {
@@ -118,9 +121,10 @@ class TorService : Service() {
                 isStopping = false
                 isShown = true
                 startForeground(NOTIFICATION_ID, createNotification(TorManager.TorState.STARTING))
+                postAgain()
                 TorManager.start(this, intent.getBooleanExtra(EXTRA_OPEN_INVIZIBLE, false)) { success ->
                     if (!success) {
-                        Log.e(TAG, "Failed to start Tor: ${TorManager.errorMessage}")
+                        Log.e(TAG, "Failed to start Tor")
                     }
                 }
             }
@@ -211,6 +215,16 @@ class TorService : Service() {
         // Only while it stands there: one that is posted later would stay for ever.
         if (!isShown || isStopping) return
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(state))
+        postAgain()
+    }
+
+    /** Android drops updates that come too fast, and the first one can arrive after the second. */
+    private fun postAgain() {
+        again?.cancel()
+        again = scope.launch {
+            delay(1_000)
+            if (isShown && !isStopping) getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(TorManager.state))
+        }
     }
 
     override fun onDestroy() {

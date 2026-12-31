@@ -53,7 +53,7 @@
     <string name="set_export_csv">Für Tabellen</string>
     <string name="set_export_playlist">Für andere Player</string>
     <string name="set_export_warning_lead">Die Datei ist nicht verschlüsselt.</string>
-    <string name="set_export_warning">Proxy-Anmeldungen und Zeitpläne sind nicht enthalten.</string>
+    <string name="set_export_warning">Proxy-Anmeldungen, Zeitpläne und Wecker sind nicht enthalten.</string>
     <string name="set_export_choose">Speicherort wählen</string>
     <string name="sch_tile">Planen</string>
     <string name="sch_new">Aufnahme planen</string>

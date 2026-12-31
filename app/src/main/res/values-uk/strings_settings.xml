@@ -53,7 +53,7 @@
     <string name="set_export_csv">Для таблиць</string>
     <string name="set_export_playlist">Для інших програвачів</string>
     <string name="set_export_warning_lead">Файл не зашифровано.</string>
-    <string name="set_export_warning">Дані для входу в проксі та розклади не включено.</string>
+    <string name="set_export_warning">Дані для входу в проксі, розклади та будильники не включено.</string>
     <string name="set_export_choose">Вибрати місце</string>
     <string name="sch_tile">За часом</string>
     <string name="sch_new">Запланувати запис</string>

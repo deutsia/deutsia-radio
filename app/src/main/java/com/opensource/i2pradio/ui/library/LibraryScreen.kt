@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -36,6 +37,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -46,6 +50,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.opensource.i2pradio.R
@@ -65,6 +72,7 @@ import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.StationRow
 import com.opensource.i2pradio.ui.parts.columnsOf
 import com.opensource.i2pradio.ui.shell.ShellFrame
+import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.Way
@@ -73,7 +81,11 @@ import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.foreign
+import com.opensource.i2pradio.ui.theme.numbers
 import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.ui.theme.scriptRuns
+import com.opensource.i2pradio.ui.theme.strong
+import com.opensource.i2pradio.ui.theme.withScripts
 import kotlinx.coroutines.delay
 
 /** What the library needs from the screen that it lies on. */
@@ -84,6 +96,8 @@ interface LibraryShell {
     fun edit(station: RadioStation)
     /** Plans a recording, of [station] unless it is null. */
     fun schedule(station: RadioStation?)
+    /** The list of alarms. */
+    fun openAlarms()
     fun addStation()
     /** In the directories. Without words only their place is shown. */
     fun find(words: String)
@@ -112,7 +126,11 @@ internal fun wayOf(station: RadioStation, onRadio: OnRadio, route: RouteUiState)
 internal fun OnRadio.nowOf(station: RadioStation) = if (isIt(station)) now else RowNow.OTHER
 
 @Composable
-fun LibraryScreen(model: LibraryModel, shell: LibraryShell, playback: State<PlaybackUiState>, route: RouteUiState, list: LazyListState, orderList: LazyListState) {
+fun LibraryScreen(
+    model: LibraryModel, shell: LibraryShell, playback: State<PlaybackUiState>, route: RouteUiState, list: LazyListState, orderList: LazyListState,
+    /** When the next alarm rings. */
+    nextAlarm: Long? = null
+) {
     val onRadio by remember(playback) { derivedStateOf { playback.value.onRadio() } }
     val page = model.page
     Box(Modifier.fillMaxSize().background(RadioTheme.colors.page)) {
@@ -121,7 +139,7 @@ fun LibraryScreen(model: LibraryModel, shell: LibraryShell, playback: State<Play
             model.genresOpen -> GenresPage(model, page)
             model.order != null -> OrderList(model, onRadio, route, orderList)
             page.stations.isEmpty() -> Empty(shell) { model.sheet = LibrarySheet.Add }
-            else -> StationList(model, page, shell, onRadio, route, list)
+            else -> StationList(model, page, shell, onRadio, route, list, nextAlarm)
         }
         val ground = RadioTheme.colors.page
         Column(
@@ -138,7 +156,7 @@ fun LibraryScreen(model: LibraryModel, shell: LibraryShell, playback: State<Play
 }
 
 @Composable
-private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibraryShell, onRadio: OnRadio, route: RouteUiState, list: LazyListState) {
+private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibraryShell, onRadio: OnRadio, route: RouteUiState, list: LazyListState, nextAlarm: Long?) {
     val frame = ShellFrame.current
     val selected = model.selected
     // Another choice begins at the top. A heart or a new station leaves the list where it is, although the rows change.
@@ -171,9 +189,11 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
             if (selected == null) {
                 // On a low screen the rail has the name of the place, and the search stands in the next line.
                 if (!model.searching && !frame.low) item("title", "title") {
-                    TitleHeader { SearchAndAdd(model, add = !frame.rail) }
+                    TitleHeader(nextAlarm, shell::openAlarms, others = if (frame.rail) 1 else 2) {
+                        SearchAndAdd(model, add = !frame.rail)
+                    }
                 }
-                item("choice", "choice") { ChoiceBar(model, page, search = frame.low && !model.searching) }
+                item("choice", "choice") { ChoiceBar(model, page, search = frame.low && !model.searching, nextAlarm, shell::openAlarms) }
             }
             if (frame.columns && page.shown.isNotEmpty()) item("heads", "heads") {
                 ColumnHeads(radioString(R.string.hint_genre), radioString(R.string.lib_country))
@@ -201,13 +221,58 @@ private fun StationList(model: LibraryModel, page: LibraryPage, shell: LibrarySh
     }
 }
 
+/** The title is not broken in any language: first the time of the next alarm goes, then the letters get smaller. */
 @Composable
-private fun TitleHeader(actions: @Composable () -> Unit) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 20.dp, end = 8.dp, top = 6.dp),
-    verticalAlignment = Alignment.CenterVertically
+private fun TitleHeader(nextAlarm: Long?, onAlarms: (() -> Unit)?, others: Int, actions: @Composable () -> Unit) = BoxWithConstraints(
+    Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 6.dp)
 ) {
-    RadioText(radioString(R.string.tab_radios), Modifier.weight(1f).semantics { heading() }, RadioType.title)
-    actions()
+    val title = radioString(R.string.tab_radios)
+    val time = nextAlarm?.let { foreign(clock(LocalContext.current, it)) }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val (size, short) = remember(title, time, maxWidth, others, density) {
+        fun width(text: String, style: TextStyle) = with(density) {
+            measurer.measure(AnnotatedString(text).withScripts(style, scriptRuns(text)), style, softWrap = false, maxLines = 1).size.width.toDp()
+        }
+        val room = maxWidth - 48.dp * others
+        val large = RadioType.title.fontSize.value.toInt()
+        if (time != null && width(title, titleOf(large)) + width(time, TIME) + 52.dp <= room) large to false
+        else ((large downTo SMALL_TITLE).firstOrNull { width(title, titleOf(it)) + 48.dp <= room } ?: SMALL_TITLE) to true
+    }
+    Row(Modifier.fillMaxWidth().heightIn(min = 54.dp), verticalAlignment = Alignment.CenterVertically) {
+        RadioText(title, Modifier.weight(1f).semantics { heading() }, titleOf(size))
+        if (onAlarms != null) AlarmAction(nextAlarm, onAlarms, short)
+        actions()
+    }
+}
+
+private fun titleOf(size: Int) = RadioType.title.run { copy(fontSize = size.sp, lineHeight = lineHeight * (size / fontSize.value)) }
+private const val SMALL_TITLE = 18
+private val TIME = RadioType.chip.strong.numbers
+
+/** The way to the alarms. It shows the time of the next one if there is room for it. */
+@Composable
+private fun AlarmAction(
+    next: Long?, onClick: () -> Unit,
+    // Large words need the room.
+    short: Boolean = LocalDensity.current.fontScale > 1.1f || LocalConfiguration.current.screenWidthDp < 360
+) {
+    val name = radioString(R.string.alarm_list)
+    if (next == null) return IconAction(RadioIcons.alarm, name, onClick, Modifier.testTag("alarms"))
+    val time = foreign(clock(LocalContext.current, next))
+    Row(
+        Modifier.testTag("alarms").clip(RadioShapes.round).background(RadioTheme.colors.panel).clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics {
+                contentDescription = "$name, $time"
+                role = Role.Button
+                onClick { onClick(); true }
+            }
+            .heightIn(min = 48.dp).padding(horizontal = 12.dp),
+        Arrangement.spacedBy(6.dp), Alignment.CenterVertically
+    ) {
+        Glyph(RadioIcons.alarm, 22.dp)
+        if (!short) RadioText(time, style = TIME, maxLines = 1)
+    }
 }
 
 @Composable
@@ -283,7 +348,7 @@ private fun List<String>.together(two: Int): String = when (size) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ChoiceBar(model: LibraryModel, page: LibraryPage, search: Boolean) {
+private fun ChoiceBar(model: LibraryModel, page: LibraryPage, search: Boolean, nextAlarm: Long?, onAlarms: () -> Unit) {
     val view = page.view
     val sort = view.sort.word()
     val said = radioString(R.string.lib_show_sort_said, sort)
@@ -310,6 +375,7 @@ private fun ChoiceBar(model: LibraryModel, page: LibraryPage, search: Boolean) {
             } }
             if (search) Row(verticalAlignment = Alignment.CenterVertically) {
                 sorting()
+                AlarmAction(nextAlarm, onAlarms)
                 IconAction(RadioIcons.search, radioString(R.string.lib_search), model::openSearch)
             } else sorting()
         }
@@ -409,7 +475,7 @@ fun Opening() {
     }
     val c = RadioTheme.colors
     Column(Modifier.fillMaxSize().background(c.page)) {
-        TitleHeader {}
+        TitleHeader(null, null, others = 2) {}
         if (!shown) return@Column
         RadioText(
             radioString(R.string.lib_opening), Modifier.padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },

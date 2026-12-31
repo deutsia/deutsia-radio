@@ -3,6 +3,7 @@ package com.opensource.i2pradio.recording
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.opensource.i2pradio.I2PRadioApplication
 import com.opensource.i2pradio.util.appScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -18,6 +19,7 @@ class ScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action !in ACTIONS) return
         val app = context.applicationContext
+        I2PRadioApplication.startUp(app)
         val result = goAsync()
         appScope.launch(Dispatchers.IO) {
             try {

@@ -81,12 +81,21 @@ class RecordingConnection(
             Playlist(response.request.url.toString(), body.string())
         }
 
+    /** @param range the bytes of [url] that are the segment, null for all */
     @Throws(IOException::class)
-    fun fetchSegment(source: RecordingSource, url: String): ByteArray =
-        open(source, url).use { response ->
+    fun fetchSegment(source: RecordingSource, url: String, range: LongRange? = null): ByteArray =
+        open(source, url, if (range == null) emptyMap() else mapOf("Range" to "bytes=${range.first}-${range.last}")).use { response ->
             val body = response.body ?: throw EOFException()
-            requireSize(body, MAX_SEGMENT_BYTES)
-            body.bytes()
+            if (range == null) {
+                requireSize(body, MAX_SEGMENT_BYTES)
+                body.bytes()
+            } else {
+                val length = range.last - range.first + 1
+                if (length > MAX_SEGMENT_BYTES) throw PlaylistException("More than $MAX_SEGMENT_BYTES bytes")
+                // A server that knows no ranges sends everything
+                if (response.code != PARTIAL_CONTENT) body.source().skip(range.first)
+                body.source().readByteArray(length)
+            }
         }
 
     /** Whatever is held in memory must end, also if the server never does. */
@@ -99,7 +108,6 @@ class RecordingConnection(
     private fun clientFor(route: StreamRoute): OkHttpClient {
         client?.let { if (route == this.route) return it }
         close()
-        android.util.Log.d("RecordingConnection", "Recording route: $route")
         val builder = OkHttpClient.Builder()
             .connectionPool(ConnectionPool(1, 30, TimeUnit.SECONDS))
             .connectTimeout(60, TimeUnit.SECONDS)
@@ -123,6 +131,7 @@ class RecordingConnection(
 
     companion object {
         private const val PREFIX_BYTES = 64L
+        internal const val PARTIAL_CONTENT = 206
         internal const val MAX_PLAYLIST_BYTES = 1024L * 1024
         private const val MAX_SEGMENT_BYTES = 32L * 1024 * 1024
 

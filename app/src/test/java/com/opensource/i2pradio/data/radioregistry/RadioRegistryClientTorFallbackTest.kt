@@ -1,6 +1,11 @@
 package com.opensource.i2pradio.data.radioregistry
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamRoute
+import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import io.mockk.*
@@ -239,6 +244,7 @@ class RadioRegistryClientTorFallbackTest {
 
     @Test
     fun `no fallback in direct clearnet mode`() = runTest {
+        noRule(online = false)
         // Disable Force Tor - use direct clearnet
         every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
         every { PreferencesHelper.isForceTorAll(any()) } returns false
@@ -356,5 +362,143 @@ class RadioRegistryClientTorFallbackTest {
 
         assertTrue("Requested $requestedUrls", requestedUrls.first().contains(".onion"))
         assertFalse(client.isTorRequiredButNotConnected())
+    }
+
+    // ========================================================================
+    // No rule, Tor runs: the onion service after the ordinary address
+    // ========================================================================
+
+    private fun noRule(online: Boolean = true) {
+        every { PreferencesHelper.isForceTorAll(any()) } returns false
+        val connections = mockk<ConnectivityManager> { every { activeNetwork } returns if (online) mockk<Network>() else null }
+        every { mockContext.getSystemService(ConnectivityManager::class.java) } returns connections
+    }
+
+    private fun failingClearnet(code: Int? = null) {
+        RadioRegistryClient.testInterceptor = Interceptor { chain ->
+            val request = chain.request()
+            requestedUrls.add(request.url.toString())
+            when {
+                request.url.host.endsWith(".onion") -> successResponse(request)
+                code == null -> throw javax.net.ssl.SSLHandshakeException("BAD_ECC_CERT")
+                else -> successResponse(request).newBuilder().code(code).build()
+            }
+        }
+    }
+
+    private fun assertOnlyClearnet(result: RadioRegistryResult<*>) {
+        assertTrue("Got $result", result is RadioRegistryResult.Error)
+        assertTrue("Requested $requestedUrls", requestedUrls.none { it.contains(".onion") })
+    }
+
+    @Test
+    fun `without a rule a refused certificate leads to the onion service`() = runTest {
+        noRule()
+        failingClearnet()
+
+        val result = client.getStations(limit = 200, offset = 200)
+
+        assertTrue("Got $result", result is RadioRegistryResult.Success)
+        assertEquals(2, requestedUrls.size)
+        assertTrue(requestedUrls[0].startsWith(RadioRegistryClient.CLEARNET_BASE_URL))
+        assertTrue(requestedUrls[1].startsWith(RadioRegistryClient.TOR_BASE_URL))
+        assertEquals(
+            requestedUrls[0].removePrefix(RadioRegistryClient.CLEARNET_BASE_URL),
+            requestedUrls[1].removePrefix(RadioRegistryClient.TOR_BASE_URL)
+        )
+    }
+
+    @Test
+    fun `without a rule an error of the server leads to the onion service`() = runTest {
+        noRule()
+        failingClearnet(503)
+        assertTrue(client.getStations() is RadioRegistryResult.Success)
+        assertEquals(2, requestedUrls.size)
+    }
+
+    @Test
+    fun `without a rule the ordinary address is enough if it answers`() = runTest {
+        noRule()
+        RadioRegistryClient.testInterceptor = createInterceptor()
+        assertTrue(client.getStations() is RadioRegistryResult.Success)
+        assertEquals(1, requestedUrls.size)
+        assertTrue(requestedUrls[0].startsWith(RadioRegistryClient.CLEARNET_BASE_URL))
+    }
+
+    @Test
+    fun `without a tor that the app knows of only the usual port of this phone is tried`() = runTest {
+        noRule()
+        every { TorManager.isConnected() } returns false
+        every { TorManager.getProxyPort() } returns -1
+        failingClearnet()
+        assertTrue(client.getStations() is RadioRegistryResult.Success)
+        val route = StreamRouteInputs.decideApi(mockContext, RadioRegistryClient.TOR_BASE_URL) as StreamRoute.Proxied
+        assertEquals("127.0.0.1" to 9050, route.proxy.host to route.proxy.port)
+    }
+
+    @Test
+    fun `the onion service is not asked if a rule comes meanwhile`() = runTest {
+        noRule()
+        RadioRegistryClient.testInterceptor = Interceptor { chain ->
+            requestedUrls.add(chain.request().url.toString())
+            every { PreferencesHelper.isForceCustomProxy(any()) } returns true
+            throw java.io.IOException("gone")
+        }
+        assertOnlyClearnet(client.getStations())
+        assertEquals(1, requestedUrls.size)
+    }
+
+    @Test
+    fun `the name of the onion service goes to the port of tor`() = runTest {
+        java.net.ServerSocket(0, 1, java.net.InetAddress.getByName("127.0.0.1")).use { socks ->
+            noRule()
+            every { TorManager.getProxyPort() } returns socks.localPort
+            var asked = ""
+            val tor = kotlin.concurrent.thread {
+                socks.accept().use {
+                    val from = java.io.DataInputStream(it.getInputStream())
+                    from.readByte()
+                    from.readFully(ByteArray(from.readUnsignedByte()))
+                    it.getOutputStream().write(byteArrayOf(5, 0))
+                    from.readFully(ByteArray(4))
+                    asked = String(ByteArray(from.readUnsignedByte()).also(from::readFully)) + ":" + from.readUnsignedShort()
+                }
+            }
+            RadioRegistryClient.testInterceptor = Interceptor { chain ->
+                if (chain.request().url.host.endsWith(".onion")) chain.proceed(chain.request()) else throw java.io.IOException("refused")
+            }
+            assertTrue(client.getStations() is RadioRegistryResult.Error)
+            tor.join(5_000)
+            assertEquals(RadioRegistryClient.TOR_BASE_URL.removePrefix("http://") + ":80", asked)
+        }
+    }
+
+    @Test
+    fun `the onion service is not asked offline`() = runTest {
+        noRule(online = false)
+        failingClearnet()
+        assertOnlyClearnet(client.getStations())
+    }
+
+    @Test
+    fun `the onion service is not asked past the proxy of the user`() = runTest {
+        noRule()
+        every { PreferencesHelper.getCustomProxy(any(), any()) } returns ProxySettings("127.0.0.1", 8080)
+        failingClearnet()
+        every { PreferencesHelper.isForceCustomProxy(any()) } returns true
+        assertOnlyClearnet(client.getStations())
+        every { PreferencesHelper.isForceCustomProxy(any()) } returns false
+        every { PreferencesHelper.isForceCustomProxyExceptTorI2P(any()) } returns true
+        assertOnlyClearnet(client.getStations())
+        assertEquals(2, requestedUrls.size)
+    }
+
+    @Test
+    fun `a directory that is switched off asks nobody`() = runTest {
+        noRule()
+        every { PreferencesHelper.isRadioRegistryApiDisabled(any()) } returns true
+        failingClearnet()
+        client.getStations()
+        assertTrue("Requested $requestedUrls", requestedUrls.isEmpty())
     }
 }

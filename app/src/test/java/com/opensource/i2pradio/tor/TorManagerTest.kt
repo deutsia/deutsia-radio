@@ -78,81 +78,48 @@ class TorManagerTest {
     }
 
     @Test
-    fun `a spoofed host is ignored`() {
-        openPorts += 9150
-        status("ON", port = 9150, host = "203.0.113.7")
-        runAll()
-        assertEquals("127.0.0.1", TorManager.getProxyHost())
-        assertEquals(9150, TorManager.getProxyPort())
+    fun `a status that cannot be read is ignored`() {
+        val intent = mockk<Intent>()
+        every { intent.getStringExtra(any()) } throws RuntimeException("ClassNotFoundException when unmarshalling")
+        TorManager.onStatusBroadcast(intent)
+        assertEquals(TorManager.TorState.STOPPED, TorManager.state)
     }
 
+    /** Any app can send a status, and listen at a port of its own. */
     @Test
-    fun `a closed or invalid port never gives connected`() {
-        for (port in listOf(9051, 0, -1, 65536)) {
-            status("ON", port = port)
+    fun `the host and the port of a status are ignored`() {
+        installInviZible()
+        openPorts += 6666
+        for (port in listOf(6666, 0, -1, 65536)) {
+            status("ON", port = port, host = "203.0.113.7")
             runAll()
             assertFalse("port $port", TorManager.isConnected())
         }
-    }
-
-    @Test
-    fun `a reported port does not replace a tor that is running`() {
-        openPorts += listOf(9050, 6666)
+        TorManager.start(context)
+        runAll()
         status("ON", port = 6666)
         runAll()
-        assertEquals(9050, TorManager.getProxyPort())
+        assertFalse("nor while Tor is asked for", TorManager.isConnected())
 
-        status("OFF")
-        status("ON", port = 6666)
+        openPorts += 9050
+        status("ON", port = 6666, host = "203.0.113.7")
         runAll()
+        assertEquals("127.0.0.1", TorManager.getProxyHost())
         assertEquals(9050, TorManager.getProxyPort())
     }
 
     @Test
-    fun `off or starting does not make a tor on another port replaceable`() {
+    fun `tor is found again after a false status`() {
+        openPorts += 9050
         for (spoofed in listOf("OFF", "STARTING")) {
-            TorManager.stop()
-            openPorts.clear()
-            openPorts += 9150
-            status("ON", port = 9150)
+            status("ON")
             runAll()
-            assertEquals(9150, TorManager.getProxyPort())
-
-            // 9050 too: any app can open it when Tor listens elsewhere
-            openPorts += listOf(9050, 6666)
             status(spoofed)
             assertFalse(TorManager.isConnected())
-            status("ON", port = 6666)
-            runAll()
-            assertEquals(spoofed, 9150, TorManager.getProxyPort())
-
-            status(spoofed)
             TorManager.requestTorStatus(context)
             runAll()
-            assertEquals(spoofed, 9150, TorManager.getProxyPort())
+            assertEquals(spoofed, 9050, TorManager.getProxyPort())
         }
-    }
-
-    @Test
-    fun `a report that is checked at the same time does not replace tor`() {
-        openPorts += listOf(9150, 6666)
-        status("ON", port = 9150)
-        status("ON", port = 6666)
-        runAll()
-        assertEquals(9150, TorManager.getProxyPort())
-    }
-
-    @Test
-    fun `tor may move to another port once the old one is closed`() {
-        openPorts += 9150
-        status("ON", port = 9150)
-        runAll()
-        openPorts.clear()
-        openPorts += 9160
-        status("OFF")
-        status("ON", port = 9160)
-        runAll()
-        assertEquals(9160, TorManager.getProxyPort())
     }
 
     @Test

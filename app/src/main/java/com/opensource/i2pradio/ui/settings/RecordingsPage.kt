@@ -31,6 +31,7 @@ import com.opensource.i2pradio.ui.theme.RadioText
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.utils.LibraryLock
 
 /** [folder] is null for the usual one. */
 @Composable
@@ -60,10 +61,11 @@ internal fun RecordingsPage(model: SettingsModel, schedules: ScheduleModel, shel
         if (keep) SwitchLine(
             radioString(R.string.player_record_all), all, { PreferencesHelper.setRecordAllStations(context, it) }, detail = radioString(R.string.player_record_all_detail)
         )
-        ListLine(
+        if (stored(LibraryLock::isEncrypted)) ListLine(radioString(R.string.player_record_folder), Modifier.testTag("folder"), detail = radioString(R.string.rec_in_app))
+        else ListLine(
             radioString(R.string.player_record_folder), Modifier.testTag("folder"),
             detail = folder?.let { foreign(it) } ?: radioString(R.string.settings_recording_directory_default), onClick = shell::pickRecordingFolder
         )
-        if (folder != null) ActionChip(radioString(R.string.player_record_folder_usual), shell::usualRecordingFolder)
+        if (folder != null && !stored(LibraryLock::isEncrypted)) ActionChip(radioString(R.string.player_record_folder_usual), shell::usualRecordingFolder)
     }
 }

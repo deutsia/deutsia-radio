@@ -87,6 +87,21 @@ class EqualizerManagerTest {
     }
 
     @Test
+    fun `reset does not fail when another app has the equalizer`() {
+        every { PreferencesHelper.getEqualizerBands(any()) } returns "100,200,300,400,500"
+        every { PreferencesHelper.setBassBoostStrength(any(), any()) } returns Unit
+        every { PreferencesHelper.setVirtualizerStrength(any(), any()) } returns Unit
+        every { Log.w(any(), any<String>()) } returns 0
+        every { Log.d(any(), any()) } returns 0
+        assertTrue(manager.initialize(11))
+        every { anyConstructed<Equalizer>().setBandLevel(any(), any()) } throws UnsupportedOperationException()
+
+        manager.resetToFlat()
+
+        assertArrayEquals(ShortArray(5), manager.getAllBandLevels())
+    }
+
+    @Test
     fun `levels outside the device range are limited`() {
         every { PreferencesHelper.getEqualizerBands(any()) } returns "3000,-3000,0,0,0"
 

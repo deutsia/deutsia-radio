@@ -26,15 +26,12 @@ internal object CarGuests {
         "1ca8dcc0bed3cbd872d2cb791200c0292ca9975768a82d676b8b424fb65b5295"
     )
 
-    /** Android 7 and 8 do not say who uses the controls, but let only those have them that may. */
-    private const val UNKNOWN_CALLER = "android.media.session.MediaController"
-
     fun of(context: Context, name: String, uid: Int): CarGuest {
         val packages = context.packageManager
         return when {
             uid == Process.myUid() -> CarGuest.EVERYTHING
-            name == UNKNOWN_CALLER && uid < 0 -> if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY
-            uid < 0 -> CarGuest.NOBODY
+            // Android 7 and 8 never give the number of who uses the controls, but let only those have them that may.
+            uid < 0 -> if (Build.VERSION.SDK_INT < 28) CarGuest.CONTROLS else CarGuest.NOBODY
             // Android itself, with Bluetooth.
             uid < Process.FIRST_APPLICATION_UID -> CarGuest.EVERYTHING
             // The name is only what the caller says.

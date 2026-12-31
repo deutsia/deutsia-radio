@@ -56,6 +56,16 @@ class MigrationTest(private val isEncrypted: Boolean) {
         assertOpensWith(stations = 50)
     }
 
+    @Test
+    fun nothingIsLostFrom11To12() {
+        val before = helper.createDatabase(DB, 11).use(::fill)
+        val after = helper.runMigrationsAndValidate(DB, 12, true, *RadioDatabase.MIGRATIONS)
+        assertEquals(before, content(after))
+        assertEquals(0, after.query("SELECT * FROM hidden_values").use { it.count } + after.query("SELECT * FROM pictures").use { it.count })
+        after.close()
+        assertOpensWith(stations = 50)
+    }
+
     /** Up to 1.8.1 the version was lost when a library was encrypted, until it was opened again. */
     @Test
     fun aLibraryWithoutItsVersionIsKept() {
@@ -89,7 +99,7 @@ class MigrationTest(private val isEncrypted: Boolean) {
     /** Every version that was ever encrypted or decrypted by a release that loses it. */
     @Test
     fun anOlderLibraryWithoutItsVersionIsKept() {
-        for (version in 5..11) {
+        for (version in 5..12) {
             context.deleteDatabase(DB)
             createFirstRelease()
             change { db ->

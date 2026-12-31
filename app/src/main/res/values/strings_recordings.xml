@@ -11,4 +11,42 @@
     <string name="rec_delete_detail">This deletes the file from your device.</string>
     <string name="rec_not_deleted">The recording could not be deleted</string>
     <string name="rec_no_app">No app on this phone can play this recording</string>
+    <!-- With an encrypted library: recordings are encrypted too, and played in the app -->
+    <string name="rec_encrypted_note">Recordings are encrypted and stay in the app. If you uninstall it, they are gone. If you forget the password, too. How many there are, about how large, and when the last ones were made can still be seen.</string>
+    <!-- Where recordings are saved, after "Save in" -->
+    <string name="rec_in_app">In the app, encrypted</string>
+    <!-- Beside a recording that is still an ordinary file -->
+    <string name="rec_ordinary">Not encrypted</string>
+    <!-- The app was ended during the recording -->
+    <string name="rec_cut_off">Cut off</string>
+    <string name="rec_play">Play</string>
+    <string name="rec_pause">Pause</string>
+    <!-- What TalkBack says for the slider -->
+    <string name="rec_position">Position</string>
+    <string name="rec_no_play">The app can\'t play this recording</string>
+    <string name="rec_save_file">Save as ordinary file</string>
+    <string name="rec_save_file_warning">The file is not encrypted. Anybody with the phone, and other apps, can find and play it, and its name says station and time.</string>
+    <!-- A folder -->
+    <string name="rec_saved_file">Saved in %1$s</string>
+    <string name="rec_not_saved_file">The recording could not be saved as a file. Maybe the storage is full.</string>
+    <!-- A number, and the size of all of them -->
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s recording is not encrypted (%2$s).</item>
+        <item quantity="other">%1$s recordings are not encrypted (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">An ordinary file is named after station and time, and other apps can play it. Move everything into the app, encrypted? If you forget the password, it is lost. Android may still remember the names for a while.</string>
+    <string name="rec_move">Move</string>
+    <string name="rec_leave">Leave</string>
+    <plurals name="rec_moving">
+        <item quantity="one">Moving %1$s recording</item>
+        <item quantity="other">Moving %1$s recordings</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">%1$s recording could not be moved. It is still where it was.</item>
+        <item quantity="other">%1$s recordings could not be moved. They are still where they were.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s recording can\'t be opened. It belongs to another library or is damaged.</item>
+        <item quantity="other">%1$s recordings can\'t be opened. They belong to another library or are damaged.</item>
+    </plurals>
 </resources>

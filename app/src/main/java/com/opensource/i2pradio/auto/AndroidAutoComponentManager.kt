@@ -42,7 +42,10 @@ object AndroidAutoComponentManager {
     private const val MEDIA_LIBRARY_SERVICE_CLASS =
         "com.opensource.i2pradio.auto.DeutsiaMediaLibraryService"
 
-    /** The pictures for the car, see [CarPictures]. Of no use without the service. */
+    /**
+     * The pictures for the car, see [CarPictures]. Of no use without the service, which says who may have them.
+     * Never switched off again: newer versions of Android do not find it any more then until the app is started anew.
+     */
     private const val PICTURES_CLASS = "com.opensource.i2pradio.auto.CarPictures"
 
     /**
@@ -62,7 +65,7 @@ object AndroidAutoComponentManager {
      */
     fun applyStoredPreference(context: Context) {
         val enabled = isEffectivelyEnabled(context)
-        setComponentEnabled(context, PICTURES_CLASS, enabled)
+        if (enabled) setComponentEnabled(context, PICTURES_CLASS, true)
         setComponentEnabled(context, MEDIA_LIBRARY_SERVICE_CLASS, enabled)
     }
 

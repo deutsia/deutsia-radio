@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">Tudo pelo Tor ou I2P</string>
     <string name="route_all_proxy">Tudo pelo proxy personalizado</string>
     <string name="route_all_proxy_except">Proxy personalizado, exceto estações Tor e I2P</string>
-    <string name="route_proxy_unchecked">%1$s, porta %2$s, não verificado</string>
+    <string name="route_proxy_unchecked">%1$s, porta %2$s</string>
     <string name="route_start_tor">Iniciar Tor</string>
     <string name="route_install">Instalar</string>
     <string name="route_set_up">Configurar</string>

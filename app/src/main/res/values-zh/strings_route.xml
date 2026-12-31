@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">全部通过 Tor 或 I2P</string>
     <string name="route_all_proxy">全部通过自定义代理</string>
     <string name="route_all_proxy_except">自定义代理（Tor 和 I2P 电台除外）</string>
-    <string name="route_proxy_unchecked">%1$s，端口 %2$s，未检查</string>
+    <string name="route_proxy_unchecked">%1$s，端口 %2$s</string>
     <string name="route_start_tor">启动 Tor</string>
     <string name="route_install">安装</string>
     <string name="route_set_up">设置</string>

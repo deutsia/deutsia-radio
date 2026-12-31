@@ -1,5 +1,6 @@
 package com.opensource.i2pradio.ui.shell
 
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -7,6 +8,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.opensource.i2pradio.net.ProxySettings
 import android.content.Intent
 import android.graphics.Bitmap
+import android.os.Build
+import android.os.Parcel
 import android.provider.MediaStore
 import android.view.View
 import androidx.compose.ui.graphics.toArgb
@@ -198,16 +201,66 @@ class ShellTest : RealAppTest() {
         tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
         rule.onNode(hasContentDescription(text(R.string.route_start_tor))).performClick()
         see(R.string.route_all_tor)
-        // The strip and the dock are two views, and the dock can be a frame later.
-        wait("Play") { shown(hasContentDescription(text(R.string.notification_action_play)) and isButton()) }
-        rule.onNode(hasContentDescription(text(R.string.notification_action_play)) and isButton()).performClick()
+        // By itself, as from the player.
         phase(Phase.PLAYING)
+        assertTrue("radio.invalid" in tor!!.asked)
         rule.onNode(hasContentDescription(text(R.string.cd_stop)) and isButton()).performClick()
         phase(Phase.STOPPED)
         // It stays, to be played again, until it is pulled down.
         rule.onNode(hasContentDescription(far.name, substring = true) and isButton()).performTouchInput { swipeDown(durationMillis = 200) }
         phase(Phase.NOTHING)
         wait("No mini player") { !shown(hasContentDescription(far.name, substring = true)) }
+    }
+
+    /** What another app can put in, whose class is not known here. */
+    @Test
+    fun anExtraThatCannotBeReadDoesNotEndTheApp() {
+        val parcel = Parcel.obtain()
+        val foreign = try {
+            // As a Bundle is written: its length, a mark, the number of its values, a name, and the mark of a Parcelable with its class.
+            parcel.writeInt(0)
+            parcel.writeInt(0x4C444E42)
+            val start = parcel.dataPosition()
+            parcel.writeInt(1)
+            parcel.writeString("x")
+            parcel.writeInt(4)
+            // Since Android 13 the length of the value stands before it.
+            val length = parcel.dataPosition()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) parcel.writeInt(0)
+            val value = parcel.dataPosition()
+            parcel.writeString("evil.app.Poison")
+            val end = parcel.dataPosition()
+            if (value > length) {
+                parcel.setDataPosition(length)
+                parcel.writeInt(end - value)
+            }
+            parcel.setDataPosition(0)
+            parcel.writeInt(end - start)
+            parcel.setDataPosition(0)
+            parcel.readBundle(null)!!
+        } finally {
+            parcel.recycle()
+        }
+        var own: Intent? = null
+        screen.onActivity {
+            own = it.intent
+            test.callActivityOnNewIntent(it, Intent(it, MainActivity::class.java).replaceExtras(foreign))
+        }
+        link(MainActivity.TAB_SETTINGS, MainActivity.SETTINGS_SECTION_TOR)
+        onTab()
+        // By this one the test finds its screen again.
+        screen.onActivity { it.intent = own }
+    }
+
+    @Test
+    fun startTorOnTheStripPlaysTheStationThatWasRefused() {
+        rule(AppRule.TOR)
+        play(far, until = Phase.BLOCKED)
+        see(R.string.route_start_tor)
+        tor = FakeSocks(9050, server.url.substringAfterLast(':').toInt())
+        rule.onAllNodes(hasText(text(R.string.route_start_tor)) and isButton()).onFirst().performClick()
+        phase(Phase.PLAYING)
+        assertTrue("radio.invalid" in tor!!.asked)
     }
 
     private fun go(tab: Int) {
@@ -313,7 +366,7 @@ class ShellTest : RealAppTest() {
         }
         play(near)
         timer()
-        val chip = hasContentDescription(text(R.string.mini_timer_said, "30")) and isButton()
+        val chip = hasContentDescription(context.resources.getQuantityString(R.plurals.mini_timer_said, 30, "30")) and isButton()
         wait("The timer") { shown(chip) }
         rule.onNode(chip).performClick()
         see(R.string.timer_cancel)

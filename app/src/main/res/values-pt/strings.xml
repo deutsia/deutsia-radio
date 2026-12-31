@@ -226,6 +226,11 @@
     <string name="imported_stations_with_skipped">Importada(s) %1$d, ignorada(s) %2$d duplicata(s)</string>
     <string name="no_stations_to_export">Nenhuma estação para exportar</string>
     <string name="exported_stations_success">%1$d estação(ões) exportada(s) para %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">Não foi possível incluir %1$d imagem</item>
+        <item quantity="many">Não foi possível incluir %1$d de imagens</item>
+        <item quantity="other">Não foi possível incluir %1$d imagens</item>
+    </plurals>
     <string name="export_error_message">Erro de exportação: %s</string>
 
     
@@ -245,7 +250,7 @@
     <string name="recording_error_proxy_blocked">Gravação bloqueada: o proxy necessário (Tor/personalizado) não está disponível</string>
     <string name="recording_error_already_running">Já há uma gravação em andamento</string>
     <string name="recording_error_nothing_recorded">Nada foi gravado</string>
-    <string name="schedule_encrypted_library_note">As gravações agendadas são feitas sem a sua senha, por isso a estação (incluindo o login de proxy) e os horários são armazenados fora da biblioteca criptografada, criptografados com uma chave do dispositivo.</string>
+    <string name="schedule_encrypted_library_note">Uma gravação agendada começa sem a sua senha. Enquanto ela está agendada, alguém que tenha seu telefone desbloqueado pode ler o horário, o endereço da estação e o login de proxy. Desative-a ou exclua-a se isso for um perigo para você. Quando e se ela gravou pode ser lido até você abrir sua biblioteca de novo.</string>
     <string name="schedule_channel_name">Gravações agendadas</string>
     <string name="schedule_channel_description">Mostra as gravações agendadas enquanto acontecem</string>
     <string name="schedule_results_channel_name">Resultados das gravações agendadas</string>

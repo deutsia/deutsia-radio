@@ -1,6 +1,8 @@
 package com.opensource.i2pradio.data
 
 import androidx.room.*
+import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.net.StreamRouter
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -41,6 +43,9 @@ interface RadioDao {
 
     @Query("SELECT * FROM radio_stations WHERE id = :id")
     suspend fun getStationById(id: Long): RadioStation?
+
+    @Query("SELECT * FROM radio_stations WHERE id IN (:ids)")
+    fun observeStationsByIds(ids: List<Long>): Flow<List<RadioStation>>
 
     // Find an existing station by its stream URL (used to avoid saving duplicates
     // of a station that's already in the library under a different source/UUID).
@@ -108,16 +113,16 @@ interface RadioDao {
     /**
      * Add the stations whose address is not in the library yet, or put them in the
      * place of the library. If anything goes wrong the library stays as it was.
-     * An address that was there before keeps its id: the player, a recording and the schedules know the station by it.
+     * A station that was there before keeps its id: the player, a recording and the schedules know it by that.
      *
      * @return how many were added
      */
     @Transaction
     suspend fun importStations(stations: List<RadioStation>, replaceExisting: Boolean): Int {
         require(stations.isNotEmpty()) { "Nothing to import" }
-        val ids = if (replaceExisting) getAllStationsSync().associate { it.streamUrl to it.id } else emptyMap()
+        val before = if (replaceExisting) getAllStationsSync() else emptyList()
         if (replaceExisting) deleteAllStations()
-        val added = stationsToAdd(stations, getAllStreamUrls()).map { it.copy(id = ids[it.streamUrl] ?: it.id) }
+        val added = withKnownIds(stationsToAdd(stations, getAllStreamUrls(), withNames = replaceExisting), before)
         insertStations(added)
         return added.size
     }
@@ -172,8 +177,39 @@ interface RadioDao {
     }
 }
 
-/** The stations whose address is neither in the library nor earlier in the list. */
-internal fun stationsToAdd(stations: List<RadioStation>, existingUrls: Collection<String>): List<RadioStation> {
-    val known = existingUrls.toHashSet()
-    return stations.filter { known.add(it.streamUrl) }
+/**
+ * The stations whose address is not in the library, and that are not earlier in the list. A library can have an address twice, for example
+ * directly and over Tor. [withNames] also keeps those that only have another name: the list takes the place of such a library.
+ */
+internal fun stationsToAdd(stations: List<RadioStation>, existingUrls: Collection<String>, withNames: Boolean = false): List<RadioStation> {
+    val existing = existingUrls.toHashSet()
+    val known = HashSet<Any>()
+    return stations.filter { it.streamUrl !in existing && known.add(listOf(it.streamUrl, it.way(), if (withNames) it.name else "")) }
+}
+
+/** What decides how the address is reached. */
+private fun RadioStation.way(): List<Any> {
+    val chosen = if (useProxy) getProxyTypeEnum() else ProxyType.NONE
+    val type = StreamRouter.pinToNetwork(chosen, ProxySettings(), streamUrl).first
+    // A file can have another host or port for Tor than the library, which means nothing.
+    return if (type == ProxyType.CUSTOM) listOf(type, proxyHost, proxyPort, customProxyProtocol) else listOf(type)
+}
+
+/** [stations] with the ids that they had in the library [before]. A schedule of a Tor station must not get the direct one of the same address. */
+private fun withKnownIds(stations: List<RadioStation>, before: List<RadioStation>): List<RadioStation> {
+    val left = before.groupByTo(HashMap()) { it.streamUrl }
+    val single = left.filterValues { it.size == 1 }.keys.toSet()
+    val ids = arrayOfNulls<Long>(stations.size)
+    for (isSame in listOf<(RadioStation, RadioStation) -> Boolean>(
+        { old, new -> old.name == new.name && old.way() == new.way() },
+        { old, new -> old.way() == new.way() },
+        { old, _ -> old.streamUrl in single }
+    )) stations.forEachIndexed { i, new ->
+        val same = left[new.streamUrl].orEmpty()
+        if (ids[i] == null) same.firstOrNull { isSame(it, new) }?.let {
+            ids[i] = it.id
+            left[new.streamUrl] = (same - it).toMutableList()
+        }
+    }
+    return stations.mapIndexed { i, station -> station.copy(id = ids[i] ?: station.id) }
 }

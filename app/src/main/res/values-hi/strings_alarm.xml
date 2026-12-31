@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">अलार्म</string>
+    <string name="alarm_channel_description">अलार्म बजते समय दिखता है</string>
+    <string name="alarm_soon_channel_name">अलार्म से पहले</string>
+    <string name="alarm_soon_channel_description">स्टेशन से कनेक्ट होते समय और स्नूज़ किए गए अलार्म के लिए दिखता है</string>
+    <string name="alarm_plain_channel_name">ऐप के बिना अलार्म</string>
+    <string name="alarm_plain_channel_description">तब इस्तेमाल होता है जब फ़ोन ऐप को शुरू न होने दे</string>
+    <string name="alarm_at">%s का अलार्म</string>
+    <string name="alarm_connecting">स्टेशन से कनेक्ट हो रहा है</string>
+    <string name="alarm_snooze">स्नूज़ करें</string>
+    <string name="alarm_turn_off">बंद करें</string>
+    <string name="alarm_snoozed_until">%s तक स्नूज़ किया गया</string>
+    <string name="alarm_missed">अलार्म छूट गया</string>
+    <string name="alarm_missed_why">%s। फ़ोन बंद था या ऐप रोका गया था।</string>
+    <string name="alarm_unheard">अलार्म खत्म हुआ</string>
+    <string name="alarm_unheard_why">%s। 30 मिनट तक किसी ने इसे नहीं रोका।</string>
+    <string name="alarm_station_gone">स्टेशन हटा दिया गया है</string>
+    <string name="alarm_station_unknown">स्टेशन पढ़ा नहीं जा सका</string>
+    <string name="alarm_tor_missing">Tor नहीं चल रहा है</string>
+    <string name="alarm_i2p_missing">I2P नहीं चल रहा है</string>
+    <string name="alarm_proxy_missing">प्रॉक्सी जवाब नहीं दे रहा है</string>
+    <string name="alarm_not_answering">स्टेशन जवाब नहीं दे रहा है</string>
+    <string name="alarm_list">अलार्म</string>
+    <string name="alarm_new">नया अलार्म</string>
+    <string name="alarm_none">कोई अलार्म नहीं</string>
+    <string name="alarm_next">अगला अलार्म</string>
+    <string name="alarm_rings">बजेगा</string>
+    <string name="alarm_in_minutes">%1$s मिनट में</string>
+    <string name="alarm_in_hours">%1$s घंटे %2$s मिनट में</string>
+    <string name="alarm_fallback">अगर स्टेशन नहीं चलता, तो आपके फ़ोन की अलार्म की आवाज़ बजती है।</string>
+    <string name="alarm_phone_sound">फ़ोन की अलार्म की आवाज़</string>
+    <string name="alarm_playing_now">अभी चल रहा है</string>
+    <string name="alarm_your_sound">आपके फ़ोन की अलार्म की आवाज़</string>
+    <string name="alarm_delete">अलार्म हटाएँ</string>
+    <string name="alarm_delete_title">यह अलार्म हटाएँ?</string>
+    <string name="alarm_why_exact">सटीक अलार्म की अनुमति दें ताकि यह समय पर बजे।</string>
+    <string name="alarm_why_background">बैकग्राउंड गतिविधि पर पाबंदी है, इसलिए हो सकता है कि अलार्म न बजें।</string>
+    <string name="alarm_why_notifications">सूचनाओं के बिना आप अलार्म को सिर्फ़ ऐप खोलकर रोक सकते हैं।</string>
+    <string name="alarm_why_full_screen">अलार्म की स्क्रीन अपने आप नहीं खुल सकती, इसलिए अलार्म सिर्फ़ सूचना दिखाते हैं।</string>
+    <string name="alarm_allow_full_screen">फ़ुल-स्क्रीन सूचनाओं की अनुमति दें</string>
+    <string name="alarm_not_copied">अलार्म के लिए स्टेशन सहेजा नहीं जा सका। आपके फ़ोन की अलार्म की आवाज़ बजेगी।</string>
+    <string name="alarm_library_note">अलार्म आपके पासवर्ड के बिना बजता है। जब तक वह चालू है, जिसके हाथ में आपका अनलॉक किया हुआ फ़ोन हो वह उसका समय, वह पिछली बार कब बजा, स्टेशन का पता और प्रॉक्सी लॉगिन पढ़ सकता है। बंद अलार्म के समय भी पढ़े जा सकते हैं।</string>
+</resources>

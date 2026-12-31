@@ -295,7 +295,7 @@ class RecoveryCodeTest {
                 own.opensWith(password, LibraryLock.isEncrypted(context), ALL)
             }
         }
-        val convert = listOf("copied", "named", "announced", "settled", "recovery")
+        val convert = listOf("copied", "named", "key prepared", "announced", "key file settled", "settled", "recovery")
         val first = Recovery.newCode()
         survives("announced", convert, OLD to null, OLD to first) { encrypt(first) }
         val second = LibraryLock.newCode(context, OLD.toCharArray())
@@ -327,7 +327,7 @@ class RecoveryCodeTest {
         assertEquals(LibraryTrouble.LOCK_LOST, LibraryLock.trouble)
 
         val moments = own.moments { assertNull(recover(code)) }
-        assertEquals(listOf("restored", "copied", "named", "announced", "settled", "recovery"), moments.drop(1).dropLast(1).map { it.name })
+        assertEquals(listOf("restored", "copied", "named", "key prepared", "announced", "key file settled", "settled", "recovery"), moments.drop(1).dropLast(1).map { it.name })
         moments.first().comeBack()
         assertEquals(LibraryTrouble.LOCK_LOST, LibraryLock.trouble)
         assertTrue(opens(code))

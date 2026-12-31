@@ -57,8 +57,6 @@ object TorManager {
 
     // Tor status broadcast
     private const val EXTRA_STATUS = "org.torproject.android.intent.extra.STATUS"
-    private const val EXTRA_SOCKS_PROXY_PORT = "org.torproject.android.intent.extra.SOCKS_PROXY_PORT"
-    private const val EXTRA_HTTP_PROXY_PORT = "org.torproject.android.intent.extra.HTTP_PROXY_PORT"
 
     // Tor status values
     private const val STATUS_ON = "ON"
@@ -67,7 +65,7 @@ object TorManager {
     private const val STATUS_STOPPING = "STOPPING"
 
     // The only host that is ever used. Any app can send the status broadcast, so its
-    // host extra is ignored: it could point all "Tor" traffic at somebody's server.
+    // host and port are ignored: they could point all "Tor" traffic at somebody's server.
     private const val LOOPBACK = "127.0.0.1"
 
     // Default Tor SOCKS port (when InviZible Pro is running in proxy mode)
@@ -101,13 +99,6 @@ object TorManager {
 
     @Volatile private var _socksPort: Int = -1
     val socksPort: Int get() = _socksPort
-
-    /**
-     * The last port that became CONNECTED. Unlike [_socksPort] it survives the OFF and
-     * STARTING broadcasts, which any app can send: they must not make the app forget
-     * where Tor runs. Only [stop] and [cleanup] clear it. Main thread only.
-     */
-    private var verifiedPort: Int = -1
 
     private var _httpPort: Int = -1
     val httpPort: Int get() = _httpPort
@@ -248,9 +239,8 @@ object TorManager {
     }
 
     private fun checkConnectionHealth() {
-        val port = _socksPort
-        probe(listOf(port), 2000) { open ->
-            if (open == null && _state == TorState.CONNECTED && _socksPort == port) {
+        probe(2000) { open ->
+            if (open == null && _state == TorState.CONNECTED) {
                 Log.w(TAG, "Connection health check failed")
                 _errorMessage = "Tor connection lost. Please check InviZible."
                 notifyStateChange(TorState.ERROR)
@@ -258,18 +248,14 @@ object TorManager {
         }
     }
 
-    /** Where Tor is known or expected to be, in the order to look. */
-    private fun expectedPorts(): List<Int> =
-        listOf(verifiedPort, DEFAULT_TOR_SOCKS_PORT).filter { it > 0 }.distinct()
-
     /**
-     * Try to connect to local ports in order, then report the first that answered, or
-     * null, on the main thread. Only such a port may become CONNECTED, see [connectedOn].
+     * Try to connect to the port of Tor, then report it if it answered, or null, on the
+     * main thread. Only then it may become CONNECTED, see [connectedOn].
      */
-    private fun probe(ports: List<Int>, timeoutMs: Int, onResult: (open: Int?) -> Unit) {
+    private fun probe(timeoutMs: Int, onResult: (open: Int?) -> Unit) {
         val startedIn = generation.get()
         runInBackground {
-            val open = ports.firstOrNull { isPortOpen(it, timeoutMs) }
+            val open = DEFAULT_TOR_SOCKS_PORT.takeIf { isPortOpen(it, timeoutMs) }
             runOnMain {
                 if (generation.get() == startedIn && !isShuttingDown) onResult(open)
             }
@@ -277,17 +263,16 @@ object TorManager {
     }
 
     /** Port and state change together, on the main thread, and only after a [probe]. */
-    private fun connectedOn(port: Int, httpPort: Int = DEFAULT_TOR_HTTP_PORT) {
-        if (isConnected() && _socksPort == port) return
+    private fun connectedOn(port: Int) {
+        if (isConnected()) return
         _socksPort = port
-        verifiedPort = port
-        _httpPort = httpPort
+        _httpPort = DEFAULT_TOR_HTTP_PORT
         _errorMessage = null
         notifyStateChange(TorState.CONNECTED)
     }
 
     /**
-     * Start periodic proxy discovery - checks the expected ports every few seconds
+     * Start periodic proxy discovery - checks the usual port every few seconds
      * to detect when a Tor proxy becomes available (from any source).
      */
     private fun startProxyDiscovery() {
@@ -313,7 +298,7 @@ object TorManager {
      * Single proxy availability check used by the discovery polling.
      */
     private fun checkProxyAvailability() {
-        probe(expectedPorts(), 1000) { open ->
+        probe(1000) { open ->
             if (open != null && _state != TorState.CONNECTED) connectedOn(open)
         }
     }
@@ -373,7 +358,7 @@ object TorManager {
                 intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 context.startActivity(intent)
             } catch (e2: Exception) {
-                Log.e(TAG, "Failed to open InviZible install page", e2)
+                Log.e(TAG, "Failed to open InviZible install page: ${e2.javaClass.simpleName}")
             }
         }
     }
@@ -394,7 +379,7 @@ object TorManager {
                 false
             }
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to open InviZible app", e)
+            Log.e(TAG, "Failed to open InviZible app: ${e.javaClass.simpleName}")
             false
         }
     }
@@ -423,7 +408,7 @@ object TorManager {
         val appContext = context.applicationContext
         // Also when a proxy already runs: cleanup() removed the receiver at the last disconnect
         registerInviZibleStatusReceiver(appContext)
-        probe(expectedPorts(), 2000) { open ->
+        probe(2000) { open ->
             if (open != null && !isConnected()) connectedOn(open)
             when {
                 isConnected() -> onComplete?.invoke(true)
@@ -455,7 +440,7 @@ object TorManager {
             context.sendBroadcast(intent)
             Log.d(TAG, "Sent start request to ${getInviZibleDisplayName(installedPackage)}")
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start InviZible Pro", e)
+            Log.e(TAG, "Failed to start InviZible Pro: ${e.javaClass.simpleName}")
             _errorMessage = e.message ?: "Failed to start InviZible Pro"
             notifyStateChange(TorState.ERROR)
             onComplete?.invoke(false)
@@ -471,32 +456,22 @@ object TorManager {
         runLater(START_LIMIT) {
             if (generation.get() == startedIn && isAsked) {
                 isAsked = false
-                if (_state == TorState.STARTING) checkTorConnection(DEFAULT_TOR_SOCKS_PORT, DEFAULT_TOR_HTTP_PORT)
+                if (_state == TorState.STARTING) checkTorConnection()
             }
         }
     }
 
     /**
-     * Become CONNECTED if a proxy answers on a local port, and leave STARTING if not.
-     *
-     * A port from a broadcast is only used when nothing answers where Tor is known or
-     * expected to be. Otherwise any app could open a port of its own, report it here
-     * and receive the traffic meant for a Tor that is running.
+     * Become CONNECTED if a proxy answers at the usual port, and leave STARTING if not.
      *
      * While the user has just asked for Tor it stays STARTING: see [START_LIMIT].
      */
-    private fun checkTorConnection(port: Int, httpPort: Int) {
-        val knownPort = verifiedPort
-        probe((expectedPorts() + port).distinct(), 2000) { open ->
-            if (verifiedPort != knownPort) {
-                // Another probe found Tor in the meantime, so that port goes first now
-                checkTorConnection(port, httpPort)
-                return@probe
-            }
+    private fun checkTorConnection() {
+        probe(2000) { open ->
             if (open != null) {
-                connectedOn(open, if (open == port) httpPort else DEFAULT_TOR_HTTP_PORT)
+                connectedOn(open)
             } else if (_state == TorState.STARTING && !isAsked) {
-                Log.w(TAG, "No Tor proxy on port $port")
+                Log.w(TAG, "No Tor proxy on port $DEFAULT_TOR_SOCKS_PORT")
                 _errorMessage = "Please open InviZible and start Tor in proxy mode"
                 notifyStateChange(TorState.ERROR)
             }
@@ -529,20 +504,22 @@ object TorManager {
 
     /**
      * A status broadcast. Every app on the device can send one, so "ON" is only a hint
-     * to look at a local port.
+     * to look at the usual port. A port that it names is ignored: any app could open one of
+     * its own, report it here and receive what is meant for Tor.
      */
     @VisibleForTesting
     internal fun onStatusBroadcast(intent: Intent) {
-        when (val status = intent.getStringExtra(EXTRA_STATUS)) {
+        val status = try {
+            intent.getStringExtra(EXTRA_STATUS)
+        } catch (e: RuntimeException) {
+            // Before Android 13, something in it that only its sender knows ends the app.
+            Log.w(TAG, "Ignoring a Tor status that can't be read")
+            return
+        }
+        when (status) {
             STATUS_ON -> {
-                val port = intent.getIntExtra(EXTRA_SOCKS_PROXY_PORT, DEFAULT_TOR_SOCKS_PORT)
-                val httpPort = intent.getIntExtra(EXTRA_HTTP_PROXY_PORT, DEFAULT_TOR_HTTP_PORT)
-                if (port !in 1..65535) {
-                    Log.w(TAG, "Ignoring a Tor status with an invalid port")
-                    return
-                }
-                Log.d(TAG, "Tor reported ON, checking local port $port")
-                checkTorConnection(port, httpPort)
+                Log.d(TAG, "Tor reported ON, checking the usual port")
+                checkTorConnection()
             }
             STATUS_OFF -> {
                 generation.incrementAndGet()
@@ -567,7 +544,6 @@ object TorManager {
         Log.d(TAG, "Stopping Tor manager...")
         generation.incrementAndGet()
         _socksPort = -1
-        verifiedPort = -1
         _httpPort = -1
         _errorMessage = null
         notifyStateChange(TorState.STOPPED)
@@ -582,7 +558,6 @@ object TorManager {
         // Drops the result of every probe that is still running
         isShuttingDown = true
         generation.incrementAndGet()
-        verifiedPort = -1
 
         stopHealthCheck()
         stopProxyDiscovery()
@@ -591,7 +566,7 @@ object TorManager {
             try {
                 context.applicationContext.unregisterReceiver(it)
             } catch (e: Exception) {
-                Log.w(TAG, "Error unregistering InviZible Pro receiver", e)
+                Log.w(TAG, "Error unregistering InviZible Pro receiver: ${e.javaClass.simpleName}")
             }
             invizibleStatusReceiver = null
         }
@@ -626,7 +601,7 @@ object TorManager {
      */
     private fun checkProxyAndSetInitialState(context: Context) {
         val appContext = context.applicationContext
-        probe(expectedPorts(), 1000) { open ->
+        probe(1000) { open ->
             if (open != null) {
                 // Proxy is running - mark as connected regardless of which app provides it
                 if (_state != TorState.CONNECTED) connectedOn(open)
@@ -651,7 +626,7 @@ object TorManager {
                 Log.d(TAG, "Requested status from ${getInviZibleDisplayName(pkg)}")
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to request InviZible status", e)
+            Log.w(TAG, "Failed to request InviZible status: ${e.javaClass.simpleName}")
         }
     }
 
@@ -669,15 +644,14 @@ object TorManager {
                 Log.d(TAG, "Requested status from ${getInviZibleDisplayName(pkg)}")
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to request InviZible status", e)
+            Log.w(TAG, "Failed to request InviZible status: ${e.javaClass.simpleName}")
         }
 
         // Also check the socket as a fallback - this is the most reliable way to detect Tor status
-        val ports = if (isConnected()) listOf(_socksPort) else expectedPorts()
-        probe(ports, 1000) { open ->
+        probe(1000) { open ->
             if (open != null) {
                 if (_state != TorState.CONNECTED) connectedOn(open)
-            } else if (_state == TorState.STARTING || (_state == TorState.CONNECTED && _socksPort in ports)) {
+            } else if (_state == TorState.STARTING || _state == TorState.CONNECTED) {
                 Log.d(TAG, "Tor socket check failed - marking as stopped")
                 _socksPort = -1
                 _httpPort = -1

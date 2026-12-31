@@ -105,7 +105,7 @@ object PasswordEncryptionUtil {
     }
 
     /**
-     * Only if the user wants it: begin anew without the passwords that can't be read. They are not deleted.
+     * Only if the user wants it, or if their key is lost for sure: begin anew without the passwords that can't be read. They are not deleted.
      * @return whether new ones can be stored now
      */
     @Synchronized
@@ -113,7 +113,7 @@ object PasswordEncryptionUtil {
         makeOwn(context.applicationContext)
         true
     } catch (e: OldSettings.UnreadableException) {
-        android.util.Log.e("PasswordEncryption", "The passwords can't be replaced", e)
+        android.util.Log.e("PasswordEncryption", "The passwords can't be replaced: ${e.javaClass.simpleName}")
         false
     }
 
@@ -156,7 +156,7 @@ object PasswordEncryptionUtil {
             val settings = if (password.isEmpty()) settings(context) else settingsToWrite(context)
             settings?.edit()?.putString(KEY_CUSTOM_PROXY_PASSWORD, password)?.commit() ?: true
         } catch (e: OldSettings.UnreadableException) {
-            android.util.Log.e("PasswordEncryption", "The proxy password can't be stored", e)
+            android.util.Log.e("PasswordEncryption", "The proxy password can't be stored: ${e.javaClass.simpleName}")
             false
         }
     }
@@ -174,21 +174,46 @@ object PasswordEncryptionUtil {
         customProxyPassword ?: try {
             (settings(context)?.read(KEY_CUSTOM_PROXY_PASSWORD) ?: "").also { customProxyPassword = it }
         } catch (e: OldSettings.UnreadableException) {
-            android.util.Log.e("PasswordEncryption", "The proxy password can't be read", e)
+            android.util.Log.e("PasswordEncryption", "The proxy password can't be read: ${e.javaClass.simpleName}")
             null
         }
     }
 
+    /** Whether [forgetCustomProxyPassword] may have something to do. */
+    @Synchronized
+    fun mayHaveCustomProxyPassword(context: Context): Boolean = try {
+        settings(context)?.contains(KEY_CUSTOM_PROXY_PASSWORD) == true
+    } catch (e: Exception) {
+        true
+    }
+
+    /** An encrypted library has it now. The file stays, because the key for the logins of the stations is in it too. @return whether it is gone */
+    @Synchronized
+    fun forgetCustomProxyPassword(context: Context): Boolean {
+        customProxyPassword = null
+        return try {
+            settings(context)?.edit()?.remove(KEY_CUSTOM_PROXY_PASSWORD)?.commit() ?: true
+        } catch (e: Exception) {
+            android.util.Log.w("PasswordEncryption", "The proxy password stays for now: ${e.javaClass.simpleName}")
+            false
+        }
+    }
+
     /**
-     * Clear the global custom proxy password
+     * What was there before [makeOwn] may be readable again, and nobody looks at it any more. Only the password of the proxy goes: the
+     * other key may be the only one for old logins of stations. If a file can't be read now, the next login tries again.
      */
     @Synchronized
-    fun clearCustomProxyPassword(context: Context) {
-        customProxyPassword = null
-        settings(context)
-            ?.edit()
-            ?.remove(KEY_CUSTOM_PROXY_PASSWORD)
-            ?.apply()
+    fun forgetReplaced(context: Context) {
+        val own = ownFile(context) ?: return
+        val name = Regex("${OldSettings.PROXY}(_[0-9a-f]{8})?")
+        val replaced = java.io.File(context.dataDir, "shared_prefs").list().orEmpty().map { it.substringBefore(".xml") }.filter { it != own && name.matches(it) }
+        for (file in replaced.distinct()) try {
+            val settings = if (file == OldSettings.PROXY) OldSettings.open(context, file) else OldSettings.open(context, file, file)
+            if (settings?.contains(KEY_CUSTOM_PROXY_PASSWORD) == true) settings.edit().remove(KEY_CUSTOM_PROXY_PASSWORD).commit()
+        } catch (e: Exception) {
+            android.util.Log.w("PasswordEncryption", "An old proxy password stays for now: ${e.javaClass.simpleName}")
+        }
     }
 
     // ===== Database Field Encryption (for per-station passwords) =====
@@ -360,10 +385,10 @@ object PasswordEncryptionUtil {
         return try {
             decryptPassword(context, encrypted)
         } catch (e: PasswordDecryptionException) {
-            android.util.Log.e("PasswordEncryption", "Failed to decrypt password", e)
+            android.util.Log.e("PasswordEncryption", "Failed to decrypt password: ${e.javaClass.simpleName}")
             ""
         } catch (e: OldSettings.UnreadableException) {
-            android.util.Log.e("PasswordEncryption", "The key can't be read", e)
+            android.util.Log.e("PasswordEncryption", "The key can't be read: ${e.javaClass.simpleName}")
             ""
         }
     }

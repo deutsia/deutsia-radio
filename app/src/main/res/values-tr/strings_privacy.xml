@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Kitaplığı şifrele</string>
     <string name="prv_restarts">Uygulamayı yeniden başlatır</string>
     <string name="prv_outside_lead">Şifrelenmeyenler:</string>
-    <string name="prv_outside">ayarlar, istasyon resimleri, kayıtlar ve son çalınan istasyonun kitaplıktaki konumu.</string>
+    <string name="prv_outside">her şeyin Tor üzerinden gidip gitmediği gibi genel ayarlar, alarm saatleri ve dışa aktardığınız ya da başka yere kaydettiğiniz dosyalar.</string>
     <string name="prv_contact">Çevrimiçi hizmetler</string>
     <string name="prv_directory">İstasyon dizini</string>
     <string name="prv_directory_detail">Radio Browser. Aramalarınızı alır.</string>
@@ -26,13 +26,17 @@
     <string name="pwd_set_warning">Unutulan şifre sıfırlanamaz. Yedek istiyorsanız önce istasyonlarınızı dışa aktarın.</string>
     <string name="pwd_set_button">Kilidi etkinleştir</string>
     <string name="prv_no_reset">Sıfırlama yoktur.</string>
-    <string name="enc_text">İstasyonlarınızı, proxy giriş bilgilerini ve geçmişi şifreler. Uygulamayı her açtığınızda şifreniz gerekir.</string>
+    <string name="enc_text">İstasyonlarınızı, resimlerini, geçmişinizi, kayıtlarınızı ve proxy giriş bilgilerini şifreler. Uygulamayı her açtığınızda şifreniz gerekir.</string>
     <string name="enc_same">Geçerli uygulama şifrenizi girin.</string>
-    <string name="enc_warning">Şifreyi unutursanız veya cihaz anahtarı kaybolursa istasyonlarınız kaybolur. Yedek istiyorsanız önce dışa aktarın.</string>
+    <string name="enc_warning">Şifreyi unutursanız veya cihaz anahtarı kaybolursa istasyonlarınız, resimleri ve kayıtlarınız kaybolur. Yedek istiyorsanız önce istasyonlarınızı dışa aktarın.</string>
     <string name="enc_button">Şifrele ve yeniden başlat</string>
     <string name="enc_export">Önce dışa aktar</string>
     <string name="dec_title">Şifrelemeyi kapat</string>
     <string name="dec_text">İstasyonlarınız şifrelenmeden saklanacak.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s kaydınız uygulamada kalır, ancak artık korunmaz.</item>
+        <item quantity="other">%1$s kaydınız uygulamada kalır, ancak artık korunmaz.</item>
+    </plurals>
     <string name="dec_asks">Uygulama kilidi açık kalır.</string>
     <string name="dec_opens">Uygulama kilidi kapalı, bu yüzden uygulama şifresiz açılır.</string>
     <string name="dec_button">Şifrelemeyi kaldır ve yeniden başlat</string>
@@ -46,5 +50,12 @@
     <string name="enc_then">sonra doğrulama ve yeniden başlatma</string>
     <string name="enc_keeps">Eski kitaplık ancak yenisi doğrulandıktan sonra silinir.</string>
     <string name="enc_only_locked">Şifre ayarlandı ve uygulama kilidi etkin, ama istasyonlarınız şifrelenemedi. Depolama dolu olabilir. Yeniden deneyin.</string>
+    <string name="enc_unfinished_title">Kitaplığınız henüz şifrelenmedi</string>
+    <string name="enc_unfinished">Uygulama, şifreleme bitmeden kapandı. İstasyonlarınızın hepsi duruyor, ama hâlâ şifre olmadan okunabilirler.</string>
+    <string name="enc_unfinished_now">Şimdi şifrele</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Önce kaydı durdurun</string>
+    <string name="change_moving">Kayıtlar hâlâ taşınıyor veya kaydediliyor. Birazdan yeniden deneyin.</string>
+    <string name="enc_limits">Şifreleme, siz uygulamadan çıktıktan sonra telefonda kalanları korur. Şifrenizi bilen birine karşı ya da uygulama açıkken korumaz. Android uygulamayı sonlandırana kadar, uygulamanın belleğinde en son açık olanlardan bir şeyler kalabilir. Klavye, kulaklık, Android ve ağınız kendiliğinden bir şeyler kaydetmiş olabilir, siz bunu açmadan önce de.</string>
+    <string name="password_short_hint">Telefonu ele geçiren biri çok sayıda şifre deneyebilir. Daha uzun bir şifre daha güvenlidir, örneğin rastgele dört veya daha fazla kelime.</string>
 </resources>

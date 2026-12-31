@@ -10,4 +10,39 @@
     <string name="rec_delete_detail">Isto exclui o arquivo do seu dispositivo.</string>
     <string name="rec_not_deleted">Não foi possível excluir a gravação</string>
     <string name="rec_no_app">Nenhum app neste telefone consegue reproduzir esta gravação</string>
+    <string name="rec_encrypted_note">As gravações são criptografadas e ficam no app. Se você o desinstalar, elas se perdem. Se esquecer a senha, também. Ainda dá para ver quantas são, o tamanho aproximado e quando as últimas foram feitas.</string>
+    <string name="rec_in_app">No app, criptografadas</string>
+    <string name="rec_ordinary">Não criptografada</string>
+    <string name="rec_cut_off">Interrompida</string>
+    <string name="rec_play">Reproduzir</string>
+    <string name="rec_pause">Pausar</string>
+    <string name="rec_position">Posição</string>
+    <string name="rec_no_play">O app não consegue reproduzir esta gravação</string>
+    <string name="rec_save_file">Salvar como arquivo comum</string>
+    <string name="rec_save_file_warning">O arquivo não é criptografado. Qualquer pessoa com o telefone, e outros apps, podem encontrá-lo e reproduzi-lo, e o nome dele diz a estação e o horário.</string>
+    <string name="rec_saved_file">Salva em %1$s</string>
+    <string name="rec_not_saved_file">Não foi possível salvar a gravação como arquivo. Talvez o armazenamento esteja cheio.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s gravação não está criptografada (%2$s).</item>
+        <item quantity="many">%1$s de gravações não estão criptografados (%2$s).</item>
+        <item quantity="other">%1$s gravações não estão criptografadas (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Um arquivo comum leva o nome da estação e o horário, e outros apps podem reproduzi-lo. Mover tudo para o app, criptografado? Se você esquecer a senha, tudo se perde. O Android ainda pode lembrar os nomes por um tempo.</string>
+    <string name="rec_move">Mover</string>
+    <string name="rec_leave">Deixar</string>
+    <plurals name="rec_moving">
+        <item quantity="one">Movendo %1$s gravação</item>
+        <item quantity="many">Movendo %1$s de gravações</item>
+        <item quantity="other">Movendo %1$s gravações</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">Não foi possível mover %1$s gravação. Ela continua onde estava.</item>
+        <item quantity="many">Não foi possível mover %1$s de gravações. Elas continuam onde estavam.</item>
+        <item quantity="other">Não foi possível mover %1$s gravações. Elas continuam onde estavam.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">Não é possível abrir %1$s gravação. Ela pertence a outra biblioteca ou está danificada.</item>
+        <item quantity="many">Não é possível abrir %1$s de gravações. Elas pertencem a outra biblioteca ou estão danificadas.</item>
+        <item quantity="other">Não é possível abrir %1$s gravações. Elas pertencem a outra biblioteca ou estão danificadas.</item>
+    </plurals>
 </resources>

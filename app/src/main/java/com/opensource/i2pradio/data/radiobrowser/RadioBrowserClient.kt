@@ -8,6 +8,7 @@ import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.radioregistry.RequestBlockedException
 import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.net.read
+import com.opensource.i2pradio.net.text
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.CancellationException
@@ -106,7 +107,7 @@ class RadioBrowserClient(private val context: Context) {
                 return@withContext RadioBrowserResult.Success(
                     client.newCall(request).read { response ->
                         if (!response.isSuccessful) throw HttpStatusException(response.code)
-                        parse(response.body?.string().orEmpty())
+                        parse(response.text())
                     }
                 )
             } catch (e: CancellationException) {

@@ -226,6 +226,9 @@
     <string name="imported_stations_with_skipped">%1$d ခု တင်သွင်းပြီး၊ ထပ်နေသော %2$d ခု ကျော်လွှားသည်</string>
     <string name="no_stations_to_export">ထုတ်ယူရန် ဌာန မရှိပါ</string>
     <string name="exported_stations_success">ဌာန %1$d ခုကို %2$s သို့ ထုတ်ယူပြီး</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="other">ပုံ %1$d ပုံကို မထည့်နိုင်ခဲ့ပါ</item>
+    </plurals>
     <string name="export_error_message">ထုတ်ယူမှု အမှား: %s</string>
 
     
@@ -245,7 +248,7 @@
     <string name="recording_error_proxy_blocked">အသံသွင်းခြင်း ပိတ်ဆို့ထားသည်- လိုအပ်သော ပရောက်စီ (Tor/စိတ်ကြိုက်) မရနိုင်ပါ</string>
     <string name="recording_error_already_running">အသံသွင်းမှုတစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်</string>
     <string name="recording_error_nothing_recorded">ဘာမှ အသံမသွင်းရသေးပါ</string>
-    <string name="schedule_encrypted_library_note">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများသည် သင့်စကားဝှက်မပါဘဲ လည်ပတ်သောကြောင့် ဌာန (၎င်း၏ ပရောက်စီ လော့ဂ်အင် အပါအဝင်) နှင့် အချိန်များကို စက်၏ သော့ဖြင့် ကုဒ်ဝှက်ပြီး ကုဒ်ဝှက်ထားသော စာကြည့်တိုက်ပြင်ပတွင် သိမ်းထားသည်။</string>
+    <string name="schedule_encrypted_library_note">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုသည် သင့်စကားဝှက်မပါဘဲ စတင်သည်။ သတ်မှတ်ထားစဉ် ၎င်း၏ အချိန်၊ ဌာန၏ လိပ်စာနှင့် ပရောက်စီ လော့ဂ်အင်ကို လော့ခ်ဖွင့်ထားသော သင့်ဖုန်းကို ရထားသူက ဖတ်နိုင်သည်။ ၎င်းသည် သင့်အတွက် အန္တရာယ်ဖြစ်လျှင် ပိတ်ပါ သို့မဟုတ် ဖျက်ပါ။ မည်သည့်အချိန်က အသံသွင်းခဲ့သည်နှင့် အသံသွင်းဖြစ် မဖြစ်ကို သင့်စာကြည့်တိုက်ကို နောက်တစ်ကြိမ် မဖွင့်မချင်း ဖတ်နိုင်သည်။</string>
     <string name="schedule_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ</string>
     <string name="schedule_channel_description">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများကို လုပ်ဆောင်နေစဉ် ပြသည်</string>
     <string name="schedule_results_channel_name">အချိန်ဇယားသတ်မှတ်ထားသော အသံသွင်းမှုများ၏ ရလဒ်များ</string>

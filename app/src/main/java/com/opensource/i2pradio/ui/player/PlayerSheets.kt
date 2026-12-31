@@ -375,10 +375,10 @@ class RecordActions(
     val pickFolder: () -> Unit, val usualFolder: () -> Unit
 )
 
-/** [folder] is null for the usual one. [schedules] is below what is about the station that plays. */
+/** [folder] is null for the usual one, [isSealed] if there is none because recordings stay in the app. [schedules] is below what is about the station that plays. */
 @Composable
 fun RecordSheet(
-    station: String?, look: RecordLook, keep: Boolean, oneFile: Boolean, folder: String?, actions: RecordActions, onDismiss: () -> Unit,
+    station: String?, look: RecordLook, keep: Boolean, oneFile: Boolean, folder: String?, isSealed: Boolean, actions: RecordActions, onDismiss: () -> Unit,
     schedules: @Composable () -> Unit = {}
 ) = RadioSheet(
     if (station != null) radioString(R.string.player_record_station, foreign(station)) else radioString(R.string.player_record), onDismiss
@@ -397,10 +397,11 @@ fun RecordSheet(
     if (keep) SwitchLine(
         radioString(R.string.player_record_all), oneFile, actions.oneFile, detail = radioString(R.string.player_record_all_detail)
     )
-    ListLine(
+    if (isSealed) ListLine(radioString(R.string.player_record_folder), Modifier.testTag("folder"), detail = radioString(R.string.rec_in_app))
+    else ListLine(
         radioString(R.string.player_record_folder), Modifier.testTag("folder"),
         detail = folder?.let { foreign(it) } ?: radioString(R.string.settings_recording_directory_default), onClick = actions.pickFolder
     )
-    if (folder != null) ActionChip(radioString(R.string.player_record_folder_usual), actions.usualFolder)
+    if (folder != null && !isSealed) ActionChip(radioString(R.string.player_record_folder_usual), actions.usualFolder)
     schedules()
 }

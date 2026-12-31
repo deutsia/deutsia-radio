@@ -185,13 +185,14 @@ fun SchedulePage(
 }
 
 @Composable
-private fun Wrong(text: Int) =
+internal fun Wrong(text: Int) =
     RadioText(radioString(text), Modifier.padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, RadioType.meta, RadioTheme.colors.badText)
 
 /** Looks like a field, and a tap opens the choices. */
 @Composable
-private fun Field(
-    label: String, value: String, modifier: Modifier, error: String? = null, leading: (@Composable () -> Unit)? = null, onClick: () -> Unit
+internal fun Field(
+    label: String, value: String, modifier: Modifier, error: String? = null, leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null, onClick: () -> Unit
 ) = Column(modifier) {
     val c = RadioTheme.colors
     Row(
@@ -205,13 +206,14 @@ private fun Field(
             RadioText(label, style = RadioType.small, color = c.ink2)
             RadioText(value, style = RadioType.rowName.numbers)
         }
+        trailing?.invoke()
         Glyph(RadioIcons.down, 15.dp, c.ink2)
     }
     if (error != null) RadioText(error, Modifier.padding(start = 16.dp, top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }, RadioType.meta, c.badText)
 }
 
 @Composable
-private fun Days(chosen: Int, onToggle: (Int) -> Unit) {
+internal fun Days(chosen: Int, onToggle: (Int) -> Unit) {
     val c = RadioTheme.colors
     val names = weekdayNames()
     // Two letters where the language has them, or one.
@@ -268,7 +270,7 @@ private fun Next(form: ScheduleForm, station: RadioStation?, route: RouteUiState
 }
 
 @Composable
-private fun StationPicker(stations: List<RadioStation>, chosen: Long, onDismiss: () -> Unit, onChoose: (RadioStation) -> Unit) =
+internal fun StationPicker(stations: List<RadioStation>, chosen: Long, onDismiss: () -> Unit, onChoose: (RadioStation) -> Unit) =
     RadioSheet(radioString(R.string.sch_choose_station), onDismiss) {
         val c = RadioTheme.colors
         var words by rememberSaveable { mutableStateOf("") }

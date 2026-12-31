@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">设置新密码后，您现有的恢复代码将失效。</string>
     <string name="rcv_change_none">之后您将没有恢复代码。</string>
     <string name="rcv_only_way">只有恢复代码能重置密码。</string>
-    <string name="enc_warning_code">如果密码和恢复代码都丢失，您的电台就会丢失。如果设备密钥丢失，只有恢复代码能打开它们。如需备份，请先导出。</string>
-    <string name="enc_text_code">加密您的电台、代理登录信息和收听记录。每次打开应用时都需要输入密码。恢复代码也可以在任何设备上打开您的电台和收听记录。</string>
+    <string name="enc_warning_code">如果密码和恢复代码都丢失，您的电台、电台图片和录音就会丢失。如果设备密钥丢失，只有恢复代码能打开它们。如需备份，请先导出电台。</string>
+    <string name="enc_text_code">加密您的电台、电台图片、收听记录、录音和代理登录信息。每次打开应用时都需要输入密码。恢复代码也可以在任何设备上打开您的电台、图片、收听记录和录音。</string>
     <string name="rcv_forgot">忘记密码？</string>
     <string name="rcv_use">使用恢复代码</string>
     <string name="rcv_use_text">输入代码并设置新密码。之后该代码失效，应用会重新启动。</string>

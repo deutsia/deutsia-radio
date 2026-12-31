@@ -1,11 +1,14 @@
 package com.opensource.i2pradio.auto
 
 import androidx.media3.common.C
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.ExoPlayer
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.slot
 import io.mockk.verify
 import io.mockk.verifyOrder
 import org.junit.Assert.assertEquals
@@ -91,6 +94,46 @@ class LiveAwarePlayerTest {
         isLost = true
         player.tellOfLoss()
         assertEquals(2, told.size)
+    }
+
+    @Test
+    fun `with an encrypted library nothing says where the sound comes from`() {
+        val neutral = MediaMetadata.Builder().setTitle("Radio").build()
+        val stream = MediaMetadata.Builder().setTitle("Song").setStation("Eins").setGenre("News").setArtist("Somebody").build()
+        val failed = PlaybackException("Source error", java.net.UnknownHostException("radio.example"), PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED)
+        every { inner.mediaMetadata } returns stream
+        every { inner.playerError } returns null
+        var words: MediaMetadata? = null
+        val events = slot<Player.Listener>()
+        every { inner.addListener(capture(events)) } returns Unit
+        val player = LiveAwarePlayer(inner, { it }, { false }, { false }, {}, isBare = true, words = { words }) { true }
+        val seen = mutableListOf<Any?>()
+        val listener = object : Player.Listener {
+            override fun onMediaMetadataChanged(mediaMetadata: MediaMetadata) { seen += mediaMetadata }
+            override fun onPlayerErrorChanged(error: PlaybackException?) { seen += error }
+            override fun onIsPlayingChanged(isPlaying: Boolean) { seen += isPlaying }
+        }
+        player.addListener(listener)
+        fun tell() {
+            seen.clear()
+            events.captured.onMediaMetadataChanged(stream)
+            events.captured.onPlayerErrorChanged(failed)
+            events.captured.onPlayerErrorChanged(null)
+            events.captured.onIsPlayingChanged(true)
+        }
+        tell()
+        assertEquals(listOf(stream, null, true), seen.filterNot { it is PlaybackException })
+        assertEquals(stream, player.mediaMetadata)
+        words = neutral
+        tell()
+        assertEquals(listOf(neutral, null, true), seen.filterNot { it is PlaybackException })
+        assertEquals(neutral, player.mediaMetadata)
+        (seen[1] as PlaybackException).let { assertEquals(listOf("Source error", null, failed.errorCode), listOf(it.message, it.cause, it.errorCode)) }
+        every { inner.playerError } returns mockk<ExoPlaybackException> { every { message } returns "Source error" }
+        assertNull(player.playerError!!.cause)
+        verify { inner.addListener(any()) }
+        player.removeListener(listener)
+        verify { inner.removeListener(any()) }
     }
 
     @Test

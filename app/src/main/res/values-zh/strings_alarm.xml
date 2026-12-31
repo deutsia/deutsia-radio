@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">闹钟</string>
+    <string name="alarm_channel_description">在闹钟响铃时显示</string>
+    <string name="alarm_soon_channel_name">闹钟响铃前</string>
+    <string name="alarm_soon_channel_description">在连接电台时以及闹钟稍后提醒时显示</string>
+    <string name="alarm_plain_channel_name">不经应用的闹钟</string>
+    <string name="alarm_plain_channel_description">在手机不允许应用启动时使用</string>
+    <string name="alarm_at">%s 的闹钟</string>
+    <string name="alarm_connecting">正在连接电台</string>
+    <string name="alarm_snooze">稍后提醒</string>
+    <string name="alarm_turn_off">关闭</string>
+    <string name="alarm_snoozed_until">已推迟到 %s</string>
+    <string name="alarm_missed">错过了闹钟</string>
+    <string name="alarm_missed_why">%s。当时手机已关机或应用已停止。</string>
+    <string name="alarm_unheard">闹钟已结束</string>
+    <string name="alarm_unheard_why">%s。30 分钟内无人停止闹钟。</string>
+    <string name="alarm_station_gone">电台已被删除</string>
+    <string name="alarm_station_unknown">无法读取电台</string>
+    <string name="alarm_tor_missing">Tor 未运行</string>
+    <string name="alarm_i2p_missing">I2P 未运行</string>
+    <string name="alarm_proxy_missing">代理没有响应</string>
+    <string name="alarm_not_answering">电台没有响应</string>
+    <string name="alarm_list">闹钟</string>
+    <string name="alarm_new">新建闹钟</string>
+    <string name="alarm_none">没有闹钟</string>
+    <string name="alarm_next">下次闹钟</string>
+    <string name="alarm_rings">响铃时间</string>
+    <string name="alarm_in_minutes">%1$s 分钟后</string>
+    <string name="alarm_in_hours">%1$s 小时 %2$s 分钟后</string>
+    <string name="alarm_fallback">如果电台无法播放，会响起手机的闹钟铃声。</string>
+    <string name="alarm_phone_sound">手机的闹钟铃声</string>
+    <string name="alarm_playing_now">正在播放</string>
+    <string name="alarm_your_sound">您手机的闹钟铃声</string>
+    <string name="alarm_delete">删除闹钟</string>
+    <string name="alarm_delete_title">删除此闹钟？</string>
+    <string name="alarm_why_exact">请允许精确闹钟，以便准时响铃。</string>
+    <string name="alarm_why_background">后台活动受到限制，因此闹钟可能不会响。</string>
+    <string name="alarm_why_notifications">没有通知时，您只能打开应用来停止闹钟。</string>
+    <string name="alarm_why_full_screen">闹钟界面无法自动打开，因此闹钟只会显示通知。</string>
+    <string name="alarm_allow_full_screen">允许全屏通知</string>
+    <string name="alarm_not_copied">无法为闹钟保存电台。届时会响起手机的闹钟铃声。</string>
+    <string name="alarm_library_note">闹钟响铃无需密码。闹钟开启期间，拿到您已解锁手机的人可以读取它的时间、上次响铃的时间、电台地址和代理登录信息。已关闭的闹钟的时间也能被读取。</string>
+</resources>

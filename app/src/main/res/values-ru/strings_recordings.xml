@@ -10,4 +10,43 @@
     <string name="rec_delete_detail">Файл будет удалён с устройства.</string>
     <string name="rec_not_deleted">Не удалось удалить запись</string>
     <string name="rec_no_app">На этом телефоне нет приложения, которое может воспроизвести эту запись</string>
+    <string name="rec_encrypted_note">Записи зашифрованы и остаются в приложении. Если удалить приложение, они пропадут. Если забыть пароль, тоже. Сколько их, какого они примерно размера и когда сделаны последние, по-прежнему видно.</string>
+    <string name="rec_in_app">В приложении, с шифрованием</string>
+    <string name="rec_ordinary">Не зашифрована</string>
+    <string name="rec_cut_off">Оборвана</string>
+    <string name="rec_play">Воспроизвести</string>
+    <string name="rec_pause">Пауза</string>
+    <string name="rec_position">Позиция</string>
+    <string name="rec_no_play">Приложение не может воспроизвести эту запись</string>
+    <string name="rec_save_file">Сохранить как обычный файл</string>
+    <string name="rec_save_file_warning">Файл не зашифрован. Любой, у кого есть телефон, и другие приложения могут найти его и воспроизвести, а в его имени указаны станция и время.</string>
+    <string name="rec_saved_file">Сохранено в %1$s</string>
+    <string name="rec_not_saved_file">Не удалось сохранить запись как файл. Возможно, хранилище заполнено.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s запись не зашифрована (%2$s).</item>
+        <item quantity="few">%1$s записи не зашифрованы (%2$s).</item>
+        <item quantity="many">%1$s записей не зашифрованы (%2$s).</item>
+        <item quantity="other">%1$s записи не зашифровано (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Имя обычного файла состоит из станции и времени, и другие приложения могут его воспроизвести. Переместить всё в приложение с шифрованием? Если вы забудете пароль, всё это будет потеряно. Android может ещё некоторое время помнить имена.</string>
+    <string name="rec_move">Переместить</string>
+    <string name="rec_leave">Оставить</string>
+    <plurals name="rec_moving">
+        <item quantity="one">Перемещается %1$s запись</item>
+        <item quantity="few">Перемещаются %1$s записи</item>
+        <item quantity="many">Перемещаются %1$s записей</item>
+        <item quantity="other">Перемещается %1$s записи</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">Не удалось переместить %1$s запись. Она осталась там, где была.</item>
+        <item quantity="few">Не удалось переместить %1$s записи. Они остались там, где были.</item>
+        <item quantity="many">Не удалось переместить %1$s записей. Они остались там, где были.</item>
+        <item quantity="other">Не удалось переместить %1$s записи. Они остались там, где были.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s запись нельзя открыть. Она относится к другой библиотеке или повреждена.</item>
+        <item quantity="few">%1$s записи нельзя открыть. Они относятся к другой библиотеке или повреждены.</item>
+        <item quantity="many">%1$s записей нельзя открыть. Они относятся к другой библиотеке или повреждены.</item>
+        <item quantity="other">%1$s записи нельзя открыть. Они относятся к другой библиотеке или повреждены.</item>
+    </plurals>
 </resources>

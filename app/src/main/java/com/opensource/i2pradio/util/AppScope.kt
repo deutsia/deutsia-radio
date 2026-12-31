@@ -14,5 +14,5 @@ import kotlinx.coroutines.SupervisorJob
 val appScope = CoroutineScope(
     SupervisorJob() + Dispatchers.Default +
         // An encrypted library is closed when the app is left, which must not crash it.
-        CoroutineExceptionHandler { _, e -> Log.e("AppScope", "Background work failed", e) }
+        CoroutineExceptionHandler { _, e -> Log.e("AppScope", "Background work failed: ${e.javaClass.simpleName}") }
 )

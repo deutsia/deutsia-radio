@@ -117,7 +117,7 @@ class ImportModel(private val app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 // A library that was closed meanwhile also throws a CancellationException. Nobody may miss that.
                 currentCoroutineContext().ensureActive()
-                Log.e("ImportModel", "Import failed, the library is unchanged", e)
+                Log.e("ImportModel", "Import failed, the library is unchanged: ${e.javaClass.simpleName}")
                 failed = true
                 texts.getString(R.string.import_error_message, e.message)
             }

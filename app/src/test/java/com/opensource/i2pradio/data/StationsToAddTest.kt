@@ -42,4 +42,12 @@ class StationsToAddTest {
             namesToAdd(emptyList(), station("same", "http://b.example/2"), station("same", "http://a.example/1"))
         )
     }
+
+    @Test
+    fun `the same address over another way is another station`() {
+        val direct = station("direct", "http://a.example/live")
+        val tor = direct.copy(name = "tor", useProxy = true, proxyType = "TOR", proxyHost = "127.0.0.1", proxyPort = 9050)
+        assertEquals(listOf("direct", "tor"), namesToAdd(emptyList(), direct, tor, tor))
+        assertEquals(emptyList<String>(), namesToAdd(listOf(direct.streamUrl), direct, tor))
+    }
 }

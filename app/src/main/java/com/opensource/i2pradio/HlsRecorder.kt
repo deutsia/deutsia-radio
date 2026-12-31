@@ -11,6 +11,7 @@ import com.opensource.i2pradio.recording.RouteBlockedException
 import com.opensource.i2pradio.recording.StreamReader
 import java.io.IOException
 import java.net.URI
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * Records an HLS (HTTP Live Streaming) audio stream by repeatedly fetching
@@ -18,20 +19,20 @@ import java.net.URI
  * segment bytes into the output.
  *
  * Supports:
- * - Master playlists (selects the highest-bandwidth variant).
+ * - Master playlists (selects the highest-bandwidth variant, or its sound if that has a playlist of its own).
  * - Media playlists, both VOD (#EXT-X-ENDLIST) and live.
  *
  * Segments are recognised by their media sequence number, so that
  * re-polling a live playlist, also after an outage, only appends new ones.
  */
 class HlsRecorder(
-    private val source: RecordingSource,
+    private var source: RecordingSource,
     private val session: RecordingSession,
     private val connection: RecordingConnection,
     private val output: RecordingOutput,
     private val retry: RecordingRetry,
 ) : StreamReader {
-    data class Variant(val uri: String, val bandwidth: Long)
+    data class Variant(val uri: String, val bandwidth: Long, /** The group of its sound. */ val audio: String? = null)
 
     data class ParsedPlaylist(
         val isMaster: Boolean,
@@ -43,9 +44,16 @@ class HlsRecorder(
         val initSegmentUri: String? = null,
         /** The method, if the segments cannot be read without a key. */
         val encryption: String? = null,
+        /** By their group, the playlists of sound that is not in the variants themselves. */
+        val audio: Map<String, String> = emptyMap(),
+        /** For each segment which bytes of its address it is. Null if all of them. */
+        val ranges: List<LongRange?> = emptyList(),
+        val initSegmentRange: LongRange? = null,
     )
 
     override val goesOnInSameFile = true
+    override var isOnDemand = false
+        private set
 
     private val knownSegments = LinkedHashSet<String>()
     private var newestSegment = -1L
@@ -62,6 +70,14 @@ class HlsRecorder(
     private var hasEnded = false
     /** Whether the list that has ended still had segments that were refused. */
     private var isIncomplete = false
+    /** The address is another one, and nothing of its list was seen yet. */
+    private var isMoved = false
+
+    override fun follow(source: RecordingSource): Boolean {
+        if (!source.isSameWithoutToken(this.source)) isMoved = true
+        this.source = source
+        return true
+    }
 
     override fun read() {
         // After a failure the master playlist may name another one.
@@ -77,6 +93,7 @@ class HlsRecorder(
                 throw e
             }
             if (!playlist.hasEndList) hasEnded = false
+            isOnDemand = playlist.hasEndList
             val newSegments = appendNewSegments(playlistUrl, playlist)
             // An encoder that starts again may leave its old list behind, ended or as it was.
             if (playlist.hasEndList && !isVariantKept) return
@@ -111,7 +128,7 @@ class HlsRecorder(
         if (!first.isMaster) return masterUrl to first
         val variant = first.variants.maxByOrNull { it.bandwidth }
             ?: throw PlaylistException("Master playlist has no variants")
-        val url = resolveUrl(masterUrl, variant.uri)
+        val url = resolveUrl(masterUrl, first.audio[variant.audio] ?: variant.uri)
         return fetchPlaylist(url).also { variantUrl = url }
     }
 
@@ -126,7 +143,15 @@ class HlsRecorder(
         if (playlist.segments.isEmpty()) return 0
         val names = namesOf(playlist)
         var sequence = sequenceOf(playlist, names)
-        val startsAgain = hasStartedAgain(sequence, names)
+        // The same segments under another address go on. Anything else may not fit into the file.
+        val isOther = isMoved && format != null && names.withIndex().none { (index, name) -> "${sequence + index}:$name" in knownSegments }
+        isMoved = false
+        if (isOther) {
+            format = null
+            writtenInitSegment = null
+            hasEnded = false
+        }
+        val startsAgain = isOther || hasStartedAgain(sequence, names)
         // The programme was over, so this is its archive and not a new start.
         if (hasEnded && playlist.hasEndList && (startsAgain || !isIncomplete)) return 0
         // Not an IOException: trying again would not help.
@@ -145,7 +170,7 @@ class HlsRecorder(
             }
         }
         begin(playlist)
-        playlist.initSegmentUri?.let { appendInitSegment(resolveUrl(playlistUrl, it)) }
+        playlist.initSegmentUri?.let { appendInitSegment(resolveUrl(playlistUrl, it), playlist.initSegmentRange) }
 
         var added = 0
         var refusal: HttpStatusException? = null
@@ -155,7 +180,7 @@ class HlsRecorder(
             // Recorded, from before the recording began, or the same under the name of a new session.
             if (number <= newestSegment) return@forEachIndexed
             try {
-                output.write(fetchSegment(resolveUrl(playlistUrl, uri)))
+                output.write(fetchSegment(resolveUrl(playlistUrl, uri), playlist.ranges.getOrNull(index)))
                 retry.received()
                 session.received()
                 added++
@@ -168,7 +193,7 @@ class HlsRecorder(
                     variantUrl = null
                     return added
                 }
-                android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                android.util.Log.w(TAG, "Segment left out: ${e.javaClass.simpleName}")
                 refusal = e
                 retry.refused()
             }
@@ -182,8 +207,9 @@ class HlsRecorder(
 
     /** The part after the ? is often a token that changes each time. Sometimes only it tells the segments apart. */
     private fun namesOf(playlist: ParsedPlaylist): List<String> {
-        val names = playlist.segments.map { it.substringBefore('?') }
-        return if (names.toSet().size == names.size) names else playlist.segments
+        fun List<String>.withPlace() = mapIndexed { i, name -> playlist.ranges.getOrNull(i)?.let { "$name@${it.first}" } ?: name }
+        val names = playlist.segments.map { it.substringBefore('?') }.withPlace()
+        return if (names.toSet().size == names.size) names else playlist.segments.withPlace()
     }
 
     /**
@@ -228,19 +254,19 @@ class HlsRecorder(
     }
 
     /** The start of an fMP4/CMAF stream (#EXT-X-MAP), without which nothing after it can be read. */
-    private fun appendInitSegment(url: String) {
+    private fun appendInitSegment(url: String, range: LongRange?) {
         // The part after the ? is often a token that changes each time.
-        val name = url.substringBefore('?')
+        val name = url.substringBefore('?') + (range?.let { "@${it.first}" } ?: "")
         if (name == writtenInitSegment) return
-        val data = fetchSegment(url)
+        val data = fetchSegment(url, range)
         // A new one means other codec settings, which don't fit into the same file.
         if (writtenInitSegment != null) output.begin(format ?: "m4a", segmented = true, codecChanged = true)
         output.write(data)
         writtenInitSegment = name
     }
 
-    private fun fetchSegment(url: String): ByteArray =
-        connection.fetchSegment(source, url)
+    private fun fetchSegment(url: String, range: LongRange?): ByteArray =
+        connection.fetchSegment(source, url, range)
 
     private fun forgetOldSegments(inPlaylist: Int) {
         var surplus = knownSegments.size - maxOf(MAX_KNOWN_SEGMENTS, inPlaylist)
@@ -269,8 +295,13 @@ class HlsRecorder(
             var mediaSequence = 0L
             var hasEndList = false
             var pendingBandwidth: Long? = null
+            var pendingAudio: String? = null
+            val sounds = mutableListOf<String>()
             var initSegmentUri: String? = null
             var encryption: String? = null
+            val ranges = mutableListOf<LongRange?>()
+            var pendingRange: String? = null
+            var initSegmentRange: LongRange? = null
 
             for (raw in lines) {
                 val line = raw.trim()
@@ -280,7 +311,9 @@ class HlsRecorder(
                         isMaster = true
                         val bwMatch = Regex("BANDWIDTH=(\\d+)").find(line)
                         pendingBandwidth = bwMatch?.groupValues?.get(1)?.toLongOrNull() ?: 0L
+                        pendingAudio = quoted(line, "AUDIO")
                     }
+                    line.startsWith("#EXT-X-MEDIA:") && "TYPE=AUDIO" in line -> sounds.add(line)
                     line.startsWith("#EXT-X-TARGETDURATION:") -> {
                         targetDuration = line.substringAfter(":").trim().toDoubleOrNull() ?: 6.0
                     }
@@ -297,15 +330,21 @@ class HlsRecorder(
                         // fMP4/CMAF init segment - extract URI from #EXT-X-MAP:URI="..."
                         val uriMatch = Regex("""URI="([^"]+)"""").find(line)
                         initSegmentUri = uriMatch?.groupValues?.get(1)
+                        initSegmentRange = quoted(line, "BYTERANGE")?.let { rangeOf(it, 0) }
                     }
+                    line.startsWith("#EXT-X-BYTERANGE:") -> pendingRange = line.substringAfter(":")
                     line.startsWith("#") -> {
                         // Other tags - ignored
                     }
                     else -> {
                         if (pendingBandwidth != null) {
-                            variants.add(Variant(line, pendingBandwidth!!))
+                            variants.add(Variant(line, pendingBandwidth!!, pendingAudio))
                             pendingBandwidth = null
                         } else {
+                            // Without a place it follows the one before
+                            val next = ranges.lastOrNull()?.takeIf { segments.last() == line }?.let { it.last + 1 } ?: 0
+                            ranges.add(pendingRange?.let { rangeOf(it, next) })
+                            pendingRange = null
                             segments.add(line)
                         }
                     }
@@ -321,8 +360,22 @@ class HlsRecorder(
                 hasEndList = hasEndList,
                 initSegmentUri = initSegmentUri,
                 encryption = encryption,
+                // The usual one of each group. Without an address its sound is in the variant.
+                audio = sounds.groupBy { quoted(it, "GROUP-ID").orEmpty() }
+                    .mapNotNull { (group, all) -> quoted(all.firstOrNull { "DEFAULT=YES" in it } ?: all.first(), "URI")?.let { group to it } }.toMap(),
+                ranges = ranges,
+                initSegmentRange = initSegmentRange,
             )
         }
+
+        /** From "length@start". */
+        private fun rangeOf(text: String, next: Long): LongRange? {
+            val length = text.substringBefore('@').trim().toLongOrNull()?.takeIf { it > 0 } ?: return null
+            val start = text.substringAfter('@', "").trim().toLongOrNull() ?: next
+            return start until start + length
+        }
+
+        private fun quoted(line: String, name: String): String? = Regex("""[:,]\s*$name="([^"]*)"""").find(line)?.groupValues?.get(1)
 
         fun resolveUrl(baseUrl: String, relativeUri: String): String {
             if (relativeUri.startsWith("http://", ignoreCase = true) ||
@@ -330,11 +383,8 @@ class HlsRecorder(
             ) {
                 return relativeUri
             }
-            return try {
-                URI(baseUrl).resolve(relativeUri).toString()
-            } catch (e: Exception) {
-                relativeUri
-            }
+            // Not java.net.URI, which refuses a space or a | that players accept
+            return baseUrl.toHttpUrlOrNull()?.resolve(relativeUri)?.toString() ?: relativeUri
         }
 
         fun detectSegmentExtension(segmentUri: String): String {

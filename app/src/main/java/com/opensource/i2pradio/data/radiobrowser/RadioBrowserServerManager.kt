@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.net.ApiHttpClient
+import com.opensource.i2pradio.net.readable
+import com.opensource.i2pradio.net.text
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -31,6 +33,9 @@ object RadioBrowserServerManager {
 
     // DNS discovery domain
     private const val DNS_LOOKUP_HOST = "all.api.radio-browser.info"
+
+    // Whoever answers the DNS questions chooses the names too. Only below this one the certificate proves something.
+    private val SERVER_NAME = Regex("""([a-z0-9-]+\.)+api\.radio-browser\.info\.?""", RegexOption.IGNORE_CASE)
 
     // Fallback API endpoint to fetch server list (if DNS fails)
     internal const val DISCOVERY_URL = "https://all.api.radio-browser.info/json/servers"
@@ -226,8 +231,8 @@ object RadioBrowserServerManager {
                     // Filter out entries that are just IPs or the lookup host itself
                     if (hostname != DNS_LOOKUP_HOST &&
                         hostname != ip &&
-                        hostname.contains("api.radio-browser.info")) {
-                        servers.add(hostname)
+                        SERVER_NAME.matches(hostname)) {
+                        servers.add(hostname.removeSuffix("."))
                         Log.d(TAG, "Discovered server: $hostname (from IP: $ip)")
                     }
                 } catch (e: Exception) {
@@ -270,15 +275,14 @@ object RadioBrowserServerManager {
             val response = client.newCall(request).execute()
 
             if (response.isSuccessful) {
-                val body = response.body?.string()
-                response.close()
+                val body = response.use { it.text() }
 
-                if (!body.isNullOrEmpty()) {
-                    val jsonArray = JSONArray(body)
+                if (body.isNotEmpty()) {
+                    val jsonArray = readable { JSONArray(body) }
                     for (i in 0 until jsonArray.length()) {
                         val obj = jsonArray.getJSONObject(i)
                         val name = obj.optString("name", "")
-                        if (name.isNotEmpty() && name.contains("api.radio-browser.info")) {
+                        if (SERVER_NAME.matches(name)) {
                             servers.add(name)
                             Log.d(TAG, "API discovered server: $name")
                         }

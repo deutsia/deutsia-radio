@@ -53,7 +53,7 @@
     <string name="set_export_csv">စာရင်းဇယားများအတွက်</string>
     <string name="set_export_playlist">အခြားဖွင့်စက်များအတွက်</string>
     <string name="set_export_warning_lead">ဖိုင်ကို ကုဒ်မဝှက်ထားပါ။</string>
-    <string name="set_export_warning">ပရောက်စီ လော့ဂ်အင်များနှင့် အချိန်ဇယားများ မပါပါ။</string>
+    <string name="set_export_warning">ပရောက်စီ လော့ဂ်အင်များ၊ အချိန်ဇယားများနှင့် နှိုးစက်များ မပါပါ။</string>
     <string name="set_export_choose">တည်နေရာ ရွေးရန်</string>
     <string name="sch_tile">အချိန်ဇယား</string>
     <string name="sch_new">အသံသွင်းရန် အချိန်သတ်မှတ်မည်</string>

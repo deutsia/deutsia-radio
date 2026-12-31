@@ -18,3 +18,4 @@ local.properties
 *.jks
 keystore.properties
 .kotlin
+/settings-gradle.lockfile

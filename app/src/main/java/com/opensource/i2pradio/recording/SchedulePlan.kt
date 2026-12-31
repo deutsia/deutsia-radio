@@ -56,9 +56,9 @@ class SchedulePlan private constructor(
                 var next = snapshot.timing.nextWindow(now)
                 val isDone = next != null && run?.window == next && run.state != RunState.RUNNING && run.reason != RunReason.CHANGED
                 if (isDone) next = snapshot.timing.nextWindow(next!!.endMillis)
-                val planned = history.copy(
-                    planned = next, plannedAt = if (next == history.planned) history.plannedAt else now, run = run
-                )
+                // Only asked whether that was after the start. Any other time would just tell when the app was used.
+                val plannedAt = (if (next == history.planned) history.plannedAt else now).takeIf { next != null && it > next.startMillis } ?: 0
+                val planned = history.copy(planned = next, plannedAt = plannedAt, run = run)
                 updated[id] = planned
                 if (next == null) continue
                 if (next.startMillis > now) {

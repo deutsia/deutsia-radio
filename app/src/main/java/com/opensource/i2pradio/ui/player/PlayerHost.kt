@@ -7,6 +7,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.net.Uri
 import android.os.Build
+import android.os.PersistableBundle
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,8 +52,9 @@ import com.opensource.i2pradio.recording.RecordingStorage
 import com.opensource.i2pradio.recording.ScheduleState
 import com.opensource.i2pradio.tor.TorManager.TorState
 import com.opensource.i2pradio.ui.PreferencesHelper
-import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.RadioViewModel
+import com.opensource.i2pradio.ui.alarm.AlarmModel
+import com.opensource.i2pradio.ui.library.LibraryChoice
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.LogoColors
 import com.opensource.i2pradio.ui.parts.SecondaryButton
@@ -79,6 +81,7 @@ import com.opensource.i2pradio.ui.state.waitsForTor
 import com.opensource.i2pradio.ui.theme.StationColor
 import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.util.queueAround
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -92,6 +95,9 @@ enum class PlayerSheet { SLEEP, SOUND, RECORD }
 /** What the player needs from the screen that it lies on. */
 interface PlayerShell : ScheduleShell {
     val schedules: ScheduleModel
+    val alarms: AlarmModel
+    /** The list of alarms. */
+    fun openAlarms()
     val radio: RadioService?
     fun closePlayer()
     /** The user plays or stops something, so nothing else may start by itself any more. */
@@ -223,6 +229,11 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
         viewModel.libraryChanged()
     }
 
+    fun libraryLocked() {
+        queue = emptyList()
+        pending = null
+    }
+
     private fun turned() {
         if (!hint) return
         hint = false
@@ -307,7 +318,11 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     }
 
     private fun copy(song: String) {
-        activity.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(song, song))
+        val isEncrypted = LibraryLock.isEncrypted(activity)
+        val clip = ClipData.newPlainText(if (isEncrypted) activity.getString(R.string.app_name) else song, song)
+        // Android 13 has a name for it: it is not shown on the screen then, nor sent to other devices. Some keyboards know it on older phones.
+        if (isEncrypted) clip.description.extras = PersistableBundle().apply { putBoolean("android.content.extra.IS_SENSITIVE", true) }
+        activity.getSystemService(ClipboardManager::class.java).setPrimaryClip(clip)
         // Newer phones show by themselves what was copied.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) say(R.string.toast_metadata_copied)
     }
@@ -333,6 +348,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     fun Content(pane: Boolean = false) {
         val playback by states.playback.collectAsStateWithLifecycle()
         val route by states.route.collectAsStateWithLifecycle()
+        val alarms by shell.alarms.items.collectAsStateWithLifecycle()
         val station = playback.station
         LaunchedEffect(station, changes) {
             station?.let(viewModel::follow)
@@ -375,6 +391,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             },
             recording = playback.recording,
             sleepEndsAt = playback.sleepEndsAt,
+            wakesAt = alarms.orEmpty().filter { it.station != null && it.station.id == station?.id }.mapNotNull { it.next }.minOrNull(),
             hint = hint
         ) { size ->
             if (station != null) {
@@ -405,6 +422,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             record = { record(ui.record) },
             recordOptions = { sheet = PlayerSheet.RECORD },
             sleep = { sheet = PlayerSheet.SLEEP },
+            alarms = shell::openAlarms,
             sound = { sheet = PlayerSheet.SOUND },
             copySong = { ui.song?.let(::copy) },
             menu = buildList {
@@ -466,7 +484,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
                 var all by remember { mutableStateOf(PreferencesHelper.isRecordAllStationsEnabled(activity)) }
                 val look = playerUi(playback, states.route.value).record
                 RecordSheet(
-                    playback.recording?.stationName ?: playback.station?.name, look, keep, all, recordingFolder(),
+                    playback.recording?.stationName ?: playback.station?.name, look, keep, all, recordingFolder(), LibraryLock.isEncrypted(activity),
                     RecordActions(
                         start = { startRecording(); close() },
                         stop = { stopRecording(); close() },

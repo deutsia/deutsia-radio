@@ -184,7 +184,7 @@ object DigestAuthenticator {
 
             return response
         } catch (e: Exception) {
-            android.util.Log.e("DigestAuthenticator", "Error calculating digest response", e)
+            android.util.Log.e("DigestAuthenticator", "Error calculating digest response: ${e.javaClass.simpleName}")
             return null
         }
     }

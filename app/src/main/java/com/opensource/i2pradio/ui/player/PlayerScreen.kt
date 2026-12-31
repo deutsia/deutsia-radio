@@ -56,6 +56,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.layout.layout
@@ -98,6 +99,7 @@ import com.opensource.i2pradio.ui.state.Way
 import com.opensource.i2pradio.ui.state.lengthText
 import com.opensource.i2pradio.ui.state.minutesLeft
 import com.opensource.i2pradio.ui.state.asked
+import com.opensource.i2pradio.ui.shell.clock
 import com.opensource.i2pradio.ui.state.willUse
 import com.opensource.i2pradio.ui.theme.RadioShapes
 import com.opensource.i2pradio.ui.theme.RadioText
@@ -138,6 +140,8 @@ class PlayerView(
     val liking: Liking = Liking.NOTHING,
     val recording: RecordingUiState? = null,
     val sleepEndsAt: Long? = null,
+    /** When the next alarm with this station rings. Without one there is no bar for it. */
+    val wakesAt: Long? = null,
     /** Nobody has turned the dial yet. */
     val hint: Boolean = false,
     val art: @Composable (Dp) -> Unit = {}
@@ -164,6 +168,7 @@ class PlayerActions(
     val record: () -> Unit = {},
     val recordOptions: () -> Unit = {},
     val sleep: () -> Unit = {},
+    val alarms: () -> Unit = {},
     val sound: () -> Unit = {},
     val copySong: () -> Unit = {},
     val menu: List<MenuItem> = emptyList()
@@ -172,6 +177,8 @@ class PlayerActions(
 /** Sizes by screen, as in the layout functions of the mockups (player.py). [height] is that of the whole screen. */
 private class Sizes(
     val width: Dp, private val height: Dp, val z: Float, val landscape: Boolean, val top: Dp,
+    /** There is a fourth bar, so all of them are lower. */
+    private val four: Boolean,
     /** The words of the header left the radio too little room. */
     private val cramped: Boolean = false
 ) {
@@ -204,7 +211,7 @@ private class Sizes(
     val inside = if (!landscape) pad else if (low) 12.dp else 16.dp
 
     /** The lowest radio that shows everything at once: less leaves no room for the title, or for what is wrong. */
-    val least = inside * 2 + art + 28.dp + neighbours + 72.dp * z + if (landscape) 0.dp else 190.dp
+    val least = inside * 2 + art + 28.dp + neighbours + 72.dp * z + if (landscape) 0.dp else if (four) 222.dp else 190.dp
 
     /** From here the strip replaces the aerial. It has the words that do not fit elsewhere. */
     val strip = z >= (if (low || landscape) 1.25f else 1.4f) || !landscape && height - top - header - bottom < least
@@ -221,13 +228,15 @@ private class Sizes(
         else -> 180.dp
     }
     val gap = if (landscape) (if (huge) 8.dp else 24.dp) else if (dial > 190.dp) 16.dp else if (low) 7.dp else 11.dp
+    val bar = if (four) 48.dp else 54.dp
+    val barGap = if (four) 8.dp else gap
     val title = if (landscape) (if (low) 30 else 40) else if (tall) 56 else if (narrow) 46 else 48
 
     /** Under this there is no room for the artist. */
     val artist = !landscape || height >= 340.dp
     val margin = if (landscape) 16.dp else 12.dp
 
-    fun cramped() = Sizes(width, height, z, landscape, top, cramped = true)
+    fun cramped() = Sizes(width, height, z, landscape, top, four, cramped = true)
 }
 
 /** Previous and Next beside the dial. */
@@ -260,7 +269,7 @@ fun PlayerScreen(
         val landscape = height < 480.dp && maxWidth >= 560.dp
         val s = Sizes(
             if (landscape) maxWidth else minOf(maxWidth, 600.dp), height, LocalDensity.current.fontScale,
-            landscape, insideTop + outsideTop
+            landscape, insideTop + outsideTop, four = view.wakesAt != null
         )
         Column(
             Modifier.fillMaxHeight().width(s.width)
@@ -850,8 +859,10 @@ private fun Bars(view: PlayerView, actions: PlayerActions, quiet: Color, s: Size
     val left = view.sleepEndsAt?.let { radioString(R.string.mini_minutes, minutesLeft(it, wallClock(5000)).toString()) }
     val sleep = left ?: radioString(R.string.player_sleep)
     val sound = radioString(if (ui.silent) R.string.player_muted else R.string.player_sound)
-    val fit = barFit(listOf(record, sleep, sound), maxWidth, s)
-    Column(verticalArrangement = Arrangement.spacedBy(s.gap)) {
+    val wakes = view.wakesAt?.let { foreign(clock(LocalContext.current, it)) }
+    val width = maxWidth
+    val fit = barFit(listOfNotNull(record, sleep, wakes, sound), width, s)
+    Column(verticalArrangement = Arrangement.spacedBy(s.barGap)) {
         when (ui.record) {
             RecordLook.RUNNING -> Bar(
                 record, RadioIcons.stop, fit, enabled, c.rec, c.onRec, said = radioString(R.string.mini_recording_said, length),
@@ -874,14 +885,33 @@ private fun Bars(view: PlayerView, actions: PlayerActions, quiet: Color, s: Size
             sleep, RadioIcons.sleep, fit, enabled, c.dial, c.onDial,
             said = left?.let { radioString(R.string.player_sleep) + ", " + it }, onClick = actions.sleep
         )
+        if (wakes != null) Bar(
+            wakes, RadioIcons.alarm, fit, enabled, c.dial, c.onDial,
+            said = radioString(R.string.alarm_title) + ", " + wakes, onClick = actions.alarms,
+            // Without it, nothing says what this time is.
+            sign = fit.icon ?: signBeside(wakes, width, fit, s)
+        )
         if (ui.silent) Bar(
             sound, RadioIcons.mute, fit, enabled, c.onDial, c.dial, LocalContentColor.current, onClick = actions.sound
         ) else Bar(sound, RadioIcons.sound, fit, enabled, c.dial, c.onDial, onClick = actions.sound)
     }
 }
 
-/** The room of a bar beside its words, the size of its words, and whether its icon still fits. */
-private class BarFit(val side: Dp, val gap: Dp, val icon: Dp?, val label: TextStyle)
+/** The size of an icon that fits beside [text] although others have none. */
+@Composable
+private fun signBeside(text: String, width: Dp, fit: BarFit, s: Sizes): Dp? {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, width, density, fit) {
+        fun lines(room: Dp) = with(density) { measurer.measured(text, fit.label, room.roundToPx(), Int.MAX_VALUE) }.lineCount
+        val words = text.split(' ').maxOf { with(density) { measurer.measured(it, fit.label, Constraints.Infinity, 1).size.width.toDp() } }
+        val room = width - fit.side * 2
+        listOf(if (s.narrow) 20.dp else 22.dp, 16.dp).firstOrNull { words <= room - fit.gap - it && lines(room - fit.gap - it) <= lines(room) }
+    }
+}
+
+/** The height of a bar, the room beside its words, the size of its words, and whether its icon still fits. */
+private class BarFit(val height: Dp, val side: Dp, val gap: Dp, val icon: Dp?, val label: TextStyle)
 
 /** All bars look alike, whatever they say now: the icons go before a word is broken, then the words get smaller. */
 @Composable
@@ -893,13 +923,13 @@ private fun barFit(said: List<String>, width: Dp, s: Sizes): BarFit {
     val words = said.flatMap { it.split(' ') }.map { word -> word.map { if (it.isDigit()) '0' else it }.joinToString("") }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    return remember(words, width, density, s.large, s.huge, s.narrow) {
+    return remember(words, width, density, s.large, s.huge, s.narrow, s.bar) {
         fun fits(label: TextStyle, room: Dp) = words.all {
             with(density) { measurer.measured(it, label, Constraints.Infinity, 1).size.width <= room.toPx() }
         }
         val label = RadioType.label.numbers
-        if ((!s.large || s.huge) && fits(label, width - side * 2 - gap - icon)) BarFit(side, gap, icon, label)
-        else BarFit(side, gap, null, (0..4).map { label.copy(fontSize = (label.fontSize.value - it).sp) }.let { all ->
+        if ((!s.large || s.huge) && fits(label, width - side * 2 - gap - icon)) BarFit(s.bar, side, gap, icon, label)
+        else BarFit(s.bar, side, gap, null, (0..4).map { label.copy(fontSize = (label.fontSize.value - it).sp) }.let { all ->
             all.firstOrNull { fits(it, width - side * 2) } ?: all.last()
         })
     }
@@ -909,9 +939,9 @@ private fun barFit(said: List<String>, width: Dp, s: Sizes): BarFit {
 @Composable
 private fun Bar(
     text: String, icon: ImageVector, fit: BarFit, enabled: Boolean, fill: Color, words: Color, edge: Color? = null,
-    tint: Color = words, said: String? = null, does: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit
+    tint: Color = words, said: String? = null, does: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit, sign: Dp? = fit.icon
 ) = Row(
-    Modifier.fillMaxWidth().heightIn(min = 54.dp).clip(RadioShapes.round).background(fill)
+    Modifier.fillMaxWidth().heightIn(min = fit.height).clip(RadioShapes.round).background(fill)
         .then(if (edge != null) Modifier.border(1.5.dp, edge, RadioShapes.round) else Modifier)
         .combinedClickable(
             enabled = enabled, role = Role.Button, onClickLabel = does, onLongClick = options,
@@ -921,7 +951,7 @@ private fun Bar(
         .padding(horizontal = fit.side, vertical = 6.dp),
     Arrangement.spacedBy(fit.gap), Alignment.CenterVertically
 ) {
-    fit.icon?.let { Glyph(icon, it, tint) }
+    sign?.let { Glyph(icon, it, tint, Modifier.testTag("sign")) }
     RadioText(text, style = fit.label, color = words)
 }
 
