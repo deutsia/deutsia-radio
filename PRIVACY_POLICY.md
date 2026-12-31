@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last Updated:** December 24, 2026
+**Last Updated:** December 31, 2026
 
 **deutsia radio** ("the App") is an open-source, privacy-focused radio streaming application developed by deutsia. This Privacy Policy explains how the App handles your information.
 
@@ -39,7 +39,7 @@ The App stores the following data **locally on your device only**:
 
 This local data is:
 - Not sent to us or to anyone else
-- Optionally encrypted using SQLCipher, if you enable database encryption: your stations and listening history. App settings, pictures of stations and recorded audio files are not encrypted. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it. If you make a recovery code, the app stores the key of the library a second time, locked with that code. The code itself is never stored. If you let a fingerprint or face open the encrypted library, the app stores its key once more, locked with a key of the Android Keystore that works only after the phone has recognized you. The app never gets your fingerprint or face, only the answer of the phone
+- Optionally encrypted using SQLCipher, if you enable database encryption: your stations, their pictures, listening history, new recordings and proxy logins. General settings are not encrypted, and the number, size and dates of your recordings can still be seen. For scheduled recordings, which must start without your password, the name, address and proxy settings (with login) of each station, the times and the results are also stored outside the library, encrypted with a key of the device and not with your password. Alarms work the same way, except that their times are not encrypted. An older copy of the library that was kept without encryption, by "Start a new library" or an interrupted change of an old version, stays that way. The app tells you about it and offers to delete it. If you make a recovery code, the app stores the key of the library a second time, locked with that code. The code itself is never stored. If you let a fingerprint or face open the encrypted library, the app stores its key once more, locked with a key of the Android Keystore that works only after the phone has recognized you. The app never gets your fingerprint or face, only the answer of the phone
 - Protected by app lock (password, fingerprint or face) if enabled
 - Completely under your control and can be deleted at any time
 
@@ -55,7 +55,7 @@ The App connects to [RadioBrowser](https://www.radio-browser.info/) to browse an
 
 ### Radio Registry
 
-The list of Tor and I2P stations comes from https://api.deutsia.com, which is run by the developer of this App. It is asked when you open Browse or add all stations of one of these networks. You can turn it off ("Tor and I2P directory").
+The list of Tor and I2P stations comes from https://api.deutsia.com, which is run by the developer of this App. It is asked when you open Browse or add all stations of one of these networks. If the normal address doesn't answer and Tor is running, the App asks its .onion address through Tor. You can turn it off ("Tor and I2P directory").
 
 ### Radio Stream Providers
 
@@ -82,14 +82,15 @@ The App requests the following Android permissions:
 | Wake Lock | Prevent device from sleeping during playback |
 | Notifications | Show playback controls in notification area |
 | Storage (Android 7 to 9) | Save recorded audio files to your device |
-| Exact alarms | Optional: start scheduled recordings on time |
-| Start after a restart | Set scheduled recordings again after the phone was restarted |
+| Exact alarms | Optional: start alarms and scheduled recordings on time |
+| Full screen notification | Show a ringing alarm on the lock screen |
+| Start after a restart | Set alarms and scheduled recordings again after the phone was restarted |
 | Network state | Reconnect when a network returns |
 | Biometric | Optional: unlock the app, and with encryption the library, with a fingerprint or face |
 
 ## Data Security
 
-- **Local Encryption**: Optional SQLCipher database encryption protects your stations and listening history at rest. What it does not cover is listed above under the local data
+- **Local Encryption**: Optional SQLCipher database encryption protects your stations, their pictures, listening history and new recordings at rest. What it does not cover is listed above under the local data
 - **Credential Protection**: Proxy passwords are encrypted using AES-256-GCM via Android Jetpack Security
 - **App Lock**: Optional password, fingerprint or face protection
 - **No Cloud Sync**: The App does not copy your stations, history or settings anywhere

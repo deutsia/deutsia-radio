@@ -40,6 +40,7 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 - **70,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [API](https://api.deutsia.com). You can also add any stream by URL
 - **Tor and I2P** (`.onion` and `.i2p`) next to ordinary web stations, all optional
 - **Recording**, across any station, scheduled or instant
+- **Alarm clock**, wake up to any station. If it doesn't play, your phone's alarm sound does
 - **Sleep timer, equalizer** and automatic reconnect
 - **Material You**, 6 color themes, light, dark and pure black
 - **App lock** with a password or biometrics, and an optional encrypted library
@@ -75,13 +76,13 @@ The app has no analytics and no telemetry. Your stations, history and settings s
 You can turn off the directories, logos and listening history under Settings > Privacy and lock, and use the app with only your own library.
 
 **Encrypted library (optional)**
-- SQLCipher encrypts your stations, history and scheduled recordings. Your password is required to open them (Argon2id and the Android Keystore)
+- Encrypts your stations, their images, history, new recordings and proxy logins. Your password is required to open them (Argon2id and the Android Keystore)
 - An optional recovery code helps if you forget the password or the phone loses its key. It is shown once and works once, so keep it as safe as a password
 - Biometric unlock is optional and off by default. Keep in mind that someone could force you to use your finger or face
 
 **What is not covered by your password**
-- Settings, station images and recorded audio files are not encrypted, and neither is the library position of the last played station
-- Scheduled recordings have to start without your password. The name, address and proxy settings (with login) of their stations, the times and the results are stored outside the library, encrypted with a key of the device
+- General settings are not encrypted. The number, size and dates of your recordings can still be seen
+- Scheduled recordings have to start without your password. The name, address and proxy settings (with login) of their stations, the times and the results are stored outside the library, encrypted with a key of the device. Alarms work the same way, except that their times are not encrypted
 - An older copy of the library that was kept without encryption stays that way. The app tells you about it and offers to delete it
 - If the phone loses its key, the recovery code does not bring back proxy passwords
 
@@ -115,10 +116,10 @@ Releases are signed with [Sigstore](https://www.sigstore.dev/). To verify, downl
 # Replace the version number with the release you downloaded
 cd ~/Downloads
 cosign verify-blob \
-  --bundle deutsia-radio-v1.9.1.apk.sigstore \
+  --bundle deutsia-radio-v1.9.2.apk.sigstore \
   --certificate-identity siewargottlichschon@gmail.com \
   --certificate-oidc-issuer https://github.com/login/oauth \
-  deutsia-radio-v1.9.1.apk
+  deutsia-radio-v1.9.2.apk
 ```
 ### Verifying from Zapstore
 
