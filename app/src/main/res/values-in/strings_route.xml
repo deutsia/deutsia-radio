@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">Semuanya melalui Tor atau I2P</string>
     <string name="route_all_proxy">Semuanya melalui proxy kustom</string>
     <string name="route_all_proxy_except">Proxy kustom, kecuali stasiun Tor dan I2P</string>
-    <string name="route_proxy_unchecked">%1$s, port %2$s, belum diperiksa</string>
+    <string name="route_proxy_unchecked">%1$s, port %2$s</string>
     <string name="route_start_tor">Mulai Tor</string>
     <string name="route_install">Instal</string>
     <string name="route_set_up">Siapkan</string>

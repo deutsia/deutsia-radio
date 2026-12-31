@@ -58,7 +58,9 @@
     <string name="mini_open">ပလေယာကို ဖွင့်ပါ</string>
     <string name="mini_close">ရပ်၍ ပလေယာကို ပိတ်ပါ</string>
     <string name="mini_minutes">%1$s မိနစ်</string>
-    <string name="mini_timer_said">ရေဒီယိုသည် နောက် %1$s မိနစ်တွင် ရပ်မည်</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">ရေဒီယိုသည် နောက် %1$s မိနစ်တွင် ရပ်မည်</item>
+    </plurals>
     <string name="mini_recording_said">အသံသွင်းနေသည်၊ %1$s</string>
     <string name="timer_ends">ရေဒီယိုသည် %1$s တွင် ရပ်မည်</string>
     <string name="timer_cancel">တိုင်မာ ပယ်ဖျက်ရန်</string>

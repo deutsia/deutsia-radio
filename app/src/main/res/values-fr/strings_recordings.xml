@@ -10,4 +10,39 @@
     <string name="rec_delete_detail">Cela supprime le fichier de votre appareil.</string>
     <string name="rec_not_deleted">L\'enregistrement n\'a pas pu être supprimé</string>
     <string name="rec_no_app">Aucune application de ce téléphone ne peut lire cet enregistrement</string>
+    <string name="rec_encrypted_note">Les enregistrements sont chiffrés et restent dans l’application. Si vous la désinstallez, ils sont perdus. Si vous oubliez le mot de passe, aussi. Leur nombre, leur taille approximative et le moment où les derniers ont été faits restent visibles.</string>
+    <string name="rec_in_app">Dans l’application, chiffrés</string>
+    <string name="rec_ordinary">Non chiffré</string>
+    <string name="rec_cut_off">Coupé</string>
+    <string name="rec_play">Lecture</string>
+    <string name="rec_pause">Pause</string>
+    <string name="rec_position">Position</string>
+    <string name="rec_no_play">L’application ne peut pas lire cet enregistrement</string>
+    <string name="rec_save_file">Enregistrer comme fichier ordinaire</string>
+    <string name="rec_save_file_warning">Le fichier n’est pas chiffré. Toute personne qui a le téléphone, ainsi que d’autres applications, peuvent le trouver et le lire, et son nom indique la station et l’heure.</string>
+    <string name="rec_saved_file">Enregistré dans %1$s</string>
+    <string name="rec_not_saved_file">L’enregistrement n’a pas pu être sauvegardé comme fichier. L’espace de stockage est peut-être plein.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s enregistrement n’est pas chiffré (%2$s).</item>
+        <item quantity="many">%1$s d’enregistrements ne sont pas chiffrés (%2$s).</item>
+        <item quantity="other">%1$s enregistrements ne sont pas chiffrés (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Un fichier ordinaire porte le nom de la station et l’heure, et d’autres applications peuvent le lire. Tout déplacer dans l’application, chiffré ? Si vous oubliez le mot de passe, tout est perdu. Android peut encore retenir les noms pendant un certain temps.</string>
+    <string name="rec_move">Déplacer</string>
+    <string name="rec_leave">Laisser</string>
+    <plurals name="rec_moving">
+        <item quantity="one">Déplacement de %1$s enregistrement</item>
+        <item quantity="many">Déplacement de %1$s d’enregistrements</item>
+        <item quantity="other">Déplacement de %1$s enregistrements</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">%1$s enregistrement n’a pas pu être déplacé. Il est toujours là où il était.</item>
+        <item quantity="many">%1$s d’enregistrements n’ont pas pu être déplacés. Ils sont toujours là où ils étaient.</item>
+        <item quantity="other">%1$s enregistrements n’ont pas pu être déplacés. Ils sont toujours là où ils étaient.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s enregistrement ne peut pas être ouvert. Il appartient à une autre bibliothèque ou est endommagé.</item>
+        <item quantity="many">%1$s d’enregistrements ne peuvent pas être ouverts. Ils appartiennent à une autre bibliothèque ou sont endommagés.</item>
+        <item quantity="other">%1$s enregistrements ne peuvent pas être ouverts. Ils appartiennent à une autre bibliothèque ou sont endommagés.</item>
+    </plurals>
 </resources>

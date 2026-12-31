@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">O rádio está tocando</string>
     <string name="media_hidden">Desbloqueie para ver a estação</string>
     <string name="set_hide_names">Ocultar nomes das estações na tela de bloqueio</string>
-    <string name="set_hide_names_detail">Também oculta os títulos das músicas, e os nomes nas telas do carro e dos fones enquanto bloqueado. O Android Auto não é afetado. Sempre ativado com criptografia.</string>
+    <string name="set_hide_names_detail">Também oculta os títulos das músicas, e os nomes nas telas do carro e dos fones enquanto bloqueado. Com criptografia, os nomes ficam sempre ocultos ali, e o Android Auto só os mostra enquanto o app está aberto.</string>
     <string name="lock_title">Bloqueado</string>
     <string name="lock_encrypted">Sua biblioteca está criptografada.</string>
     <string name="lock_wrong">Senha incorreta</string>
@@ -12,4 +12,5 @@
     <string name="lock_hide">Ocultar</string>
     <string name="lock_fingerprint">Biometria</string>
     <string name="lock_checking">Desbloqueando</string>
+    <string name="media_hidden_encrypted">Abra o app para ver a estação</string>
 </resources>

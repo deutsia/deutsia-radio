@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">Radio en cours de lecture</string>
     <string name="media_hidden">Déverrouillez pour voir la station</string>
     <string name="set_hide_names">Masquer les noms des stations sur l’écran de verrouillage</string>
-    <string name="set_hide_names_detail">Masque aussi les titres, ainsi que les noms sur les écrans de voiture et de casque quand l’appareil est verrouillé. Android Auto n’est pas concerné. Toujours activé avec le chiffrement.</string>
+    <string name="set_hide_names_detail">Masque aussi les titres, ainsi que les noms sur les écrans de voiture et de casque quand l’appareil est verrouillé. Avec le chiffrement, les noms y sont toujours masqués, et Android Auto ne les affiche que pendant que l’application est ouverte.</string>
     <string name="lock_title">Verrouillé</string>
     <string name="lock_encrypted">Votre bibliothèque est chiffrée.</string>
     <string name="lock_wrong">Mot de passe incorrect</string>
@@ -12,4 +12,5 @@
     <string name="lock_hide">Masquer</string>
     <string name="lock_fingerprint">Biométrie</string>
     <string name="lock_checking">Déverrouillage</string>
+    <string name="media_hidden_encrypted">Ouvrez l’application pour voir la station</string>
 </resources>

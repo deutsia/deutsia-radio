@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Mã hóa thư viện</string>
     <string name="prv_restarts">Khởi động lại ứng dụng</string>
     <string name="prv_outside_lead">Không được mã hóa:</string>
-    <string name="prv_outside">cài đặt, hình ảnh của đài, bản ghi âm và vị trí trong thư viện của đài phát gần nhất.</string>
+    <string name="prv_outside">cài đặt chung như việc mọi thứ có đi qua Tor hay không, giờ báo thức và các tệp bạn xuất hoặc lưu ở nơi khác.</string>
     <string name="prv_contact">Dịch vụ trực tuyến</string>
     <string name="prv_directory">Danh bạ đài</string>
     <string name="prv_directory_detail">Radio Browser. Nhận các tìm kiếm của bạn.</string>
@@ -26,13 +26,16 @@
     <string name="pwd_set_warning">Không thể đặt lại mật khẩu đã quên. Hãy xuất các đài trước nếu bạn muốn có bản sao lưu.</string>
     <string name="pwd_set_button">Bật khóa</string>
     <string name="prv_no_reset">Không thể đặt lại.</string>
-    <string name="enc_text">Mã hóa các đài, thông tin đăng nhập proxy và lịch sử nghe của bạn. Cần nhập mật khẩu mỗi khi bạn mở ứng dụng.</string>
+    <string name="enc_text">Mã hóa các đài, hình ảnh của đài, lịch sử nghe, bản ghi âm và thông tin đăng nhập proxy của bạn. Cần nhập mật khẩu mỗi khi bạn mở ứng dụng.</string>
     <string name="enc_same">Nhập mật khẩu hiện tại của ứng dụng.</string>
-    <string name="enc_warning">Nếu bạn quên mật khẩu hoặc khóa mã hóa của thiết bị bị mất, các đài của bạn sẽ mất. Hãy xuất chúng trước nếu bạn muốn có bản sao lưu.</string>
+    <string name="enc_warning">Nếu bạn quên mật khẩu hoặc khóa mã hóa của thiết bị bị mất, các đài, hình ảnh của đài và bản ghi âm của bạn sẽ mất. Hãy xuất các đài trước nếu bạn muốn có bản sao lưu.</string>
     <string name="enc_button">Mã hóa và khởi động lại</string>
     <string name="enc_export">Xuất trước</string>
     <string name="dec_title">Tắt mã hóa</string>
     <string name="dec_text">Các đài của bạn sẽ được lưu mà không mã hóa.</string>
+    <plurals name="dec_recordings">
+        <item quantity="other">%1$s bản ghi của bạn vẫn ở trong ứng dụng nhưng không còn được bảo vệ.</item>
+    </plurals>
     <string name="dec_asks">Khóa ứng dụng vẫn bật.</string>
     <string name="dec_opens">Khóa ứng dụng đang tắt nên ứng dụng mở mà không cần mật khẩu.</string>
     <string name="dec_button">Giải mã và khởi động lại</string>
@@ -46,5 +49,12 @@
     <string name="enc_then">sau đó xác minh và khởi động lại</string>
     <string name="enc_keeps">Thư viện cũ chỉ bị xóa sau khi thư viện mới đã được xác minh.</string>
     <string name="enc_only_locked">Đã đặt mật khẩu và bật khóa ứng dụng, nhưng không thể mã hóa các đài của bạn. Có thể bộ nhớ đã đầy. Hãy thử lại.</string>
+    <string name="enc_unfinished_title">Thư viện của bạn chưa được mã hóa</string>
+    <string name="enc_unfinished">Ứng dụng đã bị tắt trước khi mã hóa xong. Các đài của bạn vẫn còn đủ, nhưng vẫn có thể đọc được mà không cần mật khẩu.</string>
+    <string name="enc_unfinished_now">Mã hóa ngay</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Hãy dừng ghi âm trước</string>
+    <string name="change_moving">Các bản ghi vẫn đang được chuyển hoặc lưu. Hãy thử lại sau giây lát.</string>
+    <string name="enc_limits">Mã hóa bảo vệ những gì có trên điện thoại sau khi bạn rời ứng dụng. Mã hóa không bảo vệ trước người biết mật khẩu của bạn, hoặc trong khi ứng dụng đang mở. Cho đến khi Android tắt ứng dụng, bộ nhớ RAM của ứng dụng vẫn có thể còn giữ một phần những gì được mở gần nhất. Bàn phím, tai nghe, Android và mạng của bạn có thể đã tự ghi lại điều gì đó, kể cả trước khi bạn bật mã hóa.</string>
+    <string name="password_short_hint">Người có điện thoại có thể thử nhiều mật khẩu. Mật khẩu dài hơn thì an toàn hơn, ví dụ bốn từ ngẫu nhiên trở lên.</string>
 </resources>

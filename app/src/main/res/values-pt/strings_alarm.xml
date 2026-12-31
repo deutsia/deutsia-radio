@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarme</string>
+    <string name="alarm_channel_description">Aparece enquanto um alarme toca</string>
+    <string name="alarm_soon_channel_name">Antes de um alarme</string>
+    <string name="alarm_soon_channel_description">Aparece durante a conexão com a estação e para alarmes adiados</string>
+    <string name="alarm_plain_channel_name">Alarme sem o app</string>
+    <string name="alarm_plain_channel_description">Usado se o telefone não deixar o app iniciar</string>
+    <string name="alarm_at">Alarme às %s</string>
+    <string name="alarm_connecting">Conectando à estação</string>
+    <string name="alarm_snooze">Adiar</string>
+    <string name="alarm_turn_off">Desativar</string>
+    <string name="alarm_snoozed_until">Adiado até %s</string>
+    <string name="alarm_missed">Alarme perdido</string>
+    <string name="alarm_missed_why">%s. O telefone estava desligado ou o app estava parado.</string>
+    <string name="alarm_unheard">Alarme encerrado</string>
+    <string name="alarm_unheard_why">%s. Ninguém o parou por 30 minutos.</string>
+    <string name="alarm_station_gone">A estação foi excluída</string>
+    <string name="alarm_station_unknown">Não foi possível ler a estação</string>
+    <string name="alarm_tor_missing">O Tor não está em execução</string>
+    <string name="alarm_i2p_missing">O I2P não está em execução</string>
+    <string name="alarm_proxy_missing">O proxy não responde</string>
+    <string name="alarm_not_answering">A estação não responde</string>
+    <string name="alarm_list">Alarmes</string>
+    <string name="alarm_new">Novo alarme</string>
+    <string name="alarm_none">Nenhum alarme</string>
+    <string name="alarm_next">Próximo alarme</string>
+    <string name="alarm_rings">Toca</string>
+    <string name="alarm_in_minutes">em %1$s min</string>
+    <string name="alarm_in_hours">em %1$s h %2$s min</string>
+    <string name="alarm_fallback">Se a estação não tocar, toca o som de alarme do seu telefone.</string>
+    <string name="alarm_phone_sound">Som de alarme do telefone</string>
+    <string name="alarm_playing_now">Tocando agora</string>
+    <string name="alarm_your_sound">O som de alarme do seu telefone</string>
+    <string name="alarm_delete">Excluir alarme</string>
+    <string name="alarm_delete_title">Excluir este alarme?</string>
+    <string name="alarm_why_exact">Permita alarmes exatos para que ele toque na hora.</string>
+    <string name="alarm_why_background">A atividade em segundo plano está restrita, por isso os alarmes podem não tocar.</string>
+    <string name="alarm_why_notifications">Sem notificações, você só pode parar um alarme abrindo o app.</string>
+    <string name="alarm_why_full_screen">A tela do alarme não pode abrir sozinha, por isso os alarmes só mostram uma notificação.</string>
+    <string name="alarm_allow_full_screen">Permitir notificações em tela cheia</string>
+    <string name="alarm_not_copied">Não foi possível salvar a estação para o alarme. O som de alarme do seu telefone vai tocar.</string>
+    <string name="alarm_library_note">Um alarme toca sem a sua senha. Enquanto ele está ativado, alguém que tenha seu telefone desbloqueado pode ler o horário, quando ele tocou pela última vez, o endereço da estação e o login de proxy. Os horários dos alarmes desativados também podem ser lidos.</string>
+</resources>

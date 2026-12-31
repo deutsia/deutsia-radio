@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Con la nuova password, il codice di recupero che hai smette di funzionare.</string>
     <string name="rcv_change_none">Dopo non avrai più un codice di recupero.</string>
     <string name="rcv_only_way">Solo il codice reimposta una password.</string>
-    <string name="enc_warning_code">Se perdi sia la password sia il codice di recupero, le tue stazioni sono perse. Se la chiave del dispositivo va persa, solo il codice le apre. Esportale prima se vuoi un backup.</string>
-    <string name="enc_text_code">Cifra le tue stazioni, gli accessi ai proxy e la cronologia. La password viene richiesta ogni volta che apri l’app. Anche il codice di recupero apre le tue stazioni e la cronologia, su qualsiasi dispositivo.</string>
+    <string name="enc_warning_code">Se perdi sia la password sia il codice di recupero, le tue stazioni, le loro immagini e le tue registrazioni sono perse. Se la chiave del dispositivo va persa, solo il codice le apre. Esporta prima le tue stazioni se vuoi un backup.</string>
+    <string name="enc_text_code">Cifra le tue stazioni, le loro immagini, la cronologia, le registrazioni e gli accessi ai proxy. La password viene richiesta ogni volta che apri l’app. Anche il codice di recupero apre le tue stazioni, le immagini, la cronologia e le registrazioni, su qualsiasi dispositivo.</string>
     <string name="rcv_forgot">Password dimenticata?</string>
     <string name="rcv_use">Usa il codice di recupero</string>
     <string name="rcv_use_text">Inserisci il codice e scegli una nuova password. Poi il codice smette di funzionare e l\'app si riavvia.</string>

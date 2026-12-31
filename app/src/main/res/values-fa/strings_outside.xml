@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">رادیو در حال پخش است</string>
     <string name="media_hidden">برای دیدن ایستگاه قفل را باز کنید</string>
     <string name="set_hide_names">پنهان کردن نام ایستگاه‌ها در صفحهٔ قفل</string>
-    <string name="set_hide_names_detail">نام آهنگ‌ها و نیز نام‌ها در نمایشگر خودرو و هدست را هنگام قفل بودن پنهان می‌کند. بر Android Auto اثری ندارد. با رمزگذاری همیشه روشن است.</string>
+    <string name="set_hide_names_detail">نام آهنگ‌ها و نیز نام‌ها در نمایشگر خودرو و هدست را هنگام قفل بودن پنهان می‌کند. با رمزگذاری، نام‌ها آنجا همیشه پنهان‌اند و Android Auto فقط وقتی برنامه باز است آن‌ها را نشان می‌دهد.</string>
     <string name="lock_title">قفل است</string>
     <string name="lock_encrypted">کتابخانهٔ شما رمزگذاری شده است.</string>
     <string name="lock_wrong">رمز عبور اشتباه است</string>
@@ -12,4 +12,5 @@
     <string name="lock_hide">پنهان</string>
     <string name="lock_fingerprint">زیست‌سنجشی</string>
     <string name="lock_checking">در حال باز کردن قفل</string>
+    <string name="media_hidden_encrypted">برای دیدن ایستگاه برنامه را باز کنید</string>
 </resources>

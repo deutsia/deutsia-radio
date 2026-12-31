@@ -4,7 +4,7 @@
     <string name="media_hidden_playing">الراديو يعمل</string>
     <string name="media_hidden">افتح القفل لرؤية المحطة</string>
     <string name="set_hide_names">إخفاء أسماء المحطات على شاشة القفل</string>
-    <string name="set_hide_names_detail">يُخفي أيضًا عناوين الأغاني، والأسماء على شاشات السيارة وسماعات الرأس أثناء القفل. لا يشمل Android Auto. مفعّل دائمًا مع التشفير.</string>
+    <string name="set_hide_names_detail">يُخفي أيضًا عناوين الأغاني، والأسماء على شاشات السيارة وسماعات الرأس أثناء القفل. مع التشفير تكون الأسماء مخفية هناك دائمًا، ولا يعرضها Android Auto إلا أثناء فتح التطبيق.</string>
     <string name="lock_title">مقفل</string>
     <string name="lock_encrypted">مكتبتك مشفّرة.</string>
     <string name="lock_wrong">كلمة المرور غير صحيحة</string>
@@ -12,4 +12,5 @@
     <string name="lock_hide">إخفاء</string>
     <string name="lock_fingerprint">المقاييس الحيوية</string>
     <string name="lock_checking">جارٍ فتح القفل</string>
+    <string name="media_hidden_encrypted">افتح التطبيق لرؤية المحطة</string>
 </resources>

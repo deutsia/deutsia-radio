@@ -226,6 +226,11 @@
     <string name="imported_stations_with_skipped">Importées : %1$d. Doublons ignorés : %2$d</string>
     <string name="no_stations_to_export">Aucune station à exporter</string>
     <string name="exported_stations_success">Stations exportées : %1$d, vers %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d image n’a pas pu être incluse</item>
+        <item quantity="many">%1$d d’images n’ont pas pu être incluses</item>
+        <item quantity="other">%1$d images n’ont pas pu être incluses</item>
+    </plurals>
     <string name="export_error_message">Erreur d\'exportation : %s</string>
 
     
@@ -245,7 +250,7 @@
     <string name="recording_error_proxy_blocked">Enregistrement bloqué : Tor ou le proxy requis n\'est pas disponible</string>
     <string name="recording_error_already_running">Un enregistrement est déjà en cours</string>
     <string name="recording_error_nothing_recorded">Rien n\'a été enregistré</string>
-    <string name="schedule_encrypted_library_note">Les enregistrements programmés s’exécutent sans votre mot de passe. La station (avec ses identifiants de proxy) et les horaires sont donc stockés hors de la bibliothèque chiffrée, chiffrés avec une clé de l’appareil.</string>
+    <string name="schedule_encrypted_library_note">Un enregistrement programmé démarre sans votre mot de passe. Tant qu’il est programmé, une personne qui a votre téléphone déverrouillé peut lire son heure, l’adresse de la station et les identifiants de proxy. Désactivez-le ou supprimez-le si c’est un danger pour vous. Quand et si l’enregistrement a eu lieu reste lisible jusqu’à la prochaine ouverture de votre bibliothèque.</string>
     <string name="schedule_channel_name">Enregistrements programmés</string>
     <string name="schedule_channel_description">Affiche les enregistrements programmés pendant leur déroulement</string>
     <string name="schedule_results_channel_name">Résultats des enregistrements programmés</string>

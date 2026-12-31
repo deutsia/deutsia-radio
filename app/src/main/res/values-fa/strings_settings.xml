@@ -53,7 +53,7 @@
     <string name="set_export_csv">برای صفحه‌گسترده‌ها</string>
     <string name="set_export_playlist">برای پخش‌کننده‌های دیگر</string>
     <string name="set_export_warning_lead">فایل رمزگذاری نشده است.</string>
-    <string name="set_export_warning">اطلاعات ورود پروکسی و زمان‌بندی‌ها در آن نیستند.</string>
+    <string name="set_export_warning">اطلاعات ورود پروکسی، زمان‌بندی‌ها و زنگ‌ها در آن نیستند.</string>
     <string name="set_export_choose">انتخاب مکان</string>
     <string name="sch_tile">زمان‌بندی</string>
     <string name="sch_new">زمان‌بندی ضبط</string>

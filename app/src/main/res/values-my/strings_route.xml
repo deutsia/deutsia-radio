@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">အားလုံး Tor သို့မဟုတ် I2P မှတစ်ဆင့်</string>
     <string name="route_all_proxy">အားလုံး စိတ်ကြိုက် ပရောက်စီမှတစ်ဆင့်</string>
     <string name="route_all_proxy_except">စိတ်ကြိုက် ပရောက်စီ၊ Tor နှင့် I2P ဌာနများမှလွဲ၍</string>
-    <string name="route_proxy_unchecked">%1$s၊ ပို့တ် %2$s၊ မစစ်ဆေးရသေး</string>
+    <string name="route_proxy_unchecked">%1$s၊ ပို့တ် %2$s</string>
     <string name="route_start_tor">Tor စတင်ရန်</string>
     <string name="route_install">ထည့်သွင်းရန်</string>
     <string name="route_set_up">ပြင်ဆင်ရန်</string>

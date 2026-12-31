@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">सब कुछ Tor या I2P के ज़रिए</string>
     <string name="route_all_proxy">सब कुछ कस्टम प्रॉक्सी के ज़रिए</string>
     <string name="route_all_proxy_except">कस्टम प्रॉक्सी, Tor और I2P स्टेशनों को छोड़कर</string>
-    <string name="route_proxy_unchecked">%1$s, पोर्ट %2$s, जाँचा नहीं गया</string>
+    <string name="route_proxy_unchecked">%1$s, पोर्ट %2$s</string>
     <string name="route_start_tor">Tor शुरू करें</string>
     <string name="route_install">इंस्टॉल करें</string>
     <string name="route_set_up">सेट अप करें</string>

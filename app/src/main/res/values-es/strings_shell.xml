@@ -58,7 +58,11 @@
     <string name="mini_open">Abrir el reproductor</string>
     <string name="mini_close">Detener y cerrar el reproductor</string>
     <string name="mini_minutes">%1$s min</string>
-    <string name="mini_timer_said">La radio se detiene en %1$s minutos</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">La radio se detiene en %1$s minuto</item>
+        <item quantity="many">La radio se detiene en %1$s de minutos</item>
+        <item quantity="other">La radio se detiene en %1$s minutos</item>
+    </plurals>
     <string name="mini_recording_said">Grabando, %1$s</string>
     <string name="timer_ends">La radio se detiene a las %1$s</string>
     <string name="timer_cancel">Cancelar temporizador</string>

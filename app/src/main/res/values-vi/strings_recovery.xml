@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Với mật khẩu mới, mã khôi phục bạn đang có sẽ không dùng được nữa.</string>
     <string name="rcv_change_none">Sau đó bạn sẽ không có mã khôi phục.</string>
     <string name="rcv_only_way">Chỉ mã này đặt lại được mật khẩu.</string>
-    <string name="enc_warning_code">Nếu bạn mất cả mật khẩu và mã khôi phục, các đài của bạn sẽ mất. Nếu khóa mã hóa của thiết bị bị mất, chỉ mã này mở được chúng. Hãy xuất chúng trước nếu bạn muốn có bản sao lưu.</string>
-    <string name="enc_text_code">Mã hóa các đài, thông tin đăng nhập proxy và lịch sử nghe của bạn. Cần nhập mật khẩu mỗi khi bạn mở ứng dụng. Mã khôi phục cũng mở được các đài và lịch sử nghe, trên mọi thiết bị.</string>
+    <string name="enc_warning_code">Nếu bạn mất cả mật khẩu và mã khôi phục, các đài, hình ảnh của đài và bản ghi âm của bạn sẽ mất. Nếu khóa mã hóa của thiết bị bị mất, chỉ mã này mở được chúng. Hãy xuất các đài trước nếu bạn muốn có bản sao lưu.</string>
+    <string name="enc_text_code">Mã hóa các đài, hình ảnh của đài, lịch sử nghe, bản ghi âm và thông tin đăng nhập proxy của bạn. Cần nhập mật khẩu mỗi khi bạn mở ứng dụng. Mã khôi phục cũng mở được các đài, hình ảnh, lịch sử nghe và bản ghi âm, trên mọi thiết bị.</string>
     <string name="rcv_forgot">Quên mật khẩu?</string>
     <string name="rcv_use">Dùng mã khôi phục</string>
     <string name="rcv_use_text">Nhập mã và chọn mật khẩu mới. Sau đó mã không dùng được nữa và ứng dụng khởi động lại.</string>

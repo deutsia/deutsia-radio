@@ -10,4 +10,31 @@
     <string name="rec_delete_detail">Thao tác này sẽ xóa tệp khỏi thiết bị của bạn.</string>
     <string name="rec_not_deleted">Không xóa được bản ghi</string>
     <string name="rec_no_app">Không có ứng dụng nào trên điện thoại này phát được bản ghi này</string>
+    <string name="rec_encrypted_note">Các bản ghi được mã hóa và ở lại trong ứng dụng. Nếu bạn gỡ cài đặt ứng dụng, chúng sẽ mất. Nếu bạn quên mật khẩu, cũng vậy. Vẫn có thể thấy có bao nhiêu bản ghi, kích thước ước chừng và những bản gần nhất được ghi khi nào.</string>
+    <string name="rec_in_app">Trong ứng dụng, có mã hóa</string>
+    <string name="rec_ordinary">Không mã hóa</string>
+    <string name="rec_cut_off">Bị ngắt giữa chừng</string>
+    <string name="rec_play">Phát</string>
+    <string name="rec_pause">Tạm dừng</string>
+    <string name="rec_position">Vị trí</string>
+    <string name="rec_no_play">Ứng dụng không phát được bản ghi này</string>
+    <string name="rec_save_file">Lưu thành tệp thông thường</string>
+    <string name="rec_save_file_warning">Tệp này không được mã hóa. Bất kỳ ai có điện thoại và các ứng dụng khác đều có thể tìm thấy và phát nó, và tên tệp cho biết đài và thời gian.</string>
+    <string name="rec_saved_file">Đã lưu vào %1$s</string>
+    <string name="rec_not_saved_file">Không lưu được bản ghi thành tệp. Có thể bộ nhớ đã đầy.</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">%1$s bản ghi không được mã hóa (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Tệp thông thường được đặt tên theo đài và thời gian, và các ứng dụng khác có thể phát nó. Chuyển tất cả vào ứng dụng, có mã hóa? Nếu bạn quên mật khẩu, chúng sẽ mất. Android có thể vẫn nhớ các tên này trong một thời gian.</string>
+    <string name="rec_move">Chuyển</string>
+    <string name="rec_leave">Để nguyên</string>
+    <plurals name="rec_moving">
+        <item quantity="other">Đang chuyển %1$s bản ghi</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">Không chuyển được %1$s bản ghi. Chúng vẫn ở chỗ cũ.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">Không mở được %1$s bản ghi. Chúng thuộc về một thư viện khác hoặc bị hỏng.</item>
+    </plurals>
 </resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">アラーム</string>
+    <string name="alarm_channel_description">アラームが鳴っている間に表示されます</string>
+    <string name="alarm_soon_channel_name">アラームの前</string>
+    <string name="alarm_soon_channel_description">放送局への接続中と、スヌーズ中のアラームについて表示されます</string>
+    <string name="alarm_plain_channel_name">アプリなしのアラーム</string>
+    <string name="alarm_plain_channel_description">端末がアプリの起動を許可しない場合に使われます</string>
+    <string name="alarm_at">%s のアラーム</string>
+    <string name="alarm_connecting">放送局に接続中</string>
+    <string name="alarm_snooze">スヌーズ</string>
+    <string name="alarm_turn_off">オフにする</string>
+    <string name="alarm_snoozed_until">%s までスヌーズ</string>
+    <string name="alarm_missed">アラームが鳴りませんでした</string>
+    <string name="alarm_missed_why">%s。端末の電源が切れていたか、アプリが停止していました。</string>
+    <string name="alarm_unheard">アラームが終了しました</string>
+    <string name="alarm_unheard_why">%s。30 分間、誰も止めませんでした。</string>
+    <string name="alarm_station_gone">放送局は削除されました</string>
+    <string name="alarm_station_unknown">放送局を読み取れませんでした</string>
+    <string name="alarm_tor_missing">Tor が動作していません</string>
+    <string name="alarm_i2p_missing">I2P が動作していません</string>
+    <string name="alarm_proxy_missing">プロキシが応答しません</string>
+    <string name="alarm_not_answering">放送局が応答しません</string>
+    <string name="alarm_list">アラーム</string>
+    <string name="alarm_new">新しいアラーム</string>
+    <string name="alarm_none">アラームはありません</string>
+    <string name="alarm_next">次のアラーム</string>
+    <string name="alarm_rings">鳴る時刻</string>
+    <string name="alarm_in_minutes">%1$s 分後</string>
+    <string name="alarm_in_hours">%1$s 時間 %2$s 分後</string>
+    <string name="alarm_fallback">放送局を再生できないときは、端末のアラーム音が鳴ります。</string>
+    <string name="alarm_phone_sound">端末のアラーム音</string>
+    <string name="alarm_playing_now">再生中</string>
+    <string name="alarm_your_sound">お使いの端末のアラーム音</string>
+    <string name="alarm_delete">アラームを削除</string>
+    <string name="alarm_delete_title">このアラームを削除しますか？</string>
+    <string name="alarm_why_exact">時間どおりに鳴らすには、正確なアラームを許可してください。</string>
+    <string name="alarm_why_background">バックグラウンド動作が制限されているため、アラームが鳴らないことがあります。</string>
+    <string name="alarm_why_notifications">通知がないと、アラームを止めるにはアプリを開くしかありません。</string>
+    <string name="alarm_why_full_screen">アラーム画面を自動で開けないため、アラームは通知だけを表示します。</string>
+    <string name="alarm_allow_full_screen">全画面通知を許可</string>
+    <string name="alarm_not_copied">アラーム用に放送局を保存できませんでした。端末のアラーム音が鳴ります。</string>
+    <string name="alarm_library_note">アラームはパスワードなしで鳴ります。オンの間は、時刻、最後に鳴った日時、放送局のアドレス、プロキシのログイン情報を、ロックが解除されたあなたの端末を手にした人が読み取れます。オフのアラームの時刻も読み取れます。</string>
+</resources>

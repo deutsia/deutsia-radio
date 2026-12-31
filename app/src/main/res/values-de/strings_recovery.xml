@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Mit dem neuen Passwort funktioniert dein bisheriger Wiederherstellungscode nicht mehr.</string>
     <string name="rcv_change_none">Danach hast du keinen Wiederherstellungscode.</string>
     <string name="rcv_only_way">Nur der Code setzt ein Passwort zurück.</string>
-    <string name="enc_warning_code">Wenn du sowohl das Passwort als auch den Wiederherstellungscode verlierst, sind deine Sender verloren. Wenn der Geräteschlüssel verloren geht, öffnet sie nur der Code. Exportiere sie vorher, wenn du eine Sicherung willst.</string>
-    <string name="enc_text_code">Verschlüsselt deine Sender, Proxy-Anmeldungen und deinen Verlauf. Dein Passwort wird bei jedem Öffnen der App verlangt. Der Wiederherstellungscode öffnet deine Sender und deinen Verlauf ebenfalls, auf jedem Gerät.</string>
+    <string name="enc_warning_code">Wenn du sowohl das Passwort als auch den Wiederherstellungscode verlierst, sind deine Sender, ihre Bilder und deine Aufnahmen verloren. Wenn der Geräteschlüssel verloren geht, öffnet sie nur der Code. Exportiere deine Sender vorher, wenn du eine Sicherung willst.</string>
+    <string name="enc_text_code">Verschlüsselt deine Sender, ihre Bilder, deinen Verlauf, Aufnahmen und Proxy-Anmeldungen. Dein Passwort wird bei jedem Öffnen der App verlangt. Auch der Wiederherstellungscode öffnet deine Sender, Bilder, deinen Verlauf und deine Aufnahmen, auf jedem Gerät.</string>
     <string name="rcv_forgot">Passwort vergessen?</string>
     <string name="rcv_use">Wiederherstellungscode verwenden</string>
     <string name="rcv_use_text">Gib den Code ein und wähle ein neues Passwort. Danach funktioniert der Code nicht mehr, und die App startet neu.</string>

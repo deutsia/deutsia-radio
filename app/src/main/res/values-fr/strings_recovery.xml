@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Avec le nouveau mot de passe, votre code de récupération actuel ne fonctionne plus.</string>
     <string name="rcv_change_none">Ensuite, vous n\'aurez plus de code de récupération.</string>
     <string name="rcv_only_way">Seul le code permet de réinitialiser un mot de passe.</string>
-    <string name="enc_warning_code">Si vous perdez à la fois le mot de passe et le code de récupération, vos stations sont perdues. Si la clé de l’appareil est perdue, seul le code les ouvre. Exportez-les d’abord si vous voulez une sauvegarde.</string>
-    <string name="enc_text_code">Chiffre vos stations, vos identifiants de proxy et votre historique. Votre mot de passe est demandé à chaque ouverture de l’application. Le code de récupération ouvre aussi vos stations et votre historique, sur n’importe quel appareil.</string>
+    <string name="enc_warning_code">Si vous perdez à la fois le mot de passe et le code de récupération, vos stations, leurs images et vos enregistrements sont perdus. Si la clé de l’appareil est perdue, seul le code les ouvre. Exportez d’abord vos stations si vous voulez une sauvegarde.</string>
+    <string name="enc_text_code">Chiffre vos stations, leurs images, votre historique, vos enregistrements et vos identifiants de proxy. Votre mot de passe est demandé à chaque ouverture de l’application. Le code de récupération ouvre aussi vos stations, vos images, votre historique et vos enregistrements, sur n’importe quel appareil.</string>
     <string name="rcv_forgot">Mot de passe oublié ?</string>
     <string name="rcv_use">Utiliser le code de récupération</string>
     <string name="rcv_use_text">Saisissez le code et choisissez un nouveau mot de passe. Ensuite le code ne fonctionne plus et l\'application redémarre.</string>

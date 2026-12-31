@@ -8,7 +8,7 @@
     <string name="prv_encrypt">تشفير المكتبة</string>
     <string name="prv_restarts">يعيد تشغيل التطبيق</string>
     <string name="prv_outside_lead">غير مشفّر:</string>
-    <string name="prv_outside">الإعدادات وصور المحطات والتسجيلات وموضع آخر محطة شُغّلت في المكتبة.</string>
+    <string name="prv_outside">الإعدادات العامة، مثل ما إذا كان كل شيء يمر عبر Tor، وأوقات المنبهات، والملفات التي تصدّرها أو تحفظها في مكان آخر.</string>
     <string name="prv_contact">الخدمات على الإنترنت</string>
     <string name="prv_directory">دليل المحطات</string>
     <string name="prv_directory_detail">‏Radio Browser. يتلقى عمليات بحثك.</string>
@@ -26,13 +26,21 @@
     <string name="pwd_set_warning">لا يمكن إعادة تعيين كلمة مرور منسية. صدّر محطاتك أولًا إن أردت نسخة احتياطية.</string>
     <string name="pwd_set_button">تشغيل القفل</string>
     <string name="prv_no_reset">لا يمكن إعادة التعيين.</string>
-    <string name="enc_text">يشفّر محطاتك وبيانات الدخول إلى الوكيل والسجلّ. تلزم كلمة مرورك في كل مرة تفتح فيها التطبيق.</string>
+    <string name="enc_text">يشفّر محطاتك وصورها والسجلّ والتسجيلات وبيانات الدخول إلى الوكيل. تلزم كلمة مرورك في كل مرة تفتح فيها التطبيق.</string>
     <string name="enc_same">أدخل كلمة المرور الحالية للتطبيق.</string>
-    <string name="enc_warning">إذا نسيت كلمة المرور أو فُقد مفتاح الجهاز، تضيع محطاتك. صدّرها أولًا إن أردت نسخة احتياطية.</string>
+    <string name="enc_warning">إذا نسيت كلمة المرور أو فُقد مفتاح الجهاز، تضيع محطاتك وصورها وتسجيلاتك. صدّر محطاتك أولًا إن أردت نسخة احتياطية.</string>
     <string name="enc_button">التشفير وإعادة التشغيل</string>
     <string name="enc_export">التصدير أولًا</string>
     <string name="dec_title">إيقاف التشفير</string>
     <string name="dec_text">ستُحفظ محطاتك بدون تشفير.</string>
+    <plurals name="dec_recordings">
+        <item quantity="zero">تبقى تسجيلاتك (%1$s) في التطبيق، لكنها لم تعد محمية.</item>
+        <item quantity="one">يبقى تسجيلك الوحيد في التطبيق، لكنه لم يعد محميًا.</item>
+        <item quantity="two">يبقى تسجيلاك في التطبيق، لكنهما لم يعودا محميين.</item>
+        <item quantity="few">تبقى تسجيلاتك (%1$s) في التطبيق، لكنها لم تعد محمية.</item>
+        <item quantity="many">تبقى تسجيلاتك (%1$s) في التطبيق، لكنها لم تعد محمية.</item>
+        <item quantity="other">تبقى تسجيلاتك (%1$s) في التطبيق، لكنها لم تعد محمية.</item>
+    </plurals>
     <string name="dec_asks">يبقى قفل التطبيق مفعّلًا.</string>
     <string name="dec_opens">قفل التطبيق متوقف، لذلك يُفتح التطبيق بدون كلمة مرور.</string>
     <string name="dec_button">فك التشفير وإعادة التشغيل</string>
@@ -46,5 +54,12 @@
     <string name="enc_then">ثم التحقق وإعادة التشغيل</string>
     <string name="enc_keeps">لا تُحذف المكتبة القديمة إلا بعد التحقق من الجديدة.</string>
     <string name="enc_only_locked">تم تعيين كلمة المرور وقفل التطبيق قيد التشغيل، لكن تعذّر تشفير محطاتك. ربما امتلأت مساحة التخزين. حاول مرة أخرى.</string>
+    <string name="enc_unfinished_title">مكتبتك غير مشفّرة بعد</string>
+    <string name="enc_unfinished">أُنهي التطبيق قبل اكتمال التشفير. محطاتك كلها موجودة، لكن لا يزال يمكن قراءتها بدون كلمة المرور.</string>
+    <string name="enc_unfinished_now">التشفير الآن</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">أوقف التسجيل أولًا</string>
+    <string name="change_moving">لا يزال نقل التسجيلات أو حفظها جاريًا. حاول مجددًا بعد لحظات.</string>
+    <string name="enc_limits">يحمي التشفير ما يوجد على الهاتف بعد خروجك من التطبيق. لا يحمي ممن يعرف كلمة مرورك، ولا أثناء فتح التطبيق. إلى أن يُنهي Android التطبيق، قد تبقى في ذاكرته أشياء مما كان مفتوحًا آخر مرة. ربما سجّلت لوحة المفاتيح أو سماعة الرأس أو Android أو شبكتك شيئًا من تلقاء نفسها، حتى قبل أن تفعّله.</string>
+    <string name="password_short_hint">يستطيع من لديه الهاتف أن يجرّب كلمات مرور كثيرة. كلمة المرور الأطول أكثر أمانًا، مثل أربع كلمات عشوائية أو أكثر.</string>
 </resources>

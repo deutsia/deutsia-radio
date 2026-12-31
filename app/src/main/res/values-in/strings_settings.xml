@@ -52,7 +52,7 @@
     <string name="set_export_csv">Untuk spreadsheet</string>
     <string name="set_export_playlist">Untuk pemutar lain</string>
     <string name="set_export_warning_lead">File tidak dienkripsi.</string>
-    <string name="set_export_warning">Info login proxy dan jadwal tidak disertakan.</string>
+    <string name="set_export_warning">Info login proxy, jadwal, dan alarm tidak disertakan.</string>
     <string name="set_export_choose">Pilih lokasi</string>
     <string name="sch_tile">Jadwal</string>
     <string name="sch_new">Jadwalkan rekaman</string>

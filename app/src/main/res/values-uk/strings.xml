@@ -226,6 +226,12 @@
     <string name="imported_stations_with_skipped">Імпортовано: %1$d, пропущено повторів: %2$d</string>
     <string name="no_stations_to_export">Немає станцій для експорту</string>
     <string name="exported_stations_success">Експортовано станцій: %1$d (%2$s)</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">Не вдалося включити %1$d зображення</item>
+        <item quantity="few">Не вдалося включити %1$d зображення</item>
+        <item quantity="many">Не вдалося включити %1$d зображень</item>
+        <item quantity="other">Не вдалося включити %1$d зображення</item>
+    </plurals>
     <string name="export_error_message">Помилка експорту: %s</string>
 
     
@@ -245,7 +251,7 @@
     <string name="recording_error_proxy_blocked">Запис заблоковано: потрібний проксі (Tor/користувацький) недоступний</string>
     <string name="recording_error_already_running">Запис уже триває</string>
     <string name="recording_error_nothing_recorded">Нічого не записано</string>
-    <string name="schedule_encrypted_library_note">Заплановані записи виконуються без вашого пароля, тому станція (разом із даними для входу в проксі) і час зберігаються поза зашифрованою бібліотекою та зашифровані ключем пристрою.</string>
+    <string name="schedule_encrypted_library_note">Запланований запис починається без вашого пароля. Поки він запланований, той, у кого в руках ваш розблокований телефон, може прочитати його час, адресу станції та дані для входу в проксі. Вимкніть або видаліть його, якщо це для вас небезпечно. Коли він виконувався і чи вдався, можна прочитати, доки ви знову не відкриєте бібліотеку.</string>
     <string name="schedule_channel_name">Заплановані записи</string>
     <string name="schedule_channel_description">Показує заплановані записи, поки вони тривають</string>
     <string name="schedule_results_channel_name">Результати запланованих записів</string>

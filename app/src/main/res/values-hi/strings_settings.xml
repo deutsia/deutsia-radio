@@ -53,7 +53,7 @@
     <string name="set_export_csv">स्प्रेडशीट के लिए</string>
     <string name="set_export_playlist">दूसरे प्लेयर के लिए</string>
     <string name="set_export_warning_lead">फ़ाइल एन्क्रिप्टेड नहीं है।</string>
-    <string name="set_export_warning">प्रॉक्सी लॉगिन और शेड्यूल शामिल नहीं हैं।</string>
+    <string name="set_export_warning">प्रॉक्सी लॉगिन, शेड्यूल और अलार्म शामिल नहीं हैं।</string>
     <string name="set_export_choose">जगह चुनें</string>
     <string name="sch_tile">शेड्यूल</string>
     <string name="sch_new">रिकॉर्डिंग शेड्यूल करें</string>

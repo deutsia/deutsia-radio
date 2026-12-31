@@ -58,7 +58,9 @@
     <string name="mini_open">Mở trình phát</string>
     <string name="mini_close">Dừng và đóng trình phát</string>
     <string name="mini_minutes">%1$s phút</string>
-    <string name="mini_timer_said">Radio dừng sau %1$s phút</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">Radio dừng sau %1$s phút</item>
+    </plurals>
     <string name="mini_recording_said">Đang ghi, %1$s</string>
     <string name="timer_ends">Radio dừng lúc %1$s</string>
     <string name="timer_cancel">Hủy hẹn giờ</string>

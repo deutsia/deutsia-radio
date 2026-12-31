@@ -24,8 +24,8 @@
     <string name="rcv_change_ends">Com a senha nova, o código de recuperação que você tem deixa de funcionar.</string>
     <string name="rcv_change_none">Depois disso, você não terá código de recuperação.</string>
     <string name="rcv_only_way">Só o código redefine uma senha.</string>
-    <string name="enc_warning_code">Se você perder a senha e o código de recuperação, suas estações se perdem. Se a chave do dispositivo for perdida, só o código as abre. Exporte-as antes se quiser um backup.</string>
-    <string name="enc_text_code">Criptografa suas estações, logins de proxy e histórico. Sua senha é exigida sempre que você abre o app. O código de recuperação também abre suas estações e seu histórico, em qualquer dispositivo.</string>
+    <string name="enc_warning_code">Se você perder a senha e o código de recuperação, suas estações, as imagens delas e suas gravações se perdem. Se a chave do dispositivo for perdida, só o código as abre. Exporte suas estações antes se quiser um backup.</string>
+    <string name="enc_text_code">Criptografa suas estações, as imagens delas, seu histórico, gravações e logins de proxy. Sua senha é exigida sempre que você abre o app. O código de recuperação também abre suas estações, imagens, histórico e gravações, em qualquer dispositivo.</string>
     <string name="rcv_forgot">Esqueceu a senha?</string>
     <string name="rcv_use">Usar o código de recuperação</string>
     <string name="rcv_use_text">Digite o código e escolha uma senha nova. Depois o código deixa de funcionar e o app reinicia.</string>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Alarm</string>
+    <string name="alarm_channel_description">Ditampilkan saat alarm berbunyi</string>
+    <string name="alarm_soon_channel_name">Sebelum alarm</string>
+    <string name="alarm_soon_channel_description">Ditampilkan saat stasiun sedang dihubungkan, dan untuk alarm yang ditunda</string>
+    <string name="alarm_plain_channel_name">Alarm tanpa aplikasi</string>
+    <string name="alarm_plain_channel_description">Dipakai jika ponsel tidak mengizinkan aplikasi dimulai</string>
+    <string name="alarm_at">Alarm pukul %s</string>
+    <string name="alarm_connecting">Menghubungkan ke stasiun</string>
+    <string name="alarm_snooze">Tunda</string>
+    <string name="alarm_turn_off">Nonaktifkan</string>
+    <string name="alarm_snoozed_until">Ditunda hingga %s</string>
+    <string name="alarm_missed">Alarm terlewat</string>
+    <string name="alarm_missed_why">%s. Ponsel mati atau aplikasi dihentikan.</string>
+    <string name="alarm_unheard">Alarm berakhir</string>
+    <string name="alarm_unheard_why">%s. Tidak ada yang menghentikannya selama 30 menit.</string>
+    <string name="alarm_station_gone">Stasiun telah dihapus</string>
+    <string name="alarm_station_unknown">Stasiun tidak dapat dibaca</string>
+    <string name="alarm_tor_missing">Tor tidak berjalan</string>
+    <string name="alarm_i2p_missing">I2P tidak berjalan</string>
+    <string name="alarm_proxy_missing">Proxy tidak merespons</string>
+    <string name="alarm_not_answering">Stasiun tidak merespons</string>
+    <string name="alarm_list">Alarm</string>
+    <string name="alarm_new">Alarm baru</string>
+    <string name="alarm_none">Tidak ada alarm</string>
+    <string name="alarm_next">Alarm berikutnya</string>
+    <string name="alarm_rings">Berbunyi</string>
+    <string name="alarm_in_minutes">dalam %1$s mnt</string>
+    <string name="alarm_in_hours">dalam %1$s j %2$s mnt</string>
+    <string name="alarm_fallback">Jika stasiun tidak diputar, suara alarm ponsel Anda yang berbunyi.</string>
+    <string name="alarm_phone_sound">Suara alarm ponsel</string>
+    <string name="alarm_playing_now">Sedang diputar</string>
+    <string name="alarm_your_sound">Suara alarm ponsel Anda</string>
+    <string name="alarm_delete">Hapus alarm</string>
+    <string name="alarm_delete_title">Hapus alarm ini?</string>
+    <string name="alarm_why_exact">Izinkan alarm presisi agar alarm ini berbunyi tepat waktu.</string>
+    <string name="alarm_why_background">Aktivitas latar belakang dibatasi, jadi alarm mungkin tidak berbunyi.</string>
+    <string name="alarm_why_notifications">Tanpa notifikasi, Anda hanya dapat menghentikan alarm dengan membuka aplikasi.</string>
+    <string name="alarm_why_full_screen">Layar alarm tidak dapat terbuka sendiri, jadi alarm hanya menampilkan notifikasi.</string>
+    <string name="alarm_allow_full_screen">Izinkan notifikasi layar penuh</string>
+    <string name="alarm_not_copied">Stasiun tidak dapat disimpan untuk alarm. Suara alarm ponsel Anda yang akan berbunyi.</string>
+    <string name="alarm_library_note">Alarm berbunyi tanpa sandi Anda. Selama alarm aktif, waktunya, kapan terakhir berbunyi, alamat stasiun, dan info login proxy dapat dibaca oleh orang yang memegang ponsel Anda dalam keadaan tidak terkunci. Waktu alarm yang nonaktif juga dapat dibaca.</string>
+</resources>

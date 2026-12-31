@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Cifra la libreria</string>
     <string name="prv_restarts">Riavvia l\'app</string>
     <string name="prv_outside_lead">Non cifrati:</string>
-    <string name="prv_outside">le impostazioni, le immagini delle stazioni, le registrazioni e la posizione nella libreria dell’ultima stazione ascoltata.</string>
+    <string name="prv_outside">le impostazioni generali, per esempio se tutto passa per Tor, gli orari delle sveglie e i file che esporti o salvi altrove.</string>
     <string name="prv_contact">Servizi online</string>
     <string name="prv_directory">Elenco pubblico delle stazioni</string>
     <string name="prv_directory_detail">Radio Browser. Riceve le tue ricerche.</string>
@@ -26,13 +26,18 @@
     <string name="pwd_set_warning">Una password dimenticata non si può reimpostare. Esporta prima le tue stazioni se vuoi un backup.</string>
     <string name="pwd_set_button">Attiva il blocco</string>
     <string name="prv_no_reset">Non si può reimpostare.</string>
-    <string name="enc_text">Cifra le tue stazioni, gli accessi ai proxy e la cronologia. La password viene richiesta ogni volta che apri l’app.</string>
+    <string name="enc_text">Cifra le tue stazioni, le loro immagini, la cronologia, le registrazioni e gli accessi ai proxy. La password viene richiesta ogni volta che apri l’app.</string>
     <string name="enc_same">Inserisci la password attuale dell’app.</string>
-    <string name="enc_warning">Se dimentichi la password o la chiave del dispositivo va persa, le tue stazioni sono perse. Esportale prima se vuoi un backup.</string>
+    <string name="enc_warning">Se dimentichi la password o la chiave del dispositivo va persa, le tue stazioni, le loro immagini e le tue registrazioni sono perse. Esporta prima le tue stazioni se vuoi un backup.</string>
     <string name="enc_button">Cifra e riavvia</string>
     <string name="enc_export">Prima esporta</string>
     <string name="dec_title">Disattiva la cifratura</string>
     <string name="dec_text">Le tue stazioni verranno salvate senza cifratura.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s registrazione resta nell’app, ma non è più protetta.</item>
+        <item quantity="many">%1$s di registrazioni restano nell’app, ma non sono più protetti.</item>
+        <item quantity="other">%1$s registrazioni restano nell’app, ma non sono più protette.</item>
+    </plurals>
     <string name="dec_asks">Il blocco app resta attivo.</string>
     <string name="dec_opens">Il blocco app è disattivato, quindi l’app si apre senza password.</string>
     <string name="dec_button">Decifra e riavvia</string>
@@ -46,5 +51,12 @@
     <string name="enc_then">poi verifica e riavvio</string>
     <string name="enc_keeps">La vecchia libreria viene eliminata solo dopo la verifica della nuova.</string>
     <string name="enc_only_locked">La password è impostata e il blocco dell\'app è attivo, ma non è stato possibile cifrare le stazioni. Forse lo spazio è pieno. Riprova.</string>
+    <string name="enc_unfinished_title">La tua libreria non è ancora cifrata</string>
+    <string name="enc_unfinished">L’app è stata chiusa prima che la cifratura fosse completata. Le tue stazioni ci sono tutte, ma si possono ancora leggere senza la password.</string>
+    <string name="enc_unfinished_now">Cifra ora</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Ferma prima la registrazione</string>
+    <string name="change_moving">Alcune registrazioni sono ancora in fase di spostamento o salvataggio. Riprova tra un momento.</string>
+    <string name="enc_limits">La cifratura protegge ciò che si trova sul telefono dopo che hai lasciato l’app. Non protegge da chi conosce la tua password, né mentre l’app è aperta. Finché Android non chiude l’app, la sua memoria può ancora contenere qualcosa di ciò che era aperto per ultimo. La tastiera, le cuffie, Android e la tua rete potrebbero aver annotato qualcosa per conto loro, anche prima che tu la attivassi.</string>
+    <string name="password_short_hint">Chi ha il telefono può provare molte password. Una più lunga è più sicura, per esempio quattro o più parole a caso.</string>
 </resources>

@@ -227,6 +227,11 @@
     <string name="imported_stations_with_skipped">Importadas: %1$d. Duplicadas omitidas: %2$d</string>
     <string name="no_stations_to_export">No hay emisoras para exportar</string>
     <string name="exported_stations_success">Emisoras exportadas: %1$d, en %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">No se pudo incluir %1$d imagen</item>
+        <item quantity="many">No se pudieron incluir %1$d de imágenes</item>
+        <item quantity="other">No se pudieron incluir %1$d imágenes</item>
+    </plurals>
     <string name="export_error_message">Error de exportación: %s</string>
 
     
@@ -246,7 +251,7 @@
     <string name="recording_error_proxy_blocked">Grabación bloqueada: Tor o el proxy necesario no está disponible</string>
     <string name="recording_error_already_running">Ya hay una grabación en curso</string>
     <string name="recording_error_nothing_recorded">No se ha grabado nada</string>
-    <string name="schedule_encrypted_library_note">Las grabaciones programadas se hacen sin tu contraseña, por eso la emisora (incluido su inicio de sesión de proxy) y los horarios se guardan fuera de la biblioteca cifrada, cifrados con una clave del dispositivo.</string>
+    <string name="schedule_encrypted_library_note">Una grabación programada empieza sin tu contraseña. Mientras está programada, alguien que tenga tu teléfono desbloqueado puede leer su hora, la dirección de la emisora y el inicio de sesión de proxy. Desactívala o elimínala si eso es un peligro para ti. Cuándo y si se grabó se puede leer hasta que vuelvas a abrir tu biblioteca.</string>
     <string name="schedule_channel_name">Grabaciones programadas</string>
     <string name="schedule_channel_description">Muestra las grabaciones programadas mientras se realizan</string>
     <string name="schedule_results_channel_name">Resultados de grabaciones programadas</string>

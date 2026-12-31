@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Wecker</string>
+    <string name="alarm_channel_description">Wird angezeigt, während ein Wecker klingelt</string>
+    <string name="alarm_soon_channel_name">Vor einem Wecker</string>
+    <string name="alarm_soon_channel_description">Wird angezeigt, während der Sender verbunden wird, und bei Weckern im Schlummern</string>
+    <string name="alarm_plain_channel_name">Wecker ohne die App</string>
+    <string name="alarm_plain_channel_description">Wird benutzt, wenn das Telefon die App nicht starten lässt</string>
+    <string name="alarm_at">Wecker um %s</string>
+    <string name="alarm_connecting">Verbindung zum Sender wird aufgebaut</string>
+    <string name="alarm_snooze">Schlummern</string>
+    <string name="alarm_turn_off">Ausschalten</string>
+    <string name="alarm_snoozed_until">Schlummert bis %s</string>
+    <string name="alarm_missed">Wecker verpasst</string>
+    <string name="alarm_missed_why">%s. Das Telefon war aus oder die App war beendet.</string>
+    <string name="alarm_unheard">Wecker beendet</string>
+    <string name="alarm_unheard_why">%s. Niemand hat ihn 30 Minuten lang gestoppt.</string>
+    <string name="alarm_station_gone">Der Sender wurde gelöscht</string>
+    <string name="alarm_station_unknown">Der Sender konnte nicht gelesen werden</string>
+    <string name="alarm_tor_missing">Tor läuft nicht</string>
+    <string name="alarm_i2p_missing">I2P läuft nicht</string>
+    <string name="alarm_proxy_missing">Der Proxy antwortet nicht</string>
+    <string name="alarm_not_answering">Der Sender antwortet nicht</string>
+    <string name="alarm_list">Wecker</string>
+    <string name="alarm_new">Neuer Wecker</string>
+    <string name="alarm_none">Keine Wecker</string>
+    <string name="alarm_next">Nächster Wecker</string>
+    <string name="alarm_rings">Klingelt</string>
+    <string name="alarm_in_minutes">in %1$s Min.</string>
+    <string name="alarm_in_hours">in %1$s Std. %2$s Min.</string>
+    <string name="alarm_fallback">Wenn der Sender nicht spielt, kommt der Weckton deines Telefons.</string>
+    <string name="alarm_phone_sound">Weckton des Telefons</string>
+    <string name="alarm_playing_now">Läuft gerade</string>
+    <string name="alarm_your_sound">Der Weckton deines Telefons</string>
+    <string name="alarm_delete">Wecker löschen</string>
+    <string name="alarm_delete_title">Diesen Wecker löschen?</string>
+    <string name="alarm_why_exact">Erlaube genaue Wecker, damit er pünktlich klingelt.</string>
+    <string name="alarm_why_background">Hintergrundaktivität ist eingeschränkt, deshalb klingeln Wecker vielleicht nicht.</string>
+    <string name="alarm_why_notifications">Ohne Benachrichtigungen kannst du einen Wecker nur stoppen, indem du die App öffnest.</string>
+    <string name="alarm_why_full_screen">Der Weckerbildschirm kann sich nicht von selbst öffnen, deshalb zeigen Wecker nur eine Benachrichtigung.</string>
+    <string name="alarm_allow_full_screen">Vollbild-Benachrichtigungen erlauben</string>
+    <string name="alarm_not_copied">Der Sender konnte für den Wecker nicht gespeichert werden. Der Weckton deines Telefons wird spielen.</string>
+    <string name="alarm_library_note">Ein Wecker klingelt ohne dein Passwort. Solange er an ist, kann jemand, der dein entsperrtes Telefon hat, seine Zeit, wann er zuletzt geklingelt hat, die Adresse des Senders und die Proxy-Anmeldung lesen. Auch die Zeiten ausgeschalteter Wecker sind lesbar.</string>
+</resources>

@@ -1,13 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The list of what was recorded. -->
 <resources>
-    <string name="rec_title">သင့် အသံဖမ်းယူမှုများ</string>
+    <string name="rec_title">သင့် အသံသွင်းမှုများ</string>
     <string name="rec_none">သင့်အသံသွင်းမှုများကို ဤနေရာတွင် ပြသည်။</string>
     <string name="rec_all">အားလုံး ပြပါ (%1$s)</string>
     <string name="rec_more">%1$s အတွက် နောက်ထပ်</string>
     <string name="rec_share">မျှဝေရန်</string>
-    <string name="rec_delete">အသံဖမ်းယူမှုကို ဖျက်ရန်</string>
+    <string name="rec_delete">အသံသွင်းမှုကို ဖျက်ရန်</string>
     <string name="rec_delete_detail">ဤသို့လုပ်လျှင် ဖိုင်ကို သင့်စက်မှ ဖျက်သည်။</string>
-    <string name="rec_not_deleted">အသံဖမ်းယူမှုကို ဖျက်၍ မရပါ</string>
-    <string name="rec_no_app">ဤဖုန်းရှိ မည်သည့်အက်ပ်မျှ ဤအသံဖမ်းယူမှုကို ဖွင့်၍ မရပါ</string>
+    <string name="rec_not_deleted">အသံသွင်းမှုကို ဖျက်၍ မရပါ</string>
+    <string name="rec_no_app">ဤဖုန်းရှိ မည်သည့်အက်ပ်မျှ ဤအသံသွင်းမှုကို ဖွင့်၍ မရပါ</string>
+    <string name="rec_encrypted_note">အသံသွင်းမှုများကို ကုဒ်ဝှက်ထားပြီး အက်ပ်ထဲတွင်သာ ရှိသည်။ အက်ပ်ကို ဖြုတ်လိုက်လျှင် ဆုံးရှုံးမည်။ စကားဝှက်ကို မေ့သွားလျှင်လည်း ထိုနည်းတူပင်။ အရေအတွက်၊ ခန့်မှန်း အရွယ်အစားနှင့် နောက်ဆုံးအသံသွင်းမှုများကို မည်သည့်အချိန်က လုပ်ခဲ့သည်ကို မြင်နိုင်သေးသည်။</string>
+    <string name="rec_in_app">အက်ပ်ထဲတွင်၊ ကုဒ်ဝှက်ထားသည်</string>
+    <string name="rec_ordinary">ကုဒ်မဝှက်ထားပါ</string>
+    <string name="rec_cut_off">တစ်ဝက်တစ်ပျက် ပြတ်သွားသည်</string>
+    <string name="rec_play">ဖွင့်ရန်</string>
+    <string name="rec_pause">ခဏရပ်ရန်</string>
+    <string name="rec_position">နေရာ</string>
+    <string name="rec_no_play">အက်ပ်က ဤအသံသွင်းမှုကို ဖွင့်၍ မရပါ</string>
+    <string name="rec_save_file">သာမန်ဖိုင်အဖြစ် သိမ်းရန်</string>
+    <string name="rec_save_file_warning">ဖိုင်ကို ကုဒ်မဝှက်ထားပါ။ ဖုန်းကို ရထားသူတိုင်းနှင့် အခြားအက်ပ်များက ၎င်းကို ရှာတွေ့ပြီး ဖွင့်နိုင်သည်၊ ဖိုင်အမည်တွင် ဌာနနှင့် အချိန် ပါသည်။</string>
+    <string name="rec_saved_file">%1$s တွင် သိမ်းပြီးပါပြီ</string>
+    <string name="rec_not_saved_file">အသံသွင်းမှုကို ဖိုင်အဖြစ် သိမ်း၍ မရခဲ့ပါ။ သိုလှောင်ခန်း ပြည့်နေနိုင်သည်။</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">အသံသွင်းမှု %1$s ခုကို ကုဒ်မဝှက်ထားပါ (%2$s)။</item>
+    </plurals>
+    <string name="rec_move_text">သာမန်ဖိုင်၏ အမည်တွင် ဌာနနှင့် အချိန် ပါပြီး အခြားအက်ပ်များက ဖွင့်နိုင်သည်။ အားလုံးကို ကုဒ်ဝှက်ပြီး အက်ပ်ထဲသို့ ရွှေ့မလား။ စကားဝှက်ကို မေ့သွားလျှင် ဆုံးရှုံးမည်။ Android က အမည်များကို အချိန်အတန်ကြာ မှတ်မိနေနိုင်သေးသည်။</string>
+    <string name="rec_move">ရွှေ့ရန်</string>
+    <string name="rec_leave">မရွှေ့ဘဲ ထားရန်</string>
+    <plurals name="rec_moving">
+        <item quantity="other">အသံသွင်းမှု %1$s ခုကို ရွှေ့နေသည်</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">အသံသွင်းမှု %1$s ခုကို ရွှေ့၍ မရခဲ့ပါ။ မူလနေရာတွင် ရှိနေသေးသည်။</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">အသံသွင်းမှု %1$s ခုကို ဖွင့်၍ မရပါ။ အခြားစာကြည့်တိုက်နှင့် သက်ဆိုင်သည် သို့မဟုတ် ပျက်စီးနေသည်။</item>
+    </plurals>
 </resources>

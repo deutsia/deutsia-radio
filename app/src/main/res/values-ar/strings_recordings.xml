@@ -10,4 +10,51 @@
     <string name="rec_delete_detail">يؤدي هذا إلى حذف الملف من جهازك.</string>
     <string name="rec_not_deleted">تعذّر حذف التسجيل</string>
     <string name="rec_no_app">لا يوجد تطبيق على هذا الهاتف يمكنه تشغيل هذا التسجيل</string>
+    <string name="rec_encrypted_note">التسجيلات مشفّرة وتبقى في التطبيق. إذا أزلت التطبيق فستضيع، وكذلك إذا نسيت كلمة المرور. يظل من الممكن معرفة عددها وحجمها التقريبي ومتى أُنشئت آخرها.</string>
+    <string name="rec_in_app">في التطبيق، مشفّرة</string>
+    <string name="rec_ordinary">غير مشفّر</string>
+    <string name="rec_cut_off">مقطوع</string>
+    <string name="rec_play">تشغيل</string>
+    <string name="rec_pause">إيقاف مؤقت</string>
+    <string name="rec_position">الموضع</string>
+    <string name="rec_no_play">لا يستطيع التطبيق تشغيل هذا التسجيل</string>
+    <string name="rec_save_file">حفظ كملف عادي</string>
+    <string name="rec_save_file_warning">الملف غير مشفّر. يستطيع أي شخص لديه الهاتف، والتطبيقات الأخرى، العثور عليه وتشغيله، ويذكر اسمه المحطة والوقت.</string>
+    <string name="rec_saved_file">حُفظ في %1$s</string>
+    <string name="rec_not_saved_file">تعذّر حفظ التسجيل كملف. ربما امتلأت مساحة التخزين.</string>
+    <plurals name="rec_move_count">
+        <item quantity="zero">%1$s تسجيل غير مشفّر (%2$s).</item>
+        <item quantity="one">تسجيل واحد غير مشفّر (%2$s).</item>
+        <item quantity="two">تسجيلان غير مشفّرين (%2$s).</item>
+        <item quantity="few">%1$s تسجيلات غير مشفّرة (%2$s).</item>
+        <item quantity="many">%1$s تسجيلًا غير مشفّر (%2$s).</item>
+        <item quantity="other">%1$s تسجيل غير مشفّر (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">يُسمّى الملف العادي باسم المحطة والوقت، وتستطيع التطبيقات الأخرى تشغيله. هل تريد نقل كل شيء إلى التطبيق مشفّرًا؟ إذا نسيت كلمة المرور فسيضيع. قد يظل Android يتذكر الأسماء لبعض الوقت.</string>
+    <string name="rec_move">نقل</string>
+    <string name="rec_leave">تركها</string>
+    <plurals name="rec_moving">
+        <item quantity="zero">جارٍ نقل %1$s تسجيل</item>
+        <item quantity="one">جارٍ نقل تسجيل واحد</item>
+        <item quantity="two">جارٍ نقل تسجيلين</item>
+        <item quantity="few">جارٍ نقل %1$s تسجيلات</item>
+        <item quantity="many">جارٍ نقل %1$s تسجيلًا</item>
+        <item quantity="other">جارٍ نقل %1$s تسجيل</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="zero">تعذّر نقل %1$s تسجيل. لا تزال في مكانها.</item>
+        <item quantity="one">تعذّر نقل تسجيل واحد. لا يزال في مكانه.</item>
+        <item quantity="two">تعذّر نقل تسجيلين. لا يزالان في مكانهما.</item>
+        <item quantity="few">تعذّر نقل %1$s تسجيلات. لا تزال في مكانها.</item>
+        <item quantity="many">تعذّر نقل %1$s تسجيلًا. لا تزال في مكانها.</item>
+        <item quantity="other">تعذّر نقل %1$s تسجيل. لا تزال في مكانها.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="zero">لا يمكن فتح %1$s تسجيل. هي تابعة لمكتبة أخرى أو تالفة.</item>
+        <item quantity="one">لا يمكن فتح تسجيل واحد. هو تابع لمكتبة أخرى أو تالف.</item>
+        <item quantity="two">لا يمكن فتح تسجيلين. هما تابعان لمكتبة أخرى أو تالفان.</item>
+        <item quantity="few">لا يمكن فتح %1$s تسجيلات. هي تابعة لمكتبة أخرى أو تالفة.</item>
+        <item quantity="many">لا يمكن فتح %1$s تسجيلًا. هي تابعة لمكتبة أخرى أو تالفة.</item>
+        <item quantity="other">لا يمكن فتح %1$s تسجيل. هي تابعة لمكتبة أخرى أو تالفة.</item>
+    </plurals>
 </resources>

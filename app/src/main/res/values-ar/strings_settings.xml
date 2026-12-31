@@ -53,7 +53,7 @@
     <string name="set_export_csv">لجداول البيانات</string>
     <string name="set_export_playlist">لمشغّلات أخرى</string>
     <string name="set_export_warning_lead">الملف غير مشفّر.</string>
-    <string name="set_export_warning">لا تتضمن بيانات الدخول إلى الوكيل ولا الجداول.</string>
+    <string name="set_export_warning">لا تتضمن بيانات الدخول إلى الوكيل ولا الجداول ولا المنبهات.</string>
     <string name="set_export_choose">اختيار الموقع</string>
     <string name="sch_tile">جدولة</string>
     <string name="sch_new">جدولة تسجيل</string>

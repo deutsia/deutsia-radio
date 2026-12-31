@@ -10,4 +10,35 @@
     <string name="rec_delete_detail">Dadurch wird die Datei von deinem Gerät gelöscht.</string>
     <string name="rec_not_deleted">Die Aufnahme konnte nicht gelöscht werden</string>
     <string name="rec_no_app">Keine App auf diesem Handy kann diese Aufnahme abspielen</string>
+    <string name="rec_encrypted_note">Aufnahmen sind verschlüsselt und bleiben in der App. Wenn du die App deinstallierst, sind sie weg. Wenn du das Passwort vergisst, auch. Wie viele es sind, wie groß sie ungefähr sind und wann die letzten entstanden sind, bleibt sichtbar.</string>
+    <string name="rec_in_app">In der App, verschlüsselt</string>
+    <string name="rec_ordinary">Nicht verschlüsselt</string>
+    <string name="rec_cut_off">Abgebrochen</string>
+    <string name="rec_play">Abspielen</string>
+    <string name="rec_pause">Pause</string>
+    <string name="rec_position">Position</string>
+    <string name="rec_no_play">Die App kann diese Aufnahme nicht abspielen</string>
+    <string name="rec_save_file">Als normale Datei speichern</string>
+    <string name="rec_save_file_warning">Die Datei ist nicht verschlüsselt. Jeder, der das Telefon hat, und andere Apps können sie finden und abspielen, und ihr Name nennt Sender und Zeit.</string>
+    <string name="rec_saved_file">Gespeichert in %1$s</string>
+    <string name="rec_not_saved_file">Die Aufnahme konnte nicht als Datei gespeichert werden. Vielleicht ist der Speicher voll.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s Aufnahme ist nicht verschlüsselt (%2$s).</item>
+        <item quantity="other">%1$s Aufnahmen sind nicht verschlüsselt (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Eine normale Datei ist nach Sender und Zeit benannt, und andere Apps können sie abspielen. Alles verschlüsselt in die App verschieben? Wenn du das Passwort vergisst, ist es verloren. Android kann sich die Namen noch eine Weile merken.</string>
+    <string name="rec_move">Verschieben</string>
+    <string name="rec_leave">Lassen</string>
+    <plurals name="rec_moving">
+        <item quantity="one">%1$s Aufnahme wird verschoben</item>
+        <item quantity="other">%1$s Aufnahmen werden verschoben</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">%1$s Aufnahme konnte nicht verschoben werden. Sie ist noch dort, wo sie war.</item>
+        <item quantity="other">%1$s Aufnahmen konnten nicht verschoben werden. Sie sind noch dort, wo sie waren.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s Aufnahme kann nicht geöffnet werden. Sie gehört zu einer anderen Bibliothek oder ist beschädigt.</item>
+        <item quantity="other">%1$s Aufnahmen können nicht geöffnet werden. Sie gehören zu einer anderen Bibliothek oder sind beschädigt.</item>
+    </plurals>
 </resources>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">المنبّه</string>
+    <string name="alarm_channel_description">يظهر أثناء رنين المنبّه</string>
+    <string name="alarm_soon_channel_name">قبل المنبّه</string>
+    <string name="alarm_soon_channel_description">يظهر أثناء الاتصال بالمحطة وللمنبهات المؤجلة</string>
+    <string name="alarm_plain_channel_name">منبّه بدون التطبيق</string>
+    <string name="alarm_plain_channel_description">يُستخدم إذا لم يسمح الهاتف ببدء التطبيق</string>
+    <string name="alarm_at">منبّه الساعة %s</string>
+    <string name="alarm_connecting">جارٍ الاتصال بالمحطة</string>
+    <string name="alarm_snooze">تأجيل</string>
+    <string name="alarm_turn_off">إيقاف المنبّه</string>
+    <string name="alarm_snoozed_until">مؤجل حتى %s</string>
+    <string name="alarm_missed">فات المنبّه</string>
+    <string name="alarm_missed_why">%s. كان الهاتف مغلقًا أو كان التطبيق متوقفًا.</string>
+    <string name="alarm_unheard">انتهى المنبّه</string>
+    <string name="alarm_unheard_why">%s. لم يوقفه أحد لمدة 30 دقيقة.</string>
+    <string name="alarm_station_gone">حُذفت المحطة</string>
+    <string name="alarm_station_unknown">تعذّرت قراءة المحطة</string>
+    <string name="alarm_tor_missing">‏Tor لا يعمل</string>
+    <string name="alarm_i2p_missing">‏I2P لا يعمل</string>
+    <string name="alarm_proxy_missing">الوكيل لا يرد</string>
+    <string name="alarm_not_answering">المحطة لا ترد</string>
+    <string name="alarm_list">المنبهات</string>
+    <string name="alarm_new">منبّه جديد</string>
+    <string name="alarm_none">لا توجد منبهات</string>
+    <string name="alarm_next">المنبّه التالي</string>
+    <string name="alarm_rings">يرن</string>
+    <string name="alarm_in_minutes">بعد %1$s د</string>
+    <string name="alarm_in_hours">بعد %1$s س %2$s د</string>
+    <string name="alarm_fallback">إذا لم تعمل المحطة، يرن صوت منبّه هاتفك.</string>
+    <string name="alarm_phone_sound">صوت منبّه الهاتف</string>
+    <string name="alarm_playing_now">قيد التشغيل الآن</string>
+    <string name="alarm_your_sound">صوت منبّه هاتفك</string>
+    <string name="alarm_delete">حذف المنبّه</string>
+    <string name="alarm_delete_title">هل تريد حذف هذا المنبّه؟</string>
+    <string name="alarm_why_exact">اسمح بالمنبهات الدقيقة ليرن هذا المنبّه في وقته.</string>
+    <string name="alarm_why_background">النشاط في الخلفية مقيّد، لذلك قد لا ترن المنبهات.</string>
+    <string name="alarm_why_notifications">بدون إشعارات، لا يمكنك إيقاف المنبّه إلا بفتح التطبيق.</string>
+    <string name="alarm_why_full_screen">لا يمكن لشاشة المنبّه أن تفتح من تلقاء نفسها، لذلك لا تُظهر المنبهات سوى إشعار.</string>
+    <string name="alarm_allow_full_screen">السماح بالإشعارات بملء الشاشة</string>
+    <string name="alarm_not_copied">تعذّر حفظ المحطة للمنبّه. سيرن صوت منبّه هاتفك.</string>
+    <string name="alarm_library_note">يرن المنبّه بدون كلمة مرورك. ما دام مفعّلًا، يستطيع من لديه هاتفك وهو غير مقفل أن يقرأ وقته، ومتى رنّ آخر مرة، وعنوان المحطة، وبيانات الدخول إلى الوكيل. ويمكن أيضًا قراءة أوقات المنبهات المتوقفة.</string>
+</resources>

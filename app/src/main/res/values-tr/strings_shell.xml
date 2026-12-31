@@ -58,7 +58,10 @@
     <string name="mini_open">Oynatıcıyı aç</string>
     <string name="mini_close">Durdur ve oynatıcıyı kapat</string>
     <string name="mini_minutes">%1$s dk</string>
-    <string name="mini_timer_said">Radyo %1$s dakika sonra durur</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">Radyo %1$s dakika sonra durur</item>
+        <item quantity="other">Radyo %1$s dakika sonra durur</item>
+    </plurals>
     <string name="mini_recording_said">Kayıt, %1$s</string>
     <string name="timer_ends">Radyo şu saatte durur: %1$s</string>
     <string name="timer_cancel">Zamanlayıcıyı iptal et</string>

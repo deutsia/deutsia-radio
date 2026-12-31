@@ -226,6 +226,11 @@
     <string name="imported_stations_with_skipped">Importate: %1$d. Doppioni saltati: %2$d</string>
     <string name="no_stations_to_export">Nessuna stazione da esportare</string>
     <string name="exported_stations_success">Stazioni esportate: %1$d, in %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">Non è stato possibile includere %1$d immagine</item>
+        <item quantity="many">Non è stato possibile includere %1$d di immagini</item>
+        <item quantity="other">Non è stato possibile includere %1$d immagini</item>
+    </plurals>
     <string name="export_error_message">Errore di esportazione: %s</string>
 
     
@@ -245,7 +250,7 @@
     <string name="recording_error_proxy_blocked">Registrazione bloccata: Tor o il proxy richiesto non è disponibile</string>
     <string name="recording_error_already_running">Una registrazione è già in corso</string>
     <string name="recording_error_nothing_recorded">Non è stato registrato nulla</string>
-    <string name="schedule_encrypted_library_note">Le registrazioni programmate partono senza la tua password, quindi la stazione (incluso il suo accesso al proxy) e gli orari vengono salvati fuori dalla libreria cifrata, cifrati con una chiave del dispositivo.</string>
+    <string name="schedule_encrypted_library_note">Una registrazione programmata parte senza la tua password. Finché è programmata, chi ha il tuo telefono sbloccato può leggere il suo orario, l’indirizzo della stazione e l’accesso al proxy. Disattivala o eliminala se questo è un pericolo per te. Quando e se ha registrato si può leggere finché non apri di nuovo la tua libreria.</string>
     <string name="schedule_channel_name">Registrazioni programmate</string>
     <string name="schedule_channel_description">Mostra le registrazioni programmate mentre sono in corso</string>
     <string name="schedule_results_channel_name">Risultati delle registrazioni programmate</string>

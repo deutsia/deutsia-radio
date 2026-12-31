@@ -226,6 +226,9 @@
     <string name="imported_stations_with_skipped">已导入 %1$d 个，跳过 %2$d 个重复</string>
     <string name="no_stations_to_export">没有要导出的电台</string>
     <string name="exported_stations_success">已将 %1$d 个电台导出到 %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="other">有 %1$d 张图片无法包含在内</item>
+    </plurals>
     <string name="export_error_message">导出错误：%s</string>
 
     
@@ -245,7 +248,7 @@
     <string name="recording_error_proxy_blocked">录音被阻止：所需的代理（Tor/自定义）不可用</string>
     <string name="recording_error_already_running">已有录音正在进行</string>
     <string name="recording_error_nothing_recorded">没有录到任何内容</string>
-    <string name="schedule_encrypted_library_note">预定录音无需密码即可运行，因此电台（包括其代理登录信息）和时间保存在加密资料库之外，并用设备密钥加密。</string>
+    <string name="schedule_encrypted_library_note">预定录音开始时无需密码。预定期间，拿到您已解锁手机的人可以读取它的时间、电台地址和代理登录信息。如果这会给您带来危险，请将其关闭或删除。录音的时间以及是否录成，在您下次打开资料库之前都能被读取。</string>
     <string name="schedule_channel_name">预定录音</string>
     <string name="schedule_channel_description">在预定录音进行时显示</string>
     <string name="schedule_results_channel_name">预定录音的结果</string>

@@ -226,6 +226,14 @@
     <string name="imported_stations_with_skipped">تم استيراد %1$d، وتم تخطي %2$d مكررة</string>
     <string name="no_stations_to_export">لا توجد محطات للتصدير</string>
     <string name="exported_stations_success">تم تصدير %1$d محطة إلى %2$s</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="zero">تعذّر تضمين %1$d صورة</item>
+        <item quantity="one">تعذّر تضمين صورة واحدة</item>
+        <item quantity="two">تعذّر تضمين صورتين</item>
+        <item quantity="few">تعذّر تضمين %1$d صور</item>
+        <item quantity="many">تعذّر تضمين %1$d صورة</item>
+        <item quantity="other">تعذّر تضمين %1$d صورة</item>
+    </plurals>
     <string name="export_error_message">خطأ في التصدير: %s</string>
 
     
@@ -245,7 +253,7 @@
     <string name="recording_error_proxy_blocked">تم حظر التسجيل: الوكيل المطلوب (Tor/مخصص) غير متاح</string>
     <string name="recording_error_already_running">هناك تسجيل قيد التشغيل بالفعل</string>
     <string name="recording_error_nothing_recorded">لم يتم تسجيل أي شيء</string>
-    <string name="schedule_encrypted_library_note">تعمل التسجيلات المجدولة بدون كلمة مرورك، لذلك تُحفظ المحطة (مع بيانات الدخول إلى الوكيل) والأوقات خارج المكتبة المشفّرة، مشفّرة بمفتاح من الجهاز.</string>
+    <string name="schedule_encrypted_library_note">يبدأ التسجيل المجدول بدون كلمة مرورك. ما دام مجدولًا، يستطيع من لديه هاتفك وهو غير مقفل أن يقرأ وقته، وعنوان المحطة، وبيانات الدخول إلى الوكيل. أوقفه أو احذفه إذا كان ذلك خطرًا عليك. ويمكن قراءة متى سُجّل وهل سُجّل فعلًا إلى أن تفتح مكتبتك في المرة القادمة.</string>
     <string name="schedule_channel_name">التسجيلات المجدولة</string>
     <string name="schedule_channel_description">يعرض التسجيلات المجدولة أثناء تشغيلها</string>
     <string name="schedule_results_channel_name">نتائج التسجيلات المجدولة</string>

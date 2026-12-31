@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">زنگ ساعت</string>
+    <string name="alarm_channel_description">هنگام زنگ خوردن نشان داده می‌شود</string>
+    <string name="alarm_soon_channel_name">پیش از زنگ</string>
+    <string name="alarm_soon_channel_description">هنگام وصل شدن به ایستگاه و برای زنگ‌های به‌تعویق‌افتاده نشان داده می‌شود</string>
+    <string name="alarm_plain_channel_name">زنگ بدون برنامه</string>
+    <string name="alarm_plain_channel_description">وقتی استفاده می‌شود که گوشی اجازهٔ شروع به برنامه ندهد</string>
+    <string name="alarm_at">زنگ ساعت %s</string>
+    <string name="alarm_connecting">در حال اتصال به ایستگاه</string>
+    <string name="alarm_snooze">تعویق</string>
+    <string name="alarm_turn_off">خاموش کردن</string>
+    <string name="alarm_snoozed_until">به تعویق افتاد تا %s</string>
+    <string name="alarm_missed">زنگ از دست رفت</string>
+    <string name="alarm_missed_why">%s. گوشی خاموش بود یا برنامه متوقف شده بود.</string>
+    <string name="alarm_unheard">زنگ تمام شد</string>
+    <string name="alarm_unheard_why">%s. تا 30 دقیقه کسی آن را متوقف نکرد.</string>
+    <string name="alarm_station_gone">ایستگاه حذف شده است</string>
+    <string name="alarm_station_unknown">ایستگاه خوانده نشد</string>
+    <string name="alarm_tor_missing">‏Tor اجرا نمی‌شود</string>
+    <string name="alarm_i2p_missing">‏I2P اجرا نمی‌شود</string>
+    <string name="alarm_proxy_missing">پروکسی پاسخ نمی‌دهد</string>
+    <string name="alarm_not_answering">ایستگاه پاسخ نمی‌دهد</string>
+    <string name="alarm_list">زنگ‌ها</string>
+    <string name="alarm_new">زنگ جدید</string>
+    <string name="alarm_none">زنگی نیست</string>
+    <string name="alarm_next">زنگ بعدی</string>
+    <string name="alarm_rings">زمان زنگ</string>
+    <string name="alarm_in_minutes">%1$s دقیقه دیگر</string>
+    <string name="alarm_in_hours">%1$s ساعت و %2$s دقیقه دیگر</string>
+    <string name="alarm_fallback">اگر ایستگاه پخش نشود، صدای زنگ گوشی شما پخش می‌شود.</string>
+    <string name="alarm_phone_sound">صدای زنگ گوشی</string>
+    <string name="alarm_playing_now">اکنون در حال پخش</string>
+    <string name="alarm_your_sound">صدای زنگ گوشی شما</string>
+    <string name="alarm_delete">حذف زنگ</string>
+    <string name="alarm_delete_title">این زنگ حذف شود؟</string>
+    <string name="alarm_why_exact">زنگ‌های دقیق را مجاز کنید تا به‌موقع زنگ بخورد.</string>
+    <string name="alarm_why_background">فعالیت در پس‌زمینه محدود است، پس شاید زنگ‌ها به صدا درنیایند.</string>
+    <string name="alarm_why_notifications">بدون اعلان‌ها، فقط با باز کردن برنامه می‌توانید زنگ را متوقف کنید.</string>
+    <string name="alarm_why_full_screen">صفحهٔ زنگ نمی‌تواند خودش باز شود، پس زنگ‌ها فقط یک اعلان نشان می‌دهند.</string>
+    <string name="alarm_allow_full_screen">اجازهٔ اعلان‌های تمام‌صفحه</string>
+    <string name="alarm_not_copied">ایستگاه برای زنگ ذخیره نشد. صدای زنگ گوشی شما پخش خواهد شد.</string>
+    <string name="alarm_library_note">زنگ بدون رمز عبور شما به صدا درمی‌آید. تا وقتی روشن است، کسی که گوشی قفل‌بازشدهٔ شما را در دست دارد می‌تواند زمان آن، آخرین باری که زنگ خورده، نشانی ایستگاه و اطلاعات ورود پروکسی را بخواند. زمان زنگ‌های خاموش هم قابل خواندن است.</string>
+</resources>

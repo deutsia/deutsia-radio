@@ -58,7 +58,10 @@
     <string name="mini_open">प्लेयर खोलें</string>
     <string name="mini_close">रोकें और प्लेयर बंद करें</string>
     <string name="mini_minutes">%1$s मिनट</string>
-    <string name="mini_timer_said">रेडियो %1$s मिनट में बंद होगा</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">रेडियो %1$s मिनट में बंद होगा</item>
+        <item quantity="other">रेडियो %1$s मिनट में बंद होगा</item>
+    </plurals>
     <string name="mini_recording_said">रिकॉर्डिंग, %1$s</string>
     <string name="timer_ends">रेडियो %1$s बजे बंद होगा</string>
     <string name="timer_cancel">टाइमर रद्द करें</string>

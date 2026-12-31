@@ -10,4 +10,35 @@
     <string name="rec_delete_detail">Bu, dosyayı cihazınızdan siler.</string>
     <string name="rec_not_deleted">Kayıt silinemedi</string>
     <string name="rec_no_app">Bu telefondaki hiçbir uygulama bu kaydı çalamıyor</string>
+    <string name="rec_encrypted_note">Kayıtlar şifrelenir ve uygulamada kalır. Uygulamayı kaldırırsanız kaybolurlar. Şifreyi unutursanız da. Kaç tane oldukları, yaklaşık boyutları ve sonuncuların ne zaman yapıldığı yine de görülebilir.</string>
+    <string name="rec_in_app">Uygulamada, şifreli</string>
+    <string name="rec_ordinary">Şifreli değil</string>
+    <string name="rec_cut_off">Yarıda kesildi</string>
+    <string name="rec_play">Oynat</string>
+    <string name="rec_pause">Duraklat</string>
+    <string name="rec_position">Konum</string>
+    <string name="rec_no_play">Uygulama bu kaydı çalamıyor</string>
+    <string name="rec_save_file">Normal dosya olarak kaydet</string>
+    <string name="rec_save_file_warning">Dosya şifreli değildir. Telefonu eline alan herkes ve diğer uygulamalar onu bulup çalabilir, adı da istasyonu ve saati söyler.</string>
+    <string name="rec_saved_file">Kaydedildiği yer: %1$s</string>
+    <string name="rec_not_saved_file">Kayıt dosya olarak saklanamadı. Depolama alanı dolu olabilir.</string>
+    <plurals name="rec_move_count">
+        <item quantity="one">%1$s kayıt şifreli değil (%2$s).</item>
+        <item quantity="other">%1$s kayıt şifreli değil (%2$s).</item>
+    </plurals>
+    <string name="rec_move_text">Normal bir dosyanın adı istasyonu ve saati içerir ve diğer uygulamalar onu çalabilir. Hepsi şifrelenerek uygulamaya taşınsın mı? Şifreyi unutursanız hepsi kaybolur. Android adları bir süre daha hatırlayabilir.</string>
+    <string name="rec_move">Taşı</string>
+    <string name="rec_leave">Bırak</string>
+    <plurals name="rec_moving">
+        <item quantity="one">%1$s kayıt taşınıyor</item>
+        <item quantity="other">%1$s kayıt taşınıyor</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="one">%1$s kayıt taşınamadı. Hâlâ eski yerinde.</item>
+        <item quantity="other">%1$s kayıt taşınamadı. Hâlâ eski yerlerinde.</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="one">%1$s kayıt açılamıyor. Başka bir kitaplığa ait veya hasarlı.</item>
+        <item quantity="other">%1$s kayıt açılamıyor. Başka bir kitaplığa aitler veya hasarlılar.</item>
+    </plurals>
 </resources>

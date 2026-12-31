@@ -10,4 +10,31 @@
     <string name="rec_delete_detail">端末からファイルが削除されます。</string>
     <string name="rec_not_deleted">録音を削除できませんでした</string>
     <string name="rec_no_app">この録音を再生できるアプリが端末にありません</string>
+    <string name="rec_encrypted_note">録音は暗号化され、アプリの中に残ります。アプリをアンインストールすると失われます。パスワードを忘れた場合も同じです。録音の件数、おおよそのサイズ、最近の録音がいつ作られたかは、暗号化しても分かります。</string>
+    <string name="rec_in_app">アプリ内（暗号化）</string>
+    <string name="rec_ordinary">暗号化されていません</string>
+    <string name="rec_cut_off">途中で切れています</string>
+    <string name="rec_play">再生</string>
+    <string name="rec_pause">一時停止</string>
+    <string name="rec_position">再生位置</string>
+    <string name="rec_no_play">アプリはこの録音を再生できません</string>
+    <string name="rec_save_file">通常のファイルとして保存</string>
+    <string name="rec_save_file_warning">このファイルは暗号化されません。端末を手にした人や他のアプリが見つけて再生でき、ファイル名から放送局と時刻が分かります。</string>
+    <string name="rec_saved_file">%1$s に保存しました</string>
+    <string name="rec_not_saved_file">録音をファイルとして保存できませんでした。ストレージがいっぱいの可能性があります。</string>
+    <plurals name="rec_move_count">
+        <item quantity="other">%1$s 件の録音が暗号化されていません（%2$s）。</item>
+    </plurals>
+    <string name="rec_move_text">通常のファイルには放送局と時刻の名前が付き、他のアプリでも再生できます。すべてを暗号化してアプリに移動しますか？パスワードを忘れると失われます。Android にはしばらく名前が残ることがあります。</string>
+    <string name="rec_move">移動</string>
+    <string name="rec_leave">そのままにする</string>
+    <plurals name="rec_moving">
+        <item quantity="other">%1$s 件の録音を移動中</item>
+    </plurals>
+    <plurals name="rec_move_failed">
+        <item quantity="other">%1$s 件の録音を移動できませんでした。元の場所に残っています。</item>
+    </plurals>
+    <plurals name="rec_others">
+        <item quantity="other">%1$s 件の録音を開けません。別のライブラリのものか、破損しています。</item>
+    </plurals>
 </resources>

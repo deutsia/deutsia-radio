@@ -53,7 +53,7 @@
     <string name="set_export_csv">供电子表格使用</string>
     <string name="set_export_playlist">供其他播放器使用</string>
     <string name="set_export_warning_lead">文件未加密。</string>
-    <string name="set_export_warning">不包含代理登录信息和预定。</string>
+    <string name="set_export_warning">不包含代理登录信息、预定和闹钟。</string>
     <string name="set_export_choose">选择位置</string>
     <string name="sch_tile">预定</string>
     <string name="sch_new">预定录音</string>

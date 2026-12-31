@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">Báo thức</string>
+    <string name="alarm_channel_description">Hiển thị khi báo thức đang đổ chuông</string>
+    <string name="alarm_soon_channel_name">Trước khi báo thức</string>
+    <string name="alarm_soon_channel_description">Hiển thị khi đang kết nối với đài và cho các báo thức được báo lại</string>
+    <string name="alarm_plain_channel_name">Báo thức không qua ứng dụng</string>
+    <string name="alarm_plain_channel_description">Dùng khi điện thoại không cho ứng dụng khởi động</string>
+    <string name="alarm_at">Báo thức lúc %s</string>
+    <string name="alarm_connecting">Đang kết nối với đài</string>
+    <string name="alarm_snooze">Báo lại</string>
+    <string name="alarm_turn_off">Tắt</string>
+    <string name="alarm_snoozed_until">Báo lại lúc %s</string>
+    <string name="alarm_missed">Đã lỡ báo thức</string>
+    <string name="alarm_missed_why">%s. Điện thoại đã tắt hoặc ứng dụng đã bị dừng.</string>
+    <string name="alarm_unheard">Báo thức đã kết thúc</string>
+    <string name="alarm_unheard_why">%s. Không ai dừng báo thức trong 30 phút.</string>
+    <string name="alarm_station_gone">Đài đã bị xóa</string>
+    <string name="alarm_station_unknown">Không đọc được đài</string>
+    <string name="alarm_tor_missing">Tor không chạy</string>
+    <string name="alarm_i2p_missing">I2P không chạy</string>
+    <string name="alarm_proxy_missing">Proxy không trả lời</string>
+    <string name="alarm_not_answering">Đài không trả lời</string>
+    <string name="alarm_list">Báo thức</string>
+    <string name="alarm_new">Báo thức mới</string>
+    <string name="alarm_none">Không có báo thức</string>
+    <string name="alarm_next">Báo thức tiếp theo</string>
+    <string name="alarm_rings">Đổ chuông</string>
+    <string name="alarm_in_minutes">sau %1$s phút</string>
+    <string name="alarm_in_hours">sau %1$s giờ %2$s phút</string>
+    <string name="alarm_fallback">Nếu đài không phát được, âm báo thức của điện thoại sẽ kêu.</string>
+    <string name="alarm_phone_sound">Âm báo thức của điện thoại</string>
+    <string name="alarm_playing_now">Đang phát</string>
+    <string name="alarm_your_sound">Âm báo thức của điện thoại bạn</string>
+    <string name="alarm_delete">Xóa báo thức</string>
+    <string name="alarm_delete_title">Xóa báo thức này?</string>
+    <string name="alarm_why_exact">Cho phép báo thức chính xác để báo thức này đổ chuông đúng giờ.</string>
+    <string name="alarm_why_background">Hoạt động trong nền bị hạn chế nên báo thức có thể không đổ chuông.</string>
+    <string name="alarm_why_notifications">Nếu không có thông báo, bạn chỉ có thể dừng báo thức bằng cách mở ứng dụng.</string>
+    <string name="alarm_why_full_screen">Màn hình báo thức không thể tự mở, nên báo thức chỉ hiển thị thông báo.</string>
+    <string name="alarm_allow_full_screen">Cho phép thông báo toàn màn hình</string>
+    <string name="alarm_not_copied">Không lưu được đài cho báo thức. Âm báo thức của điện thoại sẽ kêu.</string>
+    <string name="alarm_library_note">Báo thức đổ chuông mà không cần mật khẩu của bạn. Khi báo thức đang bật, người có điện thoại đã mở khóa của bạn có thể đọc được giờ báo thức, lần đổ chuông gần nhất, địa chỉ của đài và thông tin đăng nhập proxy. Giờ của các báo thức đang tắt cũng đọc được.</string>
+</resources>

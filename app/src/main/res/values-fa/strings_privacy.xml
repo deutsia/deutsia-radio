@@ -8,7 +8,7 @@
     <string name="prv_encrypt">رمزگذاری کتابخانه</string>
     <string name="prv_restarts">برنامه را دوباره راه‌اندازی می‌کند</string>
     <string name="prv_outside_lead">رمزگذاری نمی‌شود:</string>
-    <string name="prv_outside">تنظیمات، تصویر ایستگاه‌ها، ضبط‌ها و جایگاه آخرین ایستگاه پخش‌شده در کتابخانه.</string>
+    <string name="prv_outside">تنظیمات کلی، مثلاً اینکه همه چیز از Tor می‌گذرد یا نه، زمان زنگ‌ها و فایل‌هایی که صادر می‌کنید یا جای دیگری ذخیره می‌کنید.</string>
     <string name="prv_contact">سرویس‌های برخط</string>
     <string name="prv_directory">فهرست راهنمای ایستگاه‌ها</string>
     <string name="prv_directory_detail">‏Radio Browser. جست‌وجوهای شما را دریافت می‌کند.</string>
@@ -26,13 +26,17 @@
     <string name="pwd_set_warning">رمز عبور فراموش‌شده را نمی‌توان بازنشانی کرد. اگر پشتیبان می‌خواهید، اول ایستگاه‌ها را صادر کنید.</string>
     <string name="pwd_set_button">روشن کردن قفل</string>
     <string name="prv_no_reset">بازنشانی ممکن نیست.</string>
-    <string name="enc_text">ایستگاه‌ها، اطلاعات ورود پروکسی و سابقهٔ شما را رمزگذاری می‌کند. هر بار که برنامه را باز کنید رمز عبور لازم است.</string>
+    <string name="enc_text">ایستگاه‌ها، تصویر آن‌ها، سابقه، ضبط‌ها و اطلاعات ورود پروکسی شما را رمزگذاری می‌کند. هر بار که برنامه را باز کنید رمز عبور لازم است.</string>
     <string name="enc_same">رمز عبور کنونی برنامه را وارد کنید.</string>
-    <string name="enc_warning">اگر رمز عبور را فراموش کنید یا کلید دستگاه از دست برود، ایستگاه‌های شما از دست می‌روند. اگر پشتیبان می‌خواهید، اول آن‌ها را صادر کنید.</string>
+    <string name="enc_warning">اگر رمز عبور را فراموش کنید یا کلید دستگاه از دست برود، ایستگاه‌ها، تصویر آن‌ها و ضبط‌های شما از دست می‌روند. اگر پشتیبان می‌خواهید، اول ایستگاه‌ها را صادر کنید.</string>
     <string name="enc_button">رمزگذاری و راه‌اندازی دوباره</string>
     <string name="enc_export">اول صادر کردن</string>
     <string name="dec_title">خاموش کردن رمزگذاری</string>
     <string name="dec_text">ایستگاه‌های شما بدون رمزگذاری ذخیره می‌شوند.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">%1$s ضبط شما در برنامه می‌ماند، اما دیگر محافظت نمی‌شود.</item>
+        <item quantity="other">%1$s ضبط شما در برنامه می‌مانند، اما دیگر محافظت نمی‌شوند.</item>
+    </plurals>
     <string name="dec_asks">قفل برنامه روشن می‌ماند.</string>
     <string name="dec_opens">قفل برنامه خاموش است، پس برنامه بدون رمز عبور باز می‌شود.</string>
     <string name="dec_button">رمزگشایی و راه‌اندازی دوباره</string>
@@ -46,5 +50,12 @@
     <string name="enc_then">سپس بررسی و بازراه‌اندازی</string>
     <string name="enc_keeps">کتابخانهٔ قدیمی فقط پس از تأیید کتابخانهٔ جدید حذف می‌شود.</string>
     <string name="enc_only_locked">رمز عبور تعیین شد و قفل برنامه روشن است، اما ایستگاه‌های شما رمزگذاری نشدند. شاید حافظه پر باشد. دوباره امتحان کنید.</string>
+    <string name="enc_unfinished_title">کتابخانهٔ شما هنوز رمزگذاری نشده است</string>
+    <string name="enc_unfinished">برنامه پیش از پایان رمزگذاری بسته شد. همهٔ ایستگاه‌های شما سر جایشان هستند، اما هنوز بدون رمز عبور قابل خواندن‌اند.</string>
+    <string name="enc_unfinished_now">اکنون رمزگذاری شود</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">اول ضبط را متوقف کنید</string>
+    <string name="change_moving">ضبط‌ها هنوز در حال انتقال یا ذخیره هستند. کمی بعد دوباره امتحان کنید.</string>
+    <string name="enc_limits">از آنچه پس از خروج شما از برنامه در گوشی می‌ماند محافظت می‌کند. در برابر کسی که رمز عبور شما را می‌داند، یا وقتی برنامه باز است، محافظت نمی‌کند. تا وقتی Android برنامه را نبندد، ممکن است چیزی از آنچه آخرین بار باز بوده هنوز در حافظهٔ موقت آن مانده باشد. صفحه‌کلید، هدست، Android و شبکهٔ شما ممکن است خودشان چیزی ثبت کرده باشند، حتی پیش از آنکه این را روشن کنید.</string>
+    <string name="password_short_hint">کسی که گوشی را در دست دارد می‌تواند رمزهای عبور زیادی را امتحان کند. رمز بلندتر امن‌تر است، مثلاً چهار کلمهٔ تصادفی یا بیشتر.</string>
 </resources>

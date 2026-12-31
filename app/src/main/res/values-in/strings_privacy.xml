@@ -7,7 +7,7 @@
     <string name="prv_encrypt">Enkripsi koleksi</string>
     <string name="prv_restarts">Memulai ulang aplikasi</string>
     <string name="prv_outside_lead">Tidak dienkripsi:</string>
-    <string name="prv_outside">setelan, gambar stasiun, rekaman, dan posisi stasiun yang terakhir diputar dalam koleksi.</string>
+    <string name="prv_outside">setelan umum seperti apakah semuanya melalui Tor, waktu alarm, dan file yang Anda ekspor atau simpan di tempat lain.</string>
     <string name="prv_contact">Layanan online</string>
     <string name="prv_directory">Direktori stasiun</string>
     <string name="prv_directory_detail">Radio Browser. Menerima penelusuran Anda.</string>
@@ -25,13 +25,16 @@
     <string name="pwd_set_warning">Sandi yang terlupa tidak dapat direset. Ekspor stasiun Anda terlebih dahulu jika ingin memiliki cadangan.</string>
     <string name="pwd_set_button">Aktifkan kunci</string>
     <string name="prv_no_reset">Tidak ada cara untuk mereset.</string>
-    <string name="enc_text">Mengenkripsi stasiun, info login proxy, dan histori Anda. Sandi Anda diperlukan setiap kali membuka aplikasi.</string>
+    <string name="enc_text">Mengenkripsi stasiun, gambarnya, histori, rekaman, dan info login proxy Anda. Sandi Anda diperlukan setiap kali membuka aplikasi.</string>
     <string name="enc_same">Masukkan sandi aplikasi Anda saat ini.</string>
-    <string name="enc_warning">Jika Anda lupa sandi atau kunci enkripsi perangkat hilang, stasiun Anda hilang. Ekspor terlebih dahulu jika ingin memiliki cadangan.</string>
+    <string name="enc_warning">Jika Anda lupa sandi atau kunci enkripsi perangkat hilang, stasiun, gambarnya, dan rekaman Anda hilang. Ekspor stasiun Anda terlebih dahulu jika ingin memiliki cadangan.</string>
     <string name="enc_button">Enkripsi dan mulai ulang</string>
     <string name="enc_export">Ekspor dahulu</string>
     <string name="dec_title">Nonaktifkan enkripsi</string>
     <string name="dec_text">Stasiun Anda akan disimpan tanpa enkripsi.</string>
+    <plurals name="dec_recordings">
+        <item quantity="other">%1$s rekaman Anda tetap ada di aplikasi, tetapi tidak lagi terlindungi.</item>
+    </plurals>
     <string name="dec_asks">Kunci aplikasi tetap aktif.</string>
     <string name="dec_opens">Kunci aplikasi nonaktif, jadi aplikasi terbuka tanpa sandi.</string>
     <string name="dec_button">Dekripsi dan mulai ulang</string>
@@ -45,5 +48,12 @@
     <string name="enc_then">lalu verifikasi dan mulai ulang</string>
     <string name="enc_keeps">Koleksi lama baru dihapus setelah yang baru diverifikasi.</string>
     <string name="enc_only_locked">Sandi telah disetel dan kunci aplikasi aktif, tetapi stasiun Anda tidak dapat dienkripsi. Mungkin penyimpanan penuh. Coba lagi.</string>
+    <string name="enc_unfinished_title">Koleksi Anda belum dienkripsi</string>
+    <string name="enc_unfinished">Aplikasi dihentikan sebelum enkripsi selesai. Semua stasiun Anda masih ada, tetapi masih dapat dibaca tanpa sandi.</string>
+    <string name="enc_unfinished_now">Enkripsi sekarang</string>
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Hentikan perekaman terlebih dahulu</string>
+    <string name="change_moving">Rekaman masih dipindahkan atau disimpan. Coba lagi sebentar lagi.</string>
+    <string name="enc_limits">Enkripsi melindungi apa yang ada di ponsel setelah Anda keluar dari aplikasi. Enkripsi tidak melindungi dari orang yang mengetahui sandi Anda, atau selama aplikasi terbuka. Sampai Android menghentikan aplikasi, memorinya masih dapat menyimpan sebagian dari apa yang terakhir dibuka. Keyboard, headset, Android, dan jaringan Anda mungkin telah mencatat sesuatu sendiri, juga sebelum Anda mengaktifkannya.</string>
+    <string name="password_short_hint">Orang yang memegang ponsel dapat mencoba banyak sandi. Sandi yang lebih panjang lebih aman, misalnya empat kata acak atau lebih.</string>
 </resources>

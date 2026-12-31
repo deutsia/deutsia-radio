@@ -53,7 +53,7 @@
     <string name="set_export_csv">Para planilhas</string>
     <string name="set_export_playlist">Para outros players</string>
     <string name="set_export_warning_lead">O arquivo não é criptografado.</string>
-    <string name="set_export_warning">Logins de proxy e agendamentos não são incluídos.</string>
+    <string name="set_export_warning">Logins de proxy, agendamentos e alarmes não são incluídos.</string>
     <string name="set_export_choose">Escolher local</string>
     <string name="sch_tile">Agendar</string>
     <string name="sch_new">Agendar uma gravação</string>

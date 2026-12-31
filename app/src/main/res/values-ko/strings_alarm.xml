@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">알람</string>
+    <string name="alarm_channel_description">알람이 울리는 동안 표시됩니다</string>
+    <string name="alarm_soon_channel_name">알람 전</string>
+    <string name="alarm_soon_channel_description">방송국에 연결하는 동안과 미룬 알람에 대해 표시됩니다</string>
+    <string name="alarm_plain_channel_name">앱 없이 울리는 알람</string>
+    <string name="alarm_plain_channel_description">휴대전화가 앱을 시작하지 못하게 할 때 사용됩니다</string>
+    <string name="alarm_at">%s 알람</string>
+    <string name="alarm_connecting">방송국에 연결 중</string>
+    <string name="alarm_snooze">다시 알림</string>
+    <string name="alarm_turn_off">끄기</string>
+    <string name="alarm_snoozed_until">%s까지 미룸</string>
+    <string name="alarm_missed">알람을 놓침</string>
+    <string name="alarm_missed_why">%s. 휴대전화가 꺼져 있었거나 앱이 중지되어 있었습니다.</string>
+    <string name="alarm_unheard">알람 종료됨</string>
+    <string name="alarm_unheard_why">%s. 30분 동안 아무도 끄지 않았습니다.</string>
+    <string name="alarm_station_gone">방송국이 삭제되었습니다</string>
+    <string name="alarm_station_unknown">방송국을 읽을 수 없습니다</string>
+    <string name="alarm_tor_missing">Tor가 실행 중이 아닙니다</string>
+    <string name="alarm_i2p_missing">I2P가 실행 중이 아닙니다</string>
+    <string name="alarm_proxy_missing">프록시가 응답하지 않습니다</string>
+    <string name="alarm_not_answering">방송국이 응답하지 않습니다</string>
+    <string name="alarm_list">알람</string>
+    <string name="alarm_new">새 알람</string>
+    <string name="alarm_none">알람 없음</string>
+    <string name="alarm_next">다음 알람</string>
+    <string name="alarm_rings">울리는 시간</string>
+    <string name="alarm_in_minutes">%1$s분 후</string>
+    <string name="alarm_in_hours">%1$s시간 %2$s분 후</string>
+    <string name="alarm_fallback">방송국이 재생되지 않으면 휴대전화의 알람음이 울립니다.</string>
+    <string name="alarm_phone_sound">휴대전화 알람음</string>
+    <string name="alarm_playing_now">지금 재생 중</string>
+    <string name="alarm_your_sound">내 휴대전화의 알람음</string>
+    <string name="alarm_delete">알람 삭제</string>
+    <string name="alarm_delete_title">이 알람을 삭제할까요?</string>
+    <string name="alarm_why_exact">제시간에 울리도록 정확한 알람을 허용하세요.</string>
+    <string name="alarm_why_background">백그라운드 활동이 제한되어 알람이 울리지 않을 수 있습니다.</string>
+    <string name="alarm_why_notifications">알림이 없으면 앱을 열어야만 알람을 끌 수 있습니다.</string>
+    <string name="alarm_why_full_screen">알람 화면이 저절로 열릴 수 없어 알람은 알림만 표시합니다.</string>
+    <string name="alarm_allow_full_screen">전체 화면 알림 허용</string>
+    <string name="alarm_not_copied">알람에 쓸 방송국을 저장할 수 없습니다. 휴대전화의 알람음이 울립니다.</string>
+    <string name="alarm_library_note">알람은 비밀번호 없이 울립니다. 알람이 켜져 있는 동안에는 잠금이 해제된 내 휴대전화를 손에 넣은 사람이 알람 시간, 마지막으로 울린 때, 방송국 주소, 프록시 로그인 정보를 읽을 수 있습니다. 꺼진 알람의 시간도 읽을 수 있습니다.</string>
+</resources>

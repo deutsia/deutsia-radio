@@ -226,6 +226,10 @@
     <string name="imported_stations_with_skipped">%1$d आयात किए गए, %2$d डुप्लिकेट छोड़े गए</string>
     <string name="no_stations_to_export">निर्यात करने के लिए कोई स्टेशन नहीं</string>
     <string name="exported_stations_success">%1$d स्टेशन %2$s में निर्यात किए गए</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d इमेज शामिल नहीं हो सकी</item>
+        <item quantity="other">%1$d इमेज शामिल नहीं हो सकीं</item>
+    </plurals>
     <string name="export_error_message">निर्यात त्रुटि: %s</string>
 
     
@@ -245,7 +249,7 @@
     <string name="recording_error_proxy_blocked">रिकॉर्डिंग अवरुद्ध: आवश्यक प्रॉक्सी (Tor/कस्टम) उपलब्ध नहीं है</string>
     <string name="recording_error_already_running">एक रिकॉर्डिंग पहले से चल रही है</string>
     <string name="recording_error_nothing_recorded">कुछ भी रिकॉर्ड नहीं हुआ</string>
-    <string name="schedule_encrypted_library_note">शेड्यूल की गई रिकॉर्डिंग आपके पासवर्ड के बिना चलती हैं, इसलिए स्टेशन (उसके प्रॉक्सी लॉगिन सहित) और समय, एन्क्रिप्टेड लाइब्रेरी के बाहर सेव होते हैं, डिवाइस की कुंजी से एन्क्रिप्ट करके।</string>
+    <string name="schedule_encrypted_library_note">शेड्यूल की गई रिकॉर्डिंग आपके पासवर्ड के बिना शुरू होती है। जब तक वह शेड्यूल है, जिसके हाथ में आपका अनलॉक किया हुआ फ़ोन हो वह उसका समय, स्टेशन का पता और प्रॉक्सी लॉगिन पढ़ सकता है। अगर यह आपके लिए ख़तरा है, तो उसे बंद करें या हटाएँ। रिकॉर्डिंग कब हुई और हुई या नहीं, यह तब तक पढ़ा जा सकता है जब तक आप अगली बार अपनी लाइब्रेरी नहीं खोलते।</string>
     <string name="schedule_channel_name">शेड्यूल की गई रिकॉर्डिंग</string>
     <string name="schedule_channel_description">चल रही शेड्यूल की गई रिकॉर्डिंग दिखाता है</string>
     <string name="schedule_results_channel_name">शेड्यूल की गई रिकॉर्डिंग के परिणाम</string>

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_title">နှိုးစက်</string>
+    <string name="alarm_channel_description">နှိုးစက် မြည်နေစဉ် ပြသည်</string>
+    <string name="alarm_soon_channel_name">နှိုးစက် မမြည်မီ</string>
+    <string name="alarm_soon_channel_description">ဌာနသို့ ချိတ်ဆက်နေစဉ်နှင့် ဆိုင်းငံ့ထားသော နှိုးစက်များအတွက် ပြသည်</string>
+    <string name="alarm_plain_channel_name">အက်ပ်မပါသော နှိုးစက်</string>
+    <string name="alarm_plain_channel_description">ဖုန်းက အက်ပ်ကို စတင်ခွင့်မပေးလျှင် သုံးသည်</string>
+    <string name="alarm_at">%s နှိုးစက်</string>
+    <string name="alarm_connecting">ဌာနသို့ ချိတ်ဆက်နေသည်</string>
+    <string name="alarm_snooze">ဆိုင်းငံ့ရန်</string>
+    <string name="alarm_turn_off">ပိတ်ရန်</string>
+    <string name="alarm_snoozed_until">%s အထိ ဆိုင်းငံ့ထားသည်</string>
+    <string name="alarm_missed">နှိုးစက် လွတ်သွားသည်</string>
+    <string name="alarm_missed_why">%s။ ဖုန်းပိတ်ထားသည် သို့မဟုတ် အက်ပ်ကို ရပ်ထားသည်။</string>
+    <string name="alarm_unheard">နှိုးစက် ပြီးဆုံးသွားသည်</string>
+    <string name="alarm_unheard_why">%s။ မိနစ် 30 အတွင်း မည်သူမျှ မရပ်ခဲ့ပါ။</string>
+    <string name="alarm_station_gone">ဌာနကို ဖျက်လိုက်ပြီ</string>
+    <string name="alarm_station_unknown">ဌာနကို ဖတ်၍ မရပါ</string>
+    <string name="alarm_tor_missing">Tor လည်ပတ်မနေပါ</string>
+    <string name="alarm_i2p_missing">I2P လည်ပတ်မနေပါ</string>
+    <string name="alarm_proxy_missing">ပရောက်စီက မတုံ့ပြန်ပါ</string>
+    <string name="alarm_not_answering">ဌာနက မတုံ့ပြန်ပါ</string>
+    <string name="alarm_list">နှိုးစက်များ</string>
+    <string name="alarm_new">နှိုးစက်အသစ်</string>
+    <string name="alarm_none">နှိုးစက် မရှိပါ</string>
+    <string name="alarm_next">နောက်နှိုးစက်</string>
+    <string name="alarm_rings">မြည်မည့်အချိန်</string>
+    <string name="alarm_in_minutes">နောက် %1$s မိနစ်တွင်</string>
+    <string name="alarm_in_hours">နောက် %1$s နာရီ %2$s မိနစ်တွင်</string>
+    <string name="alarm_fallback">ဌာန မပွင့်လျှင် သင့်ဖုန်း၏ နှိုးစက်သံ မြည်မည်။</string>
+    <string name="alarm_phone_sound">ဖုန်း၏ နှိုးစက်သံ</string>
+    <string name="alarm_playing_now">ယခု ဖွင့်နေသည်</string>
+    <string name="alarm_your_sound">သင့်ဖုန်း၏ နှိုးစက်သံ</string>
+    <string name="alarm_delete">နှိုးစက်ကို ဖျက်ရန်</string>
+    <string name="alarm_delete_title">ဤနှိုးစက်ကို ဖျက်မလား။</string>
+    <string name="alarm_why_exact">အချိန်မှန် မြည်ရန် တိကျသော နှိုးစက်များကို ခွင့်ပြုပါ။</string>
+    <string name="alarm_why_background">နောက်ခံလုပ်ဆောင်ချက်ကို ကန့်သတ်ထားသောကြောင့် နှိုးစက်များ မမြည်နိုင်ပါ။</string>
+    <string name="alarm_why_notifications">အကြောင်းကြားချက်များ မရှိလျှင် အက်ပ်ကို ဖွင့်မှသာ နှိုးစက်ကို ရပ်နိုင်သည်။</string>
+    <string name="alarm_why_full_screen">နှိုးစက်မျက်နှာပြင်သည် အလိုအလျောက် မပွင့်နိုင်သောကြောင့် နှိုးစက်များသည် အကြောင်းကြားချက်ကိုသာ ပြသည်။</string>
+    <string name="alarm_allow_full_screen">မျက်နှာပြင်အပြည့် အသိပေးချက်များ ခွင့်ပြုရန်</string>
+    <string name="alarm_not_copied">နှိုးစက်အတွက် ဌာနကို သိမ်း၍ မရပါ။ သင့်ဖုန်း၏ နှိုးစက်သံ မြည်မည်။</string>
+    <string name="alarm_library_note">နှိုးစက်သည် သင့်စကားဝှက်မပါဘဲ မြည်သည်။ ဖွင့်ထားစဉ် ၎င်း၏ အချိန်၊ နောက်ဆုံး မြည်ခဲ့ချိန်၊ ဌာန၏ လိပ်စာနှင့် ပရောက်စီ လော့ဂ်အင်ကို လော့ခ်ဖွင့်ထားသော သင့်ဖုန်းကို ရထားသူက ဖတ်နိုင်သည်။ ပိတ်ထားသော နှိုးစက်များ၏ အချိန်များကိုလည်း ဖတ်နိုင်သည်။</string>
+</resources>

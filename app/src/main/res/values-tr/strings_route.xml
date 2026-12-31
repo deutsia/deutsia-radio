@@ -33,7 +33,7 @@
     <string name="route_all_tor_i2p">Her şey Tor veya I2P üzerinden</string>
     <string name="route_all_proxy">Her şey özel proxy üzerinden</string>
     <string name="route_all_proxy_except">Özel proxy, Tor ve I2P istasyonları hariç</string>
-    <string name="route_proxy_unchecked">%1$s, port %2$s, denetlenmedi</string>
+    <string name="route_proxy_unchecked">%1$s, port %2$s</string>
     <string name="route_start_tor">Tor\'u başlat</string>
     <string name="route_install">Yükle</string>
     <string name="route_set_up">Ayarla</string>

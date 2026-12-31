@@ -226,6 +226,10 @@
     <string name="imported_stations_with_skipped">%1$d içe aktarıldı, %2$d yinelenen atlandı</string>
     <string name="no_stations_to_export">Dışa aktarılacak istasyon yok</string>
     <string name="exported_stations_success">%1$d istasyon %2$s olarak dışa aktarıldı</string>
+    <plurals name="exported_pictures_missing">
+        <item quantity="one">%1$d resim eklenemedi</item>
+        <item quantity="other">%1$d resim eklenemedi</item>
+    </plurals>
     <string name="export_error_message">Dışa aktarma hatası: %s</string>
 
     
@@ -245,7 +249,7 @@
     <string name="recording_error_proxy_blocked">Kayıt engellendi: Gerekli proxy (Tor/özel) mevcut değil</string>
     <string name="recording_error_already_running">Zaten devam eden bir kayıt var</string>
     <string name="recording_error_nothing_recorded">Hiçbir şey kaydedilmedi</string>
-    <string name="schedule_encrypted_library_note">Zamanlanmış kayıtlar şifreniz olmadan çalışır. Bu yüzden istasyon (proxy giriş bilgileri dahil) ve saatler, bir cihaz anahtarıyla şifrelenerek şifreli kitaplığın dışında saklanır.</string>
+    <string name="schedule_encrypted_library_note">Zamanlanmış bir kayıt şifreniz olmadan başlar. Zamanlanmış olduğu sürece saati, istasyonun adresi ve proxy giriş bilgileri, kilidi açık telefonunuzu ele geçiren biri tarafından okunabilir. Bu sizin için tehlikeliyse onu kapatın veya silin. Kaydın ne zaman yapıldığı ve yapılıp yapılmadığı, kitaplığınızı bir sonraki açışınıza kadar okunabilir.</string>
     <string name="schedule_channel_name">Zamanlanmış kayıtlar</string>
     <string name="schedule_channel_description">Zamanlanmış kayıtları sürerken gösterir</string>
     <string name="schedule_results_channel_name">Zamanlanmış kayıtların sonuçları</string>

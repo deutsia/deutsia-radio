@@ -57,7 +57,9 @@
     <string name="mini_open">Buka pemutar</string>
     <string name="mini_close">Hentikan dan tutup pemutar</string>
     <string name="mini_minutes">%1$s mnt</string>
-    <string name="mini_timer_said">Radio berhenti dalam %1$s menit</string>
+    <plurals name="mini_timer_said">
+        <item quantity="other">Radio berhenti dalam %1$s menit</item>
+    </plurals>
     <string name="mini_recording_said">Merekam, %1$s</string>
     <string name="timer_ends">Radio berhenti pukul %1$s</string>
     <string name="timer_cancel">Batalkan timer</string>
