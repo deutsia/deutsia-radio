@@ -1,0 +1,4 @@
+v1.9.2
+- Alarm clock: wake up to any station. If it doesn't play, your phone's alarm sound does
+- Encryption now covers much more, including station pictures and new recordings
+- Bug fixes
