@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.alarm.AlarmStations
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
@@ -221,6 +222,46 @@ class ScheduleRepositoryTest {
         assertEquals(listOf(second.id), store.all().map { it.scheduleId })
     }
 
+    /** Neither the recordings nor the alarms may be held up by a problem of the other. */
+    @Test
+    fun aProblemWithOneKindOfCopyIsNoneForTheOther() = runBlocking {
+        var isBroken = true
+        val broken = object : ContextWrapper(context) {
+            override fun getApplicationContext() = this
+            override fun getSharedPreferences(name: String, mode: Int) =
+                if (isBroken) throw IllegalStateException("broken") else super.getSharedPreferences(name, mode)
+        }
+        val alarmMarkFile = File(context.cacheDir, "alarm_mark_test").apply { delete() }
+        val alarmMark = ScheduleCopyMark(alarmMarkFile)
+        var ofAlarms = AlarmStations(broken, ALARM_FILE)
+        repository = ScheduleRepository(
+            context, { library() }, { onStore(); store }, { isOpen }, mark, AlarmCopies({ setOf(stationId) }, alarmMark) { ofAlarms }
+        )
+        try {
+            saved(schedule())
+            assertFalse("recordings go on", mark.isSet)
+            assertTrue(ScheduleRepository.isStoreCurrent.value)
+            assertTrue("alarms do not", alarmMark.isSet)
+            assertFalse(repository.syncAlarms())
+
+            ofAlarms = AlarmStations(context, ALARM_FILE)
+            val good = store
+            store = ScheduleStore(broken, FILE)
+            assertFalse(repository.sync())
+            assertTrue(mark.isSet)
+            assertFalse("now it is the other way round", alarmMark.isSet)
+            assertEquals(stationId, ofAlarms.all().single().id)
+
+            store = good
+            assertTrue(repository.sync() && repository.syncAlarms())
+            assertFalse(mark.isSet || alarmMark.isSet)
+        } finally {
+            isBroken = false
+            context.deleteSharedPreferences(ALARM_FILE)
+            alarmMarkFile.delete()
+        }
+    }
+
     /** Files whose disk can be full. Then only the copy in memory changes, as in Android. */
     private class FakeDisk {
         val saved = mutableMapOf<String, Map<String, Any?>>()
@@ -360,5 +401,6 @@ class ScheduleRepositoryTest {
     private companion object {
         const val KEYSET = "__androidx_security_crypto_"
         const val FILE = "scheduled_recordings_test"
+        const val ALARM_FILE = "alarm_stations_test"
     }
 }

@@ -16,6 +16,8 @@ import kotlin.concurrent.withLock
  *
  * On the disk it is the other way round: [file] exists while the store is current. Removing
  * a file also works when the storage is full.
+ *
+ * The copies for the alarms have a mark of their own, so that a problem with one is none for the other.
  */
 internal class ScheduleCopyMark(private val file: File) {
 
@@ -86,6 +88,15 @@ internal class ScheduleCopyMark(private val file: File) {
         fun get(context: Context): ScheduleCopyMark = instance ?: synchronized(this) {
             instance ?: ScheduleCopyMark(File(context.applicationContext.noBackupFilesDir, "scheduled_recordings_current"))
                 .also { instance = it }
+        }
+
+        @Volatile
+        private var ofAlarms: ScheduleCopyMark? = null
+
+        /** The same for [com.opensource.i2pradio.alarm.AlarmStations]. */
+        fun ofAlarms(context: Context): ScheduleCopyMark = ofAlarms ?: synchronized(this) {
+            ofAlarms ?: ScheduleCopyMark(File(context.applicationContext.noBackupFilesDir, "alarm_stations_current"))
+                .also { ofAlarms = it }
         }
     }
 }

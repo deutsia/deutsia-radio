@@ -2,7 +2,14 @@ package com.opensource.i2pradio
 
 import android.app.Activity
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.Bundle
+import androidx.core.os.UserManagerCompat
+import com.opensource.i2pradio.alarm.AlarmScheduler
+import com.opensource.i2pradio.alarm.RingingDialogs
 import com.opensource.i2pradio.auto.AndroidAutoComponentManager
 import com.opensource.i2pradio.recording.RecordingScheduler
 import com.opensource.i2pradio.recording.UnfinishedRecordings
@@ -23,11 +30,30 @@ class I2PRadioApplication : Application() {
         SecureImageLoader.invalidateCache()
     }
 
+    private var hasStarted = false
+
     override fun onCreate() {
         super.onCreate()
 
         // The errors of the player library name the address of the station
         androidx.media3.common.util.Log.setLogStackTraces(false)
+
+        if (UserManagerCompat.isUserUnlocked(this)) return startUp()
+        // The phone was started and not unlocked yet. Only an alarm runs then, see AlarmReceiver,
+        // and nothing else of the app can be read.
+        registerReceiver(object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                unregisterReceiver(this)
+                startUp()
+            }
+        }, IntentFilter(Intent.ACTION_USER_UNLOCKED))
+        AlarmScheduler.refresh(this)
+    }
+
+    /** Main thread only. */
+    private fun startUp() {
+        if (hasStarted) return
+        hasStarted = true
 
         // Before anything is stored, or a new installation would count as an old one
         PreferencesHelper.keepLook(this)
@@ -36,10 +62,12 @@ class I2PRadioApplication : Application() {
         // given a new password, and nothing may open it before that is completed
         LibraryLock.start(this)
         registerActivityLifecycleCallbacks(LockWhenLeft(this))
+        registerActivityLifecycleCallbacks(RingingDialogs())
 
         appScope.launch(Dispatchers.IO) { UnfinishedRecordings.finishAll(this@I2PRadioApplication) }
         // After a force stop or an update there is no alarm any more
         RecordingScheduler.refresh(this)
+        AlarmScheduler.refresh(this)
 
         // Reconcile the Android Auto media library component with the stored
         // opt-in preference on every launch. Off by default — the component
@@ -61,6 +89,16 @@ class I2PRadioApplication : Application() {
                 TorManager.state != TorManager.TorState.STARTING) {
                 TorService.start(this)
             }
+        }
+    }
+
+    companion object {
+        /**
+         * If the app already runs since before the first unlock, make up for what was left out then.
+         * Whatever may come before Android has told us about the unlock calls this first.
+         */
+        fun startUp(context: Context) {
+            (context.applicationContext as? I2PRadioApplication)?.startUp()
         }
     }
 }

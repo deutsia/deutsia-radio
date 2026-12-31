@@ -123,8 +123,9 @@ object RecordingScheduler {
     }
 
     /** The app ended before a change reached the store. Opening the library brings it there. */
-    private fun catchUp(context: Context) {
-        if (!ScheduleCopyMark.get(context).isSet || RadioDatabase.openOrNull() != null) return
+    internal fun catchUp(context: Context) {
+        val isBehind = ScheduleCopyMark.get(context).isSet || ScheduleCopyMark.ofAlarms(context).isSet
+        if (!isBehind || RadioDatabase.openOrNull() != null) return
         try {
             if (!LibraryLock.isEncrypted(context)) RadioDatabase.getDatabase(context)
         } catch (e: Exception) {

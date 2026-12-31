@@ -291,15 +291,15 @@ fun ScheduleSheets(model: ScheduleModel, shell: ScheduleShell) {
             model.syncAgain()
         }, Modifier.fillMaxWidth())
     }
-    else ScheduleQuestion(model.asks.firstOrNull(), model::asked, shell::allow)
+    else ScheduleQuestion(model.asks.firstOrNull(), model::asked, onAllow = shell::allow)
 }
 
 @Composable
-internal fun ScheduleQuestion(need: ScheduleNeed?, onAsked: () -> Unit, onAllow: (ScheduleNeed) -> Unit) {
+internal fun ScheduleQuestion(need: ScheduleNeed?, onAsked: () -> Unit, why: Int? = need?.why, onAllow: (ScheduleNeed) -> Unit) {
     // Every question gets its own sheet. One that was swiped away stays hidden, and would lie unseen over the app.
     if (need != null) key(need) {
         RadioSheet(radioString(need.toAllow), onAsked) {
-            RadioText(radioString(need.why), Modifier.padding(bottom = 18.dp))
+            RadioText(radioString(why ?: need.why), Modifier.padding(bottom = 18.dp))
             PrimaryButton(radioString(R.string.sch_allow), {
                 onAsked()
                 onAllow(need)

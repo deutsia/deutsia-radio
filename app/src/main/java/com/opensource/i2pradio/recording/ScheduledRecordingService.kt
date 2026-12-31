@@ -11,8 +11,7 @@ import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
-import com.opensource.i2pradio.data.ProxyType
-import com.opensource.i2pradio.net.SettingsSource
+import com.opensource.i2pradio.I2PRadioApplication
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.tor.TorManager
@@ -28,8 +27,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import java.net.InetSocketAddress
-import java.net.Socket
 import kotlin.coroutines.resume
 
 /**
@@ -62,6 +59,7 @@ class ScheduledRecordingService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        I2PRadioApplication.startUp(this)
         ScheduleNotifications.createChannels(this)
         scope.launch { for (check in checks) check() }
         scope.launch { RecordingScheduler.changes.collect { checks.trySend(Unit) } }
@@ -229,27 +227,16 @@ class ScheduledRecordingService : Service() {
         /** Blocks. For each request, because the station may be moved to Tor at any time. */
         private fun decide(source: RecordingSource): StreamRoute {
             val route = engine.decideRoute(source)
-            val isAsStored = when (route) {
-                StreamRoute.Direct -> true
-                is StreamRoute.Proxied -> route.type == ProxyType.CUSTOM && route.source == SettingsSource.STATION
-                is StreamRoute.Blocked -> false
-            }
-            if (!isAsStored) return route
             val context = this@ScheduledRecordingService
-            if (!ScheduleCopyMark.get(context).awaitCurrent(COPY_MILLIS)) return ScheduledRun.OUT_OF_DATE
-            // The store may just have learned of a change, and check() has not come to it yet.
-            val stored = ScheduleStore.get(context).get(id)?.station
-            return if (stored == null || stored.connectsLike(source.station)) route else ScheduledRun.OUT_OF_DATE
+            return StoredRoute.check(
+                route,
+                isCurrent = { ScheduleCopyMark.get(context).awaitCurrent(StoredRoute.COPY_MILLIS) },
+                // The store may just have learned of a change, and check() has not come to it yet.
+                isStillStored = { ScheduleStore.get(context).get(id)?.station?.connectsLike(source.station) ?: true }
+            )
         }
 
-        override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) {
-            try {
-                Socket().use { it.connect(InetSocketAddress(route.proxy.host, route.proxy.port), PROXY_TIMEOUT_MILLIS) }
-                true
-            } catch (e: Exception) {
-                false
-            }
-        }
+        override suspend fun answers(route: StreamRoute.Proxied): Boolean = withContext(Dispatchers.IO) { StoredRoute.answers(route) }
 
         override suspend fun record(
             session: RecordingSession, onRoute: (RecordingSource, StreamRoute) -> Unit, onAudio: () -> Unit
@@ -298,10 +285,7 @@ class ScheduledRecordingService : Service() {
         /** Time to finish the files after the end. */
         private const val CLOSING_MILLIS = 60_000L
         private const val MAX_RETRY_MILLIS = 30_000L
-        private const val PROXY_TIMEOUT_MILLIS = 3000
         private const val STARTING_MILLIS = 20_000L
-        /** How long a change of the library may take to reach the store. */
-        private const val COPY_MILLIS = 3_000L
 
         private val _running = MutableStateFlow<Map<Long, RunStatus>>(emptyMap())
 

@@ -61,6 +61,7 @@ import com.opensource.i2pradio.ui.parts.SongArt
 import com.opensource.i2pradio.ui.parts.StationArt
 import com.opensource.i2pradio.ui.parts.aboutStation
 import com.opensource.i2pradio.ui.schedule.ScheduleLine
+import com.opensource.i2pradio.ui.alarm.AlarmModel
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.ScheduleShell
 import com.opensource.i2pradio.ui.schedule.WeekChart
@@ -92,6 +93,9 @@ enum class PlayerSheet { SLEEP, SOUND, RECORD }
 /** What the player needs from the screen that it lies on. */
 interface PlayerShell : ScheduleShell {
     val schedules: ScheduleModel
+    val alarms: AlarmModel
+    /** The list of alarms. */
+    fun openAlarms()
     val radio: RadioService?
     fun closePlayer()
     /** The user plays or stops something, so nothing else may start by itself any more. */
@@ -333,6 +337,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
     fun Content(pane: Boolean = false) {
         val playback by states.playback.collectAsStateWithLifecycle()
         val route by states.route.collectAsStateWithLifecycle()
+        val alarms by shell.alarms.items.collectAsStateWithLifecycle()
         val station = playback.station
         LaunchedEffect(station, changes) {
             station?.let(viewModel::follow)
@@ -375,6 +380,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             },
             recording = playback.recording,
             sleepEndsAt = playback.sleepEndsAt,
+            wakesAt = alarms.orEmpty().filter { it.station != null && it.station.id == station?.id }.mapNotNull { it.next }.minOrNull(),
             hint = hint
         ) { size ->
             if (station != null) {
@@ -405,6 +411,7 @@ class PlayerHost(private val activity: AppCompatActivity, private val viewModel:
             record = { record(ui.record) },
             recordOptions = { sheet = PlayerSheet.RECORD },
             sleep = { sheet = PlayerSheet.SLEEP },
+            alarms = shell::openAlarms,
             sound = { sheet = PlayerSheet.SOUND },
             copySong = { ui.song?.let(::copy) },
             menu = buildList {

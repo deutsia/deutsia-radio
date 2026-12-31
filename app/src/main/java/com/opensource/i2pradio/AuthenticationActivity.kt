@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.withResumed
+import com.opensource.i2pradio.alarm.AlarmStore
 import com.opensource.i2pradio.data.LibraryTrouble
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.ui.LocaleHelper
@@ -70,6 +71,7 @@ class AuthenticationActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        I2PRadioApplication.startUp(this)
         super.onCreate(savedInstanceState)
         // Neither the password nor the list of apps in use should end up in a picture
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
@@ -132,6 +134,8 @@ class AuthenticationActivity : AppCompatActivity() {
             fingerprint = asksFinger && BiometricAuthManager.isBiometricAvailable(this),
             busy = model.busy.value == true, offersRecovery = LibraryLock.offersRecovery(this)
         )
+        // The question would cover the button that stops the alarm. The finger can still be asked for by hand.
+        if (AlarmStore.get(this).state.value.ringingAt(System.currentTimeMillis()) != null) return
         // Also without a finger on the phone any more: then it says why there is no question
         if (isEncrypted && asksFinger) askForKey() else if (ui.fingerprint) askForFinger()
     }

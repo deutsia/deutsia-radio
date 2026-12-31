@@ -41,6 +41,7 @@ import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.opensource.i2pradio.MainActivity
+import com.opensource.i2pradio.I2PRadioApplication
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDao
@@ -188,6 +189,7 @@ class DeutsiaMediaLibraryService : MediaLibraryService() {
 
     override fun onCreate() {
         super.onCreate()
+        I2PRadioApplication.startUp(this)
         // Android drops the service of a component that is switched off without onDestroy. Its
         // session would still be there, and a second one with the same id is a crash.
         running?.close()

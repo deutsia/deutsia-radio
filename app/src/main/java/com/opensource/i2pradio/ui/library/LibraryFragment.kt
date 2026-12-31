@@ -46,10 +46,11 @@ class LibraryFragment : Fragment(), Place {
             setContent {
                 RadioTheme(remember { Look.stored(screen) }) {
                     val route by states.route.collectAsStateWithLifecycle()
+                    val alarms by screen.alarms.items.collectAsStateWithLifecycle()
                     val playback = states.playback.collectAsStateWithLifecycle()
                     LaunchedEffect(Unit) { snapshotFlow { Triple(scrolledBy, canGoBack, hidesDock) }.collect { screen.placeChanged() } }
                     CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
-                        LibraryScreen(model, screen, playback, route, list, model.orderList)
+                        LibraryScreen(model, screen, playback, route, list, model.orderList, alarms.orEmpty().mapNotNull { it.next }.minOrNull())
                     }
                 }
             }

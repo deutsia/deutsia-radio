@@ -10,7 +10,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 
-/** What Android must allow for scheduled recordings. */
+/** What Android must allow for scheduled recordings and, but for [STORAGE], for alarms. */
 enum class ScheduleNeed(
     /** To be asked for with a permission request, if Android has one for it. */
     val permission: String?,
@@ -29,8 +29,9 @@ enum class ScheduleNeed(
 
 object ScheduleAccess {
 
-    /** What is not allowed now. Ask again when the screen resumes. */
-    fun missing(context: Context): List<ScheduleNeed> = ScheduleNeed.values().filter { isMissing(context, it) }
+    /** What of [needs] is not allowed now. Ask again when the screen resumes. */
+    fun missing(context: Context, needs: List<ScheduleNeed> = ScheduleNeed.values().toList()): List<ScheduleNeed> =
+        needs.filter { isMissing(context, it) }
 
     private fun isMissing(context: Context, need: ScheduleNeed) = when (need) {
         ScheduleNeed.EXACT_ALARMS -> !mayUseExactAlarms(context)

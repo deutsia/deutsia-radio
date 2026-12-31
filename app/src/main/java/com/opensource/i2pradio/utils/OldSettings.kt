@@ -26,8 +26,8 @@ internal object OldSettings {
     private const val KEYSET_OF_KEYS = "__androidx_security_crypto_encrypted_prefs_key_keyset__"
     private const val KEYSET_OF_VALUES = "__androidx_security_crypto_encrypted_prefs_value_keyset__"
 
-    /** All files that need the key. The last two are those of the scheduled recordings. */
-    private val FILES = listOf(DATABASE, PASSWORD, PROXY, "scheduled_recordings", "scheduled_recordings_log")
+    /** All files that need the key. The last three are those of the scheduled recordings and the alarms. */
+    private val FILES = listOf(DATABASE, PASSWORD, PROXY, "scheduled_recordings", "scheduled_recordings_log", "alarm_stations")
 
     /** The file is damaged or its key can't be used, maybe only for now. */
     open class UnreadableException(message: String, cause: Throwable? = null) : RuntimeException(message, cause)

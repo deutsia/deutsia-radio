@@ -49,6 +49,9 @@ sealed interface Onward {
     data class Edit(val station: RadioStation?, val fromPlayer: Boolean) : Onward
 
     data class Schedule(val form: ScheduleForm, val fromPlayer: Boolean) : Onward
+
+    /** The list of them. */
+    data class Alarms(val fromPlayer: Boolean) : Onward
 }
 
 /** The page for one station. It outlives the screen when that is turned. */

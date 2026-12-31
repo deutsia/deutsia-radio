@@ -47,6 +47,7 @@ object RadioIcons {
     )
     val history by stroked("M4 12a8 8 0 1 0 2.600-5.900M4 4v4h4M12 8v4.500l3 2")
     val list by stroked("M4 7h2M10 7h10M4 12h2M10 12h10M4 17h2M10 17h10", mirrored = true)
+    val alarm by stroked(dot(12f, 13f, 7f) + "M12 9v4l2.500 2M3 6.500l3-2.500M21 6.500l-3-2.500")
     val waiting by stroked(dot(12f, 12f, 8f) + "M12 7.5V12l3 2")
     val volume by stroked("${SPEAKER}M15.5 9a4.2 4.2 0 0 1 0 6M18 6.2a8 8 0 0 1 0 11.6")
     val mute by stroked("${SPEAKER}M15.5 9.5l5 5M20.5 9.5l-5 5")

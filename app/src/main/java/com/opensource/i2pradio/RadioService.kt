@@ -34,7 +34,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
 import androidx.media3.common.C
 import androidx.media3.common.Format
-import androidx.media3.common.MediaItem
 import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -44,11 +43,8 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
-import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
-import androidx.media3.exoplayer.source.MediaSource
-import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.extractor.metadata.icy.IcyInfo
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -75,12 +71,12 @@ import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
-import com.opensource.i2pradio.playback.LiveExtractors
 import com.opensource.i2pradio.playback.NoThirdPartyApps
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
 import com.opensource.i2pradio.playback.TrackPictures
-import com.opensource.i2pradio.playback.dashSource
+import com.opensource.i2pradio.playback.isFlvCodec
+import com.opensource.i2pradio.playback.streamSource
 import com.opensource.i2pradio.recording.RecordingEngine
 import com.opensource.i2pradio.recording.RecordingError
 import com.opensource.i2pradio.recording.RecordingResult
@@ -509,6 +505,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     override fun onCreate() {
         super.onCreate()
+        I2PRadioApplication.startUp(this)
         createNotificationChannel()
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
         equalizerManager = EqualizerManager(this)
@@ -1254,18 +1251,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private fun currentStation() = StationRoute(currentStationUrl, currentProxyType, currentStationProxy())
 
     /**
-     * Whether a codec hint identifies an FLV stream (audio- or AV-container
-     * FLV). Checked before playback - ExoPlayer's default
-     * renderers cannot decode FLV so we surface a clear error to the user
-     * instead of a generic decoder failure.
-     */
-    private fun isFlvCodec(codecHint: String): Boolean {
-        if (codecHint.isBlank()) return false
-        val upper = codecHint.uppercase()
-        return upper == "FLV" || upper.startsWith("FLV,")
-    }
-
-    /**
      * Tell the user when the server itself refused the stream, if that is worth
      * telling yet, see [HttpFailure].
      *
@@ -1525,21 +1510,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 val useHls = isHlsStream(streamUrl) || hlsHint
                 val useDash = isDashStream(streamUrl)
 
-                val mediaSource: MediaSource = when {
-                    useHls -> {
-                        HlsMediaSource.Factory(dataSourceFactory)
-                            .createMediaSource(MediaItem.fromUri(streamUrl))
-                    }
-                    useDash -> {
-                        dashSource(dataSourceFactory, MediaItem.fromUri(streamUrl))
-                    }
-                    else -> {
-                        ProgressiveMediaSource.Factory(dataSourceFactory, LiveExtractors())
-                            .createMediaSource(MediaItem.fromUri(streamUrl))
-                    }
-                }
-
-                setMediaSource(mediaSource)
+                setMediaSource(streamSource(streamUrl, hlsHint, dataSourceFactory))
                 volume = if (muted) 0f else this@RadioService.volume
                 prepare()
                 playWhenReady = true

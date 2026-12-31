@@ -83,7 +83,7 @@ internal fun weekOrder(): List<Int> {
 private const val WORKDAYS = 0b0011111
 
 @Composable
-private fun daysText(weekdays: Int): String {
+internal fun daysText(weekdays: Int): String {
     val days = weekOrder().filter { weekdays shr it and 1 == 1 }
     return when {
         weekdays == ScheduleTiming.ALL_DAYS -> radioString(R.string.sch_every_day)

@@ -42,6 +42,9 @@ interface RadioDao {
     @Query("SELECT * FROM radio_stations WHERE id = :id")
     suspend fun getStationById(id: Long): RadioStation?
 
+    @Query("SELECT * FROM radio_stations WHERE id IN (:ids)")
+    fun observeStationsByIds(ids: List<Long>): Flow<List<RadioStation>>
+
     // Find an existing station by its stream URL (used to avoid saving duplicates
     // of a station that's already in the library under a different source/UUID).
     @Query("SELECT * FROM radio_stations WHERE streamUrl = :streamUrl LIMIT 1")

@@ -101,6 +101,11 @@ import com.opensource.i2pradio.ui.player.PlayerHost
 import com.opensource.i2pradio.ui.player.PlayerMotion
 import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.ui.player.PlayerShell
+import com.opensource.i2pradio.ui.alarm.AlarmForm
+import com.opensource.i2pradio.ui.alarm.AlarmList
+import com.opensource.i2pradio.ui.alarm.AlarmModel
+import com.opensource.i2pradio.ui.alarm.AlarmPage
+import com.opensource.i2pradio.ui.alarm.AlarmQuestions
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
@@ -159,6 +164,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     private val editor: EditorModel by viewModels()
     private val imports: ImportModel by viewModels()
     override val schedules: ScheduleModel by viewModels()
+    override val alarms: AlarmModel by viewModels()
     private val settings: SettingsModel by viewModels()
     private val privacy: PrivacyModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
@@ -190,8 +196,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     /** An encrypted library is being opened, and no place is there yet. */
     private var opening by mutableStateOf(false)
 
-    /** The page for a station or for a scheduled recording is open. */
-    private val editing get() = editor.form != null || schedules.form != null
+    /** The page for a station, for a scheduled recording or for alarms is open. */
+    private val editing get() = editor.form != null || schedules.form != null || alarms.isOpen
 
     /** Sheets close themselves. Then the player, the page of a station, what is open in a place, and the library before the app is left. */
     private val back = object : OnBackPressedCallback(false) {
@@ -324,6 +330,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // A page hides the mini player, so it has to be open before the player looks for its way there.
         if (onward is Onward.Edit) editor.open(resources, onward.station, onward.fromPlayer)
         if (onward is Onward.Schedule) schedules.open(onward.form, onward.fromPlayer)
+        if (onward is Onward.Alarms) alarms.open(onward.fromPlayer)
         showLayers()
         closePlayer()
         when (onward) {
@@ -335,7 +342,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 onward.section?.let { intent.putExtra(EXTRA_SETTINGS_SECTION, it) }
                 if (tab == Tab.SETTINGS) (place() as? SettingsFragment)?.openRequestedSection()
             }
-            is Onward.Edit, is Onward.Schedule -> Unit
+            is Onward.Edit, is Onward.Schedule, is Onward.Alarms -> Unit
         }
         shellChanged()
     }
@@ -481,6 +488,10 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun schedule(station: RadioStation?) =
         leaveEditor(Onward.Schedule(ScheduleForm.new(System.currentTimeMillis(), station), playerOpen))
 
+    override fun openAlarms() = leaveEditor(Onward.Alarms(playerOpen))
+
+    private fun newAlarm() = alarms.edit(AlarmForm.new(RadioStates.get(this).playback.value.station))
+
     override fun edit(schedule: ScheduleItem) {
         // Its page may already be open, with changes.
         if (schedules.form?.id == schedule.schedule.id) return closePlayer()
@@ -505,6 +516,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         val need = asked ?: return@registerForActivityResult
         asked = null
         schedules.resumed()
+        alarms.resumed()
         val permission = need.permission!!
         noteRefusal(permission, granted)
         if (granted || couldAskAgain || shouldShowRequestPermissionRationale(permission)) return@registerForActivityResult
@@ -528,8 +540,12 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     /** Goes [onward], or back to where the user came from. What was typed is only thrown away after a question. */
     private fun leaveEditor(onward: Onward? = null) {
-        // Only one of the two pages is open.
-        val closes = if (schedules.form != null) schedules.askToClose(onward) else editor.askToClose(onward)
+        // Only one of the pages is open.
+        val closes = when {
+            alarms.isOpen -> alarms.askToClose(onward)
+            schedules.form != null -> schedules.askToClose(onward)
+            else -> editor.askToClose(onward)
+        }
         if (closes) editorClosed() else closePlayer()
     }
 
@@ -538,13 +554,21 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         WindowCompat.getInsetsController(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
         showLayers()
         shellChanged()
-        val onward = editor.onward ?: schedules.onward
-        val toPlayer = editor.fromPlayer || schedules.fromPlayer
+        val onward = editor.onward ?: schedules.onward ?: alarms.onward
+        val toPlayer = editor.fromPlayer || schedules.fromPlayer || alarms.fromPlayer
         editor.onward = null
         editor.fromPlayer = false
         schedules.onward = null
         schedules.fromPlayer = false
+        alarms.onward = null
+        alarms.fromPlayer = false
         if (onward != null) go(onward) else if (toPlayer) openPlayer()
+    }
+
+    /** The page for one alarm is done. Under it can be the list. */
+    private fun alarmLeft() {
+        alarms.leave()
+        if (!alarms.isOpen) editorClosed()
     }
 
     private fun saveEditor() {
@@ -734,6 +758,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        I2PRadioApplication.startUp(this)
         // Apply saved theme BEFORE super.onCreate
         val savedTheme = PreferencesHelper.getThemeMode(this)
         AppCompatDelegate.setDefaultNightMode(savedTheme)
@@ -844,6 +869,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         host.sheet = state?.getString(STATE_SHEET)?.let(PlayerSheet::valueOf)
         editor.restore(state?.getStringArrayList(STATE_EDITOR), state?.getBoolean(STATE_EDITOR_PLAYER) == true, state?.getBoolean(STATE_EDITOR_PASSWORD) == true)
         schedules.restore(state?.getStringArrayList(STATE_SCHEDULE), state?.getBoolean(STATE_SCHEDULE_PLAYER) == true)
+        alarms.restore(state?.getStringArrayList(STATE_ALARMS), state?.getBoolean(STATE_ALARMS_PLAYER) == true)
         settings.restore(state?.getString(STATE_SETTINGS), this)
         exportFormat = state?.getString(STATE_EXPORT_FORMAT)?.let(FileFormat::valueOf)
         exportTo = state?.getString(STATE_EXPORT_TO)?.let(Uri::parse)
@@ -866,6 +892,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 if (!it) return@collect
                 schedules.savedSeen()
                 editorClosed()
+            }
+        }
+
+        lifecycleScope.launch {
+            alarms.isSaved.collect {
+                if (!it) return@collect
+                alarms.savedSeen()
+                alarmLeft()
             }
         }
 
@@ -915,6 +949,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 host.Sheets()
                 ImportSheets(imports)
                 ScheduleSheets(schedules, this@MainActivity)
+                AlarmQuestions(alarms, ::allow)
             }
         }
         findViewById<ComposeView>(R.id.opening).setContent {
@@ -925,7 +960,9 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
             if (editing) RadioTheme(look) {
                 val route by states.route.collectAsStateWithLifecycle()
                 CompositionLocalProvider(LocalLogoRoute provides route.inputs) {
-                    if (schedules.form != null) SchedulePage(
+                    if (alarms.form != null) AlarmPage(alarms, route, library.page?.stations, { leaveEditor() }, ::allow, ::alarmLeft)
+                    else if (alarms.listOpen) AlarmList(alarms, route, ::newAlarm, { leaveEditor() }, ::allow)
+                    else if (schedules.form != null) SchedulePage(
                         schedules, route, library.page?.stations, this@MainActivity, { leaveEditor() }, schedules::save, ::editorClosed
                     )
                     else EditorPage(
@@ -978,6 +1015,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         // Every place shows something of it.
         library.opened()
         schedules.libraryOpened()
+        alarms.libraryOpened()
         viewPager.setCurrentItem(tab.ordinal, false)
         exportIfOpen()
     }
@@ -994,6 +1032,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         outState.putBoolean(STATE_EDITOR_PASSWORD, editor.isPasswordTyped)
         outState.putStringArrayList(STATE_SCHEDULE, schedules.form?.saved())
         outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
+        outState.putStringArrayList(STATE_ALARMS, alarms.state())
+        outState.putBoolean(STATE_ALARMS_PLAYER, alarms.fromPlayer)
         outState.putString(STATE_SETTINGS, settings.page?.name)
         outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
         outState.putString(STATE_EXPORT_TO, exportTo?.toString())
@@ -1117,6 +1157,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         }
 
         schedules.resumed()
+        alarms.resumed()
 
         // Refresh Tor status when app comes to foreground (only if InviZible Pro integration is enabled)
         if (PreferencesHelper.isEmbeddedTorEnabled(this)) {
@@ -1274,6 +1315,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         private const val STATE_EDITOR_PASSWORD = "editor_password"
         private const val STATE_SCHEDULE = "schedule"
         private const val STATE_SCHEDULE_PLAYER = "schedule_player"
+        private const val STATE_ALARMS = "alarms"
+        private const val STATE_ALARMS_PLAYER = "alarms_player"
         private const val STATE_SETTINGS = "settings_page"
         private const val STATE_EXPORT_FORMAT = "export_format"
         private const val STATE_EXPORT_TO = "export_to"
