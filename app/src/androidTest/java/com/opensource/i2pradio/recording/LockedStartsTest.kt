@@ -1,7 +1,6 @@
 package com.opensource.i2pradio.recording
 
 import android.provider.MediaStore
-import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.alarm.Alarm
 import com.opensource.i2pradio.alarm.AlarmRepository
@@ -39,7 +38,6 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /** Recordings and alarms begin without the password. What lies beside an encrypted library for that is only what they need. */
-@SdkSuppress(minSdkVersion = 29)
 class LockedStartsTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val own = OwnLibrary(context)

@@ -2,6 +2,7 @@ package com.opensource.i2pradio.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.Build
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.recording.LentSettings
@@ -318,7 +319,7 @@ internal object HiddenSettings {
             var values = row.values - PreferencesHelper.KEY_CUSTOM_PROXY_PASSWORD - PASSWORD_OUTSIDE
             // Android does not lend it any more. Every recording would fail, and in the usual folder none does.
             if (group == HiddenGroup.FOLDER && context.contentResolver.persistedUriPermissions.none { it.isWritePermission && it.uri.toString() == row.values[PreferencesHelper.KEY_RECORDING_DIRECTORY_URI] }) values = emptyMap()
-            if (!preferences(context).edit().apply { put(values, group.keys.toList()) }.commit() || plain(context, group) != values) return false
+            if (!preferences(context).commitAnew { put(values, group.keys.toList()) } || plain(context, group) != values) return false
             if (group != HiddenGroup.PROXY || row.values[PASSWORD_OUTSIDE] == true) continue
             val password = row.values[PreferencesHelper.KEY_CUSTOM_PROXY_PASSWORD] as? String ?: ""
             // The password of the library was right just now, so the Keystore answers. What can't be read all the same has lost its key.
@@ -380,7 +381,7 @@ internal object HiddenSettings {
 
     /** @param row what the library has instead */
     private fun forgetPlain(context: Context, group: HiddenGroup, row: Row): Boolean {
-        val isGone = preferences(context).edit().apply { group.keys.forEach { remove(it) } }.commit()
+        val isGone = preferences(context).commitAnew { group.keys.forEach { remove(it) } }
         val keepsPassword = group != HiddenGroup.PROXY || row.values[PASSWORD_OUTSIDE] == true
         return (keepsPassword || PasswordEncryptionUtil.forgetCustomProxyPassword(context)) && isGone
     }
@@ -418,6 +419,15 @@ internal object HiddenSettings {
         }
     }
 }
+
+/**
+ * Android 7 writes nothing and calls it stored if the values are already in memory, also if the disk never got them. So there is always a change.
+ * @return whether it is on the disk
+ */
+internal fun SharedPreferences.commitAnew(change: SharedPreferences.Editor.() -> Unit): Boolean = edit().apply {
+    change()
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) putBoolean("written", !getBoolean("written", false))
+}.commit()
 
 /** The table of the hidden values. On whichever thread, and also for a library that nobody else has. */
 internal object LibraryRows {

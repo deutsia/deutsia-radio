@@ -7,6 +7,7 @@ import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.recording.DeviceKeyFile
 import com.opensource.i2pradio.recording.stationRouteOf
 import com.opensource.i2pradio.recording.putStation
+import com.opensource.i2pradio.utils.commitAnew
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,12 +39,11 @@ internal class AlarmStore(context: Context, file: String = FILE) {
     }
 
     /** What was changed counts also if the storage is full, as long as the app lives. */
-    @SuppressLint("ApplySharedPref")
     @Synchronized
     fun update(change: (AlarmState) -> AlarmState): AlarmState {
         val changed = change(_state.value)
         if (changed != _state.value || !isSaved) {
-            isSaved = prefs.edit().putString(STATE, changed.toJson()).commit()
+            isSaved = prefs.commitAnew { putString(STATE, changed.toJson()) }
             if (!isSaved) Log.e("AlarmStore", "The alarms can't be saved")
             _state.value = changed
         }
