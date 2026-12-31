@@ -37,10 +37,10 @@ Privacy-focused, censorship-resistant multinet radio player with Material You.
 ---
 
 ## Features
-- **70,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [API](https://api.deutsia.com). You can also add any stream by URL
+- **80,000+ stations** from [RadioBrowser](https://www.radio-browser.info/), plus Tor and I2P stations from our own [API](https://api.deutsia.com). You can also add any stream by URL
 - **Tor and I2P** (`.onion` and `.i2p`) next to ordinary web stations, all optional
 - **Recording**, across any station, scheduled or instant
-- **Alarm clock**, wake up to any station. If it doesn't play, your phone's alarm sound does
+- **Alarm clock** for any station, falls back to the system alarm sound
 - **Sleep timer, equalizer** and automatic reconnect
 - **Material You**, 6 color themes, light, dark and pure black
 - **App lock** with a password or biometrics, and an optional encrypted library
@@ -63,27 +63,31 @@ Under Settings > Connection you choose one of five rules:
 | **Everything through custom proxy** | Your proxy | Your proxy | Your proxy |
 | **Custom proxy, except Tor and I2P stations** | Your proxy | Tor | I2P |
 
-- There is no fallback: if Tor or your proxy stops, whatever needs it is blocked
-- Under a Tor or proxy rule, names are looked up through the proxy. Only the name of your own proxy is looked up by the phone
-- Custom proxies can be SOCKS5 or HTTP, with Basic or Digest login. The connection to an HTTP proxy itself is not encrypted. Under "Automatic", a single station can also have a proxy of its own
+- Fail-closed: if Tor or your proxy goes down, everything routed through it is blocked, with no fallback to a direct connection
+- Under a Tor or proxy rule, DNS is resolved remotely through the proxy. Only the hostname of your own proxy is resolved locally
+- Custom proxies: SOCKS5 or HTTP, with Basic or Digest auth. The connection to an HTTP proxy is not encrypted. Under "Automatic", each station can have its own proxy
 
 ---
 
 ## Privacy & Security
 
-The app has no analytics and no telemetry. Your stations, history and settings stay on your phone. The directories and stations you use can see your IP address, unless you connect through Tor or a proxy.
+The app has no analytics and no telemetry. Your stations, history and settings stay on your phone. Directories, stations and logo hosts see your IP address, unless the connection goes through Tor, I2P or a proxy.
 
 You can turn off the directories, logos and listening history under Settings > Privacy and lock, and use the app with only your own library.
 
 **Encrypted library (optional)**
-- Encrypts your stations, their images, history, new recordings and proxy logins. Your password is required to open them (Argon2id and the Android Keystore)
-- An optional recovery code helps if you forget the password or the phone loses its key. It is shown once and works once, so keep it as safe as a password
+- SQLCipher encrypts stations, station images, listening history, scheduled recordings and proxy credentials
+- Unlocking requires your password: Argon2id (64 MiB, 3 passes; 19 MiB, 4 passes on low-RAM devices), bound to a key in the Android Keystore
+- New recordings are encrypted with AES-256-GCM. Each file has its own key, wrapped with RSA-3072 (OAEP). The private key is stored in the encrypted library
+- Optional single-use recovery code, for a forgotten password or a lost device key. Anyone with the code and your app data can open the library
 - Biometric unlock is optional and off by default. Keep in mind that someone could force you to use your finger or face
 
 **What is not covered by your password**
-- General settings are not encrypted. The number, size and dates of your recordings can still be seen
-- Scheduled recordings have to start without your password. The name, address and proxy settings (with login) of their stations, the times and the results are stored outside the library, encrypted with a key of the device. Alarms work the same way, except that their times are not encrypted
-- An older copy of the library that was kept without encryption stays that way. The app tells you about it and offers to delete it
+- General settings are stored in plaintext
+- Encrypted recordings still reveal their count, approximate size (padded to 1 MiB) and when the latest ones were made
+- Scheduled recordings have to start without your password. The name, address and proxy settings (with login) of their stations, the times and the results are stored outside the library, encrypted with a key of the device.
+- Alarm times are stored in plaintext. For enabled alarms, the stream URL and proxy credentials are stored outside the library, encrypted with a device key instead of your password
+- Unencrypted older copies of the library stay unencrypted until you choose to encrypt or delete them. The app asks
 - If the phone loses its key, the recovery code does not bring back proxy passwords
 
 Proxy passwords are always encrypted (AES-256-GCM, with hardware-backed keys where available). Read the [privacy policy](PRIVACY_POLICY.md) for more.
@@ -192,7 +196,7 @@ I2P (`.i2p`) and Tor (`.onion`) sites use `http://` rather than `https://`. Clea
 
 **Can I use a SOCKS4 proxy?**
 
-No. A proxy that only knows SOCKS4 does not work, because your phone would have to look up the names of the stations itself. Use SOCKS5 or HTTP.
+No. SOCKS4 has no remote DNS, so hostnames would be resolved locally and leak. Use SOCKS5 or HTTP.
 
 **Do logos load through my proxy?**
 
