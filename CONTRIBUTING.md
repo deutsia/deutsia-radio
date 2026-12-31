@@ -17,6 +17,7 @@ Thank you for your interest in contributing!
 2. Create a feature branch (`git checkout -b feature/your-feature`)
 3. Make your changes
 4. Run tests: `./gradlew testDebugUnitTest`
+   - After a change of the dependencies, renew `app/gradle.lockfile`: `./gradlew :app:dependencies --configuration releaseRuntimeClasspath --write-locks`
 5. Submit a pull request
 
 ### Code Style

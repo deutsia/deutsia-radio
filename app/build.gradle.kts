@@ -99,6 +99,11 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+// Writes down in gradle.lockfile what the published app is made of, so that scanners can read it. See CONTRIBUTING.md.
+configurations.matching { it.name == "releaseRuntimeClasspath" }.configureEach {
+    resolutionStrategy.activateDependencyLocking()
+}
+
 dependencies {
     implementation("androidx.core:core-ktx:1.12.0")
     implementation("androidx.appcompat:appcompat:1.6.1")
