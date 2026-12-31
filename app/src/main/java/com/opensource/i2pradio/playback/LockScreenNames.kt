@@ -15,7 +15,13 @@ object LockScreenNames {
      * Always with an encrypted library: its names are only for those who can open it. Also when that
      * cannot be found out. Reads a file, so not on the main thread.
      */
-    fun areHidden(context: Context): Boolean = PreferencesHelper.hidesNamesOnLockScreen(context) || LibraryLock.isEncrypted(context)
+    fun areHidden(context: Context): Boolean = PreferencesHelper.hidesNamesOnLockScreen(context) || areNeverShown(context)
+
+    /**
+     * Whether they must not be read while the phone is unlocked either. With an encrypted library nothing outside the window of
+     * the app has a name: the history of the notifications, a headset and other apps keep what was there before the lock.
+     */
+    fun areNeverShown(context: Context): Boolean = LibraryLock.isEncrypted(context)
 }
 
 /**
@@ -28,7 +34,7 @@ class PhoneLock(private val context: Context, private val onChanged: () -> Unit)
         private set
 
     private val receiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context?, intent: Intent?) = look(unlocked = intent?.action == Intent.ACTION_USER_PRESENT)
+        override fun onReceive(context: Context?, intent: Intent?) = look(intent?.action)
     }
 
     fun start() {
@@ -42,9 +48,14 @@ class PhoneLock(private val context: Context, private val onChanged: () -> Unit)
 
     fun stop() = context.unregisterReceiver(receiver)
 
-    private fun look(unlocked: Boolean = false) {
-        val isOff = !context.getSystemService(PowerManager::class.java).isInteractive
-        val now = !unlocked && (isOff || context.getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+    private fun look(news: String? = null) {
+        val now = when (news) {
+            Intent.ACTION_USER_PRESENT -> false
+            // An alarm may have switched it on again already, before the lock has closed.
+            Intent.ACTION_SCREEN_OFF -> true
+            else -> !context.getSystemService(PowerManager::class.java).isInteractive ||
+                context.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+        }
         if (now == isLocked) return
         isLocked = now
         onChanged()

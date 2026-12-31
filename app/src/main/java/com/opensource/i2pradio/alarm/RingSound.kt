@@ -30,7 +30,9 @@ data class RingMoment(
     val beganAt: Long,
     val isInCall: Boolean = false,
     /** The app has died twice while ringing, and the station may be why. */
-    val avoidsStation: Boolean = false
+    val avoidsStation: Boolean = false,
+    /** Of an app, which may have forgotten to end it, or the user has fallen asleep over it. */
+    val isInternetCall: Boolean = false
 )
 
 /**
@@ -41,6 +43,7 @@ class RingSound {
     private var current = Sound.NOTHING
     private var losses = 0
     private var hadStation = false
+    private var internetCallSince: Long? = null
 
     fun next(moment: RingMoment): Sound {
         if (moment.now < moment.ringAt) return Sound.NOTHING
@@ -51,7 +54,8 @@ class RingSound {
     private fun choose(moment: RingMoment): Sound {
         val hadStation = hadStation
         this.hadStation = false
-        if (moment.isInCall) return Sound.PHONE_QUIET
+        internetCallSince = if (moment.isInternetCall) internetCallSince ?: moment.now else null
+        if (moment.isInCall || internetCallSince?.let { moment.now - it < SOFT_MILLIS } == true) return Sound.PHONE_QUIET
         if (moment.avoidsStation || losses >= MAX_LOSSES) return Sound.PHONE
         val lasted = moment.now - moment.since
         if (hadStation) {
@@ -80,6 +84,8 @@ class RingSound {
         /** A gap in the station that is not filled. */
         const val GAP_MILLIS = 8_000L
         const val PROOF_MILLIS = 3_000L
+        /** How long it is soft in an internet call. */
+        const val SOFT_MILLIS = 60_000L
         /** After that it stays with the phone, so that it doesn't go back and forth. */
         const val MAX_LOSSES = 3
     }

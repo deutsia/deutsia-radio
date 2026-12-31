@@ -13,6 +13,8 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.data.writeForSure
+import com.opensource.i2pradio.util.OwnPictures
 import com.opensource.i2pradio.util.appScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -91,7 +93,10 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
     init {
         viewModelScope.launch {
             combine(stations.filterNotNull(), choice) { all, view -> all to view }.collectLatest { (all, view) ->
-                page = withContext(Dispatchers.Default) { LibraryPage(view, all) }
+                val read = withContext(Dispatchers.Default) { LibraryPage(view, all) }
+                // Locked meanwhile
+                if (stations.value == null) return@collectLatest
+                page = read
                 // What is gone can be neither moved nor deleted.
                 val ids = all.mapTo(HashSet()) { it.id }
                 selected = selected?.filterTo(LinkedHashSet()) { it in ids }?.ifEmpty { null }
@@ -108,6 +113,8 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
     fun opened() {
         // The app was left before its screen was laid out. The next login comes here again.
         if (RadioDatabase.isLocked(app)) return
+        // The view of an encrypted library could not be read before the login
+        choice.value = LibraryChoice.get(app)
         repository = RadioRepository(app)
         reading?.cancel()
         // Not later: the app can be left, which locks the library, before the reading begins.
@@ -123,6 +130,16 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
                 if (RadioDatabase.openOrNull() != null) opened()
             }.collect { stations.value = it }
         }
+    }
+
+    /** Nothing that is shown may stay in the memory. What was selected or moved waits for the login. */
+    fun libraryLocked() {
+        reading?.cancel()
+        stations.value = null
+        page = null
+        searching = false
+        LibraryChoice.forget()
+        choice.value = LibraryView()
     }
 
     fun show(view: LibraryView) {
@@ -220,9 +237,8 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     /** One after the other, and to the end: a screen that is turned must not cut it short. */
-    private fun change(what: suspend RadioRepository.() -> Unit) {
-        val repository = repository
-        appScope.launch(Dispatchers.Main.immediate) { writing.withLock { repository.what() } }
+    private fun change(isOfUser: Boolean = true, what: suspend RadioRepository.() -> Unit) {
+        appScope.launch(Dispatchers.Main.immediate) { writing.withLock { writeForSure(app, isOfUser) { RadioRepository(app).what() } } }
     }
 
     /**
@@ -230,7 +246,7 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
      * that order, and if every step changed it they would go to and fro between two stations.
      */
     fun played(station: RadioStation, onWritten: () -> Unit) {
-        if (station.id > 0) change {
+        if (station.id > 0) change(isOfUser = false) {
             updateLastPlayedAt(station.id)
             onWritten()
         }
@@ -241,6 +257,7 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
         sheet = null
         // The list has the latest state of it, such as its heart.
         val now = stations.value?.firstOrNull { it.id == station.id } ?: station
+        OwnPictures.keep(now.coverArtUri)
         change { deleteStationsByIds(listOf(now.id)) }
         undo = Undo(now)
         viewModelScope.launch {
@@ -263,11 +280,13 @@ class LibraryModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun renameGenres(written: Set<String>, to: String) {
-        // The list is then filtered by its new name.
-        val view = view.value
-        val moved = view.genres.intersect(written)
-        change { renameGenres(written, to) }
-        if (moved.isNotEmpty()) show(view.copy(genres = view.genres - moved + if (to == OTHER) emptySet() else setOf(to)))
+        change {
+            renameGenres(written, to)
+            // The list is then filtered by its new name.
+            val view = LibraryChoice.get(app)
+            val moved = view.genres.intersect(written)
+            if (moved.isNotEmpty()) show(view.copy(genres = view.genres - moved + if (to == OTHER) emptySet() else setOf(to)))
+        }
     }
 
     companion object {

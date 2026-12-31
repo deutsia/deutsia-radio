@@ -3,6 +3,9 @@ package com.opensource.i2pradio.ui.alarm
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.text.format.DateFormat
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
@@ -12,11 +15,13 @@ import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.alarm.Alarm
 import com.opensource.i2pradio.alarm.AlarmRepository
+import com.opensource.i2pradio.alarm.AlarmScheduler
 import com.opensource.i2pradio.alarm.AlarmStore
 import com.opensource.i2pradio.data.LibraryView
 import com.opensource.i2pradio.data.RadioRepository
@@ -27,6 +32,10 @@ import com.opensource.i2pradio.ui.ScreenSize
 import com.opensource.i2pradio.ui.shell.clock
 import java.io.File
 import java.util.Calendar
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -188,6 +197,143 @@ class AlarmScreensTest : RealAppTest() {
         wait("The settings") { screenValue { !it.alarms.isOpen } }
         onTab(R.string.tab_settings)
         wait("Its time") { shown(line(timeOf(420))) }
+    }
+
+    @Test
+    fun theSettingsDoNotSayThatAlarmsAreGoneWhenTheyAreOff() {
+        val id = add()
+        link(MainActivity.TAB_SETTINGS)
+        fun line(detail: String) = hasText(text(R.string.alarm_list)) and hasText(detail, substring = true) and isButton()
+        wait("Its time") { shown(line(timeOf(420))) }
+        runBlocking { alarms.setEnabled(id, false) }
+        wait("Off") { shown(line(text(R.string.sch_off))) }
+    }
+
+    /** Saving takes a while on some phones. */
+    @Test
+    fun goingBackWhileItIsSavedDoesNotCloseTheList() {
+        add()
+        openList()
+        rule.onNode(hasTestTag("alarm")).performClick()
+        see(R.string.alarm_title)
+        val goOn = CountDownLatch(1)
+        val holds = CountDownLatch(1)
+        thread {
+            AlarmScheduler.change(context) { state, _, _ ->
+                holds.countDown()
+                goOn.await(20, TimeUnit.SECONDS)
+                state
+            }
+        }
+        assertTrue(holds.await(5, TimeUnit.SECONDS))
+        screen.onActivity { it.alarms.save() }
+        Thread.sleep(500)
+        back()
+        // What is changed now would be lost.
+        screen.onActivity { it.alarms.form?.let { form -> it.alarms.change(form.at(500)) } }
+        goOn.countDown()
+        wait("The list") { screenValue { it.alarms.form == null } && shown(hasTestTag("alarm")) }
+        Thread.sleep(1_500)
+        assertTrue(screenValue { it.alarms.listOpen })
+        assertEquals(420, all().single().minute)
+    }
+
+    /** The player keeps a station that is no longer in the library. */
+    @Test
+    fun aDeletedStationIsNotTakenForANewAlarm() {
+        val gone = near.copy(id = 987_654)
+        play(gone)
+        openList()
+        rule.onNode(hasTestTag("new alarm")).performClick()
+        see(R.string.alarm_rings)
+        assertEquals(0L, screenValue { it.alarms.form!!.stationId })
+        screen.onActivity { it.alarms.change(it.alarms.form!!.copy(stationId = gone.id)) }
+        see(R.string.sch_station_gone)
+        save()
+        Thread.sleep(1_500)
+        assertTrue(all().isEmpty())
+        see(R.string.alarm_rings)
+        // One of the library is.
+        back(); tap(R.string.edit_discard)
+        play(station)
+        wait("The new one") { shown(hasTestTag("new alarm")) }
+        rule.onNode(hasTestTag("new alarm")).performClick()
+        wait("Its station") { screenValue { it.alarms.form?.stationId } == station.id }
+    }
+
+    /** The lines of the title of the library, in the language of the app. */
+    private fun titleLines(tongue: String, tag: String): String {
+        val words = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale(tongue)) }).getString(R.string.tab_radios)
+        val title = hasText(words) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+        wait("$tag $words") { shown(title) }
+        val layouts = mutableListOf<TextLayoutResult>()
+        rule.runOnUiThread { rule.onNode(title).fetchSemanticsNode().config[SemanticsActions.GetTextLayoutResult].action!!(layouts) }
+        return layouts.single().run { (0 until lineCount).joinToString("|") { words.substring(getLineStart(it), getLineEnd(it)) } + if (hasVisualOverflow) "..." else "" }
+    }
+
+    @Test
+    fun theTitleOfTheLibraryIsNotBroken() {
+        val language = PreferencesHelper.getAppLanguage(context)
+        val broken = mutableListOf<String>()
+        try {
+            add(22 * 60, 0b1111111)
+            for (width in listOf(360, 393)) {
+                size.set(width, 760)
+                for (tongue in listOf("en", "de", "es", "fr", "ru", "uk", "ja", "ko", "my")) {
+                    PreferencesHelper.setAppLanguage(context, tongue)
+                    screen.recreate()
+                    wait("The time") { screenValue { it.alarms.items.value?.size == 1 } }
+                    rule.waitForIdle()
+                    val lines = titleLines(tongue, "$width $tongue")
+                    if ('|' in lines || lines.endsWith("...")) broken += "$width $tongue $lines"
+                    assertTrue(shown(hasTestTag("alarms")))
+                }
+            }
+        } finally {
+            PreferencesHelper.setAppLanguage(context, language)
+        }
+        assertEquals(emptyList<String>(), broken)
+    }
+
+    /** The alarm is heard then, but the phone stays dark. */
+    @Test
+    fun saysThatTheRingScreenMayNotOpen() {
+        assumeTrue(android.os.Build.VERSION.SDK_INT >= 34)
+        fun allow(mode: String) = android.os.ParcelFileDescriptor.AutoCloseInputStream(
+            test.uiAutomation.executeShellCommand("appops set --uid ${context.packageName} USE_FULL_SCREEN_INTENT $mode")
+        ).use { it.readBytes() }
+        add()
+        openList()
+        assertFalse(shown(hasText(text(R.string.alarm_why_full_screen))))
+        back()
+        try {
+            allow("deny")
+            openList()
+            see(R.string.alarm_why_full_screen)
+            see(R.string.alarm_allow_full_screen)
+        } finally {
+            allow("default")
+        }
+    }
+
+    /** The words of the other bars can be too long for icons. */
+    @Test
+    fun theBarOfAnAlarmKeepsItsSign() {
+        val language = PreferencesHelper.getAppLanguage(context)
+        try {
+            add(420, 0b1111111)
+            play(station)
+            for (tongue in listOf("de", "fr", "en")) {
+                PreferencesHelper.setAppLanguage(context, tongue)
+                screen.recreate()
+                screen.onActivity { it.openPlayer() }
+                val said = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale(tongue)) }).getString(R.string.alarm_title)
+                val sign = hasTestTag("sign") and hasAnyAncestor(hasContentDescription("$said, ", substring = true))
+                wait("The sign $tongue") { rule.onAllNodes(sign, useUnmergedTree = true).fetchSemanticsNodes(false).isNotEmpty() }
+            }
+        } finally {
+            PreferencesHelper.setAppLanguage(context, language)
+        }
     }
 
     @Test

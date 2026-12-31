@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.opensource.i2pradio.R
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.ScheduledRecording
@@ -88,6 +89,13 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
         reading?.cancel()
         reading = viewModelScope.launch { repository.observeItems().collect { shown.value = it } }
         compare()
+    }
+
+    fun libraryLocked() {
+        reading?.cancel()
+        comparing?.cancel()
+        shown.value = null
+        overlaps = emptyList()
     }
 
     /** The screen is seen again. Android does not tell when something was allowed or forbidden meanwhile. */
@@ -181,6 +189,10 @@ class ScheduleModel(private val app: Application) : AndroidViewModel(app) {
         if (errors.isNotEmpty() || saving?.isActive == true) return
         saving = viewModelScope.launch {
             // Locked meanwhile: the page is still there after the login.
+            if (form.isEnabled && !(attempt { repository.hasStation(form.stationId) } ?: return@launch)) {
+                errors = mapOf(ScheduleField.STATION to R.string.sch_station_gone)
+                return@launch
+            }
             val done = attempt { repository.save(form.recording()) } ?: return@launch
             close()
             saved.value = true

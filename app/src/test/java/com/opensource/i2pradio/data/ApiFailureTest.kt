@@ -46,6 +46,7 @@ class ApiFailureTest {
     private val context = mockk<Context>(relaxed = true)
     private var answer = MockResponse()
     private var hasCopy = false
+    private var blanksInCopy = 0
     private val asked = java.util.Collections.synchronizedList(mutableListOf<String>())
 
     @Before
@@ -58,7 +59,7 @@ class ApiFailureTest {
                 return when {
                     !hasCopy -> MockResponse().setResponseCode(503)
                     path == "/backup/" -> MockResponse().setBody("<a href=\"$DUMP\">$DUMP</a>")
-                    else -> MockResponse().setBody(Buffer().write(ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(COPY.toByteArray()) } }.toByteArray()))
+                    else -> MockResponse().setBody(Buffer().write(ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { zip -> repeat(blanksInCopy) { zip.write(ByteArray(1024 * 1024) { 32 }) }; zip.write(COPY.toByteArray()) } }.toByteArray()))
                 }
             }
         }
@@ -209,6 +210,30 @@ class ApiFailureTest {
         val result = search(MockResponse().setBody("[42,$STATION]")) as RadioBrowserResult.Success
         assertEquals(listOf("A"), result.data.stations.map { it.name })
         assertEquals("it still counts for the next page", 2, result.data.received)
+    }
+
+    @Test
+    fun `a copy that unpacks to far too much is not kept`() {
+        hasCopy = true
+        blanksInCopy = 300
+        assertTrue(search(MockResponse().setResponseCode(503)) is RadioBrowserResult.Error)
+        assertEquals(emptyList<String>(), folder.root.list().orEmpty().toList())
+    }
+
+    /** A small packed answer can be hundreds of MB. */
+    @Test
+    fun `an answer without an end is a failure`() {
+        val packed = Buffer().write(ByteArrayOutputStream().also { out ->
+            GZIPOutputStream(out).use { zip ->
+                zip.write("{\"stations\":[".toByteArray())
+                repeat(40) { zip.write(ByteArray(1024 * 1024) { ' '.code.toByte() }) }
+                zip.write("]}".toByteArray())
+            }
+        }.toByteArray())
+        fun answer() = MockResponse().setHeader("Content-Encoding", "gzip").setBody(packed.clone())
+        assertTrue(registry(answer()) is RadioRegistryResult.Error)
+        assertTrue((search(answer()) as RadioBrowserResult.Error).exception is java.io.IOException)
+        assertTrue(packed.size < 1_000_000)
     }
 
     private companion object {

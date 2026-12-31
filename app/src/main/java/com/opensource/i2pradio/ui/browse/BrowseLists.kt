@@ -138,6 +138,19 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
         update()
     }
 
+    /** As after a start, unless nothing was chosen. */
+    fun forget() {
+        if (choice == BrowseChoice().within(on)) return
+        listOf(webJob, hiddenJob, again).forEach { it?.cancel() }
+        started = false
+        choice = BrowseChoice().within(on)
+        endWeb()
+        todo = emptyList()
+        failed = emptyList()
+        if (hidden.loading) hiddenAsked = false
+        hidden = hidden.copy(loading = false)
+    }
+
     /** [wait] is for words that are still being typed. */
     fun show(new: BrowseChoice, wait: Long = 0) {
         choice = new.within(on)

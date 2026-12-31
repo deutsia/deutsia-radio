@@ -37,6 +37,9 @@ internal enum class Refusal(@StringRes val text: Int) {
     NO_MEMORY(R.string.lock_no_memory),
     /** For an encrypted library. */
     TOO_SHORT(R.string.auth_error_password_too_short_encrypted),
+    /** A change would cut it off. */
+    RECORDING(R.string.change_recording),
+    MOVING(R.string.change_moving),
     FAILED(R.string.library_trouble_other)
 }
 

@@ -94,5 +94,7 @@ class MediaWordsTest {
             assertFalse(LIKE in words.buttons || UNLIKE in words.buttons)
         }
         assertEquals(R.string.media_hidden_playing, words(playback(Phase.PLAYING), hidden = true).title.id)
+        val encrypted = mediaWords(playback(Phase.PLAYING), RouteUiState(), canSkip = true, liked = null, hidden = true, isEncrypted = true)!!
+        assertEquals("the phone may be unlocked already", R.string.media_hidden_encrypted, encrypted.detail?.id)
     }
 }

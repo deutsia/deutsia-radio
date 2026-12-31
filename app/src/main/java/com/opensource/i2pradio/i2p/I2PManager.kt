@@ -82,7 +82,6 @@ object I2PManager {
     fun initialize(host: String = DEFAULT_I2P_HOST, port: Int = DEFAULT_I2P_PORT) {
         _host = host
         _port = port
-        Log.d(TAG, "Initializing I2PManager for $host:$port")
         startHealthChecks()
     }
 
@@ -181,10 +180,8 @@ object I2PManager {
             val socket = Socket()
             socket.connect(InetSocketAddress(host, port), SOCKET_TIMEOUT_MS)
             socket.close()
-            Log.d(TAG, "I2P proxy check PASSED - $host:$port is reachable")
             true
         } catch (e: Exception) {
-            Log.d(TAG, "I2P proxy check FAILED - $host:$port not reachable: ${e.message}")
             false
         }
     }
@@ -197,7 +194,7 @@ object I2PManager {
             try {
                 listener(newState)
             } catch (e: Exception) {
-                Log.e(TAG, "Error notifying state listener", e)
+                Log.e(TAG, "Error notifying state listener: ${e.javaClass.simpleName}")
             }
         }
     }

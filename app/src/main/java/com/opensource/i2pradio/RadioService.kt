@@ -9,19 +9,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.media.audiofx.AudioEffect
-import com.opensource.i2pradio.audio.EqualizerManager
-import com.opensource.i2pradio.audio.FocusAction
-import com.opensource.i2pradio.audio.FocusEvent
-import com.opensource.i2pradio.audio.FocusResult
-import com.opensource.i2pradio.audio.FocusState
-import com.opensource.i2pradio.audio.ResumeWay
+import android.net.ConnectivityManager
+import android.net.Network
 import android.os.Binder
 import android.os.Build
+import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -29,6 +27,9 @@ import android.os.SystemClock
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.annotation.VisibleForTesting
 import androidx.core.app.NotificationCompat
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import androidx.media.app.NotificationCompat as MediaNotificationCompat
@@ -45,17 +46,13 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.LoadEventInfo
 import androidx.media3.exoplayer.source.MediaLoadData
-import androidx.media3.extractor.metadata.icy.IcyInfo
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import com.opensource.i2pradio.alarm.AlarmService
+import com.opensource.i2pradio.audio.EqualizerManager
+import com.opensource.i2pradio.audio.FocusAction
+import com.opensource.i2pradio.audio.FocusEvent
+import com.opensource.i2pradio.audio.FocusResult
+import com.opensource.i2pradio.audio.FocusState
+import com.opensource.i2pradio.audio.ResumeWay
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
@@ -63,6 +60,7 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.i2p.I2PManager
 import com.opensource.i2pradio.net.BlockReason
 import com.opensource.i2pradio.net.LogoOwner
+import com.opensource.i2pradio.net.OpenCalls
 import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.net.StationRoute
 import com.opensource.i2pradio.net.StreamHttpClient
@@ -71,9 +69,13 @@ import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.net.StreamRouter
 import com.opensource.i2pradio.playback.ArtworkSlot
 import com.opensource.i2pradio.playback.HttpFailure
+import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.playback.NoThirdPartyApps
+import com.opensource.i2pradio.playback.PhoneLock
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.playback.ReconnectPolicy
+import com.opensource.i2pradio.playback.SongTitle
+import com.opensource.i2pradio.playback.StationPictures
 import com.opensource.i2pradio.playback.TrackPictures
 import com.opensource.i2pradio.playback.isFlvCodec
 import com.opensource.i2pradio.playback.streamSource
@@ -87,43 +89,47 @@ import com.opensource.i2pradio.recording.isDashStream
 import com.opensource.i2pradio.recording.isHlsStream
 import com.opensource.i2pradio.recording.streamKind
 import com.opensource.i2pradio.tor.TorManager
+import com.opensource.i2pradio.tor.TorService
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.library.LibraryChoice
+import com.opensource.i2pradio.ui.parts.text
+import com.opensource.i2pradio.ui.state.MediaButton
+import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RecordingEnd
+import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.ServiceReading
+import com.opensource.i2pradio.ui.state.TorWish
+import com.opensource.i2pradio.ui.state.mediaWords
+import com.opensource.i2pradio.ui.state.torWish
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
 import com.opensource.i2pradio.util.FirstLogos
-import com.opensource.i2pradio.util.StreamResolver
+import com.opensource.i2pradio.util.PlaylistResolver
 import com.opensource.i2pradio.util.QueueNavigator
 import com.opensource.i2pradio.util.SecureImageLoader
 import com.opensource.i2pradio.util.SleepTimerUtils
-import com.opensource.i2pradio.util.PlaylistResolver
+import com.opensource.i2pradio.util.StreamResolver
 import com.opensource.i2pradio.util.StreamUserAgent
-import android.net.ConnectivityManager
-import android.net.Network
+import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.HiddenSettings
 import java.io.IOException
 import java.net.InetSocketAddress
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
-import android.content.res.Configuration
-import android.os.Bundle
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
-import com.opensource.i2pradio.playback.LockScreenNames
-import com.opensource.i2pradio.playback.PhoneLock
-import com.opensource.i2pradio.playback.SongTitle
-import com.opensource.i2pradio.playback.StationPictures
-import com.opensource.i2pradio.tor.TorService
-import com.opensource.i2pradio.ui.LocaleHelper
-import com.opensource.i2pradio.ui.parts.text
-import com.opensource.i2pradio.ui.state.MediaButton
-import com.opensource.i2pradio.ui.state.PlaybackUiState
-import com.opensource.i2pradio.ui.state.RouteUiState
-import com.opensource.i2pradio.ui.state.TorWish
-import com.opensource.i2pradio.ui.state.mediaWords
-import com.opensource.i2pradio.ui.state.torWish
 import kotlin.math.abs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 
 class RadioService : Service() {
     private var player: ExoPlayer? = null
@@ -158,7 +164,7 @@ class RadioService : Service() {
     private val isReconnecting: Boolean get() = reconnectCycleStartMs != 0L
     private val reconnectLocks by lazy { ReconnectLocks(this) }
     // The player has its own, but a recording goes on when it falls silent.
-    private val recordingLocks by lazy { ReconnectLocks(this, "deutsia:recording") }
+    private val recordingLocks by lazy { ReconnectLocks(this) }
     // Attempts in a row that the server refused, see HttpFailure.
     private var refusalsInARow = 0
     // The user was told that the proxy app is missing. Once is enough per cycle.
@@ -184,6 +190,7 @@ class RadioService : Service() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     @Volatile private var currentOkHttpClient: OkHttpClient? = null
+    private val openCalls = OpenCalls()
     private val okHttpClientLock = Any()
 
     private val isStartingNewStream = AtomicBoolean(false)
@@ -227,7 +234,10 @@ class RadioService : Service() {
         when (focusChange) {
             AudioManager.AUDIOFOCUS_GAIN -> {
                 endDucking()
-                if (onFocusEvent(FocusEvent.Gained) == FocusAction.RESUME) resumePlayback(byUser = false)
+                if (onFocusEvent(FocusEvent.Gained) == FocusAction.RESUME) {
+                    // An alarm that began during a call gets the sound only after us.
+                    if (AlarmService.state.value?.isRinging == true) silence() else resumePlayback(byUser = false)
+                }
             }
             AudioManager.AUDIOFOCUS_LOSS -> {
                 // Another media app took over. A recording goes on, it makes no sound.
@@ -329,6 +339,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private val nameless by lazy { StationPictures.nameless(this) }
     private val phoneLock = PhoneLock(this) { checkNames() }
     private var hidesNames = true
+    /** Also while the phone is unlocked. */
+    private var neverShowsNames = true
     /** Whether the station has a heart. Null if that is not known, and for one that is not in the library. */
     private var liked: Boolean? = null
     /** The address of the station that the user started Tor for, from the notification. */
@@ -349,7 +361,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
     private val sessionDeactivateHandler = Handler(Looper.getMainLooper())
     private var sessionDeactivateRunnable: Runnable? = null
-    private val SESSION_DEACTIVATE_DELAY = 5 * 60 * 1000L // 5 minutes
 
     // What the media session shows, and with it the play or pause button.
     private var publishedState = PlaybackStateCompat.STATE_NONE
@@ -413,6 +424,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     private var equalizerManager: EqualizerManager? = null
 
     companion object {
+        // Shorter in a test
+        @VisibleForTesting internal var SESSION_DEACTIVATE_DELAY = 5 * 60 * 1000L // 5 minutes
+
         const val ACTION_PLAY = "com.opensource.i2pradio.PLAY"
         const val ACTION_LIKE = "com.opensource.i2pradio.LIKE"
         const val ACTION_UNLIKE = "com.opensource.i2pradio.UNLIKE"
@@ -638,6 +652,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         changed()
         serviceScope.launch {
             hidesNames = withContext(Dispatchers.IO) { LockScreenNames.areHidden(this@RadioService) }
+            neverShowsNames = withContext(Dispatchers.IO) { LockScreenNames.areNeverShown(this@RadioService) }
             changed()
         }
     }
@@ -661,7 +676,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val inputs = StreamRouteInputs.read(this, withLogin = false)
         val route = RouteUiState(inputs, TorManager.state, playback.routeNow(TorManager.connectedSince, inputs::decide))
         playWhenTorRuns(playback, route)
-        val said = mediaWords(playback, route, canSkip(), liked, hidden = phoneLock.isLocked && hidesNames)
+        val said = mediaWords(playback, route, canSkip(), liked, hidden = neverShowsNames || phoneLock.isLocked && hidesNames, isEncrypted = neverShowsNames)
         val texts = words()
         val next = Shown(
             title = said?.title?.text(texts) ?: texts.getString(R.string.app_name),
@@ -815,9 +830,12 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         cancelSessionDeactivation()
         sessionDeactivateRunnable = Runnable {
             when {
-                // Keeps the position, so that play goes on there.
-                player != null -> deactivateMediaSession()
-                isRecording -> scheduleSessionDeactivation()
+                // Keeps the position, so that play goes on there. A live one would ask its server for more all the time.
+                player?.isCurrentMediaItemLive == false -> deactivateMediaSession()
+                isRecording -> {
+                    if (player != null) releasePlayer()
+                    scheduleSessionDeactivation()
+                }
                 else -> stopPlaybackAndSelf()
             }
         }
@@ -869,6 +887,36 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
         stopStream()
         dropArtwork()
+        releaseProxy()
+    }
+
+    /** Once nothing connects any more. What is only paused or interrupted still may. */
+    private fun releaseProxy() {
+        if (currentStreamUrl == null && !isRecording) HiddenSettings.release(this)
+    }
+
+    /**
+     * The library was locked. What played last must not stay in the memory then.
+     * @return false if something still plays, is paused or is recorded
+     */
+    fun forgetStopped(): Boolean {
+        if (currentStreamUrl != null || isRecording) return false
+        currentStationUrl = ""
+        currentStationName = "Unknown Station"
+        currentStationId = -1L
+        currentCoverArtUri = null
+        currentProxyHost = null
+        currentProxyUsername = ""
+        currentProxyPassword = ""
+        currentMetadata = null
+        currentArtist = null
+        currentTitle = null
+        requestedStation = null
+        lastRecording = null
+        failure = null
+        stopped = null
+        broadcastPlaybackStateChanged(isBuffering = false, isPlaying = false)
+        return true
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -940,6 +988,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val hlsHint = intent.getBooleanExtra(PlayIntentFactory.HLS_HINT, false)
         val codecHint = intent.getStringExtra(PlayIntentFactory.CODEC_HINT) ?: ""
 
+        // What plays keeps its proxy when the library is locked
+        HiddenSettings.hold(this)
         cancelPendingPlay()
         correctSleepTimer()
         isStopped = false
@@ -1123,6 +1173,14 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         handler.postDelayed(timer, left)
     }
 
+    /** The timer ran out while the phone slept. Nothing may start by itself then. */
+    private fun endedInSleep(): Boolean {
+        val timer = sleepTimerRunnable?.takeIf { sleepTimerLeft() <= 0 } ?: return false
+        handler.removeCallbacks(timer)
+        timer.run()
+        return true
+    }
+
     private fun sleepTimerLeft() = sleepTimerEndElapsed - SystemClock.elapsedRealtime()
 
     private fun cancelSleepTimer(broadcastChange: Boolean = true) {
@@ -1197,6 +1255,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         android.util.Log.d("RadioService", "Recording ${session.id} ended with ${result.files.size} file(s)")
         if (recording === session) recording = null
         if (recording == null) recordingLocks.release()
+        releaseProxy()
         lastRecording = RecordingEnd(
             session.id, session.source.stationName, session.recordedMillis(), result.files, result.error
         )
@@ -1308,7 +1367,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
      * [playStream] on the main thread with the final direct URL.
      *
      * URL resolution is kept strictly separate from format/codec detection.
-     * If resolution fails we surface [ERROR_TYPE_PLAYLIST_UNREADABLE] rather
+     * If resolution fails we surface [HttpFailure.beforePlaying] rather
      * than silently falling back to the original URL: in practice, pointer
      * URLs never play back directly and pretending they might would just
      * waste reconnect attempts on something that can't work.
@@ -1323,13 +1382,15 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         val requestId = playRequests.begin()
         val start = LateStart(this)
         playJob = serviceScope.launch(Dispatchers.IO) {
+            var refusal: PlaylistResolver.Result.Failed? = null
             val resolution = StreamResolver.resolveBlocking(
                 this@RadioService, streamUrl, proxyType, stationProxy, hlsHint, codecHint,
                 track = {
                     if (isActive) playlistCall = it
                     // Also if it was cancelled just now.
                     if (!isActive) it.cancel()
-                }
+                },
+                onFailed = { refusal = it }
             ) { isActive }
             // Not wanted any more: no need to contact the Tor port either.
             if (!isActive) return@launch
@@ -1350,7 +1411,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         requests.i2pMissing = missing == ERROR_TYPE_I2P_NOT_CONNECTED
                         scheduleReconnect()
                     } else {
-                        failBeforeStart(missing ?: if (refusesApps(streamUrl)) ERROR_TYPE_NO_THIRD_PARTY_APPS else ERROR_TYPE_PLAYLIST_UNREADABLE)
+                        failBeforeStart(missing ?: if (refusesApps(streamUrl)) ERROR_TYPE_NO_THIRD_PARTY_APPS else HttpFailure.beforePlaying(streamUrl, refusal))
                     }
                     return@post
                 }
@@ -1415,7 +1476,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                 ),
                 streamUrl
             )
-            android.util.Log.d("RadioService", "Stream route: $route")
             if (route is StreamRoute.Blocked) {
                 blockStream(route.reason)
                 return
@@ -1438,8 +1498,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
             connectTimeoutSeconds = when {
                 route !is StreamRoute.Proxied -> 30L
-                route.type == ProxyType.CUSTOM && route.proxy.connectionTimeoutSeconds > 0 ->
-                    route.proxy.connectionTimeoutSeconds.toLong()
+                route.type == ProxyType.CUSTOM -> route.proxy.connectSeconds
                 else -> 60L
             }
             stallTimeoutProxied = route is StreamRoute.Proxied
@@ -1448,6 +1507,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             val requests = requests
             val okHttpClient = synchronized(okHttpClientLock) {
                 val builder = OkHttpClient.Builder()
+                    .eventListener(openCalls)
                     .addInterceptor(BandwidthTrackingInterceptor(this))
                     .connectTimeout(connectTimeoutSeconds, TimeUnit.SECONDS)
                     .readTimeout(0, TimeUnit.SECONDS)
@@ -1533,7 +1593,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
 
                 addListener(object : Player.Listener {
                     override fun onPlayerError(error: PlaybackException) {
-                        android.util.Log.e("RadioService", "Playback error: ${error.message}")
+                        android.util.Log.e("RadioService", "Playback error: ${error.javaClass.simpleName}")
                         // Loading ahead failed while paused. Play connects again.
                         if (!playWhenReady) return
                         // Without the app that leads there, trying again for minutes helps nobody. A station
@@ -1627,30 +1687,21 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
                         // First, so that the picture of the last song never appears with the new title.
                         trackPictures.onMetadata(metadata)
                         // Extract ICY metadata (artist/track info)
-                        for (i in 0 until metadata.length()) {
-                            val entry = metadata.get(i)
-                            if (entry is IcyInfo) {
-                                entry.title?.let { rawTitle ->
-                                    // Trim whitespace from the metadata
-                                    val trimmedTitle = rawTitle.trim()
-                                    if (trimmedTitle.isNotBlank() && trimmedTitle != currentMetadata) {
-                                        currentMetadata = trimmedTitle
+                        for (line in SongTitle.linesOf(metadata)) {
+                            if (line == currentMetadata) continue
+                            currentMetadata = line
 
-                                        // Parse artist and title from metadata
-                                        val (artist, title) = SongTitle.split(trimmedTitle)
-                                        currentArtist = artist
-                                        currentTitle = title
+                            // Parse artist and title from metadata
+                            val (artist, title) = SongTitle.split(line)
+                            currentArtist = artist
+                            currentTitle = title
 
-                                        broadcastMetadataChanged(trimmedTitle, artist, title)
-                                        // Push the ICY info into the MediaSession so the
-                                        // system media panel / lockscreen / Bluetooth
-                                        // controls show the current track, not just the
-                                        // station name.
-                                        changed()
-                                        android.util.Log.d("RadioService", "ICY metadata: $trimmedTitle (Artist: $artist, Title: $title)")
-                                    }
-                                }
-                            }
+                            broadcastMetadataChanged(line, artist, title)
+                            // Push the ICY info into the MediaSession so the
+                            // system media panel / lockscreen / Bluetooth
+                            // controls show the current track, not just the
+                            // station name.
+                            changed()
                         }
                     }
                 })
@@ -1852,7 +1903,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             cm.registerDefaultNetworkCallback(callback)
             networkCallbackRegistered = true
         } catch (e: Exception) {
-            android.util.Log.w("RadioService", "Failed to register network callback: ${e.message}")
+            android.util.Log.w("RadioService", "Failed to register network callback: ${e.javaClass.simpleName}")
         }
     }
 
@@ -1861,7 +1912,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         try {
             networkCallback?.let { connectivityManager?.unregisterNetworkCallback(it) }
         } catch (e: Exception) {
-            android.util.Log.w("RadioService", "Failed to unregister network callback: ${e.message}")
+            android.util.Log.w("RadioService", "Failed to unregister network callback: ${e.javaClass.simpleName}")
         }
         networkCallback = null
         networkCallbackRegistered = false
@@ -1882,7 +1933,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             watchForStall()
             return
         }
-        if (player?.isPlaying == true) return
+        if (player?.isPlaying == true || endedInSleep()) return
+        correctSleepTimer()
         android.util.Log.d("RadioService", "Network available - retrying stream immediately")
         // Connectivity is back, so grant a fresh retry window from now.
         reconnectCycleStartMs = networkChangedAtMs
@@ -2079,7 +2131,9 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             // Not kept: locking an encrypted library closes its database.
             read(RadioRepository(this@RadioService))
         } catch (e: CancellationException) {
-            throw e
+            // A lock that closes the library in the middle ends the reading like this too, but not who asked for it.
+            currentCoroutineContext().ensureActive()
+            null
         } catch (e: Exception) {
             android.util.Log.w("RadioService", "Library not readable: ${e.javaClass.simpleName}")
             null
@@ -2162,11 +2216,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             return
         }
         if (resolutionInFlight) return
-        sleepTimerRunnable?.takeIf { !byUser && sleepTimerLeft() <= 0 }?.let {
-            // It ran out while the phone slept.
-            handler.removeCallbacks(it)
-            return it.run()
-        }
+        if (!byUser && endedInSleep()) return
         correctSleepTimer()
         val route = StreamRouteInputs.decide(
             this, currentProxyType, currentStationProxy(), currentStreamUrl.orEmpty()
@@ -2246,6 +2296,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         synchronized(okHttpClientLock) {
             currentOkHttpClient?.let { client ->
                 try {
+                    // The player cannot end a wait for a station that has gone silent
+                    openCalls.cancelAll()
                     // Shutdown dispatcher to stop background threads
                     client.dispatcher.executorService.shutdown()
                     // Evict all connections from the pool
@@ -2406,7 +2458,6 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
             putExtra(EXTRA_STATION_ID, stationId)
         }
         LocalBroadcastManager.getInstance(this).sendBroadcast(intent)
-        android.util.Log.d("RadioService", "Broadcast cover art changed: $coverArtUri")
 
         // Also update the media session with new cover art
         changed()
@@ -2654,6 +2705,10 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         isForeground = false
         handler.removeCallbacks(refresh)
         phoneLock.stop()
+        val app = applicationContext
+        // What was counted, before the app may end.
+        appScope.launch(Dispatchers.IO) { HiddenSettings.store(app) }
+        HiddenSettings.release(this)
         TorManager.removeStateListener(torListener)
         I2PManager.stopHealthChecks()
         LocalBroadcastManager.getInstance(this).unregisterReceiver(likeReceiver)

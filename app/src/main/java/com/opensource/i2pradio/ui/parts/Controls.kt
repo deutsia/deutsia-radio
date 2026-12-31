@@ -278,27 +278,29 @@ fun RadioField(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Column(modifier) {
         Box(contentAlignment = Alignment.CenterEnd) {
-            BasicTextField(
-                value, onChange,
-                // The label below becomes part of the field. As its description it could be read instead of the text.
-                field.fillMaxWidth().semantics(mergeDescendants = true) {
-                    if (error != null) error(error)
-                },
-                textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink).let {
-                    // It stays under its label.
-                    if (leftToRight) it.copy(textDirection = TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left) else it
-                },
-                keyboardOptions = keyboard, keyboardActions = actions, visualTransformation = visual, singleLine = singleLine,
-                interactionSource = touches, cursorBrush = SolidColor(c.ink)
-            ) { text ->
-                val edge = if (error != null) c.badText else if (focused) c.ink else null
-                Column(
-                    Modifier.fillMaxWidth().clip(RadioShapes.field).background(c.panel)
-                        .then(if (edge != null) Modifier.border(2.dp, edge, RadioShapes.field) else Modifier)
-                        .heightIn(min = minHeight).padding(start = 16.dp, end = if (trailing == null) 16.dp else 52.dp, top = 9.dp, bottom = 9.dp)
-                ) {
-                    RadioText(label, style = RadioType.small, color = c.ink2)
-                    text()
+            UnlearnedIfEncrypted {
+                BasicTextField(
+                    value, onChange,
+                    // The label below becomes part of the field. As its description it could be read instead of the text.
+                    field.fillMaxWidth().semantics(mergeDescendants = true) {
+                        if (error != null) error(error)
+                    },
+                    textStyle = RadioType.body.copy(fontWeight = RadioType.rowName.fontWeight, color = c.ink).let {
+                        // It stays under its label.
+                        if (leftToRight) it.copy(textDirection = TextDirection.Ltr, textAlign = if (rtl) TextAlign.Right else TextAlign.Left) else it
+                    },
+                    keyboardOptions = keyboard, keyboardActions = actions, visualTransformation = visual, singleLine = singleLine,
+                    interactionSource = touches, cursorBrush = SolidColor(c.ink)
+                ) { text ->
+                    val edge = if (error != null) c.badText else if (focused) c.ink else null
+                    Column(
+                        Modifier.fillMaxWidth().clip(RadioShapes.field).background(c.panel)
+                            .then(if (edge != null) Modifier.border(2.dp, edge, RadioShapes.field) else Modifier)
+                            .heightIn(min = minHeight).padding(start = 16.dp, end = if (trailing == null) 16.dp else 52.dp, top = 9.dp, bottom = 9.dp)
+                    ) {
+                        RadioText(label, style = RadioType.small, color = c.ink2)
+                        text()
+                    }
                 }
             }
             if (trailing != null) Box(Modifier.padding(end = 4.dp)) { trailing() }

@@ -31,7 +31,9 @@ private fun plain(text: String) = Say(R.string.sheet_name, text)
  * @param hidden the phone is locked and names may not be shown there. The state still is.
  */
 fun mediaWords(
-    playback: PlaybackUiState, route: RouteUiState, canSkip: Boolean, liked: Boolean?, hidden: Boolean
+    playback: PlaybackUiState, route: RouteUiState, canSkip: Boolean, liked: Boolean?, hidden: Boolean,
+    /** [hidden] also while the phone is unlocked. */
+    isEncrypted: Boolean = false
 ): MediaWords? {
     val station = playback.station ?: return null
     val mini = miniPlayer(playback, route) ?: return null
@@ -66,7 +68,7 @@ fun mediaWords(
             isState -> mini.title
             else -> Say(R.string.app_name)
         },
-        Say(R.string.media_hidden), buttons, hidden = true, recording = recording
+        Say(if (isEncrypted) R.string.media_hidden_encrypted else R.string.media_hidden), buttons, hidden = true, recording = recording
     )
 
     // "Through" only while the station really plays that way.

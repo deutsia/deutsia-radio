@@ -64,11 +64,11 @@ internal object PasswordQuestion {
             throw e
         } catch (e: Exception) {
             // Such as a library that was locked meanwhile
-            Log.e("PasswordQuestion", "The password can't be saved", e)
+            Log.e("PasswordQuestion", "The password can't be saved: ${e.javaClass.simpleName}")
             false
         }
         if (!isSaved) tell(app)
     }
 
-    private suspend fun tell(app: Context) = showToast(app, app.getString(R.string.auth_error_password_not_saved), Toast.LENGTH_LONG, isFailure = true)
+    private suspend fun tell(app: Context) = showToast(app, LocaleHelper.applyLanguage(app).getString(R.string.auth_error_password_not_saved), Toast.LENGTH_LONG, isFailure = true)
 }

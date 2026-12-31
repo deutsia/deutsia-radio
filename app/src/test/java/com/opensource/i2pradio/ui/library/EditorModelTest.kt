@@ -5,12 +5,15 @@ import android.content.ContentResolver
 import android.content.res.Resources
 import android.net.Uri
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.LostChange
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.recording.ScheduleCopyMark
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.utils.LibraryLock
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -18,12 +21,15 @@ import io.mockk.mockkConstructor
 import io.mockk.mockkObject
 import io.mockk.mockkStatic
 import io.mockk.unmockkAll
+import java.io.File
 import java.io.InputStream
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -56,12 +62,19 @@ class EditorModelTest {
     private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     private val model by lazy { EditorModel(app) }
 
+    private val mark by lazy { File(folder.root, "change_waits") }
+
     @Before
     fun setUp() {
+        // A new process
+        LostChange::class.java.getDeclaredField("isLost").apply { isAccessible = true }.set(LostChange, null)
         Dispatchers.setMain(Dispatchers.Unconfined)
         every { app.filesDir } returns folder.root
+        every { app.applicationContext } returns app
+        every { app.noBackupFilesDir } returns folder.root
         every { app.contentResolver } returns content
-        mockkObject(PreferencesHelper, RadioDatabase.Companion, RadioStationPasswordHelper)
+        mockkObject(PreferencesHelper, RadioDatabase.Companion, RadioStationPasswordHelper, LibraryLock)
+        every { LibraryLock.isEncrypted(any()) } returns false
         every { PreferencesHelper.isEmbeddedTorEnabled(any()) } returns false
         every { RadioDatabase.isLocked(any()) } returns false
         every { RadioDatabase.changes } returns changes
@@ -221,6 +234,41 @@ class EditorModelTest {
     }
 
     @Test
+    fun `a picture that is lost with the app is told, also if it was still copied`() {
+        every { LibraryLock.isEncrypted(any()) } returns true
+        val ready = CountDownLatch(1)
+        model.open(resources, station)
+        model.useImage(slowPicture(ready))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        wait("The mark") { mark.exists() }
+        every { RadioDatabase.isLocked(any()) } returns true
+        ready.countDown()
+        wait("The waiting") { changes.subscriptionCount.value == 1 }
+        assertTrue(mark.exists())
+        assertFalse(LostChange.isLost(app))
+        every { RadioDatabase.isLocked(any()) } returns false
+        changes.tryEmit(Unit)
+        wait("The picture") { saved.size == 2 }
+        wait("The end of it") { !mark.exists() }
+    }
+
+    @Test
+    fun `without encryption nothing is noted about a picture`() {
+        val ready = CountDownLatch(1)
+        model.open(resources, station)
+        model.useImage(slowPicture(ready))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        Thread.sleep(300)
+        assertFalse(mark.exists())
+        ready.countDown()
+        wait("The picture") { saved.size == 2 }
+    }
+
+    @Test
     fun `a picture is written again if the library was closed meanwhile`() {
         val ready = CountDownLatch(1)
         model.open(resources, station)
@@ -300,5 +348,123 @@ class EditorModelTest {
         Thread.sleep(300)
         assertEquals("file:second", now.coverArtUri)
         assertEquals(3, saved.size)
+    }
+
+    @Test
+    fun `a station is written again if the app was left meanwhile`() {
+        model.open(resources, station)
+        model.change(model.form!!.copy(name = "New", host = "10.0.0.2"))
+        // What was written to the closed one is lost, without any error
+        every { RadioDatabase.isOpen(any()) } answers {
+            now = station
+            every { RadioDatabase.isLocked(any()) } returns true
+            false
+        } andThen true
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The waiting") { changes.subscriptionCount.value == 1 }
+        Thread.sleep(300)
+        assertTrue(saved.isEmpty())
+        // Until then nothing may connect as before
+        assertTrue(ScheduleCopyMark.ofAlarms(app).isSet)
+        // If the app is ended now, the next one says so
+        assertFalse(LostChange.isLost(app))
+        assertEquals(0L, mark.length())
+        assertTrue(mark.exists())
+        every { RadioDatabase.isLocked(any()) } returns false
+        changes.tryEmit(Unit)
+        wait("The station") { saved.size == 1 }
+        assertEquals("New" to "10.0.0.2", now.name to now.proxyHost)
+        assertFalse(mark.exists())
+    }
+
+    @Test
+    fun `a change that was lost with the app is told once, also if another one waits meanwhile`() = runBlocking {
+        mark.createNewFile()
+        LostChange.whileWaiting(app) { }
+        assertTrue(LostChange.isLost(app))
+        LostChange.whileWaiting(app) {
+            LostChange.told(app)
+            assertFalse(LostChange.isLost(app))
+            assertTrue("that of now", mark.exists())
+        }
+        assertFalse(mark.exists())
+    }
+
+    @Test
+    fun `another name does not hold up what connects to the stations meanwhile`() {
+        val marks = listOf("instance", "ofAlarms").map { ScheduleCopyMark::class.java.getDeclaredField(it).apply { isAccessible = true } }
+        fun areSet(change: (StationForm) -> StationForm): Boolean {
+            marks.forEach { it.set(null, null) }
+            val both = listOf(ScheduleCopyMark.get(app), ScheduleCopyMark.ofAlarms(app)).onEach { it.clear(it.beforeReading()) }
+            assertTrue(both.none { it.isSet })
+            model.open(resources, now)
+            model.change(change(model.form!!))
+            every { RadioDatabase.isLocked(any()) } returns true
+            val saved = CopyOnWriteArrayList<RadioStation>()
+            model.save(resources, {}, { saved += it })
+            wait("The waiting") { changes.subscriptionCount.value == 1 }
+            val areSet = both.map { it.isSet }.distinct().single()
+            every { RadioDatabase.isLocked(any()) } returns false
+            changes.tryEmit(Unit)
+            wait("The station") { saved.size == 1 }
+            wait("The end") { changes.subscriptionCount.value == 0 }
+            return areSet
+        }
+        assertFalse(areSet { it.copy(name = "New", genre = "Jazz", cover = "https://one.example/new.png") })
+        assertEquals("New", now.name)
+        assertTrue(areSet { it.copy(address = "https://one.example/other") })
+        assertTrue(areSet { it.copy(chosen = ProxyType.TOR) })
+        assertTrue(areSet { it.copy(password = "typed") })
+        assertTrue(areSet { it.copy(user = "me") })
+    }
+
+    @Test
+    fun `nor is it lost if Room ends the write`() {
+        model.open(resources, station)
+        model.change(model.form!!.copy(name = "New"))
+        coEvery { anyConstructed<RadioRepository>().updateStation(any()) } throws CancellationException("closed") andThenAnswer { now = firstArg() }
+        every { RadioDatabase.isOpen(any()) } returns false andThen true
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        assertEquals("New", now.name)
+    }
+
+    @Test
+    fun `a new station comes only once although nobody knew that it was written`() {
+        val library = CopyOnWriteArrayList<RadioStation>()
+        coEvery { anyConstructed<RadioRepository>().getAllStationsSync() } answers { library.toList() }
+        coEvery { anyConstructed<RadioRepository>().insertStation(any()) } answers {
+            library += firstArg<RadioStation>().copy(id = library.size + 1L, displayOrder = 5)
+            library.size.toLong()
+        }
+        every { RadioDatabase.isOpen(any()) } returns false andThen true
+        model.open(resources, null)
+        model.change(model.form!!.copy(name = "Three", address = "https://three.example/live"))
+        val saved = CopyOnWriteArrayList<RadioStation>()
+        model.save(resources, {}, { saved += it })
+        wait("The station") { saved.size == 1 }
+        assertEquals(listOf("Three"), library.map { it.name })
+        assertEquals(library, saved)
+    }
+
+    @Test
+    fun `the password of a page that nobody has touched goes with the lock`() {
+        model.open(resources, station)
+        model.libraryLocked()
+        assertNull(model.form!!.password)
+        model.libraryOpened()
+        wait("The password") { model.form!!.password == "stored" }
+        // Nothing was changed
+        assertTrue(model.askToClose())
+    }
+
+    @Test
+    fun `a typed password stays`() {
+        model.open(resources, station)
+        model.change(model.form!!.copy(password = "typed"))
+        model.libraryLocked()
+        assertEquals("typed", model.form!!.password)
     }
 }

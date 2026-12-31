@@ -12,7 +12,6 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.util.Log
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import androidx.core.os.UserManagerCompat
 import androidx.media.AudioAttributesCompat
 import androidx.media.AudioFocusRequestCompat
@@ -21,7 +20,11 @@ import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.playback.LockScreenNames
 import com.opensource.i2pradio.playback.PhoneLock
 import com.opensource.i2pradio.playback.ReconnectLocks
+import com.opensource.i2pradio.recording.LentSettings
 import com.opensource.i2pradio.recording.RecordingScheduler
+import com.opensource.i2pradio.recording.ScheduleAccess
+import com.opensource.i2pradio.recording.ScheduleNeed
+import com.opensource.i2pradio.utils.HiddenSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -54,10 +57,16 @@ data class AlarmRing(
     val network: ProxyType? = null,
     /** What is wrong with the station. */
     val trouble: AlarmTrouble? = null,
-    /** In the library, for the colour of its plate. 0 without a name. */
-    val stationId: Long = 0
+    /** For its plate. */
+    val plateId: String? = null,
+    /** What the station says about itself, only while it is connected. */
+    val genre: String? = null,
+    val song: String? = null,
+    val artist: String? = null,
+    /** The station is being looked for or connected, and nothing is wrong yet. Says nothing about which one it is. */
+    val connects: Boolean = false
 ) {
-    // The generated version would print the name of the station.
+    // The generated version would print the names of the station and the song.
     override fun toString() = "AlarmRing($ids, isRinging=$isRinging, $sound, $network, $trouble)"
 }
 
@@ -72,11 +81,13 @@ class AlarmService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val checks = Channel<Unit>(Channel.CONFLATED)
-    private val locks by lazy { ReconnectLocks(this, "deutsia:alarm") }
+    private val locks by lazy { ReconnectLocks(this) }
     private val audio by lazy { getSystemService(AUDIO_SERVICE) as AudioManager }
     private val phoneLock by lazy { PhoneLock(this) { publish() } }
     /** Until it is known. */
     private var hidesNames = true
+    /** Also while the phone is unlocked. */
+    private var neverShowsNames = true
     private var lastStartId = 0
     private var isNewStart = true
 
@@ -98,8 +109,7 @@ class AlarmService : Service() {
     private var sound = Sound.NOTHING
     private var sounding: Job? = null
     private var focus: AudioFocusRequestCompat? = null
-    /** Of the user, if it had to be changed. */
-    private var alarmVolume: Int? = null
+    private var hasFocus = false
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -108,6 +118,7 @@ class AlarmService : Service() {
         isRunning = true
         AlarmNotifications.createChannels(this)
         phoneLock.start()
+        HiddenSettings.hold(this)
         scope.launch {
             while (true) {
                 check()
@@ -133,10 +144,12 @@ class AlarmService : Service() {
         val isRinging = ring?.isRinging == true
         val id = if (isRinging) AlarmNotifications.RINGING_ID else AlarmNotifications.SOON_ID
         val notification =
-            if (isRinging) AlarmNotifications.ringing(this, ring!!) else AlarmNotifications.soon(this, ring?.at)
+            if (isRinging) AlarmNotifications.ringing(this, ring!!) else AlarmNotifications.soon(this, ring)
         ServiceCompat.startForeground(
             this, id, notification, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK else 0
         )
+        // Android 14 may leave that out without a word then, and there would be no button to stop it.
+        if (isRinging && ScheduleAccess.missing(this, listOf(ScheduleNeed.BACKGROUND)).isNotEmpty()) AlarmNotifications.manager(this).notify(id, notification)
         true
     } catch (e: IllegalStateException) {
         // Android restarted the service by itself and doesn't let it work. An exact alarm may, see onDestroy.
@@ -165,7 +178,7 @@ class AlarmService : Service() {
                 // Usually that is now. It is some time ago if the app died or the phone was off.
                 ringAt = now - (wall - ring.since).coerceAtLeast(0)
                 joinedAt = now - (wall - ring.joinedAt).coerceIn(0, AlarmTiming.LATE_MILLIS)
-            } else if (ring.joinedAt != before.joinedAt) joinedAt = now
+            } else if (!before.ids.containsAll(ring.ids)) joinedAt = now
             // The clock of the phone may have been set back meanwhile.
             if (now - joinedAt >= AlarmTiming.LATE_MILLIS) return giveUp(ring)
             locks.hold(AlarmTiming.LATE_MILLIS)
@@ -210,6 +223,8 @@ class AlarmService : Service() {
         looking = scope.launch {
             hidesNames = !UserManagerCompat.isUserUnlocked(this@AlarmService) ||
                 withContext(Dispatchers.IO) { LockScreenNames.areHidden(this@AlarmService) }
+            neverShowsNames = !UserManagerCompat.isUserUnlocked(this@AlarmService) ||
+                withContext(Dispatchers.IO) { LockScreenNames.areNeverShown(this@AlarmService) }
             follow(state, ids)
             hasLooked = true
             publish()
@@ -232,6 +247,7 @@ class AlarmService : Service() {
             else -> withContext(Dispatchers.IO) {
                 // If the app ended in the middle of a change, a library without a password can be asked.
                 RecordingScheduler.catchUp(this@AlarmService)
+                LentSettings.lend(this@AlarmService)
                 try {
                     AlarmStations.get(this@AlarmService).all()
                 } catch (e: Exception) {
@@ -269,18 +285,22 @@ class AlarmService : Service() {
         val volume = RingVolume()
         sounding = scope.launch {
             var isInCall = false
+            var isInternetCall = false
             var askedAt = 0L
             while (isActive) {
                 val now = SystemClock.elapsedRealtime()
                 if (now - askedAt >= CALL_MILLIS) {
                     askedAt = now
-                    isInCall = audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_IN_COMMUNICATION
+                    isInCall = audio.mode == AudioManager.MODE_IN_CALL
+                    isInternetCall = audio.mode == AudioManager.MODE_IN_COMMUNICATION
+                    // Android gives it to nobody during a call.
+                    if (!hasFocus && !isInCall && !isInternetCall) takeFocus()
                 }
                 val stream = stream
                 val station = stream?.sound ?: if (hasLooked) StationSound.MISSING else StationSound.CONNECTING
                 val chosen = choice.next(
                     RingMoment(
-                        now, ringAt, station, stream?.since ?: beganAt, beganAt, isInCall,
+                        now, ringAt, station, stream?.since ?: beganAt, beganAt, isInCall, isInternetCall = isInternetCall,
                         avoidsStation = ring.starts > 2
                     )
                 )
@@ -310,24 +330,25 @@ class AlarmService : Service() {
         sounding = null
         phone?.stop()
         phone = null
+        AlarmNotifications.cancelRinging(this)
         dropStation()
         sound = Sound.NOTHING
         ringAt = Long.MAX_VALUE
         focus?.let { AudioManagerCompat.abandonAudioFocusRequest(audio, it) }
         focus = null
-        alarmVolume?.let(::setAlarmVolume)
-        alarmVolume = null
+        hasFocus = false
     }
 
     /** So that others stop. It rings whatever the answer is, and also if another app takes the focus later. */
     private fun takeFocus() {
-        focus = AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN)
+        val request = focus ?: AudioFocusRequestCompat.Builder(AudioManagerCompat.AUDIOFOCUS_GAIN)
             .setAudioAttributes(
                 AudioAttributesCompat.Builder().setUsage(AudioAttributesCompat.USAGE_ALARM)
                     .setContentType(AudioAttributesCompat.CONTENT_TYPE_MUSIC).build()
             )
             .setOnAudioFocusChangeListener { }
-            .build().also { AudioManagerCompat.requestAudioFocus(audio, it) }
+            .build().also { focus = it }
+        hasFocus = AudioManagerCompat.requestAudioFocus(audio, request) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
     }
 
     /** Most phones do not let the user turn alarms down to nothing. */
@@ -337,14 +358,10 @@ class AlarmService : Service() {
         val isSilent = (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).currentInterruptionFilter ==
             NotificationManager.INTERRUPTION_FILTER_NONE
         if (volume > 0 || isSilent) return
-        alarmVolume = volume
-        setAlarmVolume(audio.getStreamMaxVolume(AudioManager.STREAM_ALARM) / 2)
-    }
-
-    private fun setAlarmVolume(volume: Int) = try {
-        audio.setStreamVolume(AudioManager.STREAM_ALARM, volume, 0)
-    } catch (e: SecurityException) {
-        Log.w(TAG, "The alarm volume can't be changed")
+        AlarmScheduler.setVolume(audio, audio.getStreamMaxVolume(AudioManager.STREAM_ALARM) / 2)
+        // Do Not Disturb can keep alarms silent, too. That is no volume of the user, and Android does not change it then.
+        // The scheduler puts it back when nothing rings any more, also if the app dies before.
+        AlarmStore.get(this).raisedVolume = audio.getStreamVolume(AudioManager.STREAM_ALARM)
     }
 
     // ===== What is shown =====
@@ -353,21 +370,26 @@ class AlarmService : Service() {
         val ring = ringing
         val next = next
         val stream = stream
-        val showsNames = !hidesNames || !phoneLock.isLocked
+        val showsNames = !neverShowsNames && (!hidesNames || !phoneLock.isLocked)
         val shown = AlarmRing(
             ids = ring?.ids ?: next?.ids ?: return,
             isRinging = ring != null,
             at = ring?.since ?: next?.at ?: return,
             sound = sound,
             stationName = stream?.name.takeIf { showsNames },
-            stationId = stream?.stationId?.takeIf { showsNames } ?: 0,
+            plateId = stream?.plateId.takeIf { showsNames },
+            genre = stream?.genre.takeIf { showsNames },
+            song = stream?.song?.second.takeIf { showsNames },
+            artist = stream?.song?.first.takeIf { showsNames },
             network = stream?.network.takeIf { showsNames },
-            trouble = (if (stream != null) stream.trouble else noStream.takeIf { hasLooked }).takeIf { showsNames }
+            trouble = (if (stream != null) stream.trouble else noStream.takeIf { hasLooked }).takeIf { showsNames },
+            connects = if (stream != null) stream.sound == StationSound.CONNECTING else !hasLooked
         )
-        // Android drops notifications that come too often.
-        if (shown == _state.value) return
+        val before = _state.value
         _state.value = shown
-        showForeground()
+        // Android drops notifications that come too often, and this one does not name the song.
+        fun AlarmRing.told() = copy(genre = null, song = null, artist = null)
+        if (shown.told() != before?.told()) showForeground()
     }
 
     override fun onDestroy() {
@@ -376,6 +398,7 @@ class AlarmService : Service() {
         scope.cancel()
         phoneLock.stop()
         locks.release()
+        HiddenSettings.release(this)
         _state.value = null
         isRunning = false
         // If something should ring now, an alarm starts it again.
@@ -404,9 +427,10 @@ class AlarmService : Service() {
         internal fun start(context: Context): Boolean = try {
             // The phone could fall asleep before the service has a lock of its own.
             (context.getSystemService(POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "deutsia:alarm-start").acquire(STARTING_MILLIS)
-            ContextCompat.startForegroundService(context, Intent(context, AlarmService::class.java))
-            true
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, ReconnectLocks.TAG).acquire(STARTING_MILLIS)
+            val intent = Intent(context, AlarmService::class.java)
+            // Android 9 to 11 say no without an exception if the user has restricted the app in the background.
+            (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent) else context.startService(intent)) != null
         } catch (e: IllegalStateException) {
             Log.w(TAG, "Not allowed to start from the background")
             false

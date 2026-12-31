@@ -55,6 +55,7 @@ class FingerTest {
     private val context = test.targetContext
     private val current = PreferencesHelper.getCurrentStation(context)
     private val biometric = PreferencesHelper.isBiometricEnabled(context)
+    private val showsIntro = PreferencesHelper.showsIntro(context)
     private val own = OwnLibrary(context)
     private val sensor = Sensor()
     private var isReady = false
@@ -65,6 +66,8 @@ class FingerTest {
         own.begin()
         isReady = true
         own.restart()
+        // Until the introduction is over, nothing is offered
+        PreferencesHelper.setShowsIntro(context, false)
         own.add(*NAMES.toTypedArray())
         own.setPassword(PASSWORD)
         own.setEncrypted(PASSWORD, true)
@@ -82,6 +85,7 @@ class FingerTest {
             finishAll()
             Thread.sleep(3_000)
             own.end()
+            PreferencesHelper.setShowsIntro(context, showsIntro)
             PreferencesHelper.saveCurrentStation(context, current)
             PreferencesHelper.setBiometricEnabled(context, biometric)
         } finally {
@@ -291,7 +295,13 @@ class FingerTest {
             sensor.touch(1)
             staysOut()
             assertTrue("Until the password was entered", LibraryLock.asksFinger(context))
-            if (i == 1) test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME).also { finishAll() }
+            if (i == 1) {
+                test.uiAutomation.performGlobalAction(AccessibilityService.GLOBAL_ACTION_HOME)
+                finishAll()
+                // Android closes a question of an app while the launcher still comes to the front
+                wait("The launcher") { test.uiAutomation.rootInActiveWindow?.packageName.let { it != null && it != context.packageName } }
+                Thread.sleep(1_000)
+            }
         }
         typePassword()
         isIn()

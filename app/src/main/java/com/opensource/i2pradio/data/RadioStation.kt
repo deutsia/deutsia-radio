@@ -238,9 +238,9 @@ data class RadioStation(
     fun isCustomProxy(): Boolean = getProxyTypeEnum() == ProxyType.CUSTOM && proxyHost.isNotEmpty()
 
     /**
-     * Get effective connection timeout (returns 30 if set to 0 or negative)
+     * Get effective connection timeout (returns 30 if set to 0 or negative, and at most an hour)
      */
-    fun getEffectiveConnectionTimeout(): Int = if (proxyConnectionTimeout > 0) proxyConnectionTimeout else 30
+    fun getEffectiveConnectionTimeout(): Int = if (proxyConnectionTimeout > 0) minOf(proxyConnectionTimeout, ProxySettings.MAX_TIMEOUT_SECONDS) else 30
 
     /**
      * Get a display string for the proxy configuration

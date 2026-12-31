@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.os.Build
+import com.opensource.i2pradio.alarm.AlarmService
 
 /**
  * A start that has to wait, for Tor or for a playlist. Nothing holds the audio until then, so Android does not
@@ -13,7 +14,7 @@ import android.os.Build
 class LateStart internal constructor(private val musicPlays: () -> Boolean, private val headphones: () -> Set<Int>) {
     constructor(context: Context) : this(context.getSystemService(AudioManager::class.java))
     private constructor(audio: AudioManager) : this(
-        { audio.isMusicActive && audio.playsMedia() },
+        { audio.isMusicActive && audio.playsMedia() || AlarmService.state.value?.isRinging == true },
         { audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS).mapTo(HashSet()) { it.type }.apply { retainAll(HEADPHONES) } }
     )
 

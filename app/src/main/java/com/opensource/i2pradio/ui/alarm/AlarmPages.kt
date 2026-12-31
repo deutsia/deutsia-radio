@@ -94,6 +94,7 @@ fun AlarmList(model: AlarmModel, route: RouteUiState, onNew: () -> Unit, onClose
         Problems(model, onAllow)
     }
     alarms.forEach { AlarmCard(it, route, { on -> model.setEnabled(it.alarm.id, on) }) { model.edit(AlarmForm.of(it.alarm)) } }
+    if (model.needsLibraryNote && alarms.any { it.alarm.isEnabled }) Note(radioString(R.string.alarm_library_note), icon = RadioIcons.lock)
 }
 
 @Composable
@@ -258,6 +259,7 @@ private val ScheduleNeed.whyForAlarm
     get() = when (this) {
         ScheduleNeed.BACKGROUND -> R.string.alarm_why_background
         ScheduleNeed.NOTIFICATIONS -> R.string.alarm_why_notifications
+        ScheduleNeed.FULL_SCREEN -> R.string.alarm_why_full_screen
         ScheduleNeed.EXACT_ALARMS, ScheduleNeed.STORAGE -> R.string.alarm_why_exact
     }
 

@@ -113,6 +113,22 @@ class RecordingEngineTest {
         assertEquals(1, connections.get())
     }
 
+    /** Two schedules for the same time, while the library is locked: both have no name of a station. */
+    @Test
+    fun twoAtTheSameTimeHaveAFileEach() {
+        val results = java.util.concurrent.ConcurrentHashMap<Int, RecordingResult>()
+        val threads = List(3) { number -> thread { results[number] = record(ProxyType.NONE, stopAfterMillis = 1000) } }
+        threads.forEach { it.join() }
+        val files = results.values.map { it.files.single() }
+        assertEquals("$files", 3, files.map { it.path }.toSet().size)
+        assertTrue("$files", files.all { it.bytes > 20_000 })
+        val sizes = context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, arrayOf(MediaStore.MediaColumns.SIZE), "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+            arrayOf(name.replace(' ', '_') + "%"), null
+        )!!.use { generateSequence { if (it.moveToNext()) it.getLong(0) else null }.toList() }
+        assertEquals(files.map { it.bytes }.sorted(), sizes.sorted())
+    }
+
     /** A station with its own proxy, but no address for it. */
     @Test
     fun aBlockedStationIsNeverContacted() {

@@ -74,7 +74,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), Place {
             val alarms by screen.alarms.items.collectAsStateWithLifecycle()
             SettingsPages(
                 pages, privacy, schedules, screen, route, library.page?.stations, playback.sleepEndsAt, screen.recordingFolderName(),
-                alarms.orEmpty().mapNotNull { it.next }.minOrNull(), screen::openAlarms, connections::openRules
+                alarms.orEmpty().mapNotNull { it.next }.minOrNull(), !alarms.isNullOrEmpty(), screen::openAlarms, connections::openRules
             )
             // Whatever is on the screen: the library can't be used now.
             privacy.work?.let { if (it != Work.CHECKING) Working(it, library.page?.stations?.size) }
@@ -126,6 +126,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings), Place {
             MainActivity.SETTINGS_SECTION_PRIVACY -> openPrivacy(PrivacyPart.CONTACTS)
             MainActivity.SETTINGS_SECTION_RECOVERY -> pages.open(SettingsPage.RECOVERY)
             MainActivity.SETTINGS_SECTION_FINGER -> pages.open(SettingsPage.FINGER)
+            MainActivity.SETTINGS_SECTION_ENCRYPTION -> pages.open(SettingsPage.ENCRYPT)
             MainActivity.SETTINGS_SECTION_HISTORY -> openPrivacy(PrivacyPart.HISTORY)
         }
     }

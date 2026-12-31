@@ -10,6 +10,8 @@ import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
 import com.opensource.i2pradio.net.ForceFlags
 import com.opensource.i2pradio.net.ProxySettings
+import com.opensource.i2pradio.utils.HiddenGroup
+import com.opensource.i2pradio.utils.HiddenSettings
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.PasswordEncryptionUtil
 import kotlinx.coroutines.channels.awaitClose
@@ -29,26 +31,26 @@ object PreferencesHelper {
 
     private const val KEY_THEME_MODE = "theme_mode"
     private const val KEY_PRESETS_INITIALIZED = "presets_initialized"
-    private const val KEY_WAITING_LOGOS = "waiting_logos"
+    internal const val KEY_WAITING_LOGOS = "waiting_logos"
     private const val KEY_MATERIAL_YOU_ENABLED = "material_you_enabled"
     private const val KEY_EMBEDDED_TOR_ENABLED = "embedded_tor_enabled"
     private const val KEY_AUTO_START_TOR = "auto_start_tor"
     private const val KEY_SLEEP_TIMER_MINUTES = "sleep_timer_minutes"
-    private const val KEY_SORT_ORDER = "sort_order"
-    private const val KEY_LIBRARY_LIKED = "library_liked"
-    private const val KEY_LIBRARY_NETWORKS = "library_networks"
-    private const val KEY_LIBRARY_GENRES = "library_genres"
-    private const val KEY_LIBRARY_SEED = "library_seed"
+    internal const val KEY_SORT_ORDER = "sort_order"
+    internal const val KEY_LIBRARY_LIKED = "library_liked"
+    internal const val KEY_LIBRARY_NETWORKS = "library_networks"
+    internal const val KEY_LIBRARY_GENRES = "library_genres"
+    internal const val KEY_LIBRARY_SEED = "library_seed"
     private const val KEY_EQUALIZER_ENABLED = "equalizer_enabled"
     private const val KEY_EQUALIZER_PRESET = "equalizer_preset"
     private const val KEY_EQUALIZER_BANDS = "equalizer_bands"
     private const val KEY_BASS_BOOST_STRENGTH = "bass_boost_strength"
     private const val KEY_VIRTUALIZER_STRENGTH = "virtualizer_strength"
-    private const val KEY_RECORDING_DIRECTORY_URI = "recording_directory_uri"
+    internal const val KEY_RECORDING_DIRECTORY_URI = "recording_directory_uri"
     // Only read, from before there could be several
-    private const val KEY_GENRE_FILTER = "genre_filter"
+    internal const val KEY_GENRE_FILTER = "genre_filter"
     private const val KEY_DIAL_TURNED = "dial_turned"
-    private const val KEY_PINNED_PLACES = "pinned_places"
+    internal const val KEY_PINNED_PLACES = "pinned_places"
     private const val KEY_FORCE_TOR_ALL = "force_tor_all"
     private const val KEY_FORCE_TOR_EXCEPT_I2P = "force_tor_except_i2p"
     private const val KEY_RECORD_ACROSS_STATIONS = "record_across_stations"
@@ -61,26 +63,27 @@ object PreferencesHelper {
     private const val KEY_APP_LANGUAGE = "app_language"
 
     // Custom proxy settings (global defaults)
-    private const val KEY_CUSTOM_PROXY_HOST = "custom_proxy_host"
-    private const val KEY_CUSTOM_PROXY_PORT = "custom_proxy_port"
-    private const val KEY_CUSTOM_PROXY_PROTOCOL = "custom_proxy_protocol"
-    private const val KEY_CUSTOM_PROXY_USERNAME = "custom_proxy_username"
-    private const val KEY_CUSTOM_PROXY_PASSWORD = "custom_proxy_password"
+    internal const val KEY_CUSTOM_PROXY_HOST = "custom_proxy_host"
+    internal const val KEY_CUSTOM_PROXY_PORT = "custom_proxy_port"
+    internal const val KEY_CUSTOM_PROXY_PROTOCOL = "custom_proxy_protocol"
+    internal const val KEY_CUSTOM_PROXY_USERNAME = "custom_proxy_username"
+    internal const val KEY_CUSTOM_PROXY_PASSWORD = "custom_proxy_password"
     // Counted with every saved proxy. Its password is stored elsewhere, where [changes] does not look.
-    private const val KEY_CUSTOM_PROXY_SAVES = "custom_proxy_saves"
-    private const val KEY_CUSTOM_PROXY_AUTH_TYPE = "custom_proxy_auth_type"
+    internal const val KEY_CUSTOM_PROXY_SAVES = "custom_proxy_saves"
+    internal const val KEY_CUSTOM_PROXY_AUTH_TYPE = "custom_proxy_auth_type"
     private const val KEY_CUSTOM_PROXY_DNS_RESOLUTION = "custom_proxy_dns_resolution"
-    private const val KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT = "custom_proxy_connection_timeout"
+    internal const val KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT = "custom_proxy_connection_timeout"
     private const val KEY_CUSTOM_PROXY_BYPASS_LOCAL = "custom_proxy_bypass_local"
     private const val KEY_FORCE_CUSTOM_PROXY = "force_custom_proxy"
     private const val KEY_FORCE_CUSTOM_PROXY_EXCEPT_TOR_I2P = "force_custom_proxy_except_tor_i2p"
     private const val KEY_CUSTOM_PROXY_APPLIED_TO_CLEARNET = "custom_proxy_applied_to_clearnet"
-    private const val KEY_BANDWIDTH_USAGE_TOTAL = "bandwidth_usage_total"
-    private const val KEY_BANDWIDTH_USAGE_SESSION = "bandwidth_usage_session"
-    private const val KEY_BANDWIDTH_USAGE_LAST_RESET = "bandwidth_usage_last_reset"
+    internal const val KEY_BANDWIDTH_USAGE_TOTAL = "bandwidth_usage_total"
+    internal const val KEY_BANDWIDTH_USAGE_SESSION = "bandwidth_usage_session"
+    internal const val KEY_BANDWIDTH_USAGE_LAST_RESET = "bandwidth_usage_last_reset"
 
     // Authentication settings
     private const val KEY_APP_LOCK_ENABLED = "app_lock_enabled"
+    private const val KEY_ENCRYPTION_ASKED = "encryption_asked"
     private const val KEY_HIDE_NAMES = "hide_names_on_lock_screen"
     private const val KEY_KEEP_HISTORY = "keep_history"
     private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
@@ -111,9 +114,9 @@ object PreferencesHelper {
     private const val KEY_AA_ALLOW_PROXY_STATIONS = "aa_allow_proxy_stations"
 
     // Currently playing station persistence
-    private const val KEY_CURRENT_STATION_JSON = "current_station_json"
+    internal const val KEY_CURRENT_STATION_JSON = "current_station_json"
     /** Instead of the above while the library is encrypted. It says nothing without the library. */
-    private const val KEY_CURRENT_STATION_ID = "current_station_id"
+    internal const val KEY_CURRENT_STATION_ID = "current_station_id"
 
     /** The current station while the library is encrypted. */
     private val hiddenStation = MutableStateFlow<RadioStation?>(null)
@@ -155,13 +158,14 @@ object PreferencesHelper {
     }
 
     /** Addresses of logos that are not loaded yet, see [com.opensource.i2pradio.util.FirstLogos]. */
-    fun getWaitingLogos(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_WAITING_LOGOS, null).orEmpty()
+    fun getWaitingLogos(context: Context): Set<String> = waitingLogosOrNull(context).orEmpty()
+
+    /** Null while nobody can tell: then every logo waits. */
+    internal fun waitingLogosOrNull(context: Context): Set<String>? =
+        HiddenSettings.read(context, HiddenGroup.LOGOS).run { if (isKnown) strings(KEY_WAITING_LOGOS).orEmpty() else null }
 
     fun setWaitingLogos(context: Context, uris: Set<String>) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().apply {
-            if (uris.isEmpty()) remove(KEY_WAITING_LOGOS) else putStringSet(KEY_WAITING_LOGOS, uris)
-        }.apply()
+        HiddenSettings.edit(context, HiddenGroup.LOGOS) { if (uris.isEmpty()) remove(KEY_WAITING_LOGOS) else put(KEY_WAITING_LOGOS, uris) }
     }
 
     // Embedded Tor preferences
@@ -241,37 +245,37 @@ object PreferencesHelper {
 
     /** What the library shows. Not with the search, see [LibraryChoice]. */
     fun getLibraryView(context: Context): LibraryView {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val sort = prefs.getString(KEY_SORT_ORDER, null)
+        val stored = HiddenSettings.read(context, HiddenGroup.VIEW)
+        val sort = stored.string(KEY_SORT_ORDER)
         return LibraryView(
             // "Liked" used to be one of the orders, by name.
-            liked = prefs.getBoolean(KEY_LIBRARY_LIKED, sort == "LIKED"),
-            networks = prefs.getStringSet(KEY_LIBRARY_NETWORKS, null).orEmpty()
+            liked = stored.boolean(KEY_LIBRARY_LIKED, sort == "LIKED"),
+            networks = stored.strings(KEY_LIBRARY_NETWORKS).orEmpty()
                 .mapNotNullTo(mutableSetOf()) { name -> Network.entries.firstOrNull { it.name == name } },
             // There used to be one genre at most.
-            genres = prefs.getStringSet(KEY_LIBRARY_GENRES, null)?.toSet() ?: setOfNotNull(prefs.getString(KEY_GENRE_FILTER, null)),
+            genres = stored.strings(KEY_LIBRARY_GENRES) ?: setOfNotNull(stored.string(KEY_GENRE_FILTER)),
             sort = if (sort == "LIKED") SortOrder.NAME else SortOrder.entries.firstOrNull { it.name == sort } ?: SortOrder.DEFAULT,
-            seed = prefs.getLong(KEY_LIBRARY_SEED, 0)
+            seed = stored.long(KEY_LIBRARY_SEED)
         )
     }
 
     fun setLibraryView(context: Context, view: LibraryView) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-            .putBoolean(KEY_LIBRARY_LIKED, view.liked)
-            .putStringSet(KEY_LIBRARY_NETWORKS, view.networks.mapTo(mutableSetOf()) { it.name })
-            .putStringSet(KEY_LIBRARY_GENRES, view.genres.toSet())
-            .remove(KEY_GENRE_FILTER)
-            .putString(KEY_SORT_ORDER, view.sort.name)
-            .putLong(KEY_LIBRARY_SEED, view.seed)
-            .apply()
+        HiddenSettings.edit(context, HiddenGroup.VIEW) {
+            put(KEY_LIBRARY_LIKED, view.liked)
+            put(KEY_LIBRARY_NETWORKS, view.networks.mapTo(mutableSetOf()) { it.name })
+            put(KEY_LIBRARY_GENRES, view.genres.toSet())
+            remove(KEY_GENRE_FILTER)
+            put(KEY_SORT_ORDER, view.sort.name)
+            put(KEY_LIBRARY_SEED, view.seed)
+        }
     }
 
     /** Countries that stand on top of the list of places, as ISO codes. */
     fun getPinnedPlaces(context: Context): Set<String> =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getStringSet(KEY_PINNED_PLACES, null)?.toSet() ?: setOf("DE", "US")
+        HiddenSettings.read(context, HiddenGroup.PLACES).strings(KEY_PINNED_PLACES) ?: setOf("DE", "US")
 
     fun setPinnedPlaces(context: Context, codes: Set<String>) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit().putStringSet(KEY_PINNED_PLACES, codes).apply()
+        HiddenSettings.edit(context, HiddenGroup.PLACES) { put(KEY_PINNED_PLACES, codes.toSet()) }
     }
 
     // The player says once that its dial can be turned
@@ -348,15 +352,11 @@ object PreferencesHelper {
 
     // Recording directory preferences
     fun setRecordingDirectoryUri(context: Context, uri: String?) {
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_RECORDING_DIRECTORY_URI, uri)
-            .apply()
+        HiddenSettings.edit(context, HiddenGroup.FOLDER) { if (uri == null) remove(KEY_RECORDING_DIRECTORY_URI) else put(KEY_RECORDING_DIRECTORY_URI, uri) }
     }
 
     fun getRecordingDirectoryUri(context: Context): String? {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_RECORDING_DIRECTORY_URI, null)
+        return HiddenSettings.read(context, HiddenGroup.FOLDER).string(KEY_RECORDING_DIRECTORY_URI)
     }
 
     // Force Tor settings - bulletproof mode for maximum privacy
@@ -576,58 +576,66 @@ object PreferencesHelper {
     // These settings allow users to configure a custom HTTP/SOCKS proxy with authentication
     // for enhanced privacy and network routing control
 
-    /** The proxy that two of the rules use. It stays stored, whatever rule is chosen. */
+    /** The proxy that two of the rules use. It stays stored, whatever rule is chosen. Without a host while it is not known. */
     fun getCustomProxy(context: Context, withLogin: Boolean = true): ProxySettings = synchronized(connectionLock) {
-        ProxySettings(
-            host = getCustomProxyHost(context),
-            port = getCustomProxyPort(context),
-            protocol = getCustomProxyProtocol(context),
-            username = if (withLogin) getCustomProxyUsername(context) else "",
-            password = if (withLogin) getCustomProxyPassword(context) else "",
-            authType = getCustomProxyAuthType(context),
-            connectionTimeoutSeconds = getCustomProxyConnectionTimeout(context)
-        )
+        // Nor may the library be opened or closed in between
+        HiddenSettings.steady {
+            ProxySettings(
+                host = getCustomProxyHost(context),
+                port = getCustomProxyPort(context),
+                protocol = getCustomProxyProtocol(context),
+                username = if (withLogin) getCustomProxyUsername(context) else "",
+                password = if (withLogin) getCustomProxyPassword(context) else "",
+                authType = getCustomProxyAuthType(context),
+                connectionTimeoutSeconds = getCustomProxyConnectionTimeout(context)
+            )
+        }
     }
 
     /**
-     * Only stores it, see [setForceFlags]. The password goes to the encrypted preferences.
+     * Only stores it, see [setForceFlags]. The password goes to the encrypted preferences, or with the rest into an encrypted library.
      *
      * @param keepsPassword leaves the saved one alone, because it could not be read
      * @return false if the password can't be stored
      */
     fun setCustomProxy(context: Context, proxy: ProxySettings, keepsPassword: Boolean = false): Boolean = synchronized(connectionLock) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putString(KEY_CUSTOM_PROXY_HOST, proxy.host)
-            .putInt(KEY_CUSTOM_PROXY_PORT, proxy.port)
-            .putString(KEY_CUSTOM_PROXY_PROTOCOL, proxy.protocol)
-            .putString(KEY_CUSTOM_PROXY_USERNAME, proxy.username)
-            .putString(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(proxy.authType).name)
-            .putInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
-            .apply()
+        val isEncrypted = LibraryLock.isEncrypted(context)
+        val isStored = HiddenSettings.edit(context, HiddenGroup.PROXY, isNow = true) {
+            put(KEY_CUSTOM_PROXY_HOST, proxy.host)
+            put(KEY_CUSTOM_PROXY_PORT, proxy.port)
+            put(KEY_CUSTOM_PROXY_PROTOCOL, proxy.protocol)
+            put(KEY_CUSTOM_PROXY_USERNAME, proxy.username)
+            put(KEY_CUSTOM_PROXY_AUTH_TYPE, ProxyAuthType.fromString(proxy.authType).name)
+            put(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, proxy.connectionTimeoutSeconds)
+            if (!isEncrypted) return@edit
+            if (!keepsPassword) {
+                put(KEY_CUSTOM_PROXY_PASSWORD, proxy.password)
+                remove(HiddenSettings.PASSWORD_OUTSIDE)
+            } else if (KEY_CUSTOM_PROXY_PASSWORD !in this) put(HiddenSettings.PASSWORD_OUTSIDE, true)
+        }
+        if (isEncrypted) return isStored
         val isSaved = keepsPassword || setCustomProxyPassword(context, proxy.password)
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         prefs.edit().putInt(KEY_CUSTOM_PROXY_SAVES, prefs.getInt(KEY_CUSTOM_PROXY_SAVES, 0) + 1).apply()
         isSaved
     }
 
+    private fun proxyOf(context: Context) = HiddenSettings.read(context, HiddenGroup.PROXY)
+
     fun getCustomProxyHost(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_HOST, "") ?: ""
+        return proxyOf(context).string(KEY_CUSTOM_PROXY_HOST) ?: ""
     }
 
     fun getCustomProxyPort(context: Context): Int {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_CUSTOM_PROXY_PORT, 8080)
+        return proxyOf(context).int(KEY_CUSTOM_PROXY_PORT, 8080)
     }
 
     fun getCustomProxyProtocol(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_PROTOCOL, "HTTPS") ?: "HTTPS"
+        return proxyOf(context).string(KEY_CUSTOM_PROXY_PROTOCOL) ?: "HTTPS"
     }
 
     fun getCustomProxyUsername(context: Context): String {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_CUSTOM_PROXY_USERNAME, "") ?: ""
+        return proxyOf(context).string(KEY_CUSTOM_PROXY_USERNAME) ?: ""
     }
 
     /**
@@ -636,6 +644,7 @@ object PreferencesHelper {
      * @return false if it can't be stored
      */
     fun setCustomProxyPassword(context: Context, password: String): Boolean {
+        if (LibraryLock.isEncrypted(context)) return setCustomProxy(context, getCustomProxy(context).copy(password = password))
         // Save password encrypted. First, because the old one may be the only one.
         val isSaved = PasswordEncryptionUtil.saveCustomProxyPassword(context, password)
         if (!isSaved && password.isNotEmpty()) return false
@@ -658,6 +667,7 @@ object PreferencesHelper {
 
     /** Null if it can't be read now. Whoever would store the result must leave the saved one alone then. */
     fun getCustomProxyPasswordOrNull(context: Context): String? {
+        if (LibraryLock.isEncrypted(context)) return HiddenSettings.proxyPassword(context)
         // Check for old plain-text password first
         val oldPassword = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_CUSTOM_PROXY_PASSWORD, null)
@@ -673,10 +683,7 @@ object PreferencesHelper {
     }
 
     fun getCustomProxyAuthType(context: Context): String {
-        return ProxyAuthType.fromString(
-            context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-                .getString(KEY_CUSTOM_PROXY_AUTH_TYPE, null)
-        ).name
+        return ProxyAuthType.fromString(proxyOf(context).string(KEY_CUSTOM_PROXY_AUTH_TYPE)).name
     }
 
     /**
@@ -695,8 +702,7 @@ object PreferencesHelper {
     }
 
     fun getCustomProxyConnectionTimeout(context: Context): Int {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getInt(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, 30)
+        return proxyOf(context).int(KEY_CUSTOM_PROXY_CONNECTION_TIMEOUT, 30)
     }
 
     /**
@@ -749,14 +755,8 @@ object PreferencesHelper {
      * Broadcasts an update for real-time UI refresh.
      */
     fun addBandwidthUsage(context: Context, bytes: Long) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val currentTotal = prefs.getLong(KEY_BANDWIDTH_USAGE_TOTAL, 0L)
-        val currentSession = prefs.getLong(KEY_BANDWIDTH_USAGE_SESSION, 0L)
-
-        prefs.edit()
-            .putLong(KEY_BANDWIDTH_USAGE_TOTAL, currentTotal + bytes)
-            .putLong(KEY_BANDWIDTH_USAGE_SESSION, currentSession + bytes)
-            .apply()
+        val currentSession = getSessionBandwidthUsage(context)
+        HiddenSettings.count(context, bytes)
 
         // Broadcast bandwidth update for real-time UI refresh
         // Only broadcast every ~100KB to avoid excessive updates
@@ -771,35 +771,32 @@ object PreferencesHelper {
      * Get total bandwidth usage in bytes (lifetime).
      */
     fun getTotalBandwidthUsage(context: Context): Long {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_BANDWIDTH_USAGE_TOTAL, 0L)
+        return HiddenSettings.read(context, HiddenGroup.BYTES).long(KEY_BANDWIDTH_USAGE_TOTAL) + HiddenSettings.uncounted
     }
 
     /**
      * Get session bandwidth usage in bytes (since last reset).
      */
     fun getSessionBandwidthUsage(context: Context): Long {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_BANDWIDTH_USAGE_SESSION, 0L)
+        return HiddenSettings.read(context, HiddenGroup.BYTES).long(KEY_BANDWIDTH_USAGE_SESSION) + HiddenSettings.uncounted
     }
 
     /**
      * Reset session bandwidth usage counter.
      */
     fun resetSessionBandwidthUsage(context: Context) {
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit()
-            .putLong(KEY_BANDWIDTH_USAGE_SESSION, 0L)
-            .putLong(KEY_BANDWIDTH_USAGE_LAST_RESET, System.currentTimeMillis())
-            .apply()
+        HiddenSettings.store(context)
+        HiddenSettings.edit(context, HiddenGroup.BYTES) {
+            put(KEY_BANDWIDTH_USAGE_SESSION, 0L)
+            put(KEY_BANDWIDTH_USAGE_LAST_RESET, System.currentTimeMillis())
+        }
     }
 
     /**
      * Get the timestamp of the last bandwidth usage reset.
      */
     fun getLastBandwidthResetTime(context: Context): Long {
-        return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getLong(KEY_BANDWIDTH_USAGE_LAST_RESET, 0L)
+        return HiddenSettings.read(context, HiddenGroup.BYTES).long(KEY_BANDWIDTH_USAGE_LAST_RESET)
     }
 
     /**
@@ -815,6 +812,14 @@ object PreferencesHelper {
     }
 
     // ===== Authentication Preferences =====
+
+    /** The user wants the library encrypted, and has not been told yet how that ended. On the disk when this returns. */
+    fun setEncryptionAsked(context: Context, asked: Boolean) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (asked != prefs.contains(KEY_ENCRYPTION_ASKED)) prefs.edit().apply { if (asked) putBoolean(KEY_ENCRYPTION_ASKED, true) else remove(KEY_ENCRYPTION_ASKED) }.commit()
+    }
+
+    fun isEncryptionAsked(context: Context): Boolean = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).contains(KEY_ENCRYPTION_ASKED)
 
     /**
      * Enable or disable app lock
@@ -1112,7 +1117,7 @@ object PreferencesHelper {
     /**
      * Save the currently playing station to persistent storage.
      * This ensures the UI can restore the station info when MainActivity is recreated.
-     * With an encrypted library only its id is stored, see [getCurrentStationId].
+     * An encrypted library keeps it: the id, see [getCurrentStationId], or all of a station that is not in the library.
      */
     fun saveCurrentStation(context: Context, station: RadioStation?) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -1120,63 +1125,64 @@ object PreferencesHelper {
         if (station == null) {
             // Clear the saved station
             hiddenStation.value = null
-            prefs.edit()
-                .remove(KEY_CURRENT_STATION_JSON)
-                .remove(KEY_CURRENT_STATION_ID)
-                .apply()
+            prefs.edit().remove(KEY_CURRENT_STATION_JSON).apply()
+            HiddenSettings.edit(context, HiddenGroup.STATION) { clear() }
             return
         }
         if (LibraryLock.isEncrypted(context)) {
             hiddenStation.value = station
-            prefs.edit().hide(station.id).apply()
+            prefs.edit().remove(KEY_CURRENT_STATION_JSON).apply()
+            HiddenSettings.edit(context, HiddenGroup.STATION) {
+                clear()
+                if (station.id > 0) put(KEY_CURRENT_STATION_ID, station.id) else put(KEY_CURRENT_STATION_JSON, textOf(station))
+            }
             return
         }
 
         try {
-            // Serialize RadioStation to JSON
-            val json = JSONObject().apply {
-                put("id", station.id)
-                put("name", station.name)
-                put("streamUrl", station.streamUrl)
-                put("proxyHost", station.proxyHost)
-                put("proxyPort", station.proxyPort)
-                put("useProxy", station.useProxy)
-                put("proxyType", station.proxyType)
-                put("genre", station.genre)
-                put("coverArtUri", station.coverArtUri ?: "")
-                put("isPreset", station.isPreset)
-                put("addedTimestamp", station.addedTimestamp)
-                put("isLiked", station.isLiked)
-                put("lastPlayedAt", station.lastPlayedAt)
-                put("source", station.source)
-                put("radioBrowserUuid", station.radioBrowserUuid ?: "")
-                put("lastVerified", station.lastVerified)
-                put("cachedAt", station.cachedAt)
-                put("bitrate", station.bitrate)
-                put("codec", station.codec)
-                put("hlsHint", station.hlsHint)
-                put("codecHint", station.codecHint)
-                put("country", station.country)
-                put("countryCode", station.countryCode)
-                put("homepage", station.homepage)
-                put("customProxyProtocol", station.customProxyProtocol)
-                put("proxyUsername", station.proxyUsername)
-                put("proxyPassword", station.proxyPassword)
-                put("proxyAuthType", station.proxyAuthType)
-                put("proxyDnsResolution", station.proxyDnsResolution)
-                put("proxyConnectionTimeout", station.proxyConnectionTimeout)
-                put("proxyBypassLocalAddresses", station.proxyBypassLocalAddresses)
-            }
-
             prefs.edit()
-                .putString(KEY_CURRENT_STATION_JSON, json.toString())
+                .putString(KEY_CURRENT_STATION_JSON, textOf(station))
                 .remove(KEY_CURRENT_STATION_ID)
                 .apply()
             hiddenStation.value = null
         } catch (e: Exception) {
-            android.util.Log.e("PreferencesHelper", "Error saving current station", e)
+            android.util.Log.e("PreferencesHelper", "Error saving current station: ${e.javaClass.simpleName}")
         }
     }
+
+    private fun textOf(station: RadioStation): String = JSONObject().apply {
+        put("id", station.id)
+        put("name", station.name)
+        put("streamUrl", station.streamUrl)
+        put("proxyHost", station.proxyHost)
+        put("proxyPort", station.proxyPort)
+        put("useProxy", station.useProxy)
+        put("proxyType", station.proxyType)
+        put("genre", station.genre)
+        put("coverArtUri", station.coverArtUri ?: "")
+        put("isPreset", station.isPreset)
+        put("addedTimestamp", station.addedTimestamp)
+        put("isLiked", station.isLiked)
+        put("lastPlayedAt", station.lastPlayedAt)
+        put("source", station.source)
+        put("radioBrowserUuid", station.radioBrowserUuid ?: "")
+        put("lastVerified", station.lastVerified)
+        put("cachedAt", station.cachedAt)
+        put("bitrate", station.bitrate)
+        put("codec", station.codec)
+        put("hlsHint", station.hlsHint)
+        put("codecHint", station.codecHint)
+        put("country", station.country)
+        put("countryCode", station.countryCode)
+        put("homepage", station.homepage)
+        put("customProxyProtocol", station.customProxyProtocol)
+        put("proxyUsername", station.proxyUsername)
+        put("proxyPassword", station.proxyPassword)
+        put("proxyAuthType", station.proxyAuthType)
+        put("proxyDnsResolution", station.proxyDnsResolution)
+        put("proxyConnectionTimeout", station.proxyConnectionTimeout)
+        put("proxyBypassLocalAddresses", station.proxyBypassLocalAddresses)
+    }.toString()
 
     private fun SharedPreferences.Editor.hide(id: Long) =
         remove(KEY_CURRENT_STATION_JSON).run { if (id > 0) putLong(KEY_CURRENT_STATION_ID, id) else remove(KEY_CURRENT_STATION_ID) }
@@ -1185,15 +1191,25 @@ object PreferencesHelper {
     fun hideCurrentStation(context: Context) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         if (!prefs.contains(KEY_CURRENT_STATION_JSON)) return
-        val station = getCurrentStation(context)
+        val station = hiddenStation.value ?: stationOf(prefs.getString(KEY_CURRENT_STATION_JSON, null))
         hiddenStation.value = station
-        // At once: the app may be restarted the next moment
+        // The library doesn't know this one, so it gets all of it
+        if (station != null && station.id <= 0) HiddenSettings.edit(context, HiddenGroup.STATION) {
+            clear()
+            put(KEY_CURRENT_STATION_JSON, textOf(station))
+        }
+        // At once: the app may be restarted the next moment. The library takes it when it is open, and must not be asked for here.
         prefs.edit().hide(station?.id ?: 0).commit()
+    }
+
+    /** It is still stored, see [saveCurrentStation]. */
+    fun forgetHiddenStation() {
+        hiddenStation.value = null
     }
 
     /** Of the last station, if [getCurrentStation] does not know it since the app was started. To be looked up in the library. Or 0. */
     fun getCurrentStationId(context: Context): Long =
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).getLong(KEY_CURRENT_STATION_ID, 0)
+        HiddenSettings.read(context, HiddenGroup.STATION).long(KEY_CURRENT_STATION_ID)
 
     /**
      * Restore the currently playing station from persistent storage.
@@ -1201,9 +1217,11 @@ object PreferencesHelper {
      */
     fun getCurrentStation(context: Context): RadioStation? {
         hiddenStation.value?.let { return it }
-        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val jsonString = prefs.getString(KEY_CURRENT_STATION_JSON, null) ?: return null
+        return stationOf(HiddenSettings.read(context, HiddenGroup.STATION).string(KEY_CURRENT_STATION_JSON))
+    }
 
+    private fun stationOf(jsonString: String?): RadioStation? {
+        if (jsonString == null) return null
         return try {
             val json = JSONObject(jsonString)
             RadioStation(
@@ -1242,7 +1260,7 @@ object PreferencesHelper {
                 proxyBypassLocalAddresses = json.getBoolean("proxyBypassLocalAddresses")
             )
         } catch (e: Exception) {
-            android.util.Log.e("PreferencesHelper", "Error restoring current station", e)
+            android.util.Log.e("PreferencesHelper", "Error restoring current station: ${e.javaClass.simpleName}")
             null
         }
     }
@@ -1267,6 +1285,7 @@ object PreferencesHelper {
         prefs.registerOnSharedPreferenceChangeListener(listener)
         // Emits at once
         launch { hiddenStation.collect { trySend(Unit) } }
+        launch { HiddenSettings.changes.collect { trySend(Unit) } }
         awaitClose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }.conflate()
 }

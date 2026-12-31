@@ -67,12 +67,19 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.SortOrder
+import com.opensource.i2pradio.recording.RecordingStorage
+import com.opensource.i2pradio.recording.SavedRecordings
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.LoginModel
+import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.ScreenSize
+import com.opensource.i2pradio.ui.browse.BrowseViewModel
+import com.opensource.i2pradio.ui.library.LibraryModel
+import com.opensource.i2pradio.ui.library.LibrarySheet
 import com.opensource.i2pradio.ui.settings.PasswordField
 import com.opensource.i2pradio.ui.settings.PrivacyModel
+import com.opensource.i2pradio.ui.state.RadioStates
 import com.opensource.i2pradio.util.StationImportExport
 import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OwnLibrary
@@ -104,6 +111,7 @@ class EncryptedLibraryTest {
     private val context = test.targetContext
     private val current = PreferencesHelper.getCurrentStation(context)
     private val view = PreferencesHelper.getLibraryView(context)
+    private val showsIntro = PreferencesHelper.showsIntro(context)
     private val own = OwnLibrary(context)
     private var stations = emptyList<RadioStation>()
 
@@ -111,6 +119,8 @@ class EncryptedLibraryTest {
     fun setUp() {
         own.begin()
         own.restart()
+        // A new installation begins with the introduction, and says nothing about the library before that is over
+        PreferencesHelper.setShowsIntro(context, false)
         test.uiAutomation.executeShellCommand("pm grant ${context.packageName} android.permission.POST_NOTIFICATIONS").close()
         stations = runBlocking {
             val library = RadioRepository(context)
@@ -134,6 +144,7 @@ class EncryptedLibraryTest {
         // Room ends the process if a list is still being read when its library is closed
         Thread.sleep(3_000)
         own.end()
+        PreferencesHelper.setShowsIntro(context, showsIntro)
         PreferencesHelper.setLibraryView(context, view)
         PreferencesHelper.saveCurrentStation(context, current)
     }
@@ -545,7 +556,47 @@ class EncryptedLibraryTest {
         isExported(file)
     }
 
-    /** Only its id lies beside the encrypted library, so it has to wait for the login. */
+    /** The app was ended while it waited for this login. */
+    @Test
+    fun aChangeThatWasLostIsSaidOnce() {
+        val mark = File(context.noBackupFilesDir, "change_waits")
+        val isLost = Class.forName("com.opensource.i2pradio.data.LostChange").getDeclaredField("isLost").apply { isAccessible = true }
+        try {
+            mark.createNewFile()
+            isLost.set(null, null)
+            open(MainActivity.TAB_LIBRARY)
+            logIn()
+            dialogSays(R.string.library_change_lost)
+            // Not answered yet
+            assertTrue(mark.exists())
+            press(android.R.string.ok)
+            wait("The end of it") { !mark.exists() }
+            leave()
+            open()
+            logIn()
+            libraryIsShown()
+        } finally {
+            mark.delete()
+            isLost.set(null, false)
+        }
+    }
+
+    @Test
+    fun aStationThatIsNotInTheLibraryComesBackAfterTheLock() {
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        val radio = model(RadioViewModel::class.java)
+        wait("The last station") { radio.getCurrentStation()?.id == stations[1].id }
+        val other = RadioStation(name = "From a directory", streamUrl = "http://127.0.0.1:9/directory", codec = "MP3")
+        test.runOnMainSync { radio.setCurrentStation(other) }
+        leave()
+        test.runOnMainSync { assertEquals(null, radio.getCurrentStation()) }
+        open()
+        logIn()
+        wait("The last station") { radio.getCurrentStation() == other }
+    }
+
+    /** The encrypted library keeps it, so it has to wait for the login. */
     @Test
     fun theLastStationComesBackAfterTheAppWasEnded() {
         own.forgetStation()
@@ -871,6 +922,7 @@ class EncryptedLibraryTest {
             line(R.string.set_hide_names).assertIsOn().assertIsNotEnabled()
             assertTrue(shown(hasText(context.getString(R.string.prv_outside), substring = true)))
             assertTrue(shown(hasText(context.getString(R.string.encrypt_schedules_note), substring = true)))
+            assertTrue(shown(hasText(context.getString(R.string.alarm_library_note), substring = true)))
             line(R.string.settings_change_password).performClick()
             isOn(R.string.settings_change_password)
             type(PasswordField.CURRENT, PASSWORD)
@@ -1091,7 +1143,10 @@ class EncryptedLibraryTest {
         type(PasswordField.AGAIN, PASSWORD)
         val isSeen = CountDownLatch(1)
         LibraryLock.afterStep = {
-            if (it == "locked") isSeen.await(30, TimeUnit.SECONDS)
+            if (it == "locked") {
+                assertTrue("Nobody would hear of it if the app ended now", PreferencesHelper.isEncryptionAsked(context))
+                isSeen.await(30, TimeUnit.SECONDS)
+            }
             if (it == "copied") throw IOException("full")
         }
         try {
@@ -1114,10 +1169,41 @@ class EncryptedLibraryTest {
         assertTrue(PreferencesHelper.isAppLockEnabled(context))
         has(PasswordField.CURRENT, PASSWORD)
         assertEquals(NAMES, own.names())
+        // The library was closed for it, and the screens follow the one that is open now
+        runBlocking { RadioRepository(context).insertStation(RadioStation(name = "Added later", streamUrl = "http://later.example")) }
+        wait("The new station") { onScreen { ViewModelProvider(it as MainActivity)[LibraryModel::class.java].page?.stations.orEmpty().any { it.name == "Added later" } } }
+        runBlocking { RadioDatabase.getDatabase(context).radioDao().run { deleteStation(getAllStationsSync().single { it.name == "Added later" }) } }
+        assertFalse("It was said already", PreferencesHelper.isEncryptionAsked(context))
         withoutRestart(::answer)
         assertTrue(LibraryLock.isEncrypted(context))
         own.opensWith(PASSWORD, true, NAMES)
         PreferencesHelper.setAppLockEnabled(context, false)
+    }
+
+    /** The password is there and the app asks for it, but it was ended before the library was encrypted. */
+    @Test
+    fun anEncryptionThatWasCutOffIsSaidAfterTheLogin() {
+        own.end()
+        own.begin()
+        own.restart()
+        own.add(*NAMES.toTypedArray())
+        own.setPassword(PASSWORD)
+        PreferencesHelper.setAppLockEnabled(context, true)
+        PreferencesHelper.setEncryptionAsked(context, true)
+        own.restart()
+        try {
+            open(MainActivity.TAB_LIBRARY)
+            login()
+            rule.onNodeWithTag("password").performTextReplacement(PASSWORD)
+            rule.onNodeWithTag("unlock").performSemanticsAction(SemanticsActions.OnClick)
+            press(R.string.enc_unfinished_now)
+            isOn(R.string.prv_encrypt)
+            assertFalse("Only once", PreferencesHelper.isEncryptionAsked(context))
+            assertFalse(LibraryLock.isEncrypted(context))
+        } finally {
+            PreferencesHelper.setEncryptionAsked(context, false)
+            PreferencesHelper.setAppLockEnabled(context, false)
+        }
     }
 
     /** As after the app was ended by Android: the page is there again, and nothing that was typed. */
@@ -1207,6 +1293,128 @@ class EncryptedLibraryTest {
             val notices = Class.forName("com.opensource.i2pradio.ui.LibraryNotices")
             notices.getDeclaredField("isAsked").apply { isAccessible = true }.setBoolean(null, false)
         }
+    }
+
+    /** One that was put aside with the lock of an earlier version. After that, which files would be moved. */
+    @Test
+    fun anOldLibraryWithAWeakLockIsAskedAboutOnce() {
+        val folder = File(own.lock, "kept-0123456789abcdef").apply { mkdirs() }
+        val library = File(folder, own.file.name).apply { writeText("encrypted") }
+        File(folder, "encrypted_auth.xml").writeText("<map />")
+        val notices = Class.forName("com.opensource.i2pradio.ui.LibraryNotices").getDeclaredField("areRecordingsAsked").apply { isAccessible = true }
+        val wasAsked = notices.getBoolean(null)
+        notices.setBoolean(null, false)
+        val before = SavedRecordings.ordinary(context).map { it.uri }.toSet()
+        RecordingStorage(context).create("Offen_20261224_103311", "mp3", segmented = false).run {
+            stream.use { it.write(ByteArray(5_000)) }
+            keep()
+        }
+        // With a number if a run that was cut off has left one
+        val name = SavedRecordings.ordinary(context).single { it.uri !in before }.fileName
+        try {
+            open(MainActivity.TAB_LIBRARY)
+            logIn()
+            wait("The question") { runCatching { onView(withText(R.string.library_weak_message)).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+            picture("old-lock")
+            press(R.string.library_weak_keep)
+            wait("The names") { runCatching { onView(withText(containsString(name))).inRoot(isDialog()).check(matches(isDisplayed())) }.isSuccess }
+            picture("move-names")
+            press(R.string.rec_leave)
+            leave()
+            open()
+            logIn()
+            staysUnasked(R.string.library_weak_title)
+            assertTrue(library.exists())
+        } finally {
+            SavedRecordings.ordinary(context).filter { it.uri !in before }.forEach { SavedRecordings.delete(context, it) }
+            notices.setBoolean(null, wasAsked)
+        }
+    }
+
+    @Test
+    fun anOldLibraryWithAWeakLockCanBeDeleted() {
+        val folder = File(own.lock, "kept-0123456789abcdef").apply { mkdirs() }
+        File(folder, own.file.name).writeText("encrypted")
+        File(folder, "encrypted_auth.xml").writeText("<map />")
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        press(R.string.library_weak_delete)
+        wait("The end of it") { !folder.exists() }
+        libraryIsShown()
+    }
+
+    private fun picture(name: String) {
+        Thread.sleep(600)
+        // Null on Android 11 while a window is protected
+        val shot = test.uiAutomation.takeScreenshot() ?: return
+        File(context.getExternalFilesDir(null), "$name.png").outputStream().use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun <T : androidx.lifecycle.ViewModel> model(of: Class<T>): T = onScreen { androidx.lifecycle.ViewModelProvider(it as MainActivity)[of] }
+
+    /** Neither the screen nor a sheet, which is a window of its own. */
+    @Test
+    @androidx.test.filters.SdkSuppress(minSdkVersion = 29)
+    @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+    fun theServicesOfThePhoneGetNothing() {
+        androidx.compose.ui.contentcapture.ContentCaptureManager.isEnabled = true
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        libraryIsShown()
+        assertFalse(androidx.compose.ui.contentcapture.ContentCaptureManager.isEnabled)
+        fun windows() = onScreen { android.view.inspector.WindowInspector.getGlobalWindowViews().map { it.importantForAutofill } }
+        val before = windows().size
+        val library = model(LibraryModel::class.java)
+        test.runOnMainSync { library.sheet = LibrarySheet.Show }
+        wait("The sheet") { windows().size > before }
+        rule.waitForIdle()
+        assertEquals(List(before + 1) { View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS }, windows())
+        test.runOnMainSync { library.sheet = null }
+    }
+
+    /** The settings of an encrypted library are read after the screen was made. */
+    @Test
+    fun theChosenViewComesBackWithTheLogin() {
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        libraryIsShown()
+        val chosen = LibraryView(genres = setOf(GENRE), sort = SortOrder.NAME)
+        val library = model(LibraryModel::class.java)
+        assertEquals(chosen, library.view.value)
+        // This stores the whole view
+        test.runOnMainSync {
+            library.openSearch()
+            library.search("A")
+            library.closeSearch()
+        }
+        assertEquals(chosen, PreferencesHelper.getLibraryView(context))
+    }
+
+    /** Nothing plays, so nothing that the screens have read stays in the memory of the locked app. */
+    @Test
+    fun theScreensForgetTheLibraryWhenItIsLocked() {
+        open(MainActivity.TAB_LIBRARY)
+        logIn()
+        libraryIsShown()
+        val library = model(LibraryModel::class.java)
+        val browse = model(BrowseViewModel::class.java)
+        val radio = model(RadioViewModel::class.java)
+        wait("The last station") { radio.getCurrentStation()?.id == stations[1].id }
+        test.runOnMainSync { browse.find("words") }
+        leave()
+        test.runOnMainSync {
+            assertEquals(null, library.page)
+            assertEquals("", browse.choice.query)
+            assertEquals(null, radio.getCurrentStation())
+            assertEquals(null, PreferencesHelper.getCurrentStation(context))
+        }
+        assertEquals(null, RadioStates.get(context).playback.value.station)
+        open()
+        logIn()
+        libraryIsShown()
+        wait("The last station") { radio.getCurrentStation()?.id == stations[1].id }
+        onScreen { (it as MainActivity).openPlayer() }
+        dialTurns()
     }
 
     /** Why export and import must not take every CancellationException for their own end. */

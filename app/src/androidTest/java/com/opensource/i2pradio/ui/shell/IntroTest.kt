@@ -1,6 +1,11 @@
 package com.opensource.i2pradio.ui.shell
 
+import android.content.Intent
+import android.os.ParcelFileDescriptor
 import androidx.compose.ui.test.hasTestTag
+import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
+import androidx.test.runner.lifecycle.Stage
+import com.opensource.i2pradio.MainActivity
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RealAppTest
@@ -33,6 +38,32 @@ class IntroTest : RealAppTest() {
         onTab(R.string.tab_radios)
         assertFalse(shown(hasTestTag("intro")))
     }
+
+    @Test
+    fun itIsThereIfTheScreenWasOffAtTheFirstStart() {
+        screen.close()
+        PreferencesHelper.setShowsIntro(context, true)
+        try {
+            shell("input keyevent 223")
+            Thread.sleep(2_000)
+            context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            Thread.sleep(5_000)
+            shell("input keyevent 224")
+            shell("wm dismiss-keyguard")
+            see(R.string.intro_welcome)
+            tap(R.string.intro_skip)
+            ended()
+        } finally {
+            shell("input keyevent 224")
+            shell("wm dismiss-keyguard")
+            main {
+                val monitor = ActivityLifecycleMonitorRegistry.getInstance()
+                Stage.entries.filter { it != Stage.DESTROYED }.flatMap(monitor::getActivitiesInStage).forEach { it.finish() }
+            }
+        }
+    }
+
+    private fun shell(command: String) = ParcelFileDescriptor.AutoCloseInputStream(test.uiAutomation.executeShellCommand(command)).use { it.readBytes() }
 
     @Test
     fun itCanBeSkippedAndLeadsToAndroidAuto() {

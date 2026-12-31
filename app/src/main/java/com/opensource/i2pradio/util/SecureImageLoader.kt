@@ -13,6 +13,15 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.utils.LibraryLock
+import okhttp3.Interceptor
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.asResponseBody
+import okio.Buffer
+import okio.ForwardingSource
+import okio.buffer
+import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /**
  * Loads station logos over the route that [ImageRouter][com.opensource.i2pradio.net.ImageRouter]
@@ -24,10 +33,8 @@ import com.opensource.i2pradio.ui.state.AppRule
  */
 object SecureImageLoader {
 
-    private const val TAG = "SecureImageLoader"
-
     // One loader per rule and route: usually one, two when Tor or I2P stations are shown.
-    private val loaders = mutableMapOf<Pair<AppRule, StreamRoute>, ImageLoader>()
+    private val loaders = mutableMapOf<Triple<AppRule, StreamRoute, Boolean>, ImageLoader>()
 
     /**
      * The loader for one image.
@@ -38,7 +45,9 @@ object SecureImageLoader {
     fun getImageLoader(context: Context, uri: String?, owner: LogoOwner): ImageLoader {
         val rule = RuleGuard.ruleNow(context)
         val route = StreamRouteInputs.decideImage(context, uri.orEmpty(), owner)
-        return loaders.getOrPut(rule to route) { buildImageLoader(context.applicationContext, rule, route) }
+        // The logos on the disk would tell which stations there are
+        val keepsNothing = LibraryLock.isEncrypted(context)
+        return loaders.getOrPut(Triple(rule, route, keepsNothing)) { buildImageLoader(context.applicationContext, rule, route, keepsNothing) }
     }
 
     suspend fun execute(context: Context, request: ImageRequest, owner: LogoOwner): ImageResult {
@@ -86,8 +95,6 @@ object SecureImageLoader {
      */
     @Synchronized
     fun clearRemoteImageCache(context: Context) {
-        android.util.Log.d(TAG, "Clearing remote image cache")
-
         loaders.values.forEach {
             it.memoryCache?.clear()
             it.diskCache?.clear()
@@ -97,17 +104,35 @@ object SecureImageLoader {
         // Also clear the default Coil image loader cache
         coil.Coil.imageLoader(context).memoryCache?.clear()
         coil.Coil.imageLoader(context).diskCache?.clear()
-
-        android.util.Log.d(TAG, "Image cache cleared")
     }
 
-    private fun buildImageLoader(context: Context, rule: AppRule, route: StreamRoute): ImageLoader {
-        android.util.Log.d(TAG, "Image route: $route")
+    private fun buildImageLoader(context: Context, rule: AppRule, route: StreamRoute, keepsNothing: Boolean): ImageLoader {
         // Made on the thread of the first request, because reading a password can take a while.
         return ImageLoader.Builder(context).okHttpClient {
             if (route is StreamRoute.Blocked) StreamHttpClient.blocked()
-            else RuleGuard.builder(context, rule, withReadablePassword(context, route)).build()
-        }.build()
+            else RuleGuard.builder(context, rule, withReadablePassword(context, route)).addInterceptor(LogoLimit)
+                .callTimeout(if (route is StreamRoute.Proxied) 180 else 60, TimeUnit.SECONDS).build()
+        }.components { add(OwnPictures.Fetchers) }.apply { if (keepsNothing) diskCache(null) }.build()
+    }
+}
+
+/** Coil stores the whole answer before it looks at it, and goes on when nobody wants it any more. One without an end would fill the phone. */
+private object LogoLimit : Interceptor {
+    private const val MAX_BYTES = 5L * 1024 * 1024
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val response = chain.proceed(chain.request())
+        val body = response.body ?: return response
+        var left = MAX_BYTES
+        val source = object : ForwardingSource(body.source()) {
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                val count = super.read(sink, byteCount)
+                left -= count
+                if (left < 0) throw IOException("The logo is too large")
+                return count
+            }
+        }
+        return response.newBuilder().body(source.buffer().asResponseBody(body.contentType(), body.contentLength())).build()
     }
 }
 

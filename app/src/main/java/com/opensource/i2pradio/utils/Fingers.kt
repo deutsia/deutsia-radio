@@ -78,7 +78,7 @@ internal interface FingerKeys {
                 return FingerKey.Gone
             } catch (e: Exception) {
                 isGone = e is UnrecoverableKeyException
-                android.util.Log.w("Fingers", "The key does not open", e)
+                android.util.Log.w("Fingers", "The key does not open: ${e.javaClass.simpleName}")
             }
             Thread.sleep(wait)
         }

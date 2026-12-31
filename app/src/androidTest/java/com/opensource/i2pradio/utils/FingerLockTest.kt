@@ -120,7 +120,7 @@ class FingerLockTest {
     /** The app dies after any step of anything that has to do with it. */
     @Test
     fun noInterruptionLeavesALibraryThatThePasswordDoesNotOpen() {
-        val convert = listOf("copied", "named", "announced", "settled", "recovery")
+        val convert = listOf("copied", "named", "key prepared", "announced", "key file settled", "settled", "recovery")
         /** @param at the step from which on [hasIt] and [password] count */
         fun survives(what: String, at: String, steps: List<String>, hadIt: Boolean, hasIt: Boolean, password: String = OLD, change: () -> Unit) {
             val was = stored()?.alias
@@ -151,7 +151,8 @@ class FingerLockTest {
         own.changePassword(NEW, OLD)
         turnOn()
         assertFalse(LibraryLock.offersFinger(context))
-        survives("decrypted", "announced", convert, hadIt = true, hasIt = false) { own.setEncrypted(OLD, false) }
+        val decrypt = listOf("pictures out", "settings out", "copied", "named", "announced", "key file settled", "settled", "recovery", "pictures pointed out", "rows gone")
+        survives("decrypted", "announced", decrypt, hadIt = true, hasIt = false) { own.setEncrypted(OLD, false) }
     }
 
     /** Another finger was added to the phone, or its lock was taken away. */

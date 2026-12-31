@@ -31,7 +31,7 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
             }
 
             val output = openEmpty(app, uri) ?: throw IOException("No access to the file")
-            output.use {
+            val missing = output.use {
                 when (format) {
                     FileFormat.CSV -> StationImportExport.exportToCsv(app, stations, it)
                     FileFormat.JSON -> StationImportExport.exportToJson(app, stations, it)
@@ -39,13 +39,15 @@ internal fun exportStations(screen: Context, uri: Uri, format: FileFormat) {
                     FileFormat.PLS -> StationImportExport.exportToPls(app, stations, it)
                 }
             }
-            showToast(app, texts.getString(R.string.exported_stations_success, stations.size, format.displayName))
+            val done = texts.getString(R.string.exported_stations_success, stations.size, format.displayName)
+            if (missing == 0) showToast(app, done)
+            else showToast(app, done + "\n" + texts.getQuantityString(R.plurals.exported_pictures_missing, missing, missing), Toast.LENGTH_LONG, isFailure = true)
         } catch (e: Throwable) {
             if (e !is Exception && e !is OutOfMemoryError) throw e
             // A library that was closed meanwhile also throws a CancellationException. Nobody may
             // believe then that there is a backup.
             currentCoroutineContext().ensureActive()
-            Log.e("StationExport", "Export failed", e)
+            Log.e("StationExport", "Export failed: ${e.javaClass.simpleName}")
             showToast(app, texts.getString(R.string.export_error_message, e.message), Toast.LENGTH_LONG, isFailure = true)
         }
     }

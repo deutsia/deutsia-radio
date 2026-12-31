@@ -58,6 +58,9 @@ data class RadioColors(
     val onBad get() = Color.White
     val badText get() = rgb(if (light) 0xA82C18 else 0xFF9D8A)
 
+    /** On a blocked radio, which is dark in light mode too. */
+    val offBad get() = rgb(0xFF9D8A)
+
     /** The outline of a blocked radio. */
     val badEdge get() = rgb(0xE8543C)
     val rec get() = rgb(0xC42F1C)

@@ -160,4 +160,16 @@ class RadioBrowserOfflineCatalogTest {
         )
         assertNull(RadioBrowserOfflineCatalog.latestDumpName("<html>no dumps</html>"))
     }
+
+    @Test
+    fun `texts of any length are not kept`() {
+        val long = "x".repeat(100_000)
+        fun entry(name: String, url: String, logo: String) = """{"name":"$name","url_stream":"$url","tags":"$long","url_favicon":"$logo"}"""
+        val output = StringWriter()
+        val written = RadioBrowserOfflineCatalog.writeTsv(
+            StringReader("[${entry(long, "http://a.example/", "http://a.example/$long")},${entry("B", "http://b.example/$long", "")}]"), output
+        )
+        assertEquals(1, written)
+        assertTrue(output.toString().length < 20_000)
+    }
 }

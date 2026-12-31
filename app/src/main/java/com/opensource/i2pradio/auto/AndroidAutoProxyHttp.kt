@@ -72,7 +72,7 @@ internal object AndroidAutoProxyHttp {
 
         val connectTimeoutSeconds = when {
             route !is StreamRoute.Proxied -> 30L
-            route.type == ProxyType.CUSTOM -> route.proxy.connectionTimeoutSeconds.toLong()
+            route.type == ProxyType.CUSTOM -> route.proxy.connectSeconds
             else -> 60L
         }
         val builder = OkHttpClient.Builder()

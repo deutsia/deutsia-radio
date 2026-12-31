@@ -101,7 +101,7 @@ internal class LoginModel(private val app: Application) : AndroidViewModel(app) 
                 } catch (e: LibraryException) {
                     Answer.Trouble(e.trouble)
                 } catch (e: Exception) {
-                    android.util.Log.e("LoginModel", "The login failed", e)
+                    android.util.Log.e("LoginModel", "The login failed: ${e.javaClass.simpleName}")
                     Answer.Refused(Refusal.FAILED)
                 } finally {
                     password?.fill('\u0000')

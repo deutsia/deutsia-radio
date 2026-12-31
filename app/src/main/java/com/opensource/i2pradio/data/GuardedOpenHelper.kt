@@ -1,6 +1,8 @@
 package com.opensource.i2pradio.data
 
 import android.content.Context
+import android.database.sqlite.SQLiteTransactionListener
+import android.os.SystemClock
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import com.opensource.i2pradio.utils.CipherFile
@@ -32,20 +34,74 @@ internal class GuardedOpenHelperFactory(
     /**
      * What was closed stays closed. Room may still ask for it when a late query comes, and SQLite would then make an
      * empty library if the file was moved, or open it with the key of before.
+     *
+     * A transaction that is under way still gets it, and is waited for: Room asks again to end one. Otherwise its connection
+     * would stay open, with the file and a lock on it, until the app ends.
      */
     private class OnceOpen(private val helper: SupportSQLiteOpenHelper) : SupportSQLiteOpenHelper by helper {
-        @Volatile
+        private val monitor = Object()
+        private var isClosing = false
         private var isClosed = false
+        private val writers = HashMap<Thread, Int>()
 
-        override val writableDatabase: SupportSQLiteDatabase
-            get() = if (isClosed) throw LibraryLockedException() else helper.writableDatabase
-        override val readableDatabase: SupportSQLiteDatabase
-            get() = if (isClosed) throw LibraryLockedException() else helper.readableDatabase
+        override val writableDatabase: SupportSQLiteDatabase get() = whileOpen { Library(helper.writableDatabase) }
+        override val readableDatabase: SupportSQLiteDatabase get() = whileOpen { Library(helper.readableDatabase) }
+
+        private fun <T> whileOpen(work: () -> T): T = synchronized(monitor) {
+            if (isClosed || isClosing && Thread.currentThread() !in writers) throw LibraryLockedException()
+            work()
+        }
 
         override fun close() {
-            isClosed = true
-            helper.close()
+            synchronized(monitor) {
+                isClosing = true
+                val end = SystemClock.elapsedRealtime() + TRANSACTION_TIME
+                while (writers.keys.any { it !== Thread.currentThread() }) {
+                    val left = end - SystemClock.elapsedRealtime()
+                    if (left <= 0) break
+                    monitor.wait(left)
+                }
+                isClosed = true
+                helper.close()
+            }
         }
+
+        private fun begin(begin: () -> Unit) {
+            whileOpen { writers.merge(Thread.currentThread(), 1, Int::plus) }
+            try {
+                begin()
+            } catch (e: Throwable) {
+                ended()
+                throw e
+            }
+        }
+
+        private fun ended() = synchronized(monitor) {
+            val thread = Thread.currentThread()
+            val left = (writers[thread] ?: 0) - 1
+            if (left > 0) writers[thread] = left else writers -= thread
+            monitor.notifyAll()
+        }
+
+        private inner class Library(private val db: SupportSQLiteDatabase) : SupportSQLiteDatabase by db {
+            override fun beginTransaction() = begin { db.beginTransaction() }
+            override fun beginTransactionNonExclusive() = begin { db.beginTransactionNonExclusive() }
+            override fun beginTransactionReadOnly() = begin { db.beginTransactionReadOnly() }
+            override fun beginTransactionWithListener(transactionListener: SQLiteTransactionListener) =
+                begin { db.beginTransactionWithListener(transactionListener) }
+            override fun beginTransactionWithListenerNonExclusive(transactionListener: SQLiteTransactionListener) =
+                begin { db.beginTransactionWithListenerNonExclusive(transactionListener) }
+            override fun beginTransactionWithListenerReadOnly(transactionListener: SQLiteTransactionListener) =
+                begin { db.beginTransactionWithListenerReadOnly(transactionListener) }
+            /** Room closes this one first, and whoever came before it closes the rest would open the file again. */
+            override fun close() = this@OnceOpen.close()
+            override fun endTransaction() = try { db.endTransaction() } finally { ended() }
+        }
+    }
+
+    private companion object {
+        /** Not longer, because the app can be waiting on the main thread. */
+        const val TRANSACTION_TIME = 3_000L
     }
 
     private class Guard(
@@ -101,7 +157,7 @@ private class CipherOpenHelper(
 ) : SupportSQLiteOpenHelper {
 
     private val helper = object : SQLiteOpenHelper(
-        context, databaseName, key, null, callback.version, 0, DatabaseErrorHandler { db, _ -> callback.onCorruption(db) }, null, false
+        context, databaseName, key, null, callback.version, 0, DatabaseErrorHandler { db, _ -> callback.onCorruption(db) }, CipherFile.WIPES_MEMORY, false
     ) {
         override fun onConfigure(db: SQLiteDatabase) = callback.onConfigure(db)
         override fun onCreate(db: SQLiteDatabase) = callback.onCreate(db)

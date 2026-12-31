@@ -4,6 +4,7 @@ import com.opensource.i2pradio.DashRecorder
 import com.opensource.i2pradio.HlsRecorder
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.playback.NoThirdPartyApps
+import com.opensource.i2pradio.util.PlaylistResolver
 import java.io.IOException
 
 /** Reads one stream into a [RecordingOutput]. */
@@ -11,12 +12,18 @@ interface StreamReader {
     /** Whether what [read] adds after an [IOException] can follow what is there. */
     val goesOnInSameFile: Boolean
 
+    /** Whether it has an end. Then another reader would begin again at its start. */
+    val isOnDemand: Boolean
+
     /**
      * Returns when the stream is complete or the session was interrupted. Called
      * again after an [IOException], to go on where it was.
      */
     @Throws(IOException::class)
     fun read()
+
+    /** The station's playlist names [source] by now, which is of the same kind. False if only a new reader can go on with that. */
+    fun follow(source: RecordingSource): Boolean
 }
 
 data class RecordingResult(val files: List<SavedRecording>, val error: RecordingError?)
@@ -90,9 +97,27 @@ class StreamRecorder(
                 }
                 android.util.Log.w(TAG, "Recording lost its stream (${e.javaClass.simpleName}), next attempt in $wait ms")
                 session.pause(wait)
+                // Every other time, as the player does it
+                if (retry.failures % 2 == 0 && reader?.isOnDemand != true) resolvedAnew(source)?.let {
+                    if (it.kind != source.kind || reader?.follow(it) != true) reader = null
+                    source = it
+                }
             }
         }
         return null
+    }
+
+    /** The playlist may name another server by now. Null if it can't be read, or leads to the same. */
+    private fun resolvedAnew(source: RecordingSource): RecordingSource? {
+        if (session.isInterrupted || source.kind == null || source.url == source.station.url) return null
+        val station = source.copy(url = source.station.url, kind = null)
+        try {
+            connection.requireRoute(station)
+        } catch (_: RouteBlockedException) {
+            return null
+        }
+        PlaylistResolver.forget(station.url)
+        return resolve(station)?.takeIf { it != source }
     }
 
     /** Without its proxy a recording can't go on, however many requests it is made of. */

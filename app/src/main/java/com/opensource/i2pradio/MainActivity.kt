@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.ServiceConnection
+import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
@@ -19,6 +20,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.view.contentcapture.ContentCaptureManager
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.BackEventCompat
@@ -44,6 +46,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
@@ -72,15 +75,21 @@ import com.opensource.i2pradio.recording.ScheduleItem
 import com.opensource.i2pradio.recording.ScheduleNeed
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.tor.TorService
-import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.LibraryNotices
+import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.RadioViewModel
 import com.opensource.i2pradio.ui.SettingsFragment
+import com.opensource.i2pradio.ui.alarm.AlarmForm
+import com.opensource.i2pradio.ui.alarm.AlarmList
+import com.opensource.i2pradio.ui.alarm.AlarmModel
+import com.opensource.i2pradio.ui.alarm.AlarmPage
+import com.opensource.i2pradio.ui.alarm.AlarmQuestions
 import com.opensource.i2pradio.ui.browse.BrowseFragment
 import com.opensource.i2pradio.ui.browse.BrowseShell
 import com.opensource.i2pradio.ui.browse.BrowseViewModel
+import com.opensource.i2pradio.ui.connection.ConnectionModel
 import com.opensource.i2pradio.ui.connection.Connections
 import com.opensource.i2pradio.ui.exportStations
 import com.opensource.i2pradio.ui.library.EditorModel
@@ -94,36 +103,31 @@ import com.opensource.i2pradio.ui.library.Onward
 import com.opensource.i2pradio.ui.library.Opening
 import com.opensource.i2pradio.ui.parts.LocalLogoRoute
 import com.opensource.i2pradio.ui.parts.RouteStripBar
-import com.opensource.i2pradio.ui.settings.stored
-import com.opensource.i2pradio.ui.shell.Intro
 import com.opensource.i2pradio.ui.player.LocalPlayerMotion
 import com.opensource.i2pradio.ui.player.PlayerHost
 import com.opensource.i2pradio.ui.player.PlayerMotion
 import com.opensource.i2pradio.ui.player.PlayerSheet
 import com.opensource.i2pradio.ui.player.PlayerShell
-import com.opensource.i2pradio.ui.alarm.AlarmForm
-import com.opensource.i2pradio.ui.alarm.AlarmList
-import com.opensource.i2pradio.ui.alarm.AlarmModel
-import com.opensource.i2pradio.ui.alarm.AlarmPage
-import com.opensource.i2pradio.ui.alarm.AlarmQuestions
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.schedule.ScheduleModel
 import com.opensource.i2pradio.ui.schedule.SchedulePage
 import com.opensource.i2pradio.ui.schedule.ScheduleSheets
-import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.ui.schedule.dayAt
 import com.opensource.i2pradio.ui.settings.PrivacyModel
 import com.opensource.i2pradio.ui.settings.SettingsModel
 import com.opensource.i2pradio.ui.settings.SettingsShell
+import com.opensource.i2pradio.ui.settings.stored
 import com.opensource.i2pradio.ui.shell.Dock
-import com.opensource.i2pradio.ui.shell.PlacesColumn
+import com.opensource.i2pradio.ui.shell.Intro
 import com.opensource.i2pradio.ui.shell.MiniActions
 import com.opensource.i2pradio.ui.shell.MiniPlayerBar
 import com.opensource.i2pradio.ui.shell.Place
+import com.opensource.i2pradio.ui.shell.PlacesColumn
 import com.opensource.i2pradio.ui.shell.Rail
 import com.opensource.i2pradio.ui.shell.RouteSheetView
 import com.opensource.i2pradio.ui.shell.ShellFrame
 import com.opensource.i2pradio.ui.shell.Tab
+import com.opensource.i2pradio.ui.showToast
 import com.opensource.i2pradio.ui.state.MiniButton
 import com.opensource.i2pradio.ui.state.PlaybackError
 import com.opensource.i2pradio.ui.state.RadioStates
@@ -132,11 +136,14 @@ import com.opensource.i2pradio.ui.state.StripAction
 import com.opensource.i2pradio.ui.state.needsTor
 import com.opensource.i2pradio.ui.state.say
 import com.opensource.i2pradio.ui.state.text
+import com.opensource.i2pradio.ui.state.waitsForTor
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.applyLook
 import com.opensource.i2pradio.ui.theme.colorSystemBars
+import com.opensource.i2pradio.util.PlaylistResolver
 import com.opensource.i2pradio.util.StationImportExport.FileFormat
+import com.opensource.i2pradio.utils.HiddenSettings
 import com.opensource.i2pradio.utils.LibraryLock
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -167,11 +174,18 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override val alarms: AlarmModel by viewModels()
     private val settings: SettingsModel by viewModels()
     private val privacy: PrivacyModel by viewModels()
+    private val connections: ConnectionModel by viewModels()
     private var repositoriesInitialized = false  // Track if repositories have been initialized
 
     private var radioService by mutableStateOf<RadioService?>(null)
     private var isServiceBound = false
     private var isAuthenticated = false  // Track authentication state
+        set(value) {
+            field = value
+            if (value) wasLetIn = true
+        }
+    /** Since this screen was made. The introduction reads it, and stays when the app is left for a moment. */
+    private var wasLetIn by mutableStateOf(false)
     private var isLibraryLocked = false  // Whether the library was locked when this screen was created
 
     // What the shell shows. The strip, the dock and the back button read it.
@@ -195,6 +209,8 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     /** An encrypted library is being opened, and no place is there yet. */
     private var opening by mutableStateOf(false)
+    /** See [RadioDatabase.openings]. */
+    private var shownOpening = 0
 
     /** The page for a station, for a scheduled recording or for alarms is open. */
     private val editing get() = editor.form != null || schedules.form != null || alarms.isOpen
@@ -447,6 +463,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun openPrivacy() = openSettings(SETTINGS_SECTION_PRIVACY)
     fun openRecovery() = openSettings(SETTINGS_SECTION_RECOVERY)
     fun openFinger() = openSettings(SETTINGS_SECTION_FINGER)
+    fun openEncryption() = openSettings(SETTINGS_SECTION_ENCRYPTION)
     override fun openHistory() = openSettings(SETTINGS_SECTION_HISTORY)
 
     override fun find(words: String) {
@@ -490,7 +507,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     override fun openAlarms() = leaveEditor(Onward.Alarms(playerOpen))
 
-    private fun newAlarm() = alarms.edit(AlarmForm.new(RadioStates.get(this).playback.value.station))
+    private fun newAlarm() {
+        // The player keeps a station that was deleted.
+        val station = RadioStates.get(this).playback.value.station?.takeIf { plays -> library.page?.stations?.any { it.id == plays.id } == true }
+        alarms.edit(AlarmForm.new(station))
+    }
 
     override fun edit(schedule: ScheduleItem) {
         // Its page may already be open, with changes.
@@ -502,10 +523,11 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun allow(need: ScheduleNeed) {
         val permission = need.permission
         val canAsk = permission != null && (need != ScheduleNeed.NOTIFICATIONS || Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-        if (!canAsk) return openAccess(need)
+        // It can also be granted, and only one kind of notification is switched off.
+        if (!canAsk || ContextCompat.checkSelfPermission(this, permission!!) == PackageManager.PERMISSION_GRANTED) return openAccess(need)
         asked = need
         askedAt = SystemClock.elapsedRealtime()
-        couldAskAgain = shouldShowRequestPermissionRationale(permission!!)
+        couldAskAgain = shouldShowRequestPermissionRationale(permission)
         scheduleAccess.launch(permission)
     }
 
@@ -649,11 +671,21 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        dropForeignExtras(intent)
         // Update the activity's intent so SettingsFragment (which reads
         // requireActivity().intent for its scroll-to hint) sees the new
         // extras instead of the original launch intent.
         setIntent(intent)
         handleDeepLinkIntent(intent)
+    }
+
+    /** Every app can open this screen. Before Android 13, something that only that app knows ends this one when it is read. */
+    private fun dropForeignExtras(intent: Intent) = try {
+        intent.hasExtra(EXTRA_SCROLL_TO_TAB)
+        Unit
+    } catch (e: RuntimeException) {
+        intent.replaceExtras(Bundle())
+        Unit
     }
 
     /**
@@ -771,6 +803,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         super.onCreate(if (isLibraryLocked) null else savedInstanceState)
         applyLook()
         setContentView(R.layout.activity_main)
+        hideFromPhone()
 
         // Turning the phone, another theme or another language makes this screen anew, see onPause.
         isAuthenticated = viewModel.staysUnlocked && !isLibraryLocked
@@ -789,6 +822,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
 
         // Handle launch-time deep links (e.g. tap on the Android Auto
         // first-connect notification posted by DeutsiaMediaLibraryService).
+        dropForeignExtras(intent)
         // From the list of recent apps the same intent comes again.
         val isOld = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
         if (savedInstanceState == null && !isOld) handleDeepLinkIntent(intent)
@@ -878,9 +912,15 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (state?.getBoolean(STATE_PLAYER) == true) openPlayer(animate = false)
         shellChanged()
         lifecycleScope.launch { host.asking.collect { shellChanged() } }
+        // Also when the library is encrypted while this screen is seen
+        lifecycleScope.launch { repeatOnLifecycle(Lifecycle.State.RESUMED) { HiddenSettings.changes.collect { hideFromPhone() } } }
         // The pane stays while the list beside it changes. The first one is for what changed while nobody looked.
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { merge(library.view, RadioDatabase.changes).collect { host.libraryChanged() } }
+            repeatOnLifecycle(Lifecycle.State.STARTED) { merge(library.view, RadioDatabase.changes).collect {
+                // A change of its encryption was refused, and it was closed for that
+                if (repositoriesInitialized && !opening && viewPager.adapter != null && shownOpening != RadioDatabase.openings) showPlaces()
+                host.libraryChanged()
+            } }
         }
         // Not over the login: whoever is not in has nothing to answer.
         lifecycleScope.launch {
@@ -925,7 +965,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                 val told = route.needsStrip
                 if ((told || shared) && (!frame.low || !keyboardOpen)) Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 2.dp, bottom = 6.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                     if (told) RouteStripBar(
-                        if (frame.pane != null) route.stripBesidePlayer(browsing) else route.strip(browsing), { showRouteSheet() }, ::act,
+                        if (frame.pane != null) route.stripBesidePlayer(browsing) else route.strip(browsing), { showRouteSheet() }, { if (it == StripAction.START_TOR) startTorForStation() else act(it) },
                         Modifier.weight(1f), folded = stripFolded
                     )
                     if (shared) CompositionLocalProvider(LocalLogoRoute provides route.inputs, LocalPlayerMotion provides motion) {
@@ -941,7 +981,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
                     onChange = { openSettings(SETTINGS_SECTION_TOR) }, onDismiss = ::closeRouteSheet,
                     asksFirst = routeSheetAsks
                 )
-                if (isAuthenticated && stored(PreferencesHelper::showsIntro)) Intro {
+                if (wasLetIn && stored(PreferencesHelper::showsIntro)) Intro {
                     PreferencesHelper.setShowsIntro(this@MainActivity, false)
                     if (it != null) openSettings(it)
                     showNotices()
@@ -1011,22 +1051,33 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (RadioDatabase.isLocked(this)) return
         if (viewPager.adapter == null) viewPager.adapter = Places(this)
         opening = false
+        shownOpening = RadioDatabase.openings
         editor.libraryOpened()
         // Every place shows something of it.
         library.opened()
         schedules.libraryOpened()
         alarms.libraryOpened()
+        browse.libraryOpened()
+        connections.libraryOpened()
         viewPager.setCurrentItem(tab.ordinal, false)
         exportIfOpen()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        // The system keeps it outside the app, and a form or a list can name a station. Then only the place is kept.
+        if (!isChangingConfigurations && LibraryLock.isEncrypted(this)) outState.clear() else saveForms(outState)
         outState.putInt(STATE_TAB, tab.ordinal)
         outState.putBoolean(STATE_PLAYER, playerOpen)
         outState.putBoolean(STATE_ROUTE_SHEET, routeSheetOpen)
         outState.putBoolean(STATE_ROUTE_SHEET_ASKS, routeSheetAsks)
         outState.putString(STATE_SHEET, host.sheet?.name)
+        outState.putString(STATE_SETTINGS, settings.page?.name)
+        outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
+        outState.putString(STATE_EXPORT_TO, exportTo?.toString())
+    }
+
+    private fun saveForms(outState: Bundle) {
         outState.putStringArrayList(STATE_EDITOR, editor.form?.saved())
         outState.putBoolean(STATE_EDITOR_PLAYER, editor.fromPlayer)
         outState.putBoolean(STATE_EDITOR_PASSWORD, editor.isPasswordTyped)
@@ -1034,9 +1085,6 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         outState.putBoolean(STATE_SCHEDULE_PLAYER, schedules.fromPlayer)
         outState.putStringArrayList(STATE_ALARMS, alarms.state())
         outState.putBoolean(STATE_ALARMS_PLAYER, alarms.fromPlayer)
-        outState.putString(STATE_SETTINGS, settings.page?.name)
-        outState.putString(STATE_EXPORT_FORMAT, exportFormat?.name)
-        outState.putString(STATE_EXPORT_TO, exportTo?.toString())
     }
 
     /** Show a section of the settings. */
@@ -1089,6 +1137,14 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         TorService.start(this, openInviZible = true)
     }
 
+    /** The station that was refused without Tor plays then, as from the player. */
+    private fun startTorForStation() {
+        startTor()
+        val states = RadioStates.get(this)
+        val station = states.playback.value.station ?: return
+        if (states.route.value.waitsForTor()) viewModel.waitForTor(station.streamUrl)
+    }
+
     /**
      * Starting Tor opens InviZible, and coming back from there is a resume too. Asking then would
      * find nobody at the port yet and call it stopped, a few seconds after it was started.
@@ -1120,7 +1176,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
             MiniButton.PLAY -> if (station != null) {
                 ContextCompat.startForegroundService(this, PlayIntentFactory.play(this, station))
             }
-            MiniButton.START_TOR -> startTor()
+            MiniButton.START_TOR -> startTorForStation()
         }
     }
 
@@ -1137,8 +1193,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
     override fun onResume() {
         super.onResume()
 
-        hidesStations = false
-        keepPictures()
+        hideFromPhone()
 
         // A library that can't be opened is explained there too
         val shouldAuthenticate = RadioDatabase.trouble != null || !isAuthenticated && asksForLogin()
@@ -1178,11 +1233,39 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             setRecentsScreenshotEnabled(!hides)
         } else {
-            // Only while the app is left, so that the user can still take pictures of it
+            // Without a password only while the app is left, so that the user can still take pictures of it
             hidesStations = hides
             keepPictures()
         }
     }
+
+    /** While the library is encrypted, Android and the services of the phone get nothing of what this screen shows. */
+    private fun hideFromPhone() {
+        val isEncrypted = LibraryLock.isEncrypted(this)
+        hidesStations = isEncrypted && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+        keepPictures()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.decorView.importantForAutofill =
+            if (isEncrypted) View.IMPORTANT_FOR_AUTOFILL_NO_EXCLUDE_DESCENDANTS else View.IMPORTANT_FOR_AUTOFILL_AUTO
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) window.decorView.importantForContentCapture =
+            if (isEncrypted) View.IMPORTANT_FOR_CONTENT_CAPTURE_NO_EXCLUDE_DESCENDANTS else View.IMPORTANT_FOR_CONTENT_CAPTURE_AUTO
+        if (isEncrypted || hidesFromCapture) captureContent(!isEncrypted)
+        hidesFromCapture = isEncrypted
+    }
+
+    /** Compose does not look at the marks above, and sends its texts by itself. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    private fun captureContent(on: Boolean) {
+        androidx.compose.ui.contentcapture.ContentCaptureManager.isEnabled = on
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) getSystemService(ContentCaptureManager::class.java)?.isContentCaptureEnabled = on
+    }
+
+    /** Android turns the capture on again whenever the window changes and may be seen in pictures. */
+    override fun onWindowAttributesChanged(params: WindowManager.LayoutParams?) {
+        super.onWindowAttributesChanged(params)
+        if (hidesFromCapture) captureContent(false)
+    }
+
+    private var hidesFromCapture = false
 
     private var hidesStations = false
     private var showsPassword = false
@@ -1213,6 +1296,23 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         if (LibraryLock.isEncrypted(this)) {
             // Reset repositories flag so they get re-initialized after authentication on resume
             repositoriesInitialized = false
+            forgetLibrary()
+        }
+    }
+
+    /** The screens keep what they have read, and it could be found in the memory for as long as the app is not ended. */
+    private fun forgetLibrary() {
+        library.libraryLocked()
+        browse.libraryLocked()
+        schedules.libraryLocked()
+        alarms.libraryLocked()
+        editor.libraryLocked()
+        connections.libraryLocked()
+        host.libraryLocked()
+        // A station that waits for Tor plays as soon as the user is back
+        if (viewModel.waitingForTor == null && radioService?.forgetStopped() == true) {
+            viewModel.forgetStation()
+            PlaylistResolver.forgetAll()
         }
     }
 
@@ -1299,6 +1399,7 @@ class MainActivity : AppCompatActivity(), PlayerShell, BrowseShell, SettingsShel
         const val SETTINGS_SECTION_PRIVACY = "privacy"
         const val SETTINGS_SECTION_RECOVERY = "recovery"
         const val SETTINGS_SECTION_FINGER = "finger"
+        const val SETTINGS_SECTION_ENCRYPTION = "encryption"
         /** There too: what it remembers. */
         const val SETTINGS_SECTION_HISTORY = "history"
 

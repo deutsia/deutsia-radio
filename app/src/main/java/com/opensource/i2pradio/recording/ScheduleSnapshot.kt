@@ -8,6 +8,7 @@ import org.json.JSONObject
 /** All that is needed to run a schedule without the library. Holds a readable proxy login. */
 data class ScheduleSnapshot(
     val scheduleId: Long,
+    /** 0 as in [nameless]. */
     val stationId: Long,
     val stationName: String,
     val station: StationRoute,
@@ -16,6 +17,9 @@ data class ScheduleSnapshot(
     val timing: ScheduleTiming
 ) {
     fun toSource() = RecordingSource(stationId, station, hlsHint, codecHint)
+
+    /** Without what a recording does not need. For an encrypted library. One for every week has the day on which it was set. */
+    internal fun nameless() = copy(stationId = 0, stationName = "", timing = if (timing.isWeekly) timing.copy(epochDay = 0) else timing)
 
     // The generated version would print the name of the station.
     override fun toString() = "ScheduleSnapshot($scheduleId, $station)"

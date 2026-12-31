@@ -1,5 +1,7 @@
 package com.opensource.i2pradio.recording
 
+import java.util.Locale
+
 /** File formats of recordings, named by their file extension. */
 object RecordingFormat {
 
@@ -66,6 +68,24 @@ object RecordingFormat {
             "video/mp2t" -> "ts"
             else -> null
         }
+
+    /** What a file with this ending has, null if no recording has it. In a folder that the user chose, Android picks the ending. */
+    fun fromEnding(ending: String): String? = when (val format = ending.lowercase(Locale.ROOT)) {
+        "mp3", "aac", "ogg", "opus", "flac", "m4a", "webm", "ts", "mp4" -> format
+        "mpga" -> "mp3"
+        "adts" -> "aac"
+        "oga" -> "ogg"
+        "weba" -> "webm"
+        "m2ts" -> "ts"
+        else -> null
+    }
+
+    /** For one without an ending: Android knows none for Opus and WebM. */
+    fun fromHead(head: ByteArray): String = when {
+        String(head, Charsets.ISO_8859_1).startsWith("OggS") -> "opus"
+        String(head, Charsets.ISO_8859_1).startsWith("\u001aEß£") -> "webm"
+        else -> "mp3"
+    }
 
     /** Something to read, e.g. an error message or the login page of a hotel network. */
     fun isText(contentType: String): Boolean {

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.opensource.i2pradio.R
 import com.opensource.i2pradio.recording.RecordingPhase
+import com.opensource.i2pradio.ui.library.counted
 import com.opensource.i2pradio.ui.parts.Glyph
 import com.opensource.i2pradio.ui.parts.LogoColors
 import com.opensource.i2pradio.ui.parts.RadioIcons
@@ -263,7 +264,7 @@ fun MiniPlayerBar(playback: PlaybackUiState, route: RouteUiState, actions: MiniA
                 Modifier.matchParentSize().padding(start = if (stacked) 74.dp else 0.dp, end = 74.dp),
                 if (stacked) Alignment.BottomStart else Alignment.BottomEnd
             ) {
-                val timer = radioString(R.string.mini_timer_said, minutes)
+                val timer = counted(R.plurals.mini_timer_said, minutes.toInt())
                 Box(
                     Modifier.clip(RadioShapes.round).clickable(role = Role.Button, onClick = actions.timer)
                         .clearAndSetSemantics {

@@ -143,7 +143,7 @@ object PasswordHashUtil {
 
             result
         } catch (e: Exception) {
-            android.util.Log.e("PasswordHashUtil", "Error verifying password", e)
+            android.util.Log.e("PasswordHashUtil", "Error verifying password: ${e.javaClass.simpleName}")
             false
         }
     }

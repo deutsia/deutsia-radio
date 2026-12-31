@@ -1,14 +1,19 @@
 package com.opensource.i2pradio.net
 
 import com.opensource.i2pradio.data.ProxyType
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.RecordedRequest
+import okhttp3.mockwebserver.SocketPolicy
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -25,6 +30,7 @@ import java.net.URI
 import java.net.UnknownHostException
 import java.security.KeyStore
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
 import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
@@ -185,6 +191,62 @@ class StreamHttpClientTest {
             assertEquals(2, target.requestCount)
         } finally {
             ProxySelector.setDefault(before)
+        }
+    }
+
+    private fun threads() = Thread.getAllStackTraces().keys.map { it.name }
+
+    private fun OkHttpClient.queue(url: String, onEnd: () -> Unit = {}) = newCall(Request.Builder().url(url).build()).also {
+        it.enqueue(object : Callback {
+            override fun onFailure(call: Call, e: IOException) = onEnd()
+            override fun onResponse(call: Call, response: Response) = response.close()
+        })
+    }
+
+    /** Android writes the names of all threads into its report if the app hangs. */
+    @Test
+    fun `no thread is named after the server that it waits for`() {
+        target.enqueue(MockResponse().setSocketPolicy(SocketPolicy.NO_RESPONSE))
+        val call = client(StreamRoute.Direct).queue("http://localhost:${target.port}/live")
+        target.takeRequest()
+        assertEquals(emptyList<String>(), threads().filter { "localhost" in it })
+        call.cancel()
+        val ended = CountDownLatch(1)
+        var name = ""
+        StreamHttpClient.blocked().queue("http://localhost/live") { name = Thread.currentThread().name; ended.countDown() }
+        ended.await()
+        assertFalse(name, "localhost" in name)
+    }
+
+    /** Then its name goes into the log. OkHttp has put the one from before back by then. */
+    @Test
+    fun `a crash does not name the server either`() {
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        val name = java.util.concurrent.LinkedBlockingQueue<String>()
+        Thread.setDefaultUncaughtExceptionHandler { thread, _ -> name += thread.name }
+        try {
+            OkHttpClient.Builder().addInterceptor { throw IllegalStateException() }.build().queue("http://localhost/live")
+            assertEquals("OkHttp Dispatcher", name.take())
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
+    }
+
+    @Test
+    fun `an open connection has no name of the server if that must be hidden`() = withTlsOrigin { origin, proxy, trust ->
+        try {
+            for (hides in listOf(false, true)) {
+                StreamHttpClient.hidesServers = { hides }
+                origin.enqueue(MockResponse().setBody("audio"))
+                val client = trust(client(custom(proxy.port, "HTTP")))
+                assertEquals(200 to "audio", client.fetch("https://cdn.example/live"))
+                assertEquals(!hides, threads().any { "cdn.example" in it })
+                client.connectionPool.evictAll()
+                val end = System.nanoTime() + 5_000_000_000
+                while (threads().any { "cdn.example" in it } && System.nanoTime() < end) Thread.sleep(20)
+            }
+        } finally {
+            StreamHttpClient.hidesServers = { false }
         }
     }
 

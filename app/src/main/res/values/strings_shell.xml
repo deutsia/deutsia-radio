@@ -69,7 +69,10 @@
     <string name="mini_close">Stop and close the player</string>
     <!-- Short, beside a moon: minutes until the radio stops -->
     <string name="mini_minutes">%1$s min</string>
-    <string name="mini_timer_said">The radio stops in %1$s minutes</string>
+    <plurals name="mini_timer_said">
+        <item quantity="one">The radio stops in %1$s minute</item>
+        <item quantity="other">The radio stops in %1$s minutes</item>
+    </plurals>
     <!-- A length such as 03:27 -->
     <string name="mini_recording_said">Recording, %1$s</string>
     <!-- A time -->

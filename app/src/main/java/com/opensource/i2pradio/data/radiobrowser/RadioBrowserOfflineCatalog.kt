@@ -5,6 +5,10 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
+import com.opensource.i2pradio.data.StationTexts
+import com.opensource.i2pradio.net.readable
+import com.opensource.i2pradio.net.text
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -14,6 +18,9 @@ import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
+import java.io.FilterInputStream
+import java.io.IOException
+import java.io.InputStream
 import java.io.InputStreamReader
 import java.io.OutputStreamWriter
 import java.io.Reader
@@ -58,6 +65,7 @@ object RadioBrowserOfflineCatalog {
     private const val DOWNLOAD_CONNECT_TIMEOUT_SECONDS = 20L
     private const val DOWNLOAD_READ_TIMEOUT_SECONDS = 120L
     private const val MAX_DOWNLOAD_BYTES = 32L * 1024L * 1024L
+    private const val MAX_UNPACKED_BYTES = 256L * 1024L * 1024L
     private const val MAX_STATIONS = 250_000
 
     private const val USER_AGENT =
@@ -94,6 +102,13 @@ object RadioBrowserOfflineCatalog {
         SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).apply { timeZone = TimeZone.getTimeZone("UTC") }.parse(it.value)?.time
     }
 
+    /** For an encrypted library: that there is a copy, and since when, tells that somebody looked for stations then. */
+    suspend fun forgetIfLocked(context: Context): Unit = refreshMutex.withLock {
+        // A download that was still going on has ended now, and the user may be back
+        if (!LibraryLock.isLocked(context)) return@withLock
+        context.cacheDir.listFiles().orEmpty().filter { it.name.startsWith(CACHE_FILE) || it.name == VERSION_FILE }.forEach { it.delete() }
+    }
+
     @VisibleForTesting
     internal fun reset() {
         host = BACKUP_HOST
@@ -116,10 +131,10 @@ object RadioBrowserOfflineCatalog {
             }
 
             try {
-                refresh(context, client, cache)
+                readable { refresh(context, client, cache) }
                 true
             } catch (e: Exception) {
-                Log.w(TAG, "Offline catalog refresh failed: ${e.message}")
+                Log.w(TAG, "Offline catalog refresh failed: ${e.javaClass.simpleName}")
                 lastFailureAt = System.currentTimeMillis()
                 hadCache
             }
@@ -154,7 +169,7 @@ object RadioBrowserOfflineCatalog {
         try {
             download(downloadClient, host + dumpName, gzFile)
             gzFile.inputStream().use { raw ->
-                GZIPInputStream(raw).use { gzip ->
+                AtMost(GZIPInputStream(raw), MAX_UNPACKED_BYTES).use { gzip ->
                     InputStreamReader(gzip, Charsets.UTF_8).use { json ->
                         java.io.BufferedWriter(
                             OutputStreamWriter(java.io.FileOutputStream(tsvFile), Charsets.UTF_8)
@@ -179,6 +194,17 @@ object RadioBrowserOfflineCatalog {
         }
     }
 
+    /** A small packed file can unpack to more than the phone can store. */
+    private class AtMost(input: InputStream, private var left: Long) : FilterInputStream(input) {
+        override fun read(): Int = super.read().also { if (it >= 0) count(1) }
+        override fun read(b: ByteArray, off: Int, len: Int): Int = super.read(b, off, len).also { count(it) }
+
+        private fun count(bytes: Int) {
+            left -= bytes
+            if (left < 0) throw IOException("dump exceeds size limit")
+        }
+    }
+
     private fun fetchIndex(client: OkHttpClient): String {
         val request = Request.Builder()
             .url(host)
@@ -189,7 +215,7 @@ object RadioBrowserOfflineCatalog {
             if (!response.isSuccessful) {
                 throw IllegalStateException("backup index HTTP ${response.code}")
             }
-            response.body?.string().orEmpty()
+            response.text()
         }
     }
 
@@ -242,14 +268,14 @@ object RadioBrowserOfflineCatalog {
 
                 while (reader.hasNext()) {
                     when (reader.nextName()) {
-                        "stationuuid" -> uuid = nextString(reader)
-                        "name" -> name = nextString(reader)
-                        "url_stream" -> url = nextString(reader)
-                        "tags" -> tags = nextString(reader)
-                        "iso_3166_1" -> countryCode = nextString(reader)
-                        "iso_639" -> languageCode = nextString(reader)
-                        "url_favicon" -> favicon = nextString(reader)
-                        "url_homepage" -> homepage = nextString(reader)
+                        "stationuuid" -> uuid = StationTexts.name(nextString(reader))
+                        "name" -> name = StationTexts.name(nextString(reader))
+                        "url_stream" -> url = nextAddress(reader)
+                        "tags" -> tags = nextString(reader).take(StationTexts.MAX_ADDRESS)
+                        "iso_3166_1" -> countryCode = StationTexts.name(nextString(reader))
+                        "iso_639" -> languageCode = StationTexts.name(nextString(reader))
+                        "url_favicon" -> favicon = nextAddress(reader)
+                        "url_homepage" -> homepage = nextAddress(reader)
                         else -> reader.skipValue()
                     }
                 }
@@ -269,6 +295,8 @@ object RadioBrowserOfflineCatalog {
         }
         return written
     }
+
+    private fun nextAddress(reader: JsonReader) = StationTexts.addressOrNull(nextString(reader)).orEmpty()
 
     private fun nextString(reader: JsonReader): String {
         return if (reader.peek() == JsonToken.NULL) {

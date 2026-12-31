@@ -7,7 +7,7 @@
     <string name="media_hidden_playing">Radio is playing</string>
     <string name="media_hidden">Unlock to see the station</string>
     <string name="set_hide_names">Hide station names on lock screen</string>
-    <string name="set_hide_names_detail">Also hides song titles, and names on car and headset displays while locked. Android Auto is not affected. Always on with encryption.</string>
+    <string name="set_hide_names_detail">Also hides song titles, and names on car and headset displays while locked. With encryption the names are always hidden there, and Android Auto shows them only while the app is open.</string>
     <string name="lock_title">Locked</string>
     <string name="lock_encrypted">Your library is encrypted.</string>
     <string name="lock_wrong">Wrong password</string>
@@ -15,4 +15,5 @@
     <string name="lock_hide">Hide</string>
     <string name="lock_fingerprint">Biometrics</string>
     <string name="lock_checking">Unlocking</string>
+    <string name="media_hidden_encrypted">Open the app to see the station</string>
 </resources>

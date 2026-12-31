@@ -5,6 +5,8 @@ import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.net.ApiHttpClient
 import com.opensource.i2pradio.net.read
+import com.opensource.i2pradio.net.readable
+import com.opensource.i2pradio.net.text
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import kotlinx.coroutines.CancellationException
@@ -94,7 +96,6 @@ class RadioRegistryClient(private val context: Context) {
         parser: (String) -> T
     ): RadioRegistryResult<T>? {
         val url = "$baseUrl/api$endpoint"
-        Log.d(TAG, "API Request: $url")
 
         val request = Request.Builder()
             .url(url)
@@ -105,11 +106,11 @@ class RadioRegistryClient(private val context: Context) {
 
         val body = client.newCall(request).read { response ->
             if (!response.isSuccessful) Log.w(TAG, "API request failed with code: ${response.code}")
-            if (response.isSuccessful) response.body?.string() else null
+            if (response.isSuccessful) response.text() else null
         }
         if (body.isNullOrEmpty()) return null
 
-        return RadioRegistryResult.Success(parser(body))
+        return RadioRegistryResult.Success(readable { parser(body) })
     }
 
     /**
@@ -232,7 +233,6 @@ class RadioRegistryClient(private val context: Context) {
         offset: Int = 0
     ): RadioRegistryResult<StationListResponse> {
         val params = "/stations?network=tor" + if (onlineOnly) "&online_only=true" else ""
-        Log.d(TAG, "getTorStations requesting: $params")
         return executeRequest(params) { body ->
             StationListResponse.fromJson(JSONObject(body))
         }
@@ -247,7 +247,6 @@ class RadioRegistryClient(private val context: Context) {
         offset: Int = 0
     ): RadioRegistryResult<StationListResponse> {
         val params = "/stations?network=i2p" + if (onlineOnly) "&online_only=true" else ""
-        Log.d(TAG, "getI2pStations requesting: $params")
         return executeRequest(params) { body ->
             StationListResponse.fromJson(JSONObject(body))
         }

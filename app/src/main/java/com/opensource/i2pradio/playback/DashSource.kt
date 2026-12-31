@@ -2,14 +2,17 @@ package com.opensource.i2pradio.playback
 
 import android.net.Uri
 import androidx.media3.common.MediaItem
+import androidx.media3.common.ParserException
 import androidx.media3.datasource.DataSource
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.dash.manifest.DashManifest
 import androidx.media3.exoplayer.dash.manifest.DashManifestParser
 import androidx.media3.exoplayer.dash.manifest.Period
 import androidx.media3.exoplayer.dash.manifest.ProgramInformation
+import androidx.media3.exoplayer.dash.manifest.SegmentBase
 import androidx.media3.exoplayer.dash.manifest.ServiceDescriptionElement
 import androidx.media3.exoplayer.dash.manifest.UtcTimingElement
+import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -23,9 +26,22 @@ import java.util.TimeZone
  * clock, that of this phone, unless the station names one that is asked through [requests].
  */
 fun dashSource(requests: DataSource.Factory, item: MediaItem): DashMediaSource =
-    DashMediaSource.Factory(requests).setManifestParser(PhoneClockParser()).createMediaSource(item)
+    DashMediaSource.Factory(LimitedLists(requests)).setManifestParser(PhoneClockParser()).createMediaSource(item)
 
-private class PhoneClockParser : DashManifestParser() {
+internal class PhoneClockParser : DashManifestParser() {
+    private var parts = 0
+
+    override fun parse(uri: Uri, inputStream: InputStream): DashManifest {
+        parts = 0
+        return super.parse(uri, inputStream)
+    }
+
+    /** One short line can stand for thousands of millions of them. */
+    override fun buildSegmentTimelineElement(startTime: Long, duration: Long): SegmentBase.SegmentTimelineElement {
+        if (++parts > MAX_PARTS) throw ParserException.createForMalformedManifest("Too many parts", null)
+        return super.buildSegmentTimelineElement(startTime, duration)
+    }
+
     override fun buildMediaPresentationDescription(
         availabilityStartTime: Long, durationMs: Long, minBufferTimeMs: Long, dynamic: Boolean, minUpdateTimeMs: Long,
         timeShiftBufferDepthMs: Long, suggestedPresentationDelayMs: Long, publishTimeMs: Long, programInformation: ProgramInformation?,
@@ -37,6 +53,8 @@ private class PhoneClockParser : DashManifestParser() {
     )
 
     private companion object {
+        const val MAX_PARTS = 1_000_000
+
         /** Everything else is refused, also what a later version of the library may learn. */
         val OVER_OUR_ROUTE = listOf("direct", "http-iso", "http-xsdate").flatMap { listOf("urn:mpeg:dash:utc:$it:2012", "urn:mpeg:dash:utc:$it:2014") }
 

@@ -8,7 +8,7 @@
     <string name="prv_encrypt">Encrypt library</string>
     <string name="prv_restarts">Restarts the app</string>
     <string name="prv_outside_lead">Not encrypted:</string>
-    <string name="prv_outside">settings, station images, recordings, and the library position of the last played station.</string>
+    <string name="prv_outside">general settings such as whether everything goes through Tor, alarm times, and files that you export or save elsewhere.</string>
     <string name="prv_contact">Online services</string>
     <string name="prv_directory">Station directory</string>
     <string name="prv_directory_detail">Radio Browser. Receives your searches.</string>
@@ -27,13 +27,17 @@
     <string name="pwd_set_warning">A forgotten password cannot be reset. Export your stations first if you want a backup.</string>
     <string name="pwd_set_button">Turn on the lock</string>
     <string name="prv_no_reset">There is no reset.</string>
-    <string name="enc_text">Encrypts your stations, proxy logins and history. Your password is required each time you open the app.</string>
+    <string name="enc_text">Encrypts your stations, their pictures, your history, recordings and proxy logins. Your password is required each time you open the app.</string>
     <string name="enc_same">Enter your current app password.</string>
-    <string name="enc_warning">If you forget the password or the device key is lost, your stations are lost. Export them first if you want a backup.</string>
+    <string name="enc_warning">If you forget the password or the device key is lost, your stations, their pictures and your recordings are lost. Export your stations first if you want a backup.</string>
     <string name="enc_button">Encrypt and restart</string>
     <string name="enc_export">Export first</string>
     <string name="dec_title">Turn off encryption</string>
     <string name="dec_text">Your stations will be stored unencrypted.</string>
+    <plurals name="dec_recordings">
+        <item quantity="one">Your %1$s recording stays in the app, but is no longer protected.</item>
+        <item quantity="other">Your %1$s recordings stay in the app, but are no longer protected.</item>
+    </plurals>
     <string name="dec_asks">App lock stays on.</string>
     <string name="dec_opens">App lock is off, so the app opens without a password.</string>
     <string name="dec_button">Decrypt and restart</string>
@@ -48,6 +52,14 @@
     <string name="enc_then">then verify and restart</string>
     <string name="enc_keeps">The old library is deleted only after the new one has been verified.</string>
     <string name="enc_only_locked">The password was set and the app lock is on, but your stations could not be encrypted. Maybe the storage is full. Try again.</string>
+    <!-- After the login, if the app was ended while it encrypted the library -->
+    <string name="enc_unfinished_title">Your library is not encrypted yet</string>
+    <string name="enc_unfinished">The app was ended before the encryption was done. Your stations are all there, but they can still be read without the password.</string>
+    <string name="enc_unfinished_now">Encrypt now</string>
     <!-- "38 stations. Do not close the app." -->
     <string name="enc_sentences">%1$s. %2$s</string>
+    <string name="change_recording">Stop the recording first</string>
+    <string name="change_moving">Recordings are still being moved or saved. Try again in a moment.</string>
+    <string name="enc_limits">It protects what is on the phone after you have left the app. It does not protect against somebody who knows your password, or while the app is open. Until Android ends the app, its memory can still hold something of what was open last. The keyboard, a headset, Android and your network may have noted something themselves, also before you turned this on.</string>
+    <string name="password_short_hint">Somebody who has the phone can try many passwords. A longer one is safer, for example four or more random words.</string>
 </resources>

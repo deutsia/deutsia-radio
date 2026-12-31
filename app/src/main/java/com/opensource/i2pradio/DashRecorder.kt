@@ -8,7 +8,6 @@ import com.opensource.i2pradio.recording.RecordingRetry
 import com.opensource.i2pradio.recording.RecordingSession
 import com.opensource.i2pradio.recording.RecordingSource
 import com.opensource.i2pradio.recording.StreamReader
-import java.net.URI
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.math.abs
@@ -28,7 +27,7 @@ import kotlin.math.abs
  * Selects the highest-bandwidth audio AdaptationSet/Representation.
  */
 class DashRecorder(
-    private val source: RecordingSource,
+    private var source: RecordingSource,
     private val session: RecordingSession,
     private val connection: RecordingConnection,
     private val output: RecordingOutput,
@@ -82,17 +81,29 @@ class DashRecorder(
     )
 
     override val goesOnInSameFile = true
+    override var isOnDemand = false
+        private set
 
     private var initSegmentWritten = false
     private var manifestUrl = source.url
     private var nextNumber = -1L
     private var nextTime: Long? = null
 
+    /** When the last segment came, or was first asked for. */
+    private var heardAt = 0L
+
     // How far the station's newest segments are behind what the clock says.
     private var lag: Long? = null
     private var stationStartMs: Long? = null
 
+    override fun follow(source: RecordingSource): Boolean {
+        if (!source.isSameWithoutToken(this.source)) return false
+        this.source = source
+        return true
+    }
+
     override fun read() {
+        if (heardAt == 0L) heardAt = System.nanoTime()
         while (!session.isInterrupted) {
             val manifest = connection.fetchPlaylist(source, source.url)
             manifestUrl = manifest.url
@@ -100,6 +111,7 @@ class DashRecorder(
             if (mpd.representation == null || mpd.segmentTemplate == null) {
                 throw PlaylistException("MPD has no usable audio representation or segment template")
             }
+            isOnDemand = !mpd.isDynamic
             if (mpd.isDynamic) {
                 if (hasStartedAgain(mpd, mpd.segmentTemplate)) {
                     initSegmentWritten = false
@@ -111,7 +123,8 @@ class DashRecorder(
             }
             if (!initSegmentWritten) {
                 output.begin(EXTENSION, segmented = true)
-                mpd.segmentTemplate.initTemplate?.let { append(mpd, it, 0, 0) }
+                // Not yet a sound
+                mpd.segmentTemplate.initTemplate?.let { write(mpd, it, 0, 0) }
                 initSegmentWritten = true
             }
 
@@ -161,7 +174,7 @@ class DashRecorder(
                     if (!e.isRefusal) throw e
                     // Only the clock says that it is there, and the station can be a little behind.
                     if (run.endsNow && run.count - index <= MAX_BEHIND_CLOCK) break@runs
-                    android.util.Log.w(TAG, "Segment left out: ${e.message}")
+                    android.util.Log.w(TAG, "Segment left out: ${e.javaClass.simpleName}")
                     refusal = e
                     retry.refused()
                     if (run.endsNow && mpd.timeShiftBufferSec == null && ++refusedInARow == MAX_REFUSED) {
@@ -246,29 +259,43 @@ class DashRecorder(
                 lag = minOf(lag ?: Long.MAX_VALUE, behind)
                 nextNumber = ++number
                 added++
+                heardAt = System.nanoTime()
             } catch (e: HttpStatusException) {
                 if (!e.isRefusal) throw e
                 // Not there yet, or, after an outage, not there any more. Only a
                 // later one that is there tells, so until then this one stays next.
-                val later = oldest - (lag ?: break)
-                if (number != nextNumber || later <= number) break
+                val later = lag?.let { oldest - it }
+                if (number != nextNumber || later == null || later <= number) {
+                    // Then its clock and that of the phone don't fit, or it is gone
+                    if (mpd.isDynamic && added == 0 && System.nanoTime() - heardAt > patienceNanos(template)) throw e
+                    break
+                }
                 number = later
             }
         }
         return added
     }
 
+    private fun patienceNanos(template: SegmentTemplateInfo): Long =
+        maxOf(minPatienceSeconds, MAX_BEHIND_CLOCK * template.duration.toDouble() / template.timescale).times(1e9).toLong()
+
     /** Where to start: for a live stream a few segments behind the newest. */
     private fun firstNumber(mpd: ParsedMpd, template: SegmentTemplateInfo): Long {
         if (!mpd.isDynamic || template.duration <= 0) return template.startNumber
-        val elapsedSec = (System.currentTimeMillis() - (mpd.availabilityStartTimeMs ?: 0L)) / 1000.0
+        val elapsedSec = (System.currentTimeMillis() - (mpd.availabilityStartTimeMs ?: 0L)) / 1000.0 - mpd.periodStartSec
         val segmentSec = template.duration.toDouble() / template.timescale.toDouble()
         val newest = (elapsedSec / segmentSec).toLong() + template.startNumber
         return (newest - 3).coerceAtLeast(template.startNumber)
     }
 
     /** Returns the size of the segment. */
-    private fun append(mpd: ParsedMpd, template: String, number: Long, time: Long): Int {
+    private fun append(mpd: ParsedMpd, template: String, number: Long, time: Long): Int =
+        write(mpd, template, number, time).also {
+            retry.received()
+            session.received()
+        }
+
+    private fun write(mpd: ParsedMpd, template: String, number: Long, time: Long): Int {
         val representation = mpd.representation!!
         val path = PLACEHOLDER.replace(template) { match ->
             val (name, width) = match.destructured
@@ -282,8 +309,6 @@ class DashRecorder(
         val url = resolveUrl(manifestUrl, mpd.baseUrl ?: "", path)
         val data = connection.fetchSegment(source, url)
         output.write(data)
-        retry.received()
-        session.received()
         return data.size
     }
 
@@ -294,6 +319,7 @@ class DashRecorder(
         private const val SEGMENTS_PER_MANIFEST = 5
         private const val FIRST_SEGMENTS = 3
         private const val MAX_BEHIND_CLOCK = 10
+        internal var minPatienceSeconds = 30.0
         /** So many in a row, and the station does not have the older ones any more. */
         private const val MAX_REFUSED = 3
         /** Some stations work out their start anew each time, with small differences. */
@@ -302,6 +328,7 @@ class DashRecorder(
         private const val MAX_WIDTH = 20
         // The width is that of printf: $Number%05d$.
         private val PLACEHOLDER = Regex("""\$(RepresentationID|Bandwidth|Number|Time)(?:%0?(\d+)d)?\$""")
+        private val ENTITY = Regex("""&(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);""")
         private val DATE = Regex("""([^.Z+]+T[\d:]+)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)?""")
 
         fun resolveUrl(mpdUrl: String, baseUrl: String, path: String): String {
@@ -313,17 +340,11 @@ class DashRecorder(
             val fullPath = if (baseUrl.isNotEmpty() && !baseUrl.startsWith("http")) {
                 "$baseUrl$path"
             } else if (baseUrl.startsWith("http")) {
-                return try {
-                    URI(baseUrl).resolve(path).toString()
-                } catch (e: Exception) { path }
+                return HlsRecorder.resolveUrl(baseUrl, path)
             } else {
                 path
             }
-            return try {
-                URI(mpdUrl).resolve(fullPath).toString()
-            } catch (e: Exception) {
-                fullPath
-            }
+            return HlsRecorder.resolveUrl(mpdUrl, fullPath)
         }
 
         /**
@@ -345,8 +366,8 @@ class DashRecorder(
                 .find(xml)?.let { parseIso8601ToMs(it.groupValues[1]) }
 
             // Extract BaseURL at MPD level
-            val mpdBaseUrl = Regex("""<BaseURL>([^<]+)</BaseURL>""", RegexOption.IGNORE_CASE)
-                .find(xml)?.groupValues?.get(1)
+            val mpdBaseUrl = Regex("""<BaseURL\b[^>]*>([^<]+)</BaseURL>""", RegexOption.IGNORE_CASE)
+                .find(xml)?.groupValues?.get(1)?.trim()?.let(::decoded)
 
             // Find audio AdaptationSets
             val adaptationSets = findAudioAdaptationSets(xml)
@@ -475,7 +496,20 @@ class DashRecorder(
 
         private fun extractAttr(xml: String, attrName: String): String? {
             val pattern = Regex("""$attrName\s*=\s*"([^"]*)"""", RegexOption.IGNORE_CASE)
-            return pattern.find(xml)?.groupValues?.get(1)
+            return pattern.find(xml)?.groupValues?.get(1)?.let(::decoded)
+        }
+
+        /** XML can't hold these characters as they are. */
+        private fun decoded(text: String): String = ENTITY.replace(text) {
+            when (val name = it.groupValues[1]) {
+                "amp" -> "&"
+                "lt" -> "<"
+                "gt" -> ">"
+                "quot" -> "\""
+                "apos" -> "'"
+                else -> name.drop(1).let { code -> if (code.startsWith("x")) code.drop(1).toIntOrNull(16) else code.toIntOrNull() }
+                    ?.takeIf(Character::isValidCodePoint)?.let { code -> String(Character.toChars(code)) } ?: it.value
+            }
         }
 
         private fun parseDuration(ptStr: String): Double = secondsOf(ptStr).let { if (it > 0) it else 2.0 }
@@ -502,7 +536,7 @@ class DashRecorder(
             SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssXXX", Locale.US).parse(date + zone.ifEmpty { "Z" })!!.time +
                 fraction.take(3).padEnd(3, '0').toLong()
         } catch (e: Exception) {
-            android.util.Log.w(TAG, "Failed to parse availabilityStartTime: $dateStr")
+            android.util.Log.w(TAG, "Failed to parse availabilityStartTime")
             null
         }
     }

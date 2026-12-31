@@ -283,7 +283,7 @@
     <string name="recording_error_proxy_blocked">Recording blocked: required proxy (Tor/custom) is not available</string>
     <string name="recording_error_already_running">A recording is already running</string>
     <string name="recording_error_nothing_recorded">Nothing was recorded</string>
-    <string name="schedule_encrypted_library_note">Scheduled recordings run without your password, so the station (including its proxy login) and times are stored outside the encrypted library, encrypted with a device key.</string>
+    <string name="schedule_encrypted_library_note">A scheduled recording starts without your password. While it is set, its time, the address of the station and the proxy login can be read by somebody who has your unlocked phone. Turn it off or delete it if that is a danger to you. When and whether it recorded can be read until you next open your library.</string>
     <string name="schedule_channel_name">Scheduled recordings</string>
     <string name="schedule_channel_description">Shows scheduled recordings while they run</string>
     <string name="schedule_results_channel_name">Results of scheduled recordings</string>

@@ -71,6 +71,76 @@ class AlarmPlanTest {
         assertTrue("told only once", plan(tooLate.state, on("07:32")).missed.isEmpty())
     }
 
+    /** With an encrypted library the file must not say when the app was used. */
+    @Test
+    fun aQuietStateSaysNothingOfTheLastLook() {
+        fun quiet(state: AlarmState, now: Long) = AlarmPlan.quiet(plan(state, now).state, now, BERLIN)
+        val off = quiet(state(daily.copy(isEnabled = false, doneDay = monday, doneAt = 5, skippedDay = monday)), on("12:00"))
+        assertEquals(AlarmState(listOf(daily.copy(isEnabled = false))), off)
+        val morning = quiet(state(daily), on("06:00"))
+        assertEquals(morning, quiet(state(daily), on("06:30")))
+        assertEquals("nothing is lost", listOf(on("07:00")), plan(morning, on("09:00")).missed)
+        assertTrue(plan(morning, on("07:00")).rings)
+        val missed = quiet(morning, on("09:00"))
+        assertEquals("only what the alarm itself says", at("2026-12-29T07:00+01:00") - 1, missed.lookedAt)
+        assertEquals(missed, quiet(missed, on("11:00")))
+        assertTrue("told only once", plan(missed, on("11:00")).missed.isEmpty())
+        val stopped = quiet(AlarmPlan.stop(ringing(morning, on("07:00"))), on("07:05"))
+        for (time in listOf("07:06", "12:00")) {
+            assertFalse(plan(stopped, on(time)).rings)
+            assertTrue(plan(stopped, on(time)).missed.isEmpty())
+        }
+        // The app dies with a ring that is due
+        val due = quiet(morning, on("07:01"))
+        assertEquals(listOf(on("07:00")), plan(due, on("08:00")).missed)
+    }
+
+    @Test
+    fun oneThatHasRungOnceDoesNotSayWhen() {
+        fun quiet(state: AlarmState, now: Long) = AlarmPlan.quiet(plan(state, now).state, now, BERLIN)
+        val rung = quiet(AlarmPlan.stop(ringing(state(once), on("07:00"))), on("07:01"))
+        assertEquals(once.copy(epochDay = 0, isEnabled = false), rung.alarm(2))
+        assertEquals("nor when it was missed", rung.alarm(2), quiet(state(once), on("09:00")).alarm(2))
+        val again = AlarmPlan.setEnabled(rung, 2, true, on("12:00"), BERLIN)
+        assertEquals(at("2026-12-29T07:00+01:00"), plan(again, on("12:00")).next!!.at)
+        // Its day is still to come, and counts if it is switched on again
+        val off = quiet(state(once.copy(isEnabled = false)), on("06:00"))
+        assertEquals(monday, off.alarm(2).epochDay)
+    }
+
+    /** The file can be read without the library, and must not tell for long that something has rung. */
+    @Test
+    fun aRingIsForgottenWhenItCannotComeAgain() {
+        fun look(state: AlarmState, now: Long, zone: TimeZone = BERLIN) = AlarmPlan.quiet(plan(state, now, zone).state, now, zone)
+        val weekly = daily.copy(weekdays = 1)
+        for (alarm in listOf(daily, weekly)) {
+            val next = at(if (alarm == daily) "2026-12-29T07:00+01:00" else "2027-01-04T07:00+01:00")
+            val stopped = look(AlarmPlan.stop(ringing(look(state(alarm), on("06:00")), on("07:00"))), on("07:01"))
+            assertEquals("it must not ring twice", monday, stopped.alarm(1).doneDay)
+            val newYork = TimeZone.getTimeZone("America/New_York")
+            assertEquals("nor in the west on the same day", next + 6 * 3_600_000, plan(look(stopped, on("12:00"), newYork), on("12:00"), newYork).next!!.at)
+            val evening = look(stopped, on("19:30"))
+            assertEquals(alarm, evening.alarm(1))
+            assertEquals("nothing but what the alarm says", next - 1, evening.lookedAt)
+            for (zone in listOf(BERLIN, newYork, TimeZone.getTimeZone("Asia/Tokyo"))) plan(evening, on("19:31"), zone).let {
+                assertFalse(it.rings)
+                assertTrue(it.missed.isEmpty())
+            }
+            assertEquals(evening, look(evening, on("22:00")))
+            assertEquals(next, plan(evening, on("22:00")).next!!.at)
+            assertEquals("the next one is still missed", listOf(next), plan(evening, next + 3_600_000).missed)
+        }
+        // The same for one that was left out
+        val skipped = look(AlarmPlan.skipNext(state(daily), setOf(1), on("06:00"), BERLIN), on("06:00"))
+        assertFalse(plan(skipped, on("07:00")).rings)
+        val evening = look(look(skipped, on("07:30")), on("20:00"))
+        assertEquals(daily, evening.alarm(1))
+        assertTrue(plan(evening, on("20:01")).missed.isEmpty())
+        // One that rings once keeps its day until it is off
+        val once = look(AlarmPlan.snooze(ringing(state(once), on("07:00")), on("21:00")), on("20:00"))
+        assertEquals(monday, once.alarm(2).doneDay)
+    }
+
     /** The clock goes back during that half hour. */
     @Test
     fun itIsDueForHalfAnHourInTheLongNight() {
@@ -171,6 +241,74 @@ class AlarmPlanTest {
         assertTrue(plan(past.state, on("07:00")).rings)
     }
 
+    /** The clock was set ahead for a test of the alarm, and back again. */
+    @Test
+    fun aClockThatWasAheadDoesNotTakeTheRealRing() {
+        val seven = at("2026-12-29T07:00+01:00")
+        for (alarm in listOf(daily, daily.copy(weekdays = 2))) {
+            val rang = AlarmPlan.stop(ringing(state(alarm), seven))
+            val back = plan(rang, on("22:00"))
+            assertEquals(seven, back.next!!.at)
+            assertTrue(plan(back.state, seven).rings)
+        }
+    }
+
+    /** The same for one that rings once, which is off then. */
+    @Test
+    fun aClockThatWasAheadDoesNotTakeTheOnlyRing() {
+        val seven = at("2026-12-29T07:00+01:00")
+        val alarm = once.copy(epochDay = monday + 1)
+        val start = plan(state(alarm), on("22:00")).state
+        val rang = AlarmPlan.stop(ringing(start, seven))
+        val missed = plan(start, at("2026-12-29T08:00+01:00"))
+        assertEquals(listOf(seven), missed.missed)
+        // Years, and somebody looks again
+        val farAhead = plan(plan(start, at("2031-05-05T07:00+02:00")).state, at("2031-05-05T07:01+02:00"))
+        for (over in listOf(rang, missed.state, farAhead.state)) {
+            assertFalse(over.alarm(2).isEnabled)
+            val back = plan(over, on("22:01"))
+            assertEquals(seven, back.next!!.at)
+            assertTrue(back.missed.isEmpty())
+            val stopped = AlarmPlan.stop(ringing(back.state, seven))
+            assertFalse("only once", stopped.alarm(2).isEnabled)
+            assertFalse(plan(stopped, at("2026-12-29T06:00+01:00")).state.alarm(2).isEnabled)
+        }
+        // What the user has switched off stays so
+        val off = AlarmPlan.setEnabled(start, 2, false, at("2026-12-29T06:00+01:00"), BERLIN)
+        assertNull(plan(off, on("22:01")).next)
+        // Nor does one come back that was set while the clock was years ahead
+        val far = AlarmPlan.save(AlarmState(), once.copy(epochDay = 0), at("2031-05-05T06:00+02:00"), BERLIN)
+        assertNull(plan(AlarmPlan.stop(ringing(far, at("2031-05-05T07:00+02:00"))), on("22:00")).next)
+        // The app has no reason to be started for ever because of it
+        assertTrue(AlarmTiming.mayComeBack(plan(rang, at("2026-12-30T06:00+01:00")).state.alarm(2)))
+        assertFalse(AlarmTiming.mayComeBack(plan(rang, at("2026-12-30T08:00+01:00")).state.alarm(2)))
+    }
+
+    @Test
+    fun aSnoozeIsNotFurtherAwayWhenTheClockIsSetBack() {
+        val snoozed = AlarmPlan.snooze(ringing(state(daily), on("07:00")), on("07:10"))
+        val back = plan(snoozed, on("06:02"))
+        assertEquals(on("06:12"), back.next!!.at)
+        assertEquals("it does not move on", on("06:12"), plan(back.state, on("06:05")).next!!.at)
+    }
+
+    @Test
+    fun aSnoozeAndARingLastAsLongAlsoIfTheClockIsSet() {
+        val snoozed = AlarmPlan.snooze(ringing(state(daily), on("07:00")), on("07:10"))
+        val hour = 3_600_000L
+        for (moved in listOf(hour, -hour)) {
+            val after = AlarmPlan.moved(snoozed, moved)
+            assertFalse(plan(after, on("07:02") + moved).rings)
+            assertTrue(plan(after, on("07:10") + moved).rings)
+        }
+        val ringing = AlarmPlan.moved(ringing(state(daily), on("07:00")), hour)
+        val later = plan(ringing, on("08:05"))
+        assertTrue(later.rings)
+        assertNull(later.unheard)
+        assertEquals("shows its time", on("07:00"), later.state.ringing!!.since)
+        assertEquals(snoozed, AlarmPlan.moved(snoozed, 2_000))
+    }
+
     @Test
     fun anotherTimeZone() {
         val newYork = TimeZone.getTimeZone("America/New_York")
@@ -210,6 +348,26 @@ class AlarmPlanTest {
         assertEquals("another time ends it", setOf(2L), time.ringing!!.ids)
         assertEquals(on("08:00"), plan(time, on("07:01")).next!!.at)
         assertNull(AlarmPlan.delete(AlarmPlan.delete(ringing, 1), 2).ringing)
+    }
+
+    /** The page of the alarm says when it rings after this, see AlarmForm.next. */
+    @Test
+    fun savingSetsItAnew() {
+        val tomorrow = at("2026-12-29T07:00+01:00")
+        val snoozed = AlarmPlan.snooze(ringing(state(once), on("07:00")), on("07:10"))
+        val saved = AlarmPlan.save(snoozed, once.copy(stationId = 9), on("07:05"), BERLIN)
+        assertEquals("the snooze stays", on("07:10"), plan(saved, on("07:05")).next!!.at)
+        val stopped = AlarmPlan.stop(ringing(saved, on("07:10")))
+        assertEquals(tomorrow, plan(stopped, on("07:11")).next!!.at)
+        assertEquals(9L, stopped.alarm(2).stationId)
+
+        val whileItRings = AlarmPlan.save(ringing(state(once), on("07:00")), once, on("07:01"), BERLIN)
+        assertEquals(setOf(2L), whileItRings.ringing!!.ids)
+        assertEquals(tomorrow, plan(AlarmPlan.stop(whileItRings), on("07:02")).next!!.at)
+
+        val skipped = AlarmPlan.skipNext(state(daily), setOf(1), on("06:58"), BERLIN)
+        assertEquals(on("07:00"), plan(AlarmPlan.save(skipped, daily, on("06:59"), BERLIN), on("06:59")).next!!.at)
+        assertFalse("not one that is over", plan(AlarmPlan.save(skipped, daily, on("07:05"), BERLIN), on("07:05")).rings)
     }
 
     @Test

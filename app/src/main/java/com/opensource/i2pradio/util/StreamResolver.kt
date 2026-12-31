@@ -40,6 +40,7 @@ object StreamResolver {
      * main thread when invoking.
      *
      * @param track gets every request before it is sent, so that the caller can cancel it
+     * @param onFailed gets the reason, if it is known, before null is returned
      */
     fun resolveBlocking(
         context: Context,
@@ -49,6 +50,7 @@ object StreamResolver {
         hlsHint: Boolean = false,
         codecHint: String = "",
         track: (Call) -> Unit = {},
+        onFailed: (PlaylistResolver.Result.Failed) -> Unit = {},
         stillWanted: () -> Boolean = { true }
     ): ResolvedStream? {
         // Fast path: if Radio Browser's catalog hints are authoritative for
@@ -94,6 +96,7 @@ object StreamResolver {
                     ResolvedStream(result.url, result.hlsDetected)
                 is PlaylistResolver.Result.Failed -> {
                     android.util.Log.w(TAG, "Playlist resolution failed: ${result.reason}")
+                    onFailed(result)
                     null
                 }
             }

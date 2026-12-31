@@ -859,8 +859,9 @@ private fun Bars(view: PlayerView, actions: PlayerActions, quiet: Color, s: Size
     val left = view.sleepEndsAt?.let { radioString(R.string.mini_minutes, minutesLeft(it, wallClock(5000)).toString()) }
     val sleep = left ?: radioString(R.string.player_sleep)
     val sound = radioString(if (ui.silent) R.string.player_muted else R.string.player_sound)
-    val wakes = view.wakesAt?.let { clock(LocalContext.current, it) }
-    val fit = barFit(listOfNotNull(record, sleep, wakes, sound), maxWidth, s)
+    val wakes = view.wakesAt?.let { foreign(clock(LocalContext.current, it)) }
+    val width = maxWidth
+    val fit = barFit(listOfNotNull(record, sleep, wakes, sound), width, s)
     Column(verticalArrangement = Arrangement.spacedBy(s.barGap)) {
         when (ui.record) {
             RecordLook.RUNNING -> Bar(
@@ -886,11 +887,26 @@ private fun Bars(view: PlayerView, actions: PlayerActions, quiet: Color, s: Size
         )
         if (wakes != null) Bar(
             wakes, RadioIcons.alarm, fit, enabled, c.dial, c.onDial,
-            said = radioString(R.string.alarm_title) + ", " + wakes, onClick = actions.alarms
+            said = radioString(R.string.alarm_title) + ", " + wakes, onClick = actions.alarms,
+            // Without it, nothing says what this time is.
+            sign = fit.icon ?: signBeside(wakes, width, fit, s)
         )
         if (ui.silent) Bar(
             sound, RadioIcons.mute, fit, enabled, c.onDial, c.dial, LocalContentColor.current, onClick = actions.sound
         ) else Bar(sound, RadioIcons.sound, fit, enabled, c.dial, c.onDial, onClick = actions.sound)
+    }
+}
+
+/** The size of an icon that fits beside [text] although others have none. */
+@Composable
+private fun signBeside(text: String, width: Dp, fit: BarFit, s: Sizes): Dp? {
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    return remember(text, width, density, fit) {
+        fun lines(room: Dp) = with(density) { measurer.measured(text, fit.label, room.roundToPx(), Int.MAX_VALUE) }.lineCount
+        val words = text.split(' ').maxOf { with(density) { measurer.measured(it, fit.label, Constraints.Infinity, 1).size.width.toDp() } }
+        val room = width - fit.side * 2
+        listOf(if (s.narrow) 20.dp else 22.dp, 16.dp).firstOrNull { words <= room - fit.gap - it && lines(room - fit.gap - it) <= lines(room) }
     }
 }
 
@@ -923,7 +939,7 @@ private fun barFit(said: List<String>, width: Dp, s: Sizes): BarFit {
 @Composable
 private fun Bar(
     text: String, icon: ImageVector, fit: BarFit, enabled: Boolean, fill: Color, words: Color, edge: Color? = null,
-    tint: Color = words, said: String? = null, does: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit
+    tint: Color = words, said: String? = null, does: String? = null, options: (() -> Unit)? = null, onClick: () -> Unit, sign: Dp? = fit.icon
 ) = Row(
     Modifier.fillMaxWidth().heightIn(min = fit.height).clip(RadioShapes.round).background(fill)
         .then(if (edge != null) Modifier.border(1.5.dp, edge, RadioShapes.round) else Modifier)
@@ -935,7 +951,7 @@ private fun Bar(
         .padding(horizontal = fit.side, vertical = 6.dp),
     Arrangement.spacedBy(fit.gap), Alignment.CenterVertically
 ) {
-    fit.icon?.let { Glyph(icon, it, tint) }
+    sign?.let { Glyph(icon, it, tint, Modifier.testTag("sign")) }
     RadioText(text, style = fit.label, color = words)
 }
 

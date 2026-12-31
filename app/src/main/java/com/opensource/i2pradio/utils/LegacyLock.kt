@@ -91,7 +91,7 @@ internal object LegacyLock {
         }
     } catch (e: OldSettings.UnreadableException) {
         // Then an old version can't read them either
-        android.util.Log.w("LegacyLock", "The old settings stay as they are", e)
+        android.util.Log.w("LegacyLock", "The old settings stay as they are: ${e.javaClass.simpleName}")
         null
     }
 

@@ -71,7 +71,7 @@ class TorService : Service() {
                 // Android 8+ refuses background services, and 12+ also foreground ones,
                 // when the process was not started by the user (Android Auto, a receiver).
                 // Tor's state stays as it is: TorManager finds a running proxy by itself.
-                Log.w(TAG, "Not allowed to start the Tor service from the background", e)
+                Log.w(TAG, "Not allowed to start the Tor service from the background: ${e.javaClass.simpleName}")
             }
         }
 
@@ -120,7 +120,7 @@ class TorService : Service() {
                 startForeground(NOTIFICATION_ID, createNotification(TorManager.TorState.STARTING))
                 TorManager.start(this, intent.getBooleanExtra(EXTRA_OPEN_INVIZIBLE, false)) { success ->
                     if (!success) {
-                        Log.e(TAG, "Failed to start Tor: ${TorManager.errorMessage}")
+                        Log.e(TAG, "Failed to start Tor")
                     }
                 }
             }

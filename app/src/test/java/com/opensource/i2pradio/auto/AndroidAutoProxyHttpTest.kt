@@ -4,6 +4,7 @@ import android.content.Context
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.net.ProxySettings
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.StreamResolver
 import io.mockk.every
@@ -82,6 +83,16 @@ class AndroidAutoProxyHttpTest {
         assertThrows(IOException::class.java) {
             blocked.newCall(Request.Builder().url("http://127.0.0.1:1/").build()).execute()
         }.also { assertEquals("Stream blocked: no permitted route", it.message) }
+    }
+
+    /** OkHttp takes no more than 2147483 seconds. */
+    @Test
+    fun `a proxy with a very long time to wait does not end the app`() {
+        val station = RadioStation(name = "s", streamUrl = "http://radio.example/x.mp3", proxyType = "CUSTOM", useProxy = true, proxyHost = "10.0.0.1", proxyPort = 8080, proxyConnectionTimeout = 9_999_999)
+        assertEquals(3_600_000, AndroidAutoProxyHttp.buildClient(context, station).connectTimeoutMillis)
+        // The phone and the alarm have the number as it was saved.
+        assertEquals(3600L, ProxySettings(connectionTimeoutSeconds = 9_999_999).connectSeconds)
+        assertEquals(60L, ProxySettings().connectSeconds)
     }
 
     @Test

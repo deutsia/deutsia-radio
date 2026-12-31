@@ -9,6 +9,7 @@ import android.view.WindowManager
 import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toArgb
 import androidx.core.os.UserManagerCompat
@@ -17,6 +18,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.opensource.i2pradio.ui.LocaleHelper
+import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.alarm.RingScreen
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
@@ -37,6 +39,8 @@ class RingActivity : AppCompatActivity() {
     private val canRead by lazy { UserManagerCompat.isUserUnlocked(this) }
 
     override fun attachBaseContext(newBase: Context) {
+        // The alarm has usually started the app, and only its main screen does this else.
+        if (UserManagerCompat.isUserUnlocked(newBase)) AppCompatDelegate.setDefaultNightMode(PreferencesHelper.getThemeMode(newBase))
         super.attachBaseContext(if (UserManagerCompat.isUserUnlocked(newBase)) LocaleHelper.applyLanguage(newBase) else newBase)
     }
 

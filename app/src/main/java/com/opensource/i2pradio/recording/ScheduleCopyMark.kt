@@ -2,6 +2,7 @@ package com.opensource.i2pradio.recording
 
 import android.content.Context
 import android.util.Log
+import com.opensource.i2pradio.utils.SealedFile
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -14,8 +15,9 @@ import kotlin.concurrent.withLock
  * encrypted library can be closed, or the storage can be full. The store may then still say
  * that a station which was moved to Tor is reached directly.
  *
- * On the disk it is the other way round: [file] exists while the store is current. Removing
- * a file also works when the storage is full.
+ * On the disk it is the other way round: [file] is there and empty while the store is current. It gets
+ * a byte when it is not, or goes: removing a file also works when the storage is full. It is not made
+ * anew each time, because the file system notes when a file was made, which would tell of a change.
  *
  * The copies for the alarms have a mark of their own, so that a problem with one is none for the other.
  */
@@ -23,7 +25,7 @@ internal class ScheduleCopyMark(private val file: File) {
 
     private val lock = ReentrantLock()
     private val isCurrentAgain = lock.newCondition()
-    private var isCurrent = file.exists()
+    private var isCurrent = file.exists() && file.length() == 0L
     /** Counts the beginning and the end of each change. */
     private var steps = 0L
     private var underWay = 0
@@ -32,8 +34,14 @@ internal class ScheduleCopyMark(private val file: File) {
 
     fun set() = lock.withLock {
         isCurrent = false
-        if (!file.delete() && file.exists()) Log.e("ScheduleCopyMark", "Can't be set")
+        if (!file.exists() || file.length() > 0) return
+        try { file.writeBytes(ByteArray(1)) } catch (e: IOException) { file.delete() }
+        hideDate()
+        if (file.exists() && file.length() == 0L) Log.e("ScheduleCopyMark", "Can't be set")
     }
+
+    /** The date is always the same. The file system also notes when it was set, so with an encrypted library that is done whenever the app is left. */
+    fun hideDate() = lock.withLock { SealedFile.hideDate(file) }
 
     /** Run [write], which changes the library. The store must be brought in step afterwards. */
     suspend fun <T> during(write: suspend () -> T): T {
@@ -62,7 +70,8 @@ internal class ScheduleCopyMark(private val file: File) {
     fun clear(step: Long?) = lock.withLock {
         if (step != steps || isCurrent) return
         isCurrent = try {
-            file.createNewFile()
+            if (!file.createNewFile()) file.writeBytes(ByteArray(0))
+            hideDate()
             true
         } catch (e: IOException) {
             Log.e("ScheduleCopyMark", "Can't be taken back")

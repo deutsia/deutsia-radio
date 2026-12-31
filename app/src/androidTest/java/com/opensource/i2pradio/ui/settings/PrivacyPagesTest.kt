@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import androidx.test.platform.app.InstrumentationRegistry
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.recording.RecordingEngine
 import com.opensource.i2pradio.ui.theme.Look
 import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.utils.LibraryLock
@@ -45,6 +46,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.atomic.AtomicInteger
 
 /** The pages that ask for a password, in an app that has none: what fits, and what is said where. */
 @OptIn(ExperimentalTestApi::class)
@@ -181,6 +183,25 @@ class PrivacyPagesTest {
         assertFalse("Nothing has happened yet", LibraryLock.hasPassword(context))
     }
 
+    /** Whoever lets the copies go has to know that something may be lost with them. */
+    @Test
+    fun theUserIsWarnedIfACopyMayHaveTheOnlyKey() {
+        val copy = java.io.File(context.getDatabasePath(com.opensource.i2pradio.data.RadioDatabase.NAME).path + ".decrypted")
+        val folder = com.opensource.i2pradio.utils.RecordingKeys.folder(context)
+        assertFalse("Something is left of another run", copy.exists() || folder.exists())
+        folder.mkdirs()
+        try {
+            copy.writeText("SQLite format 3\u0000")
+            java.io.File(folder, "3".repeat(32)).writeBytes(ByteArray(com.opensource.i2pradio.utils.SealedFile.BLOCK) { 9 })
+            show(SettingsPage.ENCRYPT)
+            rule.waitUntil(10_000) { privacy.copies != null }
+            rule.onNodeWithText(text(R.string.library_open_copy_recordings), substring = true).performScrollTo().assertIsDisplayed()
+        } finally {
+            copy.delete()
+            folder.deleteRecursively()
+        }
+    }
+
     @Test
     fun exportFirstComesBackToTheEncryption() {
         show(SettingsPage.ENCRYPT)
@@ -221,6 +242,22 @@ class PrivacyPagesTest {
             for (id in listOf(R.string.enc_stay, R.string.enc_copying, R.string.enc_then, R.string.enc_keeps)) {
                 rule.onNode(hasText(text(id), substring = true) and inIt).performScrollTo().assertIsDisplayed()
             }
+        }
+    }
+
+    /** With the first password both are done at once. Neither may be, or the user has a lock that nobody told of. */
+    @Test
+    fun whileSomethingIsRecordedNoPasswordIsSet() {
+        val running = RecordingEngine::class.java.getDeclaredField("running").apply { isAccessible = true }.get(null) as AtomicInteger
+        show(SettingsPage.ENCRYPT)
+        running.incrementAndGet()
+        try {
+            for (field in listOf(PasswordField.NEW, PasswordField.AGAIN)) rule.onNodeWithTag(field.name).performScrollTo().performTextInput("nur ein Test")
+            rule.onNodeWithTag("answer").performScrollTo().performClick()
+            rule.waitUntil(20_000) { privacy.failure == R.string.change_recording }
+            assertFalse(LibraryLock.hasPassword(context))
+        } finally {
+            running.decrementAndGet()
         }
     }
 }

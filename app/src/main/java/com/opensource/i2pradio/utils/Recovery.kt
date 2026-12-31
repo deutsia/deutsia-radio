@@ -129,7 +129,7 @@ internal class RecoveryFile(private val library: File) {
             }
             if (part.renameTo(file)) syncFolder(library.parentFile!!)
         } catch (e: IOException) {
-            android.util.Log.w("RecoveryFile", "The copy of the recovery slot can't be written", e)
+            android.util.Log.w("RecoveryFile", "The copy of the recovery slot can't be written: ${e.javaClass.simpleName}")
         } finally {
             part.delete()
         }

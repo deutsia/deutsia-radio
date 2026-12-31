@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -23,8 +24,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.recording.SealedRecordings
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.library.RedButton
+import com.opensource.i2pradio.ui.library.counted
 import com.opensource.i2pradio.ui.parts.Note
 import com.opensource.i2pradio.ui.parts.PasswordInput
 import com.opensource.i2pradio.ui.parts.PrimaryButton
@@ -32,8 +35,12 @@ import com.opensource.i2pradio.ui.parts.RadioSheet
 import com.opensource.i2pradio.ui.parts.SecondaryButton
 import com.opensource.i2pradio.ui.parts.ShowPasswords
 import com.opensource.i2pradio.ui.theme.RadioText
+import com.opensource.i2pradio.ui.theme.RadioTheme
+import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.radioString
 import com.opensource.i2pradio.utils.LibraryLock
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The first password of the app. */
 @Composable
@@ -98,6 +105,7 @@ internal fun EncryptPage(model: SettingsModel, privacy: PrivacyModel) {
         // What the encryption will not cover is decided first.
         if (copies.isNotEmpty()) {
             Note(radioString(R.string.library_open_copy_message), lead = radioString(R.string.library_open_copy_title) + ".", warning = true)
+            if (privacy.losesRecordings) Note(radioString(R.string.library_open_copy_recordings), warning = true)
             RedButton(radioString(R.string.library_open_copy_delete), null, privacy::deleteCopies)
             SecondaryButton(radioString(R.string.library_open_copy_keep), privacy::keepCopies, Modifier.fillMaxWidth())
             return@Page
@@ -130,6 +138,9 @@ internal fun DecryptPage(model: SettingsModel, privacy: PrivacyModel) {
     val asks = stored { PreferencesHelper.isAppLockEnabled(it) && PreferencesHelper.isRequireAuthOnLaunch(it) }
     Page(R.string.dec_title, model, SettingsPage.DECRYPT) {
         RadioText(radioString(R.string.dec_text), Modifier.padding(horizontal = 6.dp))
+        val context = LocalContext.current
+        val recordings by produceState(0) { value = withContext(Dispatchers.IO) { SealedRecordings.list(context).recordings.size } }
+        if (recordings > 0) RadioText(counted(R.plurals.dec_recordings, recordings), Modifier.padding(horizontal = 6.dp))
         RadioText(radioString(if (asks) R.string.dec_asks else R.string.dec_opens), Modifier.padding(horizontal = 6.dp))
         Fields(privacy, mapOf(PasswordField.CURRENT to R.string.auth_password_hint), decrypt)
         Answer(privacy, R.string.dec_button, decrypt)
@@ -151,6 +162,9 @@ internal fun Page(
     Column(Modifier.fillMaxWidth().padding(top = 6.dp), Arrangement.spacedBy(12.dp), content = content)
 }
 
+/** For a hint. It is allowed all the same. */
+internal fun isEasyToGuess(password: CharSequence) = password.isNotEmpty() && (password.length < 12 || password.all(Char::isDigit))
+
 /** @param onDone null if other fields follow */
 @Composable
 internal fun Fields(privacy: PrivacyModel, labels: Map<PasswordField, Int>, onDone: (() -> Unit)?) = Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -166,6 +180,9 @@ internal fun Fields(privacy: PrivacyModel, labels: Map<PasswordField, Int>, onDo
         PasswordInput(
             radioString(label), privacy.text(field), { privacy.type(field, it) }, seen, Modifier, privacy.errors[field]?.let { radioString(it) },
             Modifier.focusRequester(focus.getValue(field)).testTag(field.name), onDone.takeIf { field == labels.keys.last() }
+        )
+        if (field == PasswordField.NEW && isEasyToGuess(privacy.text(field))) RadioText(
+            radioString(R.string.password_short_hint), Modifier.padding(horizontal = 16.dp), RadioType.meta, RadioTheme.colors.ink2
         )
     }
     if (labels.keys.any { privacy.text(it).isNotEmpty() }) ShowPasswords(seen) { seen = it }

@@ -2,6 +2,7 @@ package com.opensource.i2pradio.recording
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.opensource.i2pradio.utils.withoutRoomForSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,6 +59,14 @@ class ScheduleLogTest {
         assertTrue(log.all().isEmpty())
         log.update { mapOf(2L to ScheduleHistory(window, 9)) }
         assertEquals(setOf(2L), ScheduleLog(context, FILE).all().keys)
+    }
+
+    @Test
+    fun saysWhetherItIsOnTheDisk() {
+        val log = ScheduleLog(context, FILE)
+        assertEquals(true, log.update { mapOf(1L to ScheduleHistory(window, 7)) })
+        withoutRoomForSettings(context) { assertEquals(false, log.update { mapOf(1L to ScheduleHistory(window, 8)) }) }
+        assertEquals(true, log.update { mapOf(1L to ScheduleHistory(window, 9)) })
     }
 
     private companion object {

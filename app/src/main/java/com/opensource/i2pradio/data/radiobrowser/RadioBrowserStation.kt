@@ -2,6 +2,7 @@ package com.opensource.i2pradio.data.radiobrowser
 
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.StationSource
+import com.opensource.i2pradio.data.StationTexts
 import org.json.JSONObject
 
 /**
@@ -38,22 +39,24 @@ data class RadioBrowserStation(
          * Parse a RadioBrowserStation from a JSONObject
          */
         fun fromJson(json: JSONObject): RadioBrowserStation {
+            fun text(name: String) = StationTexts.name(json.optString(name, ""))
+            fun address(name: String) = StationTexts.addressOrNull(json.optString(name, "")).orEmpty()
             return RadioBrowserStation(
-                stationuuid = json.optString("stationuuid", ""),
-                name = json.optString("name", "").trim(),
-                url = json.optString("url", ""),
-                urlResolved = json.optString("url_resolved", ""),
-                homepage = json.optString("homepage", ""),
-                favicon = json.optString("favicon", ""),
-                tags = json.optString("tags", ""),
-                country = json.optString("country", ""),
-                countrycode = json.optString("countrycode", ""),
-                state = json.optString("state", ""),
-                language = json.optString("language", ""),
-                languagecodes = json.optString("languagecodes", ""),
+                stationuuid = text("stationuuid"),
+                name = text("name").trim(),
+                url = address("url"),
+                urlResolved = address("url_resolved"),
+                homepage = address("homepage"),
+                favicon = address("favicon"),
+                tags = json.optString("tags", "").take(StationTexts.MAX_ADDRESS),
+                country = text("country"),
+                countrycode = text("countrycode"),
+                state = text("state"),
+                language = text("language"),
+                languagecodes = text("languagecodes"),
                 votes = json.optInt("votes", 0),
-                lastchangetime = json.optString("lastchangetime", ""),
-                codec = json.optString("codec", ""),
+                lastchangetime = text("lastchangetime"),
+                codec = text("codec"),
                 bitrate = json.optInt("bitrate", 0),
                 hls = json.optInt("hls", 0) == 1,
                 lastcheckok = json.optInt("lastcheckok", 0) == 1,

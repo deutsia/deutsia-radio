@@ -75,6 +75,11 @@ class AlarmModel(private val app: Application) : AndroidViewModel(app) {
         look()
     }
 
+    fun libraryLocked() {
+        reading?.cancel()
+        shown.value = null
+    }
+
     /** The screen is seen again. Android does not tell when something was allowed or forbidden meanwhile. */
     fun resumed() = look()
 
@@ -100,8 +105,9 @@ class AlarmModel(private val app: Application) : AndroidViewModel(app) {
         asksToDiscard = false
     }
 
+    /** Not any more once it is being saved, that would be lost. */
     fun change(form: AlarmForm) {
-        this.form = form
+        if (saving?.isActive != true) this.form = form
     }
 
     fun state(): ArrayList<String>? = if (!isOpen) null else arrayListOf("$listOpen").apply { form?.let { addAll(it.saved()) } }
@@ -119,6 +125,8 @@ class AlarmModel(private val app: Application) : AndroidViewModel(app) {
     /** False if something stays open: the question about changes, or the list under the page. */
     fun askToClose(onward: Onward? = null): Boolean {
         this.onward = onward
+        // It closes by itself in a moment.
+        if (form != null && saving?.isActive == true) return false
         if (form != null && form != began) {
             asksToDiscard = onward != null || !asksToDiscard
             return false
@@ -148,8 +156,11 @@ class AlarmModel(private val app: Application) : AndroidViewModel(app) {
         showsErrors = true
         if (form.lacksDays || form.stationId == 0L || saving?.isActive == true) return
         saving = viewModelScope.launch {
+            // The page says so already.
+            if (!repository.hasStation(form.stationId)) return@launch
             val done = repository.save(form.alarm())
-            saved.value = true
+            // Not another page that was opened since.
+            if (this@AlarmModel.form == form) saved.value = true
             after(done.hasStation)
         }
     }
@@ -167,7 +178,11 @@ class AlarmModel(private val app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(id: Long) {
-        viewModelScope.launch { repository.delete(id) }
+        viewModelScope.launch {
+            // Or it would come back.
+            saving?.join()
+            repository.delete(id)
+        }
     }
 
     private fun after(hasStation: Boolean) {

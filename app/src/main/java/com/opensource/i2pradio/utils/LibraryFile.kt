@@ -80,6 +80,7 @@ internal object LibraryFile {
     }
 
     internal fun versionOf(tables: Set<String>, columns: Set<String>): Int = when {
+        "hidden_values" in tables -> 12
         "scheduled_recordings" in tables -> 11
         "displayOrder" in columns -> 10
         "hlsHint" in columns -> 9
@@ -91,6 +92,9 @@ internal object LibraryFile {
         "proxyType" in columns -> 2
         else -> 1
     }
+
+    /** One of an old version has no table for hidden values. */
+    fun hasHidden(db: SupportSQLiteDatabase): Boolean = "hidden_values" in names(db, "SELECT name FROM sqlite_master WHERE type = 'table'", "name")
 
     private fun names(db: SupportSQLiteDatabase, sql: String, column: String): Set<String> =
         db.query(sql).use { cursor ->

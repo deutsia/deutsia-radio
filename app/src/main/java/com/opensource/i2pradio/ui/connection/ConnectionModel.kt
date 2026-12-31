@@ -65,13 +65,29 @@ class ConnectionModel(private val app: Application) : AndroidViewModel(app) {
 
     fun openProxy() {
         proxyScroll = ScrollState(0)
-        if (form == began) {
-            began = ProxyForm.of(PreferencesHelper.getCustomProxy(app), PreferencesHelper.getCustomProxyPasswordOrNull(app))
-            form = began
-            errors = emptyMap()
-            tries = 0
-        }
+        read()
         page = ConnectionPage.PROXY
+    }
+
+    /** What is stored. Not over something that was typed. */
+    private fun read() {
+        if (form != began) return
+        began = ProxyForm.of(PreferencesHelper.getCustomProxy(app), PreferencesHelper.getCustomProxyPasswordOrNull(app))
+        form = began
+        errors = emptyMap()
+        tries = 0
+    }
+
+    /** Only what was typed waits for the login. */
+    fun libraryLocked() {
+        lastCheck = null
+        if (form != began) return
+        began = ProxyForm()
+        form = began
+    }
+
+    fun libraryOpened() {
+        if (page == ConnectionPage.PROXY) read()
     }
 
     fun leave() {

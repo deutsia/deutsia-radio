@@ -157,6 +157,33 @@ class SchedulePageTest : RealAppTest() {
     }
 
     @Test
+    fun aStationThatWasDeletedCannotBePlanned() {
+        open(station)
+        wait("The station") { shown(hasText("Pier nine")) }
+        runBlocking { library.deleteStation(station) }
+        see(R.string.sch_station_gone)
+        save()
+        wait("The error") { screenValue { it.schedules.errors[ScheduleField.STATION] } == R.string.sch_station_gone }
+        assertTrue(all().isEmpty())
+        see(R.string.sch_next_title)
+        rule.onNode(hasTestTag("station")).performScrollTo().performClick()
+        wait("The stations") { shown(hasText("Lighthouse")) }
+        rule.onNode(hasText("Lighthouse")).performScrollTo().performClick()
+        save()
+        wait("One in the library") { all().size == 1 }
+        assertEquals(other.id, all().single().stationId)
+    }
+
+    @Test
+    fun oneThatNeverBeganIsNotCalledFinished() {
+        val yesterday = dayAt(System.currentTimeMillis()) - 1
+        runBlocking { schedules.save(ScheduledRecording(0, station.id, station.name, ScheduleTiming(0, yesterday, 60, 120, TimeZone.getDefault().id), true)).id }
+        openRecordings()
+        wait("Its state") { shown(hasText(text(R.string.schedule_result_missed), substring = true)) }
+        assertFalse(shown(hasText(text(R.string.sch_finished))))
+    }
+
+    @Test
     fun aLinkLeadsAwayOnlyAfterTheQuestion() {
         open(station)
         tap(R.string.sch_weekly)

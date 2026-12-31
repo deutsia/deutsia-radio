@@ -83,6 +83,18 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, port: Int
             repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
         }
 
+        /** [seconds] of silence as MP3, after which it sends nothing more and waits until the app hangs up. */
+        fun mutedRadio(seconds: Int, onEnd: () -> Unit) = LocalServer {
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\nConnection: close\r\n\r\n".toByteArray())
+            repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
+            try {
+                it.getInputStream().read()
+            } finally {
+                onEnd()
+            }
+        }
+
         /** [seconds] of silence as an MP3 file whose length is known. */
         fun file(seconds: Int) = ByteArrayOutputStream().let { out ->
             repeat(seconds * 44_100 / 1152) { out.write(SILENT_MP3) }
@@ -102,6 +114,22 @@ class LocalServer(private val page: (String) -> ByteArray? = { null }, port: Int
                 out.write(if (said) ByteArray(1) else block)
                 said = true
                 Thread.sleep(150)
+            }
+        }
+
+        /** Silent MP3 without an end that says [words] about itself: in its answer, and each again as a song and in a tag. */
+        fun radioWithWords(words: Map<String, String>) = LocalServer {
+            val frames = listOf("TIT2", "TPE1", "TALB", "TRSN", "TCON").fold(ByteArray(0)) { all, id ->
+                val body = byteArrayOf(3) + words.values.joinToString(" ").toByteArray()
+                all + id.toByteArray() + ByteBuffer.allocate(4).putInt(body.size).array() + ByteArray(2) + body
+            }
+            val length = ByteArray(4) { i -> (frames.size shr (7 * (3 - i)) and 0x7F).toByte() }
+            val out = it.getOutputStream()
+            out.write("HTTP/1.1 200 OK\r\nContent-Type: audio/mpeg\r\n${words.entries.joinToString("") { (key, value) -> "$key: $value\r\n" }}Connection: close\r\n\r\n".toByteArray())
+            out.write("ID3".toByteArray() + byteArrayOf(3, 0, 0) + length + frames)
+            while (true) {
+                repeat(20) { _ -> out.write(SILENT_MP3) }
+                Thread.sleep(400)
             }
         }
 

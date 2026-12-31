@@ -84,6 +84,21 @@ class RingSoundTest {
         assertEquals(Sound.PHONE, look(40_000, MISSING))
     }
 
+    /** The user has fallen asleep with it, or the app has not ended it. */
+    @Test
+    fun anInternetCallKeepsItSoftOnlyForAMinute() {
+        fun look(after: Long, station: StationSound, call: Boolean = true) =
+            sound.next(RingMoment(ringAt + after, ringAt, station, ringAt, ringAt - 180_000, isInternetCall = call))
+        assertEquals(Sound.PHONE_QUIET, look(0, HEARD))
+        assertEquals(Sound.PHONE_QUIET, look(59_999, MISSING))
+        assertEquals(Sound.PHONE, look(60_000, MISSING))
+        assertEquals(Sound.STATION, look(70_000, HEARD))
+        // One that begins while it rings has its minute, too.
+        look(300_000, HEARD, call = false)
+        assertEquals(Sound.PHONE_QUIET, look(301_000, HEARD))
+        assertNotEquals(Sound.PHONE_QUIET, look(361_000, HEARD))
+    }
+
     @Test
     fun aStationThatMayEndTheAppIsLeftAlone() = assertEquals(Sound.PHONE, look(0, HEARD, avoids = true))
 

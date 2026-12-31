@@ -6,8 +6,10 @@ import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Metadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -16,12 +18,15 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.TeeAudioProcessor
+import androidx.media3.extractor.metadata.icy.IcyHeaders
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.net.BlockReason
+import com.opensource.i2pradio.net.OpenCalls
 import com.opensource.i2pradio.net.StreamHttpClient
 import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.net.StreamRouteInputs
 import com.opensource.i2pradio.playback.NoThirdPartyApps
+import com.opensource.i2pradio.playback.SongTitle
 import com.opensource.i2pradio.playback.isFlvCodec
 import com.opensource.i2pradio.playback.streamSource
 import com.opensource.i2pradio.recording.ScheduleCopyMark
@@ -30,10 +35,12 @@ import com.opensource.i2pradio.recording.StoredRoute
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.util.BandwidthTrackingInterceptor
+import com.opensource.i2pradio.util.PlaylistResolver
 import com.opensource.i2pradio.util.ResolvedStream
 import com.opensource.i2pradio.util.StreamResolver
 import com.opensource.i2pradio.util.StreamUserAgent
 import com.opensource.i2pradio.util.appScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -93,7 +100,14 @@ internal class AlarmStream(
     /** Where the station belongs. Null until that is known. */
     var network: ProxyType? = null
         private set
+    /** The last one of this connection, as artist and title. The artist may be null. */
+    var song: Pair<String?, String>? = null
+        private set
+    /** As the station itself calls it. */
+    var genre: String? = null
+        private set
     val name: String get() = copy.name
+    val plateId: String get() = copy.plateId
     val stationId: Long get() = copy.id
 
     var volume = 0f
@@ -103,8 +117,10 @@ internal class AlarmStream(
         }
 
     private var player: ExoPlayer? = null
+    private val calls = OpenCalls()
     private val news = Channel<Unit>(Channel.CONFLATED)
     private var torAskedAt: Long? = null
+    private var isFromPlaylist = false
     private val job: Job = scope.launch { run() }
 
     private fun now() = SystemClock.elapsedRealtime()
@@ -152,7 +168,15 @@ internal class AlarmStream(
             // After a failure it has to be heard first.
             if (failures == 0) show(StationSound.CONNECTING, null)
             val begun = now()
-            val wasCut = play(station)
+            val wasCut = try {
+                play(station)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Nothing about a station may end the alarm.
+                Log.w(TAG, "The station cannot be played: ${e.javaClass.simpleName}")
+                false
+            }
             release()
             if (wasCut) {
                 failures = 0
@@ -162,6 +186,8 @@ internal class AlarmStream(
             failures = if (sound == StationSound.HEARD || now() - begun > LONG_MILLIS) 1 else failures + 1
             val missing = if (route is StreamRoute.Proxied && !withContext(Dispatchers.IO) { StoredRoute.answers(route) }) troubleOf(route) else null
             show(StationSound.MISSING, missing ?: AlarmTrouble.NOT_ANSWERING)
+            // It may name another address since. The known one stays until it does.
+            if (isFromPlaylist) PlaylistResolver.forget(station.station.url)
             // It does not want this app, so it is not asked again and again.
             if (missing == null && NoThirdPartyApps.owns(station.station.url)) return
             sleep((FIRST_WAIT_MILLIS shl (failures - 1).coerceIn(0, 3)).coerceAtMost(MAX_WAIT_MILLIS))
@@ -172,6 +198,7 @@ internal class AlarmStream(
     private suspend fun play(station: AlarmStation): Boolean {
         // What an unread playlist leads to is not known.
         val stream = resolve(station)?.takeIf { it.wasResolved } ?: return false
+        isFromPlaylist = stream.url != station.station.url
         val route = decide(station, stream.url)
         if (route is StreamRoute.Blocked) return false
         val meter = SoundMeter()
@@ -190,6 +217,18 @@ internal class AlarmStream(
                     hasFailed = true
                     news.trySend(Unit)
                 }
+            }
+
+            override fun onMetadata(metadata: Metadata) {
+                song = SongTitle.split(SongTitle.linesOf(metadata).lastOrNull() ?: return)
+                onChange()
+            }
+
+            override fun onTracksChanged(tracks: Tracks) {
+                genre = tracks.groups.flatMap { group -> (0 until group.length).mapNotNull { group.getTrackFormat(it).metadata } }
+                    .flatMap { sent -> (0 until sent.length()).map(sent::get) }
+                    .firstNotNullOfOrNull { (it as? IcyHeaders)?.genre?.trim()?.ifEmpty { null } } ?: return
+                onChange()
             }
         })
         player.prepare()
@@ -234,10 +273,11 @@ internal class AlarmStream(
     private fun build(station: AlarmStation, url: String, hls: Boolean, route: StreamRoute, meter: SoundMeter): ExoPlayer {
         val timeout = when {
             route !is StreamRoute.Proxied -> 30L
-            route.type == ProxyType.CUSTOM && route.proxy.connectionTimeoutSeconds > 0 -> route.proxy.connectionTimeoutSeconds.toLong()
+            route.type == ProxyType.CUSTOM -> route.proxy.connectSeconds
             else -> 60L
         }
         val client = OkHttpClient.Builder()
+            .eventListener(calls)
             .addInterceptor(BandwidthTrackingInterceptor(context))
             // The rule may change between two pieces of a stream.
             .addInterceptor { chain ->
@@ -271,6 +311,10 @@ internal class AlarmStream(
     private fun release() {
         player?.release()
         player = null
+        // The player cannot end a wait for a station that has gone silent.
+        calls.cancelAll()
+        song = null
+        genre = null
     }
 
     private suspend fun decide(station: AlarmStation, url: String): StreamRoute = withContext(Dispatchers.IO) { decideNow(station, url) }

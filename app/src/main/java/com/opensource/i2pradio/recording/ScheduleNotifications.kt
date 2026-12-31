@@ -101,11 +101,17 @@ internal object ScheduleNotifications {
     /** The user wants no names on the locked phone any more. The list of recordings still has the results. */
     fun removeNamedResults(context: Context) = namedResults(context).forEach { manager(context).cancel(it.tag, it.id) }
 
+    /** After the results have moved into the encrypted library, where the user sees them now. @param except schedules whose result is still outside */
+    fun removeResults(context: Context, except: Set<Long>) {
+        val kept = except.map(::runningId)
+        manager(context).activeNotifications.filter { it.tag == RESULT_TAG && it.id !in kept }.forEach { manager(context).cancel(it.tag, it.id) }
+    }
+
     /** These stay as they are when the phone is locked later, so the name is never in them then. */
     private fun hidesNames(context: Context) = LockScreenNames.areHidden(context)
 
     private fun shown(texts: Context, stationName: String, hidesName: Boolean): String =
-        if (hidesName) texts.getString(R.string.schedule_notification_title) else stationName
+        if (hidesName || stationName.isEmpty()) texts.getString(R.string.schedule_notification_title) else stationName
 
     /** Also for the list of schedules. */
     @StringRes

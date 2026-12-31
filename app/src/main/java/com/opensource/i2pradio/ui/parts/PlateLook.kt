@@ -27,7 +27,7 @@ data class PlateLook(val letters: String, val color: StationColor, val pattern: 
 }
 
 /** A directory's station keeps its colour when it is saved, and one of the person's own when it is renamed. */
-private val RadioStation.plateId
+internal val RadioStation.plateId
     get() = radioBrowserUuid?.ifBlank { null } ?: if (id != 0L) id.toString() else streamUrl
 
 /** Ids count up, and neighbours in a list should not look alike. The last step of MurmurHash3. */

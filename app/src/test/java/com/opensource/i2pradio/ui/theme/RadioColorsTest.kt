@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -27,6 +28,7 @@ class RadioColorsTest {
         atLeast(4.5, "$name on2 on body", c.on2, c.body)
         atLeast(7.0, "$name offOn on off", c.offOn, c.off)
         atLeast(4.5, "$name offOn2 on off", c.offOn2, c.off)
+        atLeast(4.5, "$name offBad on a box on off", c.offBad, c.offOn.copy(alpha = 0.1f).compositeOver(c.off))
         atLeast(4.5, "$name mark on the handle", c.mark, c.onDial)
         atLeast(7.0, "$name onDial on dial", c.onDial, c.dial)
         atLeast(7.0, "$name knob on dial", c.knob, c.dial)

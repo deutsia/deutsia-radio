@@ -12,13 +12,16 @@ import org.junit.Test
 class HelperMissingTest : RealAppTest() {
     private val onion = hidden.copy(streamUrl = "http://radioinvalidradioinvalidradioinvalidradioinvalidradioin.onion/live.mp3")
 
+    /** The route follows a moment after the phase. */
+    private fun asksForTor() = wait("The refusal") { states.route.value.now?.refusal == BlockReason.TOR_NOT_CONNECTED }
+
     @Test
     fun aTorStationAsksForTorAtOnce() {
         play(onion, Phase.BLOCKED)
-        assertEquals(BlockReason.TOR_NOT_CONNECTED, states.route.value.now?.refusal)
+        asksForTor()
         // Its address says nothing about what it is, so it is asked first.
         play(onion.copy(streamUrl = onion.streamUrl.removeSuffix("live.mp3")), Phase.BLOCKED)
-        assertEquals(BlockReason.TOR_NOT_CONNECTED, states.route.value.now?.refusal)
+        asksForTor()
     }
 
     @Test

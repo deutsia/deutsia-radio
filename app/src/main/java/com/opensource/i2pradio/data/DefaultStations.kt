@@ -22,7 +22,7 @@ object DefaultStations {
         return try {
             loadStationsFromFile(context, BUNDLED_STATIONS_FILE)
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to load bundled stations, using fallback", e)
+            Log.e(TAG, "Failed to load bundled stations, using fallback: ${e.javaClass.simpleName}")
             getFallbackStations()
         }
     }

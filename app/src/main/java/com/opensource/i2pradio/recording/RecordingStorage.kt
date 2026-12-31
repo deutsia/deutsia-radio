@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.webkit.MimeTypeMap
 import androidx.annotation.RequiresApi
 import androidx.core.content.ContextCompat
 import androidx.documentfile.provider.DocumentFile
@@ -18,11 +19,19 @@ import java.io.File
 import java.io.IOException
 import java.io.OutputStream
 
-/** Puts recordings into the folder the user chose, or into the shared Music or Download folder. */
-class RecordingStorage(private val context: Context) : RecordingStore {
+/** A copy of a recording that is in the app too. */
+internal interface ExportFile : RecordingFile {
+    val uri: Uri
+}
+
+/**
+ * Puts recordings into the folder the user chose, or into the shared Music or Download folder.
+ * @param isExport always into the shared one, and as an [ExportFile]. If the app dies meanwhile, it is deleted.
+ */
+class RecordingStorage(private val context: Context, private val isExport: Boolean = false) : RecordingStore {
 
     // Read once, so that all files of a recording end up in the same place.
-    private val customFolder: String? = PreferencesHelper.getRecordingDirectoryUri(context)
+    private val customFolder: String? = if (isExport) null else PreferencesHelper.getRecordingDirectoryUri(context)
 
     override fun create(name: String, format: String, segmented: Boolean): RecordingFile = when {
         customFolder != null -> inCustomFolder(customFolder, name, format)
@@ -34,8 +43,9 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         try {
             val folder = DocumentFile.fromTreeUri(context, Uri.parse(folderUri))
             if (folder == null || !folder.canWrite()) throw failure(R.string.recording_error_cannot_write_directory)
-            // The folder's provider adds the extension and avoids taken names.
-            val document = folder.createFile(RecordingFormat.mimeType(format), name)
+            // The folder's provider avoids taken names, and adds the extension if Android knows one.
+            val type = RecordingFormat.mimeType(format)
+            val document = folder.createFile(type, if (MimeTypeMap.getSingleton().hasMimeType(type)) name else "$name.$format")
                 ?: throw failure(R.string.recording_error_cannot_create_file)
             val raw = context.contentResolver.openOutputStream(document.uri) ?: run {
                 document.delete()
@@ -91,7 +101,9 @@ class RecordingStorage(private val context: Context) : RecordingStore {
         } catch (e: Exception) {
             throw failure(R.string.recording_error_cannot_create_file, e)
         }
-        return object : RecordingFile {
+        if (isExport) UnfinishedRecordings.exporting(context, uri)
+        return object : ExportFile {
+            override val uri = uri
             override val stream = raw
 
             override fun keep(): String {
@@ -100,11 +112,13 @@ class RecordingStorage(private val context: Context) : RecordingStore {
                 } catch (e: Exception) {
                     throw failure(R.string.recording_error_cannot_create_file, e)
                 }
+                if (isExport) UnfinishedRecordings.closed(context, uri)
                 return "$folder/${displayName(uri) ?: fileName}"
             }
 
             override fun discard() {
                 resolver.delete(uri, null, null)
+                if (isExport) UnfinishedRecordings.closed(context, uri)
             }
         }
     }
@@ -129,7 +143,9 @@ class RecordingStorage(private val context: Context) : RecordingStore {
             throw failure(R.string.recording_error_cannot_create_file, e)
         }
         UnfinishedRecordings.opened(context, Uri.fromFile(file))
-        return object : RecordingFile {
+        if (isExport) UnfinishedRecordings.exporting(context, Uri.fromFile(file))
+        return object : ExportFile {
+            override val uri = Uri.fromFile(file)
             override val stream = raw
             override fun keep(): String {
                 UnfinishedRecordings.closed(context, Uri.fromFile(file))
@@ -163,8 +179,10 @@ class RecordingStorage(private val context: Context) : RecordingStore {
          * screen can ask for. A folder the user chose does not.
          */
         fun lacksPermission(context: Context): Boolean =
+            !SealedRecordings.areOn(context) && PreferencesHelper.getRecordingDirectoryUri(context) == null && lacksSharedFolder(context)
+
+        internal fun lacksSharedFolder(context: Context): Boolean =
             Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-                PreferencesHelper.getRecordingDirectoryUri(context) == null &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.WRITE_EXTERNAL_STORAGE) !=
                 PackageManager.PERMISSION_GRANTED
 

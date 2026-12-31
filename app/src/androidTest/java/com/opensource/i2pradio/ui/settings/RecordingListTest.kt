@@ -2,6 +2,7 @@ package com.opensource.i2pradio.ui.settings
 
 import android.Manifest
 import android.content.Intent
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import androidx.compose.ui.test.hasContentDescription
@@ -62,6 +63,19 @@ class RecordingListTest : RealAppTest() {
         see(R.string.rec_delete)
         rule.onNode(hasText(text(R.string.rec_delete)) and isButton()).performScrollTo().performClick()
         wait("Gone") { ours().isEmpty() && !shown(hasContentDescription(text(R.string.rec_more, near.name))) }
+    }
+
+    @Test
+    fun sizesHaveTheDigitsOfAllOtherNumbers() {
+        val recordings = listOf(KeptRecording(Uri.EMPTY, "a.mp3", "audio/mpeg", 1_234_567, 7), KeptRecording(Uri.EMPTY, "b.mp3", "audio/mpeg", 20_000_000, 7))
+        for (language in listOf("ar", "my", "fa", "hi", "en")) {
+            val texts = context.createConfigurationContext(Configuration(context.resources.configuration).apply { setLocale(Locale(language)) })
+            for (some in listOf(recordings, recordings.take(1))) {
+                val text = ordinaryText(texts, some)
+                assertEquals("$language: $text", "", text.filter { it.isDigit() && it !in '0'..'9' || it == '\u066B' })
+                assertTrue("$language: $text", text.any { it in '0'..'9' })
+            }
+        }
     }
 
     @Test

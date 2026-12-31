@@ -7,5 +7,18 @@
             android:name="com.opensource.i2pradio.auto.Stranger"
             android:exported="true"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <!-- Lends a file for LibraryMoveTest. Nobody opens it, so there is no such class. -->
+        <provider
+            android:name="com.opensource.i2pradio.utils.NoProvider"
+            android:authorities="com.opensource.i2pradio.test.lent"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:process=":lent" />
+        <provider
+            android:name="com.opensource.i2pradio.recording.FolderProvider"
+            android:authorities="com.opensource.i2pradio.test.folder"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:process=":folder" />
     </application>
 </manifest>

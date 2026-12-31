@@ -631,4 +631,17 @@ class RadioBrowserServerManagerDnsLeakTest {
         assertTrue(baseUrl.startsWith("https://"))
         assertTrue(baseUrl.endsWith("/json"))
     }
+
+    /** Whoever answers the DNS questions also chooses the reverse names. */
+    @Test
+    fun `only a name that ends like those of Radio Browser is a server`() = runTest {
+        mockkStatic(InetAddress::class)
+        val names = listOf(
+            "de1.api.radio-browser.info.evil.example", "api.radio-browser.info.evil.example", "evilapi.radio-browser.info",
+            "evil.example/.api.radio-browser.info", "all.api.radio-browser.info", "FI1.api.radio-browser.info.", "de1.api.radio-browser.info"
+        )
+        every { InetAddress.getAllByName(any()) } returns Array(names.size) { i -> mockk { every { hostAddress } returns "192.0.2.$i" } }
+        names.forEachIndexed { i, name -> every { InetAddress.getByName("192.0.2.$i") } returns mockk { every { canonicalHostName } returns name } }
+        assertEquals(setOf("FI1.api.radio-browser.info", "de1.api.radio-browser.info"), RadioBrowserServerManager.getAllServers(mockContext).toSet())
+    }
 }

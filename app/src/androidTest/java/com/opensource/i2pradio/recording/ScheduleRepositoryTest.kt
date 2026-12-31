@@ -106,6 +106,21 @@ class ScheduleRepositoryTest {
     }
 
     @Test
+    fun whatIsSavedJustBeforeTheLockIsSavedOnce() = runBlocking {
+        val open = library
+        var asked = 0
+        // It is closed between the row and the copy
+        library = { if (++asked > 1) throw IllegalStateException("Locked") else open() }
+        val saved = repository.save(schedule())
+        assertFalse(saved.isSynced)
+        assertFalse(ScheduleRepository.isStoreCurrent.value)
+        library = open
+        assertEquals(listOf(saved.id), repository.observeAll().first().map { it.id })
+        assertTrue(repository.sync())
+        assertEquals(saved.id, store.all().single().scheduleId)
+    }
+
+    @Test
     fun theFileShowsNothing() = runBlocking {
         saved(schedule())
         val file = File(context.dataDir, "shared_prefs/$FILE.xml").readText()

@@ -89,4 +89,34 @@ class ScheduleCopyMarkTest {
         assertEquals(true, mark.awaitCurrent(10_000))
         copy.join()
     }
+
+    /** The file system notes when a file was made. If that was at each change, it would tell when a station was edited. */
+    @Test
+    fun theFileIsNeverMadeAnewAndHasNoDate() = runTest {
+        fun number() = java.nio.file.Files.getAttribute(file.toPath(), "unix:ino")
+        val mark = current()
+        val before = number()
+        folder.root.setLastModified(5_000)
+        mark.during { assertTrue(mark().isSet) }
+        assertEquals(before, number())
+        assertEquals(1_577_836_800_000L, file.lastModified())
+        mark.clear(mark.beforeReading())
+        assertFalse(mark().isSet)
+        assertEquals(before, number())
+        assertEquals(1_577_836_800_000L, file.lastModified())
+        assertEquals("nor does the folder tell", 5_000L, folder.root.lastModified())
+    }
+
+    /** As the older versions left it. */
+    @Test
+    fun aFileThatCannotBeChangedGoes() {
+        file.createNewFile()
+        assertTrue(file.setWritable(false))
+        val mark = mark()
+        assertFalse(mark.isSet)
+        mark.set()
+        assertTrue(mark.isSet)
+        assertTrue(mark().isSet)
+    }
+
 }

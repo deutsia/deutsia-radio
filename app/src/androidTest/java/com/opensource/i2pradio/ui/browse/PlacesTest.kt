@@ -17,6 +17,7 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToIndex
@@ -66,6 +67,14 @@ class PlacesTest {
         rule.onNodeWithTag("places").performScrollToIndex(0)
         rule.waitForIdle()
         assertEquals(0, list.firstVisibleItemIndex)
+    }
+
+    /** Android 7.0 cannot group digits in the language of no country. */
+    @Test
+    fun aCountryWithThousandsOfStationsIsShown() {
+        countries = listOf(Country("US", "United States", 52100))
+        show()
+        rule.onNodeWithContentDescription("United States, 52100 stations", substring = true).assertExists()
     }
 
     @Test

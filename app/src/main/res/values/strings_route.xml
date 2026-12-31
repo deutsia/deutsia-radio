@@ -38,7 +38,7 @@
     <string name="route_all_proxy">Everything through custom proxy</string>
     <string name="route_all_proxy_except">Custom proxy, except Tor and I2P stations</string>
     <!-- Host and port of a proxy -->
-    <string name="route_proxy_unchecked">%1$s, port %2$s, not checked</string>
+    <string name="route_proxy_unchecked">%1$s, port %2$s</string>
     <string name="route_start_tor">Start Tor</string>
     <string name="route_install">Install</string>
     <string name="route_set_up">Set up</string>

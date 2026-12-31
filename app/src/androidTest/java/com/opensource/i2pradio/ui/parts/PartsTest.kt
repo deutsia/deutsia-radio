@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -43,7 +45,11 @@ import com.opensource.i2pradio.net.RouteInputs
 import com.opensource.i2pradio.ui.LocalServer
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.connection.Connections
+import com.opensource.i2pradio.ui.shell.MiniActions
+import com.opensource.i2pradio.ui.shell.MiniPlayerBar
 import com.opensource.i2pradio.ui.state.AppRule
+import com.opensource.i2pradio.ui.state.Phase
+import com.opensource.i2pradio.ui.state.PlaybackUiState
 import com.opensource.i2pradio.ui.state.RouteUiState
 import com.opensource.i2pradio.ui.state.StripAction
 import com.opensource.i2pradio.ui.state.Way
@@ -285,6 +291,39 @@ class PartsTest {
     private companion object {
         const val LOGO = 0xFFD02060.toInt()
         const val PLATE = 0xFF62B1D6.toInt()
+    }
+
+    /** TalkBack stops at everything that can be touched. */
+    @Test
+    fun everythingToTouchInASheetHasAName() {
+        for (canDismiss in listOf(true, false)) assertEquals("canDismiss = $canDismiss", emptyList<String>(), namelessIn(canDismiss))
+    }
+
+    private val sheet = mutableStateOf<Boolean?>(null)
+    private var hasSheet = false
+
+    private fun namelessIn(canDismiss: Boolean): List<String> {
+        if (!hasSheet) rule.setContent { sheet.value?.let { key(it) { RadioTheme(Look()) { RadioSheet("Sort by", {}, canDismiss = it) { RadioText("Name") } } } } }
+        hasSheet = true
+        rule.runOnIdle { sheet.value = canDismiss }
+        rule.onNodeWithText("Name").assertExists()
+        return rule.onAllNodes(hasClickAction()).fetchSemanticsNodes().filter {
+            it.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty().all(String::isBlank) && it.config.getOrNull(SemanticsProperties.Text).orEmpty().isEmpty()
+        }.map { "${it.size} ${it.config}" }
+    }
+
+    @Test
+    fun theLastMinuteOfTheTimerIsOne() {
+        val left = mutableStateOf(50_000L)
+        val actions = MiniActions({}, {}, {}, {})
+        rule.setContent {
+            RadioTheme(Look()) {
+                MiniPlayerBar(PlaybackUiState(station, phase = Phase.PLAYING, sleepEndsAt = System.currentTimeMillis() + left.value), RouteUiState(), actions)
+            }
+        }
+        rule.onNodeWithContentDescription("The radio stops in 1 minute").assertExists()
+        rule.runOnIdle { left.value = 110_000 }
+        rule.onNodeWithContentDescription("The radio stops in 2 minutes").assertExists()
     }
 
     @Test

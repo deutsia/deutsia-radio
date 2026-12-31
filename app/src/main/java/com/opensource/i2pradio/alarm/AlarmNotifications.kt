@@ -33,11 +33,13 @@ internal object AlarmNotifications {
     private const val SNOOZED_ID = 5104
     private const val RESULT_ID = 5105
 
-    /** For the service, before it rings. [at] is null for the moment in which it doesn't know yet. */
-    fun soon(context: Context, at: Long?): Notification {
+    /** For the service, before it rings. [state] is null for the moment in which it doesn't know yet. The station is not named. */
+    fun soon(context: Context, state: AlarmRing?): Notification {
         val texts = localized(context)
+        val at = state?.at
+        val text = if (state == null || state.connects) R.string.alarm_connecting else state.trouble?.let(::textOf)
         val title = if (at == null) texts.getString(R.string.alarm_title) else texts.getString(R.string.alarm_at, time(texts, at))
-        return builder(texts, SOON_CHANNEL, title, texts.getString(R.string.alarm_connecting))
+        return builder(texts, SOON_CHANNEL, title, text?.let(texts::getString))
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -63,6 +65,8 @@ internal object AlarmNotifications {
         .setContentIntent(ringScreen(texts))
         // Android opens it if the phone is locked or its screen is off, and else shows the notification over what is open.
         .setFullScreenIntent(ringScreen(texts), true)
+        // Or Android puts it together with an old one, and its buttons are out of sight.
+        .setGroup("ring")
         .addAction(R.drawable.ic_media_stop, texts.getString(R.string.notification_action_stop), button(texts, AlarmReceiver.ACTION_STOP))
         .addAction(0, texts.getString(R.string.alarm_snooze), button(texts, AlarmReceiver.ACTION_SNOOZE))
 
@@ -117,6 +121,9 @@ internal object AlarmNotifications {
     }
 
     fun isPlainShown(context: Context) = manager(context).activeNotifications.any { it.id == PLAIN_ID }
+
+    /** That of the service. It can outlive an app that has died, see [AlarmService]. */
+    fun cancelRinging(context: Context) = manager(context).cancel(RINGING_ID)
 
     fun cancelPlain(context: Context) = manager(context).cancel(PLAIN_ID)
 
@@ -197,6 +204,11 @@ internal object AlarmNotifications {
                 }
             )
         )
+    }
+
+    /** The user has switched off a channel that rings. */
+    fun areOff(context: Context): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && listOf(CHANNEL, PLAIN_CHANNEL).any {
+        manager(context).getNotificationChannel(it)?.importance == NotificationManager.IMPORTANCE_NONE
     }
 
     private fun time(texts: Context, at: Long): String = DateFormat.getTimeFormat(texts).format(Date(at))

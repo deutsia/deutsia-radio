@@ -18,7 +18,7 @@ import com.opensource.i2pradio.recording.streamKind
 internal fun streamSource(url: String, hlsHint: Boolean, requests: DataSource.Factory): MediaSource {
     val item = MediaItem.fromUri(url)
     return when (streamKind(url, hlsHint)) {
-        StreamKind.HLS -> HlsMediaSource.Factory(requests).createMediaSource(item)
+        StreamKind.HLS -> HlsMediaSource.Factory(LimitedLists(requests)).createMediaSource(item)
         StreamKind.DASH -> dashSource(requests, item)
         StreamKind.PROGRESSIVE -> ProgressiveMediaSource.Factory(requests, LiveExtractors()).createMediaSource(item)
     }

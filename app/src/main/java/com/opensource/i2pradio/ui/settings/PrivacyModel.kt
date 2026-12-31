@@ -72,6 +72,10 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
     var copies by mutableStateOf<List<File>?>(null)
         private set
 
+    /** There are recordings that nothing opens. A copy may have their key. */
+    var losesRecordings by mutableStateOf(false)
+        private set
+
     /** A recovery code to be written down. It works only after [confirmCode], and is not shown a second time. */
     var code by mutableStateOf<String?>(null)
         private set
@@ -143,7 +147,11 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
             copies = emptyList()
             return
         }
-        viewModelScope.launch { copies = withContext(Dispatchers.IO) { OpenCopies.find(app) } }
+        viewModelScope.launch {
+            val found = withContext(Dispatchers.IO) { OpenCopies.find(app) }
+            losesRecordings = found.isNotEmpty() && withContext(Dispatchers.IO) { OpenCopies.takeKeys(app, found) } > 0
+            copies = found
+        }
     }
 
     fun keepCopies() {
@@ -312,13 +320,17 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
             return withCode(null) { code ->
                 isFirst = true
                 run(Work.CHECKING, listOf(PasswordField.NEW), Refusal.FAILED.text, onDone, code != null) { (password) ->
-                    lock(password)
-                    LibraryLock.afterStep("locked")
-                    try {
-                        LibraryLock.setEncrypted(app, password, true, code = code, onProven = { converts(Work.ENCRYPTING) }) { restart(app) }
-                    } catch (e: Exception) {
-                        Log.e("PrivacyModel", "Not encrypted", e)
-                        throw OnlyLocked()
+                    // Before anything is changed
+                    LibraryLock.refuseWhileRecording()
+                    asked {
+                        lock(password)
+                        LibraryLock.afterStep("locked")
+                        try {
+                            LibraryLock.setEncrypted(app, password, true, code = code, onProven = { converts(Work.ENCRYPTING) }) { restart(app) }
+                        } catch (e: Exception) {
+                            Log.e("PrivacyModel", "Not encrypted: ${e.javaClass.simpleName}")
+                            throw OnlyLocked()
+                        }
                     }
                 }
             }
@@ -336,8 +348,20 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         if (isTooShort && !isNewPassword(min)) return
         withCode(PasswordField.CURRENT) { code ->
             run(Work.CHECKING, listOfNotNull(PasswordField.CURRENT, PasswordField.NEW.takeIf { isTooShort }), Refusal.FAILED.text, onDone, code != null) { passwords ->
-                LibraryLock.setEncrypted(app, passwords[0], true, passwords.getOrNull(1), code, { converts(Work.ENCRYPTING) }) { restart(app) }
+                asked { LibraryLock.setEncrypted(app, passwords[0], true, passwords.getOrNull(1), code, { converts(Work.ENCRYPTING) }) { restart(app) } }
             }
+        }
+    }
+
+    /** If the app ends in the middle, the next login says that the library is not encrypted. It would look as if it was. */
+    private fun asked(encrypt: () -> Unit) {
+        isEncrypting = true
+        PreferencesHelper.setEncryptionAsked(app, true)
+        try {
+            encrypt()
+        } finally {
+            PreferencesHelper.setEncryptionAsked(app, false)
+            isEncrypting = false
         }
     }
 
@@ -399,7 +423,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
                 } catch (e: OnlyLocked) {
                     why = null
                 } catch (e: Exception) {
-                    Log.e("PrivacyModel", "The lock can't be changed", e)
+                    Log.e("PrivacyModel", "The lock can't be changed: ${e.javaClass.simpleName}")
                     why = Refusal.FAILED
                 } finally {
                     passwords.forEach { it.fill('\u0000') }
@@ -428,7 +452,7 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
         Refusal.EARLIER_PASSWORD -> mistake(PasswordField.CURRENT, why.text)
         Refusal.TOO_SHORT -> mistake(PasswordField.NEW, why.text)
         Refusal.FAILED, Refusal.WRONG_CODE, Refusal.FINGER -> fail(failed)
-        Refusal.KEY_STORE, Refusal.NO_MEMORY -> fail(why.text)
+        Refusal.KEY_STORE, Refusal.NO_MEMORY, Refusal.RECORDING, Refusal.MOVING -> fail(why.text)
     }
 
     private fun mistake(field: PasswordField, @StringRes text: Int) {
@@ -450,6 +474,13 @@ internal class PrivacyModel(private val app: Application) : AndroidViewModel(app
 
     /** In the language of the app. */
     private fun texts() = LocaleHelper.applyLanguage(app)
+
+    companion object {
+        /** In this process, and the user will hear how it ends. */
+        @Volatile
+        var isEncrypting = false
+            private set
+    }
 }
 
 /** Both settings of older versions: the second one only said whether the first one had an effect. */

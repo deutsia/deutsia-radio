@@ -16,6 +16,8 @@ import com.opensource.i2pradio.net.StreamRoute
 import com.opensource.i2pradio.playback.ReconnectLocks
 import com.opensource.i2pradio.tor.TorManager
 import com.opensource.i2pradio.ui.PreferencesHelper
+import com.opensource.i2pradio.utils.HiddenSettings
+import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,7 +29,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.resume
 
 /**
  * Records what [RecordingScheduler] says is due, apart from the radio: it has no player, no
@@ -50,7 +51,7 @@ class ScheduledRecordingService : Service() {
     private val stopped = mutableSetOf<Long>()
     private val checks = Channel<Unit>(Channel.CONFLATED)
     private val engine by lazy { RecordingEngine(this) }
-    private val locks by lazy { ReconnectLocks(this, "deutsia:schedule") }
+    private val locks by lazy { ReconnectLocks(this) }
     private var lastStartId = 0
     /** The notification that keeps the service in the foreground. */
     private var foregroundId = 0
@@ -60,6 +61,7 @@ class ScheduledRecordingService : Service() {
     override fun onCreate() {
         super.onCreate()
         I2PRadioApplication.startUp(this)
+        HiddenSettings.hold(this)
         ScheduleNotifications.createChannels(this)
         scope.launch { for (check in checks) check() }
         scope.launch { RecordingScheduler.changes.collect { checks.trySend(Unit) } }
@@ -108,6 +110,8 @@ class ScheduledRecordingService : Service() {
     /** Compare what runs with what should. */
     private suspend fun check() {
         val startId = lastStartId
+        // Before anything connects
+        withContext(Dispatchers.IO) { LentSettings.lend(this@ScheduledRecordingService) }
         val noted = stopped.toSet()
         if (noted.isNotEmpty()) withContext(Dispatchers.IO) { noteStopped(noted) }
         val snapshots = withContext(Dispatchers.IO) { ScheduleStore.get(this@ScheduledRecordingService).allOrNull() }
@@ -185,9 +189,7 @@ class ScheduledRecordingService : Service() {
         scope.launch {
             val log = ScheduleLog.get(this@ScheduledRecordingService)
             withContext(Dispatchers.IO) { log.updateRun(id) { earlier ?: ScheduleRun(window) } }
-            Log.d(TAG, "Recording schedule $id")
             val result = run.run()
-            Log.d(TAG, "Schedule $id ended: ${result.state} ${result.reason}, ${result.recordedMillis} ms, ${result.files.size} file(s)")
             withContext(Dispatchers.IO) { log.updateRun(id) { result } }
             ended(id, entry, result)
         }
@@ -203,7 +205,10 @@ class ScheduledRecordingService : Service() {
         if (foregroundId != notificationId) ScheduleNotifications.manager(this).cancel(notificationId)
         ScheduleNotifications.showResult(this, id, entry.snapshot.stationName, result)
         // Sets the next alarm. The change makes check() look whether anything is left to do.
-        withContext(Dispatchers.IO) { RecordingScheduler.update(this@ScheduledRecordingService) }
+        withContext(Dispatchers.IO) {
+            ScheduleRepository.quietDown(this@ScheduledRecordingService)
+            RecordingScheduler.update(this@ScheduledRecordingService)
+        }
     }
 
     private fun notificationOf(id: Long, entry: Active) = ScheduleNotifications.running(
@@ -275,6 +280,7 @@ class ScheduledRecordingService : Service() {
         _running.value = emptyMap()
         scope.cancel()
         locks.release()
+        HiddenSettings.release(this)
         super.onDestroy()
     }
 
@@ -296,7 +302,7 @@ class ScheduledRecordingService : Service() {
         internal fun start(context: Context): Boolean = try {
             // The phone could fall asleep before the service has a lock of its own.
             (context.getSystemService(POWER_SERVICE) as PowerManager)
-                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "deutsia:schedule-start").acquire(STARTING_MILLIS)
+                .newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, ReconnectLocks.TAG).acquire(STARTING_MILLIS)
             ContextCompat.startForegroundService(context, Intent(context, ScheduledRecordingService::class.java))
             true
         } catch (e: IllegalStateException) {

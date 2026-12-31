@@ -26,7 +26,13 @@ object FirstLogos {
         PreferencesHelper.setWaitingLogos(context, logos.toSet())
     }
 
-    fun wait(context: Context, uri: String?): Boolean = uri in PreferencesHelper.getWaitingLogos(context)
+    /** While nobody can tell, every logo waits. */
+    fun wait(context: Context, uri: String?): Boolean = PreferencesHelper.waitingLogosOrNull(context)?.let { uri in it } ?: true
+
+    /** The library was opened, so now somebody can tell. */
+    fun known() {
+        changes++
+    }
 
     fun played(context: Context, uri: String?) {
         val waiting = PreferencesHelper.getWaitingLogos(context)

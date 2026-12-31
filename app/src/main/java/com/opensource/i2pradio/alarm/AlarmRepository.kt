@@ -10,6 +10,7 @@ import com.opensource.i2pradio.recording.ScheduleAccess
 import com.opensource.i2pradio.recording.ScheduleNeed
 import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.utils.LibraryLock
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
@@ -62,7 +63,11 @@ class AlarmRepository(context: Context) {
         } catch (e: IllegalStateException) {
             return emptyFlow()
         }
-        val state = AlarmStore.get(context).state
+        val state = AlarmStore.get(context).state.map { alarms ->
+            if (alarms.alarms.none { AlarmTags.isTag(it.stationId) }) return@map alarms
+            val ids = AlarmTags.stations(AlarmTags.all(library))
+            alarms.copy(alarms = alarms.alarms.map { it.copy(stationId = ids[it.stationId] ?: it.stationId) })
+        }
         val stations = state.map { alarms -> alarms.alarms.map { it.stationId }.distinct() }.distinctUntilChanged()
             .flatMapLatest { ids -> if (ids.isEmpty()) flowOf(emptyList()) else library.radioDao().observeStationsByIds(ids) }
         // The next ring also moves when the time zone does.
@@ -79,6 +84,17 @@ class AlarmRepository(context: Context) {
         }.catch { if (RadioDatabase.isOpen(library)) throw it }.flowOn(Dispatchers.IO).distinctUntilChanged()
     }
 
+    /** Whether the library has it. True if that is locked, so nobody can tell. */
+    suspend fun hasStation(id: Long): Boolean = withContext(Dispatchers.IO) {
+        try {
+            RadioDatabase.getDatabase(context).radioDao().getStationById(id) != null
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            true
+        }
+    }
+
     /** @property hasStation false if the station could not be stored for the alarm. It is set, and will ring with the sound of the phone. */
     data class Saved(val id: Long, val hasStation: Boolean)
 
@@ -92,12 +108,21 @@ class AlarmRepository(context: Context) {
         require(alarm.isValid) { "Not a valid time" }
         return withContext(NonCancellable + Dispatchers.IO) {
             var id = alarm.id
+            val stored = alarm.copy(stationId = numberOf(alarm.stationId))
             AlarmScheduler.change(context) { state, now, zone ->
-                AlarmPlan.save(state, alarm, now, zone).also { new -> if (id == 0L) id = new.alarms.last().id }
+                AlarmPlan.save(state, stored, now, zone).also { new -> if (id == 0L) id = new.alarms.last().id }
             }
             Saved(id, copyStations() || alarm.stationId == 0L)
         }
     }
+
+    /** What is stored for a station: never its id if the library is encrypted. */
+    private fun numberOf(stationId: Long): Long = if (stationId == 0L || !LibraryLock.isEncrypted(context)) stationId else try {
+        AlarmTags.make(RadioDatabase.getDatabase(context), listOf(stationId), RadioDatabase::isOpen)?.get(stationId)
+    } catch (e: Exception) {
+        android.util.Log.w("AlarmRepository", "No tag for a station: ${e.javaClass.simpleName}")
+        null
+    } ?: AlarmTags.later(stationId)
 
     /** @return as [Saved.hasStation] */
     @CheckResult
@@ -136,7 +161,10 @@ class AlarmRepository(context: Context) {
     }
 
     /** What Android does not allow now. Ask again when the screen resumes, see [ScheduleAccess.settings]. */
-    fun missing(): List<ScheduleNeed> = ScheduleAccess.missing(context, NEEDS)
+    fun missing(): List<ScheduleNeed> = ScheduleAccess.missing(context, NEEDS).let { missing ->
+        // Also if only those of alarms are switched off.
+        NEEDS.filter { it in missing || it == ScheduleNeed.NOTIFICATIONS && AlarmNotifications.areOff(context) }
+    }
 
     /** How loud alarms are on this phone, from 0 to 1. The app does not change it. */
     fun volume(): Float = context.getSystemService(AudioManager::class.java).run {
@@ -148,6 +176,6 @@ class AlarmRepository(context: Context) {
 
     companion object {
         const val SNOOZE_MINUTES = 10
-        private val NEEDS = listOf(ScheduleNeed.EXACT_ALARMS, ScheduleNeed.BACKGROUND, ScheduleNeed.NOTIFICATIONS)
+        private val NEEDS = listOf(ScheduleNeed.EXACT_ALARMS, ScheduleNeed.BACKGROUND, ScheduleNeed.NOTIFICATIONS, ScheduleNeed.FULL_SCREEN)
     }
 }

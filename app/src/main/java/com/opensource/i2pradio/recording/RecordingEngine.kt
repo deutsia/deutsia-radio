@@ -10,6 +10,7 @@ import com.opensource.i2pradio.util.StreamResolver
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Runs recordings, each on a thread of its own. Knows nothing about playback or a
@@ -38,14 +39,19 @@ class RecordingEngine(context: Context) {
         onData: () -> Unit = {},
         onEnded: (RecordingResult) -> Unit
     ) {
+        val store = if (SealedRecordings.areOn(context)) SealedStore(context, session) else RecordingStorage(context)
         val recorder = StreamRecorder(
             session = session,
             connection = RecordingConnection(session, decide, BandwidthTrackingInterceptor(context)),
-            output = RecordingOutput(fileName(session.stationName), RecordingStorage(context), onFirstByte = onFirstByte, onData = onData),
+            output = RecordingOutput(newName(session.stationName, System.currentTimeMillis()), store, onFirstByte = onFirstByte, onData = onData),
             retry = RecordingRetry(retrySettings, SystemClock::elapsedRealtime),
             resolve = { resolve(session, it) }
         )
-        Thread({ onEnded(recorder.run()) }, "Recording-${session.id}").apply {
+        running.incrementAndGet()
+        Thread({
+            val result = try { recorder.run() } finally { running.decrementAndGet() }
+            onEnded(result)
+        }, "Recording").apply {
             priority = Thread.MIN_PRIORITY
             start()
         }
@@ -73,8 +79,21 @@ class RecordingEngine(context: Context) {
         )
     }
 
-    private fun fileName(stationName: String): String {
-        val name = stationName.replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s]"), "").trim().replace(Regex("\\s+"), "_").take(60)
-        return "${name}_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date())
+    companion object {
+        /** Not the names: they would stay in the memory of the locked app. */
+        private val given = HashSet<Int>()
+        private val running = AtomicInteger()
+
+        /** Whether something is recorded, in whichever service, or its files are not finished yet. */
+        val isRunning: Boolean get() = running.get() > 0
+
+        /** The name of a file, without its ending. [KeptRecording] reads it. */
+        internal fun nameOf(stationName: String, startMillis: Long): String =
+            stationName.replace(Regex("[^\\p{L}\\p{M}\\p{N}\\s]"), "").trim().replace(Regex("\\s+"), "_").take(60).ifEmpty { "Radio" } +
+                "_" + SimpleDateFormat("yyyyMMdd_HHmmss", Locale.ROOT).format(Date(startMillis))
+
+        /** Two that begin in the same second would write into one file, and without the names of their stations they often do. */
+        @Synchronized
+        internal fun newName(stationName: String, now: Long): String = generateSequence(now) { it + 1000 }.map { nameOf(stationName, it) }.first { given.add(it.hashCode()) }
     }
 }

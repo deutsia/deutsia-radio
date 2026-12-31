@@ -11,18 +11,24 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.opensource.i2pradio.R
+import com.opensource.i2pradio.data.LostChange
 import com.opensource.i2pradio.data.ProxyType
 import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioRepository
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.data.RadioStationPasswordHelper
+import com.opensource.i2pradio.data.awaitOpen
+import com.opensource.i2pradio.data.writeForSure
+import com.opensource.i2pradio.recording.ScheduleRepository
 import com.opensource.i2pradio.ui.LocaleHelper
 import com.opensource.i2pradio.ui.PasswordQuestion
 import com.opensource.i2pradio.ui.PreferencesHelper
 import com.opensource.i2pradio.ui.schedule.ScheduleForm
 import com.opensource.i2pradio.ui.shell.Tab
 import com.opensource.i2pradio.ui.showToast
+import com.opensource.i2pradio.util.OwnPictures
 import com.opensource.i2pradio.util.appScope
+import com.opensource.i2pradio.utils.LibraryLock
 import com.opensource.i2pradio.utils.OldSettings
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
@@ -30,14 +36,10 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.onSubscription
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import java.io.File
-import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
 /** Where the user goes when the page for a station is left. */
@@ -134,14 +136,23 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         libraryOpened()
     }
 
-    /** The password was not in the saved state. */
+    /** A password that was not typed here comes from the library again. */
+    fun libraryLocked() {
+        if (isPasswordTyped || form?.isNew != false) return
+        form = form?.copy(password = null)
+        began = began?.copy(password = null)
+    }
+
+    /** The password was not in the saved state, or went with the lock. */
     fun libraryOpened() {
         val waiting = form?.takeIf { !it.isNew && it.password == null } ?: return
         if (RadioDatabase.isLocked(app)) return
         viewModelScope.launch {
             val station = withContext(Dispatchers.IO) { runCatching { RadioRepository(app).getStationById(waiting.id) }.getOrNull() } ?: return@launch
             val password = RadioStationPasswordHelper.getPasswordOrNull(app, station)
-            form = form?.let { if (it.id == waiting.id && it.password == null) it.copy(password = password) else it }
+            fun StationForm.filled() = if (id == waiting.id && this.password == null) copy(password = password) else this
+            form = form?.filled()
+            began = began?.filled()
         }
     }
 
@@ -203,33 +214,55 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         val written = form.copy(genre = form.genre.trim().ifEmpty { null }?.let(resources::genreToWrite).orEmpty())
         val repository = RadioRepository(app)
         val isCoverUntouched = form.cover == form.wasCover
+        // After the app was ended nobody knows what it was before
+        val connectsAsBefore = began?.connectsLike(form) == true
         val picture = copying
         copying = null
         // This one was chosen later.
         if (picture != null) coming.remove(form.id)?.cancel()
         close()
+        var isPasswordMissing = false
+        var isPictureMissing = false
+        /** A new one, once it was to be written. */
+        var new: RadioStation? = null
+        suspend fun write(): RadioStation? = writing.withLock {
+            isPasswordMissing = false
+            isPictureMissing = false
+            // It is there already if the app was left right after it was written
+            new?.let { mine -> repository.getAllStationsSync().firstOrNull { it.streamUrl == mine.streamUrl && it.addedTimestamp == mine.addedTimestamp } }?.let { return@withLock it }
+            // As it is now: it may have been liked or moved since the page was opened, or a picture came.
+            val now = if (written.isNew) null else repository.getStationById(written.id) ?: return@withLock null
+            val station = (if (now != null && isCoverUntouched) written.copy(cover = now.coverArtUri.orEmpty()) else written).applyTo(now, torOfApp).let {
+                if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
+                else if (written.password == null) it
+                else try {
+                    RadioStationPasswordHelper.withNewPassword(app, it, written.password)
+                } catch (e: OldSettings.UnreadableException) {
+                    Log.e("EditorModel", "The password can't be saved: ${e.javaClass.simpleName}")
+                    isPasswordMissing = true
+                    // The rest is saved. The old password is not for another proxy.
+                    if (it.proxyHost == now?.proxyHost && it.proxyPort == now.proxyPort) it else it.copy(proxyPassword = "")
+                }
+            }.let {
+                if (it.coverArtUri == now?.coverArtUri || isStored(it.coverArtUri)) return@let it
+                isPictureMissing = true
+                it.copy(coverArtUri = now?.coverArtUri)
+            }
+            if (now != null) return@withLock station.also { repository.updateStation(it) }
+            new = station
+            station.copy(id = repository.insertStation(station))
+        }
         // Not in this page's scope, which can end now.
         appScope.launch {
-            var isPasswordMissing = false
-            val saved = writing.withLock {
-                // As it is now: it may have been liked or moved since the page was opened, or a picture came.
-                val now = if (written.isNew) null else repository.getStationById(written.id) ?: return@launch withContext(Dispatchers.Main) { onGone() }
-                val station = (if (now != null && isCoverUntouched) written.copy(cover = now.coverArtUri.orEmpty()) else written).applyTo(now, torOfApp).let {
-                    if (it.getProxyTypeEnum() != ProxyType.CUSTOM) it.copy(proxyPassword = "")
-                    else if (written.password == null) it
-                    else try {
-                        RadioStationPasswordHelper.withNewPassword(app, it, written.password)
-                    } catch (e: OldSettings.UnreadableException) {
-                        Log.e("EditorModel", "The password can't be saved", e)
-                        isPasswordMissing = true
-                        // The rest is saved. The old password is not for another proxy.
-                        if (it.proxyHost == now?.proxyHost && it.proxyPort == now.proxyPort) it else it.copy(proxyPassword = "")
-                    }
-                }
-                if (now == null) station.copy(id = repository.insertStation(station)) else station.also { repository.updateStation(it) }
-            }
+            // Until it is written nothing may connect to the station as it was before. That holds up all the others too.
+            val saved = (if (written.isNew || connectsAsBefore) writeForSure(app, write = ::write) else ScheduleRepository.changingStations(app) { writeForSure(app, write = ::write) })
+                ?: return@launch withContext(Dispatchers.Main) { if (!written.isNew) onGone() }
             withContext(Dispatchers.Main) { onSaved(saved) }
-            if (picture != null) coming[saved.id] = appScope.launch { addPicture(saved, picture, onSaved) }
+            if (isPictureMissing) tellNoPicture()
+            if (picture != null) coming[saved.id] = appScope.launch {
+                // From now on: nothing tells when the library is locked, and the app can be ended while it is still copied.
+                if (LibraryLock.isEncrypted(app)) LostChange.whileWaiting(app) { addPicture(saved, picture, onSaved) } else addPicture(saved, picture, onSaved)
+            }
             if (isPasswordMissing) PasswordQuestion.notSaved(app) { addPassword(repository, saved, written.password.orEmpty(), onSaved) }
         }
     }
@@ -238,12 +271,15 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
     private suspend fun addPicture(saved: RadioStation, picture: Deferred<String?>, onSaved: (RadioStation) -> Unit) {
         val copy = picture.await() ?: return tellNoPicture()
         while (true) {
-            // The app may have been left, which locks an encrypted library. The changes also tell when it is open again.
-            RadioDatabase.changes.onSubscription { emit(Unit) }.first { !RadioDatabase.isLocked(app) }
+            // The app may have been left, which locks an encrypted library.
+            awaitOpen(app)
             var library: RadioDatabase? = null
             try {
                 library = RadioDatabase.getDatabase(app)
                 val repository = RadioRepository(app)
+                val isStored = isStored(copy)
+                if (!RadioDatabase.isOpen(library)) continue
+                if (!isStored) return tellNoPicture()
                 val station = writing.withLock {
                     repository.getStationById(saved.id)?.takeIf { it.coverArtUri == saved.coverArtUri || it.coverArtUri == copy }
                         ?.copy(coverArtUri = copy)?.also { repository.updateStation(it) }
@@ -255,11 +291,13 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
             } catch (e: Exception) {
                 currentCoroutineContext().ensureActive()
                 if (library == null || !RadioDatabase.isOpen(library)) continue
-                Log.e("EditorModel", "The picture can't be saved", e)
+                Log.e("EditorModel", "The picture can't be saved: ${e.javaClass.simpleName}")
                 return tellNoPicture()
             }
         }
     }
+
+    private suspend fun isStored(picture: String?) = withContext(Dispatchers.IO) { OwnPictures.isStored(app, picture) }
 
     private suspend fun tellNoPicture() =
         showToast(app, LocaleHelper.applyLanguage(app).getString(R.string.error_import_image_failed), Toast.LENGTH_LONG, isFailure = true)
@@ -271,7 +309,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
         val station = try {
             withContext(Dispatchers.IO) { RadioStationPasswordHelper.withNewPassword(app, now, password) }
         } catch (e: OldSettings.UnreadableException) {
-            Log.e("EditorModel", "The password can't be saved", e)
+            Log.e("EditorModel", "The password can't be saved: ${e.javaClass.simpleName}")
             return false
         }
         repository.updateStation(station)
@@ -281,7 +319,7 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
 
     /**
      * Pickers lend a picture only until the app is ended, so it is copied. Pictures that no station
-     * uses any more are left where they are, as they always were.
+     * uses any more are deleted at a later start.
      */
     fun useImage(uri: Uri) {
         dropPicture()
@@ -310,12 +348,10 @@ class EditorModel(private val app: Application) : AndroidViewModel(app) {
                 "image/webp" -> "webp"
                 else -> "img"
             }
-            val file = File(File(app.filesDir, "imported_covers").apply { mkdirs() }, "${UUID.randomUUID()}.$type")
-            file.writeBytes(bytes)
-            Uri.fromFile(file).toString()
+            OwnPictures.save(app, bytes, type)
         }
     } catch (e: Exception) {
-        Log.w("EditorModel", "Picture not read", e)
+        Log.w("EditorModel", "Picture not read: ${e.javaClass.simpleName}")
         null
     }
 

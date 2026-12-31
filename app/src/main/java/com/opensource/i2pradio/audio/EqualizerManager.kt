@@ -134,12 +134,12 @@ class EqualizerManager(private val context: Context) {
                         }
                         Log.d(TAG, "BassBoost restored: enabled=$enabled, strength=$savedStrength")
                     } catch (e: Exception) {
-                        Log.w(TAG, "BassBoost setStrength failed: ${e.message}")
+                        Log.w(TAG, "BassBoost setStrength failed: ${e.javaClass.simpleName}")
                     }
                 }
                 Log.d(TAG, "BassBoost initialized, strengthSupported=${bassBoost?.strengthSupported}")
             } catch (e: Exception) {
-                Log.w(TAG, "BassBoost not available", e)
+                Log.w(TAG, "BassBoost not available: ${e.javaClass.simpleName}")
                 isBassBoostSupported = false
             }
 
@@ -158,12 +158,12 @@ class EqualizerManager(private val context: Context) {
                         }
                         Log.d(TAG, "Virtualizer restored: enabled=$enabled, strength=$savedStrength")
                     } catch (e: Exception) {
-                        Log.w(TAG, "Virtualizer setStrength failed: ${e.message}")
+                        Log.w(TAG, "Virtualizer setStrength failed: ${e.javaClass.simpleName}")
                     }
                 }
                 Log.d(TAG, "Virtualizer initialized, strengthSupported=${virtualizer?.strengthSupported}")
             } catch (e: Exception) {
-                Log.w(TAG, "Virtualizer not available", e)
+                Log.w(TAG, "Virtualizer not available: ${e.javaClass.simpleName}")
                 isVirtualizerSupported = false
             }
 
@@ -171,11 +171,11 @@ class EqualizerManager(private val context: Context) {
             Log.d(TAG, "Equalizer initialized: $numberOfBands bands, session $audioSessionId")
             true
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to initialize equalizer", e)
+            Log.e(TAG, "Failed to initialize equalizer: ${e.javaClass.simpleName}")
             try {
                 newEqualizer?.release()
             } catch (releaseError: Exception) {
-                Log.w(TAG, "Error releasing equalizer after failed setup", releaseError)
+                Log.w(TAG, "Error releasing equalizer after failed setup: ${releaseError.javaClass.simpleName}")
             }
             equalizer = null
             false
@@ -242,7 +242,7 @@ class EqualizerManager(private val context: Context) {
                 val nativeBand = fixedToNativeBandMap[band.toInt()]
                 eq.setBandLevel(nativeBand.toShort(), level)
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to set band level", e)
+                Log.e(TAG, "Failed to set band level: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -287,7 +287,7 @@ class EqualizerManager(private val context: Context) {
                 saveFixedBandLevels()
                 Log.d(TAG, "Applied preset: ${presetNames.getOrNull(preset.toInt())}")
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to apply preset", e)
+                Log.e(TAG, "Failed to apply preset: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -339,8 +339,13 @@ class EqualizerManager(private val context: Context) {
 
         // Apply to equalizer if active
         equalizer?.let { eq ->
-            for (band in 0 until numberOfBands) {
-                eq.setBandLevel(band.toShort(), 0)
+            try {
+                for (band in 0 until numberOfBands) {
+                    eq.setBandLevel(band.toShort(), 0)
+                }
+            } catch (e: Exception) {
+                // Another equalizer app can have the effect.
+                Log.w(TAG, "Error resetting bands: ${e.javaClass.simpleName}")
             }
         }
 
@@ -349,7 +354,7 @@ class EqualizerManager(private val context: Context) {
             bassBoost?.setStrength(0)
             virtualizer?.setStrength(0)
         } catch (e: Exception) {
-            Log.w(TAG, "Error resetting effects: ${e.message}")
+            Log.w(TAG, "Error resetting effects: ${e.javaClass.simpleName}")
         }
 
         Log.d(TAG, "Reset to flat")
@@ -388,7 +393,7 @@ class EqualizerManager(private val context: Context) {
             try {
                 eq.setBandLevel(band.toShort(), 0)
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to flatten band $band", e)
+                Log.w(TAG, "Failed to flatten band $band: ${e.javaClass.simpleName}")
             }
         }
         if (!saved) return
@@ -399,7 +404,7 @@ class EqualizerManager(private val context: Context) {
                 eq.setBandLevel(fixedToNativeBandMap[band].toShort(), level)
                 restored++
             } catch (e: Exception) {
-                Log.w(TAG, "Failed to restore fixed band $band level", e)
+                Log.w(TAG, "Failed to restore fixed band $band level: ${e.javaClass.simpleName}")
             }
         }
         Log.d(TAG, "Restored $restored of $FIXED_BAND_COUNT band levels: ${fixedBandLevels.contentToString()}")
@@ -418,7 +423,7 @@ class EqualizerManager(private val context: Context) {
                 eq.getBandLevel(fixedToNativeBandMap[band].toShort()) == fixedBandLevels[band]
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Failed to restore preset $preset", e)
+            Log.w(TAG, "Failed to restore preset $preset: ${e.javaClass.simpleName}")
             false
         }
     }
@@ -481,7 +486,7 @@ class EqualizerManager(private val context: Context) {
                 }
                 Log.d(TAG, "Bass boost applied: enabled=${bb.enabled}, strength=$strength")
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to set bass boost strength", e)
+                Log.e(TAG, "Failed to set bass boost strength: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -514,7 +519,7 @@ class EqualizerManager(private val context: Context) {
                 }
                 Log.d(TAG, "Virtualizer applied: enabled=${virt.enabled}, strength=$strength")
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to set virtualizer strength", e)
+                Log.e(TAG, "Failed to set virtualizer strength: ${e.javaClass.simpleName}")
             }
         }
     }
@@ -526,17 +531,17 @@ class EqualizerManager(private val context: Context) {
         try {
             equalizer?.release()
         } catch (e: Exception) {
-            Log.e(TAG, "Error releasing equalizer", e)
+            Log.e(TAG, "Error releasing equalizer: ${e.javaClass.simpleName}")
         }
         try {
             bassBoost?.release()
         } catch (e: Exception) {
-            Log.e(TAG, "Error releasing bass boost", e)
+            Log.e(TAG, "Error releasing bass boost: ${e.javaClass.simpleName}")
         }
         try {
             virtualizer?.release()
         } catch (e: Exception) {
-            Log.e(TAG, "Error releasing virtualizer", e)
+            Log.e(TAG, "Error releasing virtualizer: ${e.javaClass.simpleName}")
         }
         equalizer = null
         bassBoost = null

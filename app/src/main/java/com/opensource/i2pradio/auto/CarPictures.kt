@@ -13,6 +13,7 @@ import com.opensource.i2pradio.data.RadioDatabase
 import com.opensource.i2pradio.data.RadioStation
 import com.opensource.i2pradio.playback.StationPictures
 import com.opensource.i2pradio.util.FirstLogos
+import com.opensource.i2pradio.utils.LibraryLock
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
@@ -35,14 +36,20 @@ class CarPictures : ContentProvider() {
         val caller = Binder.getCallingUid()
         if (caller != Process.myUid() && caller !in guests) throw SecurityException("Only for a connected car app")
         if (mode != "r") throw SecurityException("Read only")
-        val station = uri.lastPathSegment?.toLongOrNull()?.let { station(context, it) }
+        val station = uri.lastPathSegment?.toLongOrNull()?.let(CarNumbers::stationOf)?.let { station(context, it) }
         if (station == null || !AndroidAutoProxyHttp.isAllowed(context, station)) throw FileNotFoundException("No picture")
         val picture = runBlocking {
             station.coverArtUri?.takeIf { it.isNotBlank() }?.let { logo ->
                 withTimeoutOrNull(LOGO_TIMEOUT_MS) { StationPictures.logo(context, logo, station.logoOwner()) }
             }
         } ?: StationPictures.plate(context, station)
-        return file(context, picture)
+        return if (LibraryLock.isEncrypted(context)) pipe(uri, picture) else file(context, picture)
+    }
+
+    /** Nothing of the picture is ever on the disk. */
+    private fun pipe(uri: Uri, picture: Bitmap): ParcelFileDescriptor = openPipeHelper(uri, "image/png", null, picture) { out, _, _, _, it ->
+        // Ends with an error if the car has read enough
+        ParcelFileDescriptor.AutoCloseOutputStream(out).use { stream -> it!!.compress(Bitmap.CompressFormat.PNG, 100, stream) }
     }
 
     /** The file has no name any more when it is handed over, so nothing of it stays behind. */
@@ -79,7 +86,7 @@ class CarPictures : ContentProvider() {
         /** The address changes with the picture, because the car app keeps what it has loaded. */
         fun uriOf(context: Context, station: RadioStation): Uri = Uri.Builder()
             .scheme("content").authority("${context.packageName}.carpictures")
-            .appendPath("station").appendPath(station.id.toString())
+            .appendPath("station").appendPath(CarNumbers.of(context, station.id).toString())
             .appendQueryParameter("v", Integer.toHexString(31 * StationPictures.plateKey(context, station).hashCode() + station.coverArtUri.hashCode() + FirstLogos.wait(context, station.coverArtUri).hashCode()))
             .build()
     }

@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.alarm
 
 import java.util.TimeZone
+import kotlin.math.abs
 
 /**
  * What to do about the alarms at one moment. Free of Android, as is everything here, so that all
@@ -30,15 +31,21 @@ class AlarmPlan private constructor(
         /** Tor may need a minute to start and another for the station. */
         const val PREPARE_MILLIS = 3 * 60_000L
 
+        /** Android corrects the clock by less all the time. */
+        private const val MOVED_MILLIS = 30_000L
+
         fun of(state: AlarmState, now: Long, zone: TimeZone): AlarmPlan {
             val isOver = state.ringing != null && now - state.ringing.joinedAt >= AlarmTiming.LATE_MILLIS
             val ringing = state.ringing?.takeUnless { isOver }
             val due = mutableMapOf<Long, Ring>()
             val missed = mutableListOf<Long>()
-            val alarms = state.alarms.map { old ->
-                if (!old.isEnabled || (ringing != null && old.id in ringing.ids)) return@map old
-                var alarm = old
-                val snooze = old.snoozedUntil
+            val alarms = state.alarms.map { stored ->
+                val old = AlarmTiming.withoutAhead(stored, now)
+                if (!old.isEnabled) return@map AlarmTiming.withoutOldOnce(old, state.lookedAt, now)
+                if (ringing != null && old.id in ringing.ids) return@map old
+                // The clock was set back since.
+                val snooze = old.snoozedUntil?.coerceAtMost(now + AlarmRepository.SNOOZE_MINUTES * 60_000L)
+                var alarm = old.copy(snoozedUntil = snooze)
                 if (snooze != null && snooze <= now) {
                     if (now - snooze < AlarmTiming.LATE_MILLIS) due[old.id] = Ring(snooze, null) else {
                         missed += snooze
@@ -50,7 +57,7 @@ class AlarmPlan private constructor(
                     due[old.id] = last
                 } else if (last != null) {
                     if (last.at > state.lookedAt) missed += last.at
-                    if (!alarm.isWeekly && alarm.snoozedUntil == null) alarm = alarm.copy(isEnabled = false)
+                    if (!alarm.isWeekly && alarm.snoozedUntil == null) alarm = alarm.copy(isEnabled = false, doneDay = last.day, doneAt = last.at)
                 }
                 if (old.id in due) alarm else settled(alarm)
             }
@@ -65,6 +72,26 @@ class AlarmPlan private constructor(
                 due, missed.distinct(), state.ringing?.since?.takeIf { isOver },
                 at?.let { Next(it, coming.filter { ring -> ring.first == at }.map { ring -> ring.second }.toSet()) }
             )
+        }
+
+        /**
+         * The same, without saying when the app was used last, or that something has rung. For an encrypted library: this can be read without it.
+         * Only for what [of] has just given.
+         */
+        fun quiet(state: AlarmState, now: Long, zone: TimeZone): AlarmState {
+            // Until the next ring there is nothing to miss, and when that is can be seen from the alarms anyway. Asked before anything is taken away.
+            val next = state.alarms.mapNotNull { AlarmTiming.firstAfter(it, state.lookedAt, now, zone) }.minOrNull()
+            val alarms = state.alarms.map {
+                when {
+                    it.id in state.ringing?.ids.orEmpty() -> it
+                    !it.isEnabled -> it.copy(doneDay = null, doneAt = null, skippedDay = null).let { off ->
+                        // Switched on again, it gets a new day anyway, see save
+                        if (AlarmTiming.next(off.copy(isEnabled = true), now, zone) == null) off.copy(epochDay = 0) else off
+                    }
+                    else -> AlarmTiming.withoutPast(it, now, zone)
+                }
+            }
+            return state.copy(alarms = alarms, lookedAt = if (next == null) 0 else next - 1)
         }
 
         /** One that rings once is off when it has. */
@@ -88,6 +115,12 @@ class AlarmPlan private constructor(
             )
         }
 
+        /** The clock of the phone was set forward or back by [millis]. A snooze and a ring last as long as before. */
+        fun moved(state: AlarmState, millis: Long): AlarmState = if (abs(millis) < MOVED_MILLIS) state else state.copy(
+            alarms = state.alarms.map { alarm -> alarm.copy(snoozedUntil = alarm.snoozedUntil?.plus(millis)) },
+            ringing = state.ringing?.run { copy(joinedAt = joinedAt + millis) }
+        )
+
         /** The user has heard it. */
         fun stop(state: AlarmState): AlarmState = leave(state) { settled(it) }
 
@@ -104,8 +137,14 @@ class AlarmPlan private constructor(
             val id = old?.id ?: draft.id.takeIf { it != 0L } ?: ((state.alarms.maxOfOrNull { it.id } ?: 0) + 1)
             val keepsTime = old != null && old.isEnabled && draft.isEnabled &&
                 old.minute == draft.minute && old.weekdays == draft.weekdays && (draft.isWeekly || old.epochDay == draft.epochDay)
-            // Only the station was changed.
-            if (keepsTime) return state.withAlarm(old!!.copy(stationId = draft.stationId))
+            // Only the station was changed. It still rings at the next time, also if that was skipped or it has rung for the last time.
+            if (keepsTime) return state.withAlarm(
+                old!!.copy(
+                    stationId = draft.stationId,
+                    skippedDay = old.skippedDay.takeIf { AlarmTiming.skipped(old, now, zone) == null },
+                    epochDay = if (!old.isWeekly && old.doneDay == old.epochDay) AlarmTiming.nextDay(old.minute, now, zone) else old.epochDay
+                )
+            )
             val fresh = draft.copy(id = id, doneDay = null, doneAt = null, skippedDay = null, snoozedUntil = null)
             val alarm = when {
                 fresh.isWeekly -> AlarmTiming.last(fresh.copy(isEnabled = true), now, zone).let { fresh.copy(doneDay = it?.day, doneAt = it?.at) }

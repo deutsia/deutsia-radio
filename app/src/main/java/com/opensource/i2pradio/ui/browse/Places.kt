@@ -51,8 +51,8 @@ internal fun lettersOf(names: List<String>, locale: Locale): List<String> {
     return names.map { index.getBucket(index.getBucketIndex(it)).label }
 }
 
-/** 5210 as 5,210, in the digits that the whole app uses. */
-internal fun grouped(number: Int): String = String.format(Locale.ROOT, "%,d", number)
+/** 5210 as 5,210, in the digits that the whole app uses. Not Locale.ROOT, with which Android 7.0 crashes here. */
+internal fun grouped(number: Int): String = String.format(Locale.US, "%,d", number)
 
 private fun daysBetween(then: Long, now: Long): Int {
     fun midnight(at: Long) = Calendar.getInstance().run {

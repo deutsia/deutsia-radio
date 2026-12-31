@@ -19,7 +19,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val action = intent.action
         if (action !in ACTIONS) return
         val app = context.applicationContext
-        val isAlarm = action == ACTION_RING || action == ACTION_EARLY
+        val isAlarm = action == ACTION_RING || action == ACTION_EARLY || action == ACTION_LATE
         // First of all. The service finds out itself what there is to do.
         val isStarted = isAlarm && AlarmService.start(app)
         val result = goAsync()
@@ -44,6 +44,8 @@ class AlarmReceiver : BroadcastReceiver() {
         private const val PREFIX = "com.opensource.i2pradio.alarm."
         const val ACTION_RING = PREFIX + "RING"
         const val ACTION_EARLY = PREFIX + "EARLY"
+        /** The first of them did not come. */
+        const val ACTION_LATE = PREFIX + "LATE"
         const val ACTION_STOP = PREFIX + "STOP"
         const val ACTION_SNOOZE = PREFIX + "SNOOZE"
         /** Leave out what rings at [EXTRA_AT]. */
@@ -53,7 +55,7 @@ class AlarmReceiver : BroadcastReceiver() {
         const val ACTION_SHOW = PREFIX + "SHOW"
 
         private val ACTIONS = setOf(
-            ACTION_RING, ACTION_EARLY, ACTION_STOP, ACTION_SNOOZE, ACTION_SKIP, ACTION_SHOW,
+            ACTION_RING, ACTION_EARLY, ACTION_LATE, ACTION_STOP, ACTION_SNOOZE, ACTION_SKIP, ACTION_SHOW,
             Intent.ACTION_LOCKED_BOOT_COMPLETED,
             Intent.ACTION_BOOT_COMPLETED,
             Intent.ACTION_MY_PACKAGE_REPLACED,

@@ -175,7 +175,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /**
-     * The last station, after the app was started. With an encrypted library only its id is known, so this
+     * The last station, after the app was started. An encrypted library keeps it, so this
      * does nothing before the login and has to be called again after it.
      */
     fun restoreStation() {
@@ -185,6 +185,14 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             setCurrentStation(it)
             libraryChanged()
         } ?: syncCurrentStationById(PreferencesHelper.getCurrentStationId(app))
+    }
+
+    /** The library was locked and nothing plays. [restoreStation] brings it back after the login. */
+    fun forgetStation() {
+        syncJob?.cancel()
+        PreferencesHelper.forgetHiddenStation()
+        _currentStation.value = null
+        _coverArtUpdate.value = null
     }
 
     /**

@@ -72,6 +72,7 @@ import com.opensource.i2pradio.ui.theme.RadioTheme
 import com.opensource.i2pradio.ui.theme.RadioType
 import com.opensource.i2pradio.ui.theme.foreign
 import com.opensource.i2pradio.ui.theme.radioString
+import com.opensource.i2pradio.util.OwnPictures
 
 /** Add a station, or change one. [genres] are those of the library, [torOfApp] is Tor by InviZible. */
 @Composable
@@ -138,7 +139,7 @@ fun EditorPage(
 @Composable
 private fun Cover(model: EditorModel, form: StationForm, onPickImage: () -> Unit) {
     // A picture of the phone has an address too, but nobody wants to see it.
-    val own = form.cover.startsWith("file:") || form.cover.startsWith("content:")
+    val own = OwnPictures.isOwn(form.cover)
     var typing by rememberSaveable(form.id) { mutableStateOf(form.cover.isNotEmpty() && !own) }
     // The picture is asked for when its address is complete, not for every letter.
     var inField by remember { mutableStateOf(false) }
@@ -267,8 +268,9 @@ private fun ColumnScope.Proxy(
         if (asksForLoginWay(form.protocol, form.user, form.password.orEmpty()))
             Choices(R.string.hint_auth_method, LOGIN_WAYS, form.auth.inEffect, { radioString(it.label) }) { model.change(form.copy(auth = it)) }
         RadioField(
-            radioString(R.string.hint_connection_timeout), form.timeout, { model.change(form.copy(timeout = it)) },
-            keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done)
+            radioString(R.string.hint_connection_timeout), form.timeout, { model.change(form.copy(timeout = it)) }, Modifier.testTag("timeout"), error(FormField.TIMEOUT),
+            KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
+            field = Modifier.focusRequester(focus.getValue(FormField.TIMEOUT))
         )
         if (form.protocol == ProxyProtocol.SOCKS4) Socks4Note()
         if (form.protocol == ProxyProtocol.HTTPS) RadioText(radioString(R.string.conn_https), Modifier.padding(horizontal = 2.dp), RadioType.meta, c.ink2)

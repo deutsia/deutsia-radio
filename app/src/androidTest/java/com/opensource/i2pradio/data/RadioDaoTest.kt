@@ -122,4 +122,23 @@ class RadioDaoTest {
         }
         assertEquals(listOf("old 0", "old 1", "old 2"), names())
     }
+
+    @Test
+    fun aReplaceKeepsBothStationsOfOneAddressAndTheirIds() = runBlocking {
+        val url = "http://twice.example/live"
+        val direct = RadioStation(name = "X direct", streamUrl = url)
+        val tor = RadioStation(name = "X over Tor", streamUrl = url, useProxy = true, proxyType = "TOR", proxyHost = "127.0.0.1", proxyPort = 9050)
+        val named = direct.copy(name = "X again")
+        val ids = listOf(direct, tor, named).associate { it.name to dao.insertStation(it) }
+        for (file in listOf(listOf(direct, tor, named), listOf(named, tor, direct, tor), listOf(tor), listOf(direct.copy(name = "New name"), tor))) {
+            dao.importStations(file, replaceExisting = true)
+            val now = dao.getAllStationsSync().associate { it.name to it.id }
+            assertEquals(file.map { it.name }.toSet(), now.keys)
+            for ((name, id) in now) if (name in ids) assertEquals("$name of ${file.map { it.name }}", ids[name], id)
+            assertTrue(now["New name"]?.let { it != ids["X over Tor"] } ?: true)
+            // As it was, for the next one
+            dao.deleteAllStations()
+            for (station in listOf(direct, tor, named)) dao.insertRow(station.copy(id = ids.getValue(station.name)))
+        }
+    }
 }

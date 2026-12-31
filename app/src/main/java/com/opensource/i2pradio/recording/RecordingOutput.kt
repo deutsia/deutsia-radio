@@ -15,8 +15,12 @@ interface RecordingStore {
 }
 
 interface RecordingFile {
-    /** Not buffered: [RecordingOutput] does that. */
+    /** [RecordingOutput] buffers it, unless [isBuffered]. */
     val stream: OutputStream
+    val isBuffered: Boolean get() = false
+
+    /** How much of it is there, after [written] bytes went into the [stream]. */
+    fun sizeOf(written: Long): Long = written
 
     /** Make the closed file visible to the user. Returns its path or name. */
     fun keep(): String
@@ -96,14 +100,14 @@ class RecordingOutput(
         } catch (e: IOException) {
             e
         }
-        val size = closing.written.count
+        val size = closing.file.sizeOf(closing.written.count)
         if (size >= MIN_BYTES) savedFiles += SavedRecording(closing.file.keep(), size) else closing.file.discard()
         if (error != null) throw writeError(error)
     }
 
     private class OpenFile(val file: RecordingFile, bufferBytes: Int) {
         val written = CountingStream(file.stream)
-        val buffer = written.buffered(bufferBytes)
+        val buffer: OutputStream = if (file.isBuffered) written else written.buffered(bufferBytes)
     }
 
     /** Knows what has really left the buffer. */
