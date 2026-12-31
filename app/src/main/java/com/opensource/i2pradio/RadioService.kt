@@ -333,6 +333,8 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
     )
     private var shown: Shown? = null
     private val refresh = Runnable { if (isForeground && currentStreamUrl != null) publish() }
+    /** Android drops updates that come too fast, and the last one may be among them. */
+    private val postAgain = Runnable { if (isForeground) shown?.let(::post) }
     private var isForeground = false
     private var texts: Context? = null
     private var plate: Pair<Any, Bitmap>? = null
@@ -444,6 +446,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         // Only so that a lost end does not keep the phone awake for ever.
         private const val MAX_RECORDING_MILLIS = 24 * 60 * 60_000L
         private const val OUTPUT_CHANGE_MS = 1_500L
+        private const val POST_AGAIN_MS = 1_000L
         const val ACTION_STATION_EDITED = "com.opensource.i2pradio.STATION_EDITED"
         const val ACTION_STATION_SAVED = "com.opensource.i2pradio.STATION_SAVED"
         const val ACTION_SET_SLEEP_TIMER = "com.opensource.i2pradio.SET_SLEEP_TIMER"
@@ -711,9 +714,13 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         mediaSession?.setMetadata(metadata.build())
         sendPlaybackState()
         // The media controls read the session again only when the notification is posted.
-        if (isForeground) getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(next))
+        if (isForeground) post(next)
+        handler.removeCallbacks(postAgain)
+        handler.postDelayed(postAgain, POST_AGAIN_MS)
         return true
     }
+
+    private fun post(shown: Shown) = getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, createNotification(shown))
 
     /** Drawn anew only for another station or other colours. */
     private fun plateOf(station: RadioStation?): Bitmap? {
@@ -2704,6 +2711,7 @@ private val becomingNoisyReceiver = object : BroadcastReceiver() {
         trackPictures.release()
         isForeground = false
         handler.removeCallbacks(refresh)
+        handler.removeCallbacks(postAgain)
         phoneLock.stop()
         val app = applicationContext
         // What was counted, before the app may end.

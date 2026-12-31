@@ -20,9 +20,11 @@ import com.opensource.i2pradio.utils.HiddenSettings
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -43,6 +45,7 @@ class ScheduledRecordingService : Service() {
     /** Main thread only. */
     private class Active(val run: ScheduledRun, var snapshot: ScheduleSnapshot)
 
+    private var again: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val active = mutableMapOf<Long, Active>()
     /** Those that ended since [check] began to look what is due. */
@@ -218,6 +221,16 @@ class ScheduledRecordingService : Service() {
     /** Tell screens and the notifications how the recordings are doing. */
     private fun publish() {
         _running.value = active.mapValues { RunStatus(it.value.run.phase, it.value.run.network) }
+        post()
+        again?.cancel()
+        // Android drops updates that come too fast, and the last one may be among them
+        again = scope.launch {
+            delay(1_000)
+            post()
+        }
+    }
+
+    private fun post() {
         for ((id, entry) in active) {
             ScheduleNotifications.manager(this).notify(ScheduleNotifications.runningId(id), notificationOf(id, entry))
         }
