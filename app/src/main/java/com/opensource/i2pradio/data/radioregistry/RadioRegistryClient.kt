@@ -1,6 +1,7 @@
 package com.opensource.i2pradio.data.radioregistry
 
 import android.content.Context
+import android.net.ConnectivityManager
 import android.util.Log
 import androidx.annotation.VisibleForTesting
 import com.opensource.i2pradio.net.ApiHttpClient
@@ -18,6 +19,7 @@ import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 /**
  * Client for the Radio Registry API (api.deutsia.com)
@@ -39,6 +41,8 @@ class RadioRegistryClient(private val context: Context) {
         // Timeouts
         private const val TIMEOUT_SECONDS = 15L
         private const val TIMEOUT_PROXY_SECONDS = 30L
+        /** For all of the second try, after the wait for the first. */
+        private const val TIMEOUT_ONION_SECONDS = 45L
 
         // User agent
         private const val USER_AGENT = "DeutsiaRadio/1.0 (Android; +https://github.com/deutsia/i2pradio)"
@@ -70,10 +74,34 @@ class RadioRegistryClient(private val context: Context) {
         } else {
             CLEARNET_BASE_URL
         }
-        val builder = ApiHttpClient.builder(context, baseUrl, TIMEOUT_SECONDS, TIMEOUT_PROXY_SECONDS)
-            ?: return Pair(null, CLEARNET_BASE_URL)
+        val client = clientFor(baseUrl) ?: return Pair(null, CLEARNET_BASE_URL)
+        return Pair(client, baseUrl)
+    }
+
+    /** Null if the route is blocked. */
+    private fun clientFor(baseUrl: String): OkHttpClient? {
+        val builder = ApiHttpClient.builder(context, baseUrl, TIMEOUT_SECONDS, TIMEOUT_PROXY_SECONDS) ?: return null
         testInterceptor?.let { builder.addInterceptor(it) }
-        return Pair(builder.build(), baseUrl)
+        return builder.build()
+    }
+
+    /**
+     * After the ordinary address has failed: Android 7.0 refuses its certificate, and some networks
+     * block it. Like a Tor station it goes to Tor's port on this phone, also if the app does not know
+     * of a Tor there. Without one that is refused at once. Not if a rule sends everything another way.
+     */
+    private suspend fun <T> askOnion(endpoint: String, parser: (String) -> T): RadioRegistryResult<T>? {
+        if (PreferencesHelper.getForceFlags(context).any) return null
+        if (context.getSystemService(ConnectivityManager::class.java)?.activeNetwork == null) return null
+        return try {
+            val client = clientFor(TOR_BASE_URL)?.newBuilder()?.callTimeout(TIMEOUT_ONION_SECONDS, TimeUnit.SECONDS)?.build()
+            client?.let { executeSingleRequest(it, TOR_BASE_URL, endpoint, parser) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "The onion service failed too: ${e.javaClass.simpleName}")
+            null
+        }
     }
 
     /**
@@ -163,7 +191,7 @@ class RadioRegistryClient(private val context: Context) {
                     )
                 }
 
-                RadioRegistryResult.Error("API request failed")
+                askOnion(endpoint, parser) ?: RadioRegistryResult.Error("API request failed")
 
             } catch (e: CancellationException) {
                 throw e
@@ -190,7 +218,7 @@ class RadioRegistryClient(private val context: Context) {
                     )
                 }
                 Log.e(TAG, "API request failed: ${e.javaClass.simpleName}")
-                RadioRegistryResult.Error(e.javaClass.simpleName, e)
+                askOnion(endpoint, parser) ?: RadioRegistryResult.Error(e.javaClass.simpleName, e)
             }
         }
     }

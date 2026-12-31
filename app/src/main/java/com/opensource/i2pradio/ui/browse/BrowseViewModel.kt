@@ -123,8 +123,13 @@ class BrowseViewModel(private val app: Application) : AndroidViewModel(app) {
         if (old == new) return
         if (old != null) lists.routeChanged()
         val isTor = new is StreamRoute.Proxied && new.source == SettingsSource.TOR_MANAGER
-        if (isTor && System.currentTimeMillis() - TorManager.connectedSince < 60_000) lists.torAppeared()
+        if (isTor && torIsNew) lists.torAppeared()
     }
+
+    /** Without a rule the searches stay where they are, but the Tor and I2P directory has a second way now. */
+    fun torRunsBeside() = lists.torBeside(torIsNew)
+
+    private val torIsNew get() = System.currentTimeMillis() - TorManager.connectedSince < 60_000
 
     val choice get() = lists.choice
 

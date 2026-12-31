@@ -67,6 +67,10 @@ class BrowseFragment : Fragment(), Place {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { states.playback.map { it.station?.streamUrl }.distinctUntilChanged().collect { model.hear(it) } }
+                launch { states.route.map { it.torBeside }.distinctUntilChanged().collect {
+                    // Before the login nothing is asked for.
+                    if (it && !RadioDatabase.isLocked(screen)) model.torRunsBeside()
+                } }
                 states.route.map { it.directoryRoute }.distinctUntilChanged().collect { model.follow(it) }
             }
         }

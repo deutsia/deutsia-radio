@@ -140,8 +140,9 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
 
     /** As after a start, unless nothing was chosen. */
     fun forget() {
+        again?.cancel()
         if (choice == BrowseChoice().within(on)) return
-        listOf(webJob, hiddenJob, again).forEach { it?.cancel() }
+        listOf(webJob, hiddenJob).forEach { it?.cancel() }
         started = false
         choice = BrowseChoice().within(on)
         endWeb()
@@ -224,6 +225,22 @@ class BrowseLists(private val scope: CoroutineScope, private val ask: Directorie
                 if (web.trouble == Trouble.NO_ANSWER) retryWeb()
                 if (hidden.trouble == Trouble.NO_ANSWER) retryHidden()
                 if (started && on.web && countries == null && countriesJob?.isActive != true) loadCountries()
+            }
+        }
+    }
+
+    /** Tor runs, but only the directory of its own stations can use it. [isNew] is as in [torAppeared]. */
+    fun torBeside(isNew: Boolean) {
+        fun retry() {
+            if (started && hidden.trouble == Trouble.NO_ANSWER) retryHidden()
+        }
+        retry()
+        if (!isNew) return
+        again?.cancel()
+        again = scope.launch {
+            repeat(2) {
+                delay(TOR_SETTLES_MS)
+                retry()
             }
         }
     }

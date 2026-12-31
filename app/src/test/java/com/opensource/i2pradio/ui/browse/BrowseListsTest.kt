@@ -482,6 +482,52 @@ class BrowseListsTest {
     }
 
     @Test
+    fun `tor without a rule brings only its own directory`() = test {
+        ask.onWeb = { Answer.None }
+        ask.onHidden = { Answer.None }
+        it.torBeside(isNew = true)
+        assertEquals("not before browse is opened", 0, ask.hiddenAsked)
+        it.start()
+        ask.asked.clear()
+        ask.hiddenAsked = 0
+        it.torBeside(isNew = true)
+        assertEquals("at once", 1, ask.hiddenAsked)
+        ask.onHidden = { Answer.Got(listOf(hidden("a"))) }
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals("until it came", 2, ask.hiddenAsked)
+        assertEquals(listOf("a"), it.hidden.names)
+        it.torBeside(isNew = false)
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals(2, ask.hiddenAsked)
+        assertEquals(0, ask.asked.size)
+    }
+
+    @Test
+    fun `a new tor is asked again also if browse is opened after it, but not once the library is locked`() = test {
+        ask.onHidden = { Answer.None }
+        it.torBeside(isNew = true)
+        it.start()
+        assertEquals(1, ask.hiddenAsked)
+        testScheduler.advanceTimeBy(30_000)
+        assertEquals(2, ask.hiddenAsked)
+        it.forget()
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals(2, ask.hiddenAsked)
+    }
+
+    @Test
+    fun `tor without a rule is asked again only for a minute`() = test {
+        ask.onHidden = { Answer.None }
+        it.start()
+        it.torBeside(isNew = true)
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals(1 + 1 + 2, ask.hiddenAsked)
+        it.torBeside(isNew = false)
+        testScheduler.advanceTimeBy(600_000)
+        assertEquals(5, ask.hiddenAsked)
+    }
+
+    @Test
     fun `what came is not asked for again when tor appears`() = test {
         ask.onWeb = { page(web("a")) }
         ask.countries = Answer.Got(listOf(CountryInfo("Germany", "DE", 1)))
